@@ -1485,8 +1485,25 @@ const chatOf=id=>S.chat[id]||(S.chat[id]={turns:[],busy:false,live:"",err:null,c
 if(S.theme) document.documentElement.dataset.theme=S.theme;
 
 /* ---------- render ---------- */
+/* Formulario de plan: se abre solo al entrar una marca que no lo ha llenado ni tiene publicaciones (lo decide bl-intake) */
+function planGate(cid){
+  if(document.getElementById("plan-gate"))return;
+  const d=document.createElement("div");d.id="plan-gate";d.setAttribute("role","dialog");d.setAttribute("aria-label","Formulario para tu plan de marketing");
+  d.style.cssText="position:fixed;inset:0;z-index:9999;background:#F5F3F0;display:flex;flex-direction:column";
+  d.innerHTML='<div style="display:flex;justify-content:flex-end;padding:10px 16px"><button type="button" id="plan-gate-x" style="border:0;background:none;font:600 14px inherit;color:#5E5A55;text-decoration:underline;cursor:pointer;padding:8px">Llenarlo después</button></div><iframe title="Formulario de plan" src="../plan/?cid='+encodeURIComponent(cid)+'" style="flex:1;border:0;width:100%"></iframe>';
+  document.body.appendChild(d);
+  d.querySelector("#plan-gate-x").onclick=()=>d.remove();
+  window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="plan-enviado")setTimeout(()=>d.remove(),3500)});
+}
+function planCheck(){
+  if(S.gate){const g=document.getElementById("plan-gate");if(g)g.remove();S.planChk=null;return}
+  if(!V.user||V.user.role==="admin"||!S.cid||S.planChk===S.cid||!window.BL_FN)return;
+  const cid=S.cid;S.planChk=cid;
+  window.BL_FN("bl-intake",{mode:"estado",cid}).then(r=>{if(r&&r.pendiente&&S.cid===cid&&!S.gate)planGate(cid)}).catch(()=>{});
+}
 function render(){
   if(V.user)blSessTouch();
+  planCheck();
   if(S.gate){closeOffice(true);const fid=document.activeElement&&document.activeElement.id;root.innerHTML=gateScreen();root.querySelectorAll("[data-draft]").forEach(el=>{const k=el.dataset.draft;if(k in S.drafts)el.value=S.drafts[k]});const f=(fid&&document.getElementById(fid))||root.querySelector(".wl-form input:not([value]),.wl-form input");if(f&&!S.gateBusy)f.focus({preventScroll:true});return}
   const LIM=PORTAL||(V.enabled&&V.user&&V.user.role!=="admin");if(S.cwBase==null)S.cwBase=S.canWrite;S.canWrite=!!S.cwBase&&(!LIM||!["newclient","access","intake"].includes(S.view));if(LIM&&(S.view==="newclient"||S.view==="access"||S.view==="intake"))S.view="home";if(PORTAL)S.menu=false;
   try{const sel=window.getSelection&&window.getSelection();if(sel&&!sel.isCollapsed&&sel.rangeCount&&root.contains(sel.anchorNode)&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")){S._selWait=(S._selWait||0)+1;if(S._selWait<40){clearTimeout(S._selT);S._selT=setTimeout(render,700);return}}}catch(e){}S._selWait=0;
@@ -1892,9 +1909,9 @@ function viewIntake(){
   const L=S.intake||[];const f=t=>{try{return new Date(t).toLocaleString("es-GT",{dateStyle:"medium",timeStyle:"short"})}catch(e){return ""}};
   const resp=x=>{const G=[];(x.respuestas||[]).forEach(r=>{let g=G.find(k=>k.g===r.g);if(!g){g={g:r.g,i:[]};G.push(g)}g.i.push(r)});
     return G.map(g=>`<h3 style="margin:18px 0 6px;font-size:14px">${esc(g.g||"")}</h3><dl style="margin:0;display:grid;gap:10px">${g.i.map(r=>{const v=Array.isArray(r.r)?r.r.join(", "):String(r.r||"");return `<div><dt class="s">${esc(r.p)}</dt><dd style="margin:2px 0 0;white-space:pre-wrap">${v?esc(v):`<span class="hint">Sin respuesta</span>`}</dd></div>`}).join("")}</dl>`).join("")};
-  return `<section class="greet"><div class="hello"><h1>Clientes nuevos</h1><p class="sub">Aquí cae cada formulario de plan que envía una empresa. El plan se entrega en 24 horas desde que llega.</p></div><button class="btn" data-act="intakeReload">Actualizar</button></section>
-   ${S.intake==null?`<p class="hint">Cargando…</p>`:!L.length?emptyBox("Todavía no llega ningún formulario","Cuando una empresa envíe el formulario de plan, aparece aquí."):L.map(x=>{const open=S.intakeOpen===x.id,vence=(x.ca||0)+864e5,U=(S.intakeUrls||{})[x.id];
-     return `<article class="panel"><div class="ph"><div class="t"><h2>${esc(x.marca||"Sin nombre")}${x.prueba?` <span class="pill st-draft">Prueba</span>`:""}</h2><span class="s">${esc(x.tipoNombre||x.tipo||"")} · llegó ${esc(f(x.ca))} · el plan se entrega antes de ${esc(f(vence))}</span></div>${x.st==="nuevo"?`<span class="pill st-draft">Nuevo</span>`:`<span class="pill st-approved">Visto</span>`}</div>
+  return `<section class="greet"><div class="hello"><h1>Clientes nuevos</h1><p class="sub">Aquí cae el formulario de plan que cada marca llena la primera vez que entra. El plan se entrega en 24 horas desde que llega.</p></div><button class="btn" data-act="intakeReload">Actualizar</button></section>
+   ${S.intake==null?`<p class="hint">Cargando…</p>`:!L.length?emptyBox("Todavía no llega ningún formulario","Cuando una marca nueva entre con su usuario y lo llene, aparece aquí."):L.map(x=>{const open=S.intakeOpen===x.id,vence=(x.ca||0)+864e5,U=(S.intakeUrls||{})[x.id];
+     return `<article class="panel"><div class="ph"><div class="t"><h2>${esc(x.marca||"Sin nombre")}${x.prueba?` <span class="pill st-draft">Prueba</span>`:""}</h2><span class="s">${x.cid?`Cuenta ${esc(x.cid)} · `:""}${esc(x.tipoNombre||x.tipo||"")} · llegó ${esc(f(x.ca))} · el plan se entrega antes de ${esc(f(vence))}</span></div>${x.st==="nuevo"?`<span class="pill st-draft">Nuevo</span>`:`<span class="pill st-approved">Visto</span>`}</div>
       <p style="margin:0 0 10px"><b>${esc(x.contacto?.nombre||"")}</b> · ${esc(x.contacto?.medio||"")}${x.web?` · ${esc(x.web)}`:""}</p>
       <div class="row"><button class="btn sm" data-act="intakeToggle" data-id="${esc(x.id)}" aria-expanded="${open}">${open?"Ocultar respuestas":"Ver respuestas"}</button>${x.st==="nuevo"?`<button class="btn sm ghost" data-act="intakeSeen" data-id="${esc(x.id)}">Marcar como visto</button>`:""}${(x.archivos||[]).length&&!U?`<button class="btn sm ghost" data-act="intakeFiles" data-id="${esc(x.id)}">Ver ${x.archivos.length} archivo${x.archivos.length===1?"":"s"}</button>`:""}${/^https:\/\//.test(x.link||"")?`<a class="btn sm ghost" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir carpeta de Drive</a>`:""}</div>
       ${U?`<ul style="margin:10px 0 0;padding-left:18px">${U.map(a=>`<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.n)}</a></li>`).join("")||`<li class="hint">No se pudieron abrir los archivos.</li>`}</ul><span class="hint">Los enlaces duran una hora.</span>`:""}

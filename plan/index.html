@@ -437,8 +437,10 @@ tr:last-child td{border-bottom:0}
   var GRUPOS=[["d","diagnostico","Diagnóstico"],["o","objetivos","Objetivos"],["t","temas","Temas de contenido"],["r","ritmo","Canales y ritmo"],["p","pauta","Reparto de la pauta"],["c","calendario","Calendario"]];
   var ENDPOINT="https://uejlnwahphvzdghroyzm.supabase.co/functions/v1/bl-intake";
   var PUBLICO=true;
-  var KEY=PUBLICO?"bl-plan-publico-v1":"bl-form-tipos-v2";
+  var KEY=PUBLICO?"bl-plan-app-v1":"bl-form-tipos-v2";
   var FILES={},enviando=false;
+  function sesion(){try{var j=JSON.parse(localStorage.getItem("bl-auth")||"null");return (j&&j.access_token)||""}catch(e){return ""}}
+  var CID="";try{CID=(new URLSearchParams(location.search).get("cid")||"").replace(/[^a-z0-9-]/g,"").slice(0,40)}catch(e){}
   var SI_NO=["Sí","No"];
 
   /* ===== El mapa: qué cambia según el tipo de empresa ===== */
@@ -874,10 +876,11 @@ tr:last-child td{border-bottom:0}
     if(S.marca.trim().length<2){errEnvio("Falta el nombre de la empresa, en el paso 2.");return}
     if(S.contactoNombre.trim().length<2||S.contacto.trim().length<5){errEnvio("Escriba su nombre y un correo o WhatsApp para enviarle el plan.");return}
     if(!ENDPOINT){S.enviado=true;guardar();pintarEnvio();return}
-    var fd=new FormData();fd.append("datos",JSON.stringify(paquete()));fd.append("sitio2",$("f-sitio2").value||"");(FILES[G.tipo]||[]).forEach(function(f){fd.append("archivo",f,f.name)});
+    var tk=sesion();if(!tk){errEnvio("Inicie sesión en Brandloop para enviar el formulario.");return}
+    var pq=paquete();pq.cid=CID;var fd=new FormData();fd.append("datos",JSON.stringify(pq));fd.append("sitio2",$("f-sitio2").value||"");(FILES[G.tipo]||[]).forEach(function(f){fd.append("archivo",f,f.name)});
     enviando=true;pintarEnvio();var dest=S;
-    fetch(ENDPOINT,{method:"POST",body:fd}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-      .then(function(o){if(o.ok&&o.j&&o.j.ok){dest.enviado=true;guardar()}else errEnvio((o.j&&typeof o.j.error==="string"&&o.j.error)||"No se pudo enviar. Intente de nuevo.")})
+    fetch(ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+tk},body:fd}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(o){if(o.ok&&o.j&&o.j.ok){dest.enviado=true;guardar();try{if(window.parent!==window)window.parent.postMessage("plan-enviado",location.origin)}catch(e){}}else errEnvio((o.j&&typeof o.j.error==="string"&&o.j.error)||"No se pudo enviar. Intente de nuevo.")})
       .catch(function(){errEnvio("No se pudo enviar. Revise su conexión e intente de nuevo.")})
       .then(function(){enviando=false;pintarEnvio()})}
   function toastArch(t){var z=$("zona"),sm=z.querySelector?z.querySelector("small"):null;if(sm)sm.textContent=t}
