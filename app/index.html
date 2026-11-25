@@ -1488,7 +1488,7 @@ if(S.theme) document.documentElement.dataset.theme=S.theme;
 function render(){
   if(V.user)blSessTouch();
   if(S.gate){closeOffice(true);const fid=document.activeElement&&document.activeElement.id;root.innerHTML=gateScreen();root.querySelectorAll("[data-draft]").forEach(el=>{const k=el.dataset.draft;if(k in S.drafts)el.value=S.drafts[k]});const f=(fid&&document.getElementById(fid))||root.querySelector(".wl-form input:not([value]),.wl-form input");if(f&&!S.gateBusy)f.focus({preventScroll:true});return}
-  const LIM=PORTAL||(V.enabled&&V.user&&V.user.role!=="admin");if(S.cwBase==null)S.cwBase=S.canWrite;S.canWrite=!!S.cwBase&&(!LIM||!["newclient","access"].includes(S.view));if(LIM&&(S.view==="newclient"||S.view==="access"))S.view="home";if(PORTAL)S.menu=false;
+  const LIM=PORTAL||(V.enabled&&V.user&&V.user.role!=="admin");if(S.cwBase==null)S.cwBase=S.canWrite;S.canWrite=!!S.cwBase&&(!LIM||!["newclient","access","intake"].includes(S.view));if(LIM&&(S.view==="newclient"||S.view==="access"||S.view==="intake"))S.view="home";if(PORTAL)S.menu=false;
   try{const sel=window.getSelection&&window.getSelection();if(sel&&!sel.isCollapsed&&sel.rangeCount&&root.contains(sel.anchorNode)&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")){S._selWait=(S._selWait||0)+1;if(S._selWait<40){clearTimeout(S._selT);S._selT=setTimeout(render,700);return}}}catch(e){}S._selWait=0;
   const _sy=window.scrollY;const _ms=(document.querySelector("main.main")||{}).scrollTop||0;
   const a=document.activeElement, fid=a&&a.id; let ss=null,se=null;
@@ -1521,6 +1521,7 @@ function rail(){
      ${S.clients.length>1?`<button data-act="meet">${S.meet?"Salir del modo reunión":"Modo reunión: mostrar solo esta marca"}</button>`:""}${S.meet?"":S.canWrite&&V.user?.role!=="admin"&&V.enabled?"":S.canWrite?`<button data-act="view" data-v="newclient">${ic("plus")} Agregar cliente</button>`:""}</div>`:""}</div>`:`<a class="logo" href="${SITE_URL}" target="_blank" rel="noopener" title="Ir a la página de Brandloop">${loopSvg()}</a>`}
   <nav class="nav" aria-label="Áreas">${(()=>{const G=navG(),a=G.filter(g=>["home","mkt","market","social","ads"].includes(g[0])),b=G.filter(g=>!["home","mkt","market","social","ads"].includes(g[0]));return `<span class="sec">Estrategia y contenido</span><ul>${a.map(item).join("")}</ul>${b.length?`<span class="sec">Marca, ventas y equipo</span><ul>${b.map(item).join("")}</ul>`:""}`})()}${MODULES.some(m=>!modOn(m[0]))?`<button class="nv modsall" data-act="showAll" aria-pressed="${!!S.showAll}" title="Módulos apagados"><span class="ic">${ic("plus")}</span><span class="nl">${S.showAll?"Ocultar módulos apagados":"Ver módulos apagados"}</span></button>`:""}</nav>
   <div class="side-foot"><button class="nv" data-act="uiTourOpen" title="Recorrido por la plataforma"><span class="ic">${ic("bulb")}</span><span class="nl">¿Cómo se usa?</span></button><div class="themes" role="group" aria-label="Tema"><button class="ic2" data-act="theme" data-t="light" aria-pressed="${th==="light"}" aria-label="Tema claro" title="Tema claro">${ic("sun")}</button><button class="ic2" data-act="theme" data-t="dark" aria-pressed="${th==="dark"}" aria-label="Tema oscuro" title="Tema oscuro">${ic("moon")}</button></div>
+   ${V.user?.role==="admin"?(()=>{if(S.intake==null&&!S.intakeBusy&&S.rawdb)loadIntake();const n=(S.intake||[]).filter(x=>x.st==="nuevo").length;return `<button class="nv" data-act="view" data-v="intake" ${S.view==="intake"?'aria-current="page"':""}><span class="ic">${ic("plus")}</span><span class="nl">Clientes nuevos${n?` <span class="pill st-draft" style="margin-left:6px">${n}</span>`:""}</span></button>`})():""}
    ${V.user?.role==="admin"?`<button class="nv" data-act="view" data-v="access" ${S.view==="access"?'aria-current="page"':""}><span class="ic">${ic("brand")}</span><span class="nl">Usuarios y accesos</span></button>`:""}
    <div class="me">${(()=>{const bl=V.user&&V.user.role!=="admin"&&c?logoFor(c,false):null;return bl?`<span class="mono hilogo"><img src="${esc(bl.url)}" alt="${esc(c.name)}" style="${bl.f?"filter:"+bl.f:""}"></span>`:`<span class="mono" style="--c:#f2620a;--c-on:#fff">${esc((V.user?.name||S.me?.name||"BL").slice(0,2).toUpperCase())}</span>`})()}<span class="who"><b>${esc(V.user?.name||S.me?.name||"Tu equipo")}</b><span class="brandrow">${V.user?esc("@"+V.user.uname):`${loopSvg(3)} Brandloop`}</span></span></div>${V.user?`<button class="logoutbtn" data-act="logout">${ic("logout")} Cerrar sesión</button>`:""}</div>${siteLink("sitelink")}</aside>`;
 }
@@ -1578,6 +1579,7 @@ function body(){
     case "prodstory": return viewProdStory(c);
     case "events": return viewEvents(c);
     case "web": return viewWeb(c);
+    case "intake": return viewIntake();
     case "access": if(!S.vusers)loadVaultUsers();if(!S.drafts["nu-pass"])S.drafts["nu-pass"]=genPass();return viewAccess(c);
     case "innovation": return viewInnovation(c);
     case "pipe": return viewPipe(c);
@@ -1882,6 +1884,22 @@ function viewAccess(c){
     ${S.drafts["nu-role"]==="admin"?"":`<fieldset class="field"><legend class="lbl2">Marcas a las que entra</legend>${S.clients.map(k=>`<label class="chk"><input type="checkbox" data-nb="${esc(k.id)}" ${(S.nuBrands||[]).includes(k.id)?"checked":""}> ${esc(k.name)}</label>`).join("")}</fieldset>`}
     ${S.accErr?`<p class="hint" style="color:var(--bad)">${esc(S.accErr)}</p>`:""}
     <button class="btn ink" ${S.accBusy?"disabled":""}>${S.accBusy?"Creando…":"Crear usuario"}</button></form></section>`;
+}
+/* Clientes nuevos: formularios de plan que llegan por la función bl-intake (docs intake/*, solo administración) */
+async function loadIntake(){if(S.intakeBusy)return;S.intakeBusy=true;try{const s=await S.rawdb.collection("intake").get();S.intake=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ca||0)-(a.ca||0))}catch(e){S.intake=[]}S.intakeBusy=false;render()}
+function viewIntake(){
+  if(V.user?.role!=="admin")return emptyBox("Solo para administradoras","Esta sección es de tu agencia.");
+  const L=S.intake||[];const f=t=>{try{return new Date(t).toLocaleString("es-GT",{dateStyle:"medium",timeStyle:"short"})}catch(e){return ""}};
+  const resp=x=>{const G=[];(x.respuestas||[]).forEach(r=>{let g=G.find(k=>k.g===r.g);if(!g){g={g:r.g,i:[]};G.push(g)}g.i.push(r)});
+    return G.map(g=>`<h3 style="margin:18px 0 6px;font-size:14px">${esc(g.g||"")}</h3><dl style="margin:0;display:grid;gap:10px">${g.i.map(r=>{const v=Array.isArray(r.r)?r.r.join(", "):String(r.r||"");return `<div><dt class="s">${esc(r.p)}</dt><dd style="margin:2px 0 0;white-space:pre-wrap">${v?esc(v):`<span class="hint">Sin respuesta</span>`}</dd></div>`}).join("")}</dl>`).join("")};
+  return `<section class="greet"><div class="hello"><h1>Clientes nuevos</h1><p class="sub">Aquí cae cada formulario de plan que envía una empresa. El plan se entrega en 24 horas desde que llega.</p></div><button class="btn" data-act="intakeReload">Actualizar</button></section>
+   ${S.intake==null?`<p class="hint">Cargando…</p>`:!L.length?emptyBox("Todavía no llega ningún formulario","Cuando una empresa envíe el formulario de plan, aparece aquí."):L.map(x=>{const open=S.intakeOpen===x.id,vence=(x.ca||0)+864e5,U=(S.intakeUrls||{})[x.id];
+     return `<article class="panel"><div class="ph"><div class="t"><h2>${esc(x.marca||"Sin nombre")}${x.prueba?` <span class="pill st-draft">Prueba</span>`:""}</h2><span class="s">${esc(x.tipoNombre||x.tipo||"")} · llegó ${esc(f(x.ca))} · el plan se entrega antes de ${esc(f(vence))}</span></div>${x.st==="nuevo"?`<span class="pill st-draft">Nuevo</span>`:`<span class="pill st-approved">Visto</span>`}</div>
+      <p style="margin:0 0 10px"><b>${esc(x.contacto?.nombre||"")}</b> · ${esc(x.contacto?.medio||"")}${x.web?` · ${esc(x.web)}`:""}</p>
+      <div class="row"><button class="btn sm" data-act="intakeToggle" data-id="${esc(x.id)}" aria-expanded="${open}">${open?"Ocultar respuestas":"Ver respuestas"}</button>${x.st==="nuevo"?`<button class="btn sm ghost" data-act="intakeSeen" data-id="${esc(x.id)}">Marcar como visto</button>`:""}${(x.archivos||[]).length&&!U?`<button class="btn sm ghost" data-act="intakeFiles" data-id="${esc(x.id)}">Ver ${x.archivos.length} archivo${x.archivos.length===1?"":"s"}</button>`:""}${/^https:\/\//.test(x.link||"")?`<a class="btn sm ghost" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir carpeta de Drive</a>`:""}</div>
+      ${U?`<ul style="margin:10px 0 0;padding-left:18px">${U.map(a=>`<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.n)}</a></li>`).join("")||`<li class="hint">No se pudieron abrir los archivos.</li>`}</ul><span class="hint">Los enlaces duran una hora.</span>`:""}
+      ${open?`${(x.cuentas||[]).length?`<h3 style="margin:18px 0 6px;font-size:14px">Cuentas</h3><div style="overflow-x:auto"><table class="htable"><tbody>${x.cuentas.map(c=>`<tr><td>${esc(c[0])}</td><td><b>${esc(c[1])}</b></td></tr>`).join("")}</tbody></table></div>`:""}${resp(x)}${(x.omitidos||[]).length?`<p class="hint">No se guardaron: ${esc(x.omitidos.join(", "))} (tipo no permitido o más de 8 MB).</p>`:""}`:""}
+     </article>`}).join("")}`;
 }
 async function loadVaultUsers(){try{const s=await S.rawdb.collection("vault_users").get();S.vusers=s.docs.map(d=>({uname:d.id,...d.data()})).sort((a,b)=>(a.role===b.role?0:a.role==="admin"?-1:1)||String(a.name).localeCompare(String(b.name)))}catch(e){S.vusers=[]}render()}
 
@@ -5854,6 +5872,10 @@ const A={
   pwToggle:b=>{const i=b.parentElement.querySelector("input");i.type=i.type==="password"?"text":"password";b.setAttribute("aria-label",i.type==="password"?"Mostrar contraseña":"Ocultar contraseña")},
   dlRecovery:()=>saveFile("brandloop-codigo-de-recuperacion.txt",new Blob([`Brandloop · código de recuperación de administradora\n\n${S.recoveryCode}\n\nGuárdalo en un lugar seguro. Sirve para recuperar el acceso a los datos si olvidas tu contraseña.`],{type:"text/plain"})),
   copyRecovery:async()=>{try{await blCopy(S.recoveryCode);toast("Código copiado")}catch(e){toast("No se pudo copiar; descárgalo")}},
+  intakeReload:()=>{S.intake=null;loadIntake();render()},
+  intakeToggle:b=>{S.intakeOpen=S.intakeOpen===b.dataset.id?null:b.dataset.id;render()},
+  intakeSeen:async b=>{const id=b.dataset.id;try{await S.rawdb.doc("intake/"+id).update({st:"visto",va:Date.now()});const x=(S.intake||[]).find(k=>k.id===id);if(x)x.st="visto"}catch(e){toast("No se pudo marcar")}render()},
+  intakeFiles:async b=>{const id=b.dataset.id;try{const r=await window.BL_FN("bl-intake",{mode:"urls",id});S.intakeUrls={...(S.intakeUrls||{}),[id]:r.archivos||[]}}catch(e){toast("No se pudieron abrir los archivos")}render()},
   recoveryDone:()=>{S.recoveryCode=null;S.gate=null;S.view="access";S.vusers=null;startData();render()},
   logout:async()=>{blSessClear();V.keys={};V.M=null;V.user=null;V.cache={};MRAW_SESSION=null;await BL_SIGNOUT();try{location.reload()}catch(e){S.gate="login";render()}},
   bulkUsers:async()=>{const us=S.vusers||[];const has=cid=>us.some(u=>u.role!=="admin"&&(u.brands||[]).includes(cid));const miss=S.clients.filter(k=>!has(k.id));if(!miss.length)return;
