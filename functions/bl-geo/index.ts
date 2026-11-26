@@ -1,0 +1,122 @@
+// Brandloop · Medición de visibilidad en IA por API (Claude y Gemini), con búsqueda web real.
+// La app manda las preguntas de la marca; la función hace cada pregunta tal cual a la IA,
+// saca en orden las empresas que nombra y devuelve el resultado. La app lo guarda (los docs van cifrados).
+// Una corrida por llamada: la app llama tres veces para mostrar el rango.
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const A_KEY = Deno.env.get("ANTHROPIC_API_KEY") || "";
+const G_KEY = Deno.env.get("GEMINI_API_KEY") || "";
+const API_VERSION = Deno.env.get("BL_API_VERSION") || "2026-10-21";
+const A_MODEL = Deno.env.get("BL_GEO_MODEL") || Deno.env.get("BL_MODEL") || "claude-sonnet-5-5";
+const X_MODEL = Deno.env.get("BL_GEO_EXTRACT_MODEL") || "claude-haiku-5-5";
+const G_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
+const MAX_DAY = Number(Deno.env.get("BL_GEO_MAX_DAY") || 30); // corridas por persona y día
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+const err = (code: string, message = "", s = 200) => json({ error: { code, message } }, s);
+const clean = (s: unknown, n: number) => String(s ?? "").slice(0, n);
+
+async function member(req: Request) {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!jwt) return null;
+  const { data } = await db.auth.getUser(jwt); if (!data?.user) return null;
+  const { data: m } = await db.from("members").select("uname,role,brands,disabled").eq("uid", data.user.id).maybeSingle();
+  return m && !m.disabled ? m : null;
+}
+async function quota(uname: string) {
+  const day = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10), path = `usage/geo/${uname}`;
+  const { data } = await db.from("docs").select("data").eq("path", path).maybeSingle();
+  const cur = data?.data || {}; const n = cur.day === day ? (Number(cur.n) || 0) : 0;
+  if (n >= MAX_DAY) return false;
+  await db.from("docs").upsert({ path, parent: "usage/geo", data: { day, n: n + 1 }, updated_at: new Date().toISOString() });
+  return true;
+}
+
+async function anthropic(body: unknown, ms = 120000) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "anthropic-version": API_VERSION, "content-type": "application/json", "x-api-key": A_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
+  const d: any = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Claude ${r.status}: ${String(d?.error?.message || "").slice(0, 200)}`);
+  return d;
+}
+
+// La pregunta va sola, sin instrucciones, como la escribiría una persona.
+// Sin user_location: la API no acepta GT como país; la pregunta ya nombra el país.
+async function askClaude(q: string, _country: string) {
+  const tools = [{ type: "web_search_20260209", name: "web_search", max_uses: 4 }];
+  const messages: any[] = [{ role: "user", content: q }];
+  let text = "", sources: string[] = [], searches = 0;
+  for (let i = 0; i < 4; i++) {
+    const d = await anthropic({ model: A_MODEL, max_tokens: 4000, output_config: { effort: "low" }, tools, messages });
+    searches += Number(d?.usage?.server_tool_use?.web_search_requests) || 0;
+    for (const c of d.content || []) {
+      if (c.type === "text") text += c.text;
+      if (c.type === "web_search_tool_result" && Array.isArray(c.content)) for (const s of c.content) if (s?.url) sources.push(s.url);
+    }
+    if (d.stop_reason === "refusal") throw new Error("Claude no respondió esta pregunta");
+    if (d.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: d.content });
+  }
+  return { text: text.trim(), sources: [...new Set(sources)].slice(0, 12), searches };
+}
+
+async function askGemini(q: string) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${G_MODEL}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": G_KEY }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: q }] }], tools: [{ google_search: {} }] }), signal: AbortSignal.timeout(120000) });
+  const d: any = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Gemini ${r.status}: ${String(d?.error?.message || "").slice(0, 200)}`);
+  const c = d?.candidates?.[0];
+  const text = (c?.content?.parts || []).map((p: any) => p.text || "").join("").trim();
+  const sources = (c?.groundingMetadata?.groundingChunks || []).map((g: any) => g?.web?.title || g?.web?.uri).filter(Boolean);
+  return { text, sources: [...new Set<string>(sources)].slice(0, 12), searches: (c?.groundingMetadata?.webSearchQueries || []).length };
+}
+
+// Mismo extractor para las dos IA: solo ordena lo que la respuesta ya dice, no agrega nada.
+async function extract(q: string, answer: string): Promise<string[]> {
+  if (!answer) return [];
+  const d = await anthropic({
+    model: X_MODEL, max_tokens: 1200,
+    output_config: { format: { type: "json_schema", schema: { type: "object", properties: { brands: { type: "array", items: { type: "string" } } }, required: ["brands"], additionalProperties: false } } },
+    system: "Recibes una pregunta y la respuesta que dio un asistente. Devuelve, en el orden en que aparecen por primera vez, las empresas o marcas que la respuesta presenta como opción para comprar o contratar lo que se pregunta (aseguradoras, asistencias, bancos o corredores que lo venden). Usa el nombre tal como está escrito, sin el nombre del producto o plan. No incluyas reguladores, gremios, medios, comparadores citados solo como fuente, ni nada que no esté en el texto. Máximo 12. Si no nombra ninguna, lista vacía.",
+    messages: [{ role: "user", content: `Pregunta: ${q}\n\nRespuesta:\n${answer.slice(0, 12000)}` }],
+  }, 60000);
+  const t = (d.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("");
+  try { const j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); return (Array.isArray(j.brands) ? j.brands : []).map(String).filter(Boolean).slice(0, 12); }
+  catch { return []; }
+}
+
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9&]+/g, " ").trim();
+const STOP = new Set(["seguros", "seguro", "aseguradora", "compania", "de", "la", "el", "guatemala", "s", "a"]);
+function position(ranking: string[], brand: string) {
+  const core = norm(brand).split(" ").filter((w) => w && !STOP.has(w));
+  if (!core.length) return 0;
+  const i = ranking.findIndex((r) => { const w = norm(r).split(" "); return core.every((c) => w.includes(c)); });
+  return i + 1;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const m = await member(req); if (!m) return err("not_granted", "Sin sesión", 401);
+  let b: any; try { b = await req.json(); } catch { return err("failed", "Cuerpo inválido", 400); }
+  const cid = clean(b.cid, 40);
+  if (!cid) return err("failed", "Falta la marca", 400);
+  if (m.role !== "admin" && !(m.brands || []).includes(cid)) return err("not_granted", "Sin acceso a esta marca", 403);
+  const engine = b.engine === "gemini" ? "Gemini" : "Claude";
+  if (b.mode === "estado") return json({ claude: !!A_KEY, gemini: !!G_KEY });
+  if (!A_KEY) return err("sin_clave", "Falta la clave de Claude en el servidor");
+  if (engine === "Gemini" && !G_KEY) return err("sin_clave", "Falta la clave de Gemini en el servidor");
+  const prompts = (Array.isArray(b.prompts) ? b.prompts : []).map((p: unknown) => clean(p, 300).trim()).filter(Boolean).slice(0, 12);
+  const brand = clean(b.brand, 80).trim();
+  if (!prompts.length || !brand) return err("failed", "Faltan las preguntas o el nombre de la marca", 400);
+  const country = /^[A-Z]{2}$/.test(String(b.country || "")) ? String(b.country) : "GT";
+  if (!(await quota(m.uname))) return err("rate_limited", "Límite diario de mediciones alcanzado");
+
+  const results = await Promise.all(prompts.map(async (prompt: string) => {
+    try {
+      const a = engine === "Gemini" ? await askGemini(prompt) : await askClaude(prompt, country);
+      const ranking = await extract(prompt, a.text);
+      return { prompt, ranking, brandPos: position(ranking, brand), answer: a.text.slice(0, 2500), sources: a.sources, searches: a.searches };
+    } catch (e: any) { return { prompt, ranking: [], brandPos: 0, error: String(e?.message || e).slice(0, 200) }; }
+  }));
+  if (results.every((r: any) => r.error)) return err("failed", (results[0] as any).error);
+  return json({ engine, model: engine === "Gemini" ? G_MODEL : A_MODEL, results });
+});

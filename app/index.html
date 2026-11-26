@@ -3570,14 +3570,14 @@ function viewGeo(c){
   const gr=S.geoRun;
   return `<section class="greet"><div class="hello"><h1>IA Search</h1><p class="sub">Dónde apareces cuando alguien le pregunta a una IA por tu categoría, y dónde aparece tu competencia.</p></div>
    <div class="kpi"><span class="lbl">Visibilidad en IA</span><span class="num">${avg==null?"—":avg+"%"}</span></div>
-   <button class="btn ink lg" data-act="geoClaude" ${S.sample&&!S.sampleOff&&S.canWrite&&prompts.length&&!gr.running?"":"disabled"}>${ic("spark")} Medir en Claude ahora</button></section>
-   ${gr.running?`<div class="thinkrow thinking">${loopSvg()} Preguntando a Claude ${prompts.length} búsquedas de tu categoría… <button class="btn sm" data-act="stopGeo">${ic("stop")} Detener</button></div>`:""}
+   <button class="btn ink lg" data-act="geoClaude" ${S.canWrite&&prompts.length&&!gr.running?"":"disabled"}>${ic("spark")} Medir en Claude y Gemini</button></section>
+   ${gr.running?`<div class="thinkrow thinking">${loopSvg()} ${esc(gr.label||"Preguntando a las IA")} · ${prompts.length} búsquedas, tres veces cada una. Tarda unos minutos… <button class="btn sm" data-act="stopGeo">${ic("stop")} Detener</button></div>`:""}
    ${gr.error?`<p class="hint" style="color:var(--bad)">${esc(gr.error)}</p>`:""}
    <section class="home" style="--cols:minmax(0,1fr) minmax(280px,380px)">
    <article class="panel"><div class="ph"><div class="t"><h2>Tu posición por búsqueda</h2><span class="s">#1 es la primera marca que menciona la IA · — no apareces</span></div>${S.canWrite?`<button class="btn sm" data-act="geoManual">${S.geoManual?"Cerrar":"Registrar otra IA"}</button>`:""}</div>
     ${S.geoManual?geoManualForm(c,prompts):""}
-    ${prompts.length?`<div class="inner cal-wrap"><table class="ptable"><thead><tr><th>Búsqueda</th>${engines.map(e=>`<th class="num">${esc(e)}</th>`).join("")||"<th>Sin mediciones</th>"}</tr></thead><tbody>${prompts.map(q=>`<tr><td>${esc(q)}</td>${engines.map(e=>{const x=(last[e].results||[]).find(r=>r.prompt===q);const p=x?.brandPos||0;const others=(x?.ranking||[]).slice(0,3).join(", ");return `<td class="num" title="${esc(others?"Mencionó: "+others:"")}"><span class="rank ${p===1?"r1":p&&p<=3?"r3":p?"rn":"r0"}">${p?"#"+p:"—"}</span></td>`}).join("")||`<td class="hint">Pulsa Medir en Claude ahora</td>`}</tr>`).join("")}</tbody></table></div>`:`<p class="hint">Agrega las búsquedas que haría tu cliente ideal.</p>`}
-    ${engines.length?`<p class="hint">Última medición: ${engines.map(e=>esc(e)+" "+esc(fmtTs(last[e].createdAt))).join(" · ")}. La medición en Claude usa lo que el modelo sabe; las otras IA se registran a mano.</p>`:""}</article>
+    ${prompts.length?`<div class="inner cal-wrap"><table class="ptable"><thead><tr><th>Búsqueda</th>${engines.map(e=>`<th class="num">${esc(e)}</th>`).join("")||"<th>Sin mediciones</th>"}</tr></thead><tbody>${prompts.map(q=>`<tr><td>${esc(q)}</td>${engines.map(e=>{const x=(last[e].results||[]).find(r=>r.prompt===q);const g=geoRange(e,last[e],q);const p=g.best;const others=(x?.ranking||[]).slice(0,3).join(", ");return `<td class="num" title="${esc((g.note?g.note+". ":"")+(others?"Mencionó: "+others:""))}"><span class="rank ${p===1?"r1":p&&p<=3?"r3":p?"rn":"r0"}">${esc(g.text)}</span></td>`}).join("")||`<td class="hint">Pulsa Medir en Claude y Gemini</td>`}</tr>`).join("")}</tbody></table></div>`:`<p class="hint">Agrega las búsquedas que haría tu cliente ideal.</p>`}
+    ${engines.length?`<p class="hint">Última medición: ${engines.map(e=>esc(e)+" "+esc(fmtTs(last[e].createdAt))).join(" · ")}. Claude y Gemini se preguntan tres veces cada uno y ves el rango; las otras IA se registran a mano.</p>`:""}</article>
    <div class="stack"><article class="panel"><div class="ph"><div class="t"><h2>Tú vs competencia</h2><span class="s">Menciones en las respuestas medidas</span></div></div>
     <div class="inner" style="display:flex;flex-direction:column;gap:12px">${engines.length?sov.sort((a,b)=>b[1]-a[1]).map(([n,m,t])=>`<div class="obj"><div class="top2"><b>${esc(n)}${n===c.name?' <span class="chip" style="padding:1px 8px">Tú</span>':""}</b><span class="pct">${m}/${t}</span></div><div class="bar"><i style="width:${Math.round(m/maxM*100)}%;${n===c.name?"":"background:var(--faint)"}"></i></div></div>`).join(""):`<p class="hint">Todavía no hay mediciones.</p>`}</div></article>
     ${hist.length>1?`<article class="panel"><div class="ph"><div class="t"><h2>Evolución en Claude</h2></div></div><div class="inner">${sparkline(hist,"%")}</div></article>`:""}
@@ -3591,15 +3591,30 @@ function geoManualForm(c,prompts){
    ${prompts.map((q,i)=>`<div class="row"><div class="field" style="flex:3 1 260px"><label for="gm-r-${i}">${esc(q)}</label><input type="text" id="gm-r-${i}" data-draft="gm-r-${i}" placeholder="Marcas que mencionó, en orden, separadas por coma"></div><div class="field" style="flex:0 1 110px"><label for="gm-p-${i}">Tu lugar</label><input type="number" min="0" max="20" id="gm-p-${i}" data-draft="gm-p-${i}" placeholder="0"></div></div>`).join("")}
    <div class="row"><button class="btn ink sm">Guardar medición</button></div></form>`;
 }
+/* Rango de la última tanda: si la IA se midió varias veces seguidas, muestra de qué puesto a qué puesto salió la marca */
+function geoRange(engine,lastRun,q){
+  const runs=lastRun.batch?S.geo.filter(r=>r.engine===engine&&r.batch===lastRun.batch):[lastRun];
+  const ps=runs.map(r=>((r.results||[]).find(x=>x.prompt===q)||{}).brandPos||0);
+  const hit=ps.filter(Boolean);if(!hit.length)return {best:0,text:"—",note:runs.length>1?`No apareció en ${runs.length} corridas`:""};
+  const lo=Math.min(...hit),hi=Math.max(...hit);
+  return {best:lo,text:lo===hi?"#"+lo:"#"+lo+"–"+hi,note:runs.length>1?`Apareció en ${hit.length} de ${runs.length} corridas`:""};
+}
+/* Medición por API: la función bl-geo hace cada pregunta tal cual a Claude y a Gemini; aquí se guarda cada corrida */
 async function geoClaude(){
   const c=client();const prompts=(c.geoPrompts||[]).slice(0,12);if(!prompts.length)return;
-  S.geoRun={running:true,error:null,ctl:new AbortController()};render();
-  const q=`Actúa como un asistente de IA que responde a una persona en Guatemala. Para cada pregunta, lista en orden (de más a menos recomendada, máximo 8) las empresas, marcas o productos concretos que mencionarías en tu respuesta. Solo nombres reales que conozcas; no inventes. Si no conoces opciones para una pregunta, deja la lista vacía.\n\nPreguntas:\n${prompts.map((p,i)=>`${i+1}. ${p}`).join("\n")}\n\nResponde SOLO con JSON: {"answers":[{"q":1,"brands":["..."]}]}`;
-  try{const d=await S.sample.json(q,{signal:S.geoRun.ctl.signal,cache:false});const ans=Array.isArray(d?.answers)?d.answers:[];
-    const results=prompts.map((p,i)=>{const a=ans.find(x=>Number(x.q)===i+1)||ans[i]||{};const ranking=(Array.isArray(a.brands)?a.brands:[]).map(String).slice(0,8);return {prompt:p,ranking,brandPos:matches(ranking,c.name)}});
-    await write(()=>col("geo").add({engine:"Claude",results,createdAt:Date.now(),createdBy:myId()}),"Medición guardada");
-  }catch(e){if(e&&e.code!=="cancelled")S.geoRun.error=sampleMsg(e.code);if(e&&HIDE.includes(e.code))S.sampleOff=true}
-  finally{S.geoRun.running=false;S.geoRun.ctl=null;render()}
+  const st={stop:false};S.geoRun={running:true,error:null,label:"",ctl:{abort:()=>{st.stop=true;S.geoRun.label="Deteniendo…";render()}}};render();
+  const batch=Date.now().toString(36),fails=[];let saved=0;
+  const one=async engine=>{
+    try{const d=await window.BL_FN("bl-geo",{cid:S.cid,engine:engine.toLowerCase(),brand:c.name,prompts});
+      const results=(d.results||[]).filter(r=>!r.error).map(r=>({prompt:r.prompt,ranking:(r.ranking||[]).slice(0,12),brandPos:r.brandPos||0,searches:r.searches||0}));
+      if(!results.length)throw {code:"failed"};
+      await col("geo").add({engine,results,createdAt:Date.now(),createdBy:myId(),via:"api",model:d.model||"",batch});saved++;
+    }catch(e){if(!fails.includes(engine))fails.push(engine)}
+  };
+  try{for(let i=1;i<=3&&!st.stop;i++){S.geoRun.label=`Preguntando a Claude y a Gemini, corrida ${i} de 3`;render();await Promise.all(["Claude","Gemini"].map(one))}
+    if(saved)toast("Medición guardada");
+    if(fails.length)S.geoRun.error=`No se pudo completar la medición en ${fails.join(" ni en ")}. Intenta más tarde.`;
+  }finally{S.geoRun.running=false;S.geoRun.ctl=null;render()}
 }
 
 /* ---------- pipeline ---------- */
