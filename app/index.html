@@ -3606,6 +3606,9 @@ async function geoClaude(){
   const batch=Date.now().toString(36),fails=[];let saved=0;
   const one=async engine=>{
     try{const d=await window.BL_FN("bl-geo",{cid:S.cid,engine:engine.toLowerCase(),brand:c.name,prompts});
+      /* cuentas nuevas de OpenAI aceptan pocas preguntas por minuto: las que rebotan se repiten de una en una */
+      for(const f of (d.results||[]).filter(r=>r.error&&/429|rate limit/i.test(r.error))){if(st.stop)break;await new Promise(r=>setTimeout(r,66000));
+        try{const d2=await window.BL_FN("bl-geo",{cid:S.cid,engine:engine.toLowerCase(),brand:c.name,prompts:[f.prompt]});const ok=(d2.results||[])[0];if(ok&&!ok.error)Object.assign(f,ok,{error:null})}catch(e){}}
       const results=(d.results||[]).filter(r=>!r.error).map(r=>({prompt:r.prompt,ranking:(r.ranking||[]).slice(0,12),brandPos:r.brandPos||0,searches:r.searches||0}));
       if(!results.length)throw {code:"failed"};
       await col("geo").add({engine,results,createdAt:Date.now(),createdBy:myId(),via:"api",model:d.model||"",batch});saved++;
