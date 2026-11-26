@@ -1817,7 +1817,10 @@ async function vaultMigrate(){
 async function autoOn(id){const r=S.rawdb.doc("config/autocontent");try{const g=await r.get();if(g.exists){const b=g.data().brands||{};if(!b[id])await r.update({brands:{[id]:{on:true,seededAt:0,lastWeek:""}}})}else await r.set({brands:{[id]:{on:true,seededAt:0,lastWeek:""}}})}catch(e){}}
 async function vaultNewBrand(cid){
   if(!V.enabled)return;if(!V.M)throw {code:"locked",message:"Solo una cuenta administradora puede crear marcas"};
-  const kb=rnd(32);const w=await aesEnc(V.M,kb,"brandkey:"+cid);await S.rawdb.doc("vault/keys").update({[cid]:w});V.keys[cid]=await importK(kb);setTimeout(()=>agentKeysSync(),300);
+  const kb=rnd(32);const w=await aesEnc(V.M,kb,"brandkey:"+cid);await S.rawdb.doc("vault/keys").update({[cid]:w});V.keys[cid]=await importK(kb);
+  /* la sesión guardada también recibe la llave: sin esto la marca nueva desaparece al recargar hasta volver a iniciar sesión */
+  try{const o=JSON.parse(sessionStorage.getItem(BL_SS)||"null");if(o){o.keys=o.keys||{};o.keys[cid]=b64(kb);sessionStorage.setItem(BL_SS,JSON.stringify(o))}}catch(e){}
+  setTimeout(()=>agentKeysSync(),300);
 }
 async function agentKeysSync(){try{if(!V.M)return;const cf=await S.rawdb.doc("config/agent").get();if(!cf.exists)return;const a=cf.data();if(!a.pub||!a.kid)return;
   const pk=await crypto.subtle.importKey("jwk",{kty:"RSA",n:a.pub.n,e:a.pub.e,alg:"RSA-OAEP-256",ext:true},{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
