@@ -1,4 +1,4 @@
-// Brandloop · Medición de visibilidad en IA por API (Claude y Gemini), con búsqueda web real.
+// Brandloop · Medición de visibilidad en IA por API (Claude, Gemini y ChatGPT), con búsqueda web disponible.
 // La app manda las preguntas de la marca; la función hace cada pregunta tal cual a la IA,
 // saca en orden las empresas que nombra y devuelve el resultado. La app lo guarda (los docs van cifrados).
 // Una corrida por llamada: la app llama tres veces para mostrar el rango.
@@ -11,6 +11,8 @@ const API_VERSION = Deno.env.get("BL_API_VERSION") || "2026-10-21";
 const A_MODEL = Deno.env.get("BL_GEO_MODEL") || Deno.env.get("BL_MODEL") || "claude-sonnet-5-5";
 const X_MODEL = Deno.env.get("BL_GEO_EXTRACT_MODEL") || "claude-haiku-5-5";
 const G_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
+const O_KEY = Deno.env.get("OPENAI_API_KEY") || "";
+const O_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-5";
 const MAX_DAY = Number(Deno.env.get("BL_GEO_MAX_DAY") || 30); // corridas por persona y día
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
@@ -70,7 +72,19 @@ async function askGemini(q: string) {
   return { text, sources: [...new Set<string>(sources)].slice(0, 12), searches: (c?.groundingMetadata?.webSearchQueries || []).length };
 }
 
-// Mismo extractor para las dos IA: solo ordena lo que la respuesta ya dice, no agrega nada.
+async function askOpenAI(q: string) {
+  const r = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${O_KEY}` }, body: JSON.stringify({ model: O_MODEL, input: q, tools: [{ type: "web_search" }] }), signal: AbortSignal.timeout(120000) });
+  const d: any = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`ChatGPT ${r.status}: ${String(d?.error?.message || "").slice(0, 200)}`);
+  let text = "", searches = 0; const sources: string[] = [];
+  for (const o of d.output || []) {
+    if (o.type === "web_search_call") searches++;
+    if (o.type === "message") for (const c of o.content || []) if (c.type === "output_text") { text += c.text || ""; for (const a of c.annotations || []) if (a?.url) sources.push(a.url); }
+  }
+  return { text: text.trim(), sources: [...new Set(sources)].slice(0, 12), searches };
+}
+
+// Mismo extractor para las tres IA: solo ordena lo que la respuesta ya dice, no agrega nada.
 async function extract(q: string, answer: string): Promise<string[]> {
   if (!answer) return [];
   const d = await anthropic({
@@ -100,10 +114,11 @@ Deno.serve(async (req) => {
   const cid = clean(b.cid, 40);
   if (!cid) return err("failed", "Falta la marca", 400);
   if (m.role !== "admin" && !(m.brands || []).includes(cid)) return err("not_granted", "Sin acceso a esta marca", 403);
-  const engine = b.engine === "gemini" ? "Gemini" : "Claude";
-  if (b.mode === "estado") return json({ claude: !!A_KEY, gemini: !!G_KEY });
+  const engine = b.engine === "gemini" ? "Gemini" : b.engine === "chatgpt" ? "ChatGPT" : "Claude";
+  if (b.mode === "estado") return json({ claude: !!A_KEY, gemini: !!G_KEY, chatgpt: !!O_KEY });
   if (!A_KEY) return err("sin_clave", "Falta la clave de Claude en el servidor");
   if (engine === "Gemini" && !G_KEY) return err("sin_clave", "Falta la clave de Gemini en el servidor");
+  if (engine === "ChatGPT" && !O_KEY) return err("sin_clave", "Falta la clave de ChatGPT en el servidor");
   const prompts = (Array.isArray(b.prompts) ? b.prompts : []).map((p: unknown) => clean(p, 300).trim()).filter(Boolean).slice(0, 12);
   const brand = clean(b.brand, 80).trim();
   if (!prompts.length || !brand) return err("failed", "Faltan las preguntas o el nombre de la marca", 400);
@@ -112,11 +127,11 @@ Deno.serve(async (req) => {
 
   const results = await Promise.all(prompts.map(async (prompt: string) => {
     try {
-      const a = engine === "Gemini" ? await askGemini(prompt) : await askClaude(prompt, country);
+      const a = engine === "Gemini" ? await askGemini(prompt) : engine === "ChatGPT" ? await askOpenAI(prompt) : await askClaude(prompt, country);
       const ranking = await extract(prompt, a.text);
       return { prompt, ranking, brandPos: position(ranking, brand), answer: a.text.slice(0, 2500), sources: a.sources, searches: a.searches };
     } catch (e: any) { return { prompt, ranking: [], brandPos: 0, error: String(e?.message || e).slice(0, 200) }; }
   }));
   if (results.every((r: any) => r.error)) return err("failed", (results[0] as any).error);
-  return json({ engine, model: engine === "Gemini" ? G_MODEL : A_MODEL, results });
+  return json({ engine, model: engine === "Gemini" ? G_MODEL : engine === "ChatGPT" ? O_MODEL : A_MODEL, results });
 });
