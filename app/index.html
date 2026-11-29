@@ -238,6 +238,10 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
 .totals{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-variant-numeric:tabular-nums}
 .totals .big{font:500 28px var(--display)}
 
+.docdrop{display:flex;flex-direction:column;gap:4px;padding:26px 22px;border:1.5px dashed var(--line);border-radius:var(--r-md);cursor:pointer;color:var(--muted);transition:border-color .15s,background .15s}.docdrop b{color:var(--ink,inherit)}.docdrop:hover,.docdrop.over,.docdrop:focus-within{border-color:var(--accent,#f2620a);background:color-mix(in srgb,var(--accent,#f2620a) 6%,transparent)}.docdrop.has{border-style:solid}
+.doclist{display:flex;flex-direction:column}.docrow{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.docrow:first-child{border-top:0}.docrow .dt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.docframe{width:100%;height:78vh;border:0;border-radius:var(--r-md);background:#e9ebef}
+@media (max-width:640px){.docrow{flex-direction:column}}
 .empty{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;border:1.5px dashed var(--line);border-radius:var(--r-md);color:var(--muted)}
 .empty b{color:var(--fg);font-size:16px}
 .hint{font-size:12.5px;color:var(--muted)}
@@ -1417,7 +1421,7 @@ const GROUPS_ALL=[
   ["market","Mercado","trends",[["trends:sector","Tendencias del mercado"],["comp","Competencia"],["innovation","Oportunidades de negocio"],["geo","IA Search"]]],
   ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["pauta","Estrategia de pauta"],["ads","Pauta"],["organic","Métricas orgánicas"],["trends:social","Tendencias en redes"],["mc","Masterclass"]]],
   ["ads","Campañas","ads",[["campaigns","Campañas y eventos"],["email","Email marketing"],["events","Eventos y asociaciones"]]],
-  ["brandg","Marca","brand",[["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["prodstory","Historias por producto"],["web","Página web"],["people","Perfiles profesionales"]]],
+  ["brandg","Marca","brand",[["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["docs","Documentos con la marca"],["prodstory","Historias por producto"],["web","Página web"],["people","Perfiles profesionales"]]],
   ["sales","Ventas","pipe",[["pipe","Pipeline"],["track","Trackers"],["export","Documentos"]]],
   ["ai","Equipo de IA","spark",[["office","Oficina de agentes"],["agents","Agentes"],["loop","Pregúntale"]]]
 ];
@@ -1439,7 +1443,7 @@ const MODULES=[
   ["social","Social Media","Calendario del mes, parrilla diaria, carruseles y videos.","El equipo propone la parrilla cada semana a partir del plan y las tendencias; nada se publica sin tu aprobación.",["cal","posts","mc","organic","trends:social"],true],
   ["pauta","Pauta","Campañas pagadas en Meta: cuánto se invierte y qué rinde.","Se lee el gasto y los resultados reales de Meta; puedes pausar o activar campañas desde aquí y el equipo propone ajustes.",["pauta","ads"],true],
   ["campaigns","Campañas y email","Campañas por evento o lanzamiento y correos a tu base.","Se proponen campañas ligadas al plan; los correos se redactan y tú decides si salen.",["campaigns","email","events"],true],
-  ["brand","Marca","Perfil, identidad visual, historias por producto, página web y perfiles de LinkedIn.","La identidad de la marca es la base de todo lo demás: el equipo la usa para que cada pieza suene a ti.",["brand","identity","mockups","prodstory","web","people"],false],
+  ["brand","Marca","Perfil, identidad visual, historias por producto, página web y perfiles de LinkedIn.","La identidad de la marca es la base de todo lo demás: el equipo la usa para que cada pieza suene a ti.",["brand","identity","mockups","docs","prodstory","web","people"],false],
   ["sales","Ventas","Pipeline de prospectos, indicadores y documentos.","Se registran los prospectos y su etapa; los indicadores se cruzan con el resto para medir resultados.",["pipe","track","export"],false],
   ["office","Equipo de IA","La oficina de agentes: quién hace qué y las entregas por aprobar.","Los agentes trabajan de madrugada y dejan todo listo para tu revisión.",["office","agents","loop"],true]
 ];
@@ -1621,6 +1625,7 @@ function bodyView(c){
       return `<section class="greet"><div class="hello"><h1>Email marketing</h1><p class="sub">Campañas de correo de ${esc(c.name)}: cuántos se enviaron, cuántos respondieron y quiénes son.</p></div></section>${(S.emailcamps||[]).length?S.emailcamps.map(emailCampPanel).join(""):""}${emailIdeasPanel(c)}`;
     case "identity": return viewIdentity(c);
     case "mockups": return viewMockups(c);
+    case "docs": return viewDocs(c);
     case "campaigns": return viewCampaigns(c);
     case "audience": return viewAudience(c);
     case "invest": return viewInvest(c);
@@ -1742,7 +1747,7 @@ function trackerCard(){
 let MRAW_SESSION=null;
 const V={enabled:false,meta:null,keys:{},M:null,user:null,cache:{}};
 const KDF_ITERS=600000;
-const SECRET_COLS=new Set(["posts","people","lposts","tasks","deals","metrics","plan","campaigns","ads","geo","organic","emailcamps","wishes"]);
+const SECRET_COLS=new Set(["posts","people","lposts","tasks","deals","metrics","plan","campaigns","ads","geo","organic","emailcamps","wishes","documents"]);
 const SECRET_DOCS=new Set(["finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
 const PUBLIC_CLIENT=new Set(["name","short","industry","country","countries","website","lang","order","color","logoUrl","logoOnDark","trendTags","createdAt","tagline","fonts","palette","portalUrl","updatedAt"]);
 const te=new TextEncoder(),td=new TextDecoder();
@@ -5620,6 +5625,66 @@ async function research(task){const c=client();const pais=geoCtry(c);if(!c||!pai
     await write(()=>col("research").add({task,country:pais,data:d.data,fuentes:d.fuentes||[],model:d.model||"",deep:!!S.resDeep,at:Date.now(),createdBy:myId()}),"Investigación guardada");
   }catch(e){S.resRun.error=e&&e.code==="sin_clave"?"Falta conectar Perplexity en el servidor.":e&&e.code==="rate_limited"?"Llegaste al límite de investigaciones de hoy.":(e&&e.message)||"No se pudo investigar."}
   finally{S.resRun.running=false;render()}}
+/* ---------- documentos con la marca (función bl-documento) ----------
+   Se sube un documento o presentación en borrador y vuelve con el diseño de la marca, en HTML y PDF.
+   El texto no se cambia: la función solo reconoce títulos, listas, tablas e imágenes y les da forma. */
+const DOC_EXT=/\.(docx|pptx|pdf|txt|md)$/i;
+const DOC_K={doc:["Documento","Hoja A4 vertical: propuestas, informes, alcances, actas."],deck:["Presentación","Láminas 16:9: cada título del original abre una lámina."]};
+function viewDocs(c){
+  const R=S.docRun||{};const k=S.docKind||"doc";const f=S.docFile;const mine=(S.documents||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
+  const open=S.docOpen&&mine.find(x=>x.id===S.docOpen.id);
+  return `<section class="greet"><div class="hello"><h1>Documentos con la marca</h1><p class="sub">Suba un documento o una presentación en borrador y le devolvemos ${esc(c.name)} en limpio: con su logo, sus colores y sus letras, en HTML y en PDF. El texto no se cambia.</p></div></section>
+   <article class="panel"><div class="ph"><div class="t"><h2>Nuevo documento</h2><span class="s">Word, PowerPoint, PDF o texto. También puede pegar el texto.</span></div></div>
+    <div class="filters" role="group" aria-label="Tipo">${Object.entries(DOC_K).map(([v,[l]])=>`<button data-act="docKind" data-v="${v}" aria-pressed="${k===v}">${l}</button>`).join("")}</div>
+    <p class="hint" style="margin:8px 0 14px">${esc(DOC_K[k][1])}</p>
+    <label class="docdrop${f?" has":""}" id="doc-drop" for="doc-in" tabindex="0" role="button">${f?`<b>${esc(f.name)}</b><span>${(f.size/1024/1024).toFixed(1)} MB · listo para darle formato</span>`:`<b>Arrastre aquí el archivo o haga clic para elegirlo</b><span>.docx, .pptx, .pdf, .txt o .md · hasta 10 MB</span>`}</label>
+    <input type="file" id="doc-in" accept=".docx,.pptx,.pdf,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,text/plain" hidden>
+    ${f?`<div class="row" style="margin-top:8px"><button class="btn sm" data-act="docClear">Quitar archivo</button></div>`:`<div class="field" style="margin-top:14px"><label for="doc-text">O pegue el texto</label><textarea id="doc-text" data-draft="doc-text" rows="5" placeholder="Use # para títulos y - para listas si quiere marcarlos; si no, se reconocen solos.">${esc(S.drafts["doc-text"]||"")}</textarea></div>`}
+    <div class="field"><label for="doc-title">Título de la portada <span class="hint">(opcional; si lo deja vacío se toma del documento)</span></label><input type="text" id="doc-title" data-draft="doc-title" value="${esc(S.drafts["doc-title"]||"")}"></div>
+    <div class="row"><button class="btn ink" data-act="docMake" ${R.running||!S.canWrite?"disabled":""}>Darle formato de ${esc(c.name)}</button></div>
+    ${R.running?`<div class="thinkrow thinking">${loopSvg()} Dando formato… suele tardar menos de un minuto.</div>`:""}${R.error?`<p class="hint" style="color:var(--bad)">${esc(R.error)}</p>`:""}
+   </article>
+   ${open?docPreview(open):""}
+   ${mine.length?`<article class="panel"><div class="ph"><div class="t"><h2>Documentos de ${esc(c.name)}</h2><span class="s">${mine.length} ${mine.length===1?"documento":"documentos"}</span></div></div><div class="doclist">${mine.map(d=>docCard(d)).join("")}</div></article>`:emptyBox("Aún no hay documentos de "+c.name,"El primero que suba aparecerá aquí, listo para ver y descargar.")}`}
+function docCard(d){const t=d.kind==="deck"?"Presentación":"Documento";
+  return `<div class="docrow"><div class="dt"><b>${esc(d.title||"Sin título")}</b><span class="hint">${t} · ${d.pages||"?"} ${d.kind==="deck"?"láminas":"páginas"} · ${esc(fmtTs(d.at))}${d.fileName?" · de "+esc(d.fileName):""}</span>
+   ${(d.avisos||[]).length?`<details><summary class="hint">Qué se ajustó (${d.avisos.length})</summary><ul class="hint" style="margin:6px 0 0 18px">${d.avisos.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></details>`:""}</div>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ink" data-act="docView" data-id="${esc(d.id)}">Ver</button><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pdf">${ic("export")} PDF</button><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="html">${ic("export")} HTML</button>${S.canWrite?`<button class="btn sm" data-act="docDel" data-id="${esc(d.id)}" aria-label="Borrar ${esc(d.title||"")}">Borrar</button>`:""}</div></div>`}
+function docPreview(d){const h=S.docOpen.html;
+  return `<article class="panel"><div class="ph"><div class="t"><span class="eyebrow">${d.kind==="deck"?"Presentación":"Documento"}</span><h2>${esc(d.title||"")}</h2></div><div class="row" style="gap:6px"><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pdf">${ic("export")} Descargar PDF</button><button class="btn sm" data-act="docClose" aria-label="Cerrar vista">${ic("x")}</button></div></div>
+   ${h?`<iframe class="docframe" title="Vista de ${esc(d.title||"documento")}" sandbox="allow-scripts" srcdoc="${esc(h)}"></iframe>`:`<div class="thinkrow thinking">${loopSvg()} Abriendo…</div>`}</article>`}
+function docPick(f){if(!f)return;if(!DOC_EXT.test(f.name)){toast("Ese formato no se puede leer. Guárdelo como Word (.docx), PowerPoint (.pptx) o PDF.");return}
+  if(f.size>10*1024*1024){toast("El archivo pesa más de 10 MB.");return}
+  S.docFile=f;if(/\.pptx$/i.test(f.name)&&!S.docKind)S.docKind="deck";S.docRun=null;render()}
+const docB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(f)});
+// El logo para fondo oscuro como PNG (el PDF no lee SVG). Si solo hay logo a color, se pasa a blanco.
+async function docLogo(c){const lf=c.logoOnDark?{url:c.logoOnDark,w:false}:c.id==="isicare"?{url:"https://uejlnwahphvzdghroyzm.supabase.co/storage/v1/object/public/assets/legacy/f851dbcaa5b2d02849a983883c7b016a",w:false}:c.logoUrl?{url:c.logoUrl,w:true}:null;
+  if(!lf)return "";const im=await stImg(lf.url);if(!im)return "";
+  try{const H=240,nw=im.naturalWidth||600,nh=im.naturalHeight||200,W=Math.max(1,Math.round(H*nw/nh));const cv=document.createElement("canvas");cv.width=Math.min(W,1600);cv.height=H;const x=cv.getContext("2d");x.drawImage(im,0,0,cv.width,cv.height);
+    if(lf.w){const d=x.getImageData(0,0,cv.width,cv.height);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=255}x.putImageData(d,0,0)}
+    return cv.toDataURL("image/png")}catch(e){return ""}}
+async function docMake(){const c=client();if(!c||!window.BL_FN)return;const f=S.docFile;const txt=(S.drafts["doc-text"]||"").trim();
+  if(!f&&!txt){S.docRun={error:"Suba un archivo o pegue el texto."};render();return}
+  S.docRun={running:true};render();
+  try{const body={cid:c.id,kind:S.docKind||"doc",title:(S.drafts["doc-title"]||"").trim(),brand:{name:c.name,logoUrl:c.logoUrl||"",logoOnDark:c.logoOnDark||"",color:c.color||"",palette:c.palette||[],fonts:c.fonts||{}},logo_png:await docLogo(c)};
+    if(f)body.file={name:f.name,b64:await docB64(f)};else body.text=txt;
+    const d=await window.BL_FN("bl-documento",body);if(!d||!d.id)throw {message:"No se pudo dar formato."};
+    await write(()=>col("documents").doc(d.id).set({kind:d.kind,title:d.title,subtitle:d.subtitle||"",pages:d.paginas,avisos:d.avisos||[],fileName:f?f.name:"",at:Date.now(),createdBy:myId()}),"Documento listo");
+    S.docOpen={id:d.id,html:d.html};S.docFile=null;S.drafts["doc-text"]="";S.drafts["doc-title"]="";S.docRun=null;
+  }catch(e){S.docRun={error:e&&e.code==="not_granted"?"Su usuario no tiene acceso a esta marca.":e&&e.code==="formato"?"Ese formato no se puede leer. Guárdelo como Word (.docx), PowerPoint (.pptx) o PDF.":e&&e.code==="vacio"?"No se encontró texto en el archivo. Si es un PDF escaneado, súbalo en Word o pegue el texto.":e&&e.code==="muy_grande"?"El archivo pesa demasiado.":(e&&e.message)||"No se pudo dar formato. Intente otra vez."}}
+  finally{if(S.docRun)S.docRun.running=false;render()}}
+async function docView(id){const c=client();if(!c)return;if(S.docOpen?.id===id){S.docOpen=null;render();return}
+  S.docOpen={id,html:""};render();try{const d=await window.BL_FN("bl-documento",{cid:c.id,mode:"html",id});if(S.docOpen?.id===id){S.docOpen.html=d.html||"";render()}}catch(e){S.docOpen=null;toast("No se pudo abrir el documento.");render()}}
+async function docGet(id,kind){const c=client();const d=(S.documents||[]).find(x=>x.id===id);if(!c||!d)return;
+  try{const r=await window.BL_FN("bl-documento",{cid:c.id,mode:"enlaces",id,title:d.title||"Documento"});const u=r[kind+"_bajar"];if(!u)throw 0;
+    const a=document.createElement("a");a.href=u;a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}catch(e){toast("No se pudo descargar. Intente otra vez.")}}
+async function docDel(id){const c=client();const d=(S.documents||[]).find(x=>x.id===id);if(!c||!d)return;if(!confirm(`¿Borrar «${d.title||"este documento"}»? Se borran el HTML y el PDF.`))return;
+  try{await window.BL_FN("bl-documento",{cid:c.id,mode:"borrar",id})}catch(e){}
+  if(S.docOpen?.id===id)S.docOpen=null;await write(()=>col("documents").doc(id).delete(),"Documento borrado")}
+(function(){const over=e=>{const z=e.target.closest&&e.target.closest("#doc-drop");if(!z)return;e.preventDefault();z.classList.add("over")};
+ document.addEventListener("dragover",over);document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest("#doc-drop");if(z)z.classList.remove("over")});
+ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.id==="doc-drop"){e.preventDefault();document.getElementById("doc-in")?.click()}});
+ document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest("#doc-drop");if(!z)return;e.preventDefault();z.classList.remove("over");const f=e.dataTransfer?.files?.[0];if(f)docPick(f)})})();
 function compForm(){
   return `<form class="panel" data-form="comp"><div class="ph"><div class="t"><h2>Nuevo competidor</h2><span class="s">Un punto por línea</span></div><button type="button" class="x" data-act="toggleComp" aria-label="Cerrar">${ic("x")}</button></div>
    <div class="field"><label for="cp-type">Tipo</label><select id="cp-type" data-draft="cp-type"><option value="directa" ${S.drafts["cp-type"]==="indirecta"?"":"selected"}>Directa: ofrece lo mismo al mismo cliente</option><option value="indirecta" ${S.drafts["cp-type"]==="indirecta"?"selected":""}>Indirecta: otra forma de resolver la misma necesidad</option></select></div>
@@ -5854,7 +5919,7 @@ async function autopilot(id){
 function selectClient(id){setTimeout(()=>runImports(),1500);setTimeout(()=>autopilot(id),6500);
   if(!id||!S.db) return;
   stopSubs(); closeOffice(true); S.cid=id; lsSet("bl-client",id); S.ofTasks=null; S.ofPub=null; S.homePref=null; S.iaS=null; S.ofView=null; S.modCfg=null; S.modEdit=null; S.modLoaded=false; S.tour=null; S.tourSeen=false; S.showAll=false; S.act=null; S.adsCfg=null; S.capEdit=false; S.propEdit=false; S.socialCfg=null; S.queue=null; S.uiTour=null; S.uiTourSeen=false; S.mascot=null; S.askq=null; S.contact=null; S.adsAuto=null; S.digest=null; S.ctEdit=false; S.plan27=null; S.plan27L=false; officeSubs(id);
-  S.posts=[];S.postsSeen=false;S.trends=[];S.comps=[];S.tasks=[];S.plan=null;S.deals=[];S.metrics=[];S.geo=[];S.research=[];S.resRun=null;S.geoRun={running:false,error:null,ctl:null};S.ads=[];S.organic=[];S.emailcamps=[];S.orgRun=null;S.strategy=null;S.stratRun={running:false,error:null,ctl:null};S.reply={running:false,error:null,options:null,ctl:null};S.adGen={running:false,error:null,res:null,ctl:null};S.importMsg=null;S.idEdit=false;S.idPal=null;S.camps=[];S.campOpen=null;S.campLogos=[];S.audience=null;S.innovation=null;S.finance=null;S.finDraft=null;S.adcalc=null;S.calDirty=false;S.pautastrat=null;S.pautastratSeen=false;S.prodstories=null;S.prodstoriesSeen=false;S.investPlan=null;S.funnel=null;S.compass=null;S.compSum=null;["finance","adcalc","pautastrat","funnel","compass","prodstories","investPlan","webaudit","site"].forEach(k=>{S[k+"Seen"]=false;S[k+"Cid"]=null});Object.keys(S).forEach(k=>{if(k.startsWith("_raw_")&&!k.startsWith("_raw_"+id+"_"))delete S[k]});S.events=[];S.assocs=[];S.webaudit=null;S.site=null;S.siteSecs=null;S.siteSeen=false;S.webRun={running:false,error:null};S.siteRun={running:false,error:null};S.invRun={running:false,error:null};
+  S.posts=[];S.postsSeen=false;S.trends=[];S.comps=[];S.tasks=[];S.plan=null;S.deals=[];S.metrics=[];S.geo=[];S.research=[];S.resRun=null;S.documents=[];S.docRun=null;S.docOpen=null;S.docFile=null;S.geoRun={running:false,error:null,ctl:null};S.ads=[];S.organic=[];S.emailcamps=[];S.orgRun=null;S.strategy=null;S.stratRun={running:false,error:null,ctl:null};S.reply={running:false,error:null,options:null,ctl:null};S.adGen={running:false,error:null,res:null,ctl:null};S.importMsg=null;S.idEdit=false;S.idPal=null;S.camps=[];S.campOpen=null;S.campLogos=[];S.audience=null;S.innovation=null;S.finance=null;S.finDraft=null;S.adcalc=null;S.calDirty=false;S.pautastrat=null;S.pautastratSeen=false;S.prodstories=null;S.prodstoriesSeen=false;S.investPlan=null;S.funnel=null;S.compass=null;S.compSum=null;["finance","adcalc","pautastrat","funnel","compass","prodstories","investPlan","webaudit","site"].forEach(k=>{S[k+"Seen"]=false;S[k+"Cid"]=null});Object.keys(S).forEach(k=>{if(k.startsWith("_raw_")&&!k.startsWith("_raw_"+id+"_"))delete S[k]});S.events=[];S.assocs=[];S.webaudit=null;S.site=null;S.siteSecs=null;S.siteSeen=false;S.webRun={running:false,error:null};S.siteRun={running:false,error:null};S.invRun={running:false,error:null};
   [["finance","finance"],["adcalc","adcalc"],["pautastrat","pautastrat"],["funnel","funnel"],["compass","compass"],["prodstories","prodstories"],["investplan","investPlan"],["webaudit","webaudit"],["site","site"]].forEach(([d,k])=>unsubs.push(S.db.doc(`clients/${id}/docs/${d}`).onSnapshot(x=>{const nv=x.exists?x.data():null;const js=JSON.stringify(nv);if(S.cid!==id)return;const rk="_raw_"+id+"_"+k;if(S[rk]===js&&S[k+"Seen"]&&S[k+"Cid"]===id)return;S[rk]=js;S[k+"Cid"]=id;S[k]=k==="finance"&&nv&&S.finDraft?{...nv,...S.finDraft}:k==="adcalc"&&S.calDirty&&S.adcalc?S.adcalc:nv;S[k+"Seen"]=true;render()},dbErr)));
   unsubs.push(S.db.collection(`clients/${id}/events`).onSnapshot(x=>{S.events=x.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/associations`).onSnapshot(x=>{S.assocs=x.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
@@ -5881,6 +5946,7 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   unsubs.push(S.db.collection(base+"/deals").onSnapshot(s=>{S.deals=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(base+"/metrics").orderBy("order").onSnapshot(s=>{S.metrics=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(base+"/research").orderBy("at").onSnapshot(s=>{S.research=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
+  unsubs.push(S.db.collection(base+"/documents").orderBy("at").onSnapshot(s=>{S.documents=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(base+"/geo").orderBy("createdAt").onSnapshot(s=>{S.geo=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   subPlan();
   S.db.doc(base+"/docs/quote").get().then(d=>{if(S.cid!==id)return;const c=client();S.quote=d.exists?{...defaultQuote(c),...d.data(),items:(d.data().items||[]).map(x=>({...x}))}:defaultQuote(c);if(!S.quote.items.length)S.quote.items=[{d:"",q:1,p:0}];render()}).catch(()=>{S.quote=defaultQuote(client());render()});
@@ -6154,6 +6220,13 @@ const A={
   toggleGen:()=>{S.showGen=!S.showGen;render()},
   compType:el=>{S.compType=el.dataset.v;render()},
   research:el=>research(el.dataset.v),
+  docKind:el=>{S.docKind=el.dataset.v;render()},
+  docMake:()=>docMake(),
+  docClear:()=>{S.docFile=null;render()},
+  docView:el=>docView(el.dataset.id),
+  docClose:()=>{S.docOpen=null;render()},
+  docGet:el=>docGet(el.dataset.id,el.dataset.v),
+  docDel:el=>docDel(el.dataset.id),
   resDeep:el=>{S.resDeep=!!el.checked;render()},
   resAddComp:async el=>{const c=client();const r=(S.research||[]).find(x=>x.id===el.dataset.id);const k=r?.data?.competidores?.[Number(el.dataset.i)];if(!k)return;
     if(S.comps.some(x=>normC(x.name)===normC(k.nombre)&&normC(x.country||geoMain(c))===normC(r.country))){toast("Ya está en tu competencia.");return}
@@ -6300,6 +6373,7 @@ document.addEventListener("change",e=>{
   if(el.id==="pp-photo"&&el.files?.[0]){const f=el.files[0];const id=el.dataset.id;el.value="";uploadPersonPhoto(f,id);return}
   if(el.id.startsWith("dzp-")&&el.files?.[0]){const f=el.files[0];const id=el.dataset.id;el.value="";uploadDesignPhoto(f,id);return}
   if(el.id==="csv-in"&&el.files?.[0]){const f=el.files[0];el.value="";importCSV(f);return}
+  if(el.id==="doc-in"&&el.files?.[0]){const f=el.files[0];el.value="";docPick(f);return}
   if(el.dataset?.q&&S.quote){const f=el.dataset.q;S.quote[f]=el.type==="checkbox"?el.checked:el.value;updateQuoteTotals()}
   const a=el.dataset?.actChange;if(!a)return;
   if(a==="estCost") write(()=>col(el.dataset.col).doc(el.dataset.id).update({estCost:Number(el.value)||0}),"Costo guardado");
