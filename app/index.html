@@ -1995,6 +1995,7 @@ function viewHome(c){
   const k=postCounts();const done=k.approved+k.published;const apprPct=k.total?Math.round(done/k.total*100):0;const pct=planPct();
   return `<section class="dash-head"><div><h1>Dashboard</h1><p class="sub">Resumen de ${esc(c.name)}: contenido, plan, mercado y oportunidades.</p></div>
    <div class="row">${rangeSeg()}<button class="btn" data-act="view" data-v="loop">${ic("spark")} Preguntar a Loop</button></div></section>
+  ${aiAlertsBox()}
   ${!PORTAL&&c.portalUrl?`<div class="portalbar"><span>${ic("brand")}<span><b>${esc(c.name)} ya tiene su portal.</b> Su equipo entra con su cuenta de Claude y ahí viven sus datos al día.</span></span><a class="btn ink sm" href="${esc(c.portalUrl)}" target="_blank" rel="noopener">Abrir portal ${ic("arrow")}</a></div>`:""}
   <section class="dash" style="${cvars(c)};--c2:var(--c)">
    ${askCard(c,k)}
@@ -3586,22 +3587,27 @@ function runScore(run){const r=run.results||[];if(!r.length)return 0;return Math
 function latestByEngine(list){const m={};for(const r of [...(list||S.geo)].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)))m[r.engine]=r;return m}
 /* ---------- revisión automática de cada noche (función bl-nightly en el servidor) ---------- */
 function nightCtry(c){const n=S.nightly;const k=geoCtry(c);if(!n||!k)return null;const hit=Object.keys(n.countries||{}).find(x=>normC(x)===normC(k));return hit?n.countries[hit]:null}
-function nightWhen(n){return n?.day?new Date(n.day+"T12:00:00").toLocaleDateString("es-GT",{weekday:"long",day:"numeric",month:"long"}):""}
+function nightWhen(n){return n?.day&&/^\d{4}-\d\d-\d\d$/.test(n.day)?new Date(n.day+"T12:00:00").toLocaleDateString("es-GT",{weekday:"long",day:"numeric",month:"long"}):""}
 function nightSiteBox(n){const s=n?.sitio;if(!s)return "";if(!s.plain)return `<p class="hint">No se pudo revisar el sitio${isAdminV()&&s.err?": "+esc(s.err):""}.</p>`;
   const lab={permitido:"Puede entrar",parcial:"Solo algunas secciones",bloqueado:"Bloqueado"};const door={entra:"Sí entra",rechazado:"Lo rechazan","sin respuesta":"Sin respuesta","no aplica":"—"};
   return `<div class="inner" style="display:flex;flex-direction:column;gap:10px"><b>¿Su sitio deja entrar a las IA?</b><span class="s">${esc(String(s.url||"").replace(/^https?:\/\//,""))}${s.cloudflare?" · usa Cloudflare":""}</span>
    <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${s.plain.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
    <div class="cal-wrap"><table class="ptable"><thead><tr><th>Robot</th><th>De quién</th><th>Según robots.txt</th><th>Al tocar la puerta</th></tr></thead><tbody>${(s.bots||[]).map(b=>`<tr><td><b>${esc(b.bot)}</b></td><td title="${esc(b.why)}">${esc(b.who)}</td><td>${esc(lab[b.robots]||b.robots)}</td><td>${esc(door[b.door]||b.door)}</td></tr>`).join("")}</tbody></table></div></div>`}
+function aiAlertsBox(){const a=S.aiAlerts;if(!ofAdm()||!a)return "";const bad=Object.entries(a.providers||{}).filter(([,v])=>v&&v.ok===false);
+  const old=a.checked&&Date.now()-a.checked>3*864e5;if(!bad.length&&!old)return "";
+  const why={saldo:"se acabó el saldo. Hay que recargar en su cuenta para que IA Search, Investigar y la revisión automática sigan funcionando.",clave:"la clave ya no funciona. Hay que crear una nueva en su cuenta y ponerla en el servidor.",error:"no respondió en la última revisión. Si se repite mañana, revise su cuenta."};
+  return `<div class="portalbar" role="alert" style="border-color:var(--bad)"><span>${ic("bulb")}<span><b>Aviso de las IA (solo usted lo ve)</b> ${bad.map(([p,v])=>`<br>· <b>${esc(p)}</b>: ${esc(why[v.why]||why.error)} <span class="s">(${esc(fmtTs(v.at))})</span>`).join("")}${old?`<br>· La revisión de saldo no corre desde ${esc(fmtTs(a.checked))}.`:""}</span></span></div>`}
 function nightGeoPanel(c){const n=S.nightly;if(!n)return "";const x=nightCtry(c);const adm=isAdminV();
   const rows=x?Object.entries(x.geo||{}).map(([e,g])=>`<li><b>${esc(e)}</b>: ${g.later?"queda para la próxima noche (los países entran por turnos)":g.cap?"no se midió: se llegó al tope de gasto de la noche":g.asked?`apareció en ${g.shown} de ${g.asked} búsquedas${g.best?` · mejor lugar #${g.best}`:""}`:"no se pudo medir"}</li>`).join(""):"";
-  return `<article class="panel"><div class="ph"><div class="t"><h2>Revisión automática de anoche</h2><span class="s">${esc(nightWhen(n))} · se hace sola cada noche${adm&&n.usd!=null?` · costo US$${Number(n.usd).toFixed(2)} de un tope de US$${Number(n.cap||0).toFixed(2)}`:""}</span></div></div>
-   ${x?(rows?`<ul class="inner" style="margin:0;padding-left:28px;display:flex;flex-direction:column;gap:6px">${rows}</ul>`:`<p class="hint">Este país todavía no tiene búsquedas para medir. Agréguelas abajo y entran la siguiente noche.</p>`):`<p class="hint">Este país no entró en la revisión de anoche.</p>`}
+  const ev=n.every||15,dx=x&&x.day?x:null;
+  return `<article class="panel"><div class="ph"><div class="t"><h2>Revisión automática</h2><span class="s">${dx?"Última vez en "+esc(geoCtry(c))+": "+esc(nightWhen(dx))+(dx.next?" · la próxima, "+esc(nightWhen({day:dx.next})):""):"Se actualiza sola cada "+ev+" días"}${adm&&n.usd!=null?` · la última noche costó US$${Number(n.usd).toFixed(2)} de un tope de US$${Number(n.cap||0).toFixed(2)}`:""}</span></div></div>
+   ${x&&x.pending?`<p class="hint">Este país entra en las próximas noches: cada noche se revisa lo que cabe en el tope de gasto, por turnos. Si quiere verlo ya, use «Medir en Claude ahora».</p>`:x?(rows?`<ul class="inner" style="margin:0;padding-left:28px;display:flex;flex-direction:column;gap:6px">${rows}</ul>`:`<p class="hint">Este país todavía no tiene búsquedas para medir. Agréguelas abajo y entran la siguiente noche.</p>`):`<p class="hint">Este país no entró en la revisión de anoche.</p>`}
    ${nightSiteBox(n)}
    ${adm&&n.ads==="off"?`<p class="hint">Pauta de la competencia: lista, pero apagada hasta que Meta dé acceso a la Biblioteca de anuncios.</p>`:""}</article>`}
 function nightNew(c){const x=nightCtry(c);const skip=new Set(((S.nightSkip||{})[normC(geoCtry(c)||"")]||[]).map(normC));
   return (x?.rivales?.nuevos||[]).filter(r=>!skip.has(normC(r.nombre))&&!S.comps.some(k=>inCtry(c,k)&&normC(k.name)===normC(r.nombre)))}
 function nightCompPanel(c){if(!S.nightly||!geoCtry(c))return "";const L=nightNew(c);if(!L.length)return "";
-  return `<article class="panel"><div class="ph"><div class="t"><h2>${L.length===1?"Un competidor nuevo":L.length+" competidores nuevos"} en ${esc(geoCtry(c))}</h2><span class="s">Los encontró la revisión automática del ${esc(nightWhen(S.nightly))} y todavía no están en su mapa</span></div></div>
+  return `<article class="panel"><div class="ph"><div class="t"><h2>${L.length===1?"Un competidor nuevo":L.length+" competidores nuevos"} en ${esc(geoCtry(c))}</h2><span class="s">Los encontró la revisión automática del ${esc(nightWhen(nightCtry(c)?.day?nightCtry(c):S.nightly))} y todavía no están en su mapa</span></div></div>
    <div class="tlist">${L.map((r,i)=>`<div class="inner" style="display:flex;flex-direction:column;gap:6px"><b>${esc(r.nombre)} <span class="pill ${r.tipo==="directa"?"st-pending":"st-draft"}" style="margin-left:6px">${r.tipo==="directa"?"Directa":"Indirecta"}</span></b>
     ${(r.que_vende||[]).length?`<span>${esc(r.que_vende.join(" · "))}</span>`:""}${r.diferencia?`<span class="s">${esc(r.diferencia)}</span>`:""}
     <span class="s">${r.sitio?`<a href="${esc(/^https?:/.test(r.sitio)?r.sitio:"https://"+r.sitio)}" target="_blank" rel="noopener">sitio</a> · `:""}Fuente: ${(r.fuente||[]).slice(0,3).map((u,j)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${j+1}</a>`).join(" ")}</span>
@@ -5967,6 +5973,7 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   unsubs.push(S.db.collection(base+"/trends").orderBy("order").onSnapshot(s=>{S.trends=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(base+"/competitors").orderBy("order").onSnapshot(s=>{S.comps=s.docs.map(d=>({id:d.id,...d.data()})).filter(k=>!k.mergedInto);render()},dbErr));S.compSum=null;
   unsubs.push(S.db.doc(base+"/docs/compsum").onSnapshot(d=>{S.compSum=d.exists?d.data():null;render()},()=>{}));
+  if(ofAdm())unsubs.push(S.db.doc("nightly/alerts").onSnapshot(d=>{S.aiAlerts=d.exists?d.data():null;render()},()=>{}));
   S.nightly=null;S.nightSkip=null;unsubs.push(S.db.doc(base+"/docs/nightly").onSnapshot(d=>{S.nightly=d.exists?d.data():null;render()},()=>{}));
   unsubs.push(S.db.doc(base+"/docs/nightlyskip").onSnapshot(d=>{S.nightSkip=d.exists?d.data():null;render()},()=>{}));
   S.people=[];S.lposts=[];S.pSel=null;S.pRun={};S.pErr={};S.lpEdit=S.lpChg=S.lpRw=null;
