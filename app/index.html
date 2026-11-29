@@ -1523,7 +1523,7 @@ function normC(x){return String(x||"").split(/[(,;]/)[0].normalize("NFD").replac
 function ctryList(c){const l=Array.isArray(c?.countries)&&c.countries.length?c.countries:(c?.country?[String(c.country).split(/[(,;]/)[0].trim()]:[]);return l}
 function ctryAct(c){const l=ctryList(c);let v=null;try{v=localStorage.getItem("bl-ctry-"+(c?.id||""))}catch(e){}return v==="all"&&l.length>1?"all":(l.find(x=>normC(x)===normC(v))||l[0]||"Guatemala")}
 function ctryName(c){const a=ctryAct(c);return a==="all"?ctryList(c).join(", "):a}
-function inCtry(c,item){const a=ctryAct(c);if(a==="all")return true;const ic=item?.country;if(!ic)return ctryList(c).length<2;return normC(ic)===normC(a)}
+function inCtry(c,item){const a=ctryAct(c);if(a==="all")return true;const ic=item?.market||item?.country;if(!ic)return ctryList(c).length<2;return normC(ic)===normC(a)}
 function geoCtry(c){const a=ctryAct(c);return a==="all"?null:a}
 function geoMain(c){return ctryList(c)[0]||"Guatemala"}
 function geoP(c){const k=geoCtry(c);if(!k)return [];const by=c.geoPromptsBy||{};const hit=Object.keys(by).find(x=>normC(x)===normC(k));if(hit)return by[hit]||[];return normC(k)===normC(geoMain(c))?(c.geoPrompts||[]):[]}
