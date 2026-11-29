@@ -1214,6 +1214,13 @@ html.of-open,html.of-open body{overflow:hidden}
 .wish-sum{gap:6px;align-items:center;flex-wrap:wrap}
 .wish-mn{gap:8px;align-items:center}.wish-mn b{min-width:150px;text-align:center}
 .wish-adm .wish-form{box-shadow:none;border:0;padding:0;background:transparent}
+.how>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}.how>summary::-webkit-details-marker{display:none}.how>summary .t{flex:1;min-width:0}.how>summary h2{margin:0}.how>summary .chv svg{width:18px;height:18px;transition:transform .2s}.how[open]>summary .chv svg{transform:rotate(180deg)}
+.how-b{display:flex;flex-direction:column;gap:14px;padding-top:14px}.how-f{display:flex;flex-direction:column;gap:14px}
+.how-opt{border-top:1px solid var(--line);padding-top:12px}.how-opt>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.vtab{width:100%;border-collapse:collapse;font-size:14px}.vtab th,.vtab td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.vtab thead th{font-size:12px;color:var(--muted);font-weight:600}.vtab tbody th{font-weight:600;white-space:nowrap}.vtab tbody th .chico{vertical-align:middle;margin-right:4px}.vtab select{min-width:150px}
+.vreq{gap:8px;flex-wrap:nowrap}.vreq input{flex:1}
+.how-q{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px}.how-q b,.how-q span{flex:1 1 260px}
+@media (max-width:640px){.vtab thead{display:none}.vtab tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.vtab th,.vtab td{border:0;padding:0}.vtab tbody th{grid-column:1/-1}.vtab select{min-width:0}.vreq{flex-wrap:wrap}}
 .wish-home h2{font-size:20px;margin:2px 0}
 .wish-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center}
 .wish-rows .nn{display:flex;gap:8px;align-items:center;min-width:0}.wish-rows .nn .mono{width:26px;height:26px;flex:none}
@@ -1461,7 +1468,7 @@ const CLIENT_VIEWS=new Set(["home","plan","strategy","campaigns","ads","email","
 
 function moveDeal(id,stage,msg){const d=S.deals.find(x=>x.id===id);if(!d||d.stage===stage)return;write(()=>col("deals").doc(id).update({stage,updatedAt:Date.now()}),msg||"Etapa actualizada")}
 (function(){let dragId=null;
- document.addEventListener("toggle",e=>{const d=e.target;if(d?.classList?.contains("tk-add"))S.tkOpen=d.open;if(d?.classList?.contains("wish-adm"))S.wishAdmOpen=d.open;if(d?.classList?.contains("post-tools"))S.ptOpen=d.open;if(d?.classList?.contains("dist"))S.distOpen=d.open;if(d?.classList?.contains("mcsec"))S.mcOpen=d.open},true);
+ document.addEventListener("toggle",e=>{const d=e.target;if(d?.classList?.contains("tk-add"))S.tkOpen=d.open;if(d?.classList?.contains("wish-adm"))S.wishAdmOpen=d.open;if(d?.classList?.contains("how"))S.howOpen=d.open;if(d?.classList?.contains("how-opt"))S.howOpt=d.open;if(d?.classList?.contains("post-tools"))S.ptOpen=d.open;if(d?.classList?.contains("dist"))S.distOpen=d.open;if(d?.classList?.contains("mcsec"))S.mcOpen=d.open},true);
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".deal[data-deal]");if(!c)return;dragId=c.dataset.deal;c.classList.add("dragging");try{e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}catch(_){}});
  document.addEventListener("dragend",e=>{document.querySelectorAll(".deal.dragging").forEach(x=>x.classList.remove("dragging"));document.querySelectorAll(".kcol.over").forEach(x=>x.classList.remove("over"));dragId=null});
  document.addEventListener("dragover",e=>{const k=e.target.closest&&e.target.closest(".kcol[data-stage]");if(!k||!dragId)return;e.preventDefault();document.querySelectorAll(".kcol.over").forEach(x=>x!==k&&x.classList.remove("over"));k.classList.add("over")});
@@ -1748,7 +1755,7 @@ let MRAW_SESSION=null;
 const V={enabled:false,meta:null,keys:{},M:null,user:null,cache:{}};
 const KDF_ITERS=600000;
 const SECRET_COLS=new Set(["posts","people","lposts","tasks","deals","metrics","plan","campaigns","ads","geo","organic","emailcamps","wishes","documents"]);
-const SECRET_DOCS=new Set(["nightly","finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
+const SECRET_DOCS=new Set(["howwork","nightly","finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
 const PUBLIC_CLIENT=new Set(["name","short","industry","country","countries","website","lang","order","color","logoUrl","logoOnDark","trendTags","createdAt","tagline","fonts","palette","portalUrl","updatedAt"]);
 const te=new TextEncoder(),td=new TextDecoder();
 function b64(buf){const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
@@ -2709,7 +2716,7 @@ async function runGen(){
   const kind=kindOf(fmt);
   S.gen={running:true,piece:null,error:null,ctl:new AbortController(),cid:c.id};render();
   const tags=(c.trendTags||{})[lang]||[];
-  const prompt=`Eres el agente de parrilla de contenido de Brandloop y trabajas para la marca ${c.name}.\n\n${brandCtx(c)}\n\nCrea UNA pieza de contenido.\nTema: "${topic}"\nFormato: ${fmt}\nIdioma de todo el contenido: ${lang==="en"?"inglés (English)":"español latinoamericano"}\nRedes: ${nets.join(", ")}${extra?"\nIndicaciones extra: "+extra:""}\n\nReglas:\n- Escribe un copy distinto y nativo para cada red: Instagram (gancho fuerte, saltos de línea, CTA), Facebook (más conversacional y algo más largo), TikTok (corto, directo, para acompañar video), LinkedIn (profesional, aporte de valor, sin exceso de emojis), Web (titular + texto escaneable + CTA, sin hashtags).\n- ${nets.includes("TikTok")?"Incluye TikTok solo si la pieza funciona en TikTok; si no, omítelo y explica en 'skipped' por qué.":"No incluyas redes que no se pidieron."}\n- Hashtags: 3 a 8 por red (ninguno en Web). ${tags.length?"Prioriza estos hashtags en tendencia del nicho cuando sean pertinentes: "+tags.join(" ")+".":"Usa hashtags del nicho, sin inventar tendencias."}\n- ${kind==="video"?"En 'scenes' escribe el guion del video: 5 a 7 escenas breves (qué se ve y qué texto sale en pantalla), pensado para 15-30 segundos vertical.":kind==="carousel"?"En 'scenes' escribe el texto de cada diapositiva (5 a 7), cada una con contenido sustancial; la primera es el gancho y la última el CTA.":kind==="motion"?"En 'scenes' describe en 2-3 pasos la animación.":"Deja 'scenes' vacío."}\n- Diseño de la pieza (estilo editorial atrevido, como un diseñador senior): elige 'layout' entre headline (titular grande con una palabra resaltada), stat (un dato grande; úsalo SOLO si el tema o el perfil traen una cifra real), pills (3-6 conceptos en píldoras), chat (3-4 mensajes cortos de una conversación), steps (3-4 pasos), split (bloque dividido). Elige 'theme' entre brand, dark o light.
+  const prompt=`Eres el agente de parrilla de contenido de Brandloop y trabajas para la marca ${c.name}.\n\n${brandCtx(c)}\n\nCrea UNA pieza de contenido.\nTema: "${topic}"\nFormato: ${fmt}\n${VNETS.some(n=>nets.includes(n)&&((c.voiceBy||{})[n]||{}).lang)?"Idioma: el de cada red según la tabla de arriba (no uses un solo idioma para todas)":"Idioma de todo el contenido: "+(lang==="en"?"inglés (English)":"español latinoamericano")}\nRedes: ${nets.join(", ")}${extra?"\nIndicaciones extra: "+extra:""}\n\nReglas:\n- Escribe un copy distinto y nativo para cada red: Instagram (gancho fuerte, saltos de línea, CTA), Facebook (más conversacional y algo más largo), TikTok (corto, directo, para acompañar video), LinkedIn (profesional, aporte de valor, sin exceso de emojis), Web (titular + texto escaneable + CTA, sin hashtags).\n- ${nets.includes("TikTok")?"Incluye TikTok solo si la pieza funciona en TikTok; si no, omítelo y explica en 'skipped' por qué.":"No incluyas redes que no se pidieron."}\n- Hashtags: 3 a 8 por red (ninguno en Web). ${tags.length?"Prioriza estos hashtags en tendencia del nicho cuando sean pertinentes: "+tags.join(" ")+".":"Usa hashtags del nicho, sin inventar tendencias."}\n- ${kind==="video"?"En 'scenes' escribe el guion del video: 5 a 7 escenas breves (qué se ve y qué texto sale en pantalla), pensado para 15-30 segundos vertical.":kind==="carousel"?"En 'scenes' escribe el texto de cada diapositiva (5 a 7), cada una con contenido sustancial; la primera es el gancho y la última el CTA.":kind==="motion"?"En 'scenes' describe en 2-3 pasos la animación.":"Deja 'scenes' vacío."}\n- Diseño de la pieza (estilo editorial atrevido, como un diseñador senior): elige 'layout' entre headline (titular grande con una palabra resaltada), stat (un dato grande; úsalo SOLO si el tema o el perfil traen una cifra real), pills (3-6 conceptos en píldoras), chat (3-4 mensajes cortos de una conversación), steps (3-4 pasos), split (bloque dividido). Elige 'theme' entre brand, dark o light.
 - 'onscreen': headline (máx 8 palabras), highlight (UNA palabra del headline a resaltar), tag (etiqueta tipo sticker, 1-3 palabras, ej. "Dato clave"), sub (máx 14 palabras), cta (máx 4 palabras), y según el layout: stat + statLabel, pills [..], chat [..], steps [..].\n- No inventes cifras, precios, promociones, fechas ni clientes que no estén en el perfil o el tema.\n\nResponde SOLO con JSON: {"title":"título interno corto","layout":"headline","theme":"brand","onscreen":{"headline":"...","highlight":"...","tag":"...","sub":"...","cta":"...","stat":"","statLabel":"","pills":[],"chat":[],"steps":[]},"visual":"dirección de arte breve","scenes":["..."],"variants":[{"network":"Instagram","copy":"...","hashtags":["#..."]}],"skipped":""}`;
   try{const d=await S.sample.json(prompt,{signal:S.gen.ctl.signal,cache:false});
     const vs=(Array.isArray(d?.variants)?d.variants:[]).map(v=>({network:NETS.includes(String(v.network))?String(v.network):String(v.network||""),copy:String(v.copy||""),hashtags:Array.isArray(v.hashtags)?v.hashtags.map(String).slice(0,12):[]})).filter(v=>v.copy&&NETS.includes(v.network));
@@ -4831,7 +4838,7 @@ function evForm(){return `<form class="panel" data-form="ev"><div class="ph"><di
    Abierta del 1 al 25 de cada mes (hora de Guatemala, UTC-6 sin horario de verano). Del 26 al fin de mes la agencia la analiza.
    Se guarda cifrada por marca en clients/{cid}/wishes/{AAAA-MM} (el mes que se pide). */
 const WISH_CLOSE=25;
-const WISH_KINDS=[["tema","Tema o idea","¿De qué le gustaría que hablemos? Ej.: consejos para la temporada de lluvias"],["fecha","Fecha importante","¿Qué pasa ese día? Ej.: aniversario de la empresa, feria, lanzamiento"],["producto","Producto o servicio","¿Qué producto o servicio quiere empujar y por qué?"],["ejemplo","Ejemplo que le gusta","¿Qué le gustó de este ejemplo? Pegue el enlace abajo o suba la imagen"]];
+const WISH_KINDS=[["lanzamiento","Lanzamiento, promoción o evento","¿Qué lanza o promociona, cuándo y con qué condiciones?"],["tema","Tema o idea","¿De qué le gustaría que hablemos? Ej.: consejos para la temporada de lluvias"],["fecha","Fecha importante","¿Qué pasa ese día? Ej.: aniversario de la empresa, feria, lanzamiento"],["producto","Producto o servicio","¿Qué producto o servicio quiere empujar y por qué?"],["ejemplo","Ejemplo que le gusta","¿Qué le gustó de este ejemplo? Pegue el enlace abajo o suba la imagen"]];
 const WISH_KL=Object.fromEntries(WISH_KINDS.map(k=>[k[0],k[1]]));
 function gtToday(){let o=null;try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))o=localStorage.getItem("bl-wish-today")}catch(e){}
   const d=o&&/^\d{4}-\d{2}-\d{2}$/.test(o)?new Date(o+"T12:00:00Z"):new Date(Date.now()-6*3600e3);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}}
@@ -4849,13 +4856,13 @@ async function wishMutate(month,fn,ok){
 async function wishAdd(){
   const c=client();if(!c)return;const W=wishWin();const month=ofAdm()?(S.wishMonth||W.target):W.target;
   if(!wishCanEdit()){toast("La ficha está cerrada. Vuelve a abrir el 1 de "+mName(W.reopen)+".");return}
-  const kind=S.wishKind||"tema";const text=(S.drafts["wish-text"]||"").trim().slice(0,1200);let link=(S.drafts["wish-link"]||"").trim().slice(0,500);const date=(S.drafts["wish-date"]||"").trim();
+  const kind=S.wishKind||"lanzamiento";const text=(S.drafts["wish-text"]||"").trim().slice(0,1200);let link=(S.drafts["wish-link"]||"").trim().slice(0,500);const date=(S.drafts["wish-date"]||"").trim();
   const imgs=(S.wishImgs||[]).slice(0,6);
   if(link&&!/^https?:\/\//i.test(link))link="https://"+link;
   if(!text&&!link&&!imgs.length){toast("Escriba su idea, pegue un enlace o suba una imagen.");return}
   if(kind==="fecha"&&!date){toast("Elija la fecha.");return}
   const L=ctryList(c);const country=L.length>1?(S.wishCtry&&S.wishCtry!=="all"?S.wishCtry:"all"):"";
-  const it={id:rid(),kind,text,link,date:kind==="fecha"?date:"",country,imgs,at:Date.now(),by:(V.user&&V.user.uname)||"",role:(V.user&&V.user.role)||""};
+  const it={id:rid(),kind,text,link,date:kind==="fecha"||kind==="lanzamiento"?date:"",country,imgs,at:Date.now(),by:(V.user&&V.user.uname)||"",role:(V.user&&V.user.role)||""};
   const ok=await wishMutate(month,a=>[...a,it],"Idea guardada");
   if(ok){["wish-text","wish-link","wish-date"].forEach(k=>delete S.drafts[k]);S.wishImgs=[];render()}
 }
@@ -4868,7 +4875,7 @@ async function wishImgUp(files){
     try{const r=await S.assets.upload(f);(S.wishImgs||(S.wishImgs=[])).push({url:r.url,id:r.id,name:String(f.name||"").slice(0,60)})}catch(e){toast("No se pudo subir «"+f.name+"».")}S.wishUp--;render()}
   S.wishUp=0;render();
 }
-function wishText(c,month){const it=wishItems(month);return `${c.name} · contenidos que desea ver en ${monthLabel(month)}\n\n`+WISH_KINDS.map(([k,l])=>{const a=it.filter(x=>x.kind===k);if(!a.length)return "";return l.toUpperCase()+"\n"+a.map(x=>"- "+[x.date?fmtDY(x.date):"",x.text,x.link,x.country&&x.country!=="all"?"("+x.country+")":x.country==="all"?"(todos los países)":"",(x.imgs||[]).length?(x.imgs.length+" imagen(es): "+x.imgs.map(i=>i.url).join(" ")):""].filter(Boolean).join(" · ")).join("\n")}).filter(Boolean).join("\n\n")}
+function wishText(c,month){const it=wishItems(month);const dm=wishDoc(month)||{};return `${c.name} · contenidos que desea ver en ${monthLabel(month)}\n\n`+(dm.avoid?"NO MENCIONAR ESTE MES\n"+dm.avoid+"\n\n":"")+(dm.goal?"META DEL MES\n"+dm.goal+"\n\n":"")+(dm.material?"MATERIAL QUE PUEDE DAR\n"+dm.material+"\n\n":"")+WISH_KINDS.map(([k,l])=>{const a=it.filter(x=>x.kind===k);if(!a.length)return "";return l.toUpperCase()+"\n"+a.map(x=>"- "+[x.date?fmtDY(x.date):"",x.text,x.link,x.country&&x.country!=="all"?"("+x.country+")":x.country==="all"?"(todos los países)":"",(x.imgs||[]).length?(x.imgs.length+" imagen(es): "+x.imgs.map(i=>i.url).join(" ")):""].filter(Boolean).join(" · ")).join("\n")}).filter(Boolean).join("\n\n")}
 function wishItemHTML(x,c,month,edit){
   const multi=ctryList(c).length>1;const adm=ofAdm();
   const cty=multi&&x.country?(x.country==="all"?"Todos los países":x.country):"";const fl=cty&&x.country!=="all"?((CA.find(([n])=>normC(n)===normC(x.country))||[])[1]||"📍"):"";
@@ -4879,12 +4886,12 @@ function wishItemHTML(x,c,month,edit){
     <div class="row wish-ft">${cty?`<span class="chip">${fl?fl+" ":""}${esc(cty)}</span>`:""}${adm?`<span class="hint">@${esc(x.by||"")} · ${esc(fmtTs(x.at))}</span>`:""}<span class="spacer"></span>
     ${adm&&S.canWrite?`<button type="button" class="btn sm${x.done?" ink":""}" data-act="wishDone" data-id="${esc(x.id)}" data-m="${esc(month)}" aria-pressed="${!!x.done}">${x.done?"✓ En la parrilla":"Pasar a la parrilla"}</button>`:x.done?`<span class="pill" style="--pc:var(--ok)">Ya está en la parrilla</span>`:""}</div></article>`}
 function wishForm(c){
-  const k=S.wishKind||"tema";const K=WISH_KINDS.find(x=>x[0]===k)||WISH_KINDS[0];const L=ctryList(c);const multi=L.length>1;
+  const k=S.wishKind||"lanzamiento";const K=WISH_KINDS.find(x=>x[0]===k)||WISH_KINDS[0];const L=ctryList(c);const multi=L.length>1;
   const sel=S.wishCtry||(ctryAct(c)==="all"?"all":ctryAct(c));const imgs=S.wishImgs||[];
   return `<form class="panel wish-form" data-form="wish"><div class="ph"><div class="t"><h2>Agregue una idea</h2><span class="s">Puede agregar todas las que quiera, una por una.</span></div></div>
    <div class="filters" role="group" aria-label="Tipo de idea">${WISH_KINDS.map(([v,l])=>`<button type="button" data-act="wishKind" data-v="${v}" aria-pressed="${k===v}">${esc(l)}</button>`).join("")}</div>
-   ${k==="fecha"?`<div class="field" style="max-width:220px"><label for="wish-date">Fecha</label><input type="date" id="wish-date" data-draft="wish-date"></div>`:""}
-   <div class="field"><label for="wish-text">${k==="fecha"?"¿Qué se celebra o qué pasa ese día?":k==="producto"?"¿Qué producto o servicio y qué quiere lograr?":k==="ejemplo"?"¿Qué le gustó de este ejemplo?":"Cuéntenos su idea"}</label><textarea id="wish-text" data-draft="wish-text" maxlength="1200" placeholder="${esc(K[2])}"></textarea></div>
+   ${k==="fecha"||k==="lanzamiento"?`<div class="field" style="max-width:220px"><label for="wish-date">Fecha${k==="lanzamiento"?" (opcional)":""}</label><input type="date" id="wish-date" data-draft="wish-date"></div>`:""}
+   <div class="field"><label for="wish-text">${k==="lanzamiento"?"¿Qué es y con qué condiciones?":k==="fecha"?"¿Qué se celebra o qué pasa ese día?":k==="producto"?"¿Qué producto o servicio y qué quiere lograr?":k==="ejemplo"?"¿Qué le gustó de este ejemplo?":"Cuéntenos su idea"}</label><textarea id="wish-text" data-draft="wish-text" maxlength="1200" placeholder="${esc(K[2])}"></textarea></div>
    <div class="field"><label for="wish-link">Enlace${k==="ejemplo"?"":" (opcional)"}</label><input type="text" inputmode="url" autocomplete="url" id="wish-link" data-draft="wish-link" placeholder="Pegue aquí el enlace de una publicación o video"></div>
    ${multi?`<div class="field"><label>¿Para qué país es esta idea?</label><div class="filters" role="group" aria-label="País de la idea"><button type="button" data-act="wishCtry" data-v="all" aria-pressed="${sel==="all"}">Todos los países</button>${L.map(n=>{const f=(CA.find(([x])=>normC(x)===normC(n))||[])[1]||"📍";return `<button type="button" data-act="wishCtry" data-v="${esc(n)}" aria-pressed="${normC(sel)===normC(n)}">${f} ${esc(n)}</button>`}).join("")}</div></div>`:""}
    <div class="field"><label>Imágenes de referencia (opcional, hasta 6)</label><div class="wish-imgs up">${imgs.map((i,n)=>`<span class="wish-th"><img src="${esc(i.url)}" alt="${esc(i.name||"")}"><button type="button" data-act="wishImgDel" data-i="${n}" aria-label="Quitar imagen">${ic("x")}</button></span>`).join("")}${imgs.length<6?`<label class="wish-add" for="wish-img">${S.wishUp?"Subiendo…":ic("plus")+"<span>Subir imagen</span>"}</label>`:""}</div><input type="file" id="wish-img" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div>
@@ -4903,6 +4910,9 @@ function viewWish(c){
   return `<section class="greet"><div class="hello"><span class="eyebrow">${adm?"Ficha del cliente":"Su ficha del mes"}</span><h1>${adm?`Lo que ${esc(c.name)} desea ver en ${esc(mName(month))}`:`Contenidos que desea ver en ${esc(mName(W.target))}`}</h1><p class="sub">${adm?"Revise las ideas antes de armar la parrilla y marque las que ya pasó.":W.open?`Cuéntenos qué quiere que publiquemos el próximo mes: temas, fechas importantes, productos que quiere empujar o ejemplos que le gustan.`:`Esto es lo que nos pidió para ${esc(mName(W.target))}.`}</p></div>
     <div class="kpi"><span class="lbl">Ideas</span><span class="num">${items.length}</span></div>${adm?`<div class="kpi"><span class="lbl">En la parrilla</span><span class="num">${nd}</span></div>`:""}</section>
    ${nav}${adm&&month!==W.target?"":status}
+   ${(()=>{const h=S.howwork||{};const conf=h.confirmed&&h.confirmed[W.target];return !adm&&S.canWrite&&W.open&&(h.noDecir||h.aprueba||h.legal)&&!conf?`<div class="wish-bar open how-q"><b>¿Lo de «Así trabajamos con su marca» sigue igual?</b><span>Si nada cambió, confírmelo con un clic. Si algo cambió, ábralo y edítelo.</span><button type="button" class="btn sm accent" data-act="howSame">Sigue igual</button></div>`:""})()}
+   ${month===W.target||!adm?howPanel(c):""}
+   ${monthPanel(c,month,edit)}
    ${edit?(adm?`<details class="dist wish-adm"${S.wishAdmOpen?" open":""}><summary>${ic("plus")}<b>Agregar una idea por el cliente</b><span class="hint">Por ejemplo, si se la dijo por teléfono</span></summary><div class="dist-b">${wishForm(c)}</div></details>`:wishForm(c)):""}
    ${items.length?`<div class="row wish-sum">${WISH_KINDS.filter(([k])=>cnt(k)).map(([k,l])=>`<span class="chip">${esc(l)}: <b>${cnt(k)}</b></span>`).join("")}${byC.map(([n,v])=>`<span class="chip">${esc(n)}: <b>${v}</b></span>`).join("")}<span class="spacer"></span>${adm?`<button type="button" class="btn sm" data-act="wishCopy" data-m="${esc(month)}">${ic("copy")} Copiar todo como texto</button>`:""}${!adm&&edit?`<button type="button" class="btn sm ink" data-act="wishSent">${doc&&doc.sentAt?"✓ Avisado a su equipo":"Listo, avisar a mi equipo"}</button>`:""}</div>`:""}
    ${!adm&&doc&&doc.sentAt?`<p class="hint">Avisó a su equipo el ${esc(fmtTs(doc.sentAt))}. Puede seguir agregando ideas hasta el ${WISH_CLOSE}.</p>`:""}
@@ -4922,6 +4932,67 @@ async function wishLoadAll(){
   if(!ofAdm()||S.wishAllBusy||(S.wishAllAt&&Date.now()-S.wishAllAt<60e3))return;S.wishAllBusy=1;const W=wishWin();const out={...(S.wishAll||{})};
   try{await Promise.all(S.clients.map(async k=>{try{const d=await S.db.doc(`clients/${k.id}/wishes/${W.target}`).get();out[k.id]={...(out[k.id]||{}),[W.target]:d.exists?d.data():null}}catch(e){}}))}finally{S.wishAll=out;S.wishAllAt=Date.now();S.wishAllBusy=0;if(S.view==="home")render()}
 }
+
+/* ---------- idioma y trato por red + «Así trabajamos con su marca» ----------
+   voiceBy vive en la ficha privada de la marca (cifrada): {Instagram:{lang:"es",trato:"usted"},LinkedIn:{lang:"en"}}. Lo fija la agencia; el cliente lo ve y puede pedir un cambio.
+   Lo demás (palabras prohibidas, revisión legal, quién aprueba, opcionales) va en clients/{cid}/docs/howwork, cifrado, y lo puede llenar el cliente. */
+const VNETS=["Instagram","Facebook","LinkedIn","TikTok","Web"];
+const LANG_L={es:"español",en:"inglés",both:"español e inglés"};
+const TRATO_L={usted:"de usted",tu:"de tú"};
+function voiceOf(c,n){const v=((c&&c.voiceBy)||{})[n]||{};return {lang:v.lang||c.lang||"es",trato:v.trato||"",set:!!v.lang}}
+const voiceTxt=(v)=>`${LANG_L[v.lang]||"español"}${v.lang!=="en"&&v.trato?", "+TRATO_L[v.trato]:""}`;
+function voiceLines(c,ch){
+  const vb=(c&&c.voiceBy)||{};const nets=VNETS.filter(n=>vb[n]&&vb[n].lang);
+  if(!nets.length)return `Idioma principal del contenido: ${LANG_L[c.lang||"es"]||"español"}`;
+  let s=`Idioma y trato por red (obligatorio: cada texto va en el idioma y el trato de su red, aunque otra red de la misma pieza vaya en otro idioma):\n${nets.map(n=>`- ${chLabel(n)}: ${voiceTxt(voiceOf(c,n))}`).join("\n")}`;
+  if(ch&&VNETS.includes(ch))s+=`\nEsta pieza es para ${chLabel(ch)}: escríbela en ${voiceTxt(voiceOf(c,ch))}.`;
+  return s}
+function howCtx(c){
+  if(!c||S.cid!==c.id)return "";const h=S.howwork||{};const o=[];
+  if(h.noDecir)o.push("Nunca decir ni mencionar: "+h.noDecir);
+  if(h.legal==="si")o.push(`Necesita revisión legal o de cumplimiento antes de publicar${h.legalWho?" (la hace "+h.legalWho+")":""}${h.legalDays?", tarda "+h.legalDays+" días":""}`);
+  if(h.fmtNo)o.push("Formatos que NO quiere: "+h.fmtNo);if(h.fmtYes)o.push("Formatos que prefiere: "+h.fmtYes);
+  if(h.horario)o.push("Días y horas preferidos para publicar: "+h.horario);
+  try{const W=wishWin();const d=wishDoc(W.target);if(d){if(d.avoid)o.push(`No mencionar en ${mName(W.target)}: `+d.avoid);if(d.goal)o.push(`Meta de ${mName(W.target)} según el cliente: `+d.goal);
+    const it=wishItems(W.target).slice(0,25);if(it.length)o.push(`Lo que el cliente pidió para ${mName(W.target)}:\n`+it.map(x=>`- ${WISH_KL[x.kind]||"Idea"}${x.date?" ("+x.date+")":""}: ${x.text||""}${x.link?" "+x.link:""}${x.country&&x.country!=="all"?" [solo "+x.country+"]":""}`).join("\n"))}}catch(e){}
+  return o.length?"\n"+o.join("\n"):""}
+async function howSave(patch,ok){const cid=S.cid;return write(async()=>{const ref=S.db.doc(`clients/${cid}/docs/howwork`);const d=await ref.get();const next={...(d.exists?d.data():{}),...patch,updatedAt:Date.now(),by:(V.user&&V.user.uname)||""};await ref.set(next);if(S.cid===cid){S.howwork=next;render()}},ok)}
+function howFromDrafts(){const d=S.drafts,h=S.howwork||{},g=k=>String(d["hw-"+k]??h[k]??"").trim().slice(0,800);
+  return {noDecir:g("noDecir"),legal:g("legal")||"no",legalWho:g("legalWho"),legalDays:g("legalDays"),aprueba:g("aprueba"),apruebaDays:g("apruebaDays"),horario:g("horario"),fmtYes:g("fmtYes"),fmtNo:g("fmtNo"),comunidad:g("comunidad"),redes:g("redes")}}
+function voicePanel(c){
+  const adm=ofAdm();const vb=c.voiceBy||{};const dv=S.voiceDraft||{};const h=S.howwork||{};
+  const cur=(n,f)=>((dv[n]||{})[f]??(vb[n]||{})[f]??"");
+  const rows=VNETS.map(n=>{const l=cur(n,"lang"),t=cur(n,"trato");
+    if(adm&&S.canWrite)return `<tr><th scope="row">${SOC_ICO[n]?chIco(n)+" ":""}${esc(chLabel(n))}</th><td><select aria-label="Idioma en ${esc(chLabel(n))}" data-voice="${n}:lang"><option value="">No publica aquí</option>${Object.entries(LANG_L).map(([k,v])=>`<option value="${k}" ${l===k?"selected":""}>${v[0].toUpperCase()+v.slice(1)}</option>`).join("")}</select></td><td><select aria-label="Trato en ${esc(chLabel(n))}" data-voice="${n}:trato" ${l==="en"?"disabled":""}><option value="">${l==="en"?"No aplica en inglés":"Sin definir"}</option><option value="usted" ${t==="usted"?"selected":""}>Usted</option><option value="tu" ${t==="tu"?"selected":""}>Tú</option></select></td></tr>`;
+    if(!l)return "";return `<tr><th scope="row">${SOC_ICO[n]?chIco(n)+" ":""}${esc(chLabel(n))}</th><td>${esc(LANG_L[l][0].toUpperCase()+LANG_L[l].slice(1))}</td><td>${l==="en"?"—":t?esc(t==="tu"?"Tú":"Usted"):"—"}</td></tr>`}).join("");
+  const anyV=VNETS.some(n=>cur(n,"lang"));
+  return `<div class="field"><label>Idioma y trato en cada red</label>${anyV||adm?`<table class="vtab"><thead><tr><th>Red</th><th>Idioma</th><th>Trato</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="hint">Su equipo de Brandloop lo deja listo con usted.</p>`}
+   ${adm&&S.canWrite?`<div class="row" style="gap:8px;align-items:center"><button type="button" class="btn sm ink" data-act="voiceSave" ${S.voiceDraft?"":"disabled"}>Guardar idioma y trato</button><span class="hint">Lo fija Brandloop; el cliente lo ve y puede pedir un cambio.</span></div>${h.voiceReq&&h.voiceReq.text&&!h.voiceReq.done?`<div class="wish-bar closed"><b>El cliente pidió un cambio (${esc(fmtTs(h.voiceReq.at))})</b><span>${esc(h.voiceReq.text)}</span><button type="button" class="btn sm" data-act="voiceReqDone" style="align-self:flex-start;margin-top:6px">Listo, ya lo cambié</button></div>`:""}`
+   :S.canWrite?`<div class="row vreq"><input type="text" id="vreq" data-draft="vreq" placeholder="¿Algo cambió? Ej.: en LinkedIn ahora publicamos en español"><button type="button" class="btn sm" data-act="voiceReq">Pedir un cambio</button></div>${h.voiceReq&&h.voiceReq.text&&!h.voiceReq.done?`<span class="hint">Pidió: «${esc(h.voiceReq.text)}». Su equipo lo revisa.</span>`:""}`:""}</div>`}
+function howPanel(c){
+  const h=S.howwork||{};const W=wishWin();const w=S.canWrite;const v=k=>esc(S.drafts["hw-"+k]??h[k]??"");const dis=w?"":"disabled";
+  const conf=h.confirmed&&h.confirmed[W.target];const filled=!!(h.noDecir||h.aprueba||h.legal);const open=S.howOpen??!filled;
+  const leg=S.drafts["hw-legal"]??h.legal??"no";
+  return `<details class="panel how" ${open?"open":""}><summary><div class="t"><h2>Así trabajamos con su marca</h2><span class="s">${filled?(conf?`Confirmado para ${esc(mName(W.target))} el ${esc(fmtTs(conf))}.`:"Se llena una vez. Cada mes solo confirme que sigue igual."):"Se llena una vez. Cada mes solo confirme que sigue igual."}</span></div><span class="chv">${ic("chev")}</span></summary>
+   <div class="how-b">${voicePanel(c)}
+   <form data-form="how" class="how-f">
+    <div class="field"><label for="hw-noDecir">Temas o palabras que nunca se dicen</label><textarea id="hw-noDecir" data-draft="hw-noDecir" placeholder="Ej.: no hablar de precios, no nombrar a la competencia, no decir «barato»" ${dis}>${v("noDecir")}</textarea></div>
+    <div class="grid3"><div class="field"><label for="hw-legal">¿Algo necesita revisión legal o de cumplimiento antes de publicar?</label><select id="hw-legal" data-draft="hw-legal" ${dis}><option value="no" ${leg!=="si"?"selected":""}>No</option><option value="si" ${leg==="si"?"selected":""}>Sí</option></select></div>
+     ${leg==="si"?`<div class="field"><label for="hw-legalWho">¿Quién la hace?</label><input type="text" id="hw-legalWho" data-draft="hw-legalWho" value="${v("legalWho")}" placeholder="Nombre o área" ${dis}></div><div class="field"><label for="hw-legalDays">¿Cuántos días tarda?</label><input type="number" min="0" id="hw-legalDays" data-draft="hw-legalDays" value="${v("legalDays")}" ${dis}></div>`:""}</div>
+    <div class="grid2"><div class="field"><label for="hw-aprueba">¿Quién aprueba las publicaciones?</label><input type="text" id="hw-aprueba" data-draft="hw-aprueba" value="${v("aprueba")}" placeholder="Nombre y cargo" ${dis}></div><div class="field"><label for="hw-apruebaDays">¿En cuántos días suele aprobar?</label><input type="number" min="0" id="hw-apruebaDays" data-draft="hw-apruebaDays" value="${v("apruebaDays")}" ${dis}></div></div>
+    <details class="how-opt" ${S.howOpt?"open":""}><summary>Más detalles (opcional)</summary><div class="how-b">
+     <div class="field"><label for="hw-horario">Días y horas en que prefiere publicar</label><input type="text" id="hw-horario" data-draft="hw-horario" value="${v("horario")}" placeholder="Ej.: martes y jueves en la mañana" ${dis}></div>
+     <div class="grid2"><div class="field"><label for="hw-fmtYes">Formatos que le gustan</label><input type="text" id="hw-fmtYes" data-draft="hw-fmtYes" value="${v("fmtYes")}" placeholder="Ej.: carruseles, videos cortos" ${dis}></div><div class="field"><label for="hw-fmtNo">Formatos que no quiere</label><input type="text" id="hw-fmtNo" data-draft="hw-fmtNo" value="${v("fmtNo")}" placeholder="Ej.: memes, bailes" ${dis}></div></div>
+     <div class="field"><label for="hw-comunidad">¿Quién contesta comentarios y mensajes, y en qué horario?</label><input type="text" id="hw-comunidad" data-draft="hw-comunidad" value="${v("comunidad")}" ${dis}></div>
+     <div class="field"><label for="hw-redes">¿Alguna red que quiera sumar o dejar?</label><input type="text" id="hw-redes" data-draft="hw-redes" value="${v("redes")}" ${dis}></div></div></details>
+    ${w?`<div class="row"><button class="btn ink">Guardar</button></div>`:""}</form></div></details>`}
+function monthPanel(c,month,edit){
+  const d=wishDoc(month)||{};const v=k=>esc(S.drafts["wm-"+k]??d[k]??"");const dis=edit?"":"disabled";
+  if(!edit&&!d.avoid&&!d.goal&&!d.material)return "";
+  return `<form class="panel" data-form="wishMonth"><div class="ph"><div class="t"><h2>Para ${esc(mName(month))}</h2><span class="s">Lo que cambia solo este mes.</span></div></div>
+   <div class="field"><label for="wm-avoid">¿Qué no debemos mencionar este mes?</label><textarea id="wm-avoid" data-draft="wm-avoid" placeholder="Ej.: un producto agotado, una promoción que ya terminó, un tema delicado" ${dis}>${v("avoid")}</textarea></div>
+   <div class="grid2"><div class="field"><label for="wm-goal">Meta del mes y cómo la mide (opcional)</label><input type="text" id="wm-goal" data-draft="wm-goal" value="${v("goal")}" placeholder="Ej.: 40 solicitudes de cotización por WhatsApp" ${dis}></div><div class="field"><label for="wm-material">Material que puede darnos este mes (opcional)</label><input type="text" id="wm-material" data-draft="wm-material" value="${v("material")}" placeholder="Ej.: fotos del evento, la gerente puede grabar un video" ${dis}></div></div>
+   ${edit?`<div class="row"><button class="btn ink">Guardar</button></div>`:""}</form>`}
 
 /* ---------- website: audit & builder ---------- */
 const SITE_SECTIONS=[["hero","Portada con mensaje principal"],["benefits","Beneficios"],["services","Productos o servicios"],["how","Cómo funciona"],["proof","Prueba social (solo si tienes testimonios reales)"],["faq","Preguntas frecuentes"],["contact","Contacto y llamado a la acción"]];
@@ -5962,6 +6033,8 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   unsubs.push(S.db.doc(`clients/${id}/docs/innovation`).onSnapshot(d=>{S.innovation=d.exists?d.data():null;render()},dbErr));
   unsubs.push(S.db.doc(`clients/${id}/docs/emailideas`).onSnapshot(d=>{S.emailideas=d.exists?d.data():null;if(S.view==="email")render()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/campaigns`).onSnapshot(s=>{S.camps=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
+  S.howwork=null;S.voiceDraft=null;S.howOpen=null;
+  unsubs.push(S.db.doc(`clients/${id}/docs/howwork`).onSnapshot(d=>{if(S.cid!==id)return;S.howwork=d.exists?d.data():null;if(S.view==="wish")render()},dbErr));
   S.wishes={};S.wishMonth=null;S.wishImgs=[];S.wishCtry=null;S.wishKind=null;
   unsubs.push(S.db.collection(`clients/${id}/wishes`).onSnapshot(s=>{if(S.cid!==id)return;S.wishes=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(S.wishAll)S.wishAll={...S.wishAll,[id]:{...(S.wishAll[id]||{}),...S.wishes}};if(S.view==="wish"||S.view==="home")render()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/emailcamps`).onSnapshot(s=>{S.emailcamps=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.name);render()},dbErr));
@@ -6024,7 +6097,7 @@ function sampleMsg(code){
   return ({not_granted:"Permite que esta página use Claude para activar a Loop.",sampling_disabled:"Claude no está disponible para esta cuenta.",rate_limited:"Llegaste al límite de uso por ahora. Intenta en unos minutos.",refused:"Loop no pudo trabajar ese pedido. Prueba reformularlo.",invalid_json:"La respuesta llegó incompleta. Intenta otra vez.",session_expired:"Vuelve a iniciar sesión en Claude.",prompt_too_large:"Hay demasiada información para un solo pedido. Pide algo más corto."})[code]||"Algo falló al contactar a Loop. Intenta otra vez.";
 }
 const HIDE=["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"];
-function brandCtx(c){return `Marca: ${c.name}\nPaís / mercado: ${ctryName(c)}${ctryList(c).length>1?" (la marca está en "+ctryList(c).join(", ")+"; no uses precios ni montos en moneda local)":""}\nIdioma principal del contenido: ${c.lang==="en"?"inglés":c.lang==="both"?"español e inglés":"español"}\nTono preferido: ${c.tone||"Profesional"}\nTagline: ${c.tagline||"-"}\nSector: ${c.industry||"-"}\nVoz y tono: ${c.voice||"-"}\nAudiencia: ${c.audience||"-"}\nDatos fijos de la marca: ${c.notes||"-"}`}
+function brandCtx(c,ch){return `Marca: ${c.name}\nPaís / mercado: ${ctryName(c)}${ctryList(c).length>1?" (la marca está en "+ctryList(c).join(", ")+"; no uses precios ni montos en moneda local)":""}\n${voiceLines(c,ch)}\nTono preferido: ${c.tone||"Profesional"}\nTagline: ${c.tagline||"-"}\nSector: ${c.industry||"-"}\nVoz y tono: ${c.voice||"-"}\nAudiencia: ${c.audience||"-"}\nDatos fijos de la marca: ${c.notes||"-"}${howCtx(c)}`}
 function workCtx(){
   const o=(S.plan?.objectives||[]).map(x=>`- ${x.text} (KPI: ${x.kpi||"-"}, meta: ${x.target||"-"}, avance ${x.progress||0}%)`).join("\n")||"- (sin objetivos)";
   const ps=[...S.posts].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,15).map(p=>`- [${STATUS[p.status]}] ${chLabel(p.channel)} · ${p.format} · "${p.title}"${p.date?" · "+p.date:""}`).join("\n")||"- (sin posts)";
@@ -6059,7 +6132,7 @@ async function runGen(){
   const c=client();const topic=(S.drafts["gen-topic"]||"").trim()||autoTopic();
   const chn=S.drafts["gen-ch"]||"Web",fmt=S.drafts["gen-fmt"]||"Post",extra=(S.drafts["gen-extra"]||"").trim();
   S.gen={running:true,results:null,error:null,ctl:new AbortController(),cid:c.id,ch:chn,fmt};render();
-  const prompt=`Eres el agente de contenido de Brandloop y escribes para la marca ${c.name}.\n\n${brandCtx(c)}\n\nTareas: escribe 3 variantes distintas (enfoques diferentes) de ${fmt} para ${chLabel(chn)} sobre: "${topic}".${extra?" Indicaciones extra: "+extra+".":""}\n${chn==="Web"?"Para página web: titular fuerte, texto escaneable y un llamado a la acción claro; sin hashtags.":"Adapta largo y estilo a "+chn+"."}${fmt==="Carrusel"?" Para carrusel describe en 'visual' cada diapositiva (Diapositiva 1, 2, 3...) con contenido sustancial.":""}\nNo inventes cifras, precios, promociones, fechas ni clientes que no estén en el perfil o el tema. Español latinoamericano.\n\nResponde SOLO con JSON: {"variants":[{"angle":"nombre corto del enfoque","hook":"primera línea o titular","caption":"copy completo","hashtags":["#..."],"visual":"descripción de la pieza visual"}]}`;
+  const prompt=`Eres el agente de contenido de Brandloop y escribes para la marca ${c.name}.\n\n${brandCtx(c,chn)}\n\nTareas: escribe 3 variantes distintas (enfoques diferentes) de ${fmt} para ${chLabel(chn)} sobre: "${topic}".${extra?" Indicaciones extra: "+extra+".":""}\n${chn==="Web"?"Para página web: titular fuerte, texto escaneable y un llamado a la acción claro; sin hashtags.":"Adapta largo y estilo a "+chn+"."}${fmt==="Carrusel"?" Para carrusel describe en 'visual' cada diapositiva (Diapositiva 1, 2, 3...) con contenido sustancial.":""}\nNo inventes cifras, precios, promociones, fechas ni clientes que no estén en el perfil o el tema. Español latinoamericano.\n\nResponde SOLO con JSON: {"variants":[{"angle":"nombre corto del enfoque","hook":"primera línea o titular","caption":"copy completo","hashtags":["#..."],"visual":"descripción de la pieza visual"}]}`;
   try{const data=await S.sample.json(prompt,{signal:S.gen.ctl.signal,cache:false});
     const vs=Array.isArray(data?.variants)?data.variants:[];if(!vs.length)throw {code:"invalid_json"};
     S.gen.results=vs.slice(0,3).map(v=>({angle:String(v.angle||"Variante"),hook:String(v.hook||""),caption:String(v.caption||""),hashtags:Array.isArray(v.hashtags)?v.hashtags.map(String).slice(0,12):[],visual:String(v.visual||""),saved:false}));
@@ -6167,6 +6240,10 @@ let tt;function toast(m){const t=document.getElementById("toast");t.textContent=
 
 /* ---------- events ---------- */window.addEventListener("popstate",e=>{if(!V.user||S.gate)return;const hv=(e.state&&e.state.bl)||"home";const [v,t]=hv.split(":");S.view=v;if(t)S.trendTab=t;S.menu=false;S.ofView=null;render();window.scrollTo({top:0})});
 const A={
+  voiceSave:async()=>{const c=client();const dv=S.voiceDraft||{};const cur={...(c.voiceBy||{})};for(const [n,v] of Object.entries(dv)){const x={...(cur[n]||{}),...v};if(!x.lang){delete cur[n];continue}if(x.lang==="en")delete x.trato;else if(!x.trato)delete x.trato;cur[n]=x}const ok=await write(()=>S.db.doc("clients/"+S.cid).update({voiceBy:cur,updatedAt:Date.now()}),"Idioma y trato guardados");if(ok){c.voiceBy=cur;S.voiceDraft=null;render()}},
+  voiceReq:async()=>{const t=(S.drafts["vreq"]||"").trim().slice(0,300);if(!t){toast("Escriba qué cambió.");return}const ok=await howSave({voiceReq:{text:t,at:Date.now(),done:false}},"Listo: su equipo lo revisa");if(ok){delete S.drafts["vreq"];logAct("ficha","Pidió cambiar idioma o trato: "+t);render()}},
+  voiceReqDone:()=>howSave({voiceReq:{...((S.howwork||{}).voiceReq||{}),done:true}}),
+  howSame:async()=>{const W=wishWin();const ok=await howSave({confirmed:{...((S.howwork||{}).confirmed||{}),[W.target]:Date.now()}},"Gracias: queda igual para "+mName(W.target));if(ok)logAct("ficha","Confirmó que su forma de trabajo sigue igual para "+mName(W.target))},
   wishKind:b=>{S.wishKind=b.dataset.v;render()},
   wishCtry:b=>{S.wishCtry=b.dataset.v;render()},
   wishImgDel:b=>{(S.wishImgs||[]).splice(Number(b.dataset.i),1);render()},
@@ -6403,6 +6480,8 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const el=e.target;
+  if(el.dataset?.voice){const [n,f]=el.dataset.voice.split(":");S.voiceDraft={...(S.voiceDraft||{}),[n]:{...((S.voiceDraft||{})[n]||{}),[f]:el.value}};render();return}
+  if(el.id==="hw-legal"){S.drafts["hw-legal"]=el.value;render();return}
   if(el.id==="wish-img"&&el.files?.length){const fs=[...el.files];el.value="";wishImgUp(fs);return}
   if(el.id==="camp-logo"&&el.files?.[0]){const f=el.files[0];el.value="";uploadCampLogo(f);return}
   if(el.id&&el.id.startsWith("sub-in-")&&el.files?.[0]){const f=el.files[0];el.value="";uploadSub(f,el.id.slice(7));return}
@@ -6430,6 +6509,9 @@ document.addEventListener("change",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.menu){S.menu=false;render();document.getElementById("sw-btn")?.focus()}});
 const splitLines=s=>String(s||"").split("\n").map(x=>x.replace(/^[-•*]\s*/,"").trim()).filter(Boolean);
 const F={
+  how:async()=>{const ok=await howSave(howFromDrafts(),"Guardado");if(ok){Object.keys(S.drafts).filter(k=>k.startsWith("hw-")).forEach(k=>delete S.drafts[k]);render()}},
+  wishMonth:async()=>{const W=wishWin();const month=ofAdm()?(S.wishMonth||W.target):W.target;if(!wishCanEdit())return;const g=k=>String(S.drafts["wm-"+k]??(wishDoc(month)||{})[k]??"").trim().slice(0,800);const cid=S.cid;const patch={avoid:g("avoid"),goal:g("goal"),material:g("material")};
+    const ok=await write(async()=>{const ref=S.db.doc(`clients/${cid}/wishes/${month}`);const d=await ref.get();const next={...(d.exists?d.data():{month,items:[]}),...patch,month,updatedAt:Date.now()};await ref.set(next);if(S.cid===cid){S.wishes={...(S.wishes||{}),[month]:next}}},"Guardado");if(ok){["avoid","goal","material"].forEach(k=>delete S.drafts["wm-"+k]);render()}},
   wish:()=>wishAdd(),
   person:f=>savePerson(f),
   lpEdit:async f=>{const id=f.dataset.id;const t=(S.drafts["lpe-"+id]??"").trim();if(!t){toast("El texto está vacío.");return}const ok=await write(()=>col("lposts").doc(id).update({text:t.slice(0,3000),updatedAt:Date.now()}),"Publicación guardada");if(ok){delete S.drafts["lpe-"+id];S.lpEdit=null;render()}},
