@@ -1748,7 +1748,7 @@ let MRAW_SESSION=null;
 const V={enabled:false,meta:null,keys:{},M:null,user:null,cache:{}};
 const KDF_ITERS=600000;
 const SECRET_COLS=new Set(["posts","people","lposts","tasks","deals","metrics","plan","campaigns","ads","geo","organic","emailcamps","wishes","documents"]);
-const SECRET_DOCS=new Set(["finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
+const SECRET_DOCS=new Set(["nightly","finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
 const PUBLIC_CLIENT=new Set(["name","short","industry","country","countries","website","lang","order","color","logoUrl","logoOnDark","trendTags","createdAt","tagline","fonts","palette","portalUrl","updatedAt"]);
 const te=new TextEncoder(),td=new TextDecoder();
 function b64(buf){const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
@@ -3584,6 +3584,32 @@ const matches=(list,name)=>{const n=norm(name);if(!n)return 0;const i=(list||[])
 const posScore=p=>p?Math.max(0,(11-Math.min(p,10))/10):0;
 function runScore(run){const r=run.results||[];if(!r.length)return 0;return Math.round(r.reduce((a,x)=>a+posScore(x.brandPos),0)/r.length*100)}
 function latestByEngine(list){const m={};for(const r of [...(list||S.geo)].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)))m[r.engine]=r;return m}
+/* ---------- revisión automática de cada noche (función bl-nightly en el servidor) ---------- */
+function nightCtry(c){const n=S.nightly;const k=geoCtry(c);if(!n||!k)return null;const hit=Object.keys(n.countries||{}).find(x=>normC(x)===normC(k));return hit?n.countries[hit]:null}
+function nightWhen(n){return n?.day?new Date(n.day+"T12:00:00").toLocaleDateString("es-GT",{weekday:"long",day:"numeric",month:"long"}):""}
+function nightSiteBox(n){const s=n?.sitio;if(!s)return "";if(!s.plain)return `<p class="hint">No se pudo revisar el sitio${isAdminV()&&s.err?": "+esc(s.err):""}.</p>`;
+  const lab={permitido:"Puede entrar",parcial:"Solo algunas secciones",bloqueado:"Bloqueado"};const door={entra:"Sí entra",rechazado:"Lo rechazan","sin respuesta":"Sin respuesta","no aplica":"—"};
+  return `<div class="inner" style="display:flex;flex-direction:column;gap:10px"><b>¿Su sitio deja entrar a las IA?</b><span class="s">${esc(String(s.url||"").replace(/^https?:\/\//,""))}${s.cloudflare?" · usa Cloudflare":""}</span>
+   <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${s.plain.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+   <div class="cal-wrap"><table class="ptable"><thead><tr><th>Robot</th><th>De quién</th><th>Según robots.txt</th><th>Al tocar la puerta</th></tr></thead><tbody>${(s.bots||[]).map(b=>`<tr><td><b>${esc(b.bot)}</b></td><td title="${esc(b.why)}">${esc(b.who)}</td><td>${esc(lab[b.robots]||b.robots)}</td><td>${esc(door[b.door]||b.door)}</td></tr>`).join("")}</tbody></table></div></div>`}
+function nightGeoPanel(c){const n=S.nightly;if(!n)return "";const x=nightCtry(c);const adm=isAdminV();
+  const rows=x?Object.entries(x.geo||{}).map(([e,g])=>`<li><b>${esc(e)}</b>: ${g.later?"queda para la próxima noche (los países entran por turnos)":g.cap?"no se midió: se llegó al tope de gasto de la noche":g.asked?`apareció en ${g.shown} de ${g.asked} búsquedas${g.best?` · mejor lugar #${g.best}`:""}`:"no se pudo medir"}</li>`).join(""):"";
+  return `<article class="panel"><div class="ph"><div class="t"><h2>Revisión automática de anoche</h2><span class="s">${esc(nightWhen(n))} · se hace sola cada noche${adm&&n.usd!=null?` · costo US$${Number(n.usd).toFixed(2)} de un tope de US$${Number(n.cap||0).toFixed(2)}`:""}</span></div></div>
+   ${x?(rows?`<ul class="inner" style="margin:0;padding-left:28px;display:flex;flex-direction:column;gap:6px">${rows}</ul>`:`<p class="hint">Este país todavía no tiene búsquedas para medir. Agréguelas abajo y entran la siguiente noche.</p>`):`<p class="hint">Este país no entró en la revisión de anoche.</p>`}
+   ${nightSiteBox(n)}
+   ${adm&&n.ads==="off"?`<p class="hint">Pauta de la competencia: lista, pero apagada hasta que Meta dé acceso a la Biblioteca de anuncios.</p>`:""}</article>`}
+function nightNew(c){const x=nightCtry(c);const skip=new Set(((S.nightSkip||{})[normC(geoCtry(c)||"")]||[]).map(normC));
+  return (x?.rivales?.nuevos||[]).filter(r=>!skip.has(normC(r.nombre))&&!S.comps.some(k=>inCtry(c,k)&&normC(k.name)===normC(r.nombre)))}
+function nightCompPanel(c){if(!S.nightly||!geoCtry(c))return "";const L=nightNew(c);if(!L.length)return "";
+  return `<article class="panel"><div class="ph"><div class="t"><h2>${L.length===1?"Un competidor nuevo":L.length+" competidores nuevos"} en ${esc(geoCtry(c))}</h2><span class="s">Los encontró la revisión automática del ${esc(nightWhen(S.nightly))} y todavía no están en su mapa</span></div></div>
+   <div class="tlist">${L.map((r,i)=>`<div class="inner" style="display:flex;flex-direction:column;gap:6px"><b>${esc(r.nombre)} <span class="pill ${r.tipo==="directa"?"st-pending":"st-draft"}" style="margin-left:6px">${r.tipo==="directa"?"Directa":"Indirecta"}</span></b>
+    ${(r.que_vende||[]).length?`<span>${esc(r.que_vende.join(" · "))}</span>`:""}${r.diferencia?`<span class="s">${esc(r.diferencia)}</span>`:""}
+    <span class="s">${r.sitio?`<a href="${esc(/^https?:/.test(r.sitio)?r.sitio:"https://"+r.sitio)}" target="_blank" rel="noopener">sitio</a> · `:""}Fuente: ${(r.fuente||[]).slice(0,3).map((u,j)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${j+1}</a>`).join(" ")}</span>
+    ${S.canWrite?`<div class="row"><button class="btn ink sm" data-act="nightAdd" data-v="${i}">Agregar al mapa</button><button class="btn ghost sm" data-act="nightSkip" data-v="${i}">No es competencia</button></div>`:""}</div>`).join("")}</div></article>`}
+async function nightAdd(i){const c=client();const r=nightNew(c)[i];if(!r)return;
+  await write(()=>col("competitors").add({order:Date.now(),name:r.nombre,type:r.tipo,url:r.sitio||"",country:geoCtry(c),does:r.que_vende||[],doesnt:[],channels:r.canales||[],diff:r.diferencia||"",source:"perplexity",sources:r.fuente||[],updatedAt:Date.now()}),r.nombre+" agregado al mapa")}
+async function nightSkip(i){const c=client();const r=nightNew(c)[i];if(!r)return;const k=normC(geoCtry(c));const cur={...(S.nightSkip||{})};delete cur.id;cur[k]=[...new Set([...(cur[k]||[]),r.nombre])];
+  await write(()=>S.db.doc(`clients/${S.cid}/docs/nightlyskip`).set(cur),"Listo: no se volverá a avisar de "+r.nombre)}
 function viewGeo(c){
   if(!geoCtry(c))return geoPick(c);
   const prompts=geoP(c);
@@ -3599,6 +3625,7 @@ function viewGeo(c){
    <button class="btn ink lg" data-act="geoClaude" ${S.sample&&!S.sampleOff&&S.canWrite&&prompts.length&&!gr.running?"":"disabled"}>${ic("spark")} Medir en Claude ahora</button></section>
    ${gr.running?`<div class="thinkrow thinking">${loopSvg()} Preguntando a Claude ${prompts.length} búsquedas de tu categoría… <button class="btn sm" data-act="stopGeo">${ic("stop")} Detener</button></div>`:""}
    ${gr.error?`<p class="hint" style="color:var(--bad)">${esc(gr.error)}</p>`:""}
+   ${nightGeoPanel(c)}
    <section class="home" style="--cols:minmax(0,1fr) minmax(280px,380px)">
    <article class="panel"><div class="ph"><div class="t"><h2>Tu posición por búsqueda</h2><span class="s">#1 es la primera marca que menciona la IA · — no apareces</span></div>${S.canWrite?`<button class="btn sm" data-act="geoManual">${S.geoManual?"Cerrar":"Registrar otra IA"}</button>`:""}</div>
     ${S.geoManual?geoManualForm(c,prompts):""}
@@ -5554,6 +5581,7 @@ function viewComp(c){
   return `<section class="greet"><div class="hello"><h1>Mapa de competencia</h1><p class="sub">Qué hace cada competidor de ${esc(c.name)} en ${esc(ctryName(c))}, qué no hace y dónde está tu oportunidad${up?" · actualizado el "+esc(fmtTs(up)):""}.</p></div>
    ${S.canWrite?`<button class="btn ink lg" data-act="toggleComp">${ic("plus")} Agregar competidor</button>`:""}</section>
    ${S.showNewComp?compForm():""}
+   ${nightCompPanel(c)}
    ${compTabs()}${compAppBar()}
    ${(S.compTab||"sum")==="sum"?(S.compSum?ecoPanel(S.compSum,c)+compPointsPanel(S.compSum,c)+compSumPanel(S.compSum,c):emptyBox("Aún no hay análisis","La investigación de competencia lo agrega aquí.")):(S.compTab==="ads"?compAdsView(S.compSum||{},c):S.compTab==="map"?compMapView(S.compSum||{},c):S.compTab==="bench"?benchPpx(c)+compBenchView(S.compSum||{},c):S.compTab==="inv"?researchView(c):"")}
    ${S.compTab==="cards"?`   ${S.comps.length?`<div class="filters" role="group" aria-label="Tipo de competencia">${[["all","Todas",S.comps.filter(k=>inCtry(c,k)).length],["directa","Directa",cnt("directa")],["indirecta","Indirecta",cnt("indirecta")]].map(([v,l,n])=>`<button data-act="compType" data-v="${v}" aria-pressed="${ft===v}">${l} · ${n}</button>`).join("")}</div>
@@ -5939,6 +5967,8 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   unsubs.push(S.db.collection(base+"/trends").orderBy("order").onSnapshot(s=>{S.trends=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(base+"/competitors").orderBy("order").onSnapshot(s=>{S.comps=s.docs.map(d=>({id:d.id,...d.data()})).filter(k=>!k.mergedInto);render()},dbErr));S.compSum=null;
   unsubs.push(S.db.doc(base+"/docs/compsum").onSnapshot(d=>{S.compSum=d.exists?d.data():null;render()},()=>{}));
+  S.nightly=null;S.nightSkip=null;unsubs.push(S.db.doc(base+"/docs/nightly").onSnapshot(d=>{S.nightly=d.exists?d.data():null;render()},()=>{}));
+  unsubs.push(S.db.doc(base+"/docs/nightlyskip").onSnapshot(d=>{S.nightSkip=d.exists?d.data():null;render()},()=>{}));
   S.people=[];S.lposts=[];S.pSel=null;S.pRun={};S.pErr={};S.lpEdit=S.lpChg=S.lpRw=null;
   unsubs.push(S.db.collection(base+"/people").onSnapshot(s=>{S.people=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(base+"/lposts").onSnapshot(s=>{S.lposts=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
@@ -6264,6 +6294,7 @@ const A={
   pDel:async b=>{const id=b.dataset.id;S.confirm=null;const ok=await write(async()=>{for(const x of S.lposts.filter(y=>y.personId===id))await col("lposts").doc(x.id).delete();await col("people").doc(id).delete()},"Persona eliminada");if(ok){S.pSel=null;render()}},
   askDel:b=>{S.confirm=b.dataset.id;render()}, cancelDel:()=>{S.confirm=null;render()},
   delPost:b=>{S.confirm=null;write(()=>col("posts").doc(b.dataset.id).delete(),"Post eliminado")},
+  nightAdd:b=>nightAdd(Number(b.dataset.v)),nightSkip:b=>nightSkip(Number(b.dataset.v)),
   delComp:b=>{S.confirm=null;write(()=>col("competitors").doc(b.dataset.id).delete(),"Competidor eliminado")},
   bookPg:b=>{const n=((BOOKS[S.cid]||client()?.book)?.pages.length||1);S.bookPg=Math.max(0,Math.min(n-1,Number(b.dataset.v)));render()},
   bookFull:()=>{S.bookFull=!S.bookFull;render()},
