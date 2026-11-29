@@ -1221,6 +1221,10 @@ html.of-open,html.of-open body{overflow:hidden}
 .vreq{gap:8px;flex-wrap:nowrap}.vreq input{flex:1}
 .how-q{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px}.how-q b,.how-q span{flex:1 1 260px}
 @media (max-width:640px){.vtab thead{display:none}.vtab tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.vtab th,.vtab td{border:0;padding:0}.vtab tbody th{grid-column:1/-1}.vtab select{min-width:0}.vreq{flex-wrap:wrap}}
+.ltabs{align-items:center;margin-bottom:2px}.ltabs button{padding:4px 12px;font-size:12px}.ltabs .hint{font-size:12px}
+.lmiss{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.mc-e .lgt{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.02em;padding:0 4px;border-radius:4px;background:var(--inner);color:var(--muted);margin-right:3px}
+.ptools{display:flex;flex-direction:column;gap:8px}.ptool{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px}.ptool>span{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
 .wish-home h2{font-size:20px;margin:2px 0}
 .wish-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center}
 .wish-rows .nn{display:flex;gap:8px;align-items:center;min-width:0}.wish-rows .nn .mono{width:26px;height:26px;flex:none}
@@ -2576,6 +2580,7 @@ function viewPosts(c){
    ${S.canWrite?`<button class="btn lg" data-act="toggleGen" ${S.sample&&!S.sampleOff?"":"disabled"}>${ic("spark")} Crear con IA</button>`:""}</section>
    ${V.user?.role==="admin"?inboxBar(c):""}
    ${S.canWrite&&S.posts.length?(S.dzAll?`<div class="dzall"><i class="spin"></i><span>Diseñando piezas a medida · ${S.dzAll.done} de ${S.dzAll.total}</span><button class="btn ghost sm" data-act="stopDesignAll">Detener</button></div>`:""):""}
+   ${parrillaTools(c)}
    ${S.showGen?genPanel(c):""}
    ${S.showNewPost?newPostForm():""}
    ${postToolbar(c,counts)}
@@ -2622,11 +2627,12 @@ function groupedCards(ps,c){
   return `<div class="pweeks">${order.map(k=>sec(k===tk?"Esta semana":k>tk?"Semana del "+lab(k):"Semana del "+lab(k),cnt(G[k]),G[k],k===tk?"now":k<tk?"past":"")).join("")}${nod.length?sec("Sin fecha",cnt(nod)+" · ponles fecha para que entren al calendario",nod,"nodate"):""}</div>`;
 }
 function postCard(p,c){
+  const p0=p;p=postV(p.id)||p;
   const by=p.source==="agent"?"Creado con IA":p.source==="import"?"Importado de parrilla":(S.profiles[p.createdBy]?.name?"Por "+S.profiles[p.createdBy].name:"");
   const isOpen=S.openCap[p.id];
   const w=S.canWrite;
   const vars=Array.isArray(p.variants)?p.variants.filter(v=>v&&v.copy):[];
-  const vt=vars.length?(vars.find(v=>v.network===S.varTab[p.id])||vars[0]):null;
+  const lnets=pLangs(p0).length>1?netsForLang(c,p0,p._L||p0.lang||"es"):null;const vt=vars.length?(vars.find(v=>v.network===S.varTab[p.id])||(lnets&&vars.find(v=>lnets.includes(v.network)))||vars[0]):null;
   const copy=vt?vt.copy:(p.caption||"");
   const tags=vt?(vt.hashtags||[]):(p.hashtags||[]);
   const k=kindOf(p.format);
@@ -2665,7 +2671,8 @@ function postCard(p,c){
   return `<article class="post ${(dz?D.slides.length>1:k==="carousel"&&scenes.length>1)?"wide":""}" id="post-${esc(p.id)}" style="${cvars(c)}">
    <div class="post-h">${monoHTML(c,"")}<div class="n"><b>${esc(c.name)}</b><span>${esc(p.format||"Post")} · ${vars.length?vars.map(v=>chIco(v.network)).join(""):chIco(p.channel)}${p.date?" · "+esc(fmtD(p.date)):""}</span></div><span class="pill st-${esc(p.status)}">${esc(STATUS[p.status]||p.status)}</span></div>
    ${visualOut}
-   <div class="post-b"><h3>${esc(p.title)}</h3>
+   <div class="post-b">${langTabs(p0)}<h3>${esc(p.title)}</h3>
+   ${langMiss(c,p0)}
     ${vars.length>1?`<div class="vtabs" role="tablist">${vars.map(v=>`<button role="tab" data-act="varTab" data-id="${esc(p.id)}" data-v="${esc(v.network)}" aria-selected="${v===vt}" style="${chVar(v.network)}">${chIco(v.network)}</button>`).join("")}</div>`:""}
     <div class="cap ${isOpen?"open":""}">${esc(copy)}</div>${copy.length>260?`<button class="btn ghost sm" style="align-self:flex-start;padding:0" data-act="cap" data-id="${esc(p.id)}">${isOpen?"Ver menos":"Ver todo el texto"}</button>`:""}
     ${tags.length?`<div class="tags">${tags.map(esc).join(" ")}</div>`:""}
@@ -2711,24 +2718,24 @@ function genPanel(c){
 const autoTopic=()=>{const t=(S.trends||[]).slice(0,4).map(x=>x.title).filter(Boolean);return "el tema con más potencial esta semana para la marca (elígelo tú)"+(t.length?" a partir de estas tendencias: "+t.join("; "):" según su perfil, lo que vende y su audiencia")};
 async function runGen(){
   const c=client();const topic=(S.drafts["gen-topic"]||"").trim()||autoTopic();
-  const fmt=S.drafts["gen-fmt"]||MFORMATS[0],lang=S.drafts["gen-lang"]||(c.lang==="en"?"en":"es"),extra=(S.drafts["gen-extra"]||"").trim();
+  const fmt=S.drafts["gen-fmt"]||MFORMATS[0],lang=S.drafts["gen-lang"]||(hasVoiceBy(c)?(()=>{const n=(S.genNets||[]).find(x=>((c.voiceBy||{})[x]||{}).lang&&c.voiceBy[x].lang!=="both");return n?c.voiceBy[n].lang:(c.lang==="en"?"en":"es")})():(c.lang==="en"?"en":"es")),extra=(S.drafts["gen-extra"]||"").trim();
   let nets=(S.genNets||["Instagram"]).slice();if(!nets.length)nets=["Instagram"];
   const kind=kindOf(fmt);
   S.gen={running:true,piece:null,error:null,ctl:new AbortController(),cid:c.id};render();
   const tags=(c.trendTags||{})[lang]||[];
   const prompt=`Eres el agente de parrilla de contenido de Brandloop y trabajas para la marca ${c.name}.\n\n${brandCtx(c)}\n\nCrea UNA pieza de contenido.\nTema: "${topic}"\nFormato: ${fmt}\n${VNETS.some(n=>nets.includes(n)&&((c.voiceBy||{})[n]||{}).lang)?"Idioma: el de cada red según la tabla de arriba (no uses un solo idioma para todas)":"Idioma de todo el contenido: "+(lang==="en"?"inglés (English)":"español latinoamericano")}\nRedes: ${nets.join(", ")}${extra?"\nIndicaciones extra: "+extra:""}\n\nReglas:\n- Escribe un copy distinto y nativo para cada red: Instagram (gancho fuerte, saltos de línea, CTA), Facebook (más conversacional y algo más largo), TikTok (corto, directo, para acompañar video), LinkedIn (profesional, aporte de valor, sin exceso de emojis), Web (titular + texto escaneable + CTA, sin hashtags).\n- ${nets.includes("TikTok")?"Incluye TikTok solo si la pieza funciona en TikTok; si no, omítelo y explica en 'skipped' por qué.":"No incluyas redes que no se pidieron."}\n- Hashtags: 3 a 8 por red (ninguno en Web). ${tags.length?"Prioriza estos hashtags en tendencia del nicho cuando sean pertinentes: "+tags.join(" ")+".":"Usa hashtags del nicho, sin inventar tendencias."}\n- ${kind==="video"?"En 'scenes' escribe el guion del video: 5 a 7 escenas breves (qué se ve y qué texto sale en pantalla), pensado para 15-30 segundos vertical.":kind==="carousel"?"En 'scenes' escribe el texto de cada diapositiva (5 a 7), cada una con contenido sustancial; la primera es el gancho y la última el CTA.":kind==="motion"?"En 'scenes' describe en 2-3 pasos la animación.":"Deja 'scenes' vacío."}\n- Diseño de la pieza (estilo editorial atrevido, como un diseñador senior): elige 'layout' entre headline (titular grande con una palabra resaltada), stat (un dato grande; úsalo SOLO si el tema o el perfil traen una cifra real), pills (3-6 conceptos en píldoras), chat (3-4 mensajes cortos de una conversación), steps (3-4 pasos), split (bloque dividido). Elige 'theme' entre brand, dark o light.
-- 'onscreen': headline (máx 8 palabras), highlight (UNA palabra del headline a resaltar), tag (etiqueta tipo sticker, 1-3 palabras, ej. "Dato clave"), sub (máx 14 palabras), cta (máx 4 palabras), y según el layout: stat + statLabel, pills [..], chat [..], steps [..].\n- No inventes cifras, precios, promociones, fechas ni clientes que no estén en el perfil o el tema.\n\nResponde SOLO con JSON: {"title":"título interno corto","layout":"headline","theme":"brand","onscreen":{"headline":"...","highlight":"...","tag":"...","sub":"...","cta":"...","stat":"","statLabel":"","pills":[],"chat":[],"steps":[]},"visual":"dirección de arte breve","scenes":["..."],"variants":[{"network":"Instagram","copy":"...","hashtags":["#..."]}],"skipped":""}`;
+- 'onscreen': headline (máx 8 palabras), highlight (UNA palabra del headline a resaltar), tag (etiqueta tipo sticker, 1-3 palabras, ej. "Dato clave"), sub (máx 14 palabras), cta (máx 4 palabras), y según el layout: stat + statLabel, pills [..], chat [..], steps [..].\n- No inventes cifras, precios, promociones, fechas ni clientes que no estén en el perfil o el tema.\n\n- Decide si la pieza se pauta en Meta o va solo orgánico y por qué (vender sin presionar: se pauta lo que lleva a una acción útil o presenta la marca a gente nueva que encaja).\n\nResponde SOLO con JSON: {"ad":{"pautar":false,"why":"","objective":""},"title":"título interno corto","layout":"headline","theme":"brand","onscreen":{"headline":"...","highlight":"...","tag":"...","sub":"...","cta":"...","stat":"","statLabel":"","pills":[],"chat":[],"steps":[]},"visual":"dirección de arte breve","scenes":["..."],"variants":[{"network":"Instagram","copy":"...","hashtags":["#..."]}],"skipped":""}`;
   try{const d=await S.sample.json(prompt,{signal:S.gen.ctl.signal,cache:false});
     const vs=(Array.isArray(d?.variants)?d.variants:[]).map(v=>({network:NETS.includes(String(v.network))?String(v.network):String(v.network||""),copy:String(v.copy||""),hashtags:Array.isArray(v.hashtags)?v.hashtags.map(String).slice(0,12):[]})).filter(v=>v.copy&&NETS.includes(v.network));
     if(!vs.length)throw {code:"invalid_json"};
-    S.gen.piece={title:String(d.title||topic.slice(0,60)),format:fmt,lang,layout:LAYOUTS[d.layout]?d.layout:"headline",theme:THEMES[d.theme]?d.theme:"brand",onscreen:cleanOS(d.onscreen),visual:String(d.visual||""),scenes:Array.isArray(d.scenes)?d.scenes.map(String).slice(0,8):[],variants:vs,skipped:String(d.skipped||""),date:S.drafts["gen-date"]||"",saved:false};
+    S.gen.piece={title:String(d.title||topic.slice(0,60)),format:fmt,lang,layout:LAYOUTS[d.layout]?d.layout:"headline",theme:THEMES[d.theme]?d.theme:"brand",onscreen:cleanOS(d.onscreen),visual:String(d.visual||""),scenes:Array.isArray(d.scenes)?d.scenes.map(String).slice(0,8):[],variants:vs,skipped:String(d.skipped||""),date:S.drafts["gen-date"]||"",saved:false,ad:d&&d.ad?{pautar:!!d.ad.pautar,why:String(d.ad.why||"").slice(0,400),objective:String(d.ad.objective||"").slice(0,200),platform:"Meta",by:"ia",at:Date.now()}:null};
   }catch(e){if(e&&e.code!=="cancelled")S.gen.error=sampleMsg(e.code);if(e&&HIDE.includes(e.code))S.sampleOff=true}
   finally{S.gen.running=false;S.gen.ctl=null;render()}
 }
 async function savePiece(){
   const p=S.gen.piece;if(!p)return;
-  const ok=await write(()=>col("posts").add({title:p.title,channel:p.variants[0].network,format:p.format,lang:p.lang,caption:p.variants[0].copy,hashtags:p.variants[0].hashtags,variants:p.variants,onscreen:p.onscreen,layout:p.layout,theme:p.theme,scenes:p.scenes,visual:p.visual,date:p.date||"",status:"pending",comment:"",source:"agent",createdAt:Date.now(),createdBy:myId()}),"Pieza guardada en la parrilla como Por aprobar");
-  if(ok){p.saved=true;render()}
+  let ref=null;const ok=await write(async()=>{ref=await col("posts").add({...(p.ad?{ad:p.ad}:{}),title:p.title,channel:p.variants[0].network,format:p.format,lang:p.lang,caption:p.variants[0].copy,hashtags:p.variants[0].hashtags,variants:p.variants,onscreen:p.onscreen,layout:p.layout,theme:p.theme,scenes:p.scenes,visual:p.visual,date:p.date||"",status:"pending",comment:"",source:"agent",createdAt:Date.now(),createdBy:myId()})},"Pieza guardada en la parrilla como Por aprobar");
+  if(ok){p.saved=true;render();const c=client();if(ref&&ref.id&&hasVoiceBy(c)){setTimeout(async()=>{const np=S.posts.find(x=>x.id===ref.id);if(np)for(const l of missLangs(c,np))await makeLangVersion(np.id,l,true)},1500)}}
 }
 
 function cleanOS(o){o=o||{};const arr=(x,n)=>Array.isArray(x)?x.map(String).filter(Boolean).slice(0,n):[];return {headline:String(o.headline||""),highlight:String(o.highlight||""),tag:String(o.tag||"").slice(0,24),sub:String(o.sub||""),cta:String(o.cta||""),stat:String(o.stat||"").slice(0,8),statLabel:String(o.statLabel||""),pills:arr(o.pills,7),chat:arr(o.chat,5),steps:arr(o.steps,4)}}
@@ -2978,8 +2985,8 @@ function designPreview(p,c){
 }
 function mountDesigns(){
   const c=client();if(!c)return;
-  document.querySelectorAll(".dz:not(.dzs)").forEach(el=>{const p=S.posts.find(x=>x.id===el.dataset.pid)||(el.dataset.pid==="__gen"&&S.gen?.piece?{...S.gen.piece,id:"__gen"}:null);const D=dzOf(p,c);if(!D)return;
-    const i=+el.dataset.slide||0;const key=p.id+":"+i+":"+(D.at||"")+":"+(D.photo||"")+":"+c.id;if(el.dataset.k===key&&el.shadowRoot)return fitDesign(el);
+  document.querySelectorAll(".dz:not(.dzs)").forEach(el=>{const p=postV(el.dataset.pid)||(el.dataset.pid==="__gen"&&S.gen?.piece?{...S.gen.piece,id:"__gen"}:null);const D=dzOf(p,c);if(!D)return;
+    const i=+el.dataset.slide||0;const key=p.id+":"+i+":"+(D.at||"")+":"+(D.photo||"")+":"+c.id+":"+(p._L||"");if(el.dataset.k===key&&el.shadowRoot)return fitDesign(el);
     const W=D.w||1080,H=D.h||1350;const sr=el.shadowRoot||el.attachShadow({mode:"open"});
     sr.innerHTML=`<style>:host{display:block;position:relative;overflow:hidden}.st{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;overflow:hidden}.st>*{max-width:none}img{max-width:none}</style><div class="st">${designSlideHTML(c,D,i)}</div>`;
     sr.querySelectorAll("img[data-logo-filter]").forEach(im=>{im.style.filter=im.getAttribute("data-logo-filter")});
@@ -3003,14 +3010,14 @@ async function renderDesignPNG(p,c,i){
     return await new Promise(r=>cv.toBlob(r,"image/png"));
   }finally{host.remove()}
 }
-async function dlDesign(id){const p=S.posts.find(x=>x.id===id),c=client();if(!dzOf(p,c))return;S.busyX="dz-"+id;render();
-  try{const n=dzOf(p,c).slides.length;if(n===1){const b=await renderDesignPNG(p,c,0);await saveFile(`${c.name} - ${p.title}.png`,b)}
-    else{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");const z=new window.JSZip();for(let i=0;i<n;i++){toast(`Preparando lámina ${i+1} de ${n}…`);z.file(`${pad2(i+1)}.png`,await renderDesignPNG(p,c,i));await new Promise(r=>setTimeout(r,30))}await saveFile(`${c.name} - ${p.title} - carrusel.zip`,await z.generateAsync({type:"blob"}))}}
+async function dlDesign(id){const p=postV(id),c=client();if(!dzOf(p,c))return;S.busyX="dz-"+id;render();
+  try{const n=dzOf(p,c).slides.length;if(n===1){const b=await renderDesignPNG(p,c,0);await saveFile(`${c.name} - ${p.title}${lsfx(p)}.png`,b)}
+    else{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");const z=new window.JSZip();for(let i=0;i<n;i++){toast(`Preparando lámina ${i+1} de ${n}…`);z.file(`${pad2(i+1)}.png`,await renderDesignPNG(p,c,i));await new Promise(r=>setTimeout(r,30))}await saveFile(`${c.name} - ${p.title}${lsfx(p)} - carrusel.zip`,await z.generateAsync({type:"blob"}))}}
   catch(e){toast("No se pudo crear la imagen.")}finally{S.busyX=null;render()}}
-async function dlDesignPdf(id){const p=S.posts.find(x=>x.id===id),c=client();const d=dzOf(p,c);if(!d)return;S.busyX="pdf-"+id;render();
+async function dlDesignPdf(id){const p=postV(id),c=client();const d=dzOf(p,c);if(!d)return;S.busyX="pdf-"+id;render();
   try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");const W=d.w||1080,H=d.h||1350;const doc=new window.jspdf.jsPDF({orientation:"portrait",unit:"px",format:[W,H],hotfixes:["px_scaling"],compress:true});
     const n=d.slides.length;for(let i=0;i<n;i++){toast(`Preparando PDF: lámina ${i+1} de ${n}…`);const b=await renderDesignPNG(p,c,i);const url=await new Promise(r=>{const im=new Image();im.onload=()=>{const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);URL.revokeObjectURL(im.src);r(cv.toDataURL("image/jpeg",.92))};im.src=URL.createObjectURL(b)});if(i)doc.addPage([W,H],"portrait");doc.addImage(url,"JPEG",0,0,W,H);await new Promise(r=>setTimeout(r,30))}
-    await saveFile(`${c.name} - ${p.title} - LinkedIn.pdf`,doc.output("blob"))}
+    await saveFile(`${c.name} - ${p.title}${lsfx(p)} - PDF.pdf`,doc.output("blob"))}
   catch(e){toast("No se pudo crear el PDF.")}finally{S.busyX=null;render()}}
 
 /* AI art direction */
@@ -3511,7 +3518,7 @@ async function uploadPersonPhoto(file,id){if(!S.assets){toast("Necesitas permiso
 
 function drawPreviews(){
   const c=client();if(!c)return;
-  document.querySelectorAll("canvas.pv").forEach(cv=>{const p=S.posts.find(x=>x.id===cv.dataset.pid)||(cv.dataset.pid==="__gen"?S.gen?.piece&&{...S.gen.piece,id:"__gen"}:null);if(!p)return;const [W,H]=dims(p);if(cv.width!==W/2){cv.width=W/2;cv.height=H/2}const ctx=cv.getContext("2d");ctx.setTransform(.5,0,0,.5,0,0);const k=kindOf(p.format);drawPiece(ctx,W,H,p,c,k==="video"?1.8:10,cv.dataset.slide!=null?Number(cv.dataset.slide):(S.slideIx[p.id]||0))});
+  document.querySelectorAll("canvas.pv").forEach(cv=>{const p=postV(cv.dataset.pid)||(cv.dataset.pid==="__gen"?S.gen?.piece&&{...S.gen.piece,id:"__gen"}:null);if(!p)return;const [W,H]=dims(p);if(cv.width!==W/2){cv.width=W/2;cv.height=H/2}const ctx=cv.getContext("2d");ctx.setTransform(.5,0,0,.5,0,0);const k=kindOf(p.format);drawPiece(ctx,W,H,p,c,k==="video"?1.8:10,cv.dataset.slide!=null?Number(cv.dataset.slide):(S.slideIx[p.id]||0))});
 }
 
 function playPreview(id){const cv=document.querySelector(`canvas.pv[data-pid="${CSS.escape(id)}"]`);const p=S.posts.find(x=>x.id===id),c=client();if(!cv||!p)return;const [W,H]=dims(p);const ctx=cv.getContext("2d");const k=kindOf(p.format);const dur=k==="video"?2.6+2.4*Math.max(1,(p.scenes||[]).length):5;const t0=performance.now();
@@ -3519,13 +3526,13 @@ function playPreview(id){const cv=document.querySelector(`canvas.pv[data-pid="${
 function dims(p){const k=kindOf(p.format);return k==="video"?[1080,1920]:[1080,1350]}
 async function fontsReady(){try{await Promise.all([document.fonts.load("600 80px Jost"),document.fonts.load("400 40px Figtree")])}catch(e){}}
 async function dlImg(id){
-  const p=S.posts.find(x=>x.id===id),c=client();if(!p)return;await fontsReady();
+  const p=postV(id),c=client();if(!p)return;await fontsReady();
   const [W,H]=dims(p);const cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
   const k=kindOf(p.format);drawPiece(ctx,W,H,p,c,k==="video"?1.6:10,S.slideIx[id]||0);
-  cv.toBlob(b=>{if(b)saveFile(`${c.name} - ${p.title}${k==="carousel"?" - "+((S.slideIx[id]||0)+1):""}.png`,b);else toast("No se pudo crear la imagen.")},"image/png");
+  cv.toBlob(b=>{if(b)saveFile(`${c.name} - ${p.title}${lsfx(p)}${k==="carousel"?" - "+((S.slideIx[id]||0)+1):""}.png`,b);else toast("No se pudo crear la imagen.")},"image/png");
 }
 async function dlVideo(id){
-  const p=S.posts.find(x=>x.id===id),c=client();if(!p)return;
+  const p=postV(id),c=client();if(!p)return;
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast("Este navegador no puede grabar video. Prueba en Chrome.");return}
   await fontsReady();
   const [W,H]=dims(p);const cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
@@ -3809,18 +3816,20 @@ async function applyDistribute(start,dows){const plan=planDistribute(start,dows)
 const SOCIAL_NETS=["Instagram","Facebook","LinkedIn","TikTok"];
 function qNets(p){const v=(p.variants||[]).map(x=>x.network).filter(Boolean);const n=v.length?v:[p.channel];return n.filter(x=>SOCIAL_NETS.includes(x))}
 function qMedia(p){const ok=u=>typeof u==="string"&&u.startsWith(window.BL_SB_URL+"/storage/v1/object/public/assets/");let img=null,vid=null;if(ok(p.video))vid=p.video;const ph=hasDesign&&hasDesign(p)&&p.design&&p.design.photo;if(ok(p.photo))img=p.photo;else if(ok(ph))img=ph;for(const d of (p.downloads||[])){const u=d&&d.url;if(!ok(u))continue;if(!vid&&/\.mp4(\?|$)/i.test(u))vid=u;if(!img&&/\.(jpe?g|png)(\?|$)/i.test(u))img=u}return {img,vid}}
-function qPayload(p){const lvl=(S.modCfg&&S.modCfg.auto)||"avisar";const nets=qNets(p);if(!p.date||!nets.length)return null;
+function qPayload(p,L){const lvl=(S.modCfg&&S.modCfg.auto)||"avisar";const c=client();const main=p.lang||"es";const lang=L||main;const multi=pLangs(p).length>1;if(L&&L!==main&&!(p.alt||{})[L])return null;
+  let nets=qNets(p);if(multi&&c)nets=nets.filter(n=>netsForLang(c,p,lang).includes(n));if(!p.date||!nets.length)return null;const pv=lang===main?p:{...p,downloads:[],video:null,...p.alt[lang]};
   const go=p.status==="approved"||(lvl!=="aprobar"&&p.status==="pending");if(!go)return null;
-  const {img,vid}=qMedia(p);if(!img&&!vid&&nets.some(n=>n==="Instagram"||n==="TikTok")&&nets.every(n=>n!=="Facebook"))return null;
-  return {state:"ready",post:p.id,title:p.title||"",caption:p.caption||"",hashtags:p.hashtags||[],nets,date:p.date,time:p.time||"09:00",img,vid}}
+  const {img,vid}=qMedia(pv);if(!img&&!vid&&nets.some(n=>n==="Instagram"||n==="TikTok")&&nets.every(n=>n!=="Facebook"))return null;
+  const vOf=n=>(p.variants||[]).find(v=>v.network===n);const captions=Object.fromEntries(nets.map(n=>[n,(vOf(n)||{}).copy||p.caption||""]));const hashtagsBy=Object.fromEntries(nets.map(n=>[n,(vOf(n)||{}).hashtags||p.hashtags||[]]));
+  return {state:"ready",post:p.id,lang,title:pv.title||"",caption:captions[nets[0]]||p.caption||"",hashtags:hashtagsBy[nets[0]]||p.hashtags||[],captions,hashtagsBy,nets,date:p.date,time:p.time||"09:00",img,vid}}
 let qBusy=false;
 async function queueSync(){if(qBusy||!S.queue||!S.canWrite||!S.posts.length||!S.cid)return;qBusy=true;const cid=S.cid;try{
-  for(const p of S.posts){if(p.status==="published")continue;const cur=S.queue[p.id];if(cur&&(cur.state==="done"||cur.state==="failed"))continue;const want=qPayload(p);
-    if(!want){if(cur&&cur.state==="ready")await S.rawdb.doc(`office/${cid}/queue/${p.id}`).set({...cur,state:"hold"});continue}
-    const same=cur&&cur.state==="ready"&&["caption","date","time","img","vid","title"].every(k=>(cur[k]||null)===(want[k]||null))&&JSON.stringify(cur.nets||[])===JSON.stringify(want.nets)&&JSON.stringify(cur.hashtags||[])===JSON.stringify(want.hashtags);
-    if(!same)await S.rawdb.doc(`office/${cid}/queue/${p.id}`).set({...want,by:V.user.uname,ua:Date.now()})}
+  for(const p of S.posts){if(p.status==="published")continue;const main=p.lang||"es";for(const L of pLangs(p)){const qid=L===main?p.id:p.id+"~"+L;const cur=S.queue[qid];if(cur&&(cur.state==="done"||cur.state==="failed"))continue;const want=qPayload(p,L===main?undefined:L);
+    if(!want){if(cur&&cur.state==="ready")await S.rawdb.doc(`office/${cid}/queue/${qid}`).set({...cur,state:"hold"});continue}
+    const same=cur&&cur.state==="ready"&&["caption","date","time","img","vid","title","lang"].every(k=>(cur[k]||null)===(want[k]||null))&&JSON.stringify(cur.nets||[])===JSON.stringify(want.nets)&&JSON.stringify(cur.hashtags||[])===JSON.stringify(want.hashtags)&&JSON.stringify(cur.captions||{})===JSON.stringify(want.captions);
+    if(!same)await S.rawdb.doc(`office/${cid}/queue/${qid}`).set({...want,by:V.user.uname,ua:Date.now()})}}
 }catch(e){}finally{qBusy=false}}
-async function queueApply(){if(!S.queue||!S.canWrite)return;for(const [id,q] of Object.entries(S.queue)){if(q.state!=="done"||q.applied)continue;const p=S.posts.find(x=>x.id===id);if(!p)continue;try{if(p.status!=="published")await col("posts").doc(id).update({status:"published",publishedAt:q.at||Date.now(),pubRes:q.res||null});await S.rawdb.doc(`office/${S.cid}/queue/${id}`).set({...q,applied:true})}catch(e){}}}
+async function queueApply(){if(!S.queue||!S.canWrite)return;for(const [id,q] of Object.entries(S.queue)){if(q.state!=="done"||q.applied)continue;if(id.includes("~")){try{await S.rawdb.doc(`office/${S.cid}/queue/${id}`).set({...q,applied:true})}catch(e){}continue}const p=S.posts.find(x=>x.id===id);if(!p)continue;try{if(p.status!=="published")await col("posts").doc(id).update({status:"published",publishedAt:q.at||Date.now(),pubRes:q.res||null});await S.rawdb.doc(`office/${S.cid}/queue/${id}`).set({...q,applied:true})}catch(e){}}}
 function socialCard(c){const k=(S.socialCfg&&S.socialCfg.meta)||{},on=!!k.on,pg=(k.pages||[]).find(x=>x.id===k.page)||(k.pages||[])[0];
   const row=(n,st,txt)=>`<div class="sc-r"><span class="sc-n">${chIco(n)} ${esc(n)}</span><span class="sc-s ${st}">${esc(txt)}</span></div>`;
   const q=Object.values(S.queue||{}),ready=q.filter(x=>x.state==="ready").length,done=q.filter(x=>x.state==="done").length,failed=q.filter(x=>x.state==="failed");
@@ -3843,7 +3852,7 @@ function viewCal(c){
   const cells=[];for(let i=0;i<lead;i++)cells.push(`<div class="mc empty-c"></div>`);
   for(let d=1;d<=days;d++){const ds=`${S.month}-${pad(d)}`;const di=dowIx(ds);const list=ps.filter(p=>p.date===ds).sort((a,b)=>String(a.time||"99").localeCompare(String(b.time||"99")));
     const rec=goodDays.has(normDay(DOW[di]));
-    cells.push(`<div class="mc ${ds===t?"today":""} ${rec?"rec":""}"><div class="mc-h"><span>${d}</span>${rec?`<span class="rec-tag" title="Día recomendado para ${esc(net)}">top</span>`:""}</div>${pubGroups.filter(g=>g.d===ds).map(g=>`<a class="mc-e mc-pub" href="${esc(g.url||"#")}" target="_blank" rel="noopener" title="Publicado en ${esc(g.nets.join(", "))}: ${esc(g.text)}" style="${chVar(g.nets[0])}"><span class="dots">${g.nets.map(n=>`<i class="dot" style="${chVar(n)}"></i>`).join("")}</span><span class="mc-t"><b>✓</b> ${esc(String(g.text||"Publicación").replace(/\s+/g," ").slice(0,70))}</span></a>`).join("")}${list.map(p=>{const nets=(p.variants||[]).length?p.variants.map(v=>v.network):[p.channel];return `<button class="mc-e" data-act="goPost" data-id="${esc(p.id)}" style="${chVar(nets[0])}"><span class="dots">${nets.map(n=>`<i class="dot" style="${chVar(n)}"></i>`).join("")}</span><span class="mc-t">${p.time?`<b>${esc(p.time)}</b> `:""}${esc(p.title)}</span></button>`}).join("")}</div>`)}
+    cells.push(`<div class="mc ${ds===t?"today":""} ${rec?"rec":""}"><div class="mc-h"><span>${d}</span>${rec?`<span class="rec-tag" title="Día recomendado para ${esc(net)}">top</span>`:""}</div>${pubGroups.filter(g=>g.d===ds).map(g=>`<a class="mc-e mc-pub" href="${esc(g.url||"#")}" target="_blank" rel="noopener" title="Publicado en ${esc(g.nets.join(", "))}: ${esc(g.text)}" style="${chVar(g.nets[0])}"><span class="dots">${g.nets.map(n=>`<i class="dot" style="${chVar(n)}"></i>`).join("")}</span><span class="mc-t"><b>✓</b> ${esc(String(g.text||"Publicación").replace(/\s+/g," ").slice(0,70))}</span></a>`).join("")}${list.map(p=>{const nets=(p.variants||[]).length?p.variants.map(v=>v.network):[p.channel];return `<button class="mc-e" data-act="goPost" data-id="${esc(p.id)}" style="${chVar(nets[0])}">${pLangs(p).length>1?`<i class="lgt">${pLangs(p).map(l=>LANG_SH[l]||l).join("·")}</i>`:""}<span class="dots">${nets.map(n=>`<i class="dot" style="${chVar(n)}"></i>`).join("")}</span><span class="mc-t">${p.time?`<b>${esc(p.time)}</b> `:""}${esc(p.title)}</span></button>`}).join("")}</div>`)}
   return `<section class="greet"><div class="hello"><h1>Calendario de publicación</h1><p class="sub">${esc(c.name)} · ${esc(monthLabel(S.month))}${net!=="all"?" · "+esc(chLabel(net)):""} · ${pubGroups.length+ps.filter(p=>p.status==="published").length} publicadas · ${ps.filter(p=>p.status!=="published").length} programadas</p></div>
    <div class="row"><button class="btn round" data-act="month" data-n="-1" aria-label="Mes anterior">${ic("left")}</button><button class="btn round" data-act="month" data-n="1" aria-label="Mes siguiente">${ic("right")}</button></div></section>
    <div class="filters" role="group" aria-label="Red"><button data-act="calNet" data-v="all" aria-pressed="${net==="all"}">Todas las redes</button>${["Instagram","Facebook","TikTok","LinkedIn","Web","Email"].map(n=>`<button data-act="calNet" data-v="${n}" aria-pressed="${net===n}" style="${chVar(n)}">${chIco(n)}</button>`).join("")}</div>
@@ -4994,6 +5003,73 @@ function monthPanel(c,month,edit){
    <div class="grid2"><div class="field"><label for="wm-goal">Meta del mes y cómo la mide (opcional)</label><input type="text" id="wm-goal" data-draft="wm-goal" value="${v("goal")}" placeholder="Ej.: 40 solicitudes de cotización por WhatsApp" ${dis}></div><div class="field"><label for="wm-material">Material que puede darnos este mes (opcional)</label><input type="text" id="wm-material" data-draft="wm-material" value="${v("material")}" placeholder="Ej.: fotos del evento, la gerente puede grabar un video" ${dis}></div></div>
    ${edit?`<div class="row"><button class="btn ink">Guardar</button></div>`:""}</form>`}
 
+/* ---------- versiones por idioma de un mismo post ----------
+   Si las redes de un post tienen idiomas distintos (voiceBy), el post lleva una versión por idioma con el mismo diseño:
+   lo principal (p.lang) en los campos de siempre y lo demás en p.alt[lang] = {title, onscreen, scenes, design?, downloads?}.
+   Traducir es solo texto: las láminas son HTML y se les cambia el texto; no se generan imágenes nuevas. */
+const LANG_SH={es:"ES",en:"EN"};
+const hasVoiceBy=c=>{const vb=(c&&c.voiceBy)||{};return Object.keys(vb).some(n=>vb[n]&&vb[n].lang)};
+function needLangs(c,p){const main=p.lang||"es";if(!hasVoiceBy(c))return [main];const s=new Set();
+  for(const n of netsOf(p)){const v=((c.voiceBy||{})[n]||{}).lang;if(!v)continue;if(v==="both"){s.add("es");s.add("en")}else s.add(v)}
+  if(!s.size)s.add(main);return [...s]}
+const pLangs=p=>Array.from(new Set([p.lang||"es",...Object.keys(p.alt||{})]));
+const missLangs=(c,p)=>needLangs(c,p).filter(l=>!pLangs(p).includes(l));
+function postV(id){const p=S.posts.find(x=>x.id===id);if(!p)return p;const L=(S.vLang||{})[id];if(!L||L===(p.lang||"es")||!(p.alt||{})[L])return p;return {...p,downloads:[],video:null,...p.alt[L],_L:L}}
+const lsfx=p=>p&&pLangs(p).length>1?" - "+String(p._L||p.lang||"es").toUpperCase():"";
+function netsForLang(c,p,lang){const main=p.lang||"es";return netsOf(p).filter(n=>{const v=((c.voiceBy||{})[n]||{}).lang;if(!v)return lang===main;return v===lang||(v==="both"&&lang===main)})}
+async function makeLangVersion(id,lang,quiet){
+  const c=client();const p=S.posts.find(x=>x.id===id);if(!p||!c)return false;if(!S.sample||S.sampleOff){if(!quiet)toast("La IA no está disponible ahora.");return false}
+  S.lvRun={...(S.lvRun||{}),[id]:lang};render();
+  try{
+    const slides=hasDesign(p)?p.design.slides:[];const segs=[];
+    const parsed=slides.map(h=>{const doc=new DOMParser().parseFromString(`<div id="blr">${h}</div>`,"text/html");const root=doc.getElementById("blr");const nodes=[];const w=doc.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+      while((n=w.nextNode())){if(n.parentElement&&n.parentElement.closest("style,script"))continue;if(n.nodeValue.trim()){nodes.push([n,segs.length]);segs.push(n.nodeValue.trim())}}return {root,nodes}});
+    const nets=netsForLang(c,p,lang);const vars=(p.variants||[]).filter(v=>nets.includes(v.network));
+    const src={title:p.title||"",onscreen:p.onscreen||{},scenes:p.scenes||[],slides:segs,copies:vars.map(v=>({network:v.network,copy:v.copy||"",hashtags:v.hashtags||[]}))};
+    const prompt=`Eres el agente de contenido de Brandloop para ${c.name}.\n\n${brandCtx(c)}\n\nHaz la versión en ${LANG_L[lang]} de esta pieza. Es la MISMA pieza y el MISMO diseño: solo cambia el idioma.\nReglas:\n- Escribe como lo escribiría alguien nativo (no traducción literal), con la voz de la marca y el trato de cada red.\n- Los textos de 'slides' y 'onscreen' van dentro de las láminas: deben quedar de largo parecido al original para que quepan.\n- Mantén nombres de marca, productos, cifras, fechas y enlaces tal cual.\n- 'slides' debe tener exactamente ${segs.length} elementos, en el mismo orden.\n- En 'copies', escribe el copy de cada red en ${LANG_L[lang]}; si ya está en ese idioma, devuélvelo igual. Hashtags en ${LANG_L[lang]}.\n\nPieza (JSON):\n${JSON.stringify(src)}\n\nResponde SOLO JSON con la misma forma: {"title":"","onscreen":{},"scenes":[],"slides":[],"copies":[{"network":"","copy":"","hashtags":[]}]}`;
+    const d=await S.sample.json(prompt,{cache:false,modelTier:"normal"});
+    const tr=Array.isArray(d?.slides)?d.slides.map(String):[];
+    let design=null;if(slides.length){if(tr.length!==segs.length)throw {code:"invalid_json"};
+      const out=parsed.map(({root,nodes})=>{for(const [n,i] of nodes){const v=n.nodeValue;const lead=v.match(/^\s*/)[0],trail=v.match(/\s*$/)[0];n.nodeValue=lead+tr[i]+trail}return root.innerHTML});
+      design={...p.design,slides:out,at:Date.now()}}
+    const alt={title:String(d?.title||p.title||""),onscreen:cleanOS({...(p.onscreen||{}),...(d?.onscreen||{})}),scenes:Array.isArray(d?.scenes)&&d.scenes.length?d.scenes.map(String).slice(0,10):(p.scenes||[]),...(design?{design}:{}),at:Date.now()};
+    const cp=Array.isArray(d?.copies)?d.copies:[];
+    const variants=(p.variants||[]).map(v=>{const x=cp.find(y=>String(y.network)===v.network&&y.copy);const vl=((c.voiceBy||{})[v.network]||{}).lang;return x&&nets.includes(v.network)?{...v,copy:String(x.copy),hashtags:Array.isArray(x.hashtags)?x.hashtags.map(String).slice(0,12):(v.hashtags||[]),lang}:{...v,lang:v.lang||(vl&&vl!=="both"?vl:(p.lang||"es"))}});
+    const ok=await write(()=>col("posts").doc(id).update({alt:{...(p.alt||{}),[lang]:alt},variants,lang:p.lang||"es"}),quiet?null:`Versión en ${LANG_L[lang]} lista`);
+    return ok;
+  }catch(e){if(!quiet)toast(e&&e.code==="invalid_json"?"La traducción llegó incompleta. Intente otra vez.":sampleMsg(e&&e.code)||"No se pudo crear la versión.");return false}
+  finally{const r={...(S.lvRun||{})};delete r[id];S.lvRun=r;render()}
+}
+async function makeAllLangs(){
+  const c=client();const todo=S.posts.filter(p=>p.status!=="published"&&missLangs(c,p).length);if(!todo.length)return;
+  S.lvAll={n:todo.length,k:0};render();let ok=0;
+  for(const p of todo){if(S.cid!==c.id)break;for(const l of missLangs(c,p)){if(await makeLangVersion(p.id,l,true))ok++}S.lvAll={...S.lvAll,k:S.lvAll.k+1};render()}
+  S.lvAll=null;toast(`${ok} ${ok===1?"versión creada":"versiones creadas"}`);render()}
+function langTabs(p){const L=pLangs(p);if(L.length<2)return "";const cur=(S.vLang||{})[p.id]||p.lang||"es";
+  return `<div class="filters ltabs" role="group" aria-label="Idioma de la versión">${L.map(l=>`<button type="button" data-act="vLang" data-id="${esc(p.id)}" data-v="${l}" aria-pressed="${cur===l}">${LANG_SH[l]||l.toUpperCase()}</button>`).join("")}<span class="hint">Mismo diseño · ${L.length} idiomas</span></div>`}
+function langMiss(c,p){const m=missLangs(c,p);if(!m.length||!S.canWrite)return "";const run=(S.lvRun||{})[p.id];
+  return `<div class="note lmiss">${run?`<span class="hint"><i class="spin"></i> Haciendo la versión en ${esc(LANG_L[run])}…</span>`:`<span>${esc(m.map(l=>netsForLang(c,p,l).map(chLabel).join(", ")+" va en "+LANG_L[l]).join(" · "))}. Falta esa versión.</span><button type="button" class="btn sm ink" data-act="mkLang" data-id="${esc(p.id)}" data-v="${m[0]}">Crear versión en ${esc(LANG_L[m[0]])}</button>`}</div>`}
+
+/* ---------- qué se pauta y qué no (cada pieza, con la razón) ---------- */
+async function decidePauta(){
+  const c=client();if(!S.sample||S.sampleOff){toast("La IA no está disponible ahora.");return}
+  const todo=S.posts.filter(p=>!p.ad&&p.status!=="published"&&!p.campaign).sort((a,b)=>String(a.date||"9").localeCompare(String(b.date||"9"))).slice(0,30);if(!todo.length)return;
+  S.paRun=true;render();
+  try{
+    const list=todo.map(p=>({id:p.id,fecha:p.date||"",formato:p.format||"",redes:netsOf(p),titulo:p.title||"",texto:String((p.onscreen&&p.onscreen.headline)||"")+" — "+String(p.caption||((p.variants||[])[0]||{}).copy||"").slice(0,240)}));
+    const ps=S.pautastrat;const strat=ps?`\nEstrategia de pauta vigente: ${JSON.stringify(ps).slice(0,1500)}`:"";
+    const prompt=`Eres el estratega de pauta de Brandloop para ${c.name}.\n\n${brandCtx(c)}${strat}\n\nPara cada pieza decide si se pauta (anuncio pagado en Meta) o va solo orgánico, y por qué.\nCriterios:\n- El objetivo del cliente es vender, pero sin presionar: no se pauta todo ni solo piezas de «compre ya».\n- Se pauta lo que lleva a una acción concreta y útil (cotizar, preguntar, agendar, descargar) o lo que presenta la marca a gente nueva que encaja con su cliente ideal.\n- Lo que solo informa a quien ya sigue la marca, fechas sin oferta o piezas internas van orgánico.\n- Si dos piezas compiten por lo mismo, pauta la más clara.\n- Temperatura del público: frío (no conoce la marca), tibio (ya la conoce), caliente (listo para comprar).\n- No inventes presupuestos ni cifras.\n\nPiezas:\n${JSON.stringify(list)}\n\nResponde SOLO JSON: {"items":[{"id":"","pautar":true,"why":"una o dos frases","objective":"objetivo de campaña si se pauta","temp":"frío|tibio|caliente"}]}`;
+    const d=await S.sample.json(prompt,{cache:false});const it=Array.isArray(d?.items)?d.items:[];let n=0;
+    for(const x of it){const p=todo.find(y=>y.id===String(x.id));if(!p)continue;const ad={pautar:!!x.pautar,why:String(x.why||"").slice(0,400),objective:x.pautar?String(x.objective||"").slice(0,200):"",platform:"Meta",by:"ia",at:Date.now()};
+      const patch={ad};if(!p.temp&&["frío","tibio","caliente"].includes(x.temp))patch.temp=x.temp;try{await col("posts").doc(p.id).update(patch);n++}catch(e){}}
+    toast(n?`Listo: ${n} piezas con decisión de pauta`:"No llegó ninguna decisión. Intente otra vez.");
+  }catch(e){toast(sampleMsg(e&&e.code)||"No se pudo decidir la pauta.")}finally{S.paRun=false;render()}
+}
+function parrillaTools(c){if(!S.canWrite)return "";const miss=S.posts.filter(p=>p.status!=="published"&&missLangs(c,p).length).length;const noAd=S.posts.filter(p=>!p.ad&&p.status!=="published"&&!p.campaign).length;
+  if(!miss&&!noAd&&!S.lvAll)return "";
+  return `<div class="ptools">${miss||S.lvAll?`<div class="ptool"><span><b>${S.lvAll?`Haciendo versiones: ${S.lvAll.k} de ${S.lvAll.n}`:`${miss} ${miss===1?"pieza necesita":"piezas necesitan"} otra versión de idioma`}</b><span class="hint">Mismo diseño; solo cambia el texto del copy y de las láminas.</span></span>${S.lvAll?`<i class="spin"></i>`:`<button type="button" class="btn sm ink" data-act="mkAllLangs">Crear versiones</button>`}</div>`:""}
+   ${noAd?`<div class="ptool"><span><b>${noAd} ${noAd===1?"pieza no dice":"piezas no dicen"} si se pauta</b><span class="hint">Cada pieza debe decir si va con pauta o solo orgánico, y por qué.</span></span>${S.paRun?`<i class="spin"></i>`:`<button type="button" class="btn sm" data-act="decidePauta">Decidir qué se pauta</button>`}</div>`:""}</div>`}
+
 /* ---------- website: audit & builder ---------- */
 const SITE_SECTIONS=[["hero","Portada con mensaje principal"],["benefits","Beneficios"],["services","Productos o servicios"],["how","Cómo funciona"],["proof","Prueba social (solo si tienes testimonios reales)"],["faq","Preguntas frecuentes"],["contact","Contacto y llamado a la acción"]];
 function viewWeb(c){
@@ -5096,7 +5172,7 @@ async function dlCarouselZip(p,c){
   await fontsReady();await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
   const z=new window.JSZip();const n=slideTexts(p).length;const [W,H]=[1080,1350];
   for(let i=0;i<n;i++){const cv=document.createElement("canvas");cv.width=W;cv.height=H;drawCarouselSlide(cv.getContext("2d"),W,H,p,c,i,n);const b=await new Promise(r=>cv.toBlob(r,"image/png"));z.file(`${pad2(i+1)}.png`,b)}
-  const blob=await z.generateAsync({type:"blob"});await saveFile(`${c.name} - ${p.title} - carrusel.zip`,blob);
+  const blob=await z.generateAsync({type:"blob"});await saveFile(`${c.name} - ${p.title}${lsfx(p)} - carrusel.zip`,blob);
 }
 async function dlCarouselVideo(p,c){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast("Este navegador no puede grabar video. Prueba en Chrome.");return}
@@ -6097,7 +6173,7 @@ function sampleMsg(code){
   return ({not_granted:"Permite que esta página use Claude para activar a Loop.",sampling_disabled:"Claude no está disponible para esta cuenta.",rate_limited:"Llegaste al límite de uso por ahora. Intenta en unos minutos.",refused:"Loop no pudo trabajar ese pedido. Prueba reformularlo.",invalid_json:"La respuesta llegó incompleta. Intenta otra vez.",session_expired:"Vuelve a iniciar sesión en Claude.",prompt_too_large:"Hay demasiada información para un solo pedido. Pide algo más corto."})[code]||"Algo falló al contactar a Loop. Intenta otra vez.";
 }
 const HIDE=["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"];
-function brandCtx(c,ch){return `Marca: ${c.name}\nPaís / mercado: ${ctryName(c)}${ctryList(c).length>1?" (la marca está en "+ctryList(c).join(", ")+"; no uses precios ni montos en moneda local)":""}\n${voiceLines(c,ch)}\nTono preferido: ${c.tone||"Profesional"}\nTagline: ${c.tagline||"-"}\nSector: ${c.industry||"-"}\nVoz y tono: ${c.voice||"-"}\nAudiencia: ${c.audience||"-"}\nDatos fijos de la marca: ${c.notes||"-"}${howCtx(c)}`}
+function brandCtx(c,ch){return `Marca: ${c.name}\nPaís / mercado: ${ctryName(c)}${ctryList(c).length>1?" (la marca está en "+ctryList(c).join(", ")+"; no uses precios ni montos en moneda local)":""}\n${voiceLines(c,ch)}\nTono preferido: ${c.tone||"Profesional"}\nTagline: ${c.tagline||"-"}\nSector: ${c.industry||"-"}\nVoz y tono: ${c.voice||"-"}\nAudiencia: ${c.audience||"-"}\nDatos fijos de la marca: ${c.notes||"-"}\nObjetivo comercial: el contenido existe para que la marca venda, pero sin presionar: ayuda, resuelve dudas y da confianza; el llamado a la acción es útil y concreto (cotizar, preguntar, agendar), no «compre ya» en cada pieza.${howCtx(c)}`}
 function workCtx(){
   const o=(S.plan?.objectives||[]).map(x=>`- ${x.text} (KPI: ${x.kpi||"-"}, meta: ${x.target||"-"}, avance ${x.progress||0}%)`).join("\n")||"- (sin objetivos)";
   const ps=[...S.posts].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,15).map(p=>`- [${STATUS[p.status]}] ${chLabel(p.channel)} · ${p.format} · "${p.title}"${p.date?" · "+p.date:""}`).join("\n")||"- (sin posts)";
@@ -6128,7 +6204,7 @@ async function sendChat(text){
   catch(e){if(e&&e.text)ch.turns.push({role:"assistant",content:e.text});if(e&&e.code!=="cancelled")ch.err=sampleMsg(e.code);if(e&&HIDE.includes(e.code))S.sampleOff=true}
   finally{ch.busy=false;ch.live="";ch.ctl=null;render();scrollChat()}
 }
-async function runGen(){
+async function runGenOne(){
   const c=client();const topic=(S.drafts["gen-topic"]||"").trim()||autoTopic();
   const chn=S.drafts["gen-ch"]||"Web",fmt=S.drafts["gen-fmt"]||"Post",extra=(S.drafts["gen-extra"]||"").trim();
   S.gen={running:true,results:null,error:null,ctl:new AbortController(),cid:c.id,ch:chn,fmt};render();
@@ -6240,6 +6316,10 @@ let tt;function toast(m){const t=document.getElementById("toast");t.textContent=
 
 /* ---------- events ---------- */window.addEventListener("popstate",e=>{if(!V.user||S.gate)return;const hv=(e.state&&e.state.bl)||"home";const [v,t]=hv.split(":");S.view=v;if(t)S.trendTab=t;S.menu=false;S.ofView=null;render();window.scrollTo({top:0})});
 const A={
+  vLang:b=>{S.vLang={...(S.vLang||{}),[b.dataset.id]:b.dataset.v};if(S.varTab)delete S.varTab[b.dataset.id];render()},
+  mkLang:b=>makeLangVersion(b.dataset.id,b.dataset.v),
+  mkAllLangs:()=>makeAllLangs(),
+  decidePauta:()=>decidePauta(),
   voiceSave:async()=>{const c=client();const dv=S.voiceDraft||{};const cur={...(c.voiceBy||{})};for(const [n,v] of Object.entries(dv)){const x={...(cur[n]||{}),...v};if(!x.lang){delete cur[n];continue}if(x.lang==="en")delete x.trato;else if(!x.trato)delete x.trato;cur[n]=x}const ok=await write(()=>S.db.doc("clients/"+S.cid).update({voiceBy:cur,updatedAt:Date.now()}),"Idioma y trato guardados");if(ok){c.voiceBy=cur;S.voiceDraft=null;render()}},
   voiceReq:async()=>{const t=(S.drafts["vreq"]||"").trim().slice(0,300);if(!t){toast("Escriba qué cambió.");return}const ok=await howSave({voiceReq:{text:t,at:Date.now(),done:false}},"Listo: su equipo lo revisa");if(ok){delete S.drafts["vreq"];logAct("ficha","Pidió cambiar idioma o trato: "+t);render()}},
   voiceReqDone:()=>howSave({voiceReq:{...((S.howwork||{}).voiceReq||{}),done:true}}),
@@ -6421,7 +6501,7 @@ const A={
   dzRestore:b=>{const p=S.posts.find(x=>x.id===b.dataset.id);if(p&&p.prevDesign)write(()=>col("posts").doc(p.id).update({design:p.prevDesign,prevDesign:null}),"Diseño anterior recuperado")},
   runInbox:()=>{S.inboxRun=false;importDesignInbox().catch(e=>{S.inboxRun=false;toast('No se pudieron cargar: '+(e&&e.code||'error'));render()})},
   designAI:b=>designWithAI(b.dataset.id), dlDesign:b=>dlDesign(b.dataset.id), fnSt:b=>{S.fnSt=b.dataset.v;render()}, fnTb:b=>{S.fnTb=b.dataset.v;render()}, fnAn:b=>{S.fnAn=b.dataset.v;render()}, fnIdea:b=>fnIdea(b.dataset.st,+b.dataset.i,b.dataset.v), cpSel:b=>{S.cpSel=b.dataset.v;render()}, cpEs:b=>{S.cpEs=b.dataset.v;render()}, dlDesignPdf:b=>dlDesignPdf(b.dataset.id), designAll:()=>designAll(), stopDesignAll:()=>{S.dzAll=null;render()},
-  dlImg:b=>dlImg(b.dataset.id), dlZip:b=>{const p=S.posts.find(x=>x.id===b.dataset.id);if(p)dlCarouselZip(p,client()).catch(()=>toast("No se pudo crear el .zip."))}, dlCarVid:b=>{const p=S.posts.find(x=>x.id===b.dataset.id);if(p)dlCarouselVideo(p,client())}, genPlan:()=>genPlan(), applyBudget:()=>applyBudget(), dlVideo:b=>dlVideo(b.dataset.id),
+  dlImg:b=>dlImg(b.dataset.id), dlZip:b=>{const p=postV(b.dataset.id);if(p)dlCarouselZip(p,client()).catch(()=>toast("No se pudo crear el .zip."))}, dlCarVid:b=>{const p=postV(b.dataset.id);if(p)dlCarouselVideo(p,client())}, genPlan:()=>genPlan(), applyBudget:()=>applyBudget(), dlVideo:b=>dlVideo(b.dataset.id),
   savePiece:()=>savePiece(),
   genNet:b=>{const n=b.dataset.v;const s=new Set(S.genNets||[]);s.has(n)?s.delete(n):s.add(n);S.genNets=NETS.filter(x=>s.has(x));render()},
   openGen:()=>{S.view="posts";S.showGen=true;render();window.scrollTo({top:0})},
