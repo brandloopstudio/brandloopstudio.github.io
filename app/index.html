@@ -1194,7 +1194,7 @@ html.of-open,html.of-open body{overflow:hidden}
 @media(max-width:900px){.tl{grid-template-columns:repeat(6,1fr)}}@media(max-width:560px){.tl{grid-template-columns:repeat(3,1fr)}}
 .ut{position:fixed;inset:0;z-index:999;pointer-events:none}.ut::before{content:"";position:fixed;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.55),0 0 0 3px var(--accent,#f2620a);transition:left .25s,top .25s,width .25s,height .25s}.ut-card{position:fixed;width:320px;max-width:calc(100vw - 24px);padding:16px 18px;border-radius:16px;background:var(--panel,#fff);color:var(--ink,#111);box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:auto;display:grid;gap:8px;transition:left .25s,top .25s}.ut-card h3{margin:0;font-size:18px}.ut-card p{margin:0;font-size:14px;line-height:1.5}.ut-card::after{content:"";position:absolute;width:14px;height:14px;background:inherit;transform:rotate(45deg)}.ut-card[data-side="left"]::after{left:-7px;top:22px}.ut-card[data-side="right"]::after{right:-7px;top:22px}.ut-card[data-side="top"]::after{top:-7px;left:24px}
 #calpv{position:fixed;z-index:800;width:300px;border-radius:16px;overflow:hidden;background:var(--panel,#fff);color:var(--ink,#111);box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:none;animation:fadein .15s}#calpv img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;max-height:240px}.calpv-no{height:90px;display:grid;place-items:center;background:var(--accent-soft);opacity:.7}.calpv-b{padding:12px 14px;display:grid;gap:6px}.calpv-b b{font-size:14px;line-height:1.3}.calpv-b p{margin:0;font-size:12.5px;line-height:1.45;opacity:.85}@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
-.botav{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--accent-soft)}
+.botav{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--accent-soft)}.botav.xs{width:26px;height:26px;flex:0 0 26px;display:inline-grid;place-items:center}.boterr{display:flex;align-items:center;gap:8px}.toast .botav.xs{margin-right:8px;vertical-align:middle}
 .region{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:0 0 18px;padding:6px 8px;border:1px solid var(--line,#e5ddd5);border-radius:16px;background:var(--card,#fff)}
 .region .rg-l{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-right:4px}
 .rg-c{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 9px;font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer}
@@ -1342,7 +1342,7 @@ html.of-open,html.of-open body{overflow:hidden}
   window.BL_FN=async(name,body)=>{if(window.BL_PAUSED&&window.BL_PAUSED(body&&body.cid))throw {code:"paused"};const {data,error}=await sb.functions.invoke(name,{body});if(error){let code="failed";try{const j=await error.context.json();if(j&&j.error&&j.error.code)code=j.error.code}catch(x){}throw {code}}if(data&&data.error)throw {code:(data.error&&data.error.code)||"failed"};return data};
   const social={call:async(mode,body)=>{if(window.BL_PAUSED&&window.BL_PAUSED(body&&body.cid))throw {code:"paused",message:window.BL_PAUSE_MSG()};const tk=session&&session.access_token;if(!tk)throw {code:"auth",message:"Inicia sesión"};const r=await fetch(`${window.BL_SB_URL}/functions/v1/bl-publish?mode=${encodeURIComponent(mode)}`,{method:"POST",headers:{"content-type":"application/json",apikey:window.BL_SB_KEY,authorization:"Bearer "+tk},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw {code:"social",message:j.error||("Error "+r.status)};return j}};
   /* IA dentro de la app: va por el servidor (bl-ai) con la sesión de la persona; la app ejecuta las herramientas que pida el modelo */
-  const aiCall=async(body,signal)=>{if(window.BL_PAUSED&&window.BL_PAUSED(body&&body.cid))throw {code:"paused"};const tk=session&&session.access_token;if(!tk)throw {code:"not_granted"};const r=await fetch(`${window.BL_SB_URL}/functions/v1/bl-ai`,{method:"POST",headers:{"content-type":"application/json",apikey:window.BL_SB_KEY,authorization:"Bearer "+tk},body:JSON.stringify(body),signal});const j=await r.json().catch(()=>({}));if(j&&j.error)throw {code:j.error.code||"failed",message:j.error.message||""};if(!r.ok)throw {code:r.status===401?"not_granted":"failed"};return j};
+  const aiCall=async(body,signal)=>{if(window.BL_PAUSED&&window.BL_PAUSED(body&&body.cid))throw {code:"paused"};const tk=session&&session.access_token;if(!tk)throw {code:"not_granted"};const r=await fetch(`${window.BL_SB_URL}/functions/v1/bl-ai`,{method:"POST",headers:{"content-type":"application/json",apikey:window.BL_SB_KEY,authorization:"Bearer "+tk},body:JSON.stringify(body),signal});const j=await r.json().catch(()=>({}));if(j&&j.error){const mm=String(j.error.message||"");let cd=j.error.code||"failed";if(cd==="rate_limited"&&/^Límite diario/.test(mm))cd="daily_limit";else if(cd==="failed"&&/credit balance|insufficient|quota|billing|payment|\b40[123]\b|api[ _-]?key|unauthorized/i.test(mm))cd="provider";throw {code:cd,message:mm}}if(!r.ok)throw {code:r.status===401?"not_granted":"failed"};return j};
   const sample=async(input,opts={})=>{
     const sig=opts.signal;const tools=(opts.tools||[]).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema}));
     let msgs=(Array.isArray(input)?input:[{role:"user",content:String(input)}]).map(m=>({role:m.role,content:m.content}));
@@ -1616,7 +1616,7 @@ function topbar(){
 }
 
 function body(){
-  if(S.offline) return emptyBox("Abre Brandloop desde claude.ai","Esta app guarda clientes, posts y planes en su propia base de datos. Ábrela con tu sesión de Claude para cargarlos.");
+  if(S.offline) return emptyBox("No se pudo conectar con Brandloop","Revise su conexión a internet y vuelva a abrir la página.");
   if(!S.clientsLoaded) return `<div class="thinkrow thinking">${loopSvg()} Cargando tus clientes…</div>`;
   if(PORTAL&&!S.clients.length) return emptyBox("Tu portal se está preparando","Tu equipo de Brandloop está cargando la información de tu marca. Vuelve a abrir esta página en unos minutos.");
   if(S.view==="newclient"||!S.clients.length) return viewNewClient();
@@ -1907,7 +1907,7 @@ function gateScreen(){
   const G=S.gate;const err=S.gateErr?`<p class="wl-err" role="alert">${esc(S.gateErr)}</p>`:"";const busy=S.gateBusy;
   if(G==="neterr")return gateShell(`<div class="wl-mark">${loopSvg(3.2)}</div><h1 id="wl-t">No pudimos conectar</h1><p class="wl-sub">Revisa tu conexión o desactiva el bloqueador de contenido para esta página y vuelve a intentarlo.</p><button class="btn ink" onclick="location.reload()">Reintentar</button>`);
   if(G==="loading")return gateShell(`<div class="wl-mark">${loopSvg(3.2)}</div><h1 id="wl-t">Cargando…</h1>`);
-  if(G==="signin")return gateShell(`<div class="wl-mark">${loopSvg(3.2)}</div><h1 id="wl-t">Bienvenido a Brandloop</h1><p>Para usar Brandloop primero inicia sesión en Claude y vuelve a abrir este enlace.</p>`);
+  if(G==="signin")return gateShell(`<div class="wl-mark">${loopSvg(3.2)}</div><h1 id="wl-t">Bienvenido a Brandloop</h1><p>Para usar Brandloop primero inicie sesión con su usuario y vuelva a abrir este enlace.</p>`);
   if(G==="pending")return gateShell(`<div class="wl-mark">${loopSvg(3.2)}</div><h1 id="wl-t">Brandloop se está configurando</h1><p>Tu agencia está activando los accesos. Vuelve a abrir esta página en unos minutos.</p>`);
   if(G==="recovery")return gateShell(`<div class="wl-mark">${loopSvg(3.2)}</div><h1 id="wl-t">Guarda tu código de recuperación</h1>
      <p>Si olvidas tu contraseña de administradora, este código es la única forma de recuperar el acceso a los datos. Guárdalo fuera de Brandloop (por ejemplo, en tu gestor de contraseñas). No se volverá a mostrar.</p>
@@ -1976,8 +1976,8 @@ function welcomeScreen(){
     <p>${c?"Tu contenido, tu plan de marketing y tus oportunidades en un solo lugar, con IA trabajando para tu marca todos los días.":"El centro de mando de marketing de todas tus marcas: contenido, plan, mercado y oportunidades, con IA trabajando todos los días."}</p>
     <div class="wl-feats"><span>Parrilla y aprobaciones</span><span>Plan y números</span><span>Tendencias y competencia</span><span>Asistente de IA</span></div>
     ${signed?`<button class="wl-btn" data-act="enter" id="wl-enter">${name?`Entrar como ${esc(name.split(" ")[0])}`:"Entrar"}</button>
-     <p class="wl-who">${name?`Conectado como <b>${esc(name)}</b> con tu cuenta de Claude`:"Conectado con tu cuenta de Claude"}</p>`
-     :`<button class="wl-btn" disabled>Entrar</button><p class="wl-who">Inicia sesión en Claude con el correo con el que te invitaron y vuelve a abrir este enlace.</p>`}
+     <p class="wl-who">${name?`Conectado como <b>${esc(name)}</b>`:"Conectado"}</p>`
+     :`<button class="wl-btn" disabled>Entrar</button><p class="wl-who">Inicie sesión con el usuario que le dio su agencia y vuelva a abrir este enlace.</p>`}
    </main>
    <footer class="wl-foot">Acceso privado: solo las personas invitadas por tu agencia pueden abrir ${c?"este portal":"este espacio"}. ¿No tienes acceso? Pídele a tu agencia que te invite.</footer></div>`;
 }
@@ -2017,7 +2017,7 @@ function viewHome(c){
   return `<section class="dash-head"><div><h1>Dashboard</h1><p class="sub">Resumen de ${esc(c.name)}: contenido, plan, mercado y oportunidades.</p></div>
    <div class="row">${rangeSeg()}<button class="btn" data-act="view" data-v="loop">${ic("spark")} Preguntar a Loop</button></div></section>
   ${aiAlertsBox()}
-  ${!PORTAL&&c.portalUrl?`<div class="portalbar"><span>${ic("brand")}<span><b>${esc(c.name)} ya tiene su portal.</b> Su equipo entra con su cuenta de Claude y ahí viven sus datos al día.</span></span><a class="btn ink sm" href="${esc(c.portalUrl)}" target="_blank" rel="noopener">Abrir portal ${ic("arrow")}</a></div>`:""}
+  ${!PORTAL&&c.portalUrl?`<div class="portalbar"><span>${ic("brand")}<span><b>${esc(c.name)} ya tiene su portal.</b> Su equipo entra con su usuario y contraseña y ahí ve sus datos al día.</span></span><a class="btn ink sm" href="${esc(c.portalUrl)}" target="_blank" rel="noopener">Abrir portal ${ic("arrow")}</a></div>`:""}
   <section class="dash" style="${cvars(c)};--c2:var(--c)">
    ${askCard(c,k)}
    ${wishHomeCard(c)}
@@ -2546,7 +2546,7 @@ function chatPanel(c){
    <div class="inner" style="padding:0;display:flex;flex-direction:column;flex:1"><div class="log" id="chat-log" aria-live="polite">${log}</div>
    <div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:10px">
    ${!ch.turns.length&&!off?`<div class="sugs">${sugs.map(s=>`<button class="sug" data-act="sug" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>`:""}
-   ${off?`<p class="hint">${S.sampleOff?"El asistente no está disponible en esta vista. Revisa el permiso para usar Claude en esta página.":"Conectando con el asistente…"}</p>`:""}
+   ${off?`<p class="hint">${S.sampleOff?`${esc(botName())} no está disponible en este momento. Ya le avisamos al equipo de Brandloop.`:"Conectando con el asistente…"}</p>`:""}
    <form class="composer" data-form="chat"><input type="text" id="chat-input" data-draft="chat-${esc(c.id)}" placeholder="${left===0?"Se acabaron las preguntas de hoy; mañana hay 10 más":"Escribe tu pregunta…"}" autocomplete="off" ${off||left===0?"disabled":""}>
    ${ch.busy?`<button type="button" class="btn ink round" data-act="stopchat" aria-label="Detener">${ic("stop")}</button>`:`<button class="btn accent round" aria-label="Enviar" ${off?"disabled":""}>${ic("send")}</button>`}</form></div></div></article>`;
 }
@@ -3618,7 +3618,7 @@ function viewAgents(c){
   <div class="tlist">
   ${card("spark","Loop","Asistente con todo el contexto de la marca. Responde, propone y guarda posts y pendientes.","Abrir Loop",'data-act="view" data-v="loop"')}
   ${card("posts","Agente de parrilla","Crea piezas con copy por red (Instagram, Facebook, TikTok, LinkedIn, web) en español o inglés, con hashtags en tendencia.","Crear una pieza",'data-act="openGen"')}
-  ${card("export","Agente de diseño y movimiento","Convierte cada pieza en imagen, carrusel o video vertical con la marca. Para videos más elaborados, pídelos en el chat de Claude y se hacen con Remotion.","Ver piezas",'data-act="view" data-v="posts"')}
+  ${card("export","Agente de diseño y movimiento","Convierte cada pieza en imagen, carrusel o video vertical con la marca. Para videos más elaborados, pídelos al equipo de Brandloop.","Ver piezas",'data-act="view" data-v="posts"')}
   ${card("geo","Medición IA Search","Pregunta a la IA lo que preguntaría tu cliente y mide si apareces tú o tu competencia.","Medir ahora",'data-act="view" data-v="geo"')}
   ${card("mail","Agente de correo","Redacta reportes, envíos de cotización y seguimientos con el contexto de la marca.","Redactar correo",'data-act="view" data-v="export"')}
   ${card("trends","Investigación semanal","Cada lunes actualiza tendencias del mercado, tendencias en redes, hashtags y el mapa de competencia.","Ver tendencias",'data-act="view" data-v="trends:sector"',`<p class="hint">Última actualización: ${S.trends.length?esc(fmtTs(Math.max(...S.trends.map(t=>t.updatedAt||0)))):"pendiente"}</p>`)}
@@ -3677,7 +3677,7 @@ function viewGeo(c){
    <div class="kpi"><span class="lbl">Visibilidad en IA</span><span class="num">${avg==null?"—":avg+"%"}</span></div>
    <button class="btn ink lg" data-act="geoClaude" ${S.sample&&!S.sampleOff&&S.canWrite&&prompts.length&&!gr.running?"":"disabled"}>${ic("spark")} Medir en Claude ahora</button></section>
    ${gr.running?`<div class="thinkrow thinking">${loopSvg()} Preguntando a Claude ${prompts.length} búsquedas de tu categoría… <button class="btn sm" data-act="stopGeo">${ic("stop")} Detener</button></div>`:""}
-   ${gr.error?`<p class="hint" style="color:var(--bad)">${esc(gr.error)}</p>`:""}
+   ${gr.error?errLine(gr.error):""}
    ${nightGeoPanel(c)}
    <section class="home" style="--cols:minmax(0,1fr) minmax(280px,380px)">
    <article class="panel"><div class="ph"><div class="t"><h2>Tu posición por búsqueda</h2><span class="s">#1 es la primera marca que menciona la IA · — no apareces</span></div>${S.canWrite?`<button class="btn sm" data-act="geoManual">${S.geoManual?"Cerrar":"Registrar otra IA"}</button>`:""}</div>
@@ -4402,7 +4402,7 @@ function viewCampaigns(c){
    <div class="field"><span class="lbl2">Logos de aliados, gremio o patrocinadores (opcional)</span><div class="row" style="align-items:center">${logos.map((l,i)=>`<span class="chip" style="padding:4px 6px 4px 4px"><img src="${esc(l.url)}" alt="" style="height:26px;width:auto;border-radius:6px;background:#fff">${esc(l.name)}<button type="button" class="x" data-act="campLogoDel" data-i="${i}" aria-label="Quitar logo" style="width:22px;height:22px">${ic("x")}</button></span>`).join("")}
     ${S.assets?`<label class="btn sm" for="camp-logo" style="cursor:pointer">${ic("plus")} Subir logo</label><input type="file" id="camp-logo" accept="image/*" hidden>`:`<span class="hint">Para subir logos abre la app con permiso de Editor.</span>`}${S.busyX==="clogo"?`<span class="hint">Subiendo…</span>`:""}</div></div>
    <div class="row"><button class="btn accent" ${ai&&!g.running?"":"disabled"}>${ic("spark")} Crear campaña con IA</button>${g.running?`<span class="thinkrow thinking">${loopSvg()} Diseñando la campaña…</span><button type="button" class="btn sm" data-act="stopCamp">${ic("stop")} Detener</button>`:""}</div>
-   ${g.error?`<p class="hint" style="color:var(--bad)">${esc(g.error)}</p>`:""}</form>`:""}
+   ${g.error?errLine(g.error):""}</form>`:""}
   ${S.camps.length||(S.emailcamps||[]).length?`<div class="tlist">${[...S.camps.map(k=>({k,t:Date.parse(k.date||"")||k.createdAt||0})),...(S.emailcamps||[]).map(e=>({e,t:Date.parse((e.sent||[])[0]?.d||"")||e.createdAt||0}))].sort((x,y)=>y.t-x.t).map(({k,e})=>e?emailCampCard(e):`<article class="panel trend">${k.photo?`<img src="${esc(k.photo)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px">`:""}<div class="ph"><div class="t"><span class="eyebrow">${esc(k.type||"")}</span><h3>${esc(k.name)}</h3><span class="s">${k.date?"Evento: "+esc(fmtD(k.date))+(k.dateEnd&&k.dateEnd!==k.date?" – "+esc(fmtD(k.dateEnd)):""):""}${k.place?" · "+esc(k.place):k.organizer?" · "+esc(k.organizer):""}</span></div></div>${k.plan?.concept?`<p style="font-size:14px">${esc(k.plan.concept)}</p>`:""}<div class="row"><button class="btn ink sm" data-act="campOpen" data-id="${esc(k.id)}">Ver campaña</button><span class="hint">${(k.plan?.phases||[]).reduce((a,p)=>a+(p.pieces||[]).length,0)} piezas · ${(k.plan?.phases||[]).length} fases${k.plan?.ads?" · con pauta":""}</span></div></article>`).join("")}</div>`:emptyBox("Aún no hay campañas","Crea la primera arriba: un evento, una feria, una fecha especial o un lanzamiento.")}`;
 }
 function emailCampCard(e){
@@ -4472,7 +4472,7 @@ function viewAudience(c){
   return `<section class="greet"><div class="hello"><h1>Audiencia</h1><p class="sub">Nuestro mercado, clientes actuales y futuros, buyer personas y la historia que le contamos a cada nicho de ${esc(c.name)}.</p></div>
    <button class="btn ink lg" data-act="genAud" ${ai&&!g.running?"":"disabled"}>${ic("spark")} ${d?"Actualizar con IA":"Generar con IA"}</button></section>
    ${S.canWrite?`<form class="row" data-form="audCtx" style="align-items:flex-end"><div class="field" style="flex:1 1 320px"><label for="au-ctx">Lo que sabes de tus clientes (mejora el resultado)</label><input type="text" id="au-ctx" data-draft="au-ctx-${esc(c.id)}" value="${esc(c.audCtx||"")}" placeholder="Ej. hoy nos compran desarrolladoras medianas de zona 10 y 15; queremos llegar a inmobiliarias del interior"></div><button class="btn sm">Guardar contexto</button></form>`:""}
-   ${g.running?`<div class="thinkrow thinking">${loopSvg()} Analizando el mercado y armando las personas… <button class="btn sm" data-act="stopAud">${ic("stop")} Detener</button></div>`:""}${g.error?`<p class="hint" style="color:var(--bad)">${esc(g.error)}</p>`:""}
+   ${g.running?`<div class="thinkrow thinking">${loopSvg()} Analizando el mercado y armando las personas… <button class="btn sm" data-act="stopAud">${ic("stop")} Detener</button></div>`:""}${g.error?errLine(g.error):""}
    ${d?`<div class="filters" role="group" aria-label="Sección">${[["personas","Buyer personas"],["market","Mercado y clientes"],["story","Storytelling por nicho"]].map(([k,l])=>`<button data-act="audTab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>
    ${tab==="market"?audMarket(d):tab==="story"?audStory(c,d):audPersonas(c,d)}<p class="hint">Actualizado el ${esc(fmtTs(d.updatedAt))}. Es una propuesta de trabajo: valídala con datos reales de ventas.</p>`
    :emptyBox("Aún no hay análisis de audiencia","Genéralo con IA a partir del perfil de marca, las tendencias y la competencia.")}`;
@@ -4517,7 +4517,7 @@ function viewInnovation(c){
   const H={Corto:"0-6 meses",Mediano:"6-18 meses",Largo:"18+ meses"};
   return `<section class="greet"><div class="hello"><h1>Innovación y oportunidades</h1><p class="sub">Mercados nuevos donde ${esc(c.name)} puede entrar, ideas de producto y oportunidades de negocio, cruzando tendencias y huecos de la competencia.</p></div>
    <button class="btn ink lg" data-act="genInn" ${ai&&!g.running?"":"disabled"}>${ic("spark")} ${d?"Buscar nuevas oportunidades":"Encontrar oportunidades"}</button></section>
-   ${g.running?`<div class="thinkrow thinking">${loopSvg()} Explorando mercados y oportunidades… <button class="btn sm" data-act="stopInn">${ic("stop")} Detener</button></div>`:""}${g.error?`<p class="hint" style="color:var(--bad)">${esc(g.error)}</p>`:""}
+   ${g.running?`<div class="thinkrow thinking">${loopSvg()} Explorando mercados y oportunidades… <button class="btn sm" data-act="stopInn">${ic("stop")} Detener</button></div>`:""}${g.error?errLine(g.error):""}
    ${d?`${d.thesis?`<article class="panel" style="background:var(--loop);color:var(--on-loop);border-color:transparent"><span class="eyebrow" style="color:var(--on-loop);opacity:.8">Tesis de crecimiento</span><p style="font-size:17px;line-height:1.5">${esc(d.thesis)}</p></article>`:""}
    ${(()=>{const all=(d.opportunities||[]).slice().sort((a,b)=>(b.score||0)-(a.score||0)),top=all.filter(o=>(o.score||0)>=7).slice(0,3);const shown=S.innAll?all:(top.length?top:all.slice(0,3));return `<p class="hint" style="margin:6px 0 10px">${S.innAll?`Todas las oportunidades (${all.length}), de la más prometedora a la menos.`:`Las ${shown.length} más interesantes (puntaje 7 o más), de ${all.length} encontradas.`} ${all.length>shown.length||S.innAll?`<button class="btn txt sm" data-act="innAll">${S.innAll?"Ver solo las mejores":"Ver todas"}</button>`:""}</p>`})()}<div class="tlist">${(()=>{const all=(d.opportunities||[]).slice().sort((a,b)=>(b.score||0)-(a.score||0)),top=all.filter(o=>(o.score||0)>=7).slice(0,3);return S.innAll?all:(top.length?top:all.slice(0,3))})().map(o=>`<article class="panel trend"><div class="ph"><div class="t"><span class="eyebrow">${esc(o.type||"Mercado")} · ${esc(o.horizon||"")}${H[o.horizon]?" ("+H[o.horizon]+")":""}</span><h3>${esc(o.market)}</h3></div><span class="score" style="--sc:${(o.score||0)*10}%"><span style="position:relative">${o.score||"—"}<small>/10</small></span></span></div>
      <p style="font-size:14px">${esc(o.why)}</p>
@@ -4623,7 +4623,7 @@ function viewInvest(c){
      <div class="obj"><div class="top2"><b>Asociaciones</b><span class="pct">${esc(m(asGo))}</span></div>${k.budget?`<div class="bar"><i style="width:${Math.min(100,asGo/Math.max(1,k.amt("assoc")*12)*100)}%"></i></div><span class="meta">de ${esc(m(k.amt("assoc")*12))} al año para gremios</span>`:""}</div></div></article>
     <article class="panel"><div class="ph"><div class="t"><h2>Plan de inversión con IA</h2><span class="s">Dónde poner cada quetzal</span></div></div>
      <button class="btn accent" data-act="genInvest" ${S.sample&&!S.sampleOff&&w&&!S.invRun.running?"":"disabled"}>${ic("spark")} ${S.investPlan?"Actualizar recomendación":"Recomendar inversión"}</button>
-     ${S.invRun.running?`<div class="thinkrow thinking">${loopSvg()} Calculando…</div>`:""}${S.invRun.error?`<p class="hint" style="color:var(--bad)">${esc(S.invRun.error)}</p>`:""}
+     ${S.invRun.running?`<div class="thinkrow thinking">${loopSvg()} Calculando…</div>`:""}${S.invRun.error?errLine(S.invRun.error):""}
      ${S.investPlan?`<div class="inner" style="display:flex;flex-direction:column;gap:10px"><p style="font-size:14px">${esc(S.investPlan.summary)}</p>${(S.investPlan.moves||[]).map(x=>`<div class="obj"><div class="top2"><b>${esc(x.area)}</b><span class="pct">${esc(x.amount||"")}</span></div><span class="meta">${esc(x.why)}</span></div>`).join("")}${(S.investPlan.warnings||[]).length?`<div class="note"><b>Ojo:</b> ${S.investPlan.warnings.map(esc).join(" · ")}</div>`:""}<span class="hint">Actualizado el ${esc(fmtTs(S.investPlan.updatedAt))}</span></div>`:""}</article>
    </div></section>`;
 }
@@ -5113,8 +5113,8 @@ function viewWeb(c){
   return `<section class="greet"><div class="hello"><h1>Página web</h1><p class="sub">Pon la página de ${esc(c.name)} y la analizamos: SEO, visibilidad en IA, conversión y mensaje. ¿No tiene página? Descríbela y Loop te la crea.</p></div>
    ${a?.score!=null?`<div class="kpi"><span class="lbl">Puntaje de la página</span><span class="num">${a.score}<small style="color:var(--muted)">/100</small></span></div>`:""}</section>
   <article class="panel"><form class="row" data-form="website" style="align-items:flex-end"><div class="field" style="flex:1 1 320px"><label for="wb-url">Página web de ${esc(c.name)}</label><input type="url" id="wb-url" data-draft="wb-url-${esc(c.id)}" value="${esc(c.website||"")}" placeholder="https://www.tumarca.com" ${w?"":"disabled"}></div>${w?`<button class="btn">Guardar</button>`:""}</form>
-   ${c.website?`<div class="row">${S.mcp?`<button class="btn ink" data-act="auditNow" ${ai&&w&&!r.running?"":"disabled"}>${ic("spark")} Analizar ahora</button>`:""}${w?`<button class="btn" data-act="auditQueue" ${a?.status==="pendiente"?"disabled":""}>${a?.status==="pendiente"?"Análisis en cola":"Programar análisis profundo"}</button>`:""}<span class="hint">${S.mcp?"Analizar ahora lee la página desde la app de escritorio de Claude.":"El análisis profundo lo hace la investigación de lunes y jueves."} ${a?.status==="pendiente"?"Pedido el "+esc(fmtTs(a.requestedAt))+".":""}</span></div>`:`<p class="hint">Si la marca aún no tiene página, créala abajo.</p>`}
-   ${r.running?`<div class="thinkrow thinking">${loopSvg()} ${esc(r.step||"Leyendo la página…")}</div>`:""}${r.error?`<p class="hint" style="color:var(--bad)">${esc(r.error)}</p>`:""}</article>
+   ${c.website?`<div class="row">${S.mcp?`<button class="btn ink" data-act="auditNow" ${ai&&w&&!r.running?"":"disabled"}>${ic("spark")} Analizar ahora</button>`:""}${w?`<button class="btn" data-act="auditQueue" ${a?.status==="pendiente"?"disabled":""}>${a?.status==="pendiente"?"Análisis en cola":"Programar análisis profundo"}</button>`:""}<span class="hint">${S.mcp?"Analizar ahora lee la página en este momento.":"El análisis profundo lo hace la investigación de lunes y jueves."} ${a?.status==="pendiente"?"Pedido el "+esc(fmtTs(a.requestedAt))+".":""}</span></div>`:`<p class="hint">Si la marca aún no tiene página, créala abajo.</p>`}
+   ${r.running?`<div class="thinkrow thinking">${loopSvg()} ${esc(r.step||"Leyendo la página…")}</div>`:""}${r.error?errLine(r.error):""}</article>
   ${a?.summary?`<section class="home" style="--cols:minmax(0,1fr) minmax(280px,360px)"><article class="panel"><div class="ph"><div class="t"><h2>Diagnóstico</h2><span class="s">${esc(a.url||"")} · ${esc(fmtTs(a.updatedAt))}</span></div></div><p style="font-size:15px">${esc(a.summary)}</p>
     ${(a.issues||[]).length?`<div style="display:flex;flex-direction:column;gap:10px">${a.issues.map(x=>`<div class="inner" style="border:1px solid var(--line);display:flex;flex-direction:column;gap:4px"><div class="row" style="gap:6px;align-items:center"><span class="pill" style="--pc:${x.priority==="Alta"?"var(--bad)":x.priority==="Media"?"var(--warn)":"var(--muted)"}">${esc(x.priority||"")}</span><span class="eyebrow">${esc(x.area||"")}</span></div><b style="font-size:14.5px">${esc(x.problem)}</b><p class="hint" style="font-size:13.5px"><b>Cómo arreglarlo:</b> ${esc(x.fix)}</p></div>`).join("")}</div>`:""}
     ${a.copy?.headline?`<div class="idea"><b>Titular sugerido para la portada</b>${esc(a.copy.headline)}${a.copy.sub?"<br>"+esc(a.copy.sub):""}</div>`:""}</article>
@@ -5126,7 +5126,7 @@ function viewWeb(c){
    <div class="field"><span class="lbl2">Secciones</span><div class="filters">${SITE_SECTIONS.map(([k,l])=>{const on=(S.siteSecs||site?.brief?.sections||["hero","benefits","services","how","faq","contact"]).includes(k);return `<button type="button" data-act="siteSec" data-v="${k}" aria-pressed="${on}">${esc(l)}</button>`}).join("")}</div></div>
    <div class="grid3"><div class="field"><label for="st-cta">Llamado a la acción</label><input type="text" id="st-cta" data-draft="st-cta" placeholder="Opcional: Loop lo elige" value="${esc(site?.brief?.cta||"")}"></div><div class="field"><label for="st-contact">Contacto que aparece</label><input type="text" id="st-contact" data-draft="st-contact" placeholder="Opcional: correo, WhatsApp o enlace" value="${esc(site?.brief?.contact||"")}"></div><div class="field"><label for="st-lang">Idioma</label><select id="st-lang" data-draft="st-lang"><option value="es">Español</option><option value="en">English</option></select></div></div>
    <div class="row"><button class="btn accent" ${ai&&w&&!S.siteRun.running?"":"disabled"}>${ic("spark")} ${site?"Volver a crear":"Crear página"}</button>${site&&S.dl?`<button type="button" class="btn ink" data-act="dlSite">Descargar .html</button>`:""}${S.siteRun.running?`<span class="thinkrow thinking">${loopSvg()} Escribiendo y diseñando la página…</span>`:""}</div>
-   ${S.siteRun.error?`<p class="hint" style="color:var(--bad)">${esc(S.siteRun.error)}</p>`:""}
+   ${S.siteRun.error?errLine(S.siteRun.error):""}
    ${site?`<div class="site-frame"><div class="site-bar"><i></i><i></i><i></i><span>${esc(c.website||slug(c.name)+".com")}</span></div><div id="site-prev"></div></div>`:""}</form>`;
 }
 async function auditNow(){
@@ -5139,7 +5139,7 @@ async function auditNow(){
     if(!text||text.length<80)throw {code:"empty_page"};
     S.webRun.step="Analizando SEO, IA y conversión…";render();
     await runAudit(c,c.website,text.slice(0,16000));
-  }catch(e){S.webRun.error=e?.code==="empty_page"?"No se pudo leer texto de la página. Prueba con Programar análisis profundo.":e?.code==="server_not_connected"||e?.code==="not_granted"?"Analizar ahora funciona en la app de escritorio de Claude con el navegador integrado. Usa Programar análisis profundo.":e?.code&&e.code in{rate_limited:1,refused:1,invalid_json:1}?sampleMsg(e.code):"No se pudo analizar ahora. Usa Programar análisis profundo."}
+  }catch(e){S.webRun.error=e?.code==="empty_page"?"No se pudo leer texto de la página. Prueba con Programar análisis profundo.":e?.code==="server_not_connected"||e?.code==="not_granted"?"Analizar ahora no está disponible aquí. Use Programar análisis profundo.":e?.code&&e.code in{rate_limited:1,refused:1,invalid_json:1}?sampleMsg(e.code):"No se pudo analizar ahora. Usa Programar análisis profundo."}
   finally{S.webRun.running=false;render()}
 }
 async function runAudit(c,url,text){
@@ -5292,7 +5292,7 @@ function viewStrategy(c){
    ${list.length?`<div class="kpi"><span class="lbl">Avance del trimestre</span><span class="num">${avg}%</span></div><div class="kpi"><span class="lbl">Objetivos</span><span class="num">${list.length}</span></div>`:""}
    <button class="btn ${st?"":"ink"} lg" data-act="genStrat" ${ai&&!g.running?"":"disabled"}>${ic("spark")} ${st?"Rehacer con datos de hoy":"Generar estrategia"}</button></section>
    ${g.running?`<div class="thinkrow thinking">${loopSvg()} Cruzando ${S.trends.length} tendencias, ${S.comps.length} competidores, pipeline y campañas… <button class="btn sm" data-act="stopStrat">${ic("stop")} Detener</button></div>`:""}
-   ${g.error?`<p class="hint" style="color:var(--bad)">${esc(g.error)}</p>`:""}
+   ${g.error?errLine(g.error):""}
    ${st?`<article class="panel" style="background:var(--loop);color:var(--on-loop);border-color:transparent"><span class="eyebrow" style="color:var(--on-loop);opacity:.8">Posicionamiento recomendado</span><h2 style="font-size:clamp(22px,2.6vw,30px);line-height:1.2">${esc(st.positioning||"")}</h2>${st.updatedAt?`<span style="font-size:12.5px;opacity:.8">Actualizado el ${esc(fmtTs(st.updatedAt))}</span>`:""}</article>
    ${list.length?`<article class="panel so"><div class="ph"><div class="t"><span class="eyebrow">Tablero</span><h2>Objetivos de ${esc(Q.label)}</h2><span class="s">Una meta medible por estrategia. ${S.canWrite?"Mueve el avance cuando tengas resultados.":""}</span></div></div>
     <div class="cp-wrap"><table class="cp-t so-t"><thead><tr><th>Área</th><th>Objetivo</th><th>Indicador</th><th>Meta al cierre</th><th>Avance</th></tr></thead><tbody>
@@ -5335,7 +5335,7 @@ function viewReply(c){
    <div class="field"><label for="rp-lang">Idioma</label><select id="rp-lang" data-draft="rp-lang"><option value="es">Español</option><option value="en">English</option></select></div></div>
    <div class="field"><label for="rp-ctx">Contexto o lo que quieres lograr (opcional)</label><input type="text" id="rp-ctx" data-draft="rp-ctx" placeholder="Ej. llevarlo a una demo; todavía no damos precios por mensaje"></div>
    <div class="row"><button class="btn accent" ${ai&&!r.running?"":"disabled"}>${ic("spark")} Escribir respuesta</button>${r.running?`<span class="thinkrow thinking">${loopSvg()} Escribiendo…</span><button type="button" class="btn sm" data-act="stopReply">${ic("stop")} Detener</button>`:""}</div>
-   ${r.error?`<p class="hint" style="color:var(--bad)">${esc(r.error)}</p>`:""}
+   ${r.error?errLine(r.error):""}
    ${r.options?`<div class="grid2">${r.options.map((o,i)=>`<div class="inner" style="border:1px solid var(--line);display:flex;flex-direction:column;gap:8px"><span class="eyebrow">${esc(o.label)}</span><div class="cap open">${esc(o.text)}</div><button type="button" class="btn sm" style="align-self:flex-start" data-act="copyReply" data-i="${i}">${ic("copy")} Copiar</button></div>`).join("")}</div>${r.tip?`<p class="hint"><b>Consejo:</b> ${esc(r.tip)}</p>`:""}`:""}</form>`;
 }
 async function runReply(){
@@ -5789,7 +5789,7 @@ function researchView(c){
   const btn=t=>`<button class="btn ${R.task===t?"":"ink"}" data-act="research" data-v="${t}" ${R.running||!S.canWrite?"disabled":""}>${esc(RES_T[t][0])}</button>`;
   return `<article class="panel"><div class="ph"><div class="t"><h2>Investigar ${esc(c.name)} en ${esc(pais)}</h2><span class="s">Con Perplexity, buscando como alguien de ${esc(pais)}. Cada dato trae su fuente; lo que no encuentra queda anotado.</span></div></div>
    <div class="row" style="flex-wrap:wrap;gap:10px">${Object.keys(RES_T).filter(t=>t!=="benchmark").map(btn).join("")}<label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-act="resDeep" ${S.resDeep?"checked":""}> A fondo (tarda varios minutos)</label></div>
-   ${R.running?`<div class="thinkrow thinking">${loopSvg()} ${esc(RES_T[R.task][0])} en ${esc(pais)}…</div>`:""}${R.error?`<p class="hint" style="color:var(--bad)">${esc(R.error)}</p>`:""}</article>
+   ${R.running?`<div class="thinkrow thinking">${loopSvg()} ${esc(RES_T[R.task][0])} en ${esc(pais)}…</div>`:""}${R.error?errLine(R.error):""}</article>
    ${mine.length?mine.map(r=>researchCard(c,r)).join(""):emptyBox("Aún no hay investigaciones de "+pais,"Elige una de las tres de arriba.")}`}
 function benchPpx(c){const pais=geoCtry(c);if(!pais)return emptyBox("Elige un país arriba","El benchmarking se hace para un país.");
   const R=S.resRun||{};const last=(S.research||[]).filter(r=>r.task==="benchmark"&&normC(r.country)===normC(pais)).sort((a,b)=>(b.at||0)-(a.at||0))[0];
@@ -5856,7 +5856,7 @@ function viewDocs(c){
     ${f?`<div class="row" style="margin-top:8px"><button class="btn sm" data-act="docClear">Quitar archivo</button></div>`:`<div class="field" style="margin-top:14px"><label for="doc-text">O pegue el texto</label><textarea id="doc-text" data-draft="doc-text" rows="5" placeholder="Use # para títulos y - para listas si quiere marcarlos; si no, se reconocen solos.">${esc(S.drafts["doc-text"]||"")}</textarea></div>`}
     <div class="field"><label for="doc-title">Título de la portada <span class="hint">(opcional; si lo deja vacío se toma del documento)</span></label><input type="text" id="doc-title" data-draft="doc-title" value="${esc(S.drafts["doc-title"]||"")}"></div>
     <div class="row"><button class="btn ink" data-act="docMake" ${R.running||!S.canWrite?"disabled":""}>Darle formato de ${esc(c.name)}</button></div>
-    ${R.running?`<div class="thinkrow thinking">${loopSvg()} Dando formato… suele tardar menos de un minuto.</div>`:""}${R.error?`<p class="hint" style="color:var(--bad)">${esc(R.error)}</p>`:""}
+    ${R.running?`<div class="thinkrow thinking">${loopSvg()} Dando formato… suele tardar menos de un minuto.</div>`:""}${R.error?errLine(R.error):""}
    </article>
    ${open?docPreview(open):""}
    ${mine.length?`<article class="panel"><div class="ph"><div class="t"><h2>Documentos de ${esc(c.name)}</h2><span class="s">${mine.length} ${mine.length===1?"documento":"documentos"}</span></div></div><div class="doclist">${mine.map(d=>docCard(d)).join("")}</div></article>`:emptyBox("Aún no hay documentos de "+c.name,"El primero que suba aparecerá aquí, listo para ver y descargar.")}`}
@@ -5923,7 +5923,7 @@ function viewPlan(c){
   return `<section class="greet"><div class="hello"><h1>Plan de marketing</h1><p class="sub">${esc(c.name)} · ${esc(monthLabel(S.month))}</p></div>
    <div class="kpi"><span class="lbl">Avance</span><span class="num">${pct==null||!planInfo().k||planInfo().fut?"—":pct+"%"}</span></div>${(()=>{const pb=pubOf(S.month);return `<div class="kpi" title="${esc(pb.parts.map(([k,n])=>chLabel(k)+" "+n).join(" · "))} (cada pieza se cuenta una vez)"><span class="lbl">Publicados este mes</span><span class="num">${pb.max}</span></div><div class="kpi"><span class="lbl">En la parrilla</span><span class="num">${monthPosts.length}</span></div>`})()}
    <div class="row"><button class="btn accent" data-act="genPlan" ${S.sample&&!S.sampleOff&&S.canWrite&&!S.planRun.running?"":"disabled"}>${ic("spark")} ${S.plan?.objectives?.length?"Rehacer plan con IA":"Crear plan con IA"}</button><button class="btn" data-act="view" data-v="invest">Números e inversión</button><button class="btn round" data-act="month" data-n="-1" aria-label="Mes anterior">${ic("left")}</button><button class="btn round" data-act="month" data-n="1" aria-label="Mes siguiente">${ic("right")}</button></div></section>
-   ${S.planRun.running?`<div class="thinkrow thinking">${loopSvg()} Armando el plan con tendencias, competencia, audiencia y números…</div>`:""}${S.planRun.error?`<p class="hint" style="color:var(--bad)">${esc(S.planRun.error)}</p>`:""}
+   ${S.planRun.running?`<div class="thinkrow thinking">${loopSvg()} Armando el plan con tendencias, competencia, audiencia y números…</div>`:""}${S.planRun.error?errLine(S.planRun.error):""}
    ${(()=>{const f=finOf(),k=finCalc(f);return k.budget?`<article class="panel"><div class="ph"><div class="t"><h2>Inversión del mes</h2><span class="s">${esc(money(k.revenue0,f.currency))} de facturación × ${Math.round(f.mktPct*10)/10}% = ${esc(money(k.budget,f.currency))} para marketing${S.finance?.mktFixed?" (monto fijo acordado"+(S.finance?.mktNote?": "+esc(S.finance.mktNote):"")+")":""} · ${f.mktPct<5?"debajo del margen sano (5% – 12%)":f.mktPct<=12?"dentro del margen sano (5% – 12%)":"arriba del margen sano (5% – 12%)"}</span></div><button class="btn sm" data-act="view" data-v="invest">Cambiar números</button></div><div class="inner" style="display:flex;flex-direction:column;gap:10px">${ALLOC.map(([a,l])=>`<div class="obj"><div class="top2"><b>${a==="ads"?"Pauta digital recomendada":l}</b><span class="pct">${esc(money(k.amt(a),f.currency))}</span></div><div class="bar"><i style="width:${Math.round((Number(f.alloc[a])||0)/k.totA*100)}%"></i></div>${a==="ads"?`<span class="meta">Rango sano de pauta: ${esc(money(k.revenue0*.05*(Number(f.alloc.ads)||0)/k.totA,f.currency))} – ${esc(money(k.revenue0*.12*(Number(f.alloc.ads)||0)/k.totA,f.currency))} al mes.</span>${k.pauta!=null&&Math.abs(k.pauta-k.amt("ads"))>1?`<div class="note" style="margin-top:6px">En la Calculadora de pauta hay ${esc(money(k.pauta,f.currency))} al mes${k.pauta>k.revenue0*.12*(Number(f.alloc.ads)||0)/k.totA?", más que el máximo sano":k.pauta<k.revenue0*.05*(Number(f.alloc.ads)||0)/k.totA?", menos que el mínimo sano":""}. Puedes igualarla desde Números e inversión.</div>`:""}`:""}</div>`).join("")}</div></article>`:""})()}
    <section class="home" style="--cols:minmax(0,1fr) minmax(280px,360px)">
    <article class="panel"><div class="ph"><div class="t"><h2>Objetivos y KPIs</h2><span class="s">Mueve el avance cuando tengas resultados</span></div></div>
@@ -5974,7 +5974,7 @@ function mailPanel(c,ai){
    <div class="field"><label for="m-to">Para (nombre)</label><input type="text" id="m-to" data-draft="m-to" placeholder="Ej. Ing. Pérez"></div>
    <div class="field"><label for="m-notes">Puntos a incluir</label><input type="text" id="m-notes" data-draft="m-notes" placeholder="Ej. reunión el jueves"></div></div>
    <div class="row"><button class="btn accent" ${ai&&!m.running?"":"disabled"}>${ic("spark")} Redactar con Loop</button>${m.running?`<span class="thinkrow">${loopSvg()} Redactando…</span><button type="button" class="btn sm" data-act="stopMail">${ic("stop")} Detener</button>`:""}</div>
-   ${m.error?`<p class="hint" style="color:var(--bad)">${esc(m.error)}</p>`:""}
+   ${m.error?errLine(m.error):""}
    <div class="field"><label for="m-subject">Asunto</label><input type="text" id="m-subject" data-draft="m-subject"></div>
    <div class="field"><label for="m-body">Cuerpo</label><textarea id="m-body" data-draft="m-body" style="min-height:220px"></textarea></div>
    <div class="row"><button type="button" class="btn ink" data-act="copyMail">${ic("copy")} Copiar correo</button><button type="button" class="btn" data-act="dlMail" ${S.dl?"":"disabled"}>Descargar .txt</button></div></form>`;
@@ -6203,8 +6203,27 @@ async function savePlan(patch){
 
 /* ---------- AI ---------- */
 function sampleMsg(code){
-  return ({paused:pauseMsg(),not_granted:"Permite que esta página use Claude para activar a Loop.",sampling_disabled:"Claude no está disponible para esta cuenta.",rate_limited:"Llegaste al límite de uso por ahora. Intenta en unos minutos.",refused:"Loop no pudo trabajar ese pedido. Prueba reformularlo.",invalid_json:"La respuesta llegó incompleta. Intenta otra vez.",session_expired:"Vuelve a iniciar sesión en Claude.",prompt_too_large:"Hay demasiada información para un solo pedido. Pide algo más corto."})[code]||"Algo falló al contactar a Loop. Intenta otra vez.";
+  /* Avisos del asistente: dicen la razón real sin mostrar al cliente lo interno (saldo, claves, pausa) y nunca nombran
+     al proveedor de IA. Se nombra a la mascota de la marca (o a Loop si no tiene) y el aviso sale con su foto. */
+  const N=botName();
+  const M={paused:pauseMsg(),
+    not_granted:`Su sesión se cerró. Vuelva a entrar a Brandloop para seguir trabajando con ${N}.`,
+    session_expired:`Su sesión se cerró. Vuelva a entrar a Brandloop para seguir trabajando con ${N}.`,
+    sampling_disabled:`${N} tuvo un problema para responder. Ya le avisamos al equipo de Brandloop.`,
+    provider:`${N} tuvo un problema para responder. Ya le avisamos al equipo de Brandloop.`,
+    daily_limit:`${N} ya respondió todos los pedidos de hoy. Mañana sigue.`,
+    rate_limited:`${N} está atendiendo muchos pedidos al mismo tiempo. Vuelva a intentarlo en un minuto.`,
+    refused:`${N} no pudo hacer ese pedido. Pruebe pedirlo de otra forma.`,
+    invalid_json:`La respuesta de ${N} llegó incompleta. Intente otra vez.`,
+    prompt_too_large:`Es demasiada información para ${N} en un solo pedido. Pida algo más corto.`};
+  if(M[code])return M[code];
+  if(typeof navigator!=="undefined"&&navigator.onLine===false)return "Se perdió la conexión a internet. Revísela y vuelva a intentarlo.";
+  return `${N} tuvo un problema para responder. Intente otra vez en unos minutos.`;
 }
+/* Línea de aviso: si el aviso nombra a la mascota, sale con su foto (o con el logo de Loop si la marca aún no tiene mascota). */
+function errLine(t){if(!t)return "";const N=botName();const own=String(t).startsWith(N+" ")||String(t).includes(" de "+N+" ")||String(t).includes(" con "+N+".")||String(t).includes(" para "+N+" ");
+  const av=own?(S.mascot&&(S.mascot.av||S.mascot.img)?`<img class="botav xs" src="${esc(S.mascot.av||S.mascot.img)}" alt="">`:`<span class="botav xs lp">${loopSvg(1.4)}</span>`):"";
+  return `<p class="hint boterr" style="color:var(--bad)">${av}<span>${esc(t)}</span></p>`}
 const HIDE=["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"];
 function brandCtx(c,ch){return `Marca: ${c.name}\nPaís / mercado: ${ctryName(c)}${ctryList(c).length>1?" (la marca está en "+ctryList(c).join(", ")+"; no uses precios ni montos en moneda local)":""}\n${voiceLines(c,ch)}\nTono preferido: ${c.tone||"Profesional"}\nTagline: ${c.tagline||"-"}\nSector: ${c.industry||"-"}\nVoz y tono: ${c.voice||"-"}\nAudiencia: ${c.audience||"-"}\nDatos fijos de la marca: ${c.notes||"-"}\nObjetivo comercial: el contenido existe para que la marca venda, pero sin presionar: ayuda, resuelve dudas y da confianza; el llamado a la acción es útil y concreto (cotizar, preguntar, agendar), no «compre ya» en cada pieza.${howCtx(c)}`}
 function workCtx(){
@@ -6345,7 +6364,7 @@ async function saveQuoteDoc(silent){if(!S.canWrite||!S.quote)return;const q=S.qu
 function updateQuoteTotals(){const q=S.quote;if(!q)return;const sub=q.items.reduce((a,it)=>a+(Number(it.q)||0)*(Number(it.p)||0),0);q.items.forEach((it,i)=>{const el=document.getElementById("qt-"+i);if(el)el.textContent=money((Number(it.q)||0)*(Number(it.p)||0),q.currency)});const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};set("q-sub",money(sub,q.currency));set("q-ivav",money(sub*0.12,q.currency));set("q-total",money(q.iva?sub*1.12:sub,q.currency));const il=document.getElementById("q-ivaline");if(il)il.hidden=!q.iva}
 
 /* ---------- toast ---------- */
-let tt;function toast(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+let tt;function toast(m){const t=document.getElementById("toast");const N=typeof botName==="function"?botName():"";if(N&&String(m).startsWith(N+" ")&&S.mascot&&(S.mascot.av||S.mascot.img)){t.innerHTML=`<img class="botav xs" src="${esc(S.mascot.av||S.mascot.img)}" alt=""><span>${esc(m)}</span>`}else t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 
 /* ---------- events ---------- */window.addEventListener("popstate",e=>{if(!V.user||S.gate)return;const hv=(e.state&&e.state.bl)||"home";const [v,t]=hv.split(":");S.view=v;if(t)S.trendTab=t;S.menu=false;S.ofView=null;render();window.scrollTo({top:0})});
 const A={
