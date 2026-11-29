@@ -834,6 +834,14 @@ a.wl-brand{color:inherit;text-decoration:none;font-size:22px}a.wl-for{color:inhe
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
 fieldset.field{border:0;padding:0;margin:0}
 @media (max-width:640px){.cred{grid-template-columns:1fr}}
+.pausebar{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,#c98a12 14%,var(--inner));border:1px solid color-mix(in srgb,#c98a12 40%,transparent);font-size:13.5px;line-height:1.45}.pausebar>span:nth-child(2){flex:1;min-width:0}.pausebar .hint{display:block;margin-top:2px}
+.pb-ic{flex:0 0 auto;width:14px;height:16px;border-left:4px solid #c98a12;border-right:4px solid #c98a12}
+.pzlist{display:grid;gap:8px}.pz{display:flex;align-items:center;gap:10px;background:var(--inner);border-radius:16px;padding:10px 12px;flex-wrap:wrap}.pz .who{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}.pz .who b{font-size:14px}.pz .who span{font-size:12px;opacity:.75}
+.pz.is-on{outline:1.5px solid color-mix(in srgb,#c98a12 55%,transparent)}.pz-note{flex:2 1 200px;min-width:0;font:inherit;font-size:13px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:inherit}
+.pzsw{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px;border-radius:999px;min-width:118px}.pzsw:disabled{opacity:.6;cursor:wait}
+.pzk{position:relative;width:40px;height:22px;border-radius:999px;background:#1e9e5a;transition:background .2s}.pzk::after{content:"";position:absolute;top:3px;left:21px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.pzsw[aria-checked="true"] .pzk{background:#c98a12}.pzsw[aria-checked="true"] .pzk::after{left:3px}.pzsw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pzpill{font-size:10.5px;padding:2px 8px;margin-left:4px;--pc:#c98a12}
 .brandacc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.ba{display:flex;align-items:center;gap:10px;background:var(--inner);border-radius:16px;padding:12px}.ba .who{flex:1;min-width:0}.ba .who b{font-size:14px}
 .logoutbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:600;font-size:13.5px;cursor:pointer}.logoutbtn:hover{border-color:var(--bad);color:var(--bad)}.logoutbtn svg{width:18px;height:18px}
 @media (max-width:900px){.logoutbtn{display:none}}
@@ -1322,7 +1330,7 @@ html.of-open,html.of-open body{overflow:hidden}
     const u=sb.storage.from("assets").getPublicUrl(key).data.publicUrl;return {id:key,url:u}}};
 
   let lastUrl=null;
-  async function tool(t,input){const {data,error}=await sb.functions.invoke("dynamic-taskbl-tools",{body:{tool:t,input}});if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)throw j.error}catch(x){if(x&&x.code)throw x}throw {code:"tool_error",message:m}}if(data&&data.error)throw data.error;return data.payload}
+  async function tool(t,input){const cid=window.BL_CID?window.BL_CID():"";if(window.BL_PAUSED&&window.BL_PAUSED(cid))throw {code:"paused",message:window.BL_PAUSE_MSG()};const {data,error}=await sb.functions.invoke("dynamic-taskbl-tools",{body:{tool:t,input,cid}});if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)throw j.error}catch(x){if(x&&x.code)throw x}throw {code:"tool_error",message:m}}if(data&&data.error)throw data.error;return data.payload}
   const mcp={callTool:async(server,name,input)=>{
     if(server==="Windsor.ai"&&name==="get_data")return {payload:await tool("windsor.get_data",input)};
     if(server==="Google Drive"&&name==="search_files")return {payload:await tool("drive.search_files",input)};
@@ -1331,10 +1339,10 @@ html.of-open,html.of-open body{overflow:hidden}
     if(server==="host:claude_browser"&&name==="get_page_text"){const r=await tool("web.read",{url:lastUrl,max_chars:input&&input.max_chars});return {payload:r.text}}
     throw {code:"server_not_found",message:"No disponible"}}};
   window.BL_TOOL=tool;
-  window.BL_FN=async(name,body)=>{const {data,error}=await sb.functions.invoke(name,{body});if(error){let code="failed";try{const j=await error.context.json();if(j&&j.error&&j.error.code)code=j.error.code}catch(x){}throw {code}}if(data&&data.error)throw {code:(data.error&&data.error.code)||"failed"};return data};
-  const social={call:async(mode,body)=>{const tk=session&&session.access_token;if(!tk)throw {code:"auth",message:"Inicia sesión"};const r=await fetch(`${window.BL_SB_URL}/functions/v1/bl-publish?mode=${encodeURIComponent(mode)}`,{method:"POST",headers:{"content-type":"application/json",apikey:window.BL_SB_KEY,authorization:"Bearer "+tk},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw {code:"social",message:j.error||("Error "+r.status)};return j}};
+  window.BL_FN=async(name,body)=>{if(window.BL_PAUSED&&window.BL_PAUSED(body&&body.cid))throw {code:"paused"};const {data,error}=await sb.functions.invoke(name,{body});if(error){let code="failed";try{const j=await error.context.json();if(j&&j.error&&j.error.code)code=j.error.code}catch(x){}throw {code}}if(data&&data.error)throw {code:(data.error&&data.error.code)||"failed"};return data};
+  const social={call:async(mode,body)=>{if(window.BL_PAUSED&&window.BL_PAUSED(body&&body.cid))throw {code:"paused",message:window.BL_PAUSE_MSG()};const tk=session&&session.access_token;if(!tk)throw {code:"auth",message:"Inicia sesión"};const r=await fetch(`${window.BL_SB_URL}/functions/v1/bl-publish?mode=${encodeURIComponent(mode)}`,{method:"POST",headers:{"content-type":"application/json",apikey:window.BL_SB_KEY,authorization:"Bearer "+tk},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw {code:"social",message:j.error||("Error "+r.status)};return j}};
   /* IA dentro de la app: va por el servidor (bl-ai) con la sesión de la persona; la app ejecuta las herramientas que pida el modelo */
-  const aiCall=async(body,signal)=>{const tk=session&&session.access_token;if(!tk)throw {code:"not_granted"};const r=await fetch(`${window.BL_SB_URL}/functions/v1/bl-ai`,{method:"POST",headers:{"content-type":"application/json",apikey:window.BL_SB_KEY,authorization:"Bearer "+tk},body:JSON.stringify(body),signal});const j=await r.json().catch(()=>({}));if(j&&j.error)throw {code:j.error.code||"failed",message:j.error.message||""};if(!r.ok)throw {code:r.status===401?"not_granted":"failed"};return j};
+  const aiCall=async(body,signal)=>{if(window.BL_PAUSED&&window.BL_PAUSED(body&&body.cid))throw {code:"paused"};const tk=session&&session.access_token;if(!tk)throw {code:"not_granted"};const r=await fetch(`${window.BL_SB_URL}/functions/v1/bl-ai`,{method:"POST",headers:{"content-type":"application/json",apikey:window.BL_SB_KEY,authorization:"Bearer "+tk},body:JSON.stringify(body),signal});const j=await r.json().catch(()=>({}));if(j&&j.error)throw {code:j.error.code||"failed",message:j.error.message||""};if(!r.ok)throw {code:r.status===401?"not_granted":"failed"};return j};
   const sample=async(input,opts={})=>{
     const sig=opts.signal;const tools=(opts.tools||[]).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema}));
     let msgs=(Array.isArray(input)?input:[{role:"user",content:String(input)}]).map(m=>({role:m.role,content:m.content}));
@@ -1558,7 +1566,8 @@ function render(){
   try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}
   const logScroll=document.getElementById("chat-log");
   const atBottom=!logScroll||logScroll.scrollHeight-logScroll.scrollTop-logScroll.clientHeight<40;
-  const _g=S.clients.length?groupOf(S.view)[0]:"";const _c=client();if(_c&&S.modLoaded&&!(S.modCfg&&S.modCfg.done)&&!S.tour&&!S.tourSeen){S.tour=1;S.tourSeen=true;S.tourSel=MODULES.filter(m=>m[5]).map(m=>m[0])}if(_c&&S.modLoaded&&S.modCfg&&S.modCfg.done&&!S.modCfg.uiTour&&!S.tour&&!S.uiTour&&!S.uiTourSeen){S.uiTour=1;S.uiTourSeen=true}root.innerHTML=(S.tour&&_c?tourHTML(_c):"")+uiTourHTML()+rail()+`<main class="main g-${_g} v-${S.view}" style="--bc:${_c?brandPal(_c)[0].hex:"var(--accent)"};--bc2:${_c?(brandPal(_c)[1]||brandPal(_c)[0]).hex:"var(--accent-hi)"}">${topbar()}${S.clients.length&&S.view!=="newclient"?subnav():""}${body()}</main>`;
+  const _g=S.clients.length?groupOf(S.view)[0]:"";const _c=client();if(_c&&S.modLoaded&&!(S.modCfg&&S.modCfg.done)&&!S.tour&&!S.tourSeen){S.tour=1;S.tourSeen=true;S.tourSel=MODULES.filter(m=>m[5]).map(m=>m[0])}if(_c&&S.modLoaded&&S.modCfg&&S.modCfg.done&&!S.modCfg.uiTour&&!S.tour&&!S.uiTour&&!S.uiTourSeen){S.uiTour=1;S.uiTourSeen=true}root.innerHTML=(S.tour&&_c?tourHTML(_c):"")+uiTourHTML()+rail()+`<main class="main g-${_g} v-${S.view}" style="--bc:${_c?brandPal(_c)[0].hex:"var(--accent)"};--bc2:${_c?(brandPal(_c)[1]||brandPal(_c)[0]).hex:"var(--accent-hi)"}">${topbar()}${S.clients.length&&S.view!=="newclient"?subnav():""}${pauseBanner(_c)}${body()}</main>`;
+  if(_c&&pausaDe(_c.id))root.querySelectorAll("main [data-act]").forEach(el=>{if(SPEND_ACTS.has(el.dataset.act)){el.disabled=true;el.title="Marca en pausa"}});
   if(S.uiTour)requestAnimationFrame(uiTourPlace);
   root.querySelectorAll("[data-draft]").forEach(el=>{const k=el.dataset.draft;if(k in S.drafts)el.value=S.drafts[k]});
   if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});try{if(ss!=null)el.setSelectionRange(ss,se)}catch(e){}}}
@@ -1579,8 +1588,8 @@ function rail(){
   const item=([g,l,i,subs])=>{const on=cur===g;return `<li><button class="nv" data-act="view" data-v="${subs[0][0]}" ${on?'aria-current="page"':""} title="${esc(l)}"><span class="ic">${ic(i)}</span><span class="nl">${esc(l)}</span>${g==="social"&&pend?`<span class="badge">${pend}</span>`:on&&subs.length>1?`<span class="chv">${ic("chev")}</span>`:`<span class="chv r">${ic("right")}</span>`}</button>
     ${on&&subs.length>1?`<ul class="subs">${subs.filter(([k])=>k!=="mc"||hasMC()).map(([k,sl])=>{const [v,t]=k.split(":");const son=S.view===v&&(!t||S.trendTab===t);return `<li><button data-act="view" data-v="${k}" ${son?'aria-current="page"':""}>${esc(sl)}</button></li>`}).join("")}</ul>`:""}</li>`};
   return `<aside class="rail side">
-  ${c?`<div class="switch ws"><button class="ws-btn" ${PORTAL?"disabled":`data-act="menu" aria-expanded="${S.menu}"`} id="sw-btn">${lf?`<span class="swlogo"><img src="${esc(lf.url)}" alt="" style="${lf.f?"filter:"+lf.f:""}"></span>`:`${monoHTML(c,"")}`}<span class="who"><b>${esc(c.name)}</b><span>${esc(c.industry||"Cliente")}</span></span>${PORTAL?"":`<span class="updown" aria-hidden="true">${ic("chev")}</span>`}</button>
-   ${S.menu?`<div class="menu" role="menu">${S.clients.filter(k=>!S.meet||k.id===S.meet).map(k=>`<button role="menuitem" data-act="client" data-id="${esc(k.id)}" aria-current="${k.id===S.cid}">${monoHTML(k,"")}<span>${esc(k.name)}<br><span class="hint">${esc(k.industry||"")}</span></span></button>`).join("")}
+  ${c?`<div class="switch ws"><button class="ws-btn" ${PORTAL?"disabled":`data-act="menu" aria-expanded="${S.menu}"`} id="sw-btn">${lf?`<span class="swlogo"><img src="${esc(lf.url)}" alt="" style="${lf.f?"filter:"+lf.f:""}"></span>`:`${monoHTML(c,"")}`}<span class="who"><b>${esc(c.name)}</b><span>${pausaDe(c.id)?"En pausa":esc(c.industry||"Cliente")}</span></span>${PORTAL?"":`<span class="updown" aria-hidden="true">${ic("chev")}</span>`}</button>
+   ${S.menu?`<div class="menu" role="menu">${S.clients.filter(k=>!S.meet||k.id===S.meet).map(k=>`<button role="menuitem" data-act="client" data-id="${esc(k.id)}" aria-current="${k.id===S.cid}">${monoHTML(k,"")}<span>${esc(k.name)}${pausaDe(k.id)?` <span class="pill st-draft pzpill">En pausa</span>`:""}<br><span class="hint">${esc(k.industry||"")}</span></span></button>`).join("")}
      ${S.clients.length>1?`<button data-act="meet">${S.meet?"Salir del modo reunión":"Modo reunión: mostrar solo esta marca"}</button>`:""}${S.meet?"":S.canWrite&&V.user?.role!=="admin"&&V.enabled?"":S.canWrite?`<button data-act="view" data-v="newclient">${ic("plus")} Agregar cliente</button>`:""}</div>`:""}</div>`:`<a class="logo" href="${SITE_URL}" target="_blank" rel="noopener" title="Ir a la página de Brandloop">${loopSvg()}</a>`}
   <nav class="nav" aria-label="Áreas">${(()=>{const G=navG(),a=G.filter(g=>["home","mkt","market","social","ads"].includes(g[0])),b=G.filter(g=>!["home","mkt","market","social","ads"].includes(g[0]));return `<span class="sec">Estrategia y contenido</span><ul>${a.map(item).join("")}</ul>${b.length?`<span class="sec">Marca, ventas y equipo</span><ul>${b.map(item).join("")}</ul>`:""}`})()}${MODULES.some(m=>!modOn(m[0]))?`<button class="nv modsall" data-act="showAll" aria-pressed="${!!S.showAll}" title="Módulos apagados"><span class="ic">${ic("plus")}</span><span class="nl">${S.showAll?"Ocultar módulos apagados":"Ver módulos apagados"}</span></button>`:""}</nav>
   <div class="side-foot"><button class="nv" data-act="uiTourOpen" title="Recorrido por la plataforma"><span class="ic">${ic("bulb")}</span><span class="nl">¿Cómo se usa?</span></button><div class="themes" role="group" aria-label="Tema"><button class="ic2" data-act="theme" data-t="light" aria-pressed="${th==="light"}" aria-label="Tema claro" title="Tema claro">${ic("sun")}</button><button class="ic2" data-act="theme" data-t="dark" aria-pressed="${th==="dark"}" aria-label="Tema oscuro" title="Tema oscuro">${ic("moon")}</button></div>
@@ -1930,6 +1939,7 @@ function viewAccess(c){
   if(V.user?.role!=="admin")return emptyBox("Solo para administradoras","Pídele a tu agencia que gestione los accesos.");
   const us=S.vusers||[];const nm=id=>S.clients.find(k=>k.id===id)?.name||id;const nc=S.newCred;
   return `<section class="greet"><div class="hello"><h1>Usuarios y accesos</h1><p class="sub">Cada persona entra con su usuario y contraseña y solo ve las marcas que le asignes. Los datos de cada marca están cifrados con su propia llave.</p></div></section>
+   ${pausePanel()}
    ${(()=>{const has=cid=>us.some(u=>u.role!=="admin"&&(u.brands||[]).includes(cid));const miss=S.clients.filter(k=>!has(k.id));
      return `<article class="panel"><div class="ph"><div class="t"><h2>Accesos por marca</h2><span class="s">Un usuario para el equipo de cada marca. Solo ve su marca.</span></div>${miss.length?`<button class="btn accent" data-act="bulkUsers" ${S.accBusy?"disabled":""}>${S.accBusy?"Creando…":`${ic("plus")} Crear ${miss.length===S.clients.length?"todos los accesos":"los "+miss.length+" que faltan"}`}</button>`:""}</div>
       <div class="brandacc">${S.clients.map(k=>{const u=us.find(x=>x.role!=="admin"&&(x.brands||[]).includes(k.id));return `<div class="ba">${monoHTML(k,"")}<span class="who"><b>${esc(k.name)}</b><span>${u?"Usuario: "+esc(u.uname):"Sin acceso todavía"}</span></span>${u?`<span class="pill st-approved">Listo</span>`:`<span class="pill st-draft">Pendiente</span>`}</div>`}).join("")}</div></article>`})()}
@@ -2233,6 +2243,29 @@ const bellIc=()=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="current
 const OF={layer:null,frame:null,cid:null,subs:[],pubT:null};
 const OF_AG=[["loop", "Loop", "#F2620A"], ["maya", "Maya", "#D6457A"], ["dani", "Dani", "#E0523A"], ["nico", "Nico", "#7D5CE0"], ["lia", "Lía", "#C48407"], ["elena", "Elena", "#1B8FB3"], ["iris", "Iris", "#2F9E6F"], ["bruno", "Bruno", "#8F5A2B"], ["tomas", "Armando", "#4A6FE3"], ["renata", "Renata", "#B0468F"], ["victoria", "Betty", "#0E7C66"], ["mateo", "Mateo", "#6B7A1F"]];
 const ofAdm=()=>!!(V.user&&V.user.role==="admin");
+/* ---------- pausa por marca ----------
+   La admin pausa una marca en pauses/<cid> (documento que solo ella lee y escribe). Con la marca en pausa el
+   servidor no corre procesos automáticos ni llama APIs externas para ella; la app frena antes los botones que
+   gastan. No se borra nada: al reanudar todo sigue como estaba. El motivo es interno y nunca llega a la marca. */
+const pausaDe=cid=>ofAdm()&&cid&&S.pauses&&S.pauses[cid]&&S.pauses[cid].paused===true?S.pauses[cid]:null;
+window.BL_PAUSED=cid=>!!pausaDe(cid||S.cid);
+window.BL_CID=()=>S.cid||"";
+function pauseMsg(){return ofAdm()?"Marca en pausa: reanúdala en Usuarios y accesos para volver a usar la IA y los procesos automáticos.":"Esta función no está disponible por ahora."}
+window.BL_PAUSE_MSG=pauseMsg;
+const SPEND_ACTS=new Set(["ask","sug","research","geoClaude","auditNow","mkAllLangs","mkLang","decidePauta","designAI","docMake","storyPost","pKit","pHead","lpGen","lpRewrite","adAnalyze","adAnOne","genStrat","genPlan","genNet","genInvest","genInn","genAud","socialConnect","syncOrg","syncMeta","syncSheet","qRetry"]);
+function loadPauses(){if(!ofAdm()||S.pausesUnsub)return;S.pauses=S.pauses||{};S.pausesUnsub=S.rawdb.collection("pauses").onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()});S.pauses=o;render()},()=>{})}
+async function setPause(cid,on){if(!ofAdm()||!cid)return;const cur=(S.pauses||{})[cid]||{};const note=String(S.drafts["pz-"+cid]??cur.note??"").trim().slice(0,300);const who=V.user.uname;
+  const next=on?{...cur,paused:true,pausedAt:Date.now(),pausedBy:who,note}:{...cur,paused:false,resumedAt:Date.now(),resumedBy:who,note};
+  S.pauseBusy=cid;render();
+  try{await S.rawdb.doc("pauses/"+cid).set(next);S.pauses={...(S.pauses||{}),[cid]:next};toast(on?"Marca en pausa":"Marca reanudada")}catch(e){toast("No se pudo guardar. Intenta de nuevo.")}finally{S.pauseBusy=null;render()}}
+function pauseBanner(c){const p=c&&pausaDe(c.id);if(!p)return "";
+  return `<div class="pausebar" role="status"><span class="pb-ic" aria-hidden="true"></span><span><b>${esc(c.name)} está en pausa</b> desde ${esc(fmtTs(p.pausedAt))}. No corren sus procesos automáticos (revisión de cada noche, publicación, bot de leads, pauta) ni se llama a ninguna IA. Los botones que gastan están desactivados.${p.note?` <span class="hint">Motivo interno: ${esc(p.note)}</span>`:""}</span><button class="btn sm" data-act="pauseOff" data-id="${esc(c.id)}">Reanudar</button></div>`}
+function pausePanel(){if(!ofAdm())return "";const P=S.pauses||{};
+  return `<article class="panel"><div class="ph"><div class="t"><h2>Pausar marcas</h2><span class="s">Para cuando una marca deja de pagar o no estamos trabajando con ella. En pausa no corre nada automático ni se llama a ninguna API para esa marca. No se borra nada: al reanudar todo sigue como estaba. La marca no ve esta pausa ni el motivo.</span></div></div>
+   <div class="pzlist">${S.clients.map(k=>{const p=P[k.id]||{};const on=p.paused===true;const busy=S.pauseBusy===k.id;
+     return `<div class="pz ${on?"is-on":""}">${monoHTML(k,"")}<span class="who"><b>${esc(k.name)}</b><span>${on?`En pausa desde ${esc(fmtTs(p.pausedAt))}`:p.resumedAt?`Activa · reanudada ${esc(fmtTs(p.resumedAt))}`:"Activa"}</span></span>
+      <input type="text" class="pz-note" id="pz-${esc(k.id)}" data-draft="pz-${esc(k.id)}" maxlength="300" placeholder="Motivo interno (opcional)" value="${esc(p.note||"")}" aria-label="Motivo interno de la pausa de ${esc(k.name)}">
+      <button class="pzsw" role="switch" aria-checked="${on}" data-act="${on?"pauseOff":"pauseOn"}" data-id="${esc(k.id)}" ${busy?"disabled":""} title="${on?"Reanudar":"Pausar"} ${esc(k.name)}"><span class="pzk" aria-hidden="true"></span><span class="pzl">${busy?"Guardando…":on?"En pausa":"Activa"}</span></button></div>`}).join("")}</div></article>`}
 const officeOn=c=>!!c&&!PORTAL&&!!V.user&&!!S.rawdb&&(ofAdm()||(((S.officeCfg||{}).on)||[]).includes(c.id));
 const ofHex=h=>/^#[0-9a-f]{6}$/i.test(h||"")?h:null;
 const ofLum=h=>{h=ofHex(h);if(!h)return 0;const v=[1,3,5].map(i=>{const x=parseInt(h.slice(i,i+2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
@@ -5804,7 +5837,7 @@ async function research(task){const c=client();const pais=geoCtry(c);if(!c||!pai
   try{const d=await window.BL_FN("bl-research",{cid:c.id,task,brand:c.name,country:pais,industry:c.industry||"",website:c.website||"",deep:!!S.resDeep,rivals:task==="benchmark"?S.comps.filter(k=>inCtry(c,k)).map(k=>k.name).slice(0,8):[]});
     if(!d||!d.data)throw {message:"Perplexity no devolvió resultados."};
     await write(()=>col("research").add({task,country:pais,data:d.data,fuentes:d.fuentes||[],model:d.model||"",deep:!!S.resDeep,at:Date.now(),createdBy:myId()}),"Investigación guardada");
-  }catch(e){S.resRun.error=e&&e.code==="sin_clave"?"Falta conectar Perplexity en el servidor.":e&&e.code==="rate_limited"?"Llegaste al límite de investigaciones de hoy.":(e&&e.message)||"No se pudo investigar."}
+  }catch(e){S.resRun.error=e&&e.code==="paused"?pauseMsg():e&&e.code==="sin_clave"?"Falta conectar Perplexity en el servidor.":e&&e.code==="rate_limited"?"Llegaste al límite de investigaciones de hoy.":(e&&e.message)||"No se pudo investigar."}
   finally{S.resRun.running=false;render()}}
 /* ---------- documentos con la marca (función bl-documento) ----------
    Se sube un documento o presentación en borrador y vuelve con el diseño de la marca, en HTML y PDF.
@@ -6170,7 +6203,7 @@ async function savePlan(patch){
 
 /* ---------- AI ---------- */
 function sampleMsg(code){
-  return ({not_granted:"Permite que esta página use Claude para activar a Loop.",sampling_disabled:"Claude no está disponible para esta cuenta.",rate_limited:"Llegaste al límite de uso por ahora. Intenta en unos minutos.",refused:"Loop no pudo trabajar ese pedido. Prueba reformularlo.",invalid_json:"La respuesta llegó incompleta. Intenta otra vez.",session_expired:"Vuelve a iniciar sesión en Claude.",prompt_too_large:"Hay demasiada información para un solo pedido. Pide algo más corto."})[code]||"Algo falló al contactar a Loop. Intenta otra vez.";
+  return ({paused:pauseMsg(),not_granted:"Permite que esta página use Claude para activar a Loop.",sampling_disabled:"Claude no está disponible para esta cuenta.",rate_limited:"Llegaste al límite de uso por ahora. Intenta en unos minutos.",refused:"Loop no pudo trabajar ese pedido. Prueba reformularlo.",invalid_json:"La respuesta llegó incompleta. Intenta otra vez.",session_expired:"Vuelve a iniciar sesión en Claude.",prompt_too_large:"Hay demasiada información para un solo pedido. Pide algo más corto."})[code]||"Algo falló al contactar a Loop. Intenta otra vez.";
 }
 const HIDE=["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"];
 function brandCtx(c,ch){return `Marca: ${c.name}\nPaís / mercado: ${ctryName(c)}${ctryList(c).length>1?" (la marca está en "+ctryList(c).join(", ")+"; no uses precios ni montos en moneda local)":""}\n${voiceLines(c,ch)}\nTono preferido: ${c.tone||"Profesional"}\nTagline: ${c.tagline||"-"}\nSector: ${c.industry||"-"}\nVoz y tono: ${c.voice||"-"}\nAudiencia: ${c.audience||"-"}\nDatos fijos de la marca: ${c.notes||"-"}\nObjetivo comercial: el contenido existe para que la marca venda, pero sin presionar: ayuda, resuelve dudas y da confianza; el llamado a la acción es útil y concreto (cotizar, preguntar, agendar), no «compre ya» en cada pieza.${howCtx(c)}`}
@@ -6545,6 +6578,8 @@ document.addEventListener("click",e=>{
   if(S.menu&&!e.target.closest(".switch")){S.menu=false;render();if(!b)return}
   if(!b||b.tagName==="INPUT"&&b.type!=="checkbox")return;
   if(b.disabled)return;
+  if(SPEND_ACTS.has(b.dataset.act)&&window.BL_PAUSED()){toast(pauseMsg());return}
+  if(b.dataset.act==="pauseOn"||b.dataset.act==="pauseOff"){setPause(b.dataset.id,b.dataset.act==="pauseOn");return}
   A[b.dataset.act]?.(b,e);
 });
 document.addEventListener("input",e=>{
@@ -6725,7 +6760,7 @@ S.meet=(()=>{try{return localStorage.getItem("bl-meet")||null}catch(e){return nu
 function startData(){
   if(S.clientsUnsub){try{S.clientsUnsub()}catch(e){}}
   S.clientsUnsub=S.db.collection("clients").orderBy("order").onSnapshot(s=>{
-    S.clients=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>!V.enabled||V.keys[c.id]);S.clientsLoaded=true;if(V.user&&!S.inboxDone&&!S.inboxRun)setTimeout(()=>importDesignInbox().catch(()=>{S.inboxRun=false}),800);if(!S.inboxTick){const tick=()=>{if(V.user&&!S.inboxRun&&document.visibilityState==="visible")importDesignInbox().catch(()=>{S.inboxRun=false})};S.inboxTick=setInterval(tick,45000);document.addEventListener("visibilitychange",tick);window.addEventListener("focus",tick)}
+    S.clients=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>!V.enabled||V.keys[c.id]);S.clientsLoaded=true;loadPauses();if(V.user&&!S.inboxDone&&!S.inboxRun)setTimeout(()=>importDesignInbox().catch(()=>{S.inboxRun=false}),800);if(!S.inboxTick){const tick=()=>{if(V.user&&!S.inboxRun&&document.visibilityState==="visible")importDesignInbox().catch(()=>{S.inboxRun=false})};S.inboxTick=setInterval(tick,45000);document.addEventListener("visibilitychange",tick);window.addEventListener("focus",tick)}
     if(ofAdm()&&!S.actSubs){S.actSubs={};S.actAll={}}if(ofAdm())for(const c of S.clients){if(S.actSubs[c.id])continue;S.actSubs[c.id]=S.rawdb.doc(`clients/${c.id}/docs/activity`).onSnapshot(d=>{S.actAll[c.id]=d.exists?(d.data().items||[]):[];if(S.view==="home")render();else{const b=document.querySelector(".actbell");if(b)b.outerHTML=actBell()}},()=>{})}
     if(!S.cid||!S.clients.some(c=>c.id===S.cid)){const saved=lsGet("bl-client");const pick=S.clients.find(c=>c.id===saved)||S.clients[0];if(pick)selectClient(pick.id)}
     render();
