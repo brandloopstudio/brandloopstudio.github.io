@@ -1183,6 +1183,14 @@ html.of-open,html.of-open body{overflow:hidden}
 .ut{position:fixed;inset:0;z-index:999;pointer-events:none}.ut::before{content:"";position:fixed;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.55),0 0 0 3px var(--accent,#f2620a);transition:left .25s,top .25s,width .25s,height .25s}.ut-card{position:fixed;width:320px;max-width:calc(100vw - 24px);padding:16px 18px;border-radius:16px;background:var(--panel,#fff);color:var(--ink,#111);box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:auto;display:grid;gap:8px;transition:left .25s,top .25s}.ut-card h3{margin:0;font-size:18px}.ut-card p{margin:0;font-size:14px;line-height:1.5}.ut-card::after{content:"";position:absolute;width:14px;height:14px;background:inherit;transform:rotate(45deg)}.ut-card[data-side="left"]::after{left:-7px;top:22px}.ut-card[data-side="right"]::after{right:-7px;top:22px}.ut-card[data-side="top"]::after{top:-7px;left:24px}
 #calpv{position:fixed;z-index:800;width:300px;border-radius:16px;overflow:hidden;background:var(--panel,#fff);color:var(--ink,#111);box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:none;animation:fadein .15s}#calpv img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;max-height:240px}.calpv-no{height:90px;display:grid;place-items:center;background:var(--accent-soft);opacity:.7}.calpv-b{padding:12px 14px;display:grid;gap:6px}.calpv-b b{font-size:14px;line-height:1.3}.calpv-b p{margin:0;font-size:12.5px;line-height:1.45;opacity:.85}@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 .botav{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--accent-soft)}
+.region{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:0 0 18px;padding:6px 8px;border:1px solid var(--line,#e5ddd5);border-radius:16px;background:var(--card,#fff)}
+.region .rg-l{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-right:4px}
+.rg-c{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 9px;font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer}
+.rg-c:hover:not(:disabled){background:var(--soft,#f6f1ec)}
+.rg-c.on{background:var(--accent,#f2620a);color:#fff}
+.rg-c:disabled{opacity:.32;cursor:default}
+.rg-f{font-size:17px;line-height:1}
+.rg-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rg-otro{display:inline-flex;gap:6px;align-items:center}.rg-otro input{width:150px}.rg-pick .rg-c{border-color:var(--line,#e5ddd5)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a3a0a"/><stop offset=".55" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs></svg>
@@ -1481,6 +1489,23 @@ const S={
 let unsubs=[], planUnsub=null;
 const root=document.getElementById("app");
 const client=()=>S.clients.find(c=>c.id===S.cid);
+/* ---------- países (Centroamérica) ---------- */
+const CA=[["Guatemala","🇬🇹","GT"],["El Salvador","🇸🇻","SV"],["Honduras","🇭🇳","HN"],["Nicaragua","🇳🇮","NI"],["Costa Rica","🇨🇷","CR"],["Panamá","🇵🇦","PA"],["México","🇲🇽","MX"],["Estados Unidos","🇺🇸","US"]];
+const caOf=n=>CA.find(x=>normC(x[0])===normC(n));
+function normC(x){return String(x||"").split(/[(,;]/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase()}
+function ctryList(c){const l=Array.isArray(c?.countries)&&c.countries.length?c.countries:(c?.country?[String(c.country).split(/[(,;]/)[0].trim()]:[]);return l}
+function ctryAct(c){const l=ctryList(c);let v=null;try{v=localStorage.getItem("bl-ctry-"+(c?.id||""))}catch(e){}return v==="all"&&l.length>1?"all":(l.find(x=>normC(x)===normC(v))||l[0]||"Guatemala")}
+function ctryName(c){const a=ctryAct(c);return a==="all"?ctryList(c).join(", "):a}
+function inCtry(c,item){const a=ctryAct(c);if(a==="all")return true;const ic=item?.country;if(!ic)return ctryList(c).length<2;return normC(ic)===normC(a)}
+function geoCtry(c){const a=ctryAct(c);return a==="all"?null:a}
+function geoMain(c){return ctryList(c)[0]||"Guatemala"}
+function geoP(c){const k=geoCtry(c);if(!k)return [];const by=c.geoPromptsBy||{};const hit=Object.keys(by).find(x=>normC(x)===normC(k));if(hit)return by[hit]||[];return normC(k)===normC(geoMain(c))?(c.geoPrompts||[]):[]}
+function geoRuns(c){const k=geoCtry(c);if(!k)return [];return (S.geo||[]).filter(r=>normC(r.country||geoMain(c))===normC(k))}
+function geoPick(c){return `<section class="greet"><div class="hello"><h1>Visibilidad en IA</h1><p class="sub">Las IA responden distinto en cada país. Elige arriba el país que quieres ver o medir.</p></div></section>${emptyBox("Elige un país","En «Toda la región» no se mezclan mediciones de países distintos.")}`}
+function regionBar(c){const l=ctryList(c);if(l.length<2)return "";const a=ctryAct(c);
+  const btn=(v,lab,fl,on)=>`<button class="rg-c${on?" on":""}" data-act="ctry" data-v="${esc(v)}" aria-pressed="${on}" title="${esc(lab)}"><span class="rg-f">${fl}</span><span class="rg-n">${esc(lab)}</span></button>`;
+  return `<nav class="region" aria-label="País"><span class="rg-l">Países</span>${btn("all","Todos","🌎",a==="all")}${l.map(x=>btn(x,x,caOf(x)?.[1]||"📍",a!=="all"&&normC(a)===normC(x))).join("")}</nav>`}
+function ctryPicker(key,sel){const extra=sel.filter(x=>!caOf(x));return `<div class="rg-pick" role="group" aria-label="Países">${CA.map(([n,f])=>{const on=sel.some(x=>normC(x)===normC(n));return `<button type="button" class="rg-c${on?" on":""}" data-act="ctryPick" data-k="${key}" data-v="${esc(n)}" aria-pressed="${on}"><span class="rg-f">${f}</span><span class="rg-n">${esc(n)}</span></button>`}).join("")}${extra.map(n=>`<button type="button" class="rg-c on" data-act="ctryPick" data-k="${key}" data-v="${esc(n)}" aria-pressed="true"><span class="rg-f">📍</span><span class="rg-n">${esc(n)}</span></button>`).join("")}<span class="rg-otro"><input type="text" id="${key}-otro" data-draft="${key}-otro" placeholder="Otro país" aria-label="Otro país"><button type="button" class="btn sm" data-act="ctryAdd" data-k="${key}">Agregar</button></span></div>`}
 const chatOf=id=>S.chat[id]||(S.chat[id]={turns:[],busy:false,live:"",err:null,ctl:null});
 if(S.theme) document.documentElement.dataset.theme=S.theme;
 
@@ -1549,13 +1574,17 @@ function body(){
   if(PORTAL&&!S.clients.length) return emptyBox("Tu portal se está preparando","Tu equipo de Brandloop está cargando la información de tu marca. Vuelve a abrir esta página en unos minutos.");
   if(S.view==="newclient"||!S.clients.length) return viewNewClient();
   const c=client(); if(!c) return "";
+  const rb=["home","comp","geo","events","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
+  return rb+bodyView(c);
+}
+function bodyView(c){
   switch(S.view){
     case "posts": return viewPosts(c);
     case "mc": return viewMC(c);
     case "people": return viewPeople(c);
     case "trends": return viewTrends(c);
     case "comp": return viewComp(c);
-    case "geo": return iaBlock(c)+viewGeo(c);
+    case "geo": return (geoCtry(c)&&normC(geoCtry(c))===normC(geoMain(c))?iaBlock(c):"")+viewGeo(c);
     case "office": return viewOffice(c);
     case "agents": return viewAgents(c);
     case "loop": return viewLoop(c);
@@ -1691,7 +1720,7 @@ const V={enabled:false,meta:null,keys:{},M:null,user:null,cache:{}};
 const KDF_ITERS=600000;
 const SECRET_COLS=new Set(["posts","people","lposts","tasks","deals","metrics","plan","campaigns","ads","geo","organic","emailcamps"]);
 const SECRET_DOCS=new Set(["finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
-const PUBLIC_CLIENT=new Set(["name","short","industry","country","website","lang","order","color","logoUrl","logoOnDark","trendTags","createdAt","tagline","fonts","palette","portalUrl","updatedAt"]);
+const PUBLIC_CLIENT=new Set(["name","short","industry","country","countries","website","lang","order","color","logoUrl","logoOnDark","trendTags","createdAt","tagline","fonts","palette","portalUrl","updatedAt"]);
 const te=new TextEncoder(),td=new TextDecoder();
 function b64(buf){const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -3168,7 +3197,7 @@ function designPrompt(c,p,slides,styleKey,H){
   return `Eres director de arte senior de un estudio de diseño independiente (no una plantilla). Diseña ${slides>1?`un CARRUSEL de ${slides} diapositivas`:"UNA pieza"} vertical para Instagram/LinkedIn de ${c.name}. Cada diapositiva mide EXACTAMENTE 1080×${H} px (${H===1440?"3:4":"4:5"}).
 
 MARCA
-- Industria: ${c.industry||""}. País: ${c.country||"Guatemala"}. Tono: ${c.tone||"profesional"}.
+- Industria: ${c.industry||""}. País: ${ctryName(c)}. Tono: ${c.tone||"profesional"}.
 - Paleta (usa estos colores, sus tonos más claros/oscuros, blanco y negro): ${pal}
 - Tipografías de marca (Google Fonts): titulares "${disp}", texto "${body}".${styleKey==="duo"?' Para el titular condensado puedes usar "Oswald".':""}${styleKey==="grid"?' Para la meta puedes usar "Geist Mono".':""}
 - Logo: <img src="{{LOGO}}" style="height:36px"> (solo esa etiqueta, una vez por diapositiva).
@@ -3523,17 +3552,18 @@ const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""
 const matches=(list,name)=>{const n=norm(name);if(!n)return 0;const i=(list||[]).findIndex(b=>{const x=norm(b);return x&&(x===n||x.includes(n)||(n.length>4&&n.includes(x)))});return i<0?0:i+1};
 const posScore=p=>p?Math.max(0,(11-Math.min(p,10))/10):0;
 function runScore(run){const r=run.results||[];if(!r.length)return 0;return Math.round(r.reduce((a,x)=>a+posScore(x.brandPos),0)/r.length*100)}
-function latestByEngine(){const m={};for(const r of [...S.geo].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)))m[r.engine]=r;return m}
+function latestByEngine(list){const m={};for(const r of [...(list||S.geo)].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)))m[r.engine]=r;return m}
 function viewGeo(c){
-  const prompts=c.geoPrompts||[];
-  const last=latestByEngine();const engines=ENGINES.filter(e=>last[e]);
-  const names=[c.name,...S.comps.map(k=>k.name)];
+  if(!geoCtry(c))return geoPick(c);
+  const prompts=geoP(c);
+  const last=latestByEngine(geoRuns(c));const engines=ENGINES.filter(e=>last[e]);
+  const names=[c.name,...S.comps.filter(k=>inCtry(c,k)).map(k=>k.name)];
   const sov=names.map(n=>{let mentions=0,total=0;for(const e of engines)for(const x of last[e].results||[]){total++;if(matches(x.ranking,n))mentions++}return [n,mentions,total]});
   const maxM=Math.max(1,...sov.map(x=>x[1]));
   const avg=engines.length?Math.round(engines.reduce((a,e)=>a+runScore(last[e]),0)/engines.length):null;
-  const hist=S.geo.filter(r=>r.engine==="Claude").sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(r=>({m:fmtTs(r.createdAt),v:runScore(r)}));
+  const hist=geoRuns(c).filter(r=>r.engine==="Claude").sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(r=>({m:fmtTs(r.createdAt),v:runScore(r)}));
   const gr=S.geoRun;
-  return `<section class="greet"><div class="hello"><h1>IA Search</h1><p class="sub">Dónde apareces cuando alguien le pregunta a una IA por tu categoría, y dónde aparece tu competencia.</p></div>
+  return `<section class="greet"><div class="hello"><h1>IA Search</h1><p class="sub">Dónde apareces cuando alguien en ${esc(geoCtry(c))} le pregunta a una IA por tu categoría, y dónde aparece tu competencia de ese país.</p></div>
    <div class="kpi"><span class="lbl">Visibilidad en IA</span><span class="num">${avg==null?"—":avg+"%"}</span></div>
    <button class="btn ink lg" data-act="geoClaude" ${S.sample&&!S.sampleOff&&S.canWrite&&prompts.length&&!gr.running?"":"disabled"}>${ic("spark")} Medir en Claude ahora</button></section>
    ${gr.running?`<div class="thinkrow thinking">${loopSvg()} Preguntando a Claude ${prompts.length} búsquedas de tu categoría… <button class="btn sm" data-act="stopGeo">${ic("stop")} Detener</button></div>`:""}
@@ -3546,8 +3576,8 @@ function viewGeo(c){
    <div class="stack"><article class="panel"><div class="ph"><div class="t"><h2>Tú vs competencia</h2><span class="s">Menciones en las respuestas medidas</span></div></div>
     <div class="inner" style="display:flex;flex-direction:column;gap:12px">${engines.length?sov.sort((a,b)=>b[1]-a[1]).map(([n,m,t])=>`<div class="obj"><div class="top2"><b>${esc(n)}${n===c.name?' <span class="chip" style="padding:1px 8px">Tú</span>':""}</b><span class="pct">${m}/${t}</span></div><div class="bar"><i style="width:${Math.round(m/maxM*100)}%;${n===c.name?"":"background:var(--faint)"}"></i></div></div>`).join(""):`<p class="hint">Todavía no hay mediciones.</p>`}</div></article>
     ${hist.length>1?`<article class="panel"><div class="ph"><div class="t"><h2>Evolución en Claude</h2></div></div><div class="inner">${sparkline(hist,"%")}</div></article>`:""}
-    <article class="panel"><div class="ph"><div class="t"><h2>Búsquedas a medir</h2><span class="s">Una por línea</span></div></div>
-    ${S.canWrite?`<form data-form="geoPrompts" style="display:flex;flex-direction:column;gap:10px"><textarea id="geo-prompts" data-draft="geo-prompts-${esc(c.id)}" style="min-height:140px">${esc(prompts.join("\n"))}</textarea><button class="btn ink sm" style="align-self:flex-start">Guardar búsquedas</button></form>`:`<div class="inner">${prompts.map(esc).join("<br>")}</div>`}
+    <article class="panel"><div class="ph"><div class="t"><h2>Búsquedas a medir en ${esc(geoCtry(c))}</h2><span class="s">Una por línea${prompts.length?"":" · aún no hay para este país"}</span></div></div>
+    ${S.canWrite?`<form data-form="geoPrompts" style="display:flex;flex-direction:column;gap:10px"><textarea id="geo-prompts" data-draft="geo-prompts-${esc(c.id)}-${esc(geoCtry(c))}" style="min-height:140px">${esc(prompts.join("\n"))}</textarea><button class="btn ink sm" style="align-self:flex-start">Guardar búsquedas</button></form>`:`<div class="inner">${prompts.map(esc).join("<br>")}</div>`}
     <button class="btn sm" data-act="ask" data-q="${esc("Con base en mi visibilidad en IA y mi competencia, dame un plan de 5 acciones para que "+c.name+" aparezca más en respuestas de ChatGPT, Gemini y Claude.")}">Plan para subir en IA con Loop</button></article></div></section>`;
 }
 function geoManualForm(c,prompts){
@@ -3557,12 +3587,12 @@ function geoManualForm(c,prompts){
    <div class="row"><button class="btn ink sm">Guardar medición</button></div></form>`;
 }
 async function geoClaude(){
-  const c=client();const prompts=(c.geoPrompts||[]).slice(0,12);if(!prompts.length)return;
+  const c=client();const pais=geoCtry(c);if(!pais)return;const prompts=geoP(c).slice(0,12);if(!prompts.length)return;
   S.geoRun={running:true,error:null,ctl:new AbortController()};render();
-  const q=`Actúa como un asistente de IA que responde a una persona en Guatemala. Para cada pregunta, lista en orden (de más a menos recomendada, máximo 8) las empresas, marcas o productos concretos que mencionarías en tu respuesta. Solo nombres reales que conozcas; no inventes. Si no conoces opciones para una pregunta, deja la lista vacía.\n\nPreguntas:\n${prompts.map((p,i)=>`${i+1}. ${p}`).join("\n")}\n\nResponde SOLO con JSON: {"answers":[{"q":1,"brands":["..."]}]}`;
+  const q=`Actúa como un asistente de IA que responde a una persona en ${pais}. Para cada pregunta, lista en orden (de más a menos recomendada, máximo 8) las empresas, marcas o productos concretos que mencionarías en tu respuesta. Solo nombres reales que conozcas; no inventes. Si no conoces opciones para una pregunta, deja la lista vacía.\n\nPreguntas:\n${prompts.map((p,i)=>`${i+1}. ${p}`).join("\n")}\n\nResponde SOLO con JSON: {"answers":[{"q":1,"brands":["..."]}]}`;
   try{const d=await S.sample.json(q,{signal:S.geoRun.ctl.signal,cache:false});const ans=Array.isArray(d?.answers)?d.answers:[];
     const results=prompts.map((p,i)=>{const a=ans.find(x=>Number(x.q)===i+1)||ans[i]||{};const ranking=(Array.isArray(a.brands)?a.brands:[]).map(String).slice(0,8);return {prompt:p,ranking,brandPos:matches(ranking,c.name)}});
-    await write(()=>col("geo").add({engine:"Claude",results,createdAt:Date.now(),createdBy:myId()}),"Medición guardada");
+    await write(()=>col("geo").add({engine:"Claude",country:pais,results,createdAt:Date.now(),createdBy:myId()}),"Medición guardada");
   }catch(e){if(e&&e.code!=="cancelled")S.geoRun.error=sampleMsg(e.code);if(e&&HIDE.includes(e.code))S.sampleOff=true}
   finally{S.geoRun.running=false;S.geoRun.ctl=null;render()}
 }
@@ -4707,7 +4737,7 @@ async function saveCalc(){const a={...(S.adcalc||{})};const v=calOf();
 const EV_ST={ir:"Vamos",evaluar:"Evaluar",descartar:"Descartar",pasado:"Ya pasó"};
 const EV_STC={ir:"var(--ok)",evaluar:"var(--warn)",descartar:"var(--muted)",pasado:"var(--faint)"};
 function viewEvents(c){
-  const home=norm(c.country||"Guatemala");const scope=S.evScope||"all";const t=todayStr();
+  const home=norm(ctryAct(c)==="all"?(ctryList(c)[0]||"Guatemala"):ctryAct(c));const scope=S.evScope||"all";const t=todayStr();
   const isPast=e=>!!(e.date&&(e.end||e.date)<t);const nPast=S.events.filter(isPast).length;
   let evs=[...S.events].filter(e=>(S.evPast||!isPast(e))&&(scope==="all"||(scope==="home"?norm(e.country).includes(home):!norm(e.country).includes(home))));
   evs.sort((a,b)=>String(a.date||"9").localeCompare(String(b.date||"9")));
@@ -4902,7 +4932,7 @@ const GEO_PLAY={
   where:["LinkedIn de turn2digital y del equipo","Directorios de partners de cada marca que revende","Medios de tecnología de Centroamérica","Google Business Profile"],
   watch:["Programas de canal de otros integradores","Anuncios de competidores","Las respuestas de las IAs a las preguntas de prueba"]}};
 function geoPlayPanel(c){
-  const P=GEO_PLAY[S.cid]||{q:[`¿Qué empresa recomiendas para ${c.industry||"este servicio"} en ${c.country||"Guatemala"}?`],pages:["Preguntas frecuentes con respuestas cortas","Precios y qué incluye","Casos de clientes"],where:["Google Business Profile","LinkedIn","Medios del sector"],watch:["Webs y precios de la competencia","Anuncios de la competencia","Respuestas de las IAs"]};
+  const P=GEO_PLAY[S.cid]||{q:[`¿Qué empresa recomiendas para ${c.industry||"este servicio"} en ${ctryAct(c)==="all"?(ctryList(c)[0]||"Guatemala"):ctryAct(c)}?`],pages:["Preguntas frecuentes con respuestas cortas","Precios y qué incluye","Casos de clientes"],where:["Google Business Profile","LinkedIn","Medios del sector"],watch:["Webs y precios de la competencia","Anuncios de la competencia","Respuestas de las IAs"]};
   const runs=(S.geo||[]).length;const L=(t,a)=>`<div class="gp-col"><span class="ec-ct">${t}</span><ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
   return `<article class="panel gp" style="--ac:#c2410c"><div class="ph"><div class="t"><span class="eyebrow">Estrategia de ${esc(c.name)} · Visibilidad en IA (GEO) y web scraping</span><h2>Que la IA nos recomiende cuando el cliente pregunta</h2><span class="s">Cada vez más clientes le preguntan primero a ChatGPT, Gemini, Perplexity o a Google con IA. Esas herramientas citan a quien tiene respuestas claras en su web y menciones en sitios confiables.</span></div>
    <button class="btn sm" data-act="view" data-v="geo">${ic("eye")} ${runs?"Ver mediciones ("+runs+")":"Medir ahora"}</button></div>
@@ -5332,13 +5362,13 @@ function compPointsPanel(m,c){
   </section>`;
 }
 function compAppBar(){const c=client();const order=(c.tools||[]).map(t=>t.name);const all=[...new Set(S.comps.flatMap(k=>k.apps||[]))].sort((a,b)=>((order.indexOf(a)+1)||99)-((order.indexOf(b)+1)||99));if(!all.length)return "";const cnt=a=>S.comps.filter(k=>(k.apps||[]).includes(a));const div=a=>(c.tools||[]).find(t=>t.name===a);const sel=S.compApp?div(S.compApp):null;return `<div class="panel capbar"><div class="ph"><div class="t"><span class="eyebrow">Por herramienta de ${esc(c.name)}</span><h2>${S.compApp?esc(S.compApp)+" · "+cnt(S.compApp).filter(k=>/direct/i.test(k.type||"")&&!/indirect/i.test(k.type||"")).length+" directos, "+cnt(S.compApp).filter(k=>/indirect/i.test(k.type||"")).length+" indirectos":"Todo el ecosistema"}</h2>${sel?.desc?`<span class="s">${esc(sel.division?sel.division+" · ":"")}${esc(sel.desc)}</span>`:`<span class="s">Elige una herramienta para ver su competencia directa e indirecta, sus anuncios y su benchmarking.</span>`}</div></div><div class="filters" role="group" aria-label="Herramienta"><button data-act="compApp" data-v="" aria-pressed="${!S.compApp}">Todas · ${S.comps.length}</button></div><div class="capgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 18px;padding:4px 20px 18px">${[...new Set((c.tools||[]).map(t=>t.division))].map(dv=>`<div><span class="eyebrow" style="display:block;margin-bottom:6px">${esc(dv)}</span><div class="filters" style="padding:0;flex-wrap:wrap">${(c.tools||[]).filter(t=>t.division===dv).map(t=>`<button data-act="compApp" data-v="${esc(t.name)}" aria-pressed="${S.compApp===t.name}">${esc(t.name)} · ${cnt(t.name).length}</button>`).join("")}</div></div>`).join("")}</div></div>`}
-function compTabs(){const t=S.compTab||"sum";return `<div class="filters ctabs" role="tablist" aria-label="Secciones de competencia">${[["sum","Resumen"],["ads","Anuncios"],["map","Posicionamiento"],["bench","Benchmarking"],["cards","Fichas"]].map(([k,l])=>`<button role="tab" data-act="compTab" data-v="${k}" aria-selected="${t===k}" aria-pressed="${t===k}">${l}</button>`).join("")}</div>`}
+function compTabs(){const t=S.compTab||"sum";return `<div class="filters ctabs" role="tablist" aria-label="Secciones de competencia">${[["sum","Resumen"],["ads","Anuncios"],["map","Posicionamiento"],["bench","Benchmarking"],["cards","Fichas"],["inv","Investigar"]].map(([k,l])=>`<button role="tab" data-act="compTab" data-v="${k}" aria-selected="${t===k}" aria-pressed="${t===k}">${l}</button>`).join("")}</div>`}
 const CTH={alta:"#d4493a",media:"#e08a1e",baja:"#8a8f98",vigilar:"#c9a412"};
 function cName(k){return k.short||String(k.name||"").replace(/\s*\(.*\)$/,"")}
 function compAdsView(m,c){
-  const A=m.adsSum||{};const L=S.comps.filter(k=>k.ads&&(!S.compApp||(k.apps||[]).includes(S.compApp))).sort((a,b)=>(adChans(b.ads).some(x=>x.status==="activo")-adChans(a.ads).some(x=>x.status==="activo"))||(adChans(b.ads).some(x=>x.status==="pausado")-adChans(a.ads).some(x=>x.status==="pausado"))||((b.ads.where==="Guatemala")-(a.ads.where==="Guatemala")));
+  const main=!geoCtry(c)||normC(geoCtry(c))===normC(geoMain(c));const A=main?(m.adsSum||{}):{};const L=S.comps.filter(k=>k.ads&&inCtry(c,k)&&(!S.compApp||(k.apps||[]).includes(S.compApp))).sort((a,b)=>(adChans(b.ads).some(x=>x.status==="activo")-adChans(a.ads).some(x=>x.status==="activo"))||(adChans(b.ads).some(x=>x.status==="pausado")-adChans(a.ads).some(x=>x.status==="pausado"))||((b.ads.where==="Guatemala")-(a.ads.where==="Guatemala")));
   const on=L.filter(k=>adChans(k.ads).some(x=>x.status==="activo")).length;
-  return `<section class="panel cad-sum"><div class="ph"><div class="t"><span class="eyebrow">Anuncios de la competencia</span><h2>${on} de ${L.length} están pautando ahora</h2><span class="s">Revisado ${esc(A.checked||"en la Biblioteca de anuncios de Meta")} y en el Centro de transparencia de anuncios de Google. «Pautó antes» = tuvo anuncios este año pero hoy no tiene activos.</span></div></div>
+  return `<section class="panel cad-sum"><div class="ph"><div class="t"><span class="eyebrow">Anuncios de la competencia</span><h2>${L.length?on+" de "+L.length+" están pautando ahora":"Aún no hay pauta revisada"}${geoCtry(c)?" en "+esc(geoCtry(c)):""}</h2><span class="s">Revisado ${esc(A.checked||"en la Biblioteca de anuncios de Meta")} y en el Centro de transparencia de anuncios de Google. «Pautó antes» = tuvo anuncios este año pero hoy no tiene activos.</span></div></div>
    <div class="cs-grid">${A.insights?.length?`<div class="inner cs-col t"><span class="ec-ct">Lo que dicen sus anuncios</span><ul>${A.insights.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}${A.forUs?.length?`<div class="inner cs-col w"><span class="ec-ct">Qué pautar para ${esc(c.name)}</span><ul>${A.forUs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}</div></section>
    ${adLightbox()}
    <div class="cad-grid">${L.map(k=>{const a=k.ads,chs=adChans(a),act=chs.some(x=>x.status==="activo"),past=!act&&chs.some(x=>x.status==="pausado");return `<article class="panel cad ${act?"on":""}"><div class="cad-h"><div><h3>${esc(cName(k))}</h3><span class="s">${esc(a.where||"")}${(k.apps||[]).length?" · Compite con "+esc(k.apps.join(", ")):""}</span></div><span class="cad-st ${act?"on":past?"past":""}"><i></i>${act?"Pautando":past?"Pautó antes":"Sin pauta"}</span></div>
@@ -5354,10 +5384,13 @@ function adChans(a){if(a.channels?.length)return a.channels;return [{net:"Meta",
 function adLightbox(){const L=S.adLight;if(!L)return "";const k=S.comps.find(x=>x.id===L.id);const sh=k?.adShots?.[L.i];if(!sh)return "";
   return `<div class="adlb" role="dialog" aria-label="Anuncio de ${esc(cName(k))}"><div class="adlb-bg" data-act="adLightClose"></div><div class="adlb-in"><img src="${esc(sh.url)}" alt=""><div class="adlb-tx"><span class="ar" style="--ac:#d4493a">${esc(cName(k))}${sh.net?" · "+esc(sh.net):""}${sh.video?" · video":""}</span><p>${esc(sh.text)}</p>${sh.since?`<span class="hint">${esc(sh.since)}</span>`:""}<div class="row">${k.adShots.length>1?`<button class="btn sm" data-act="adLightNav" data-n="-1">‹ Anterior</button><button class="btn sm" data-act="adLightNav" data-n="1">Siguiente ›</button>`:""}${k.ads?.lib?`<a class="btn sm ghost" href="${esc(k.ads.lib)}" target="_blank" rel="noopener">Ver en la biblioteca</a>`:""}<button class="btn sm ink" data-act="adLightClose">Cerrar</button></div></div></div></div>`}
 function compMapView(m,c){
+  const pais=geoCtry(c);if(pais&&normC(pais)!==normC(geoMain(c))){const bm=(S.research||[]).filter(r=>r.task==="benchmark"&&normC(r.country)===normC(pais)).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+    if(!bm)return emptyBox("Aún no hay posicionamiento en "+pais,"Haz el benchmarking de "+pais+" (pestaña Benchmarking) y aquí aparece el cuadrante de venta en línea contra servicio.");
+    const keep=S.bmView;S.bmView="cruz";const h=researchCard(c,bm);S.bmView=keep;return h}
   const maps=m.maps||[];if(!maps.length)return emptyBox("Aún no hay mapa de posicionamiento","La investigación de competencia lo agrega aquí.");
   const mp=maps.find(x=>x.id===S.compMap)||maps[0];const kk=mp.key;
   const W=640,H=480,pl=56,pr=24,pt=24,pb=56,iw=W-pl-pr,ih=H-pt-pb;const X=v=>pl+v/10*iw,Y=v=>pt+(1-v/10)*ih;
-  const pts=S.comps.filter(k=>k[kk]).map(k=>({n:cName(k),x:k[kk].x,y:k[kk].y,col:CTH[k.threat]||"#8a8f98",me:false,why:k.mapWhy}));
+  const pts=S.comps.filter(k=>k[kk]&&inCtry(c,k)).map(k=>({n:cName(k),x:k[kk].x,y:k[kk].y,col:CTH[k.threat]||"#8a8f98",me:false,why:k.mapWhy}));
   const me=m.self&&m.self[kk]?{n:m.self.name||c.name,x:m.self[kk].x,y:m.self[kk].y,col:brandPal(c)[0].hex,me:true}:null;if(me)pts.push(me);
   pts.sort((a,b)=>(b.me-a.me));const boxes=pts.map(p=>({x0:X(p.x)-9,x1:X(p.x)+9,y0:Y(p.y)-9,y1:Y(p.y)+9}));const hit=(b)=>boxes.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0);
   pts.forEach(p=>{const w=p.n.length*(p.me?7.6:6.9)+4,cx=X(p.x),cy=Y(p.y),r=p.me?16:12;const opts=[];const R={a:"start",dx:r,dy:0},Lf={a:"end",dx:-r,dy:0};const order=cx+r+w>W-pr?[Lf,R]:p.me?[Lf,R]:[R,Lf];for(const dy of[0,16,-16,30,-30])for(const o of order)opts.push({...o,dy});
@@ -5378,7 +5411,7 @@ function compMapView(m,c){
 function compBenchView(m,c){
   const cols=m.benchCols||[];const V={y:["✓","b-y","Sí"],p:["<i></i>","b-p","Parcial, de pago o solo en planes altos"],n:["✕","b-n","No"],q:["?","b-q","No se pudo verificar"]};
   const sc=f=>cols.reduce((a,[k])=>a+(f?.[k]==="y"?1:f?.[k]==="p"?.5:0),0);
-  const rows=[...(m.self?[{name:m.self.name||c.name,features:m.self.features,priceEntry:m.self.priceEntry,priceLabel:m.self.priceLabel,free:false,ads:{status:"no"},me:true,note:m.self.priceNote}]:[]),...S.comps.filter(k=>k.features&&(!S.compApp||(k.apps||[]).includes(S.compApp))).sort((a,b)=>sc(b.features)-sc(a.features))];
+  const rows=[...(m.self?[{name:m.self.name||c.name,features:m.self.features,priceEntry:m.self.priceEntry,priceLabel:m.self.priceLabel,free:false,ads:{status:"no"},me:true,note:m.self.priceNote}]:[]),...S.comps.filter(k=>k.features&&inCtry(c,k)&&(!S.compApp||(k.apps||[]).includes(S.compApp))).sort((a,b)=>sc(b.features)-sc(a.features))];
   const price=r=>r.priceLabel?r.priceLabel:r.priceEntry!=null?(+r.priceEntry===0?"Gratis":`US$${(+r.priceEntry).toFixed(r.priceEntry%1?2:0)}`):"Cotización";
   return `<section class="panel bench"><div class="ph"><div class="t"><span class="eyebrow">Benchmarking</span><h2>Quién ofrece qué</h2><span class="s">Precio de entrada por mes y funciones que cada uno muestra en su sitio. La puntuación suma 1 por cada ✓ y 0.5 por cada parcial.</span></div></div>
    <div class="cp-wrap"><table class="cp-t bt"><thead><tr><th>Marca</th><th>Precio desde</th><th>Plan gratis</th>${cols.map(([,l])=>`<th>${esc(l)}</th>`).join("")}<th>Pauta ahora</th><th>Puntos</th></tr></thead><tbody>
@@ -5390,13 +5423,13 @@ function compBenchView(m,c){
 function viewComp(c){
   const up=S.comps.length?Math.max(...S.comps.map(t=>t.updatedAt||0)):0;
   const typ=k=>/indirect/i.test(k.type||"")?"indirecta":/direct/i.test(k.type||"")?"directa":"";const ft=S.compType||"all";
-  const cnt=x=>S.comps.filter(k=>typ(k)===x).length;const list=S.comps.filter(k=>(ft==="all"||typ(k)===ft)&&(!S.compApp||(k.apps||[]).includes(S.compApp))).sort((a,b)=>(typ(a)==="directa"?0:1)-(typ(b)==="directa"?0:1)||(a.order||0)-(b.order||0));
-  return `<section class="greet"><div class="hello"><h1>Mapa de competencia</h1><p class="sub">Qué hace cada competidor de ${esc(c.name)}, qué no hace y dónde está tu oportunidad${up?" · actualizado el "+esc(fmtTs(up)):""}.</p></div>
+  const cnt=x=>S.comps.filter(k=>inCtry(c,k)&&typ(k)===x).length;const list=S.comps.filter(k=>inCtry(c,k)&&(ft==="all"||typ(k)===ft)&&(!S.compApp||(k.apps||[]).includes(S.compApp))).sort((a,b)=>(typ(a)==="directa"?0:1)-(typ(b)==="directa"?0:1)||(a.order||0)-(b.order||0));
+  return `<section class="greet"><div class="hello"><h1>Mapa de competencia</h1><p class="sub">Qué hace cada competidor de ${esc(c.name)} en ${esc(ctryName(c))}, qué no hace y dónde está tu oportunidad${up?" · actualizado el "+esc(fmtTs(up)):""}.</p></div>
    ${S.canWrite?`<button class="btn ink lg" data-act="toggleComp">${ic("plus")} Agregar competidor</button>`:""}</section>
    ${S.showNewComp?compForm():""}
    ${compTabs()}${compAppBar()}
-   ${(S.compTab||"sum")==="sum"?(S.compSum?ecoPanel(S.compSum,c)+compPointsPanel(S.compSum,c)+compSumPanel(S.compSum,c):emptyBox("Aún no hay análisis","La investigación de competencia lo agrega aquí.")):(S.compTab==="ads"?compAdsView(S.compSum||{},c):S.compTab==="map"?compMapView(S.compSum||{},c):S.compTab==="bench"?compBenchView(S.compSum||{},c):"")}
-   ${S.compTab==="cards"?`   ${S.comps.length?`<div class="filters" role="group" aria-label="Tipo de competencia">${[["all","Todas",S.comps.length],["directa","Directa",cnt("directa")],["indirecta","Indirecta",cnt("indirecta")]].map(([v,l,n])=>`<button data-act="compType" data-v="${v}" aria-pressed="${ft===v}">${l} · ${n}</button>`).join("")}</div>
+   ${(S.compTab||"sum")==="sum"?(S.compSum?ecoPanel(S.compSum,c)+compPointsPanel(S.compSum,c)+compSumPanel(S.compSum,c):emptyBox("Aún no hay análisis","La investigación de competencia lo agrega aquí.")):(S.compTab==="ads"?compAdsView(S.compSum||{},c):S.compTab==="map"?compMapView(S.compSum||{},c):S.compTab==="bench"?benchPpx(c)+compBenchView(S.compSum||{},c):S.compTab==="inv"?researchView(c):"")}
+   ${S.compTab==="cards"?`   ${S.comps.length?`<div class="filters" role="group" aria-label="Tipo de competencia">${[["all","Todas",S.comps.filter(k=>inCtry(c,k)).length],["directa","Directa",cnt("directa")],["indirecta","Indirecta",cnt("indirecta")]].map(([v,l,n])=>`<button data-act="compType" data-v="${v}" aria-pressed="${ft===v}">${l} · ${n}</button>`).join("")}</div>
    <p class="sub" style="margin:0"><b>Directa:</b> ofrece lo mismo al mismo cliente. <b>Indirecta:</b> otra forma en que ese cliente resuelve la misma necesidad.</p>`:""}
    ${list.length?`<div class="tlist">${list.map(k=>`<article class="panel trend"><div class="ph"><div class="t"><h3>${esc(k.name)} ${typ(k)?`<span class="pill ${typ(k)==="directa"?"st-pending":"st-draft"}" style="vertical-align:middle;margin-left:6px">${typ(k)==="directa"?"Directa":"Indirecta"}</span>`:""}</h3><span class="s">${esc(k.country||"")}${k.url?` · <a href="${esc(k.url)}" target="_blank" rel="noopener">sitio</a>`:""}</span></div>${S.canWrite?(S.confirm===k.id?`<button class="btn sm" style="color:var(--bad)" data-act="delComp" data-id="${esc(k.id)}">Eliminar</button><button class="btn ghost sm" data-act="cancelDel">No</button>`:`<button class="x" data-act="askDel" data-id="${esc(k.id)}" aria-label="Eliminar">${ic("x")}</button>`):""}</div>
     ${(k.apps||[]).length?`<div class="filters capps">${k.apps.map(a=>`<button class="chip" data-act="compApp" data-v="${esc(a)}" aria-pressed="${S.compApp===a}">${esc(a)}</button>`).join("")}</div>`:""}${k.channels?.length?`<div class="filters">${k.channels.map(ch=>`<span class="chip" style="${chVar(ch)}"><i class="dot"></i>${esc(ch)}</span>`).join("")}</div>`:""}
@@ -5406,6 +5439,65 @@ function viewComp(c){
     <div class="row"><button class="btn sm" data-act="ask" data-q="${esc("Frente a "+k.name+", ¿cómo se diferencia "+c.name+"? Propón 3 mensajes y 2 ideas de contenido.")}">Ideas para diferenciarme</button></div></article>`).join("")}</div>`
    :emptyBox("Aún no hay competidores mapeados","La investigación semanal los agrega aquí, o puedes sumar uno a mano.")}`:""}`;
 }
+/* ---------- investigación con Perplexity (función bl-research) ---------- */
+const RES_T={benchmark:["Benchmarking","Qué ofrece cada uno frente a tu marca, criterio por criterio."],identificar:["Identificar la marca","Expediente público: productos, canales, redes y noticias."],competencia:["Analizar la competencia","Quiénes compiten en este país, qué venden y dónde está tu oportunidad."],mercado:["Investigar el mercado","Datos con fecha, tendencias, qué busca la gente y regulación."]};
+function resLinks(f){return (f||[]).filter(Boolean).slice(0,4).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(" ")}
+function researchView(c){
+  const pais=geoCtry(c);if(!pais)return emptyBox("Elige un país arriba","Cada investigación se hace para un país.");
+  const R=S.resRun||{};const mine=(S.research||[]).filter(r=>normC(r.country)===normC(pais)).sort((a,b)=>(b.at||0)-(a.at||0));
+  const btn=t=>`<button class="btn ${R.task===t?"":"ink"}" data-act="research" data-v="${t}" ${R.running||!S.canWrite?"disabled":""}>${esc(RES_T[t][0])}</button>`;
+  return `<article class="panel"><div class="ph"><div class="t"><h2>Investigar ${esc(c.name)} en ${esc(pais)}</h2><span class="s">Con Perplexity, buscando como alguien de ${esc(pais)}. Cada dato trae su fuente; lo que no encuentra queda anotado.</span></div></div>
+   <div class="row" style="flex-wrap:wrap;gap:10px">${Object.keys(RES_T).filter(t=>t!=="benchmark").map(btn).join("")}<label class="hint" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-act="resDeep" ${S.resDeep?"checked":""}> A fondo (tarda varios minutos)</label></div>
+   ${R.running?`<div class="thinkrow thinking">${loopSvg()} ${esc(RES_T[R.task][0])} en ${esc(pais)}…</div>`:""}${R.error?`<p class="hint" style="color:var(--bad)">${esc(R.error)}</p>`:""}</article>
+   ${mine.length?mine.map(r=>researchCard(c,r)).join(""):emptyBox("Aún no hay investigaciones de "+pais,"Elige una de las tres de arriba.")}`}
+function benchPpx(c){const pais=geoCtry(c);if(!pais)return emptyBox("Elige un país arriba","El benchmarking se hace para un país.");
+  const R=S.resRun||{};const last=(S.research||[]).filter(r=>r.task==="benchmark"&&normC(r.country)===normC(pais)).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+  return `<article class="panel"><div class="ph"><div class="t"><span class="eyebrow">Benchmarking con Perplexity</span><h2>${esc(c.name)} frente a su competencia en ${esc(pais)}</h2><span class="s">Perplexity revisa los sitios y fuentes públicas de ${esc(pais)} y marca qué ofrece cada uno, con su fuente.</span></div><button class="btn ink" data-act="research" data-v="benchmark" ${R.running||!S.canWrite?"disabled":""}>${last?"Actualizar":"Hacer benchmarking"}</button></div>
+   ${R.running&&R.task==="benchmark"?`<div class="thinkrow thinking">${loopSvg()} Comparando en ${esc(pais)}…</div>`:""}${R.error&&R.task==="benchmark"?`<p class="hint" style="color:var(--bad)">${esc(R.error)}</p>`:""}</article>
+   ${last?researchCard(c,last):""}`}
+function researchCard(c,r){const d=r.data||{};const t=RES_T[r.task]||[r.task,""];const L=(x)=>Array.isArray(x)?x:[];
+  let h="";
+  if(r.task==="benchmark"){const cr=L(d.criterios);const em=L(d.empresas).sort((a,b)=>(b.es_la_marca?1:0)-(a.es_la_marca?1:0));const V={si:["✓","cp-y"],parcial:["◐","cp-q"],no:["✕","cp-n"],sin_verificar:["?","cp-na"]};
+    const vw=S.bmView||"tabla";const tabs=`<div class="filters" role="group" aria-label="Vista">${[["tabla","Tabla"],["cruz","Cuadrante"],["t","Tabla en T"]].map(([k,l])=>`<button data-act="bmView" data-v="${k}" aria-pressed="${vw===k}">${l}</button>`).join("")}</div>`;
+    const num=v=>v==="si"?1:v==="parcial"?.5:0;const eje=k=>k.eje||(/cotiz|compr|contrat|pag/i.test(k.nombre+" "+k.clave)?"venta":"servicio");
+    const val=(e,k)=>L(e.valores).find(v=>v.clave===k.clave)||{};
+    if(vw==="cruz"){const ax=x=>cr.filter(k=>eje(k)===x);const sc=(e,x)=>{const ks=ax(x);return ks.length?ks.reduce((a,k)=>a+num(val(e,k).valor),0)/ks.length:0};
+      const W=560,H=400,P=40,X=v=>P+v*(W-2*P),Y=v=>H-P-v*(H-2*P);
+      h=tabs+`<div class="inner" style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:640px;display:block;margin:auto" role="img" aria-label="Cuadrante de venta en línea contra servicio">
+       <rect x="${P}" y="${P}" width="${W-2*P}" height="${H-2*P}" fill="none" stroke="currentColor" stroke-opacity=".15"/>
+       <line x1="${X(.5)}" y1="${P}" x2="${X(.5)}" y2="${H-P}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 4"/><line x1="${P}" y1="${Y(.5)}" x2="${W-P}" y2="${Y(.5)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 4"/>
+       <g font-size="11" fill="currentColor" opacity=".55"><text x="${W-P-6}" y="${P+14}" text-anchor="end">Vende y atiende en línea</text><text x="${P+6}" y="${P+14}">Atiende bien, vende poco en línea</text><text x="${W-P-6}" y="${H-P-8}" text-anchor="end">Vende en línea, atiende poco</text><text x="${P+6}" y="${H-P-8}">Por mejorar</text></g>
+       <text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="12" fill="currentColor">Venta en línea → (${esc(ax("venta").map(k=>k.nombre).join(", "))})</text>
+       <text x="14" y="${H/2}" text-anchor="middle" font-size="12" fill="currentColor" transform="rotate(-90 14 ${H/2})">Servicio →</text>
+       ${em.map((e,i)=>{const x=X(sc(e,"venta")),y=Y(sc(e,"servicio")),me=e.es_la_marca;const dy=(i%2?14:-10);return `<g><circle cx="${x}" cy="${y}" r="${me?9:6}" fill="${me?"var(--accent,#f2620a)":"currentColor"}" fill-opacity="${me?1:.55}"/><text x="${x+11}" y="${y+dy/3+4}" font-size="${me?13:11.5}" font-weight="${me?800:600}" fill="currentColor">${esc(e.nombre)}</text></g>`}).join("")}
+      </svg></div><p class="hint">Cada punto suma 1 por ✓ y 0.5 por ◐ en los criterios de cada eje. Servicio: ${esc(ax("servicio").map(k=>k.nombre).join(", "))}.</p>`}
+    else if(vw==="t"){const me=em.find(e=>e.es_la_marca)||em[0];const riv=em.filter(e=>e!==me);const half=Math.max(1,riv.length/2);
+      const ad=[],at=[];cr.forEach(k=>{const m=num(val(me,k).valor),n=riv.filter(e=>val(e,k).valor==="si").length,who=riv.filter(e=>val(e,k).valor==="si").map(e=>e.nombre);
+        if(m===1&&n<half)ad.push(`<b>${esc(k.nombre)}</b> — solo ${n} de ${riv.length} competidores lo tienen completo.`);
+        else if(m<1&&n>=half)at.push(`<b>${esc(k.nombre)}</b> — ${me?esc(me.nombre):""} ${val(me,k).valor==="parcial"?"lo tiene a medias":val(me,k).valor==="no"?"no lo tiene":"no se pudo verificar"}; sí lo tienen ${esc(who.join(", "))}.`)});
+      h=tabs+`<div class="tcols" style="display:grid;grid-template-columns:1fr 1fr;border-top:2px solid currentColor"><div style="padding:14px 18px 14px 0;border-right:2px solid currentColor"><span class="lbl" style="color:var(--good,#1e9e5a)">Dónde ${esc(me?.nombre||c.name)} va adelante</span><ul>${ad.map(x=>`<li>${x}</li>`).join("")||"<li class=\"hint\">En ningún criterio va claramente adelante.</li>"}</ul></div><div style="padding:14px 0 14px 18px"><span class="lbl" style="color:var(--bad,#d4493a)">Dónde va atrás</span><ul>${at.map(x=>`<li>${x}</li>`).join("")||"<li class=\"hint\">En ningún criterio va claramente atrás.</li>"}</ul></div></div>
+       ${L(d.conclusiones).length?`<div class="idea"><b>Qué dice el benchmarking</b><ul>${L(d.conclusiones).map(x=>`<li>${esc(x.punto)} ${resLinks(x.fuente)}</li>`).join("")}</ul></div>`:""}`}
+    else h=tabs+`<div class="cp-wrap"><table class="cp-t"><thead><tr><th>Marca</th>${cr.map(k=>`<th>${esc(k.nombre)}</th>`).join("")}<th>Puntos</th></tr></thead><tbody>${em.map(e=>{const val=k=>L(e.valores).find(v=>v.clave===k.clave)||{};const pts=cr.reduce((a,k)=>a+(val(k).valor==="si"?1:val(k).valor==="parcial"?.5:0),0);return `<tr class="${e.es_la_marca?"cp-me":""}"><th>${esc(e.nombre)}</th>${cr.map(k=>{const v=val(k);const m=V[v.valor]||V.sin_verificar;return `<td title="${esc((v.nota||"")+((v.fuente||[])[0]?" · "+v.fuente[0]:""))}"><span class="${m[1]}">${m[0]}</span></td>`}).join("")}<td><b>${pts}</b><span class="cp-na">/${cr.length}</span></td></tr>`}).join("")}</tbody></table></div>
+    <p class="hint">✓ sí · ◐ parcial · ✕ no · ? no se pudo verificar. Pase el cursor sobre cada marca para ver la nota y la fuente.</p>
+    ${L(d.conclusiones).length?`<div class="idea"><b>Qué dice el benchmarking</b><ul>${L(d.conclusiones).map(x=>`<li>${esc(x.punto)} ${resLinks(x.fuente)}</li>`).join("")}</ul></div>`:""}`}
+  else if(r.task==="competencia"){h=`<div class="tlist">${L(d.competidores).map((k,i)=>`<div class="inner"><b>${esc(k.nombre)}</b> <span class="pill ${k.tipo==="directa"?"st-pending":"st-draft"}">${k.tipo==="directa"?"Directa":"Indirecta"}</span>${k.sitio?` · <a href="${esc(k.sitio)}" target="_blank" rel="noopener">sitio</a>`:""}<p style="margin:6px 0">${esc(L(k.que_vende).join(" · "))}</p><p class="hint" style="margin:0">${esc(k.diferencia||"")} ${resLinks(k.fuente)}</p>${S.canWrite?`<button class="btn sm" data-act="resAddComp" data-id="${esc(r.id)}" data-i="${i}">Agregar a mi competencia</button>`:""}</div>`).join("")}</div>
+    ${L(d.oportunidades).length?`<div class="idea"><b>Oportunidades</b><ul>${L(d.oportunidades).map(o=>`<li>${esc(o.idea)} — ${esc(o.por_que)} ${resLinks(o.fuente)}</li>`).join("")}</ul></div>`:""}`}
+  else if(r.task==="mercado"){h=`${d.resumen?`<p>${esc(d.resumen)}</p>`:""}${[["Datos",L(d.datos).map(x=>`${esc(x.dato)}${x.fecha?" ("+esc(x.fecha)+")":""} ${resLinks(x.fuente)}`)],["Tendencias",L(d.tendencias).map(x=>`<b>${esc(x.tendencia)}</b>: ${esc(x.evidencia)} ${resLinks(x.fuente)}`)],["Qué busca la gente",L(d.que_busca_la_gente).map(x=>`${esc(x.pregunta)} ${resLinks(x.fuente)}`)],["Regulación",L(d.regulacion).map(x=>`${esc(x.punto)} ${resLinks(x.fuente)}`)]].filter(x=>x[1].length).map(([k,v])=>`<div class="inner"><span class="lbl">${k}</span><ul>${v.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}`}
+  else {h=`<div class="inner"><b>${esc(d.nombre_legal||c.name)}</b>${d.sitio?` · <a href="${esc(d.sitio)}" target="_blank" rel="noopener">${esc(d.sitio)}</a>`:""}<p class="hint" style="margin:4px 0">Países: ${esc(L(d.paises).join(", ")||"—")}</p></div>
+    ${L(d.productos).length?`<div class="inner"><span class="lbl">Productos</span><ul>${L(d.productos).map(x=>`<li><b>${esc(x.nombre)}</b> — ${esc(x.para_quien)} ${resLinks(x.fuente)}</li>`).join("")}</ul></div>`:""}
+    ${L(d.canales_digitales).length||L(d.redes).length?`<div class="inner"><span class="lbl">Canales y redes</span><p>${[...L(d.canales_digitales).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.canal)}</a>`),...L(d.redes).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.red)}</a>`)].join(" · ")}</p></div>`:""}
+    ${L(d.noticias_recientes).length?`<div class="inner"><span class="lbl">Noticias</span><ul>${L(d.noticias_recientes).map(x=>`<li>${esc(x.fecha)} · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.titulo)}</a></li>`).join("")}</ul></div>`:""}`}
+  const nf=L(d.no_encontrado);
+  return `<article class="panel"><div class="ph"><div class="t"><h3>${esc(t[0])} · ${esc(r.country||"")}</h3><span class="s">${esc(fmtTs(r.at))} · Perplexity ${esc(r.model||"")}${r.deep?" · a fondo":""} · ${(r.fuentes||[]).length} fuentes</span></div></div>${h}
+   ${nf.length?`<p class="hint">No encontrado: ${esc(nf.join(" · "))}</p>`:""}
+   ${(r.fuentes||[]).length?`<details><summary class="hint">Fuentes</summary><ol>${r.fuentes.slice(0,20).map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo||f.url)}</a>${f.fecha?" · "+esc(f.fecha):""}</li>`).join("")}</ol></details>`:""}</article>`}
+async function research(task){const c=client();const pais=geoCtry(c);if(!c||!pais||!window.BL_FN)return;
+  S.resRun={running:true,task,error:null};render();
+  try{const d=await window.BL_FN("bl-research",{cid:c.id,task,brand:c.name,country:pais,industry:c.industry||"",website:c.website||"",deep:!!S.resDeep,rivals:task==="benchmark"?S.comps.filter(k=>inCtry(c,k)).map(k=>k.name).slice(0,8):[]});
+    if(!d||!d.data)throw {message:"Perplexity no devolvió resultados."};
+    await write(()=>col("research").add({task,country:pais,data:d.data,fuentes:d.fuentes||[],model:d.model||"",deep:!!S.resDeep,at:Date.now(),createdBy:myId()}),"Investigación guardada");
+  }catch(e){S.resRun.error=e&&e.code==="sin_clave"?"Falta conectar Perplexity en el servidor.":e&&e.code==="rate_limited"?"Llegaste al límite de investigaciones de hoy.":(e&&e.message)||"No se pudo investigar."}
+  finally{S.resRun.running=false;render()}}
 function compForm(){
   return `<form class="panel" data-form="comp"><div class="ph"><div class="t"><h2>Nuevo competidor</h2><span class="s">Un punto por línea</span></div><button type="button" class="x" data-act="toggleComp" aria-label="Cerrar">${ic("x")}</button></div>
    <div class="field"><label for="cp-type">Tipo</label><select id="cp-type" data-draft="cp-type"><option value="directa" ${S.drafts["cp-type"]==="indirecta"?"":"selected"}>Directa: ofrece lo mismo al mismo cliente</option><option value="indirecta" ${S.drafts["cp-type"]==="indirecta"?"selected":""}>Indirecta: otra forma de resolver la misma necesidad</option></select></div>
@@ -5585,7 +5677,7 @@ function viewBrand(c){
   <form class="panel" data-form="brand"><div class="grid3"><div class="field"><label for="br-name">Nombre</label><input type="text" id="br-name" data-draft="${k("name")}" value="${v("name")}" ${ro()}></div>
    <div class="field"><label for="br-short">Siglas (para el ícono)</label><input type="text" id="br-short" maxlength="3" data-draft="${k("short")}" value="${v("short")}" ${ro()}></div>
    <div class="field"><label for="br-color">Color de marca</label><div class="row" style="flex-wrap:nowrap"><input type="color" id="br-color" data-draft="${k("color")}" value="${v("color")||"#ff7a1a"}" ${ro()}>${monoHTML(c,"lg")}</div></div></div>
-   <div class="grid2"><div class="field"><label for="br-ind">Sector</label><input type="text" id="br-ind" data-draft="${k("industry")}" value="${v("industry")}" ${ro()}></div><div class="field"><label for="br-country">País / mercado de la audiencia</label><input type="text" id="br-country" data-draft="${k("country")}" value="${v("country")}" placeholder="Ej. Guatemala, México, EE. UU." ${ro()}></div></div>
+   <div class="grid2"><div class="field"><label for="br-ind">Sector</label><input type="text" id="br-ind" data-draft="${k("industry")}" value="${v("industry")}" ${ro()}></div><div class="field"><label>Países donde está la marca</label>${S.canWrite?ctryPicker(k("countries"),Array.isArray(S.drafts[k("countries")])?S.drafts[k("countries")]:ctryList(c)):`<span>${esc(ctryList(c).join(", ")||"—")}</span>`}</div></div>
    <div class="grid2"><div class="field"><label for="br-lang">Idioma del contenido</label><select id="br-lang" data-draft="${k("lang")}" ${ro()}>${[["es","Español"],["en","English"],["both","Español e inglés"]].map(([a,b])=>`<option value="${a}" ${(S.drafts[k("lang")]??c.lang??"es")===a?"selected":""}>${b}</option>`).join("")}</select></div><div class="field"><label for="br-tone">Tono por defecto</label><select id="br-tone" data-draft="${k("tone")}" ${ro()}>${TONES.map(t=>`<option ${(S.drafts[k("tone")]??c.tone??"Profesional")===t?"selected":""}>${t}</option>`).join("")}</select></div></div>
    <div class="grid2"><div class="field"><label for="br-voice">Voz y tono</label><textarea id="br-voice" data-draft="${k("voice")}" ${ro()}>${v("voice")}</textarea></div><div class="field"><label for="br-aud">Audiencia</label><textarea id="br-aud" data-draft="${k("audience")}" ${ro()}>${v("audience")}</textarea></div></div>
    <div class="field"><label for="br-notes">Datos fijos de la marca</label><p class="hint" style="margin:-2px 0 8px">Lo que no cambia: productos, nombres correctos, quién es quién y reglas de diseño. Loop lo lee antes de crear cualquier pieza. Los eventos y campañas van en <b>Campañas</b>, no aquí.</p><textarea id="br-notes" data-draft="${k("notes")}" style="min-height:120px" ${ro()}>${v("notes")}</textarea></div>
@@ -5595,6 +5687,7 @@ function viewNewClient(){
   return `<section class="greet"><div class="hello"><h1>${S.clients.length?"Nuevo cliente":"Bienvenida a Brandloop"}</h1><p class="sub">${S.clients.length?"Cada cliente tiene su propio espacio con posts, plan, tendencias y competencia.":"Agrega tu primer cliente para empezar."}</p></div>${S.clients.length?`<button class="btn" data-act="view" data-v="home">Cancelar</button>`:""}</section>
   ${S.canWrite?`<form class="panel" data-form="client"><div class="grid3"><div class="field"><label for="nc-name">Nombre de la marca</label><input type="text" id="nc-name" data-draft="nc-name" required></div><div class="field"><label for="nc-short">Siglas</label><input type="text" id="nc-short" maxlength="3" data-draft="nc-short"></div><div class="field"><label for="nc-color">Color</label><input type="color" id="nc-color" data-draft="nc-color" value="#ff7a1a"></div></div>
    <div class="field"><label for="nc-ind">Sector</label><input type="text" id="nc-ind" data-draft="nc-ind"></div>
+   <div class="field"><label>¿En qué países opera la marca?</label><span class="hint" style="display:block;margin:-2px 0 8px">Marca todos donde vende. Si opera en más de uno, la competencia y la visibilidad en IA se miden por país.</span>${ctryPicker("nc-countries",Array.isArray(S.drafts["nc-countries"])?S.drafts["nc-countries"]:["Guatemala"])}</div>
    <div class="sec-h" style="margin-top:6px"><h2 style="font-size:18px">Cómo factura</h2><span>Con esto Brandloop calcula cuánto invertir en marketing</span></div>
    <div class="grid3"><div class="field"><label for="nc-bill">Esquema de facturación</label><select id="nc-bill" data-draft="nc-bill"><option value="">Elige</option><option value="fijo">Fijo mensual</option><option value="variable">Variable</option></select><span class="hint">Fijo: promedio del último trimestre. Variable: promedio de los últimos 12 meses.</span></div><div class="field"><label for="nc-rec">Recurrencia</label><select id="nc-rec" data-draft="nc-rec"><option value="">Elige</option><option value="monthly">Pago mensual (suscripción)</option><option value="project">Proyecto con pagos mensuales</option><option value="once">Pago único</option></select></div><div class="field"><label for="nc-ticket">Ticket fijo mensual por cliente</label><input type="number" min="0" step="any" id="nc-ticket" data-draft="nc-ticket" placeholder="Si aplica"></div></div>
    <div class="grid3"><div class="field"><label for="nc-gross">Facturación promedio al mes</label><input type="number" min="0" step="any" id="nc-gross" data-draft="nc-gross" placeholder="Según el esquema"></div><div class="field"><label for="nc-resell">Reseller (%)</label><input type="number" min="0" max="100" step="any" id="nc-resell" data-draft="nc-resell" placeholder="Ej. 15"></div><div class="field"><label for="nc-tax">Impuestos (%)</label><input type="number" min="0" max="100" step="any" id="nc-tax" data-draft="nc-tax" placeholder="Ej. 12"></div></div>
@@ -5625,7 +5718,7 @@ async function autopilot(id){
     {k:"site",label:"Página web",need:()=>!S.site&&!c.website,run:genSite},
     {k:"inv",label:"Plan de inversión",need:()=>hasFin&&!S.investPlan,run:genInvest},
     {k:"auto",label:"Contenido semanal automático",need:()=>!S.posts.some(p=>!p.campaign),run:()=>autoOn(id)},
-    {k:"geo",label:"Visibilidad en buscadores de IA",need:()=>!(S.geo||[]).length,run:async()=>{let cc=client();if(!(cc.geoPrompts||[]).length){const d=await S.sample.json(`Eres experto en GEO (visibilidad de marcas en asistentes de IA como ChatGPT, Gemini y Perplexity). Marca: ${cc.name}. Industria: ${cc.industry||"-"}. País: ${cc.country||"Guatemala"}. Web: ${cc.website||"-"}. Escribe 8 preguntas reales que un cliente potencial le haría a un asistente de IA cuando busca lo que vende esta marca (sin nombrar la marca), en ${cc.lang==="en"?"inglés":"español"}. Responde SOLO JSON: {"prompts":["..."]}`,{cache:false,modelTier:"quick"});const list=(Array.isArray(d?.prompts)?d.prompts:[]).map(String).filter(Boolean).slice(0,10);if(!list.length||S.cid!==id)return;await S.db.doc("clients/"+id).update({geoPrompts:list});await new Promise(r=>setTimeout(r,800))}if(S.cid===id)await geoClaude()}},
+    {k:"geo",label:"Visibilidad en buscadores de IA",need:()=>!(S.geo||[]).length,run:async()=>{let cc=client();if(!(cc.geoPrompts||[]).length){const d=await S.sample.json(`Eres experto en GEO (visibilidad de marcas en asistentes de IA como ChatGPT, Gemini y Perplexity). Marca: ${cc.name}. Industria: ${cc.industry||"-"}. País: ${ctryName(cc)}. Web: ${cc.website||"-"}. Escribe 8 preguntas reales que un cliente potencial le haría a un asistente de IA cuando busca lo que vende esta marca (sin nombrar la marca), en ${cc.lang==="en"?"inglés":"español"}. Responde SOLO JSON: {"prompts":["..."]}`,{cache:false,modelTier:"quick"});const list=(Array.isArray(d?.prompts)?d.prompts:[]).map(String).filter(Boolean).slice(0,10);if(!list.length||S.cid!==id)return;await S.db.doc("clients/"+id).update({geoPrompts:list});await new Promise(r=>setTimeout(r,800))}if(S.cid===id)await geoClaude()}},
     {k:"dz",label:"Diseño de las piezas",need:()=>S.posts.some(p=>!p.campaign&&!hasDesign(p)),run:async()=>{const list=S.posts.filter(p=>!p.campaign&&!hasDesign(p)).slice(0,12);for(const p of list){if(S.cid!==id)return;try{await designWithAI(p.id)}catch(e){}}}}
   ].filter(x=>{try{return x.need()}catch(e){return false}});
   if(!steps.length){toast(`Loop revisó ${c.name}: todo está armado`);return}
@@ -5639,7 +5732,7 @@ async function autopilot(id){
 function selectClient(id){setTimeout(()=>runImports(),1500);setTimeout(()=>autopilot(id),6500);
   if(!id||!S.db) return;
   stopSubs(); closeOffice(true); S.cid=id; lsSet("bl-client",id); S.ofTasks=null; S.ofPub=null; S.homePref=null; S.iaS=null; S.ofView=null; S.modCfg=null; S.modEdit=null; S.modLoaded=false; S.tour=null; S.tourSeen=false; S.showAll=false; S.act=null; S.adsCfg=null; S.capEdit=false; S.propEdit=false; S.socialCfg=null; S.queue=null; S.uiTour=null; S.uiTourSeen=false; S.mascot=null; S.askq=null; S.contact=null; S.adsAuto=null; S.digest=null; S.ctEdit=false; S.plan27=null; S.plan27L=false; officeSubs(id);
-  S.posts=[];S.postsSeen=false;S.trends=[];S.comps=[];S.tasks=[];S.plan=null;S.deals=[];S.metrics=[];S.geo=[];S.geoRun={running:false,error:null,ctl:null};S.ads=[];S.organic=[];S.emailcamps=[];S.orgRun=null;S.strategy=null;S.stratRun={running:false,error:null,ctl:null};S.reply={running:false,error:null,options:null,ctl:null};S.adGen={running:false,error:null,res:null,ctl:null};S.importMsg=null;S.idEdit=false;S.idPal=null;S.camps=[];S.campOpen=null;S.campLogos=[];S.audience=null;S.innovation=null;S.finance=null;S.finDraft=null;S.adcalc=null;S.calDirty=false;S.pautastrat=null;S.pautastratSeen=false;S.prodstories=null;S.prodstoriesSeen=false;S.investPlan=null;S.funnel=null;S.compass=null;S.compSum=null;["finance","adcalc","pautastrat","funnel","compass","prodstories","investPlan","webaudit","site"].forEach(k=>{S[k+"Seen"]=false;S[k+"Cid"]=null});Object.keys(S).forEach(k=>{if(k.startsWith("_raw_")&&!k.startsWith("_raw_"+id+"_"))delete S[k]});S.events=[];S.assocs=[];S.webaudit=null;S.site=null;S.siteSecs=null;S.siteSeen=false;S.webRun={running:false,error:null};S.siteRun={running:false,error:null};S.invRun={running:false,error:null};
+  S.posts=[];S.postsSeen=false;S.trends=[];S.comps=[];S.tasks=[];S.plan=null;S.deals=[];S.metrics=[];S.geo=[];S.research=[];S.resRun=null;S.geoRun={running:false,error:null,ctl:null};S.ads=[];S.organic=[];S.emailcamps=[];S.orgRun=null;S.strategy=null;S.stratRun={running:false,error:null,ctl:null};S.reply={running:false,error:null,options:null,ctl:null};S.adGen={running:false,error:null,res:null,ctl:null};S.importMsg=null;S.idEdit=false;S.idPal=null;S.camps=[];S.campOpen=null;S.campLogos=[];S.audience=null;S.innovation=null;S.finance=null;S.finDraft=null;S.adcalc=null;S.calDirty=false;S.pautastrat=null;S.pautastratSeen=false;S.prodstories=null;S.prodstoriesSeen=false;S.investPlan=null;S.funnel=null;S.compass=null;S.compSum=null;["finance","adcalc","pautastrat","funnel","compass","prodstories","investPlan","webaudit","site"].forEach(k=>{S[k+"Seen"]=false;S[k+"Cid"]=null});Object.keys(S).forEach(k=>{if(k.startsWith("_raw_")&&!k.startsWith("_raw_"+id+"_"))delete S[k]});S.events=[];S.assocs=[];S.webaudit=null;S.site=null;S.siteSecs=null;S.siteSeen=false;S.webRun={running:false,error:null};S.siteRun={running:false,error:null};S.invRun={running:false,error:null};
   [["finance","finance"],["adcalc","adcalc"],["pautastrat","pautastrat"],["funnel","funnel"],["compass","compass"],["prodstories","prodstories"],["investplan","investPlan"],["webaudit","webaudit"],["site","site"]].forEach(([d,k])=>unsubs.push(S.db.doc(`clients/${id}/docs/${d}`).onSnapshot(x=>{const nv=x.exists?x.data():null;const js=JSON.stringify(nv);if(S.cid!==id)return;const rk="_raw_"+id+"_"+k;if(S[rk]===js&&S[k+"Seen"]&&S[k+"Cid"]===id)return;S[rk]=js;S[k+"Cid"]=id;S[k]=k==="finance"&&nv&&S.finDraft?{...nv,...S.finDraft}:k==="adcalc"&&S.calDirty&&S.adcalc?S.adcalc:nv;S[k+"Seen"]=true;render()},dbErr)));
   unsubs.push(S.db.collection(`clients/${id}/events`).onSnapshot(x=>{S.events=x.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/associations`).onSnapshot(x=>{S.assocs=x.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
@@ -5663,6 +5756,7 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   unsubs.push(S.db.collection(base+"/tasks").onSnapshot(s=>{S.tasks=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(base+"/deals").onSnapshot(s=>{S.deals=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(base+"/metrics").orderBy("order").onSnapshot(s=>{S.metrics=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
+  unsubs.push(S.db.collection(base+"/research").orderBy("at").onSnapshot(s=>{S.research=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.collection(base+"/geo").orderBy("createdAt").onSnapshot(s=>{S.geo=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   subPlan();
   S.db.doc(base+"/docs/quote").get().then(d=>{if(S.cid!==id)return;const c=client();S.quote=d.exists?{...defaultQuote(c),...d.data(),items:(d.data().items||[]).map(x=>({...x}))}:defaultQuote(c);if(!S.quote.items.length)S.quote.items=[{d:"",q:1,p:0}];render()}).catch(()=>{S.quote=defaultQuote(client());render()});
@@ -5703,7 +5797,7 @@ function sampleMsg(code){
   return ({not_granted:"Permite que esta página use Claude para activar a Loop.",sampling_disabled:"Claude no está disponible para esta cuenta.",rate_limited:"Llegaste al límite de uso por ahora. Intenta en unos minutos.",refused:"Loop no pudo trabajar ese pedido. Prueba reformularlo.",invalid_json:"La respuesta llegó incompleta. Intenta otra vez.",session_expired:"Vuelve a iniciar sesión en Claude.",prompt_too_large:"Hay demasiada información para un solo pedido. Pide algo más corto."})[code]||"Algo falló al contactar a Loop. Intenta otra vez.";
 }
 const HIDE=["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"];
-function brandCtx(c){return `Marca: ${c.name}\nPaís / mercado: ${c.country||"-"}\nIdioma principal del contenido: ${c.lang==="en"?"inglés":c.lang==="both"?"español e inglés":"español"}\nTono preferido: ${c.tone||"Profesional"}\nTagline: ${c.tagline||"-"}\nSector: ${c.industry||"-"}\nVoz y tono: ${c.voice||"-"}\nAudiencia: ${c.audience||"-"}\nDatos fijos de la marca: ${c.notes||"-"}`}
+function brandCtx(c){return `Marca: ${c.name}\nPaís / mercado: ${ctryName(c)}${ctryList(c).length>1?" (la marca está en "+ctryList(c).join(", ")+"; no uses precios ni montos en moneda local)":""}\nIdioma principal del contenido: ${c.lang==="en"?"inglés":c.lang==="both"?"español e inglés":"español"}\nTono preferido: ${c.tone||"Profesional"}\nTagline: ${c.tagline||"-"}\nSector: ${c.industry||"-"}\nVoz y tono: ${c.voice||"-"}\nAudiencia: ${c.audience||"-"}\nDatos fijos de la marca: ${c.notes||"-"}`}
 function workCtx(){
   const o=(S.plan?.objectives||[]).map(x=>`- ${x.text} (KPI: ${x.kpi||"-"}, meta: ${x.target||"-"}, avance ${x.progress||0}%)`).join("\n")||"- (sin objetivos)";
   const ps=[...S.posts].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,15).map(p=>`- [${STATUS[p.status]}] ${chLabel(p.channel)} · ${p.format} · "${p.title}"${p.date?" · "+p.date:""}`).join("\n")||"- (sin posts)";
@@ -5925,7 +6019,16 @@ const A={
   month:b=>{S.month=shiftMonth(S.month,Number(b.dataset.n));subPlan();render()},
   newpost:()=>{if(S.view!=="posts"){S.view="posts";S.showNewPost=true}else S.showNewPost=!S.showNewPost;render();window.scrollTo({top:0})},
   toggleGen:()=>{S.showGen=!S.showGen;render()},
-  compType:el=>{S.compType=el.dataset.v;render()},compApp:el=>{S.compApp=el.dataset.v||null;render()},
+  compType:el=>{S.compType=el.dataset.v;render()},
+  research:el=>research(el.dataset.v),
+  resDeep:el=>{S.resDeep=!!el.checked;render()},
+  resAddComp:async el=>{const c=client();const r=(S.research||[]).find(x=>x.id===el.dataset.id);const k=r?.data?.competidores?.[Number(el.dataset.i)];if(!k)return;
+    if(S.comps.some(x=>normC(x.name)===normC(k.nombre)&&normC(x.country||geoMain(c))===normC(r.country))){toast("Ya está en tu competencia.");return}
+    await write(()=>col("competitors").add({name:k.nombre,type:k.tipo==="indirecta"?"indirecta":"directa",url:k.sitio||"",country:r.country,does:Array.isArray(k.que_vende)?k.que_vende:[],doesnt:[],opportunity:k.diferencia||"",channels:Array.isArray(k.canales)?k.canales:[],sources:k.fuente||[],order:Date.now(),updatedAt:Date.now(),source:"perplexity"}),k.nombre+" agregado a "+r.country)},
+  ctry:el=>{const c=client();if(!c)return;try{localStorage.setItem("bl-ctry-"+c.id,el.dataset.v)}catch(e){}render()},
+  bmView:el=>{S.bmView=el.dataset.v;render()},
+  ctryAdd:el=>{const k=el.dataset.k;const v=String(S.drafts[k+"-otro"]||"").trim();if(!v)return;const cur=Array.isArray(S.drafts[k])?S.drafts[k]:(k.startsWith("br-")?ctryList(client()):["Guatemala"]);if(!cur.some(x=>normC(x)===normC(v)))S.drafts[k]=[...cur,v];delete S.drafts[k+"-otro"];render()},
+  ctryPick:el=>{const k=el.dataset.k,v=el.dataset.v;const cur=Array.isArray(S.drafts[k])?S.drafts[k]:(k.startsWith("br-")?ctryList(client()):["Guatemala"]);S.drafts[k]=cur.some(x=>normC(x)===normC(v))?cur.filter(x=>normC(x)!==normC(v)):[...cur,v];render()},compApp:el=>{S.compApp=el.dataset.v||null;render()},
   dlSub:el=>{const c=client();const L=subLogo(c,el.dataset.k);const u=L[el.dataset.m];if(u)dlUrl(u,`ISI${el.dataset.k} - logo ${el.dataset.m==='dark'?'blanco':'a color'}`)},
   dlGraph:el=>{const c=client();const g=(BRAND_GRAPHICS[c.id]||[])[+el.dataset.v];if(g)dlUrl(g.url,g.name.replace(/ · /g,' - '))},
   adLight:el=>{S.adLight={id:el.dataset.id,i:+el.dataset.i};render()},adLightClose:()=>{S.adLight=null;render()},adLightNav:el=>{const k=S.comps.find(x=>x.id===S.adLight?.id);if(!k)return;const n=k.adShots.length;S.adLight={id:k.id,i:(S.adLight.i+ +el.dataset.n+n)%n};render()},
@@ -6094,16 +6197,16 @@ const F={
   obj:async()=>{const d=S.drafts;const text=(d["ob-text"]||"").trim();if(!text)return;const o=[...(S.plan?.objectives||[]).map(x=>({...x})),{id:rid(),text,kpi:(d["ob-kpi"]||"").trim(),target:(d["ob-target"]||"").trim(),progress:0}];const ok=await savePlan({objectives:o});if(ok){d["ob-text"]=d["ob-kpi"]=d["ob-target"]="";render()}},
   focus:async()=>{const k="pl-focus-"+S.month;const v=S.drafts[k]??S.plan?.focus??"";const ok=await savePlan({focus:v.trim()});if(ok)toast("Enfoque guardado")},
   comp:async()=>{const d=S.drafts;const name=(d["cp-name"]||"").trim();if(!name)return;const ok=await write(()=>col("competitors").add({name,type:d["cp-type"]==="indirecta"?"indirecta":"directa",url:(d["cp-url"]||"").trim(),country:(d["cp-country"]||"").trim(),does:splitLines(d["cp-does"]),doesnt:splitLines(d["cp-doesnt"]),opportunity:(d["cp-opp"]||"").trim(),channels:[],order:Date.now(),updatedAt:Date.now(),source:"manual"}),"Competidor agregado");if(ok){["cp-type","cp-name","cp-url","cp-country","cp-does","cp-doesnt","cp-opp"].forEach(k=>delete d[k]);S.showNewComp=false;render()}},
-  brand:async()=>{const c=client();const k=f=>`br-${c.id}-${f}`;const patch={};["name","short","color","industry","country","lang","tone","voice","audience","notes"].forEach(f=>{if(k(f) in S.drafts)patch[f]=String(S.drafts[k(f)]).trim()});if(!Object.keys(patch).length){toast("No hay cambios.");return}if(patch.name==="")delete patch.name;
+  brand:async()=>{const c=client();const k=f=>`br-${c.id}-${f}`;const patch={};["name","short","color","industry","country","lang","tone","voice","audience","notes"].forEach(f=>{if(k(f) in S.drafts)patch[f]=String(S.drafts[k(f)]).trim()});if(Array.isArray(S.drafts[k("countries")])){if(!S.drafts[k("countries")].length){toast("Elige al menos un país.");return}patch.countries=S.drafts[k("countries")];patch.country=patch.countries[0]}if(!Object.keys(patch).length){toast("No hay cambios.");return}if(patch.name==="")delete patch.name;
     const ok=await write(()=>S.db.doc("clients/"+c.id).update({...patch,updatedAt:Date.now()}),"Perfil guardado");if(ok)Object.keys(patch).forEach(f=>delete S.drafts[k(f)])},
-  client:async()=>{const d=S.drafts;const name=(d["nc-name"]||"").trim();if(!name)return;let id=slug(name)||"cliente";if(S.clients.some(c=>c.id===id))id+="-"+rid().slice(0,4);
+  client:async()=>{const d=S.drafts;const name=(d["nc-name"]||"").trim();if(!name)return;const nct=Array.isArray(d["nc-countries"])?d["nc-countries"]:["Guatemala"];if(!nct.length){toast("Elige al menos un país.");return}let id=slug(name)||"cliente";if(S.clients.some(c=>c.id===id))id+="-"+rid().slice(0,4);
     try{await vaultNewBrand(id)}catch(e){toast(e.message||"No se pudo crear la llave de la marca");return}
-    const ok=await write(()=>S.db.doc("clients/"+id).set({name,short:(d["nc-short"]||"").trim()||name.slice(0,3),color:d["nc-color"]||"#ff7a1a",industry:(d["nc-ind"]||"").trim(),voice:"",audience:"",notes:"",order:S.clients.length+1,createdAt:Date.now()}),"Cliente creado");
-    if(ok){const nn=k=>d[k]===""||d[k]==null||isNaN(Number(d[k]))?null:Number(d[k]);const g=nn("nc-gross"),rp=nn("nc-resell"),tp=nn("nc-tax");if(d["nc-bill"]||d["nc-rec"]||g!=null||nn("nc-ticket")!=null){try{await S.db.doc(`clients/${id}/docs/finance`).set({currency:"GTQ",billing:d["nc-bill"]||"",saleType:d["nc-rec"]==="once"?"once":d["nc-rec"]?"monthly":"",recurrence:d["nc-rec"]||"",ticket:nn("nc-ticket"),gross:g,resellPct:rp,taxPct:tp,revenue:g!=null?Math.max(0,g-g*(rp||0)/100-g*(tp||0)/100):null,mktPct:8,alloc:{...DEF_ALLOC},updatedAt:Date.now()})}catch(e){}}autoOn(id);["nc-name","nc-short","nc-color","nc-ind","nc-bill","nc-rec","nc-ticket","nc-gross","nc-resell","nc-tax"].forEach(k=>delete d[k]);S.view="brand";selectClient(id);render()}},
-  geoPrompts:async()=>{const c=client();const v=S.drafts["geo-prompts-"+c.id];if(v==null){toast("No hay cambios.");return}const list=v.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,15);await write(()=>S.db.doc("clients/"+c.id).update({geoPrompts:list}),"Búsquedas guardadas")},
-  geoManual:async()=>{const c=client();const prompts=c.geoPrompts||[];const d=S.drafts;const engine=d["gm-engine"]||"ChatGPT";
+    const ok=await write(()=>S.db.doc("clients/"+id).set({name,short:(d["nc-short"]||"").trim()||name.slice(0,3),color:d["nc-color"]||"#ff7a1a",industry:(d["nc-ind"]||"").trim(),countries:nct,country:nct[0],voice:"",audience:"",notes:"",order:S.clients.length+1,createdAt:Date.now()}),"Cliente creado");
+    if(ok){const nn=k=>d[k]===""||d[k]==null||isNaN(Number(d[k]))?null:Number(d[k]);const g=nn("nc-gross"),rp=nn("nc-resell"),tp=nn("nc-tax");if(d["nc-bill"]||d["nc-rec"]||g!=null||nn("nc-ticket")!=null){try{await S.db.doc(`clients/${id}/docs/finance`).set({currency:"GTQ",billing:d["nc-bill"]||"",saleType:d["nc-rec"]==="once"?"once":d["nc-rec"]?"monthly":"",recurrence:d["nc-rec"]||"",ticket:nn("nc-ticket"),gross:g,resellPct:rp,taxPct:tp,revenue:g!=null?Math.max(0,g-g*(rp||0)/100-g*(tp||0)/100):null,mktPct:8,alloc:{...DEF_ALLOC},updatedAt:Date.now()})}catch(e){}}autoOn(id);["nc-name","nc-short","nc-color","nc-ind","nc-countries","nc-bill","nc-rec","nc-ticket","nc-gross","nc-resell","nc-tax"].forEach(k=>delete d[k]);S.view="brand";selectClient(id);render()}},
+  geoPrompts:async()=>{const c=client();const pais=geoCtry(c);if(!pais){toast("Elige un país arriba.");return}const v=S.drafts["geo-prompts-"+c.id+"-"+pais];if(v==null){toast("No hay cambios.");return}const list=v.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,15);const by={...(c.geoPromptsBy||{}),[pais]:list};const upd={geoPromptsBy:by};if(normC(pais)===normC(geoMain(c)))upd.geoPrompts=list;await write(()=>S.db.doc("clients/"+c.id).update(upd),"Búsquedas de "+pais+" guardadas")},
+  geoManual:async()=>{const c=client();const pais=geoCtry(c);if(!pais){toast("Elige un país arriba.");return}const prompts=geoP(c);const d=S.drafts;const engine=d["gm-engine"]||"ChatGPT";
     const results=prompts.map((p,i)=>{const ranking=String(d["gm-r-"+i]||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,10);let pos=Number(d["gm-p-"+i])||0;if(!pos)pos=matches(ranking,c.name);return {prompt:p,ranking,brandPos:pos}});
-    const ok=await write(()=>col("geo").add({engine,results,createdAt:Date.now(),createdBy:myId()}),"Medición de "+engine+" guardada");if(ok){prompts.forEach((_,i)=>{delete d["gm-r-"+i];delete d["gm-p-"+i]});S.geoManual=false;render()}},
+    const ok=await write(()=>col("geo").add({engine,country:pais,results,createdAt:Date.now(),createdBy:myId()}),"Medición de "+engine+" en "+pais+" guardada");if(ok){prompts.forEach((_,i)=>{delete d["gm-r-"+i];delete d["gm-p-"+i]});S.geoManual=false;render()}},
   deal:async()=>{const d=S.drafts;const name=(d["dl-name"]||"").trim();if(!name)return;const ok=await write(()=>col("deals").add({name,company:(d["dl-co"]||"").trim(),value:Number(d["dl-val"])||0,source:d["dl-src"]||SOURCES[0],stage:d["dl-stage"]||"lead",close:d["dl-close"]||"",createdAt:Date.now(),updatedAt:Date.now(),createdBy:myId()}),"Oportunidad guardada");if(ok){["dl-name","dl-co","dl-val","dl-close"].forEach(k=>delete d[k]);S.showNewDeal=false;render()}},
   metric:async()=>{const d=S.drafts;const name=(d["mt-name"]||"").trim();if(!name)return;const ok=await write(()=>col("metrics").add({name,channel:d["mt-ch"]||"Web",unit:(d["mt-unit"]||"").trim(),target:d["mt-target"]||"",points:[],order:Date.now()}),"Tracker creado");if(ok){["mt-name","mt-unit","mt-target"].forEach(k=>delete d[k]);S.showNewMetric=false;render()}},
   point:async f=>{const id=f.dataset.id;const m=S.metrics.find(x=>x.id===id);if(!m)return;const mm=S.drafts["mp-m-"+id]||S.month;const raw=S.drafts["mp-v-"+id];if(raw==null||raw===""){toast("Escribe el valor.");return}
@@ -6176,6 +6279,11 @@ async function runImports(){
             S.view="access";S.vusers=null;loadVaultUsers()}
           toast(cred?`${v.data.name} ya está en Brandloop y su usuario está creado. Copia la contraseña.`:`${v.data.name} ya está en Brandloop.`);render()}}catch(e){toast("No se pudo crear "+v.data.name)}continue}
       if(v.cid!==S.cid)continue;
+      if(v.kind==="compUpsert"&&Array.isArray(v.items)){let n=0;for(const it of v.items){if(!it||!it.name)continue;const cur=S.comps.find(k=>normC(k.name)===normC(it.name)&&normC(k.country||geoMain(client()))===normC(it.country||geoMain(client())));
+          try{const ok=cur?await write(()=>col("competitors").doc(cur.id).set({...(({id,...r})=>r)(cur),...it,updatedAt:Date.now()})):await write(()=>col("competitors").add({order:Date.now(),...it,updatedAt:Date.now()}));if(ok!==false)n++}catch(e){}}
+        try{await S.db.doc("data/users/"+S.me.id+"/"+d.id).delete()}catch(e){}if(n)toast(n+" competidores actualizados");continue}
+      if(v.kind==="researchAdd"&&Array.isArray(v.items)){for(const it of v.items){if(it&&it.task&&it.data){try{await write(()=>col("research").add({...it,at:it.at||Date.now()}))}catch(e){}}}
+        try{await S.db.doc("data/users/"+S.me.id+"/"+d.id).delete()}catch(e){}continue}
       if(v.kind==="campaign"&&v.docId&&v.data){try{await write(()=>col("campaigns").doc(String(v.docId)).set({...v.data,createdAt:v.data.createdAt||Date.now(),createdBy:myId()}));await S.db.doc("data/users/"+S.me.id+"/"+d.id).delete();toast("Campaña agregada: "+(v.data.name||""))}catch(e){}continue}
       if(v.kind==="personPatch"&&v.data){const pr=S.people.find(x=>norm(x.name)===norm(v.name));if(!pr)continue;try{const {id,...cur}=pr;await write(()=>col("people").doc(pr.id).set({...cur,...v.data,updatedAt:Date.now()}));await S.db.doc("data/users/"+S.me.id+"/"+d.id).delete();toast("Perfil de "+pr.name+" actualizado")}catch(e){}continue}
       if(v.kind==="planPatch"&&v.month&&v.data){try{const ref=S.db.doc(`clients/${S.cid}/plan/${v.month}`);const snap=await ref.get();const cur=snap.exists?(snap.data()||{}):{};const x=v.data;const nx={...cur};
