@@ -5843,13 +5843,14 @@ async function research(task){const c=client();const pais=geoCtry(c);if(!c||!pai
    Se sube un documento o presentación en borrador y vuelve con el diseño de la marca, en HTML y PDF.
    El texto no se cambia: la función solo reconoce títulos, listas, tablas e imágenes y les da forma. */
 const DOC_EXT=/\.(docx|pptx|pdf|txt|md)$/i;
-const DOC_K={doc:["Documento","Hoja A4 vertical: propuestas, informes, alcances, actas."],deck:["Presentación","Pantalla completa, una lámina a la vez, con el fondo y los colores de la marca. En Word o en un .md: el título 1 (#) abre una parte, el título 2 (##) una lámina, y «>» marca un recuadro de nota."]};
+const DOC_K={doc:["Documento","Hoja vertical tamaño carta o A4: propuestas, informes, alcances, actas."],deck:["Presentación","Pantalla completa, una lámina a la vez, con el fondo y los colores de la marca. En Word o en un .md: el título 1 (#) abre una parte, el título 2 (##) una lámina, y «>» marca un recuadro de nota."]};
 function viewDocs(c){
   const R=S.docRun||{};const k=S.docKind||"doc";const f=S.docFile;const mine=(S.documents||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
   const open=S.docOpen&&mine.find(x=>x.id===S.docOpen.id);
   return `<section class="greet"><div class="hello"><h1>Documentos con la marca</h1><p class="sub">Suba un documento o una presentación en borrador y le devolvemos ${esc(c.name)} en limpio: con su logo, sus colores y sus letras, en HTML y en PDF. El texto no se cambia.</p></div></section>
    <article class="panel"><div class="ph"><div class="t"><h2>Nuevo documento</h2><span class="s">Word, PowerPoint, PDF o texto. También puede pegar el texto.</span></div></div>
     <div class="filters" role="group" aria-label="Tipo">${Object.entries(DOC_K).map(([v,[l]])=>`<button data-act="docKind" data-v="${v}" aria-pressed="${k===v}">${l}</button>`).join("")}</div>
+    ${k==="doc"?`<div class="filters" role="group" aria-label="Tamaño de hoja" style="margin-top:10px">${[["carta","Carta"],["a4","A4"]].map(([v,l])=>`<button data-act="docSize" data-v="${v}" aria-pressed="${(S.docSize||"carta")===v}">${l}</button>`).join("")}</div>`:""}
     <p class="hint" style="margin:8px 0 14px">${esc(DOC_K[k][1])}</p>
     <label class="docdrop${f?" has":""}" id="doc-drop" for="doc-in" tabindex="0" role="button">${f?`<b>${esc(f.name)}</b><span>${(f.size/1024/1024).toFixed(1)} MB · listo para darle formato</span>`:`<b>Arrastre aquí el archivo o haga clic para elegirlo</b><span>.docx, .pptx, .pdf, .txt o .md · hasta 10 MB</span>`}</label>
     <input type="file" id="doc-in" accept=".docx,.pptx,.pdf,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,text/plain" hidden>
@@ -5860,7 +5861,7 @@ function viewDocs(c){
    </article>
    ${open?docPreview(open):""}
    ${mine.length?`<article class="panel"><div class="ph"><div class="t"><h2>Documentos de ${esc(c.name)}</h2><span class="s">${mine.length} ${mine.length===1?"documento":"documentos"}</span></div></div><div class="doclist">${mine.map(d=>docCard(d)).join("")}</div></article>`:emptyBox("Aún no hay documentos de "+c.name,"El primero que suba aparecerá aquí, listo para ver y descargar.")}`}
-function docCard(d){const t=d.kind==="deck"?"Presentación":"Documento";
+function docCard(d){const t=d.kind==="deck"?"Presentación":"Documento"+(d.size==="carta"?" carta":d.size==="a4"?" A4":"");
   return `<div class="docrow"><div class="dt"><b>${esc(d.title||"Sin título")}</b><span class="hint">${t} · ${d.pages||"?"} ${d.kind==="deck"?"láminas":"páginas"} · ${esc(fmtTs(d.at))}${d.fileName?" · de "+esc(d.fileName):""}</span>
    ${(d.avisos||[]).length?`<details><summary class="hint">Qué se ajustó (${d.avisos.length})</summary><ul class="hint" style="margin:6px 0 0 18px">${d.avisos.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></details>`:""}</div>
    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ink" data-act="docView" data-id="${esc(d.id)}">Ver</button><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pdf">${ic("export")} PDF</button><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="html">${ic("export")} HTML</button>${S.canWrite?`<button class="btn sm" data-act="docDel" data-id="${esc(d.id)}" aria-label="Borrar ${esc(d.title||"")}">Borrar</button>`:""}</div></div>`}
@@ -5880,10 +5881,10 @@ async function docLogo(c){const lf=c.logoOnDark?{url:c.logoOnDark,w:false}:c.id=
 async function docMake(){const c=client();if(!c||!window.BL_FN)return;const f=S.docFile;const txt=(S.drafts["doc-text"]||"").trim();
   if(!f&&!txt){S.docRun={error:"Suba un archivo o pegue el texto."};render();return}
   S.docRun={running:true};render();
-  try{const body={cid:c.id,kind:S.docKind||"doc",title:(S.drafts["doc-title"]||"").trim(),brand:{name:c.name,logoUrl:c.logoUrl||"",logoOnDark:c.logoOnDark||"",color:c.color||"",palette:c.palette||[],fonts:c.fonts||{}},logo_png:await docLogo(c)};
+  try{const body={cid:c.id,kind:S.docKind||"doc",size:S.docSize||"carta",title:(S.drafts["doc-title"]||"").trim(),brand:{name:c.name,logoUrl:c.logoUrl||"",logoOnDark:c.logoOnDark||"",color:c.color||"",palette:c.palette||[],fonts:c.fonts||{}},logo_png:await docLogo(c)};
     if(f)body.file={name:f.name,b64:await docB64(f)};else body.text=txt;
     const d=await window.BL_FN("bl-documento",body);if(!d||!d.id)throw {message:"No se pudo dar formato."};
-    await write(()=>col("documents").doc(d.id).set({kind:d.kind,title:d.title,subtitle:d.subtitle||"",pages:d.paginas,avisos:d.avisos||[],fileName:f?f.name:"",at:Date.now(),createdBy:myId()}),"Documento listo");
+    await write(()=>col("documents").doc(d.id).set({kind:d.kind,size:d.size||"",title:d.title,subtitle:d.subtitle||"",pages:d.paginas,avisos:d.avisos||[],fileName:f?f.name:"",at:Date.now(),createdBy:myId()}),"Documento listo");
     S.docOpen={id:d.id,html:d.html};S.docFile=null;S.drafts["doc-text"]="";S.drafts["doc-title"]="";S.docRun=null;
   }catch(e){S.docRun={error:e&&e.code==="not_granted"?"Su usuario no tiene acceso a esta marca.":e&&e.code==="formato"?"Ese formato no se puede leer. Guárdelo como Word (.docx), PowerPoint (.pptx) o PDF.":e&&e.code==="vacio"?"No se encontró texto en el archivo. Si es un PDF escaneado, súbalo en Word o pegue el texto.":e&&e.code==="muy_grande"?"El archivo pesa demasiado.":(e&&e.message)||"No se pudo dar formato. Intente otra vez."}}
   finally{if(S.docRun)S.docRun.running=false;render()}}
@@ -6467,6 +6468,7 @@ const A={
   compType:el=>{S.compType=el.dataset.v;render()},
   research:el=>research(el.dataset.v),
   docKind:el=>{S.docKind=el.dataset.v;render()},
+  docSize:el=>{S.docSize=el.dataset.v;render()},
   docMake:()=>docMake(),
   docClear:()=>{S.docFile=null;render()},
   docView:el=>docView(el.dataset.id),
