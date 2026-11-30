@@ -5865,7 +5865,7 @@ function docCard(d){const t=d.kind==="deck"?"Presentación":"Documento";
    ${(d.avisos||[]).length?`<details><summary class="hint">Qué se ajustó (${d.avisos.length})</summary><ul class="hint" style="margin:6px 0 0 18px">${d.avisos.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></details>`:""}</div>
    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ink" data-act="docView" data-id="${esc(d.id)}">Ver</button><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pdf">${ic("export")} PDF</button><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="html">${ic("export")} HTML</button>${S.canWrite?`<button class="btn sm" data-act="docDel" data-id="${esc(d.id)}" aria-label="Borrar ${esc(d.title||"")}">Borrar</button>`:""}</div></div>`}
 function docPreview(d){const h=S.docOpen.html;
-  return `<article class="panel"><div class="ph"><div class="t"><span class="eyebrow">${d.kind==="deck"?"Presentación":"Documento"}</span><h2>${esc(d.title||"")}</h2></div><div class="row" style="gap:6px"><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pdf">${ic("export")} Descargar PDF</button><button class="btn sm" data-act="docClose" aria-label="Cerrar vista">${ic("x")}</button></div></div>
+  return `<article class="panel"><div class="ph"><div class="t"><span class="eyebrow">${d.kind==="deck"?"Presentación":"Documento"}</span><h2>${esc(d.title||"")}</h2></div><div class="row" style="gap:6px">${d.kind==="deck"&&h?`<button class="btn sm ink" data-act="docShow">Presentar</button>`:""}<button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pdf">${ic("export")} Descargar PDF</button><button class="btn sm" data-act="docClose" aria-label="Cerrar vista">${ic("x")}</button></div></div>
    ${h?`<iframe class="docframe${d.kind==="deck"?" deck":""}" title="Vista de ${esc(d.title||"documento")}" sandbox="allow-scripts" allow="fullscreen" allowfullscreen srcdoc="${esc(h)}"></iframe>`:`<div class="thinkrow thinking">${loopSvg()} Abriendo…</div>`}</article>`}
 function docPick(f){if(!f)return;if(!DOC_EXT.test(f.name)){toast("Ese formato no se puede leer. Guárdelo como Word (.docx), PowerPoint (.pptx) o PDF.");return}
   if(f.size>10*1024*1024){toast("El archivo pesa más de 10 MB.");return}
@@ -6471,6 +6471,7 @@ const A={
   docClear:()=>{S.docFile=null;render()},
   docView:el=>docView(el.dataset.id),
   docClose:()=>{S.docOpen=null;render()},
+  docShow:()=>{const h=S.docOpen&&S.docOpen.html;if(!h)return;const u=URL.createObjectURL(new Blob([h],{type:"text/html"}));const w=window.open(u,"_blank");if(!w)toast("Permita las ventanas emergentes para presentar.");setTimeout(()=>URL.revokeObjectURL(u),60000)},
   docGet:el=>docGet(el.dataset.id,el.dataset.v),
   docDel:el=>docDel(el.dataset.id),
   resDeep:el=>{S.resDeep=!!el.checked;render()},
