@@ -1145,6 +1145,61 @@ html.of-open,html.of-open body{overflow:hidden}
 .ofsheet{position:fixed;inset:0;z-index:60;background:rgba(20,14,10,.45);display:grid;place-items:center;padding:20px}
 .ofs-in{position:relative;background:var(--card,#fff);color:inherit;border-radius:20px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .ofs-x{position:absolute;top:14px;right:14px}
+/* ¿Dónde mira la gente? (atención predictiva) */
+.mir .adlb-bg{position:absolute;inset:0}
+.mir-in{max-width:1040px;padding:30px 32px;background:var(--panel);display:flex;flex-direction:column;gap:18px}
+.mir-in .ofs-x{z-index:2}
+.mir-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.mir-eyebrow svg{width:16px;height:16px}
+.mir-h{display:flex;flex-direction:column;gap:6px;padding-right:40px}
+.mir-h .s{color:var(--muted);font-size:13px}
+.mir-h h2{font-size:clamp(22px,2.6vw,30px);line-height:1.18;font-weight:700;letter-spacing:-.02em}
+.mir-sem{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.mir-t{display:flex;gap:12px;align-items:flex-start;background:var(--inner);border-radius:var(--r-sm);padding:14px 16px}
+.mir-t .ico{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.mir-t.bien .ico{background:var(--ok)}.mir-t.regular .ico{background:var(--warn)}.mir-t.mal .ico{background:var(--bad)}
+.mir-t b{display:block;font-size:14.5px}.mir-t p{font-size:13.5px;color:var(--fg);opacity:.85;margin-top:2px}.mir-t .ant{font-size:12px;color:var(--muted);margin-top:5px}
+.mir-t .n{margin-left:auto;text-align:right;font:800 22px/1 var(--display);letter-spacing:-.02em}.mir-t .n small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:3px;letter-spacing:0}
+.mir-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:20px 22px}
+.mir-box h3{font-size:17px;font-weight:700;margin-bottom:2px}.mir-box>.s{color:var(--muted);font-size:13px;margin-bottom:14px}
+.mir-seg{display:flex;gap:3px;background:var(--inner);border-radius:999px;padding:4px;width:max-content;max-width:100%;overflow:auto}
+.mir-seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.mir-seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+.mir-ley{font-size:13px;color:var(--muted);margin:10px 0 14px}
+.mir-lados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.mir-lados.uno{grid-template-columns:minmax(0,420px)}
+.mir-lado h4{font-size:13.5px;font-weight:600;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.mir-tag{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--inner);color:var(--muted)}.mir-tag.b{background:var(--accent);color:var(--on-accent)}
+.mir-fig{position:relative;margin:0;border-radius:16px;overflow:hidden;background:var(--inner);box-shadow:var(--shadow)}
+.mir-fig img{display:block;width:100%;height:auto}
+.mir-fig.orden img{filter:brightness(.7) saturate(.85)}
+.mir-fig svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mir-fig svg .lin{fill:none;stroke:#fff;stroke-linecap:round;opacity:.9}.mir-fig svg circle{fill:var(--accent);stroke:#fff}
+.mir-fig svg text{fill:#fff;font-weight:800;font-family:var(--display);text-anchor:middle;dominant-baseline:central}
+.mir-dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mir-pasos{list-style:none;margin:0;padding:0}.mir-pasos li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.mir-pasos li:last-child{border:0}
+.mir-pasos .k{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:13px}
+.mir-pasos li:nth-child(n+3) .k{background:var(--accent-hi)}.mir-pasos li:nth-child(n+4) .k{background:var(--accent-soft);color:var(--accent)}
+.mir-pasos b{display:block;font-size:14px}.mir-pasos span{color:var(--muted);font-size:12.5px}.mir-pasos em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.mir-rep{display:flex;flex-direction:column;gap:11px}.mir-fila .nm{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-bottom:4px}.mir-fila .nm span{color:var(--muted)}.mir-fila .nm b{color:var(--fg)}
+.mir-bar{height:8px;border-radius:5px;background:var(--inner);position:relative;overflow:hidden}.mir-bar+.mir-bar{margin-top:3px}.mir-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}.mir-bar.a i{background:var(--faint)}
+.mir-ley2{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:10px}.mir-ley2 i{display:inline-block;width:11px;height:7px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.mir-list{list-style:none;margin:0;padding:0}.mir-list li{position:relative;padding:8px 0 8px 28px;font-size:14px;border-bottom:1px solid var(--line)}.mir-list li:last-child{border:0}
+.mir-list li:before{content:"✓";position:absolute;left:0;top:8px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.mir-list.prob li:before{content:"!";background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.mir-list.prob li.media:before,.mir-list.prob li.baja:before{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.mir-res{display:flex;flex-direction:column;gap:7px}.mir-res div{padding:10px 13px;border-radius:12px;background:var(--inner);font-weight:600;font-size:14px}
+.mir-res .sube{background:color-mix(in srgb,var(--ok) 13%,transparent)}.mir-res .sube:before{content:"↑ ";color:var(--ok)}.mir-res .baja:before{content:"↓ ";color:var(--warn)}
+.mir-falta{margin-top:10px;padding:10px 13px;border-radius:12px;background:color-mix(in srgb,var(--warn) 14%,transparent);font-size:13.5px}
+.mir-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mir-acc .s{color:var(--muted);font-size:12.5px}
+.mir-aviso{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
+.mir-load{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:48px 10px}
+.mir-load .s{color:var(--muted);font-size:13.5px}
+.mir-eye{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);animation:mirpulse 1.6s ease-in-out infinite}.mir-eye svg{width:30px;height:30px}
+@keyframes mirpulse{50%{transform:scale(1.08);box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 10%,transparent)}}
+.mir-chip{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--inner);border-radius:14px;padding:9px 12px;cursor:pointer;font-size:13px}
+.mir-chip:hover{border-color:var(--accent)}.mir-chip .s{margin-left:auto;color:var(--accent);font-weight:700}
+.mir-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--faint)}.mir-dot.bien{background:var(--ok)}.mir-dot.regular{background:var(--warn)}.mir-dot.mal{background:var(--bad)}
+@media (max-width:760px){.mir-in{padding:22px 16px}.mir-dos{grid-template-columns:1fr}.mir-lados{gap:8px}}
+@media (prefers-reduced-motion:reduce){.mir-eye{animation:none}}
 .ofs-in h2{margin:6px 0 14px;font-size:20px;line-height:1.3}
 .ofs-body{display:grid;gap:12px}
 .ofs-body .card{grid-column:auto}
@@ -1395,6 +1450,7 @@ const siteLink=(cls)=>`<a class="${cls}" href="${SITE_URL}" target="_blank" rel=
 const loopSvg=(sw=3.2)=>`<svg viewBox="0 0 48 24" aria-hidden="true"><path class="lp-base" d="${LOOP_D}" fill="none" stroke-width="${sw}" stroke-linecap="round"/><path class="lp-run" d="${LOOP_D}" pathLength="100" fill="none" stroke-width="${sw}" stroke-linecap="round"/></svg>`;
 const IC={
  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  posts:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
  trends:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
  comp:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
@@ -1561,18 +1617,18 @@ function render(){
   if(S.gate){closeOffice(true);const fid=document.activeElement&&document.activeElement.id;root.innerHTML=gateScreen();root.querySelectorAll("[data-draft]").forEach(el=>{const k=el.dataset.draft;if(k in S.drafts)el.value=S.drafts[k]});const f=(fid&&document.getElementById(fid))||root.querySelector(".wl-form input:not([value]),.wl-form input");if(f&&!S.gateBusy)f.focus({preventScroll:true});return}
   const LIM=PORTAL||(V.enabled&&V.user&&V.user.role!=="admin");if(S.cwBase==null)S.cwBase=S.canWrite;S.canWrite=!!S.cwBase&&(!LIM||!["newclient","access"].includes(S.view));if(LIM&&(S.view==="newclient"||S.view==="access"))S.view="home";if(PORTAL)S.menu=false;
   try{const sel=window.getSelection&&window.getSelection();if(sel&&!sel.isCollapsed&&sel.rangeCount&&root.contains(sel.anchorNode)&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")){S._selWait=(S._selWait||0)+1;if(S._selWait<40){clearTimeout(S._selT);S._selT=setTimeout(render,700);return}}}catch(e){}S._selWait=0;
-  const _sy=window.scrollY;const _ms=(document.querySelector("main.main")||{}).scrollTop||0;
+  const _sy=window.scrollY;const _ms=(document.querySelector("main.main")||{}).scrollTop||0;const _mi=(document.querySelector(".mir-in")||{}).scrollTop||0;
   const a=document.activeElement, fid=a&&a.id; let ss=null,se=null;
   try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}
   const logScroll=document.getElementById("chat-log");
   const atBottom=!logScroll||logScroll.scrollHeight-logScroll.scrollTop-logScroll.clientHeight<40;
-  const _g=S.clients.length?groupOf(S.view)[0]:"";const _c=client();if(_c&&S.modLoaded&&!(S.modCfg&&S.modCfg.done)&&!S.tour&&!S.tourSeen){S.tour=1;S.tourSeen=true;S.tourSel=MODULES.filter(m=>m[5]).map(m=>m[0])}if(_c&&S.modLoaded&&S.modCfg&&S.modCfg.done&&!S.modCfg.uiTour&&!S.tour&&!S.uiTour&&!S.uiTourSeen){S.uiTour=1;S.uiTourSeen=true}root.innerHTML=(S.tour&&_c?tourHTML(_c):"")+uiTourHTML()+rail()+`<main class="main g-${_g} v-${S.view}" style="--bc:${_c?brandPal(_c)[0].hex:"var(--accent)"};--bc2:${_c?(brandPal(_c)[1]||brandPal(_c)[0]).hex:"var(--accent-hi)"}">${topbar()}${S.clients.length&&S.view!=="newclient"?subnav():""}${pauseBanner(_c)}${body()}</main>`;
+  const _g=S.clients.length?groupOf(S.view)[0]:"";const _c=client();if(_c&&S.modLoaded&&!(S.modCfg&&S.modCfg.done)&&!S.tour&&!S.tourSeen){S.tour=1;S.tourSeen=true;S.tourSel=MODULES.filter(m=>m[5]).map(m=>m[0])}if(_c&&S.modLoaded&&S.modCfg&&S.modCfg.done&&!S.modCfg.uiTour&&!S.tour&&!S.uiTour&&!S.uiTourSeen){S.uiTour=1;S.uiTourSeen=true}root.innerHTML=(S.tour&&_c?tourHTML(_c):"")+uiTourHTML()+rail()+`<main class="main g-${_g} v-${S.view}" style="--bc:${_c?brandPal(_c)[0].hex:"var(--accent)"};--bc2:${_c?(brandPal(_c)[1]||brandPal(_c)[0]).hex:"var(--accent-hi)"}">${topbar()}${S.clients.length&&S.view!=="newclient"?subnav():""}${pauseBanner(_c)}${body()}</main>${miradaSheet()}`;
   if(_c&&pausaDe(_c.id))root.querySelectorAll("main [data-act]").forEach(el=>{if(SPEND_ACTS.has(el.dataset.act)){el.disabled=true;el.title="Marca en pausa"}});
   if(S.uiTour)requestAnimationFrame(uiTourPlace);
   root.querySelectorAll("[data-draft]").forEach(el=>{const k=el.dataset.draft;if(k in S.drafts)el.value=S.drafts[k]});
   if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});try{if(ss!=null)el.setSelectionRange(ss,se)}catch(e){}}}
   if(atBottom) scrollChat();
-  try{if(Math.abs(window.scrollY-_sy)>2)window.scrollTo(0,_sy);const _m=document.querySelector("main.main");if(_m&&_ms)_m.scrollTop=_ms}catch(e){}
+  try{if(Math.abs(window.scrollY-_sy)>2)window.scrollTo(0,_sy);const _m=document.querySelector("main.main");if(_m&&_ms)_m.scrollTop=_ms;const _mn=document.querySelector(".mir-in");if(_mn&&_mi)_mn.scrollTop=_mi}catch(e){}
   drawPreviews();
   mountDesigns();
   if(S.view==="mockups"&&document.getElementById("studio-host"))mountStudio().catch(()=>{});else if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}
@@ -2693,7 +2749,7 @@ function postCard(p,c){
     ${w?`<div class="row" style="gap:6px;padding:10px 14px 0"><select id="pl-${esc(p.id)}" data-act-change="postLayout" data-id="${esc(p.id)}" aria-label="Diseño" style="flex:1;padding:6px 8px;font-size:12.5px">${Object.entries(LAYOUTS).map(([a,b])=>`<option value="${a}" ${(p.layout||"headline")===a?"selected":""}>${b}</option>`).join("")}</select><select id="pth-${esc(p.id)}" data-act-change="postTheme" data-id="${esc(p.id)}" aria-label="Fondo" style="flex:1;padding:6px 8px;font-size:12.5px">${Object.entries(THEMES).map(([a,b])=>`<option value="${a}" ${(p.theme||"brand")===a?"selected":""}>${b}</option>`).join("")}</select></div>`:""}`;
   const D=dzOf(p,c);const dz=!!D;const saved=hasDesign(p);const aiOk=S.sample&&!S.sampleOff&&w;const run=S.dzRun&&S.dzRun[p.id];
   const dzo=dzOpt(p,c);const hasPhoto=dz&&(D.auto||D.slides.some(x=>x.includes("{{PHOTO}}")));
-  const label=!dz?"":saved?(p.design.by==="mano"?"Diseño a mano":p.design.by==="parrilla"?"Diseño de la parrilla":"Diseño con IA · "+esc(DZ_STYLES[p.design.style]?.name||"")):esc((LAY_FAMS[D.style]||"")+(D.layout&&LAY[D.layout]?" · "+LAY[D.layout].name:""));
+  const label=!dz?"":saved?(p.design.by==="mano"?"Diseño a mano":p.design.by==="atencion"?"Ajustado para que se vea el mensaje":p.design.by==="parrilla"?"Diseño de la parrilla":"Diseño con IA · "+esc(DZ_STYLES[p.design.style]?.name||"")):esc((LAY_FAMS[D.style]||"")+(D.layout&&LAY[D.layout]?" · "+LAY[D.layout].name:""));
   const dzBar=w&&dz?`<div class="dzbar">${run?`<span class="hint dzrun"><i class="spin"></i> Diseñando una pieza única…</span>`:`${saved?"":`<div class="row" style="gap:6px;align-items:center"><select id="dzs-${esc(p.id)}" data-act-change="dzStyle" data-id="${esc(p.id)}" aria-label="Estilo de diseño" style="flex:1 1 130px;width:auto;padding:6px 8px;font-size:12.5px"><option value="auto" ${dzo.style==="auto"?"selected":""}>Automático (variado)</option>${Object.entries(LAY_FAMS).map(([f,fn])=>`<optgroup label="${esc(fn)}"><option value="${f}" ${dzo.style===f?"selected":""}>${esc(fn)}: variar</option>${Object.entries(LAY).filter(([,v])=>v.fam===f).map(([k2,v2])=>`<option value="${k2}" ${dzo.style===k2?"selected":""}>${esc(v2.name)}</option>`).join("")}</optgroup>`).join("")}</select><select id="dzh-${esc(p.id)}" data-act-change="dzSize" data-id="${esc(p.id)}" aria-label="Formato" style="flex:0 1 96px;width:auto;padding:6px 8px;font-size:12.5px">${Object.entries(DZ_SIZES).map(([h,l])=>`<option value="${h}" ${String(dzo.h)===h?"selected":""}>${l.split(" · ")[0]}</option>`).join("")}</select></div>`}
      <div class="row" style="gap:6px;align-items:center">${saved?`<button class="btn sm" data-act="dzUseTpl" data-id="${esc(p.id)}">Usar estilos de referencia</button>`:`<button class="btn sm" data-act="designAI" data-id="${esc(p.id)}" ${aiOk?"":"disabled"} title="La IA crea una composición nueva en el estilo elegido">${ic("spark")} Variante con IA</button>`}${!saved&&p.prevDesign?`<button class="btn ghost sm" data-act="dzRestore" data-id="${esc(p.id)}">Recuperar diseño anterior</button>`:""}${hasPhoto&&S.assets?`<label class="btn sm" for="dzp-${esc(p.id)}" style="cursor:pointer">${S.busyX==="dzp-"+p.id?"Subiendo…":(saved?p.design.photo:p.photo)?"Cambiar foto":"Subir foto"}</label><input type="file" id="dzp-${esc(p.id)}" data-id="${esc(p.id)}" accept="image/png,image/jpeg,image/webp" hidden>`:""}<span class="dzby">${label}${D.h===1440?" · 3:4":" · 4:5"}</span></div>`}</div>`:"";
   const isMail=/email|correo/i.test(String(p.channel||"")+" "+String(p.format||""));const mk=isMail?mailMockFor(p,c):null;
@@ -2714,7 +2770,7 @@ function postCard(p,c){
     ${postTags(p)}${postAdCard(p)}
     ${p.visual&&head?`<div class="note"><b>Dirección visual:</b> ${esc(p.visual)}</div>`:""}
     ${Array.isArray(p.changeLog)&&p.changeLog.length?`<div class="note"><b>Cambios pedidos (${p.changeLog.length}):</b>${p.changeLog.slice().reverse().map(h=>`<div style="margin-top:6px;white-space:pre-wrap"><span class="hint">${esc((h.name||(S.profiles[h.by]&&S.profiles[h.by].name)||"Equipo")+(h.at?" · "+fmtTs(h.at):""))}</span><br>${esc(h.txt)}</div>`).join("")}</div>`:p.comment?`<div class="note"><b>Cambios pedidos:</b> ${esc(p.comment)}</div>`:""}
-    ${media}
+    ${media}${dz?miradaChip(p):""}
     <span class="hint">${esc(by)}${p.createdAt?" · "+esc(fmtTs(p.createdAt)):""}</span></div>
    ${actions?`<div class="post-f">${actions}</div>`:""}</article>`;
 }
@@ -3028,6 +3084,91 @@ function mountDesigns(){
 function fitDesign(el){const st=el.shadowRoot&&el.shadowRoot.querySelector(".st");if(!st)return;const W=+getComputedStyle(el).getPropertyValue("--dw")||1080,H=+getComputedStyle(el).getPropertyValue("--dh")||1350;const w=el.clientWidth||300;const s=w/W;st.style.transform=`scale(${s})`;el.style.height=Math.round(H*s)+"px"}
 window.addEventListener("resize",()=>{if(S.uiTour)uiTourPlace()});
 let fitTimer=null;window.addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(()=>document.querySelectorAll(".dz").forEach(fitDesign),120)});
+
+/* ---------- ¿Dónde mira la gente? Atención predictiva con el servicio «mirada» de Brandloop ---------- */
+const MIRADA_URL=()=>String(localStorage.getItem("bl-mirada-url")||"http://127.0.0.1:8787").replace(/\/+$/,"");
+const miradaOk=()=>!V.enabled||V.user?.role==="admin";
+const mSafe=x=>String(x||"").replace(/[^A-Za-z0-9_.-]/g,"-").slice(0,80)||"x";
+const MIR_VISTAS=[["orden","Orden de la mirada","Los números son el orden en que la mirada recorre la pieza en los primeros segundos."],["calor","Mapa de calor","Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí."],["foco","Lo que se ve","Lo iluminado es lo que la gente alcanza a ver. Lo oscuro, casi nadie lo ve."],["original","Diseño","El diseño tal cual, sin nada encima."]];
+function miradaFormato(d){const n=d.slides.length,W=d.w||1080,H=d.h||1350;if(n>1)return "carrusel";if(H/W>1.6)return "historia_9x16";if(Math.abs(H-W)<10)return "feed_1x1";return "feed_4x5"}
+function miradaHTML(c,d){const doc=new DOMParser().parseFromString(`<div id="__r">${designSlideHTML(c,d,0)}</div>`,"text/html");const r=doc.getElementById("__r");r.querySelectorAll("img[data-logo-filter]").forEach(im=>{im.style.filter=im.getAttribute("data-logo-filter")});return r.innerHTML}
+function miradaPaso(ms){return ms<3500?"Tomando la foto del diseño…":ms<9000?"Calculando dónde mira la gente…":"Probando ajustes para que el mensaje se vea más…"}
+const mirRes=x=>x?{w:x.imagen.ancho,h:x.imagen.alto,fx:(x.fijaciones||[]).slice(0,5).map(f=>[Math.round(f.x),Math.round(f.y)])}:null;
+async function miradaRun(id){
+  const p=postV(id),c=client();const D=dzOf(p,c);if(!D||!c||!miradaOk())return;
+  S.mirada={id,cid:c.id,loading:true,t0:Date.now()};render();
+  const tick=setInterval(()=>{const m=S.mirada;if(!m||!m.loading||m.id!==id)return clearInterval(tick);const el=document.querySelector(".mir-paso");if(el)el.textContent=miradaPaso(Date.now()-m.t0)},800);
+  const body={proyecto:{cid:mSafe(c.id),pieza_id:mSafe(p.id),nombre:p.title||""},
+    fuente:{tipo:"diseno",html:miradaHTML(c,D),ancho:D.w||1080,alto:D.h||1350,fuentes:(D.fonts||[]).filter(u=>FONT_LINK_OK.test(u))},
+    formato:miradaFormato(D),marca:{nombre:c.name,paleta:brandPal(c).map(x=>x.hex.toUpperCase())},objetivo:{orden_esperado:["logo","titular","cta"]}};
+  try{const r=await fetch(MIRADA_URL()+"/v1/ciclo?vistas=1",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error("http "+r.status);const s=await r.json();if(!S.mirada||S.mirada.id!==id)return;
+    S.mirada={id,cid:c.id,rid:s.id,pz:mSafe(p.id),s,vista:"orden"};
+    const atencion={at:Date.now(),rid:s.id,pz:mSafe(p.id),lectura:s.lectura,a:mirRes(s.a),b:mirRes(s.b),prev:p.design||null};
+    const i=S.posts.findIndex(x=>x.id===id);if(i>=0)S.posts[i]={...S.posts[i],atencion};
+    write(()=>col("posts").doc(id).update({atencion}));
+  }catch(e){if(S.mirada&&S.mirada.id===id)S.mirada={id,cid:c.id,error:true}}
+  finally{clearInterval(tick);render()}
+}
+function miradaVer(id){const p=postV(id),c=client();const a=p&&p.atencion;if(!a||!c)return;S.mirada={id,cid:c.id,rid:a.rid,pz:a.pz,d:a,vista:"orden"};render()}
+function mirImg(m,lado,v){const x=m.s&&m.s[lado];const k=v==="orden"?"original":v;if(x&&x.vista)return x.vista[k];return `${MIRADA_URL()}/v1/reportes/${mSafe(m.cid)}/${m.pz}/${m.rid}/${lado}-${k==="original"?"original.png":k+".jpg"}`}
+function mirSvg(R){if(!R||!R.fx||!R.fx.length)return "";const r=Math.max(18,Math.min(R.w,R.h)*.034);
+  return `<svg viewBox="0 0 ${R.w} ${R.h}" aria-hidden="true"><polyline class="lin" points="${R.fx.map(f=>f.join(",")).join(" ")}" stroke-width="${(r*.18).toFixed(1)}" stroke-dasharray="${Math.round(r*.5)} ${Math.round(r*.45)}"/>${R.fx.map((f,i)=>`<circle cx="${f[0]}" cy="${f[1]}" r="${Math.round(r)}" stroke-width="${(r*.16).toFixed(1)}"/><text x="${f[0]}" y="${f[1]}" font-size="${Math.round(r*1.05)}">${i+1}</text>`).join("")}</svg>`}
+function miradaBody(m,p,c){
+  const src=m.s||m.d||{};const L=src.lectura||{};const A=m.s?mirRes(m.s.a):m.d.a,B=m.s?mirRes(m.s.b):m.d.b;const v=m.vista||"orden";const VV=MIR_VISTAS.find(x=>x[0]===v)||MIR_VISTAS[0];
+  const ico={bien:"✓",regular:"!",mal:"✕"};
+  const sem=(L.semaforo||[]).map(f=>{const n=f.despues!=null?f.despues:f.antes;const ant=f.despues!=null&&f.frase_antes&&f.frase_antes!==f.frase?`<div class="ant">Antes: ${esc(f.frase_antes)}</div>`:"";
+    return `<div class="mir-t ${esc(f.estado)}"><span class="ico" aria-hidden="true">${ico[f.estado]||"·"}</span><div><b>${esc(f.nombre)}</b><p>${esc(f.frase)}</p>${ant}</div><div class="n">${n}<small>de 100</small></div></div>`}).join("");
+  const fig=(lado,R)=>`<figure class="mir-fig ${v==="orden"?"orden":""}"><img src="${esc(mirImg(m,lado,v))}" alt="${lado==="a"?"Diseño original":"Versión ajustada"}" loading="lazy">${v==="orden"?mirSvg(R):""}</figure>`;
+  const lados=B?`<div class="mir-lados"><div class="mir-lado"><h4><span class="mir-tag">Antes</span>Diseño original</h4>${fig("a",A)}</div><div class="mir-lado"><h4><span class="mir-tag b">Después</span>Ajustada por Brandloop</h4>${fig("b",B)}</div></div>`
+    :`<div class="mir-lados uno"><div class="mir-lado">${fig("a",A)}</div></div>`;
+  const pasos=`<ol class="mir-pasos">${(L.orden||[]).map(o=>`<li><span class="k">${o.n}</span><div><b>${esc(o.nombre)}</b>${o.texto?`<span>«${esc(o.texto)}»</span>`:""}</div><em>${esc(o.cuando||"")}</em></li>`).join("")}</ol>`;
+  const rep=(B?`<div class="mir-ley2"><span><i style="background:var(--faint)"></i>Antes</span><span><i style="background:var(--accent)"></i>Después</span></div>`:"")+`<div class="mir-rep">${(L.reparto||[]).map(f=>B&&f.despues!=null?`<div class="mir-fila"><div class="nm">${esc(f.nombre)}<span>${f.antes} → <b>${f.despues}</b></span></div><div class="mir-bar a"><i style="width:${f.antes}%"></i></div><div class="mir-bar"><i style="width:${f.despues}%"></i></div></div>`:`<div class="mir-fila"><div class="nm">${esc(f.nombre)}<span><b>${f.antes}</b> de 100</span></div><div class="mir-bar"><i style="width:${f.antes}%"></i></div></div>`).join("")}</div>`;
+  const usado=p.design&&p.design.by==="atencion"&&p.design.rid===m.rid;
+  const cambios=B?`<div class="mir-dos"><section class="mir-box"><h3>Lo que cambió Brandloop</h3><p class="s">Sobre el mismo diseño, sin imágenes nuevas.</p><ul class="mir-list">${(L.cambios||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="mir-acc" style="margin-top:14px">${usado?`<span class="pill st-approved">Usando la versión ajustada</span><button class="btn ghost sm" data-act="miradaVolver">Volver al diseño original</button>`:`<button class="btn accent sm" data-act="miradaUsarB" ${S.busyX==="mir-b"?"disabled":""}>${S.busyX==="mir-b"?"Guardando…":"Usar la versión ajustada"}</button><span class="s">Reemplaza el diseño de esta pieza. Se puede volver atrás.</span>`}</div></section>
+     <section class="mir-box"><h3>Resultado</h3><p class="s">Antes y después, en miradas de cada 100.</p><div class="mir-res">${(L.resultado||[]).map(r=>`<div class="${r.sube?"sube":r.baja?"baja":""}">${esc(r.texto)}</div>`).join("")}</div>${(L.falta||[]).length?`<div class="mir-falta"><b>Todavía falta:</b> ${L.falta.map(esc).join(" ")}</div>`:""}</section></div>`
+    :L.nota_cambios?`<p class="s" style="color:var(--muted)">${esc(L.nota_cambios)}</p>`:"";
+  const probs=(L.problemas||[]).length?`<section class="mir-box"><h3>Lo que encontramos${B?" en el diseño original":""}</h3><p class="s">Comparado con lo que debe lograr una pieza de este formato.</p><ul class="mir-list prob">${L.problemas.map(x=>`<li class="${esc(x.gravedad)}">${esc(x.texto)}</li>`).join("")}</ul>${(L.consejos||[]).length?`<h3 style="margin-top:16px">Qué se puede hacer a mano</h3><ul class="mir-list">${L.consejos.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</section>`:"";
+  const rurl=`${MIRADA_URL()}/v1/reportes/${mSafe(m.cid)}/${m.pz}/${m.rid}`;
+  return `<div class="mir-h"><span class="mir-eyebrow">${ic("eye")} ¿Dónde mira la gente? · primeros ${esc(String(L.segundos||3))} s</span><span class="s">${esc(p.title||"")}${L.formato?" · "+esc(L.formato):""}</span><h2>${esc(L.titular||"")}</h2></div>
+   <div class="mir-sem">${sem}</div>
+   <section class="mir-box"><h3>Así la mira la gente</h3><p class="s">Cambia la vista para ver el recorrido, dónde se concentra la mirada o qué se alcanza a ver.</p>
+    <div class="mir-seg" role="group" aria-label="Vista">${MIR_VISTAS.map(([k,l])=>`<button data-act="miradaVista" data-v="${k}" aria-pressed="${k===v}">${l}</button>`).join("")}</div><p class="mir-ley">${esc(VV[2])}</p>${lados}</section>
+   <div class="mir-dos"><section class="mir-box"><h3>En qué orden lo ven${B?" (versión ajustada)":""}</h3><p class="s">Lo primero que se mira, lo segundo y así.</p>${pasos}</section><section class="mir-box"><h3>Cómo se reparten 100 miradas</h3><p class="s">De cada 100 veces que alguien mira la pieza, cuántas caen en cada cosa.</p>${rep}</section></div>
+   ${cambios}${probs}
+   <div class="mir-acc"><button class="btn sm" data-act="miradaRun" data-id="${esc(m.id)}">${ic("eye")} Medir de nuevo</button><a class="btn ghost sm" href="${esc(rurl)}" target="_blank" rel="noopener">Abrir reporte completo</a></div>
+   <p class="mir-aviso">${esc(L.aviso||"")}</p>`;
+}
+function miradaSheet(){const m=S.mirada;if(!m)return "";const c=client();const p=postV(m.id);if(!c||!p||c.id!==m.cid)return "";
+  let inner;
+  if(m.loading)inner=`<div class="mir-load"><div class="mir-eye">${ic("eye")}</div><h2>Midiendo dónde mira la gente</h2><p class="s mir-paso" aria-live="polite">${miradaPaso(Date.now()-m.t0)}</p><p class="s">Suele tardar menos de un minuto.</p></div>`;
+  else if(m.error)inner=`<div class="mir-load"><h2>No se pudo medir esta pieza</h2><p class="s">El motor de atención no respondió. Se enciende en la Mac de Brandloop con «mirada servir».</p><button class="btn" data-act="miradaRun" data-id="${esc(m.id)}">Intentar de nuevo</button></div>`;
+  else inner=miradaBody(m,p,c);
+  return `<div class="ofsheet mir" role="dialog" aria-modal="true" aria-label="Dónde mira la gente"><div class="adlb-bg" data-act="miradaClose"></div><div class="ofs-in mir-in"><button class="icbtn sm ofs-x" data-act="miradaClose" aria-label="Cerrar">×</button>${inner}</div></div>`}
+function miradaRestaurar(hb,c,D){
+  const doc=new DOMParser().parseFromString(`<div id="__r">${hb}</div>`,"text/html");const r=doc.getElementById("__r");const o=String(D.slides[0]||"");
+  const L1=logoFor(c,D.bg!=="light"),Ld=logoFor(c,false),Lo=logoFor(c,true);
+  r.querySelectorAll("img").forEach(im=>{const s=im.getAttribute("src")||"";
+    const ph=o.includes("{{LOGO}}")&&L1&&s===L1.url?"{{LOGO}}":o.includes("{{LOGO_DARK}}")&&Ld&&s===Ld.url?"{{LOGO_DARK}}":o.includes("{{LOGO_ON_DARK}}")&&Lo&&s===Lo.url?"{{LOGO_ON_DARK}}":o.includes("{{PHOTO}}")&&s===(D.photo||PHOTO_PH)?"{{PHOTO}}":null;
+    if(ph){im.setAttribute("src",ph);if(im.hasAttribute("data-logo-filter")){im.style.removeProperty("filter");im.removeAttribute("data-logo-filter")}}});
+  r.querySelectorAll("[data-bl-id]").forEach(e=>e.removeAttribute("data-bl-id"));return r.innerHTML}
+async function miradaUsarB(){const m=S.mirada;if(!m)return;const p=postV(m.id),c=client();const D=dzOf(p,c);if(!D)return;
+  let hb=m.s&&m.s.html_b;S.busyX="mir-b";render();
+  try{if(!hb){const r=await fetch(`${MIRADA_URL()}/v1/reportes/${mSafe(m.cid)}/${m.pz}/${m.rid}/datos`);hb=(await r.json()).html_b}
+    if(!hb)throw new Error("sin html_b");
+    const design={v:1,bg:D.bg==="light"?"light":"dark",w:D.w||1080,h:D.h||1350,fonts:(D.fonts||[]).filter(u=>FONT_LINK_OK.test(u)),slides:[miradaRestaurar(hb,c,D),...D.slides.slice(1).map(String)],by:"atencion",rid:m.rid,style:D.style||"",photo:D.photo||undefined,at:Date.now()};
+    if(!design.photo)delete design.photo;
+    const i=S.posts.findIndex(x=>x.id===m.id);if(i>=0)S.posts[i]={...S.posts[i],design};
+    await write(()=>col("posts").doc(m.id).update({design}),"Listo: la pieza usa la versión ajustada")}
+  catch(e){toast("No se pudo traer la versión ajustada.")}finally{S.busyX=null;render()}}
+function miradaVolver(){const m=S.mirada;if(!m)return;const p=S.posts.find(x=>x.id===m.id);if(!p||!p.atencion)return;const prev=p.atencion.prev||null;
+  const i=S.posts.indexOf(p);S.posts[i]={...p,design:prev};write(()=>col("posts").doc(m.id).update({design:prev}),"Volvió el diseño original");render()}
+function miradaChip(p){if(!miradaOk())return "";const a=p.atencion;const btn=`<button class="btn sm" data-act="miradaRun" data-id="${esc(p.id)}">${ic("eye")} ${a?"Medir de nuevo":"¿Dónde mira la gente?"}</button>`;
+  if(!a||!a.lectura)return `<div class="row" style="gap:6px">${btn}</div>`;
+  const sm=a.lectura.semaforo||[];const f=sm.find(x=>x.rol==="cta")||sm.find(x=>x.rol==="titular")||sm[0];
+  const txt=f?`${f.nombre}: ${f.despues!=null&&f.despues!==f.antes?f.antes+" → "+f.despues:(f.despues!=null?f.despues:f.antes)} de cada 100 miradas`:"Ver la medición";
+  return `<button class="mir-chip" data-act="miradaVer" data-id="${esc(p.id)}"><span class="mir-dot ${esc(f?f.estado:"")}"></span><span><b>Atención</b> · ${esc(txt)}</span><span class="s">Ver</span></button><div class="row" style="gap:6px">${btn}</div>`}
 
 /* export designs to PNG via html2canvas */
 async function renderDesignPNG(p,c,i){
@@ -6495,6 +6636,7 @@ const A={
   pf:b=>{S.pf=b.dataset.v;render()}, sf:b=>{S.sf=b.dataset.v;render()}, mf:b=>{S.mf=b.dataset.v;render()},
   cap:b=>{const id=b.dataset.id;S.openCap[id]=!S.openCap[id];const el=b.previousElementSibling&&b.previousElementSibling.classList.contains("cap")?b.previousElementSibling:(b.closest(".post-b")||document).querySelector(".cap");if(el){el.classList.toggle("open",!!S.openCap[id]);b.textContent=S.openCap[id]?"Ver menos":"Ver todo el texto"}else render()},
   goPost:b=>{S.view="posts";S.pf="all";S.sf="all";S.mf="all";render();document.getElementById("post-"+b.dataset.id)?.scrollIntoView({block:"center"})},
+  miradaRun:b=>miradaRun(b.dataset.id), miradaVer:b=>miradaVer(b.dataset.id), miradaClose:()=>{S.mirada=null;render()}, miradaVista:b=>{if(S.mirada){S.mirada.vista=b.dataset.v;render()}}, miradaUsarB:()=>miradaUsarB(), miradaVolver:()=>miradaVolver(),
   status:b=>{const s=b.dataset.s;const _p=S.posts.find(x=>x.id===b.dataset.id)||{};write(()=>col("posts").doc(b.dataset.id).update({status:s,decidedAt:Date.now(),decidedBy:myId()}),s==="approved"?"Post aprobado":"Marcado como publicado");logAct(s==="approved"?"post":"publicado",_p.title||b.dataset.id,{post:b.dataset.id})},
   askChg:b=>{S.changeFor=b.dataset.id;render();document.getElementById("chg-"+b.dataset.id)?.focus()},
   cancelChg:()=>{S.changeFor=null;render()},
