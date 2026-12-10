@@ -59,7 +59,7 @@ function hacerMundo(opc: { claves?: Partial<Record<N.Motor, boolean>>; tope?: nu
         const k = PLAN[planPaso++];
         // bl-agent con la marca en revisión escribe en el borrador (ver functions/bl-agent: destinoRevision)
         const destino = k === "research" ? `clients/${cid}/docs/research` : `clients/${cid}/docs/${k}`;
-        docs.set(N.borradorDe(cid, destino), { destino, paso: "plan", at: reloj, doc: { e: "cifrado-por-bl-agent" } });
+        docs.set(N.borradorDe(cid, destino), { destino, paso: "plan", at: reloj, doc: k === "research" ? { at: reloj, summary: "Resumen", model: "claude-sonnet-5-5", planError: "strategy: Claude 529 overloaded", plan: {} } : { e: "cifrado-por-bl-agent" } });
         return { ok: true, cid, step: k };
       }
       if (fn === "bl-escucha") {
@@ -132,6 +132,9 @@ test("recorrido completo: nombre, página y comentarios → marca lista tras la 
   for (const r of [`clients/${CID}/research/alta-identidad`, `clients/${CID}/research/alta-competencia-guatemala`, `clients/${CID}/competitors/alta-guatemala-rival-uno-guatemala`,
     `clients/${CID}/geo/alta-guatemala-claude`, `clients/${CID}/geo/alta-guatemala-gemini`, `clients/${CID}/docs/lectura_pagina`, `clients/${CID}/docs/lectura_redes`,
     `clients/${CID}/docs/strategy`, `clients/${CID}/docs/escucha`]) assert.ok(rutas.includes(r), "falta " + r);
+  // los campos de control (errores, modelo) no pasan a la marca
+  const inv = docs.get(`clients/${CID}/docs/research`);
+  assert.equal(inv.summary, "Resumen"); assert.ok(!("model" in inv) && !("planError" in inv));
   // la medición va cifrada con la llave de la marca y se abre con el mismo AAD que usa la app
   const geo = docs.get(`clients/${CID}/geo/alta-guatemala-claude`);
   const g = await d.descifrar(CID, geo.e, `clients/${CID}/geo`);

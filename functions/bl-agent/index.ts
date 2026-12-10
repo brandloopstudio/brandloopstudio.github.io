@@ -3,6 +3,7 @@
 // eventos, asociaciones y auditoría web. Investiga con la API de Claude + búsqueda web.
 // Cada llamada procesa UNA marca (la que tenga la investigación más vieja), para no pasar el tiempo límite.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { crearRevision } from "../_shared/revision.ts";
 import { jsonrepair } from "npm:jsonrepair@3.8.0";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -31,22 +32,24 @@ const PAUSA_MARCA = "Esta función no está disponible por ahora.";
 // respuesta cuando se pide una marca en pausa (quien llama es el cron o la admin)
 const enPausa = (cid: string) => json({ ok: false, cid, code: "paused", error: PAUSA_ADMIN });
 
-async function getDoc(path: string) {
+async function getRaw(path: string) {
   const { data } = await db.from("docs").select("data").eq("path", path).maybeSingle();
   return data ? data.data : null;
 }
-async function listCol(path: string) {
-  const { data } = await db.from("docs").select("path,data").eq("parent", path);
-  return (data || []).map((r: any) => ({ id: r.path.split("/").pop(), ...r.data }));
-}
-async function put(path: string, data: unknown) {
+async function putRaw(path: string, data: unknown) {
   const { error } = await db.from("docs").upsert({ path, parent: parentOf(path), data, updated_at: new Date().toISOString() });
   if (error) throw error;
 }
-async function merge(path: string, patch: Record<string, unknown>) {
-  const cur = (await getDoc(path)) || {};
-  await put(path, { ...cur, ...patch }); // conserva el campo cifrado "e" tal cual
-}
+
+// ---------- Revisión de Luisa (bl-alta) ----------
+// Mientras la marca es cliente nuevo en revisión, lo que escribe este agente para clients/<cid> queda en
+// alta/<cid>/borrador y la marca no lo ve hasta que Luisa lo aprueba (ver ../_shared/revision.ts).
+const REVISION = crearRevision({ get: getRaw, put: putRaw, list: async (parent) => ((await db.from("docs").select("path,data").eq("parent", parent)).data || []) as any }, "plan");
+const altaDe = REVISION.altaDe;
+const getDoc = REVISION.getDoc;
+const put = REVISION.put;
+const merge = REVISION.merge;
+async function listCol(path: string) { return await REVISION.listCol(path); }
 
 async function claude(prompt: string) {
   const body = JSON.stringify({
@@ -90,7 +93,7 @@ async function research(cid: string) {
   const events = await listCol(`clients/${cid}/events`);
   const today = new Date().toISOString().slice(0, 10);
   const prompt = `Eres el agente de investigación de Brandloop, una plataforma de marketing en Guatemala. Hoy es ${today}.
-${brief(c)}
+${brief(c)}${notasBloque(await notasLuisa(cid))}
 
 Investiga en la web (varias búsquedas, prioriza lo publicado en los últimos 14 días y fuentes de su país y región). Abre su sitio web para entender qué vende.
 Competidores que ya tenemos (no los repitas como nuevos): ${comps.map((x: any) => x.name).join("; ") || "ninguno"}.
@@ -243,6 +246,16 @@ function quarterGT() {
   return { label: `T${q + 1} ${y}`, months: [0, 1, 2].map((i) => M[q * 3 + i]), range: `${M[q * 3]}–${M[q * 3 + 2]} ${y}` };
 }
 
+// «Lo que sé de esta marca» (notas/<cid>): lo escribe Luisa, va cifrado con la llave de la marca.
+// Es dato de la agencia, no público: orienta el trabajo, pero no se cita como fuente ni se muestra como dato verificado.
+async function notasLuisa(cid: string) {
+  const d = await getRaw(`notas/${cid}`).catch(() => null);
+  if (!d?.e) return "";
+  const k = await brandKey(cid); if (!k) return "";
+  try { return String((await decJSON(k, d.e, `notas/${cid}`)).texto || "").slice(0, 3000); } catch (_) { return ""; }
+}
+const notasBloque = (t: string) => t ? `\nLo que sabe Luisa (agencia) de esta marca — dato de Luisa, NO es información pública: úsalo para orientar el trabajo, no lo cites como fuente ni lo presentes como dato verificado; si contradice una fuente pública, manda la fuente y anótalo:\n${t}\n` : "";
+
 async function ctxOf(cid: string, c: any) {
   const trends = await listCol(`clients/${cid}/trends`);
   const comps = await listCol(`clients/${cid}/competitors`);
@@ -251,8 +264,9 @@ async function ctxOf(cid: string, c: any) {
   const prods = (ps?.products || []).map((x: any) => `- ${x.name}${x.area ? " (" + x.area + ")" : ""}: ${x.tier === "now" ? "pautar ya" : x.tier === "content" ? "solo contenido" : "no comunicar aún"}${x.message ? " · mensaje: " + x.message : ""}`).join("\n");
   const fin = await readPriv(`clients/${cid}/docs/finance`).catch(() => null);
   const money = fin?.mktFixed ? `Presupuesto de marketing: Q${fin.mktFixed} al mes${fin.mktNote ? " (" + fin.mktNote + ")" : ""}. No propongas gastar más que eso.` : "";
+  const notas = await notasLuisa(cid);
   return `${brief(c)}
-${money}
+${money}${notasBloque(notas)}
 Productos de la marca (de sus historias por producto):
 ${prods || "- (aún no hay historias por producto; usa solo los productos de su sitio oficial)"}
 Tagline: ${c.tagline || "-"}
@@ -300,10 +314,7 @@ function planPrompt(k: string, c: any, ctx: string, cur?: any, monthName?: strin
 }
 
 
-async function hasRow(path: string) {
-  const { data } = await db.from("docs").select("path").eq("path", path).maybeSingle();
-  return !!data;
-}
+const hasRow = REVISION.hasRow;
 // qué le toca a esta marca ahora: primero lo que falta, luego lo que ya venció
 async function nextJob(cid: string) {
   const res = (await getDoc(`clients/${cid}/docs/research`)) || {};
@@ -477,6 +488,9 @@ Deno.serve(async (req) => {
     const ids = cid ? [cid] : all;
     const waiting: string[] = [];
     for (const id of ids) {
+      // cliente nuevo en alta: el plan se arma cuando bl-alta lo abre (después de identificar y de la competencia)
+      const al = await altaDe(id);
+      if (al?.revision && !al.plan_abierto) continue;
       const job = await nextJob(id);
       if (!job) continue;
       if (job.kind !== "research" && job.k !== "webaudit" && job.k !== "associations" && !ak[id]?.w) { waiting.push(id); continue; }
@@ -496,7 +510,8 @@ Deno.serve(async (req) => {
   if (!cid) {
     // la marca con la investigación más vieja (y que no se haya hecho en las últimas 20 horas)
     const { data } = await db.from("docs").select("path").eq("parent", "clients");
-    const ids = (data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id));
+    const ids0 = (data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id));
+    const ids: string[] = []; for (const id of ids0) if (!(await altaDe(id))?.revision) ids.push(id); // clientes nuevos: los lleva bl-alta
     const ages = await Promise.all(ids.map(async (id: string) => ({ id, at: ((await getDoc(`clients/${id}/docs/research`)) || {}).at || 0 })));
     const next = ages.filter((x) => now() - x.at > 20 * 3600e3).sort((a, b) => a.at - b.at)[0];
     if (!next) return json({ done: true });

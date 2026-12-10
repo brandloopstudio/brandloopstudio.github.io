@@ -100,7 +100,8 @@ async function borrar(d: Deps, cid: string, path: string) {
 const ALTA = (cid: string) => `alta/${cid}`;
 const BORR = (cid: string) => `alta/${cid}/borrador`;
 /** nombre del borrador de un documento de destino: clients/x/competitors/a → alta/x/borrador/competitors~a */
-export const borradorDe = (cid: string, destino: string) => `${BORR(cid)}/${(destino === `clients/${cid}` ? "_marca" : destino.slice(`clients/${cid}/`.length)).replace(/\//g, "~")}`;
+// (la ficha de la marca, clients/<cid>, se guarda como parche por paso para que dos pasos no se pisen)
+export const borradorDe = (cid: string, destino: string, paso = "") => `${BORR(cid)}/${(destino === `clients/${cid}` ? "_marca~" + (slug(paso) || "x") : destino.slice(`clients/${cid}/`.length)).replace(/\//g, "~")}`;
 
 // ---------------------------------------------------------------- lo que ve la marca no nombra a Claude
 // Los nombres de las IA pueden aparecer como lo que se mide (campo `engine`) o como dato de terceros con su
@@ -138,7 +139,7 @@ async function guardarBorrador(d: Deps, cid: string, b: Borrador) {
   } else if (b.doc !== undefined) fila.doc = b.doc;
   if (b.parche) fila.parche = b.parche;
   if (b.parche_privado) fila.parche_privado = b.parche_privado;
-  await escribir(d, cid, borradorDe(cid, b.destino), fila);
+  await escribir(d, cid, borradorDe(cid, b.destino, b.paso), fila);
 }
 export async function borradoresDe(d: Deps, cid: string, paso?: string) {
   const filas = await d.base.list(BORR(cid));
@@ -511,6 +512,9 @@ async function guardarLectura(d: Deps, a: Alta, p: Paso, r: any, doc: string, fu
 }
 
 // ---------------------------------------------------------------- decisiones de Luisa
+// campos de control que las funciones dejan en documentos abiertos (errores, modelo usado): no pasan a la marca
+const INTERNOS = new Set(["error", "errorAt", "planError", "planErrorAt", "planFails", "model"]);
+export const sinInternos = (doc: any) => doc && typeof doc === "object" && !Array.isArray(doc) && !doc.e ? Object.fromEntries(Object.entries(doc).filter(([k]) => !INTERNOS.has(k))) : doc;
 function recalcular(a: Alta) {
   if (a.pasos.every((x) => RESUELTO.has(x.estado))) { a.estado = "lista"; a.revision = false; }
   else if (a.estado === "lista") { a.estado = "revision"; a.revision = true; }
@@ -534,7 +538,7 @@ export async function aprobar(d: Deps, cid: string, pasoId: string, por: string,
     for (const f of await borradoresDe(d, cid, id)) {
       const b = f.data;
       if (b.parche || b.parche_privado) await aplicarParcheMarca(d, cid, b.parche, b.parche_privado);
-      else await escribir(d, cid, b.destino, b.doc);
+      else await escribir(d, cid, b.destino, sinInternos(b.doc));
       await borrar(d, cid, f.path);
     }
     p.estado = "aprobado"; p.decidio = { por, at: d.ahora(), ...(extra.cita ? { cita: extra.cita } : {}) };
