@@ -10,7 +10,8 @@ const A_MODEL = Deno.env.get("BL_GEO_MODEL") || Deno.env.get("BL_MODEL") || "cla
 const X_MODEL = Deno.env.get("BL_GEO_EXTRACT_MODEL") || "claude-haiku-5-5";
 const G_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
 const O_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-5";
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-agent-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const AGENT_KEY = Deno.env.get("AGENT_KEY") || "";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 const err = (code: string, message = "", s = 200) => json({ error: { code, message } }, s);
 const clean = (s: unknown, n: number) => String(s ?? "").slice(0, n);
@@ -25,6 +26,8 @@ const PAUSA_ADMIN = "Marca en pausa: Brandloop no corre procesos ni llama APIs p
 const PAUSA_MARCA = "Esta función no está disponible por ahora.";
 
 async function member(req: Request) {
+  // la cadena de alta (bl-alta) entra con la llave de los agentes, sin sesión de una persona
+  if (AGENT_KEY && req.headers.get("x-agent-key") === AGENT_KEY) return { uname: "auto", role: "admin", brands: [], disabled: false, auto: true };
   const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!jwt) return null;
   const { data } = await db.auth.getUser(jwt); if (!data?.user) return null;

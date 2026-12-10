@@ -7,6 +7,7 @@
 // Guarda todo cifrado con la llave de la marca en clients/{cid}/docs/escucha; la app lo muestra como tablero.
 // Regla de Brandloop: nada inventado. Cada mención tiene enlace y fecha; lo que no se pudo revisar se dice.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { crearRevision } from "../_shared/revision.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const A_KEY = Deno.env.get("ANTHROPIC_API_KEY") || "";
@@ -46,6 +47,8 @@ const REDES_DOM: [string, string][] = [["facebook.com", "facebook"], ["fb.watch"
 // ---------- base y cifrado (igual que bl-nightly) ----------
 async function getDoc(path: string) { const { data } = await db.from("docs").select("data").eq("path", path).maybeSingle(); return data ? data.data : null; }
 async function put(path: string, data: unknown) { const { error } = await db.from("docs").upsert({ path, parent: parentOf(path), data, updated_at: new Date().toISOString() }); if (error) throw new Error(error.message); }
+// Cliente nuevo en revisión (bl-alta): el tablero queda en alta/<cid>/borrador hasta que Luisa lo aprueba.
+const REVISION = crearRevision({ get: getDoc, put, list: async (parent) => ((await db.from("docs").select("path,data").eq("parent", parent)).data || []) as any }, "escucha");
 const te = new TextEncoder(), td = new TextDecoder();
 const ub64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 function b64(u: Uint8Array) { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, Array.from(u.subarray(i, i + 0x8000))); return btoa(s); }
@@ -254,7 +257,7 @@ Deno.serve(async (req) => {
       const cids = ((await db.from("docs").select("path").eq("parent", "clients")).data || []).map((r: any) => r.path.split("/")[1]);
       const st = Object.fromEntries(((await db.from("docs").select("path,data").like("path", "escucha/%")).data || []).map((r: any) => [r.path.split("/")[1], r.data]));
       const due = [];
-      for (const c of cids) { const e: any = st[c] || {}; if (e.off || (e.corriendo && Date.now() - e.corriendo < 400e3) || (e.at && Date.now() - e.at < 7 * 864e5) || (e.errAt && Date.now() - e.errAt < 864e5)) continue; if (await marcaEnPausa(c)) continue; due.push([c, e.at || 0]); }
+      for (const c of cids) { const e: any = st[c] || {}; if (e.off || (e.corriendo && Date.now() - e.corriendo < 400e3) || (e.at && Date.now() - e.at < 7 * 864e5) || (e.errAt && Date.now() - e.errAt < 864e5)) continue; if (await marcaEnPausa(c)) continue; if ((await REVISION.altaDe(c))?.revision) continue; /* cliente nuevo: la primera corrida la pide bl-alta */ due.push([c, e.at || 0]); }
       due.sort((a: any, z: any) => a[1] - z[1]); if (!due.length) return json({ ok: true, nada: true });
       cid = String(due[0][0]);
     }
@@ -270,14 +273,14 @@ Deno.serve(async (req) => {
     if (!m.auto && !body.force && est.at && Date.now() - est.at < ESPERA_H * 3600e3) return json({ ok: true, reciente: true, at: est.at });
     if (est.corriendo && Date.now() - est.corriendo < 400e3) return json({ ok: true, corriendo: true });
     await put(`escucha/${cid}`, { ...est, corriendo: Date.now() });
-    const path = `clients/${cid}/docs/escucha`, raw = await getDoc(path);
+    const path = `clients/${cid}/docs/escucha`, raw = await REVISION.getDoc(path);
     let prev: any = null; if (raw?.e) { try { prev = await dec(b.key, raw.e, AAD(cid)); } catch (_) { prev = null; } }
     // si cambiaron los países, se busca otra vez desde el inicio para los nuevos
     if (prev && b.countries.map((p: string) => PAIS[normC(p)]?.iso).some((p: string) => !prev.paises.includes(p))) prev = { ...prev, hasta: null };
     const tarea = (async () => {
       try {
         const out = await correr(cid, b, prev);
-        await put(path, { e: await enc(b.key, out, AAD(cid)) });
+        await REVISION.put(path, { e: await enc(b.key, out, AAD(cid)) });
         await put(`escucha/${cid}`, { at: Date.now(), nuevas: out.ultima.nuevas, usd: out.ultima.usd, corriendo: 0 });
       } catch (e) { await put(`escucha/${cid}`, { ...est, corriendo: 0, error: String((e as Error).message).slice(0, 200), errAt: Date.now() }); }
     })();

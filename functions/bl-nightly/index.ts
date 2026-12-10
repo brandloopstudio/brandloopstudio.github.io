@@ -109,6 +109,8 @@ async function plan(day: string, onlyCid?: string, dry = false, cap = MAX_USD) {
   for (const cid of cids) {
     // marca en pausa: no se le arma ningún trabajo ni cuenta contra el tope de la noche
     if (enPausa.has(cid)) { notes[cid] = PAUSA_ADMIN; continue; }
+    // cliente nuevo en revisión (bl-alta): la cadena de alta hace sus mediciones; la noche entra cuando Luisa termina de aprobar
+    if ((await getDoc(`alta/${cid}`))?.revision === true) { notes[cid] = "Cliente nuevo en revisión: lo lleva la cadena de alta."; continue; }
     const b = await brand(cid); if (!b) continue;
     if ((b as any).locked) { notes[cid] = "La marca no le ha dado su llave a los agentes."; continue; }
     if ((b as any).off) { notes[cid] = "La revisión de cada noche está apagada para esta marca."; continue; }
