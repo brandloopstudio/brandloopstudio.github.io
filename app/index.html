@@ -1190,6 +1190,7 @@ html.of-open,html.of-open body{overflow:hidden}
 .mir-res .sube{background:color-mix(in srgb,var(--ok) 13%,transparent)}.mir-res .sube:before{content:"↑ ";color:var(--ok)}.mir-res .baja:before{content:"↓ ";color:var(--warn)}
 .mir-falta{margin-top:10px;padding:10px 13px;border-radius:12px;background:color-mix(in srgb,var(--warn) 14%,transparent);font-size:13.5px}
 .mir-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mir-acc .s{color:var(--muted);font-size:12.5px}
+.mir-que{border:1px solid var(--line);border-radius:14px;background:var(--inner);margin:0 0 14px}.mir-que summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:14px;list-style:none}.mir-que summary::-webkit-details-marker{display:none}.mir-que summary::before{content:"?";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;margin-right:8px}.mir-que>div{padding:0 16px 14px;font-size:13.5px;line-height:1.55;color:var(--muted)}.mir-que p{margin:0 0 8px}.mir-que ul{margin:0;padding-left:18px;display:grid;gap:5px}.mir-que b{color:var(--text,inherit)}
 .mir-aviso{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
 .mir-load{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:48px 10px}
 .mir-load .s{color:var(--muted);font-size:13.5px}
@@ -3114,6 +3115,11 @@ function miradaVer(id){const p=postV(id),c=client();const a=p&&p.atencion;if(!a|
 function mirImg(m,lado,v){const x=m.s&&m.s[lado];const k=v==="orden"?"original":v;if(x&&x.vista)return x.vista[k];return `${MIRADA_URL()}/v1/reportes/${mSafe(m.cid)}/${m.pz}/${m.rid}/${lado}-${k==="original"?"original.png":k+".jpg"}`}
 function mirSvg(R){if(!R||!R.fx||!R.fx.length)return "";const r=Math.max(18,Math.min(R.w,R.h)*.034);
   return `<svg viewBox="0 0 ${R.w} ${R.h}" aria-hidden="true"><polyline class="lin" points="${R.fx.map(f=>f.join(",")).join(" ")}" stroke-width="${(r*.18).toFixed(1)}" stroke-dasharray="${Math.round(r*.5)} ${Math.round(r*.45)}"/>${R.fx.map((f,i)=>`<circle cx="${f[0]}" cy="${f[1]}" r="${Math.round(r)}" stroke-width="${(r*.16).toFixed(1)}"/><text x="${f[0]}" y="${f[1]}" font-size="${Math.round(r*1.05)}">${i+1}</text>`).join("")}</svg>`}
+const MIR_QUE=`<details class="mir-que"><summary>¿Qué es esto y cómo se lee?</summary><div>
+  <p>Brandloop mira el diseño como lo vería una persona en los <b>primeros 3 segundos</b>: qué ve primero, qué ve después y qué casi no ve. Si el botón o el logo se pierden, mueve, agranda o resalta lo que hace falta y vuelve a medir. Así se sabe, antes de pagar pauta, si el mensaje se va a ver.</p>
+  <ul><li><b>«5 de cada 100 miradas»</b>: si 100 personas ven la pieza, unas 5 se fijan en eso. Para el botón, lo ideal es 10 o más.</li>
+  <li><b>Verde</b> se ve bien · <b>amarillo</b> se ve poco · <b>rojo</b> casi nadie lo ve.</li>
+  <li>No usa cámaras ni personas reales: es una estimación con un modelo entrenado con miles de estudios de cómo mira la gente. No mide clics ni ventas; eso se confirma con los resultados de la pauta.</li></ul></div></details>`;
 function miradaBody(m,p,c){
   const src=m.s||m.d||{};const L=src.lectura||{};const A=m.s?mirRes(m.s.a):m.d.a,B=m.s?mirRes(m.s.b):m.d.b;const v=m.vista||"orden";const VV=MIR_VISTAS.find(x=>x[0]===v)||MIR_VISTAS[0];
   const ico={bien:"✓",regular:"!",mal:"✕"};
@@ -3133,6 +3139,7 @@ function miradaBody(m,p,c){
   const rurl=`${MIRADA_URL()}/v1/reportes/${mSafe(m.cid)}/${m.pz}/${m.rid}`;
   return `<div class="mir-h"><span class="mir-eyebrow">${ic("eye")} ¿Dónde mira la gente? · primeros ${esc(String(L.segundos||3))} s</span><span class="s">${esc(p.title||"")}${L.formato?" · "+esc(L.formato):""}</span><h2>${esc(L.titular||"")}</h2></div>
    <div class="mir-sem">${sem}</div>
+   ${MIR_QUE}
    <section class="mir-box"><h3>Así la mira la gente</h3><p class="s">Cambia la vista para ver el recorrido, dónde se concentra la mirada o qué se alcanza a ver.</p>
     <div class="mir-seg" role="group" aria-label="Vista">${MIR_VISTAS.map(([k,l])=>`<button data-act="miradaVista" data-v="${k}" aria-pressed="${k===v}">${l}</button>`).join("")}</div><p class="mir-ley">${esc(VV[2])}</p>${lados}</section>
    <div class="mir-dos"><section class="mir-box"><h3>En qué orden lo ven${B?" (versión ajustada)":""}</h3><p class="s">Lo primero que se mira, lo segundo y así.</p>${pasos}</section><section class="mir-box"><h3>Cómo se reparten 100 miradas</h3><p class="s">De cada 100 veces que alguien mira la pieza, cuántas caen en cada cosa.</p>${rep}</section></div>
