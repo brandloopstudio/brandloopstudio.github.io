@@ -4,938 +4,646 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Su plan de marketing · Brandloop</title>
-<meta property="og:title" content="Cuéntenos de su empresa">
-<meta property="og:description" content="Llene este formulario y en 24 horas estará su plan de marketing.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#FF6A00">
-<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-</head>
-<body>
+<title>Cuéntenos de su empresa · Brandloop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: una columna. Pestaña Formulario: lo que llena el cliente y envía. Pestaña Equipo: la propuesta para sí o no y el plan con las cuentas. */
+/* Formulario de inicio de Brandloop, versión 3 (28 nov 2026). Lo llena la marca al entrar por primera vez,
+   o Luisa con la marca desde «Agregar cliente». Sin pestaña de equipo: la propuesta se ve en Clientes nuevos. */
 :root{
-  --bg:#F5F3F0; --panel:#FFFFFF; --ink:#15171D; --soft:#5E5A55; --line:#E4DFD9; --line-2:#CDC6BD; --field:#FFFFFF;
-  --accent:#FF6A00; --accent-deep:#9A3A0A; --accent-wash:#FFF0E3; --on-accent:#15171D;
-  --ok:#1E7A4C; --ok-wash:#E4F4EB; --no:#A23B2A; --no-wash:#FBE9E5; --falta-bg:#FFF6D6; --falta-ink:#7A5200;
-  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#F6F2EC;--panel:#FFFFFF;--ink:#16181E;--soft:#6A645C;--line:#E7E0D6;--line2:#D3CABD;--field:#FFFFFF;
+  --acc:#FF6A00;--acc2:#FF8A2B;--accDeep:#A8420A;--wash:#FFF1E4;--wash2:#FFE3CA;--onacc:#16181E;
+  --ok:#1E7A4C;--okw:#E3F3EA;--warn:#8A5A00;--warnw:#FFF5D6;
+  --r:16px;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sh:0 1px 2px rgba(22,24,30,.04),0 12px 32px -12px rgba(22,24,30,.12);
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#15171D; --panel:#1E2128; --ink:#F3EFEA; --soft:#A9A39B; --line:#33363F; --line-2:#4A4E59; --field:#15171D;
-  --accent:#FF7A1A; --accent-deep:#FFB057; --accent-wash:#33241A; --on-accent:#15171D;
-  --ok:#5CCB93; --ok-wash:#1D3329; --no:#F08B78; --no-wash:#3A211D; --falta-bg:#3A3118; --falta-ink:#F2CF73; color-scheme:dark } }
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121318;--panel:#1C1E25;--ink:#F4EFE8;--soft:#A7A097;--line:#2E313A;--line2:#454956;--field:#15161C;
+  --acc:#FF7A1A;--acc2:#FF9A45;--accDeep:#FFB36B;--wash:#2D2016;--wash2:#3D2A1A;--onacc:#16181E;
+  --ok:#5CCB93;--okw:#1B3127;--warn:#F2CF73;--warnw:#352D16;--sh:0 1px 2px rgba(0,0,0,.3),0 12px 32px -12px rgba(0,0,0,.5);color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#15171D; --panel:#1E2128; --ink:#F3EFEA; --soft:#A9A39B; --line:#33363F; --line-2:#4A4E59; --field:#15171D;
-  --accent:#FF7A1A; --accent-deep:#FFB057; --accent-wash:#33241A; --on-accent:#15171D;
-  --ok:#5CCB93; --ok-wash:#1D3329; --no:#F08B78; --no-wash:#3A211D; --falta-bg:#3A3118; --falta-ink:#F2CF73; color-scheme:dark }
-
+  --bg:#121318;--panel:#1C1E25;--ink:#F4EFE8;--soft:#A7A097;--line:#2E313A;--line2:#454956;--field:#15161C;
+  --acc:#FF7A1A;--acc2:#FF9A45;--accDeep:#FFB36B;--wash:#2D2016;--wash2:#3D2A1A;--onacc:#16181E;
+  --ok:#5CCB93;--okw:#1B3127;--warn:#F2CF73;--warnw:#352D16;--sh:0 1px 2px rgba(0,0,0,.3),0 12px 32px -12px rgba(0,0,0,.5);color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
-.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em}
-.brand svg{width:34px;height:20px}
-.top p{margin:0;color:var(--soft);font-size:13.5px;max-width:64ch}
-.tabs{display:inline-flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
-.tabs button{border:0;background:transparent;color:var(--soft);font:600 13.5px var(--font);padding:8px 16px;border-radius:999px;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
-.cols>*{width:100%}
-.form{max-width:720px}.equipo{max-width:820px;display:flex;flex-direction:column;gap:18px;min-width:0}
-body[data-tab="form"] .equipo{display:none}
-body[data-tab="plan"] .form{display:none}
-#verTodo{display:none}
-body.solo-plan .cols{grid-template-columns:minmax(0,1fr)}
-body.solo-plan .form{display:none}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
 
-.form{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:36px 44px 0;display:flex;flex-direction:column;gap:30px;min-width:0}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+/* barra lateral con los pasos */
+.lado{position:sticky;top:0;height:100vh;padding:32px 26px;display:flex;flex-direction:column;gap:28px;border-right:1px solid var(--line);background:linear-gradient(180deg,var(--wash) 0%,transparent 55%)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.logo svg{width:36px;height:22px}
+.saludo h1{margin:0 0 6px;font-size:22px;line-height:1.2;letter-spacing:-.02em}
+.saludo p{margin:0;color:var(--soft);font-size:13.5px}
+.pasos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.pasos button{width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:9px 10px;border-radius:12px;cursor:pointer;text-align:left;color:var(--soft);font-weight:600;font-size:14px;transition:background .15s,color .15s}
+.pasos button:hover{background:var(--panel);color:var(--ink)}
+.pasos .num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid var(--line2);background:var(--panel);transition:all .2s}
+.pasos .hecho .num{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pasos .aqui{background:var(--panel);color:var(--ink);box-shadow:var(--sh)}
+.pasos .aqui .num{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.lado .pie{margin-top:auto;font-size:12.5px;color:var(--soft);display:flex;flex-direction:column;gap:6px}
+.lado .pie b{color:var(--ink);font-weight:600}
+.guardado{display:inline-flex;align-items:center;gap:6px}
+.guardado::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
 
-/* pasos: una barra fina de siete tramos */
-.steps{display:flex;gap:5px;list-style:none;margin:0;padding:0}
-.steps li{flex:1;min-width:0}
-.steps button{display:block;width:100%;border:0;background:transparent;padding:8px 0;cursor:pointer}
-.steps button::before{content:"";display:block;height:4px;border-radius:4px;background:var(--line)}
-.steps .hecho::before{background:var(--line-2)}
-.steps .aqui::before{background:var(--accent)}
-.steps i,.steps span{display:none}
+/* contenido */
+.main{padding:40px clamp(16px,5vw,72px) 0;display:flex;flex-direction:column;align-items:center}
+.barra{display:none}
+.agencia{width:100%;max-width:760px;margin-bottom:16px;background:var(--warnw);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:600}
+.hoja{width:100%;max-width:760px;flex:1;display:flex;flex-direction:column}
+.paso{animation:entra .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.eti{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accDeep);margin-bottom:10px}
+.paso>h2{margin:0 0 8px;font-size:clamp(26px,3.4vw,34px);line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
+.paso>.intro{margin:0 0 30px;color:var(--soft);font-size:15.5px;max-width:60ch}
+.caja{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px 26px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:20px;margin-bottom:18px}
+.caja>h3{margin:0;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.caja>h3 .opc,.opc{font-size:12px;font-weight:600;color:var(--soft);background:var(--bg);border-radius:99px;padding:2px 9px;letter-spacing:0}
+.caja>.ayuda{margin:-12px 0 0;color:var(--soft);font-size:13.5px}
+.fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.campo{display:flex;flex-direction:column;gap:7px;min-width:0;font-weight:600;font-size:13.5px}
+.campo small{font-weight:400;color:var(--soft);font-size:12.5px}
+input[type=text],input[type=number],input[type=search],select,textarea{width:100%;min-width:0;height:46px;padding:0 13px;border:1px solid var(--line2);border-radius:11px;background:var(--field);font-weight:500;font-size:15px;transition:border-color .15s,box-shadow .15s}
+textarea{height:auto;min-height:84px;padding:11px 13px;line-height:1.5;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--soft);opacity:.65;font-weight:400}
+input:hover,select:hover,textarea:hover{border-color:var(--soft)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px var(--wash2)}
+button:focus-visible,label:focus-within>.chip,.tipo:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 
-.ej{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;color:var(--soft);font-size:13px;margin-top:-14px}
-.ej .link{color:var(--soft);white-space:nowrap}
+/* tarjetas de tipo */
+.tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tipo{position:relative;cursor:pointer;border:1.5px solid var(--line);background:var(--panel);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s,box-shadow .15s;box-shadow:var(--sh)}
+.tipo:hover{border-color:var(--line2);transform:translateY(-2px)}
+.tipo input{position:absolute;opacity:0;pointer-events:none}
+.tipo .ic{width:44px;height:44px;border-radius:12px;background:var(--wash);display:grid;place-items:center;color:var(--accDeep);transition:background .15s,color .15s}
+.tipo .ic svg{width:24px;height:24px}
+.tipo b{font-size:16px;letter-spacing:-.01em}
+.tipo em{font-style:normal;color:var(--soft);font-size:13px;line-height:1.45}
+.tipo:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 3px var(--wash2),var(--sh)}
+.tipo:has(input:checked) .ic{background:var(--acc);color:var(--onacc)}
 
-/* cada paso: encabezado y bloques con título */
-.paso{display:flex;flex-direction:column}
-.paso::before{content:"Paso " attr(data-n) " de 7";font-size:13px;font-weight:600;color:var(--soft);margin-bottom:10px}
-.paso h2{font-size:28px;line-height:1.15;margin:0 0 8px;letter-spacing:-.025em;text-wrap:balance}
-.paso>p{margin:0;color:var(--soft);font-size:14.5px;max-width:58ch}
-.bloque{display:flex;flex-direction:column;gap:20px;margin-top:40px}
-.paso>p+.bloque{margin-top:30px}
-.bloque>h3{margin:0 0 -4px;font-size:17px;font-weight:700;letter-spacing:-.01em}
-.bloque>h3 small{display:block;font-weight:400;font-size:13px;color:var(--soft);letter-spacing:0;margin-top:2px}
-.fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}
-.fila.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
-.fila.dea{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end}
-.fila.dea>b{font-size:18px;color:var(--soft);line-height:46px}
-label.c{display:flex;flex-direction:column;gap:8px;font-weight:500;font-size:13.5px;line-height:1.35;min-width:0}
-label.c small{font-weight:400;color:var(--soft);font-size:12.5px;display:block}
-label.c>input,label.c>select,label.c>textarea,label.c>.pre{margin-top:auto}
-input[type=text],input[type=number],textarea,select{font:400 15px var(--font);color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:10px;padding:0 12px;height:46px;width:100%;min-width:0;transition:border-color .12s,box-shadow .12s}
-textarea{resize:vertical;height:auto;min-height:76px;padding:11px 12px;line-height:1.5}
-input::placeholder,textarea::placeholder{color:var(--soft);opacity:.7}
-input[type=text]:hover,input[type=number]:hover,textarea:hover,select:hover{border-color:var(--soft)}
-input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}
-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.pre{display:flex;align-items:stretch;border:1px solid var(--line-2);border-radius:10px;background:var(--field);overflow:hidden;transition:border-color .12s,box-shadow .12s}
-.pre i{font-style:normal;font-weight:500;color:var(--soft);display:grid;place-items:center;padding:0 0 0 12px}
-.pre input,.pre input:focus{border:0;border-radius:0;box-shadow:none;padding-left:6px}
-.pre:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}
-label.c.linea{flex-direction:row;align-items:center;justify-content:space-between;gap:20px}
-label.c.linea input{width:92px;flex:none;text-align:center;margin:0}
-fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
-legend{font-weight:500;font-size:13.5px;padding:0;margin-bottom:8px}
-legend small{font-weight:400;color:var(--soft);font-size:12.5px;display:block}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chips label{cursor:pointer}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chips label{cursor:pointer;position:relative}
 .chips input{position:absolute;opacity:0;pointer-events:none}
-.chips span{display:inline-block;border:1px solid var(--line-2);background:var(--field);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;transition:border-color .12s,background .12s}
-.chips label:hover span{border-color:var(--ink)}
-.chips input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--panel)}
-.chips input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line2);background:var(--field);border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;transition:all .15s}
+.chips label:hover .chip{border-color:var(--ink)}
+.chips input:checked+.chip{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chips input:checked+.chip::before{content:"✓";font-size:12px}
 
-.nav{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border-top:1px solid var(--line);margin:14px -44px 0;padding:18px 44px;border-radius:0 0 18px 18px}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 14.5px var(--font);padding:0 20px;height:46px;border-radius:12px;cursor:pointer}
-.btn:hover:not(:disabled){border-color:var(--ink)}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);padding-inline:30px}
-.btn.pri:hover:not(:disabled){filter:brightness(1.06);border-color:var(--accent)}
-.btn:disabled{opacity:.4;cursor:default}
-.util{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-.link{border:0;background:none;padding:0;color:var(--accent-deep);font:600 13px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* opciones grandes (modo de trabajo) */
+.modos{display:grid;gap:10px}
+.modo{cursor:pointer;position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--field);transition:border-color .15s}
+.modo:hover{border-color:var(--line2)}
+.modo input{position:absolute;opacity:0;pointer-events:none}
+.modo .bola{grid-row:span 2;width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);margin-top:2px;transition:all .15s}
+.modo b{font-size:15px}
+.modo span{color:var(--soft);font-size:13.5px}
+.modo:has(input:checked){border-color:var(--acc);background:var(--wash)}
+.modo:has(input:checked) .bola{border:7px solid var(--acc)}
 
-/* paso 1: tarjetas de tipo */
-.tipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tipos label{cursor:pointer;min-width:0}
-.tipos label:last-child:nth-child(odd){grid-column:1/-1}
-.tipos input{position:absolute;opacity:0;pointer-events:none}
-.tipos span{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line-2);background:var(--field);border-radius:14px;padding:18px 20px;height:100%;transition:border-color .12s}
-.tipos label:hover span{border-color:var(--ink)}
-.tipos b{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
-.tipos em{font-style:normal;font-size:13.5px;color:var(--soft)}
-.tipos input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.tipos input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
-.comparar{padding:0}
-.comparar summary{cursor:pointer;font-weight:500;font-size:13.5px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;list-style:none}
-.comparar summary::-webkit-details-marker{display:none}
-.comparar .tabla{margin-top:14px}
-.mapa{font-size:13.5px}
-.mapa td:first-child{font-weight:700;white-space:nowrap}
-.mapa td{min-width:150px}
-.mapa tr.act td{background:var(--bg)}
+/* países */
+.buscador{position:relative}
+.lista{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);max-height:280px;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--sh);padding:6px}
+.lista button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left;font-weight:500}
+.lista button:hover,.lista button.act{background:var(--wash)}
+.lista .vacio{padding:10px;color:var(--soft);font-size:13.5px}
+.elegidos{display:flex;flex-wrap:wrap;gap:8px}
+.elegido{display:inline-flex;align-items:center;gap:8px;background:var(--wash);border:1px solid var(--wash2);border-radius:99px;padding:6px 8px 6px 12px;font-weight:600;font-size:14px}
+.elegido button{border:0;background:var(--panel);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;color:var(--soft)}
+.elegido button:hover{color:var(--ink)}
+.elegido.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.rapidos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
+.rapidos button{border:1px dashed var(--line2);background:transparent;border-radius:99px;padding:4px 11px;cursor:pointer;font-size:13px;font-weight:600;color:var(--soft)}
+.rapidos button:hover{color:var(--ink);border-color:var(--ink)}
 
-.interno{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 30px;display:flex;flex-direction:column;gap:14px}
-.interno h2{margin:0;font-size:20px;letter-spacing:-.02em}
-.interno>p{margin:0;color:var(--soft);font-size:14px;max-width:62ch}
-.interno .eti{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
-.subir{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:1.5px dashed var(--line-2);border-radius:14px;padding:26px 18px;cursor:pointer;transition:border-color .12s,background .12s}
-.subir:hover,.subir.sobre{border-color:var(--ink);background:var(--bg)}
-.subir:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-.subir input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.subir b{font-size:15px;font-weight:600}
+/* filas que se repiten: productos, clientes, fechas */
+.items{display:flex;flex-direction:column;gap:12px}
+.item{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;background:var(--bg);position:relative;animation:entra .25s ease}
+.item .quitar{position:absolute;top:10px;right:10px;border:0;background:transparent;color:var(--soft);cursor:pointer;font-size:13px;font-weight:600;padding:6px 8px;border-radius:8px}
+.item .quitar:hover{background:var(--panel);color:var(--ink)}
+.item .n{font-size:12px;font-weight:700;color:var(--soft);letter-spacing:.06em;text-transform:uppercase}
+.marcas{display:flex;flex-wrap:wrap;gap:8px}
+.marca{cursor:pointer;position:relative}
+.marca input{position:absolute;opacity:0;pointer-events:none}
+.marca span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:9px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--soft);background:var(--field);transition:all .15s}
+.marca input:checked+span{border-color:var(--acc);color:var(--accDeep);background:var(--wash)}
+.valor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.pre{display:flex;align-items:stretch;border:1px solid var(--line2);border-radius:11px;background:var(--field);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.pre i{font-style:normal;font-weight:600;color:var(--soft);display:grid;place-items:center;padding:0 2px 0 13px;white-space:nowrap}
+.pre input,.pre input:focus{border:0;box-shadow:none;border-radius:0;padding-left:6px}
+.pre:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px var(--wash2)}
+.pre.off{opacity:.45}
+.nose{display:flex;align-items:center;gap:8px;height:46px;font-weight:600;font-size:13.5px;color:var(--soft);cursor:pointer;white-space:nowrap}
+.nose input{width:18px;height:18px;accent-color:var(--acc)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.calc>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--field)}.calc b{display:block;font-size:24px;letter-spacing:-.02em}.calc span{font-size:12.5px;color:var(--soft)}.calc .fin{border-color:var(--acc);background:var(--wash)}
+.tel{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px}
+.ajuste summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--accDeep)}.ajuste[open] summary{margin-bottom:14px}.esc{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.esc th,.esc td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}.esc th{font-size:12.5px;color:var(--soft);font-weight:600}.esc td small{display:block;color:var(--soft);font-size:12px}.esc td:not(:first-child),.esc th:not(:first-child){text-align:right}
+.emb .paso1{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border:1px solid var(--acc);background:var(--wash);border-radius:12px;padding:12px 16px}.emb .paso1 b{font-size:22px;letter-spacing:-.02em}.emb .paso1 span{color:var(--soft);font-size:13px}
+.casos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}.caso{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--field);display:flex;flex-direction:column;gap:2px}.caso.base{border-color:var(--ink);box-shadow:var(--sh)}
+.caso .cn{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.caso .cac{font-size:26px;letter-spacing:-.02em;margin-top:4px}.caso .cs{font-size:12.5px;color:var(--soft)}
+.caso ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}.caso li{display:flex;justify-content:space-between;gap:10px}.caso li span{color:var(--soft)}.caso li.tot{border-top:1px solid var(--line);padding-top:6px}.caso li.tot span{color:var(--ink);font-weight:600}
+.paga{margin-top:14px;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}.paga b{font-size:15px}.paga span{font-size:13.5px;color:var(--soft)}.paga.si{background:var(--okw);border:1px solid var(--ok)}.paga.si b{color:var(--ok)}.paga.no{background:var(--warnw);border:1px solid var(--warn)}.paga.no b{color:var(--warn)}.paga.gris{background:var(--bg);border:1px dashed var(--line2)}
+.porque{background:var(--wash);border:1px solid var(--wash2);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}.porque p{margin:0;font-size:14px;color:var(--ink)}
+.cadena{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:14px}.cadena span{background:var(--panel);border:1px solid var(--wash2);border-radius:99px;padding:6px 12px}.cadena i{font-style:normal;color:var(--accDeep);font-weight:800}
+.metas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.metas li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--field)}.metas b{font-size:14px}.metas span{font-size:13px;color:var(--soft)}
+.fecha{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px}
+.mas{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--line2);background:transparent;border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:14px;color:var(--accDeep);transition:all .15s}
+.mas:hover{border-color:var(--acc);background:var(--wash)}
+.mas::before{content:"+";font-size:18px;line-height:1}
+
+/* archivos */
+.subir{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1.5px dashed var(--line2);border-radius:14px;padding:28px 18px;cursor:pointer;transition:all .15s;background:var(--field)}
+.subir:hover,.subir.sobre{border-color:var(--acc);background:var(--wash)}
+.subir input{position:absolute;width:1px;height:1px;opacity:0}
+.subir .ic{width:44px;height:44px;border-radius:50%;background:var(--wash);display:grid;place-items:center;color:var(--accDeep)}
+.subir b{font-size:15px}
 .subir small{color:var(--soft);font-size:13px}
 .archivos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.archivos li{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
-.archivos span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.opc{font-weight:400;color:var(--soft);font-size:13px}
-.aviso24{border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
-.aviso24 b{font-size:17px;letter-spacing:-.01em}
-.aviso24 span{color:var(--soft);font-size:14px}
-.enviado{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.enviado .ok{width:44px;height:44px;border-radius:50%;background:var(--ok-wash);color:var(--ok);display:grid;place-items:center;font-size:22px;font-weight:700}
-.enviado h3{margin:0;font-size:22px;letter-spacing:-.02em}
-.enviado p{margin:0;color:var(--soft);max-width:52ch}
-.publico .tabs,.publico .equipo,.publico #avisoEj{display:none!important}
-.error{color:var(--no);font-size:13.5px;font-weight:600;margin:0}
-.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.pend li.eq{font-size:13.5px;color:var(--soft)}
-.pedir{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.estado{font-size:13.5px;color:var(--soft)}
-.grupo{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-deep);font-weight:800;margin:10px 0 0}
-.prop{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.prop li{border:1px solid var(--line);border-radius:12px;padding:11px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
-.prop li.si{border-color:var(--ok);background:var(--ok-wash)}
-.prop li.no{border-color:var(--no);background:var(--no-wash)}
-.prop .cuenta{grid-column:1/-1;font-size:13px;color:var(--soft)}
-.sino{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.sino button{border:0;background:transparent;color:var(--ink);font:700 13.5px var(--font);padding:7px 14px;cursor:pointer}
-.sino button[aria-pressed="true"].s{background:var(--ok);color:var(--panel)}
-.sino button[aria-pressed="true"].n{background:var(--no);color:var(--panel)}
+.archivos li{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:var(--field)}
+.archivos span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link{border:0;background:none;padding:0;color:var(--accDeep);font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
-.doc{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}
-.portada{background:var(--ink);color:var(--bg);padding:22px 26px 20px;display:flex;flex-direction:column;gap:8px}
-.portada .eti{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-.portada h1{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
-.portada .sub{font-size:13.5px;opacity:.8}
-.sec{padding:18px 26px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.sec h3{margin:0;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-deep);font-weight:800}
-.sec p{margin:0;max-width:68ch}
-.sec ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.sec li{max-width:70ch}
-.de{font-size:13px;color:var(--soft);display:block}
-.inv{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--soft)}
-.inv b{color:var(--ink)}
-.falta{background:var(--falta-bg);color:var(--falta-ink);border-radius:6px;padding:1px 8px;font-size:.88em;font-weight:600}
-.escalera{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
-.escalera>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.escalera .fin{border-color:var(--accent);background:var(--accent-wash)}
-.escalera b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.k{font-size:12px;color:var(--soft);font-weight:600}
-.tabla{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--soft);font-weight:600}
-td.n,th.n{text-align:right;padding-right:0;white-space:nowrap}
-tr:last-child td{border-bottom:0}
-.nota{font-size:13px;color:var(--soft)}
-.pend button{border:0;background:var(--falta-bg);color:var(--falta-ink);font:600 13.5px var(--font);padding:7px 12px;border-radius:8px;cursor:pointer;text-align:left}
-.listo{color:var(--ok);font-weight:700}
+/* resumen */
+.resumen{display:flex;flex-direction:column;gap:12px}
+.bloqueR{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;box-shadow:var(--sh)}
+.bloqueR header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.bloqueR h4{margin:0;font-size:15px}
+.bloqueR dl{margin:0;display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:6px 16px;font-size:14px}
+.bloqueR dt{color:var(--soft)}
+.bloqueR dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.bloqueR .sin{color:var(--soft);font-style:italic;font-weight:400}
+.aviso{display:flex;gap:14px;align-items:flex-start;background:var(--wash);border:1px solid var(--wash2);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.aviso .ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center}
+.aviso b{display:block;font-size:15px;margin-bottom:2px}
+.aviso span{color:var(--soft);font-size:13.5px}
+.error{color:#B23A28;font-weight:600;font-size:14px;margin:0}
+
+/* final */
+.listo{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 0}
+.listo .check{width:76px;height:76px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:var(--onacc);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.listo h2{margin:0;font-size:30px;letter-spacing:-.03em}
+.listo p{margin:0;color:var(--soft);max-width:48ch}
+.listo ol{text-align:left;margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;max-width:440px}
+.listo li{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.listo li i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--wash);color:var(--accDeep);display:grid;place-items:center;font-weight:800;font-size:12px}
+
+/* navegación */
+.nav{position:sticky;bottom:0;margin-top:auto;padding:18px 0 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(transparent,var(--bg) 30%)}
+.btn{height:48px;padding:0 22px;border-radius:13px;border:1px solid var(--line2);background:var(--panel);font-weight:700;font-size:15px;cursor:pointer;transition:all .15s}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);padding:0 30px;box-shadow:0 8px 20px -8px var(--acc)}
+.btn.pri:hover:not(:disabled){background:var(--acc2);border-color:var(--acc2)}
+.btn:disabled{opacity:.4;cursor:default}
+.nav .cuenta{font-size:13px;color:var(--soft);font-weight:600}
 
 @media (max-width:900px){
-  .form{padding:26px 20px 0}.interno{padding:20px}.nav{margin-inline:-20px;padding-inline:20px}.sec,.portada{padding-inline:18px}
-  .prop li{grid-template-columns:minmax(0,1fr)}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .lado{display:none}
+  .barra{display:flex;position:sticky;top:0;z-index:6;width:calc(100% + 32px);margin:-40px -16px 24px;padding:14px 16px 12px;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;gap:8px}
+  .barra .top{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+  .barra .top span{color:var(--soft);font-weight:600}
+  .barra .riel{height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+  .barra .riel i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .35s}
+  .main{padding-top:40px}
+  .caja{padding:20px 18px}
 }
 @media (max-width:560px){
-  .fila,.fila.tres,.tipos{grid-template-columns:minmax(0,1fr)}
-  .paso h2{font-size:23px}
-  label.c.linea input{width:76px}
+  .fila,.fecha{grid-template-columns:minmax(0,1fr)}
+  .valor{grid-template-columns:minmax(0,1fr)}
+  .nose{height:auto}
+  .bloqueR dl{grid-template-columns:minmax(0,1fr)}
+  .bloqueR dt{margin-top:6px}
+  .btn{padding:0 16px}.btn.pri{padding:0 22px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-
-
-<div class="wrap">
-  <header class="top">
-    <div>
-      <div class="brand">
-        <svg viewBox="0 0 68 40" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#9A3A0A"/><stop offset=".5" stop-color="#FF6A00"/><stop offset="1" stop-color="#FFB057"/></linearGradient></defs><path d="M34 20c-5-8-9-13-16-13a13 13 0 000 26c7 0 11-5 16-13zm0 0c5 8 9 13 16 13a13 13 0 000-26c-7 0-11 5-16 13z" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/></svg>
-        Brandloop
-      </div>
-      
+</head>
+<body>
+<div class="app">
+  <aside class="lado">
+    <div class="logo">
+      <svg viewBox="0 0 68 40" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#A8420A"/><stop offset=".5" stop-color="#FF6A00"/><stop offset="1" stop-color="#FFB057"/></linearGradient></defs><path d="M34 20c-5-8-9-13-16-13a13 13 0 000 26c7 0 11-5 16-13zm0 0c5 8 9 13 16 13a13 13 0 000-26c-7 0-11 5-16 13z" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/></svg>
+      Brandloop
     </div>
-    <div class="tabs" role="group" aria-label="Vista">
-      <button type="button" id="tabForm" aria-pressed="true">Formulario</button>
-      <button type="button" id="tabPlan" aria-pressed="false">Equipo</button>
-    </div>
-  </header>
+    <div class="saludo"><h1>Cuéntenos de su empresa</h1><p>Con esto Brandloop arma su plan de marketing, producto por producto.</p></div>
+    <ol class="pasos" id="pasos"></ol>
+    <div class="pie"><span class="guardado" id="guardado">Sus respuestas se guardan solas</span><span>Solo el tipo de empresa y el nombre son obligatorios. Lo demás ayuda a que el plan salga más afinado.</span></div>
+  </aside>
 
-  <div class="cols">
-    <form class="form" id="form" novalidate>
-      <ol class="steps" id="steps"></ol>
-      <div class="ej" id="avisoEj"><span>Respuestas de ejemplo.</span><button type="button" class="link" id="vaciar">Empezar en blanco</button></div>
-
-      <section class="paso" data-paso="0" data-n="1">
-        <h2>¿Qué tipo de empresa es?</h2><p>El resto del formulario se adapta.</p>
-        <div class="bloque">
-          <div class="tipos" id="tipos"></div>
-          <details class="comparar"><summary>Comparar qué cambia entre los tipos</summary><div class="tabla"><table class="mapa" id="mapa"></table></div></details>
-        </div>
-      </section>
-
-      <section class="paso" data-paso="1" data-n="2" hidden>
-        <h2 data-t="h1"></h2><p data-t="p1"></p>
-        <div class="bloque">
-          <h3>La empresa</h3>
-          <div class="fila">
-            <label class="c"><span data-t="entidadLbl"></span><input type="text" id="f-marca" data-k="marca" autocomplete="off"></label>
-            <label class="c">Sitio web<input type="text" id="f-web" data-k="web" placeholder="empresa.com"></label>
-          </div>
-        </div>
-        <div class="bloque">
-          <h3>Qué quiere empujar</h3>
-          <label class="c"><span data-t="catLbl"></span><select id="cat"></select></label>
-          <label class="c"><span data-t="prodLbl"></span><input type="text" id="f-producto" data-k="producto"></label>
-          <div class="fila">
-            <label class="c"><span data-t="ganLbl"></span><input type="text" id="f-masGanancia" data-k="masGanancia"></label>
-            <label class="c"><span data-t="difLbl"></span><input type="text" id="f-masDificil" data-k="masDificil"></label>
-          </div>
-        </div>
-        <div class="bloque">
-          <h3>Cuánto vale un cliente</h3>
-          <div class="fila">
-            <label class="c">Moneda<select id="f-moneda" data-k="moneda"><option value="Q">Quetzales (Q)</option><option value="$">Dólares ($)</option></select></label>
-            <label class="c"><span data-t="valorLbl"></span><span class="pre"><i data-mon>Q</i><input type="number" id="f-valor" data-k="valor" min="0" inputmode="numeric"></span></label>
-          </div>
-          <label class="c linea" id="factorCampo"><span data-t="factorLbl"></span><input type="number" id="f-factor" data-k="factor" min="0" step="0.5" inputmode="decimal"></label>
-        </div>
-      </section>
-
-      <section class="paso" data-paso="2" data-n="3" hidden>
-        <h2>¿A quién le vende?</h2><p>De lo que la gente pregunta y de por qué dice que no salen los temas del contenido.</p>
-        <div class="bloque">
-          <h3>Su cliente</h3>
-          <label class="c"><span data-t="clienteLbl"></span><textarea id="f-cliente" data-k="cliente" rows="3"></textarea></label>
-        </div>
-        <div class="bloque">
-          <h3>Lo que dice la gente<small>Una por línea, con sus palabras.</small></h3>
-          <label class="c"><span data-t="pregLbl"></span><textarea id="f-preguntas" data-k="preguntas" rows="4"></textarea></label>
-          <label class="c"><span data-t="noCompLbl"></span><textarea id="f-noCompran" data-k="noCompran" rows="2"></textarea></label>
-          <label class="c"><span data-t="noVuelLbl"></span><textarea id="f-noVuelven" data-k="noVuelven" rows="2"></textarea></label>
-        </div>
-      </section>
-
-      <section class="paso" data-paso="3" data-n="4" hidden>
-        <h2>¿A dónde quiere llegar?</h2><p data-t="p3"></p>
-        <div class="bloque">
-          <h3>Qué quiere que pase</h3>
-          <div class="chips" id="objetivos"></div>
-        </div>
-        <div class="bloque">
-          <h3>Los números</h3>
-          <div class="fila dea">
-            <label class="c"><span data-t="hoyLbl"></span><input type="number" id="f-hoy" data-k="hoy" min="0" inputmode="numeric"></label>
-            <b aria-hidden="true">→</b>
-            <label class="c"><span data-t="metaLbl"></span><input type="number" id="f-meta" data-k="meta" min="0" inputmode="numeric"></label>
-          </div>
-          <label class="c linea"><span data-t="cierreLbl"></span><input type="number" id="f-cierre" data-k="cierre" min="0" max="10" step="0.5" inputmode="decimal"></label>
-        </div>
-        <div class="bloque">
-          <h3>Por dónde le llegan hoy</h3>
-          <div class="chips" id="entradas"></div>
-        </div>
-        <div class="bloque">
-          <h3>Cuándo</h3>
-          <div class="fila">
-            <label class="c">El plan empieza en<select id="f-inicio" data-k="inicio"></select></label>
-            <label class="c">Dura<select id="f-meses" data-k="meses"><option value="3">3 meses</option><option value="4">4 meses</option><option value="6">6 meses</option></select></label>
-          </div>
-        </div>
-      </section>
-
-      <section class="paso" data-paso="4" data-n="5" hidden>
-        <h2>Dinero y fechas</h2><p>Si ya pautó antes, con esos dos números se calcula cuánto trae el presupuesto nuevo.</p>
-        <div class="bloque">
-          <h3>Pauta de este plan</h3>
-          <label class="c">Presupuesto de pauta al mes<small>Deje 0 si no habrá pauta.</small><span class="pre"><i data-mon>Q</i><input type="number" id="f-pauta" data-k="pauta" min="0" inputmode="numeric"></span></label>
-        </div>
-        <div class="bloque">
-          <h3>Pauta anterior, si la hubo</h3>
-          <div class="fila">
-            <label class="c">Cuánto gastó<span class="pre"><i data-mon>Q</i><input type="number" id="f-gastoPrevio" data-k="gastoPrevio" min="0" inputmode="numeric"></span></label>
-            <label class="c"><span data-t="prevLbl"></span><input type="number" id="f-resultadoPrevio" data-k="resultadoPrevio" min="0" inputmode="numeric"></label>
-          </div>
-        </div>
-        <div class="bloque">
-          <h3>Fechas que no se pueden mover</h3>
-          <label class="c"><small data-t="fechasNota"></small><textarea id="f-fechas" data-k="fechas" rows="3" aria-label="Fechas que no se pueden mover"></textarea></label>
-        </div>
-      </section>
-
-      <section class="paso" data-paso="5" data-n="6" hidden>
-        <h2>¿Cómo se trabaja?</h2><p>Quién aprueba, quién aparece y quién atiende al interesado.</p>
-        <div class="bloque">
-          <h3>Aprobación</h3>
-          <div class="fila">
-            <label class="c">Quién aprueba el contenido<input type="text" id="f-aprueba" data-k="aprueba" placeholder="Nombre y puesto"></label>
-            <label class="c">En cuánto tiempo responde<select id="f-plazo" data-k="plazo"><option value="">Elija</option><option>El mismo día</option><option>En 24 horas</option><option>En 48 horas</option><option>En una semana</option></select></label>
-          </div>
-        </div>
-        <div class="bloque" id="extrasB">
-          <h3>Propio de este tipo de empresa</h3>
-          <div class="fila" id="extras"></div>
-        </div>
-        <div class="bloque">
-          <h3>Quién aparece y quién atiende</h3>
-          <div class="fila">
-            <label class="c">Quién aparece en nombre de la marca<input type="text" id="f-cara" data-k="cara" placeholder="Nombre y puesto"></label>
-            <label class="c">¿Está dispuesto a grabar?<select id="f-graba" data-k="graba"><option value="">Elija</option><option>Sí</option><option>No</option><option>Por confirmar</option></select></label>
-          </div>
-          <div class="fila">
-            <label class="c"><span data-t="atiendeLbl"></span><select id="f-atiende" data-k="atiende"></select></label>
-            <label class="c">En qué horario<input type="text" id="f-horario" data-k="horario" placeholder="Lunes a viernes, 8 a 17 h"></label>
-          </div>
-        </div>
-        <div class="bloque">
-          <h3>Tono y límites</h3>
-          <fieldset><legend>Cómo le habla a su cliente</legend>
-            <div class="chips">
-              <label><input type="radio" name="trato" id="f-trato-1" value="De usted"><span>De usted</span></label>
-              <label><input type="radio" name="trato" id="f-trato-2" value="De tú"><span>De tú</span></label>
-              <label><input type="radio" name="trato" id="f-trato-3" value="De vos"><span>De vos</span></label>
-            </div>
-          </fieldset>
-          <label class="c">Qué no se puede decir ni mostrar<small data-t="noDecirNota"></small><textarea id="f-noDecir" data-k="noDecir" rows="2"></textarea></label>
-          <label class="c">Textos que deben ir siempre<input type="text" id="f-obligatorio" data-k="obligatorio"></label>
-        </div>
-        <div class="bloque">
-          <h3>Material que tiene</h3>
-          <div class="chips" id="material"></div>
-        </div>
-        <div class="bloque">
-          <h3>Archivos y enlaces <span class="opc">· opcional</span></h3>
-          <label class="subir" id="zona"><input type="file" id="f-archivos" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"><b>Suba brochures, fotos o logos</b><small>Arrastre los archivos aquí o toque para elegirlos. Hasta 6, de 8 MB cada uno.</small></label>
-          <ul class="archivos" id="listaArchivos" hidden></ul>
-          <label class="c">Enlace a una carpeta de Drive<input type="text" id="f-link" data-k="link" inputmode="url" placeholder="https://drive.google.com/…"></label>
-        </div>
-      </section>
-
-      <section class="paso" data-paso="6" data-n="7" hidden>
-        <div id="porEnviar">
-          <h2>Listo para enviar</h2><p>Brandloop arma su plan con estas respuestas.</p>
-          <div class="bloque">
-            <div class="aviso24"><b>En 24 horas estará su plan</b><span>Se lo enviamos a la persona que indique aquí.</span></div>
-          </div>
-          <div class="bloque">
-            <h3>A dónde le enviamos el plan</h3>
-            <div class="fila">
-              <label class="c">Su nombre<input type="text" id="f-contactoNombre" data-k="contactoNombre" autocomplete="name"></label>
-              <label class="c">Correo o WhatsApp<input type="text" id="f-contacto" data-k="contacto" autocomplete="email"></label>
-            </div>
-            <label class="trampa" aria-hidden="true">No llenar<input type="text" id="f-sitio2" tabindex="-1" autocomplete="off"></label>
-            <p class="estado" id="faltanEnvio"></p>
-            <p class="error" id="errorEnvio" role="alert" hidden></p>
-          </div>
-        </div>
-        <div class="enviado" id="enviado" hidden>
-          <span class="ok" aria-hidden="true">✓</span>
-          <h3>Recibimos sus respuestas</h3>
-          <p>En 24 horas estará su plan.</p>
-          <button type="button" class="link" id="editar">Cambiar una respuesta</button>
-        </div>
-      </section>
-
-      <div class="nav">
-        <button type="button" class="btn" id="atras">Atrás</button>
-        <div class="util">
-          <button type="button" class="link" id="verTodo" hidden>Ver solo el plan</button>
-          <button type="button" class="btn pri" id="sig">Siguiente</button>
-        </div>
-      </div>
-    </form>
-
-    <div class="equipo">
-      <section class="interno">
-        <span class="eti">Solo lo ve el equipo de Brandloop</span>
-        <h2>Propuesta para el plan</h2>
-        <p>Se genera con las respuestas, las cuentas y las reglas de este tipo de empresa. Solo lo que se acepta entra al plan.</p>
-        <div class="pedir">
-          <button type="button" class="btn pri" id="pedir">Generar la propuesta</button>
-          <button type="button" class="btn" id="parar" hidden>Detener</button>
-          <button type="button" class="btn" id="todoSi" hidden>Aceptar todo</button>
-        </div>
-        <div class="estado" id="estado" role="status"></div>
-        <div id="propuesta"></div>
-      </section>
-      <article class="doc" id="doc" aria-live="polite"></article>
-    </div>
-  </div>
+  <main class="main">
+    <div class="barra" id="barra"><div class="top"><b id="barraNom"></b><span id="barraN"></span></div><div class="riel"><i id="barraRiel"></i></div></div>
+    <div class="agencia" id="agencia" hidden>Lo está llenando Brandloop junto con la empresa.</div>
+    <div class="hoja" id="hoja"></div>
+  </main>
 </div>
 
 <script>
 (function(){
-  var PASOS=["Tipo","Qué vende","A quién","La meta","Dinero y fechas","Cómo se trabaja","Enviar"];
-  var CORTO=["Tipo","Qué vende","A quién","Meta","Dinero","Trabajo","Enviar"];
-  var MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  var GRUPOS=[["d","diagnostico","Diagnóstico"],["o","objetivos","Objetivos"],["t","temas","Temas de contenido"],["r","ritmo","Canales y ritmo"],["p","pauta","Reparto de la pauta"],["c","calendario","Calendario"]];
-  var ENDPOINT="https://uejlnwahphvzdghroyzm.supabase.co/functions/v1/bl-intake";
-  var PUBLICO=true;
-  var KEY=PUBLICO?"bl-plan-app-v1":"bl-form-tipos-v2";
-  var FILES={},enviando=false;
-  function sesion(){try{var j=JSON.parse(localStorage.getItem("bl-auth")||"null");return (j&&j.access_token)||""}catch(e){return ""}}
-  var CID="";try{CID=(new URLSearchParams(location.search).get("cid")||"").replace(/[^a-z0-9-]/g,"").slice(0,40)}catch(e){}
-  var SI_NO=["Sí","No"];
+"use strict";
+var ENDPOINT="https://uejlnwahphvzdghroyzm.supabase.co/functions/v1/bl-intake"; // en la app: https://uejlnwahphvzdghroyzm.supabase.co/functions/v1/bl-intake
+var Q=new URLSearchParams(location.search);
+var CID=(Q.get("cid")||"").replace(/[^a-z0-9-]/g,"").slice(0,40);
+var AGENCIA=Q.get("modo")==="agencia";
+var KEY="bl-plan-v3-"+(CID||"demo");
+var FILES=[];
 
-  /* ===== El mapa: qué cambia según el tipo de empresa ===== */
-  var T={
-   seguros:{nombre:"Seguros",desc:"Aseguradoras y corredoras. Se mide en cotizaciones y pólizas.",
-    h1:"Qué seguro quiere vender",p1:"Uno o dos, no toda la cartera. Coberturas y planes los toma Brandloop del sitio y de las condiciones que suba.",
-    entidadLbl:"Aseguradora",catLbl:"Seguro que quiere empujar",catNota:"Lista tomada el 25 de noviembre de 2026 de los sitios de 15 de las 17 aseguradoras asociadas a AGIS.",
-    cats:[["Personas",["Vida individual","Vida con ahorro","Vida colectivo","Gastos médicos individual","Gastos médicos internacional","Gastos médicos colectivo","Dental","Accidentes personales","Enfermedades graves y cáncer","Renta por hospitalización","Funerario","Saldos deudores","Desempleo o sueldo asegurado","Fraude de tarjeta","Viaje","Migrante"]],["Bienes de personas",["Automóvil completo","Automóvil, responsabilidad civil","Responsabilidad civil obligatoria","Motocicleta","Hogar","Mascotas"]],["Empresas",["Incendio, terremoto y líneas aliadas","Transporte","Riesgos técnicos, maquinaria y equipo electrónico","Construcción y montaje","Responsabilidad civil","Robo","Autos colectivo o flotilla","Embarcaciones y aviación","Agrícola y pecuario"]],["Caución",["Fianzas"]]],
-    prodLbl:"Nombre del plan o producto",ganLbl:"El seguro que más utilidad deja",difLbl:"El que más cuesta vender",
-    valorLbl:"Prima anual promedio de una póliza nueva",factorLbl:null,
-    clienteLbl:"Su mejor asegurado hoy",pregLbl:"Qué le preguntan antes de contratar",noCompLbl:"Por qué cotizan y no contratan",noVuelLbl:"Por qué no renuevan o cancelan",
-    p3:"Se mide en cotizaciones y en cuántas terminan en póliza.",objetivos:["Más cotizaciones","Más pólizas emitidas","Más renovaciones","Que más gente conozca la aseguradora"],
-    u:"cotizaciones",u1:"cotización",uf:"pólizas",uf1:"póliza",fem:true,
-    entradas:["Corredores y agentes","Cotizador del sitio","WhatsApp","Centro de llamadas","Bancos y aliados","Mensajes en redes"],
-    fechasNota:"Una por línea, empezando por el mes: renovaciones fuertes, lanzamientos, temporadas.",
-    atiendeLbl:"Quién atiende a quien pide cotización",atiende:["Equipo propio de ventas","Se pasa a un corredor o agente","Centro de llamadas"],
-    extras:[{k:"legal",l:"¿El contenido pasa por legal o cumplimiento?",o:SI_NO,p:"Legal o cumplimiento"},{k:"plazoLegal",l:"Cuánto tarda esa revisión",o:["24 horas","48 horas","Una semana","Más de una semana"],p:"Plazo de legal"}],
-    noDecirNota:"Promesas de cobertura, precios sin condiciones, comparaciones, casos de siniestros.",
-    material:["Brandbook o logos","Condiciones generales del seguro","Tarifas o cotizador","Acceso a Meta y LinkedIn"],
-    valorLinea:"Prima anual que se emite cada mes en la meta",
-    compara:function(c){return c.valor?f1(c.cpp/c.valor*100)+" % de la prima del primer año":""},
-    inv:"planes y coberturas como están publicados, canales y seguidores, qué publica hoy y con qué línea gráfica, qué pregunta la gente sobre ese seguro, cómo aparece en buscadores y en IA",
-    notaTemas:"Las cifras de cobertura, deducible y prima de cada pieza se toman de las condiciones del seguro. Sin ese documento, la pieza no se publica.",
-    reglas:""},
-   retail:{nombre:"Retail",desc:"Tiendas físicas o en línea. Se mide en pedidos y venta.",
-    h1:"Qué quiere vender",p1:"La categoría o los productos que quiere mover en este periodo. Catálogo, precios y fotos los toma Brandloop del sitio y de lo que suba.",
-    entidadLbl:"Tienda o marca",catLbl:"Categoría que quiere empujar",catNota:"Categorías generales; no salen de una investigación de mercado.",
-    cats:[["",["Ropa y calzado","Belleza y cuidado personal","Alimentos y bebidas","Hogar y muebles","Electrónica","Farmacia y salud","Ferretería y construcción","Deportes","Niños y juguetes","Supermercado","Otra"]]],
-    prodLbl:"Producto o línea que quiere mover",ganLbl:"El producto que más margen deja",difLbl:"El que más cuesta vender o el que tiene más inventario parado",
-    valorLbl:"Ticket promedio de una compra",factorLbl:"Cuántas veces compra un cliente al año",
-    clienteLbl:"Su mejor cliente hoy",pregLbl:"Qué le preguntan antes de comprar",noCompLbl:"Por qué preguntan o llenan el carrito y no compran",noVuelLbl:"Por qué no vuelven a comprar",
-    p3:"Se mide en interesados (consultas y carritos) y en cuántos terminan en pedido.",objetivos:["Más pedidos","Subir el ticket","Que vuelvan a comprar","Que más gente conozca la tienda"],
-    u:"interesados",u1:"interesado",uf:"pedidos",uf1:"pedido",fem:false,
-    entradas:["Tienda física","Tienda en línea","WhatsApp","Instagram o Facebook","Apps de entrega o marketplaces","Mayoristas"],
-    fechasNota:"Una por línea, empezando por el mes: temporadas, liquidaciones, lanzamientos, días de pago.",
-    atiendeLbl:"Quién atiende al que pregunta",atiende:["Vendedores en tienda","Equipo de ventas por WhatsApp","Se compra solo en línea"],
-    extras:[{k:"inventario",l:"¿Hay inventario suficiente de lo que quiere empujar?",o:["Sí","No","Por confirmar"],p:"Inventario"},{k:"entrega",l:"En cuánto tiempo entrega un pedido",o:["El mismo día","24 a 48 horas","3 a 5 días","Más de una semana","Solo en tienda"],p:"Entrega"}],
-    noDecirNota:"Precios sin vigencia, descuentos no aprobados, productos agotados, marcas de terceros.",
-    material:["Brandbook o logos","Catálogo con precios","Fotos de producto","Acceso a Meta y a la tienda en línea"],
-    valorLinea:"Venta al mes en la meta",
-    compara:function(c){var s=c.valor?f1(c.cpp/c.valor*100)+" % del ticket":"";if(c.valor&&c.factor)s+=" · "+f1(c.cpp/(c.valor*c.factor)*100)+" % de lo que compra en un año";return s},
-    inv:"catálogo y precios como están publicados, canales y seguidores, qué publica hoy y con qué línea gráfica, qué busca la gente de esa categoría, reseñas, cómo aparece en buscadores, mapas y en IA",
-    notaTemas:"Precios, descuentos y existencias de cada pieza se toman del catálogo vigente. Sin ese dato, la pieza no se publica.",
-    reglas:""},
-   startup:{nombre:"Startup",desc:"Producto digital o empresa nueva. Se mide en registros y clientes que pagan.",
-    h1:"Qué producto quiere hacer crecer",p1:"Un solo producto y un solo tipo de cliente. Lo demás lo toma Brandloop del sitio y de la demo.",
-    entidadLbl:"Startup",catLbl:"Modelo",catNota:"Categorías generales; no salen de una investigación de mercado.",
-    cats:[["",["Software para empresas","App para consumidores","Marketplace","Fintech","Servicio por suscripción","Producto físico con tecnología","Otro"]]],
-    prodLbl:"Qué hace el producto, en una frase",ganLbl:"El plan o servicio que más ingreso deja",difLbl:"Lo que más cuesta explicar o vender",
-    valorLbl:"Ingreso mensual por cliente que paga",factorLbl:"Cuántos meses se queda un cliente, en promedio",
-    clienteLbl:"Su mejor cliente hoy",pregLbl:"Qué le preguntan antes de probar o pagar",noCompLbl:"Por qué se registran o piden demo y no pagan",noVuelLbl:"Por qué cancelan",
-    p3:"Se mide en registros o demos y en cuántos terminan pagando.",objetivos:["Más registros o demos","Más clientes que pagan","Que cancelen menos","Que el mercado conozca el producto"],
-    u:"registros o demos",u1:"registro o demo",uf:"clientes que pagan",uf1:"cliente que paga",fem:false,
-    entradas:["Sitio web","Tienda de apps","Demos con ventas","Referidos","Alianzas","Comunidad o eventos"],
-    fechasNota:"Una por línea, empezando por el mes: lanzamientos, eventos, ronda de inversión, fin de un piloto.",
-    atiendeLbl:"Quién atiende al que se registra o pide demo",atiende:["Los fundadores","Equipo de ventas","Nadie: se usa solo"],
-    extras:[{k:"etapa",l:"Etapa",o:["Idea o prototipo","Primeros clientes","Creciendo","Levantando inversión"],p:"Etapa"},{k:"prueba",l:"¿Se puede probar gratis?",o:["Sí","No","Con demo guiada"],p:"Prueba gratis"}],
-    noDecirNota:"Cifras de clientes o inversión, funciones que no existen todavía, nombres de clientes sin permiso.",
-    material:["Brandbook o logos","Acceso de prueba o demo","Presentación para inversionistas","Acceso a Meta y LinkedIn"],
-    valorLinea:"Ingreso mensual nuevo que se suma cada mes en la meta",
-    compara:function(c){var s=c.valor?"se recupera en "+f1(c.cpp/c.valor)+" meses de ingreso":"";if(c.valor&&c.factor)s+=" · un cliente deja "+M(c.valor*c.factor)+" mientras se queda";return s},
-    inv:"qué dice el sitio y la demo, canales y seguidores de la marca y de los fundadores, qué publica hoy, cómo busca la gente el problema que resuelve, cómo aparece en buscadores y en IA",
-    notaTemas:"Cifras de clientes, ahorro o resultados solo se publican si la startup las entrega con respaldo.",
-    reglas:""},
-   salud:{nombre:"Médicos y clínicas",desc:"Consultorios, clínicas, dentistas y laboratorios. Se mide en solicitudes de cita y pacientes nuevos.",
-    h1:"Qué especialidad o servicio quiere llenar",p1:"Una especialidad o un servicio, no toda la clínica. Servicios, horarios y médicos los toma Brandloop del sitio y de lo que suba.",
-    entidadLbl:"Médico o clínica",catLbl:"Especialidad o servicio que quiere empujar",catNota:"Lista general de especialidades; no sale de una investigación de mercado.",
-    cats:[["",["Medicina general","Pediatría","Ginecología","Odontología","Dermatología","Oftalmología","Traumatología y ortopedia","Cardiología","Nutrición","Psicología y psiquiatría","Cirugía plástica y estética","Fisioterapia","Laboratorio e imágenes","Clínica u hospital con varias especialidades","Otra"]]],
-    prodLbl:"Servicio, tratamiento o chequeo que quiere empujar",ganLbl:"El servicio que más ingreso deja",difLbl:"El que más cuesta llenar",
-    valorLbl:"Cobro promedio de una primera consulta",factorLbl:"Cuántas veces vuelve un paciente al año",
-    clienteLbl:"Su paciente más frecuente hoy",pregLbl:"Qué le preguntan antes de pedir cita",noCompLbl:"Por qué preguntan y no agendan, o agendan y no llegan",noVuelLbl:"Por qué no vuelven a control",
-    p3:"Se mide en solicitudes de cita y en cuántas terminan en paciente atendido.",objetivos:["Más solicitudes de cita","Más pacientes nuevos","Que vuelvan a control","Que más gente conozca al médico o la clínica"],
-    u:"solicitudes de cita",u1:"solicitud de cita",uf:"pacientes nuevos",uf1:"paciente nuevo",fem:true,
-    entradas:["WhatsApp","Llamada a recepción","Agenda en línea","Referidos de otros médicos","Aseguradoras y convenios","Mensajes en redes"],
-    fechasNota:"Una por línea, empezando por el mes: jornadas, chequeos de inicio de año, regreso a clases, meses de cada enfermedad.",
-    atiendeLbl:"Quién contesta al que pide cita",atiende:["Recepción o asistente","El propio médico","Centro de llamadas"],
-    extras:[{k:"revisa",l:"¿Un médico revisa cada pieza antes de publicarla?",o:["Sí","No","Por confirmar"],p:"Revisión de un médico"},{k:"agenda",l:"Cómo se agenda una cita",o:["En línea","Por WhatsApp","Por llamada","Sin cita"],p:"Cómo se agenda"}],
-    noDecirNota:"Diagnósticos, promesas de resultado, fotos de pacientes o de antes y después sin permiso escrito, nombres de medicamentos.",
-    material:["Brandbook o logos","Lista de servicios y médicos, con su especialidad","Fotos de la clínica y del equipo médico","Acceso a Meta y al perfil de Google"],
-    valorLinea:"Ingreso por primeras consultas al mes en la meta",
-    compara:function(c){var s=c.valor?f1(c.cpp/c.valor*100)+" % de la primera consulta":"";if(c.valor&&c.factor)s+=" · "+f1(c.cpp/(c.valor*c.factor)*100)+" % de lo que deja en un año";return s},
-    inv:"servicios, médicos y horarios como están publicados, canales y seguidores, qué publica hoy y con qué línea gráfica, qué pregunta la gente sobre esa especialidad, reseñas, cómo aparece en buscadores, mapas y en IA",
-    notaTemas:"Todo dato médico de una pieza lo revisa un médico de la clínica antes de publicarse. Sin esa revisión, la pieza no sale.",
-    reglas:""},
-   inmobiliaria:{nombre:"Inmobiliaria",desc:"Desarrolladoras, corredoras y proyectos. Se mide en prospectos y cierres.",
-    h1:"Qué proyecto o propiedad quiere vender",p1:"Un proyecto o un tipo de propiedad. Planos, precios y disponibilidad los toma Brandloop del sitio y de lo que suba.",
-    entidadLbl:"Inmobiliaria o proyecto",catLbl:"Tipo de propiedad",catNota:"Lista general; no sale de una investigación de mercado.",
-    cats:[["",["Apartamentos","Casas","Lotes y terrenos","Oficinas y locales","Bodegas e industrial","Alquiler","Otro"]]],
-    prodLbl:"Proyecto o propiedad que quiere empujar",ganLbl:"La unidad o el proyecto que más deja",difLbl:"Lo que más cuesta vender",
-    valorLbl:"Comisión o ganancia promedio por cierre",factorLbl:null,
-    clienteLbl:"Su mejor comprador hoy",pregLbl:"Qué le preguntan antes de visitar",noCompLbl:"Por qué visitan y no compran",noVuelLbl:"Por qué se caen las reservas",
-    p3:"Se mide en prospectos y en cuántos terminan en cierre. Puede poner decimales: 0.5 de cada 10.",objetivos:["Más prospectos","Más visitas al proyecto","Más cierres","Que más gente conozca el proyecto"],
-    u:"prospectos",u1:"prospecto",uf:"cierres",uf1:"cierre",fem:false,
-    entradas:["WhatsApp","Formulario del sitio","Portales inmobiliarios","Corredores aliados","Sala de ventas","Referidos"],
-    fechasNota:"Una por línea, empezando por el mes: lanzamiento de fase, feria, entrega, cambio de precios.",
-    atiendeLbl:"Quién atiende al prospecto",atiende:["Asesores propios","Corredores aliados","Recepción o asistente"],
-    extras:[{k:"estado",l:"Estado del proyecto",o:["En planos","En construcción","Entrega inmediata","Propiedad usada"],p:"Estado del proyecto"},{k:"financia",l:"¿Hay financiamiento o enganche fraccionado?",o:["Sí","No","Por confirmar"],p:"Financiamiento"}],
-    noDecirNota:"Precios sin vigencia, cuotas o tasas no confirmadas, fechas de entrega, plusvalía prometida.",
-    material:["Brandbook o logos","Planos, precios y disponibilidad","Renders, fotos o recorridos","Acceso a Meta"],
-    valorLinea:"Comisión o ganancia al mes en la meta",
-    compara:function(c){return c.valor?f1(c.cpp/c.valor*100)+" % de lo que deja un cierre":""},
-    inv:"proyectos, ubicación y precios como están publicados, canales y seguidores, qué publica hoy y con qué línea gráfica, qué busca la gente en esa zona, cómo aparece en portales, buscadores, mapas y en IA",
-    notaTemas:"Precios, cuotas, metros y fechas de entrega de cada pieza se toman de la lista vigente. Sin ese dato, la pieza no se publica.",
-    reglas:""},
-   b2b:{nombre:"Servicios a empresas",desc:"Consultoría, tecnología, agencias, tercerización. Se mide en reuniones y contratos.",
-    h1:"Qué servicio quiere vender",p1:"Un servicio y un tipo de empresa. Lo demás lo toma Brandloop del sitio, de LinkedIn y de la presentación comercial.",
-    entidadLbl:"Empresa",catLbl:"Qué vende",catNota:"Lista general; no sale de una investigación de mercado.",
-    cats:[["",["Tecnología y software","Ciberseguridad","Consultoría","Agencia o marketing","Tercerización y centros de contacto","Logística","Servicios financieros","Industria y suministros","Otro"]]],
-    prodLbl:"Servicio que quiere empujar",ganLbl:"El servicio que más margen deja",difLbl:"El que más cuesta vender",
-    valorLbl:"Valor mensual promedio de un contrato",factorLbl:"Cuántos meses dura un contrato",
-    clienteLbl:"Su mejor cliente hoy: qué empresa y qué puesto decide",pregLbl:"Qué le preguntan en la primera reunión",noCompLbl:"Por qué se reúnen y no firman",noVuelLbl:"Por qué no renuevan",
-    p3:"Se mide en reuniones con quien decide y en cuántas terminan en contrato.",objetivos:["Más reuniones","Más propuestas enviadas","Más contratos","Que el sector conozca la empresa"],
-    u:"reuniones",u1:"reunión",uf:"contratos",uf1:"contrato",fem:true,
-    entradas:["LinkedIn","Referidos","Sitio web","Eventos y ferias","Llamadas o correos en frío","Licitaciones"],
-    fechasNota:"Una por línea, empezando por el mes: ferias, cierres de presupuesto, lanzamientos, renovaciones.",
-    atiendeLbl:"Quién toma la primera reunión",atiende:["Equipo comercial","Gerencia o socios","Preventa técnica"],
-    extras:[{k:"ciclo",l:"Cuánto tarda en cerrarse una venta",o:["Menos de un mes","1 a 3 meses","3 a 6 meses","Más de 6 meses"],p:"Tiempo de cierre"},{k:"decide",l:"Quién decide la compra",o:["Dueño o gerencia general","Gerencia de área","Compras","Un comité"],p:"Quién decide"}],
-    noDecirNota:"Nombres de clientes sin permiso, cifras de resultados, precios, competidores.",
-    material:["Brandbook o logos","Casos de clientes con permiso de publicación","Presentación comercial","Acceso a LinkedIn"],
-    valorLinea:"Ingreso mensual nuevo que se suma cada mes en la meta",
-    compara:function(c){var s=c.valor?"se recupera en "+f1(c.cpp/c.valor)+" meses de contrato":"";if(c.valor&&c.factor)s+=" · un contrato deja "+M(c.valor*c.factor);return s},
-    inv:"servicios como están publicados, página y perfiles de LinkedIn de la empresa y de quienes venden, qué publica hoy, cómo busca el comprador ese servicio, cómo aparece en buscadores y en IA",
-    notaTemas:"Nombres de clientes y cifras de resultados solo se publican con permiso escrito del cliente.",
-    reglas:""},
-   otro:{nombre:"Otro tipo",desc:"Cualquier otra empresa. Se mide en contactos y clientes.",
-    h1:"Qué quiere vender",p1:"Uno o dos productos o servicios, no todo el catálogo. El resto lo investiga Brandloop en su sitio y sus redes.",
-    entidadLbl:"Marca",catLbl:"A quién le vende",catNota:"",
-    cats:[["",["Empresas","Personas","Ambas"]]],
-    prodLbl:"Producto o servicio que quiere empujar",ganLbl:"El que más ganancia deja",difLbl:"El que más cuesta vender",
-    valorLbl:"Cuánto vale un cliente nuevo, en promedio",factorLbl:null,
-    clienteLbl:"Su mejor cliente hoy",pregLbl:"Qué le preguntan antes de comprar",noCompLbl:"Por qué preguntan y no compran",noVuelLbl:"Por qué no vuelven o cancelan",
-    p3:"Se mide en contactos y en cuántos terminan en cliente.",objetivos:["Más contactos","Más citas","Más ventas","Que más gente conozca la marca"],
-    u:"contactos",u1:"contacto",uf:"clientes",uf1:"cliente",fem:false,
-    entradas:["WhatsApp","Formulario web","Llamada","Referidos","Mensajes en redes"],
-    fechasNota:"Una por línea, empezando por el mes: lanzamientos, temporadas, ferias, promociones.",
-    atiendeLbl:"Quién contesta los mensajes",atiende:["Equipo de ventas","La persona dueña del negocio","Recepción o asistente"],
-    extras:[],noDecirNota:"Temas legales, precios, competidores, palabras.",
-    material:["Brandbook o logos","Brochure o lista de productos","Acceso a Meta y LinkedIn"],
-    valorLinea:"Venta nueva al mes en la meta",
-    compara:function(c){return c.valor?f1(c.cpp/c.valor*100)+" % de lo que vale un cliente":""},
-    inv:"canales y seguidores, qué publica hoy y con qué línea gráfica, qué busca la gente, cómo aparece la marca en buscadores y en IA",
-    notaTemas:"",
-    reglas:""}
-  };
-  var ORDEN=["seguros","retail","startup","salud","inmobiliaria","b2b","otro"];
+/* ---------- íconos ---------- */
+var I={
+ seguros:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/>',
+ retail:'<path d="M4 8h16l-1.5 11a2 2 0 01-2 1.7h-9a2 2 0 01-2-1.7z"/><path d="M8.5 8V6.5a3.5 3.5 0 017 0V8"/>',
+ startup:'<path d="M12 15c-2-2-3-5-2-9 3-1 6 0 8 2 0 4-2 7-6 7z"/><path d="M9 15l-3 3M7 12H4l2-3h3M12 17v3l3-2v-3"/><circle cx="14" cy="9" r="1.3"/>',
+ salud:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/>',
+ inmobiliaria:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+ b2b:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/>',
+ otro:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="3"/>',
+ nube:'<path d="M7 18a4 4 0 01-.5-8 5.5 5.5 0 0110.6-1.5A4 4 0 0117 18z"/><path d="M12 11v6M9.5 13.5L12 11l2.5 2.5"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ reloj:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+};
+function ico(k,w){return '<svg viewBox="0 0 24 24" width="'+(w||24)+'" height="'+(w||24)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[k]+'</svg>'}
 
-  function vacio(){return {marca:"",web:"",cat:[],producto:"",masGanancia:"",masDificil:"",valor:"",factor:"",moneda:"Q",
-    cliente:"",preguntas:"",noCompran:"",noVuelven:"",objetivo:"",hoy:"",meta:"",cierre:"",entradas:[],inicio:"2026-11",meses:"3",
-    pauta:"",gastoPrevio:"",resultadoPrevio:"",fechas:"",aprueba:"",plazo:"",cara:"",graba:"",atiende:"",horario:"",noDecir:"",obligatorio:"",trato:"",material:[],link:"",archivos:[],enviado:false,contactoNombre:"",contacto:"",x:{},
-    prop:null,firma:"",dec:{},ejemplo:false}}
-  function ejemplo(tipo){var s=vacio();s.ejemplo=true;
-    if(tipo==="seguros"){
-      s.marca="Aseguradora Ejemplo";s.web="aseguradoraejemplo.com.gt";s.cat=["Automóvil completo"];s.producto="Seguro de auto con cobertura amplia";s.masGanancia="Gastos médicos colectivo";s.masDificil="Vida individual";s.valor="4800";
-      s.cliente="Personas de 28 a 45 años en la ciudad de Guatemala con carro de menos de ocho años. Contrataron porque el banco se los pidió o porque ya tuvieron un choque.";
-      s.preguntas="¿Cuánto pago de deducible si choco?\n¿Me cubre si maneja otra persona?\n¿En cuánto tiempo me pagan?\n¿Qué pasa si el otro no tiene seguro?";
-      s.noCompran="Es muy caro\nNunca he chocado";s.noVuelven="Me subieron la prima y nadie me explicó por qué";
-      s.objetivo="Más cotizaciones";s.hoy="120";s.meta="200";s.cierre="2";s.entradas=["Corredores y agentes","Cotizador del sitio","WhatsApp"];
-      s.pauta="4000";s.gastoPrevio="24000";s.resultadoPrevio="300";s.fechas="Diciembre: aguinaldo y compra de carros\nEnero: renovaciones del año";
-      s.plazo="En 48 horas";s.graba="Por confirmar";s.atiende="Se pasa a un corredor o agente";s.horario="Lunes a viernes, 8 a 17 h";s.x={legal:"Sí",plazoLegal:"48 horas"};
-      s.noDecir="No prometer que cubre todo. No publicar precios sin condiciones. No comparar con otras aseguradoras.";s.obligatorio="Aplican condiciones de la póliza";s.trato="De tú";s.material=["Brandbook o logos"];
-      s.prop={diagnostico:["Con Q80 por cotización en la pauta anterior, Q4,000 al mes traen 50 cotizaciones. La meta pide 80 más que hoy: 30 tienen que llegar por contenido, cotizador y corredores.","Cierra 2 de cada 10. Una póliza por pauta cuesta Q400, el 8.3 % de la prima del primer año. Subir el cierre a 3 de cada 10 da más pólizas que subir la pauta.","Tres de las cuatro preguntas son sobre qué pasa después del choque, no sobre el precio. Quien no renueva se queja de falta de explicación: hace falta contenido para asegurados."],
-        objetivos:[{texto:"Pasar de 120 a 200 cotizaciones de auto al mes",indicador:"Cotizaciones al mes",de:"120",a:"200"},{texto:"Conseguir 30 cotizaciones al mes sin pauta",indicador:"Cotizaciones por contenido, cotizador y corredores",de:"[confirmar]",a:"30"}],
-        temas:[{titulo:"Qué es el deducible y en qué momento se paga",sale_de:"¿Cuánto pago de deducible si choco?",formato:"Video corto",canal:"Instagram"},{titulo:"Si maneja otra persona tu carro, qué revisa el seguro",sale_de:"¿Me cubre si maneja otra persona?",formato:"Carrusel",canal:"Instagram"},{titulo:"Los pasos de un reclamo, del choque al pago",sale_de:"¿En cuánto tiempo me pagan?",formato:"Carrusel",canal:"Facebook"},{titulo:"Cuánto sale de tu bolsa en un choque sin seguro",sale_de:"Nunca he chocado",formato:"Carrusel",canal:"Facebook"},{titulo:"Por qué cambia la prima al renovar",sale_de:"Me subieron la prima y nadie me explicó por qué",formato:"Post",canal:"Correo a asegurados"}],
-        ritmo:[{canal:"Instagram",por_semana:"3",para_que:"Responder las preguntas de quien está cotizando"},{canal:"Facebook",por_semana:"2",para_que:"Llegar a quien todavía no piensa en un seguro"},{canal:"WhatsApp",por_semana:"Siempre",para_que:"Recibir la cotización y pasarla al corredor; fuera de horario responde el bot"}],
-        pauta:[{campana:"Formulario de cotización de auto",porcentaje:"60",para_que:"Traer cotizaciones"},{campana:"Anuncios a quienes cotizaron y no contrataron",porcentaje:"25",para_que:"Subir el cierre"},{campana:"Prueba de dos mensajes: deducible frente a tiempo de pago",porcentaje:"15",para_que:"Saber cuál baja el costo por cotización"}],
-        calendario:[{mes:"diciembre",foco:"Quien compra carro con el aguinaldo",entregas:"Video del deducible, carrusel de otro conductor, arranque de la pauta"},{mes:"enero",foco:"Renovaciones",entregas:"Post de por qué cambia la prima, correo a asegurados"},{mes:"febrero",foco:"Qué pasa después del choque",entregas:"Carrusel del reclamo, revisión del costo por cotización"}],
-        faltantes:["Condiciones generales del seguro de auto, para escribir el deducible y las coberturas exactas"]};
-      s.firma=firma(s);GRUPOS.forEach(function(g){s.prop[g[1]].forEach(function(_,i){s.dec[g[0]+i]=true})});s.dec.p2=null}
-    else if(tipo==="retail"){
-      s.marca="Tienda Ejemplo";s.web="tiendaejemplo.com.gt";s.cat=["Ropa y calzado"];s.producto="Tenis para correr";s.masGanancia="Accesorios";s.masDificil="Tenis de la temporada pasada";s.valor="650";s.factor="2";
-      s.cliente="Personas de 22 a 40 años de la capital que corren dos o tres veces por semana y compran por Instagram.";
-      s.preguntas="¿Tienen mi talla?\n¿Hacen envíos a los departamentos?\n¿Puedo cambiarlo si no me queda?\n¿Aceptan cuotas?";
-      s.noCompran="El envío sale caro\nNo estaba mi talla";s.noVuelven="No se enteran de lo nuevo";
-      s.objetivo="Más pedidos";s.hoy="400";s.meta="700";s.cierre="3";s.entradas=["Tienda física","WhatsApp","Instagram o Facebook"];
-      s.pauta="6000";s.gastoPrevio="18000";s.resultadoPrevio="1200";s.fechas="Diciembre: aguinaldo y regalos\nEnero: liquidación de temporada";
-      s.plazo="En 24 horas";s.graba="Sí";s.atiende="Equipo de ventas por WhatsApp";s.horario="Lunes a sábado, 9 a 19 h";s.x={inventario:"Por confirmar",entrega:"24 a 48 horas"};
-      s.noDecir="No publicar descuentos sin fecha de vigencia.";s.trato="De vos";s.material=["Brandbook o logos","Fotos de producto"]}
-    else if(tipo==="startup"){
-      s.marca="Startup Ejemplo";s.web="startupejemplo.com";s.cat=["Software para empresas"];s.producto="Facturación electrónica para negocios pequeños desde el teléfono";s.masGanancia="Plan con varios usuarios";s.masDificil="Que el contador acepte cambiar de sistema";s.valor="300";s.factor="14";
-      s.cliente="Dueños de negocios de 2 a 10 empleados que facturan a mano o con el sistema del contador.";
-      s.preguntas="¿Sirve con mi contador?\n¿Qué pasa si no tengo internet?\n¿Puedo pasar mis clientes del sistema anterior?\n¿Cuánto cuesta por factura?";
-      s.noCompran="Mi contador ya me lo hace\nNo tuve tiempo de configurarlo";s.noVuelven="Lo usé dos veces y volví a lo de antes";
-      s.objetivo="Más clientes que pagan";s.hoy="60";s.meta="150";s.cierre="1.5";s.entradas=["Sitio web","Referidos"];
-      s.pauta="3000";s.gastoPrevio="9000";s.resultadoPrevio="150";s.fechas="Enero: cierre fiscal y cambio de año\nFebrero: evento de emprendedores";
-      s.plazo="El mismo día";s.cara="";s.graba="Sí";s.atiende="Los fundadores";s.horario="Lunes a viernes, 8 a 18 h";s.x={etapa:"Primeros clientes",prueba:"Sí"};
-      s.noDecir="No dar cifras de clientes. No nombrar a clientes sin permiso.";s.trato="De tú";s.material=["Acceso de prueba o demo"]}
-    else if(tipo==="salud"){
-      s.marca="Clínica Ejemplo";s.web="clinicaejemplo.com.gt";s.cat=["Dermatología"];s.producto="Consulta de revisión de lunares";s.masGanancia="Procedimientos en clínica";s.masDificil="Controles de seguimiento";s.valor="350";s.factor="3";
-      s.cliente="Personas de 25 a 50 años de la capital que llegan por una mancha o un lunar que les preocupa.";
-      s.preguntas="¿Cuánto cuesta la consulta?\n¿Aceptan mi seguro?\n¿Atienden sábados?\n¿Duele el procedimiento?";
-      s.noCompran="No hay cita pronto\nAgendan y no llegan";s.noVuelven="Se sienten mejor y dejan el control";
-      s.objetivo="Más solicitudes de cita";s.hoy="80";s.meta="140";s.cierre="6";s.entradas=["WhatsApp","Llamada a recepción","Referidos de otros médicos"];
-      s.pauta="3000";s.gastoPrevio="9000";s.resultadoPrevio="150";s.fechas="Enero: chequeos de inicio de año\nMarzo: Semana Santa y sol";
-      s.plazo="En 48 horas";s.graba="Sí";s.atiende="Recepción o asistente";s.horario="Lunes a viernes, 8 a 17 h; sábado, 8 a 12 h";s.x={revisa:"Sí",agenda:"Por WhatsApp"};
-      s.noDecir="No publicar fotos de pacientes. No prometer resultados.";s.trato="De usted";s.material=["Brandbook o logos"]}
-    else if(tipo==="inmobiliaria"){
-      s.marca="Inmobiliaria Ejemplo";s.web="inmobiliariaejemplo.com.gt";s.cat=["Apartamentos"];s.producto="Torre de apartamentos de 2 y 3 habitaciones";s.masGanancia="Apartamentos de 3 habitaciones";s.masDificil="Los primeros niveles";s.valor="45000";
-      s.cliente="Parejas de 30 a 45 años que alquilan cerca y quieren comprar su primera vivienda.";
-      s.preguntas="¿De cuánto es el enganche?\n¿Cuándo entregan?\n¿Con qué bancos trabajan?\n¿Cuánto es el mantenimiento?";
-      s.noCompran="El enganche es alto\nQuieren verlo terminado";s.noVuelven="El banco no aprobó el crédito";
-      s.objetivo="Más prospectos";s.hoy="40";s.meta="100";s.cierre="0.5";s.entradas=["WhatsApp","Portales inmobiliarios","Sala de ventas"];
-      s.pauta="8000";s.gastoPrevio="24000";s.resultadoPrevio="160";s.fechas="Diciembre: aguinaldo para el enganche\nFebrero: feria de vivienda";
-      s.plazo="En 48 horas";s.graba="Por confirmar";s.atiende="Asesores propios";s.horario="Lunes a domingo, 9 a 18 h";s.x={estado:"En construcción",financia:"Sí"};
-      s.noDecir="No prometer plusvalía. No dar fecha de entrega sin confirmación.";s.trato="De usted";s.material=["Brandbook o logos","Renders, fotos o recorridos"]}
-    else if(tipo==="b2b"){
-      s.marca="Consultora Ejemplo";s.web="consultoraejemplo.com";s.cat=["Consultoría"];s.producto="Orden de inventarios y bodega para distribuidoras";s.masGanancia="Acompañamiento mensual";s.masDificil="El diagnóstico inicial pagado";s.valor="12000";s.factor="8";
-      s.cliente="Distribuidoras de 50 a 200 empleados; decide la gerencia de operaciones.";
-      s.preguntas="¿Cuánto tiempo toma ver resultados?\n¿Trabajan con nuestro sistema?\n¿Qué necesitan de nuestro equipo?";
-      s.noCompran="No es prioridad este trimestre\nLo queremos hacer con el equipo interno";s.noVuelven="Terminó el proyecto y no se propuso seguir";
-      s.objetivo="Más reuniones";s.hoy="4";s.meta="12";s.cierre="2.5";s.entradas=["LinkedIn","Referidos"];
-      s.pauta="5000";s.gastoPrevio="15000";s.resultadoPrevio="10";s.fechas="Enero: las empresas estrenan presupuesto\nMarzo: feria de logística";
-      s.plazo="En 48 horas";s.graba="Sí";s.atiende="Gerencia o socios";s.horario="Lunes a viernes, 8 a 17 h";s.x={ciclo:"1 a 3 meses",decide:"Gerencia de área"};
-      s.noDecir="No nombrar clientes sin permiso.";s.trato="De usted";s.material=["Presentación comercial"]}
-    else{
-      s.marca="Tostaduría Ejemplo";s.web="tostaduriaejemplo.com";s.cat=["Empresas"];s.producto="Suscripción mensual de café para oficinas";s.masGanancia="Suscripción anual";s.masDificil="Máquinas en comodato";s.valor="14000";
-      s.cliente="Gerentes administrativos de oficinas de 20 a 80 personas en zonas 10, 14 y 15.";
-      s.preguntas="¿Cuánto cuesta por persona al mes?\n¿Incluye la máquina?\n¿Puedo probar antes de firmar?";s.noCompran="Ya tenemos proveedor\nEs más caro que el café del supermercado";s.noVuelven="";
-      s.objetivo="Más contactos";s.hoy="6";s.meta="24";s.cierre="3";s.entradas=["WhatsApp","Referidos"];
-      s.pauta="2500";s.gastoPrevio="6000";s.resultadoPrevio="30";s.fechas="Diciembre: canastas navideñas para empresas\nEnero: las oficinas estrenan presupuesto";
-      s.plazo="En 48 horas";s.graba="Por confirmar";s.atiende="Recepción o asistente";s.horario="Lunes a viernes, 8 a 17 h";s.noDecir="No publicar precios.";s.trato="De usted";s.material=["Brandbook o logos"]}
-    return s}
-  function firma(s){var o={};Object.keys(s).forEach(function(k){if(k!=="prop"&&k!=="firma"&&k!=="dec"&&k!=="ejemplo"&&k!=="enviado"&&k!=="contactoNombre"&&k!=="contacto")o[k]=s[k]});return JSON.stringify(o)}
+/* ---------- lo que cambia según el tipo de empresa ---------- */
+var T={
+ seguros:{n:"Seguros",d:"Aseguradoras y corredoras",ent:"Nombre de la aseguradora o corredora",cosa:"seguro",cosas:"seguros",
+  cats:["Vida","Vida con ahorro","Gastos médicos","Dental","Accidentes personales","Enfermedades graves","Funerario","Viaje","Automóvil","Motocicleta","Hogar","Mascotas","Seguros para empresas","Fianzas","Otro"],
+  valor:"Prima anual promedio de una póliza nueva",u:"cotizaciones",uf:"pólizas",cliente:"asegurado",
+  obj:["Más cotizaciones","Más pólizas emitidas","Más renovaciones","Que más gente conozca la marca"],
+  ent2:["Corredores y agentes","Cotizador del sitio","WhatsApp","Centro de llamadas","Bancos y aliados","Mensajes en redes"],
+  atiende:["Equipo propio de ventas","Un corredor o agente","Centro de llamadas"],
+  extra:{t:"Para aseguradoras",q:[{k:"legal",l:"¿Legal o cumplimiento revisa el contenido antes de publicarlo?",o:["Sí","No","A veces"]},{k:"plazoLegal",l:"Si lo revisa, ¿cuánto tarda?",o:["24 horas","48 horas","Una semana","Más de una semana"]}]},
+  noDecir:"Ej.: promesas de cobertura, precios sin condiciones, casos de siniestros.",
+  mat:["Logos y manual de marca","Condiciones generales de los seguros","Tarifas o cotizador","Fotos o videos propios"]},
+ retail:{n:"Retail",d:"Tiendas físicas o en línea",ent:"Nombre de la tienda o marca",cosa:"producto",cosas:"productos o líneas",
+  cats:["Ropa y calzado","Belleza y cuidado personal","Alimentos y bebidas","Hogar y muebles","Electrónica","Farmacia y salud","Ferretería","Deportes","Niños y juguetes","Supermercado","Otra"],
+  valor:"Ticket promedio de una compra",u:"consultas y carritos",uf:"pedidos",cliente:"cliente",
+  obj:["Más pedidos","Subir el ticket","Que vuelvan a comprar","Que más gente conozca la tienda"],
+  ent2:["Tienda física","Tienda en línea","WhatsApp","Instagram o Facebook","Apps de entrega","Mayoristas"],
+  atiende:["Vendedores en tienda","Ventas por WhatsApp","Se compra solo en línea"],
+  extra:{t:"Para tiendas",q:[{k:"inventario",l:"¿Hay inventario suficiente de lo que quiere empujar?",o:["Sí","No","Por confirmar"]},{k:"entrega",l:"¿En cuánto tiempo entrega un pedido?",o:["El mismo día","24 a 48 horas","3 a 5 días","Más de una semana","Solo en tienda"]}]},
+  noDecir:"Ej.: precios sin vigencia, descuentos no aprobados, productos agotados.",
+  mat:["Logos y manual de marca","Catálogo con precios","Fotos de producto","Fotos o videos propios"]},
+ startup:{n:"Startup",d:"Producto digital o empresa nueva",ent:"Nombre de la startup",cosa:"producto",cosas:"productos o planes",
+  cats:["Software para empresas","App para personas","Marketplace","Fintech","Suscripción","Producto físico con tecnología","Otro"],
+  valor:"Ingreso mensual por cliente que paga",u:"registros o demos",uf:"clientes que pagan",cliente:"cliente",
+  obj:["Más registros o demos","Más clientes que pagan","Que cancelen menos","Que el mercado conozca el producto"],
+  ent2:["Sitio web","Tienda de apps","Demos con ventas","Referidos","Alianzas","Comunidad o eventos"],
+  atiende:["Los fundadores","Equipo de ventas","Nadie: se usa solo"],
+  extra:{t:"Para startups",q:[{k:"etapa",l:"¿En qué etapa está?",o:["Idea o prototipo","Primeros clientes","Creciendo","Levantando inversión"]},{k:"prueba",l:"¿Se puede probar gratis?",o:["Sí","No","Con demo guiada"]}]},
+  noDecir:"Ej.: cifras de clientes o inversión, funciones que aún no existen.",
+  mat:["Logos y manual de marca","Acceso de prueba o demo","Presentación comercial","Fotos o videos propios"]},
+ salud:{n:"Médicos y clínicas",d:"Consultorios, clínicas, dentistas, laboratorios",ent:"Nombre del médico o la clínica",cosa:"servicio",cosas:"especialidades o servicios",
+  cats:["Medicina general","Pediatría","Ginecología","Odontología","Dermatología","Oftalmología","Traumatología","Cardiología","Nutrición","Psicología","Estética","Fisioterapia","Laboratorio e imágenes","Otra"],
+  valor:"Cobro promedio de una primera consulta",u:"solicitudes de cita",uf:"pacientes nuevos",cliente:"paciente",
+  obj:["Más solicitudes de cita","Más pacientes nuevos","Que vuelvan a control","Que más gente conozca la clínica"],
+  ent2:["WhatsApp","Llamada a recepción","Agenda en línea","Referidos de otros médicos","Aseguradoras y convenios","Mensajes en redes"],
+  atiende:["Recepción o asistente","El propio médico","Centro de llamadas"],
+  extra:{t:"Para médicos y clínicas",q:[{k:"revisa",l:"¿Un médico revisa cada pieza antes de publicarla?",o:["Sí","No","Por confirmar"]},{k:"agenda",l:"¿Cómo se agenda una cita?",o:["En línea","Por WhatsApp","Por llamada","Sin cita"]}]},
+  noDecir:"Ej.: diagnósticos, promesas de resultado, fotos de pacientes sin permiso escrito.",
+  mat:["Logos y manual de marca","Lista de servicios y médicos","Fotos de la clínica y del equipo","Fotos o videos propios"]},
+ inmobiliaria:{n:"Inmobiliaria",d:"Desarrolladoras, corredoras y proyectos",ent:"Nombre de la inmobiliaria o el proyecto",cosa:"proyecto",cosas:"proyectos o propiedades",
+  cats:["Apartamentos","Casas","Lotes y terrenos","Oficinas y locales","Bodegas","Alquiler","Otro"],
+  valor:"Comisión o ganancia promedio por cierre",u:"prospectos",uf:"cierres",cliente:"comprador",
+  obj:["Más prospectos","Más visitas al proyecto","Más cierres","Que más gente conozca el proyecto"],
+  ent2:["WhatsApp","Formulario del sitio","Portales inmobiliarios","Corredores aliados","Sala de ventas","Referidos"],
+  atiende:["Asesores propios","Corredores aliados","Recepción o asistente"],
+  extra:{t:"Para inmobiliarias",q:[{k:"estado",l:"¿En qué estado está el proyecto?",o:["En planos","En construcción","Entrega inmediata","Propiedad usada"]},{k:"financia",l:"¿Hay financiamiento o enganche fraccionado?",o:["Sí","No","Por confirmar"]}]},
+  noDecir:"Ej.: precios sin vigencia, tasas no confirmadas, plusvalía prometida.",
+  mat:["Logos y manual de marca","Planos, precios y disponibilidad","Renders, fotos o recorridos","Fotos o videos propios"]},
+ b2b:{n:"Servicios a empresas",d:"Consultoría, tecnología, agencias, logística",ent:"Nombre de la empresa",cosa:"servicio",cosas:"servicios",
+  cats:["Tecnología y software","Ciberseguridad","Consultoría","Agencia o marketing","Tercerización","Logística","Servicios financieros","Industria y suministros","Otro"],
+  valor:"Valor mensual promedio de un contrato",u:"reuniones",uf:"contratos",cliente:"cliente",
+  obj:["Más reuniones","Más propuestas enviadas","Más contratos","Que el sector conozca la empresa"],
+  ent2:["LinkedIn","Referidos","Sitio web","Eventos y ferias","Correos o llamadas en frío","Licitaciones"],
+  atiende:["Equipo comercial","Gerencia o socios","Preventa técnica"],
+  extra:{t:"Para servicios a empresas",q:[{k:"ciclo",l:"¿Cuánto tarda en cerrarse una venta?",o:["Menos de un mes","1 a 3 meses","3 a 6 meses","Más de 6 meses"]},{k:"decide",l:"¿Quién decide la compra del lado del cliente?",o:["Gerencia general","Un área técnica","Compras","Varios a la vez"]}]},
+  noDecir:"Ej.: nombres de clientes sin permiso, cifras de resultados sin respaldo.",
+  mat:["Logos y manual de marca","Presentación comercial","Casos de éxito con permiso","Fotos o videos propios"]},
+ otro:{n:"Otro tipo",d:"Cualquier otra empresa o marca",ent:"Nombre de la empresa",cosa:"producto o servicio",cosas:"productos o servicios",
+  cats:[],valor:"Lo que deja un cliente nuevo, en promedio",u:"contactos",uf:"clientes",cliente:"cliente",
+  obj:["Más contactos","Más ventas","Que vuelvan a comprar","Que más gente conozca la marca"],
+  ent2:["WhatsApp","Sitio web","Redes sociales","Llamadas","Local o tienda","Referidos"],
+  atiende:["Equipo de ventas","El dueño o la dueña","Recepción o asistente"],
+  extra:null,noDecir:"Ej.: precios sin vigencia, promesas que no se pueden cumplir.",
+  mat:["Logos y manual de marca","Catálogo o lista de servicios","Presentación comercial","Fotos o videos propios"]}
+};
+var ORDEN=["seguros","retail","startup","salud","inmobiliaria","b2b","otro"];
 
-  var G;try{var g=localStorage.getItem(KEY);G=g?JSON.parse(g):null}catch(e){G=null}
-  if(!G||!G.datos||!T[G.tipo])G={tipo:"seguros",datos:{}};
-  ORDEN.forEach(function(t){if(!G.datos[t]||!G.datos[t].x)G.datos[t]=PUBLICO?vacio():ejemplo(t);var z=G.datos[t];z.archivos=[];if(z.contacto==null){z.contacto="";z.contactoNombre=""}});
-  if(PUBLICO)document.body.classList.add("publico");
-  var S=G.datos[G.tipo],C=T[G.tipo];
-  var paso=0,ocupado=false,ctl=null,sample=null,sampleListo=false;
-  function guardar(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
-  function $(id){return document.getElementById(id)}
-  function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-  function num(v){if(v===""||v==null)return null;var n=parseFloat(v);return isNaN(n)?null:n}
-  function fmt(n){return Math.round(n).toLocaleString("es-GT")}
-  function f1(n){return (Math.round(n*10)/10).toLocaleString("es-GT")}
-  function M(n){return S.moneda+fmt(n)}
-  function F(t){return '<span class="falta">[confirmar] '+esc(t)+'</span>'}
-  function val(v,f){return (v&&String(v).trim())?esc(String(v).trim()):F(f)}
-  function lineas(t){return String(t||"").split("\n").map(function(s){return s.trim()}).filter(Boolean)}
-  function Cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-  function min(s){return s.charAt(0).toLowerCase()+s.slice(1)}
-  function chips(id,arr,lista){var h="",n=0;arr.forEach(function(e){h+='<label><input type="checkbox" id="'+lista+'-'+(n++)+'" data-lista="'+lista+'" value="'+esc(e)+'"><span>'+esc(e)+'</span></label>'});$(id).innerHTML=h}
+/* ---------- países y monedas del mundo (nombres en español del navegador) ---------- */
+var dnR=null,dnC=null;try{dnR=new Intl.DisplayNames(["es"],{type:"region",fallback:"none"});dnC=new Intl.DisplayNames(["es"],{type:"currency",fallback:"none"})}catch(e){}
+var NO_PAIS={EU:1,EZ:1,UN:1,ZZ:1,QO:1,AC:1,CP:1,DG:1,EA:1,IC:1,TA:1,XA:1,XB:1,AN:1,BU:1,CS:1,DD:1,FX:1,NT:1,SU:1,TP:1,YD:1,YU:1,ZR:1,QU:1,UK:1,CQ:1};
+var PAISES=[];
+(function(){var A="ABCDEFGHIJKLMNOPQRSTUVWXYZ";for(var i=0;i<26;i++)for(var j=0;j<26;j++){var c=A[i]+A[j];if(NO_PAIS[c])continue;var n=dnR&&dnR.of(c);if(n&&n!==c)PAISES.push({c:c,n:n})}
+ if(!PAISES.length)["GT:Guatemala","SV:El Salvador","HN:Honduras","NI:Nicaragua","CR:Costa Rica","PA:Panamá","MX:México","US:Estados Unidos","CO:Colombia","ES:España"].forEach(function(x){var p=x.split(":");PAISES.push({c:p[0],n:p[1]})});
+ PAISES.sort(function(a,b){return a.n.localeCompare(b.n,"es")})})();
+function bandera(c){return String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1))}
+function sinTilde(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+var MON_PAIS={GT:"GTQ",SV:"USD",HN:"HNL",NI:"NIO",CR:"CRC",PA:"USD",MX:"MXN",US:"USD",BZ:"BZD",CO:"COP",PE:"PEN",CL:"CLP",AR:"ARS",DO:"DOP",EC:"USD",ES:"EUR",BO:"BOB",PY:"PYG",UY:"UYU",VE:"VES",CA:"CAD",BR:"BRL",PR:"USD"};
+var MONEDAS=[];
+(function(){var l=[];try{l=Intl.supportedValuesOf("currency")}catch(e){l=["USD","GTQ","HNL","NIO","CRC","MXN","EUR","COP"]}
+ l.forEach(function(c){var n=dnC&&dnC.of(c);MONEDAS.push({c:c,n:n||c})});
+ var top=["GTQ","USD","HNL","NIO","CRC","MXN","EUR","COP","DOP","PEN"];
+ MONEDAS.sort(function(a,b){var x=top.indexOf(a.c),y=top.indexOf(b.c);if(x>=0||y>=0)return (x<0?99:x)-(y<0?99:y);return a.n.localeCompare(b.n,"es")})})();
+function simbolo(c){try{var p=new Intl.NumberFormat("es",{style:"currency",currency:c,currencyDisplay:"narrowSymbol"}).formatToParts(0);for(var i=0;i<p.length;i++)if(p[i].type==="currency")return p[i].value}catch(e){}return c}
 
-  /* estructura fija */
-  var h="";ORDEN.forEach(function(t,i){h+='<label><input type="radio" name="tipoEmpresa" id="tipo-'+i+'" value="'+t+'"><span><b>'+T[t].nombre+'</b><em>'+T[t].desc.split(". ")[0]+'</em></span></label>'});$("tipos").innerHTML=h;
-  h="";for(var i=0;i<6;i++){var d=new Date(2026,11+i,1);h+='<option value="'+d.getFullYear()+'-'+d.getMonth()+'">'+MES[d.getMonth()]+' de '+d.getFullYear()+'</option>'}$("f-inicio").innerHTML=h;
-  h="";PASOS.forEach(function(p,i){h+='<li><button type="button" data-ir="'+i+'" title="'+p+'"><i>'+(i+1)+'</i><span>'+CORTO[i]+'</span></button></li>'});$("steps").innerHTML=h;
+/* ---------- estado ---------- */
+var CODIGOS=[["GT","+502"],["SV","+503"],["HN","+504"],["NI","+505"],["CR","+506"],["PA","+507"],["BZ","+501"],["MX","+52"],["US","+1"],["CO","+57"],["PE","+51"],["CL","+56"],["AR","+54"],["EC","+593"],["DO","+1"],["ES","+34"],["BO","+591"],["PY","+595"],["UY","+598"],["VE","+58"],["BR","+55"],["CA","+1"]];
+var MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function vacio(){return {pautaPara:[],pasoMedio:"",calcMonto:"",calcProd:"",tipoOtro:"",objetivoOtro:"",entradaOtra:"",contactoNombre:"",correo:"",codigo:"+502",telefono:"",cpl:"",cierre:"",tipo:"",marca:"",web:"",ig:"",fb:"",li:"",tt:"",yt:"",otraRed:"",paises:[],moneda:"",productos:[nuevoProd()],clientes:[],preguntas:"",noCompran:"",noVuelven:"",
+ objetivos:[],hoy:"",meta:"",entradas:[],inicio:"",meses:"3",pauta:"",pautaNose:false,gastoPrevio:"",resultadoPrevio:"",fechas:[nuevaFecha()],
+ modo:"",aprueba:"",plazo:"",extra:{},cara:"",graba:"",atiende:"",horario:"",trato:"",noDecir:"",obligatorio:"",material:[],link:"",archivos:[],enviado:false,paso:0}}
+function nuevoProd(){return {nombre:"",cat:"",gana:false,dificil:false,valor:"",nose:false}}
+function nuevoCli(){return {quien:"",importa:""}}
+function nuevaFecha(){return {mes:"",que:""}}
+var S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+if(!S||typeof S!=="object")S=vacio();
+S=Object.assign(vacio(),S);S.archivos=[];if(!Array.isArray(S.pautaPara))S.pautaPara=[];
+var C=T[S.tipo]||null;
+var tGuardar=null;
+function guardar(){clearTimeout(tGuardar);tGuardar=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}var g=$("guardado");if(g){g.textContent="Guardado";setTimeout(function(){g.textContent="Sus respuestas se guardan solas"},1400)}},250)}
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function cosa(){return C?C.cosa:"producto o servicio"}
+function cosas(){return C?C.cosas:"productos o servicios"}
+function sim(){return simbolo(S.moneda||"USD")}
+function meses(){var d=new Date(),o=[];for(var i=0;i<14;i++){var x=new Date(d.getFullYear(),d.getMonth()+i,1);o.push({v:x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"),n:MES[x.getMonth()]+" "+x.getFullYear()})}return o}
+if(!S.inicio){S.inicio=meses()[1].v}
 
-  /* lo que cambia con el tipo */
-  function aplicarTipo(){C=T[G.tipo];S=G.datos[G.tipo];
-    var txt={hoyLbl:Cap(C.u)+" al mes hoy",metaLbl:Cap(C.u)+" al mes al final",cierreLbl:"De cada 10 "+C.u+", "+(C.fem?"cuántas":"cuántos")+" terminan en "+C.uf1,prevLbl:"Y "+(C.fem?"cuántas":"cuántos")+" "+C.u+" obtuvo"};
-    document.querySelectorAll("[data-t]").forEach(function(el){var k=el.dataset.t;el.textContent=(k in txt)?txt[k]:(C[k]||"")});
-    $("factorCampo").hidden=!C.factorLbl;
-    var hc='<option value="">Elija</option>';C.cats.forEach(function(g){if(g[0])hc+='<optgroup label="'+esc(g[0])+'">';g[1].forEach(function(e){hc+='<option>'+esc(e)+'</option>'});if(g[0])hc+='</optgroup>'});$("cat").innerHTML=hc;
-    chips("entradas",C.entradas,"entradas");chips("material",C.material,"material");
-    var ho="";C.objetivos.forEach(function(o,i){ho+='<label><input type="radio" name="objetivo" id="obj-'+i+'" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>'});$("objetivos").innerHTML=ho;
-    var ha='<option value="">Elija</option>';C.atiende.forEach(function(o){ha+='<option>'+esc(o)+'</option>'});$("f-atiende").innerHTML=ha;
-    var hx="";C.extras.forEach(function(x){hx+='<label class="c">'+esc(x.l)+'<select id="x-'+x.k+'" data-x="'+x.k+'"><option value="">Elija</option>'+x.o.map(function(o){return '<option>'+esc(o)+'</option>'}).join("")+'</select></label>'});$("extras").innerHTML=hx;$("extrasB").hidden=!C.extras.length;
-    /* tabla del mapa */
-    var COLS=[["Se mide en",function(c){return Cap(c.u)+" → "+c.uf}],["Valor de un cliente",function(c){return c.valorLbl+(c.factorLbl?" × "+min(c.factorLbl):"")}],["Preguntas propias",function(c){return c.extras.map(function(x){return x.p}).join(" · ")||"Ninguna"}],["Material clave",function(c){return c.material[1]}]];
-    var m='<tr><th>Tipo</th>'+COLS.map(function(r){return '<th>'+r[0]+'</th>'}).join("")+'</tr>';
-    ORDEN.forEach(function(t){m+='<tr'+(t===G.tipo?' class="act"':'')+'><td>'+esc(T[t].nombre)+'</td>'+COLS.map(function(r){return '<td>'+esc(r[1](T[t]))+'</td>'}).join("")+'</tr>'});
-    $("mapa").innerHTML=m;
-    pintarForm()}
+/* ---------- pasos ---------- */
+var PASOS=[
+ {k:"tipo",n:"Tipo de empresa"},{k:"empresa",n:"La empresa"},{k:"vende",n:"Qué vende"},{k:"quien",n:"A quién le vende"},
+ {k:"meta",n:"La meta"},{k:"fechas",n:"Fechas y pauta"},{k:"trabajo",n:"Cómo trabajamos"},{k:"material",n:"Material"},{k:"revisar",n:"Revisar y enviar"}];
 
-  function pintarForm(){
-    document.querySelectorAll('input[name="tipoEmpresa"]').forEach(function(r){r.checked=(r.value===G.tipo)});
-    document.querySelectorAll("[data-k]").forEach(function(el){el.value=S[el.dataset.k]});
-    document.querySelectorAll("[data-x]").forEach(function(el){el.value=S.x[el.dataset.x]||""});
-    $("cat").value=S.cat[0]||"";
-    document.querySelectorAll("[data-lista]").forEach(function(el){el.checked=S[el.dataset.lista].indexOf(el.value)>=0});
-    ["objetivo","trato"].forEach(function(n){document.querySelectorAll('input[name="'+n+'"]').forEach(function(r){r.checked=(r.value===S[n])})});
-    document.querySelectorAll("[data-mon]").forEach(function(el){el.textContent=S.moneda});
-    pintarArchivos();
-    $("avisoEj").hidden=!S.ejemplo}
+function pintarPasos(){var h="";PASOS.forEach(function(p,i){var cl=i===S.paso?"aqui":(i<S.paso||(S.enviado)?"hecho":"");
+  h+='<li><button type="button" class="'+cl+'" data-ir="'+i+'"><span class="num">'+(i<S.paso||S.enviado?ico("check",14):(i+1))+'</span>'+p.n+'</button></li>'});
+ $("pasos").innerHTML=h;$("barraNom").textContent=PASOS[S.paso].n;$("barraN").textContent="Paso "+(S.paso+1)+" de "+PASOS.length;$("barraRiel").style.width=((S.paso+1)/PASOS.length*100)+"%"}
 
-  function periodo(){var a=S.inicio.split("-"),y=+a[0],m=+a[1],n=+S.meses,o=[];for(var i=0;i<n;i++){var d=new Date(y,m+i,1);o.push({mes:MES[d.getMonth()],anio:d.getFullYear()})}return o}
+function sel(opts,val,ph){var h=ph!=null?'<option value="">'+esc(ph)+'</option>':"";opts.forEach(function(o){var v=typeof o==="string"?o:o.v,n=typeof o==="string"?o:o.n;h+='<option value="'+esc(v)+'"'+(v===val?" selected":"")+'>'+esc(n)+'</option>'});return h}
+function chips(lista,arr,elegidos,radio){var h='<div class="chips">';arr.forEach(function(e,i){var on=radio?elegidos===e:(elegidos||[]).indexOf(e)>=0;
+  h+='<label><input type="'+(radio?"radio":"checkbox")+'" name="'+lista+'" data-chip="'+lista+'" value="'+esc(e)+'"'+(on?" checked":"")+'><span class="chip">'+esc(e)+'</span></label>'});return h+'</div>'}
+function campo(lbl,inner,nota){return '<label class="campo"><span>'+lbl+(nota?' <small>'+nota+'</small>':'')+'</span>'+inner+'</label>'}
+function txt(k,ph,extra){return '<input type="text" data-k="'+k+'" value="'+esc(S[k])+'" placeholder="'+esc(ph||"")+'"'+(extra||"")+'>'}
+function area(k,ph,r){return '<textarea data-k="'+k+'" rows="'+(r||3)+'" placeholder="'+esc(ph||"")+'">'+esc(S[k])+'</textarea>'}
+function opc(){return '<span class="opc">opcional</span>'}
 
-  /* cuentas: solo aritmética sobre lo respondido */
-  function calc(){var c={per:periodo()};c.n=c.per.length;var las=C.fem?"las":"los";
-    c.hoy=num(S.hoy);c.meta=num(S.meta);c.extra=(c.hoy!==null&&c.meta!==null)?c.meta-c.hoy:null;
-    c.pauta=num(S.pauta);c.valor=num(S.valor);c.factor=C.factorLbl?num(S.factor):null;var ci=num(S.cierre);c.tasa=(ci!==null&&ci>0)?ci/10:null;
-    var g=num(S.gastoPrevio),r=num(S.resultadoPrevio);c.cpl=(g!==null&&r)?g/r:null;
-    c.trae=(c.pauta&&c.cpl)?Math.floor(c.pauta/c.cpl):null;
-    c.falta=(c.trae!==null&&c.extra!==null)?c.extra-c.trae:null;
-    c.tope=(c.pauta&&c.extra>0)?c.pauta/c.extra:null;
-    c.polHoy=(c.tasa&&c.hoy!==null)?c.hoy*c.tasa:null;c.polMeta=(c.tasa&&c.meta!==null)?c.meta*c.tasa:null;
-    c.cpp=(c.cpl!==null&&c.tasa)?c.cpl/c.tasa:null;
-    c.filas=[];
-    if(c.polMeta!==null)c.filas.push([Cap(C.uf)+" al mes, con "+f1(ci)+" de cada 10 "+C.u,fmt(c.polHoy)+" hoy → "+fmt(c.polMeta)+" en la meta"]);
-    if(c.polMeta!==null&&c.valor)c.filas.push([C.valorLinea,fmt(c.polMeta)+" × "+M(c.valor)+" = "+M(Math.round(c.polMeta)*c.valor)]);
-    if(c.pauta)c.filas.push(["Pauta en "+c.n+" meses",M(c.pauta)+" × "+c.n+" = "+M(c.pauta*c.n)]);
-    if(c.cpl!==null)c.filas.push(["Costo por "+C.u1+" en la pauta anterior",M(g)+" ÷ "+fmt(r)+" = "+M(c.cpl)]);
-    if(c.trae!==null)c.filas.push([Cap(C.u)+" al mes que trae la pauta a ese costo",M(c.pauta)+" ÷ "+M(c.cpl)+" = "+fmt(c.trae)]);
-    if(c.falta!==null)c.filas.push(["Frente a "+las+" "+fmt(c.extra)+" "+C.u+" más que pide la meta",c.falta>0?"Faltan "+fmt(c.falta)+", que deben llegar sin pauta":"La pauta alcanza"]);
-    if(c.cpl===null&&c.tope!==null)c.filas.push(["Costo máximo por "+C.u1+" para llegar solo con pauta",M(c.pauta)+" ÷ "+fmt(c.extra)+" = "+M(c.tope)]);
-    if(c.cpp!==null){var cmp=C.compara(c);c.filas.push(["Costo de pauta por "+C.uf1,M(c.cpl)+" ÷ "+f1(c.tasa*100)+" % = "+M(c.cpp)+(cmp?" · "+cmp:"")])}
-    return c}
+var V={};
+V.tipo=function(){var h='<div class="eti">Paso 1</div><h2>¿Qué tipo de empresa es?</h2><p class="intro">Las preguntas siguientes se adaptan a su tipo de empresa. Si no encaja en ninguno, elija «Otro tipo».</p><div class="tipos">';
+ ORDEN.forEach(function(k){var t=T[k];h+='<label class="tipo"><input type="radio" name="tipo" data-tipo="'+k+'"'+(S.tipo===k?" checked":"")+'><span class="ic">'+ico(k)+'</span><b>'+t.n+'</b><em>'+t.d+'</em></label>'});
+ h+='</div>';
+ if(S.tipo==="otro")h+='<div class="caja" style="margin-top:18px">'+campo("¿Qué tipo de empresa es?",txt("tipoOtro","Ej.: colegio, restaurante, agencia de viajes"))+'</div>';
+ return h};
 
-  function pendientes(){var p=[];function t(ok,txt,ps){if(!ok)p.push([txt,ps])}
-    t(S.marca.trim(),C.entidadLbl,1);t(S.web.trim(),"Sitio web, para la investigación",1);t(S.cat.length,C.catLbl,1);t(S.producto.trim(),C.prodLbl,1);t(S.valor!=="",C.valorLbl,1);
-    if(C.factorLbl)t(S.factor!=="",C.factorLbl,1);
-    t(S.cliente.trim(),C.clienteLbl,2);t(lineas(S.preguntas).length,C.pregLbl,2);t(lineas(S.noCompran).length,C.noCompLbl,2);t(lineas(S.noVuelven).length,C.noVuelLbl,2);
-    t(S.objetivo,"Qué quiere que pase",3);t(S.hoy!==""&&S.meta!=="",Cap(C.u)+" de hoy y del final",3);t(S.cierre!=="",(C.fem?"Cuántas ":"Cuántos ")+C.u+" terminan en "+C.uf1,3);t(S.entradas.length,"Por dónde le llegan hoy",3);
-    t(S.pauta!=="","Presupuesto de pauta",4);t(lineas(S.fechas).length,"Fechas que no se pueden mover",4);
-    t(S.aprueba.trim()&&S.plazo,"Quién aprueba y en cuánto tiempo",5);
-    C.extras.forEach(function(x){if(x.k==="plazoLegal"&&S.x.legal!=="Sí")return;t(S.x[x.k],x.p,5)});
-    t(S.cara.trim(),"Quién aparece en nombre de la marca",5);t(S.graba==="Sí"||S.graba==="No","Si esa persona graba o no",5);
-    t(S.atiende&&S.horario.trim(),C.atiendeLbl+" y en qué horario",5);t(S.trato,"Cómo le habla a su cliente",5);
-    C.material.forEach(function(m){t(S.material.indexOf(m)>=0,"Entregar: "+min(m),5)});
-    if(!S.prop)t(false,"Generar la propuesta",-1);
-    else{if(S.firma!==firma(S))t(false,"Las respuestas cambiaron: generar la propuesta de nuevo",-1);
-      var sin=0;GRUPOS.forEach(function(g){(S.prop[g[1]]||[]).forEach(function(_,i){if(S.dec[g[0]+i]==null)sin++})});
-      t(!sin,sin+" punto"+(sin===1?"":"s")+" de la propuesta sin responder",-1);
-      (S.prop.faltantes||[]).forEach(function(f){t(false,String(f),-1)})}
-    return p}
+V.empresa=function(){var h='<div class="eti">Paso 2</div><h2>La empresa</h2><p class="intro">Del sitio web Brandloop toma productos, colores y lo que ya publica. Así no hay que escribirlo aquí.</p>';
+ h+='<div class="caja"><div class="fila">'+campo(C?C.ent:"Nombre de la empresa",txt("marca","",' autocomplete="organization"'))+campo("Sitio web",txt("web","empresa.com",' inputmode="url"'))+'</div></div>';
+ h+='<div class="caja"><h3>Sus redes '+opc()+'</h3><p class="ayuda">Pegue el enlace o escriba el usuario. Brandloop revisa lo que ya publica para seguir su línea.</p><div class="fila">'+
+  campo("Instagram",txt("ig","@sucuenta"))+campo("Facebook",txt("fb","facebook.com/supagina"))+campo("LinkedIn",txt("li","linkedin.com/company/…"))+campo("TikTok",txt("tt","@sucuenta"))+campo("YouTube",txt("yt","youtube.com/@…"))+campo("Otra",txt("otraRed","WhatsApp Business, X, Google…"))+'</div></div>';
+ h+='<div class="caja"><h3>Persona de contacto</h3><p class="ayuda">A ella le llegan el aviso de que su plan está listo y su usuario para entrar a Brandloop.</p><div class="fila">'+campo("Nombre",txt("contactoNombre","Nombre y apellido",' autocomplete="name"'))+campo("Correo",txt("correo","nombre@empresa.com",' inputmode="email" autocomplete="email"'))+'</div>'+
+  '<label class="campo"><span>WhatsApp</span><div class="tel"><select data-k="codigo" aria-label="Código de país">'+sel(CODIGOS.map(function(x){return{v:x[1],n:bandera(x[0])+" "+x[1]}}),S.codigo)+'</select><input type="text" data-k="telefono" value="'+esc(S.telefono)+'" inputmode="tel" autocomplete="tel-national" placeholder="5555 5555"></div></label></div>';
+ h+='<div class="caja"><h3>¿En qué países opera?</h3><p class="ayuda">Elija uno o varios. El primero es el país principal; la competencia y la medición en IA se separan por país.</p>';
+ h+='<div class="elegidos" id="elegidos"></div><div class="buscador"><input type="search" id="buscaPais" placeholder="Buscar un país…" autocomplete="off" aria-label="Buscar un país"><div class="lista" id="listaPais" hidden></div></div>';
+ h+='<div class="rapidos">Rápido: <button type="button" data-region="ca">Centroamérica</button><button type="button" data-pais="MX">México</button><button type="button" data-pais="US">Estados Unidos</button></div></div>';
+ h+='<div class="caja"><h3>Moneda</h3><p class="ayuda">En la que cobra y paga la pauta. No tiene que ser la de su país: muchas empresas cobran en dólares.</p>'+campo("",'<select data-k="moneda">'+sel(MONEDAS.map(function(m){return{v:m.c,n:m.n+" ("+simbolo(m.c)+")"}}),S.moneda,"Elija la moneda")+'</select>')+'</div>';
+ return h};
+function pintarPaises(){var e=$("elegidos");if(!e)return;var h="";S.paises.forEach(function(c,i){var p=PAISES.filter(function(x){return x.c===c})[0];if(!p)return;
+  h+='<span class="elegido'+(i===0&&S.paises.length>1?" pri":"")+'" title="'+(i===0?"País principal":"")+'">'+bandera(c)+' '+esc(p.n)+(i===0&&S.paises.length>1?' · principal':'')+'<button type="button" data-quitapais="'+c+'" aria-label="Quitar '+esc(p.n)+'">✕</button></span>'});
+ e.innerHTML=h||'<span class="opc" style="font-size:13px">Todavía no ha elegido ningún país</span>'}
+function agregarPais(c){if(S.paises.indexOf(c)<0)S.paises.push(c);guardar();pintarPaises()} // la moneda la elige la marca: se puede cobrar en dólares sin operar en EE. UU.
+function listaPaises(q){var l=$("listaPais");if(!l)return;q=sinTilde(q||"").trim();if(!q){l.hidden=true;return}
+ var r=PAISES.filter(function(p){return sinTilde(p.n).indexOf(q)>=0&&S.paises.indexOf(p.c)<0}).slice(0,40),h="";
+ r.forEach(function(p,i){h+='<button type="button" data-addpais="'+p.c+'"'+(i===0?' class="act"':'')+'><span>'+bandera(p.c)+'</span>'+esc(p.n)+'</button>'});
+ l.innerHTML=h||'<div class="vacio">No encontré ese país.</div>';l.hidden=false}
 
-  function item(g,o){
-    if(g==="d")return{t:String(o),s:""};
-    if(g==="o")return{t:o.texto,s:(o.indicador||"")+": "+(o.de||"")+" → "+(o.a||"")};
-    if(g==="t")return{t:o.titulo,s:"Sale de: «"+(o.sale_de||"")+"» · "+(o.formato||"")+" · "+(o.canal||"")};
-    if(g==="r")return{t:(o.canal||"")+": "+(isNaN(parseFloat(o.por_semana))?(o.por_semana||""):o.por_semana+" por semana"),s:o.para_que||""};
-    if(g==="p")return{t:(o.campana||"")+" · "+(o.porcentaje||"")+" %"+(num(S.pauta)&&num(o.porcentaje)!==null?" ("+M(num(S.pauta)*num(o.porcentaje)/100)+" al mes)":""),s:o.para_que||""};
-    return{t:Cap(String(o.mes||""))+": "+(o.foco||""),s:o.entregas||""}}
-  function aceptados(g){var k=GRUPOS.filter(function(x){return x[0]===g})[0];return ((S.prop&&S.prop[k[1]])||[]).filter(function(_,i){return S.dec[g+i]===true})}
+V.vende=function(){var h='<div class="eti">Paso 3</div><h2>¿Qué quiere vender más?</h2><p class="intro">Puede poner varios '+esc(cosas())+'. Brandloop arma la estrategia y la historia de cada uno por separado.</p><div class="caja"><div class="items" id="prods">';
+ S.productos.forEach(function(p,i){h+='<div class="item"><span class="n">'+esc(cosa().charAt(0).toUpperCase()+cosa().slice(1))+' '+(i+1)+'</span>'+(S.productos.length>1?'<button type="button" class="quitar" data-quitar="productos" data-i="'+i+'">Quitar</button>':'')+
+  '<div class="fila">'+campo("Nombre",'<input type="text" data-arr="productos" data-i="'+i+'" data-f="nombre" value="'+esc(p.nombre)+'" placeholder="Ej.: '+esc(C&&C.cats[0]?C.cats[0]:"Plan básico")+'">')+
+  (C&&C.cats.length?campo("Categoría",'<select data-arr="productos" data-i="'+i+'" data-f="cat">'+sel(C.cats,p.cat,"Elija")+'</select>'):campo("Categoría",'<input type="text" data-arr="productos" data-i="'+i+'" data-f="cat" value="'+esc(p.cat)+'" placeholder="Opcional">'))+'</div>'+
+  (S.productos.length>1?'<p class="ayuda" style="margin:0">Si aplica, marque cuál de todos deja más ganancia y cuál cuesta más vender. Puede ser el mismo.</p>':'')+'<div class="marcas"><label class="marca"><input type="checkbox" data-arr="productos" data-i="'+i+'" data-f="gana"'+(p.gana?" checked":"")+'><span>★ De todos, este deja más ganancia</span></label><label class="marca"><input type="checkbox" data-arr="productos" data-i="'+i+'" data-f="dificil"'+(p.dificil?" checked":"")+'><span>De todos, este cuesta más vender</span></label></div>'+
+  '<div class="valor">'+campo((C?C.valor:"Lo que deja un cliente")+' '+opc(),'<span class="pre'+(p.nose?" off":"")+'"><i>'+esc(sim())+'</i><input type="number" min="0" inputmode="numeric" data-arr="productos" data-i="'+i+'" data-f="valor" value="'+esc(p.valor)+'"'+(p.nose?" disabled":"")+'></span>')+
+  '<label class="nose"><input type="checkbox" data-arr="productos" data-i="'+i+'" data-f="nose"'+(p.nose?" checked":"")+'>Varía mucho o no lo sé</label></div></div>'});
+ h+='</div>'+(S.productos.length<8?'<button type="button" class="mas" data-mas="productos">Agregar otro '+esc(cosa())+'</button>':'')+'</div>';
+ return h};
 
-  function pintarProp(){
-    var x="";
-    if(S.prop){GRUPOS.forEach(function(g){var arr=S.prop[g[1]]||[];if(!arr.length)return;
-      x+='<p class="grupo">'+g[2]+'</p><ul class="prop">';
-      arr.forEach(function(o,i){var d=S.dec[g[0]+i],it=item(g[0],o);
-        x+='<li class="'+(d===true?"si":d===false?"no":"")+'"><b>'+esc(it.t)+'</b><span class="sino" role="group" aria-label="Decisión"><button type="button" class="s" data-dec="'+g[0]+i+'" data-v="1" aria-pressed="'+(d===true)+'">Sí</button><button type="button" class="n" data-dec="'+g[0]+i+'" data-v="0" aria-pressed="'+(d===false)+'">No</button></span>'+(it.s?'<span class="cuenta">'+esc(it.s)+'</span>':'')+'</li>'});
-      x+='</ul>'})}
-    $("propuesta").innerHTML=x;
-    $("todoSi").hidden=!S.prop||ocupado;$("parar").hidden=!ocupado;
-    $("pedir").disabled=ocupado||(sampleListo&&!sample);
-    $("pedir").textContent=S.prop?"Generar una propuesta nueva":"Generar la propuesta";
-    if(!ocupado){var e="";
-      if(sampleListo&&!sample)e="En esta vista no se puede generar la propuesta. Abra la página con la cuenta del equipo.";
-      else if(S.prop&&S.firma!==firma(S))e="Las respuestas cambiaron después de esta propuesta. Genere una nueva para que coincida.";
-      else if(S.prop&&S.ejemplo)e="Esta propuesta es parte del ejemplo. Con las respuestas reales se genera una propia.";
-      else if(!S.prop)e="Todavía no hay propuesta. Se genera con las reglas de "+C.nombre.toLowerCase()+".";
-      if($("estado").dataset.fijo!=="1")$("estado").textContent=e}}
+V.quien=function(){var h='<div class="eti">Paso 4</div><h2>¿A quién le vende?</h2><p class="intro">Puede tener varios tipos de '+esc(C?C.cliente:"cliente")+'. Si no lo tiene claro, déjelo en blanco: Brandloop lo propone con lo que encuentre.</p>';
+ h+='<div class="caja"><h3>Sus clientes '+opc()+'</h3><div class="items">';
+ S.clientes.forEach(function(c,i){h+='<div class="item"><span class="n">Tipo de '+esc(C?C.cliente:"cliente")+' '+(i+1)+'</span><button type="button" class="quitar" data-quitar="clientes" data-i="'+i+'">Quitar</button><div class="fila">'+
+  campo("Quién es",'<input type="text" data-arr="clientes" data-i="'+i+'" data-f="quien" value="'+esc(c.quien)+'" placeholder="Ej.: mamás de 30 a 45 que trabajan">')+
+  campo("Qué le importa",'<input type="text" data-arr="clientes" data-i="'+i+'" data-f="importa" value="'+esc(c.importa)+'" placeholder="Ej.: que la atiendan rápido">')+'</div></div>'});
+ h+='</div>'+(S.clientes.length<5?'<button type="button" class="mas" data-mas="clientes">Agregar un tipo de '+esc(C?C.cliente:"cliente")+'</button>':'')+'</div>';
+ h+='<div class="caja"><h3>Lo que dice la gente '+opc()+'</h3><p class="ayuda">Con sus palabras, una cosa por línea. De aquí salen los temas del contenido.</p>'+
+  campo("¿Qué le preguntan antes de comprar?",area("preguntas","¿Cuánto cuesta?\n¿Qué incluye?",3))+
+  '<div class="fila">'+campo("¿Por qué preguntan y no compran?",area("noCompran","",2))+campo("¿Por qué no vuelven o cancelan?",area("noVuelven","",2))+'</div></div>';
+ return h};
 
-  function pintarPlan(){
-    var c=calc(),pend=pendientes(),x="",per=c.per;
-    var rango=per[0].mes+" de "+per[0].anio+" a "+per[c.n-1].mes+" de "+per[c.n-1].anio;
-    x+='<div class="portada"><span class="eti">'+esc(C.nombre)+' · Plan de marketing · '+rango+'</span><h1>'+(S.marca.trim()?esc(S.marca.trim()):C.entidadLbl+" sin nombre")+'</h1><div class="sub">'+(S.cat.length?esc(S.cat.join(", "))+" · ":"")+val(S.producto,min(C.prodLbl))+'</div><div class="sub">Estado: '+(pend.length?"provisional, "+pend.length+" pendiente"+(pend.length===1?"":"s"):"completo")+'</div></div>';
+V.meta=function(){var h='<div class="eti">Paso 5</div><h2>¿A dónde quiere llegar?</h2><p class="intro">Elija lo que más le importa. Los números son opcionales; si los pone, Brandloop calcula si la meta alcanza con la pauta.</p>';
+ h+='<div class="caja"><h3>Qué quiere que pase</h3>'+chips("objetivos",C?C.obj:T.otro.obj,S.objetivos)+campo("Otro, con sus palabras "+opc(),txt("objetivoOtro","Ej.: abrir una sucursal nueva"))+'</div>';
+ h+='<div class="caja"><h3>Los números '+opc()+'</h3><div class="fila">'+campo("¿Cuántas "+esc(C?C.uf:"ventas")+" tiene al mes hoy?",'<input type="number" min="0" inputmode="numeric" data-k="hoy" value="'+esc(S.hoy)+'">')+campo("¿Cuántas quiere tener?",'<input type="number" min="0" inputmode="numeric" data-k="meta" value="'+esc(S.meta)+'">')+'</div></div>';
+ h+='<div class="caja"><h3>Por dónde le llegan hoy</h3>'+chips("entradas",C?C.ent2:T.otro.ent2,S.entradas)+campo("Otro "+opc(),txt("entradaOtra",""))+'</div>';
+ h+='<div class="caja"><h3>Cuándo</h3><div class="fila">'+campo("El plan empieza en",'<select data-k="inicio">'+sel(meses(),S.inicio)+'</select>')+campo("Dura",'<select data-k="meses">'+sel([{v:"3",n:"3 meses"},{v:"4",n:"4 meses"},{v:"6",n:"6 meses"},{v:"12",n:"12 meses"}],S.meses)+'</select>')+'</div></div>';
+ return h};
 
-    x+='<div class="sec"><h3>1. Punto de partida</h3><p>Hoy llegan '+(c.hoy!==null?"<b>"+fmt(c.hoy)+"</b> "+C.u:F((C.fem?"cuántas ":"cuántos ")+C.u))+' al mes'+(S.entradas.length?" por "+esc(S.entradas.join(", ").toLowerCase()):"")+(c.polHoy!==null?" y terminan en unos <b>"+fmt(c.polHoy)+"</b> "+C.uf:"")+'.</p>';
-    x+='<div class="inv"><b>Lo llena la investigación de Brandloop</b>'+(S.web.trim()?" a partir de "+esc(S.web.trim()):"")+': '+esc(C.inv)+'. Cada dato lleva su fuente; el cliente confirma o corrige.</div></div>';
+V.fechas=function(){var h='<div class="eti">Paso 6</div><h2>Fechas y pauta</h2><p class="intro">Las fechas que no se pueden mover ordenan el calendario: el contenido se prepara antes de cada una.</p>';
+ h+='<div class="caja"><h3>Fechas importantes '+opc()+'</h3><p class="ayuda">Temporadas, lanzamientos, ferias, renovaciones fuertes.</p><div class="items">';
+ S.fechas.forEach(function(f,i){h+='<div class="fecha">'+'<select data-arr="fechas" data-i="'+i+'" data-f="mes" aria-label="Mes">'+sel(MES.map(function(m){return{v:m,n:m.charAt(0).toUpperCase()+m.slice(1)}}),f.mes,"Mes")+'</select>'+
+  '<div style="display:flex;gap:8px"><input type="text" data-arr="fechas" data-i="'+i+'" data-f="que" value="'+esc(f.que)+'" placeholder="Ej.: canastas navideñas" aria-label="Qué pasa">'+(S.fechas.length>1?'<button type="button" class="btn" style="height:46px;padding:0 14px" data-quitar="fechas" data-i="'+i+'" aria-label="Quitar fecha">✕</button>':'')+'</div></div>'});
+ h+='</div>'+(S.fechas.length<15?'<button type="button" class="mas" data-mas="fechas">Agregar otra fecha</button>':'')+'</div>';
+ h+='<div class="caja"><h3>Pauta</h3>'+
+  '<div class="porque"><div class="cadena"><span>'+esc(sim())+' Pauta</span><i>→</i><span>Más interesados</span><i>→</i><span>Más '+esc(esc1().venta)+'</span></div>'+
+  '<p>La pauta es lo que pone su marca frente a la gente que todavía no la conoce. Las publicaciones sin pauta las ven sobre todo quienes ya la siguen; con pauta llegan más interesados nuevos cada mes, y de ellos salen más '+esc(esc1().venta)+'. Por eso conviene definir un monto fijo al mes, aunque empiece pequeño: cada mes Brandloop le muestra cuánto le trajo y en qué conviene subirlo o bajarlo.</p></div>'+
+  '<div class="valor">'+campo("¿Cuánto puede invertir en pauta al mes?",'<span class="pre'+(S.pautaNose?" off":"")+'"><i>'+esc(sim())+'</i><input type="number" min="0" inputmode="numeric" data-k="pauta" value="'+esc(S.pauta)+'"'+(S.pautaNose?" disabled":"")+'></span>')+
+  '<label class="nose"><input type="checkbox" data-k="pautaNose"'+(S.pautaNose?" checked":"")+'>No sé: quiero que Brandloop me recomiende</label></div>'+
+  (S.pautaNose?'<p class="ayuda" style="margin:0">Perfecto. En su plan Brandloop le propone un monto según su meta y le explica cuántos interesados y '+esc(esc1().venta)+' puede esperar con él.</p>':'')+
+  '<div class="campo"><span>¿Qué quiere que logre la pauta? <small>Puede elegir varias. Cada una lleva un tipo de anuncio distinto y se mide distinto.</small></span>'+
+  chips("pautaPara",["Conseguir interesados para cerrar contratos o reuniones","Vender productos o servicios directo","Que más gente conozca la marca"],Array.isArray(S.pautaPara)?S.pautaPara:[])+'</div>'+
+  '<ul class="metas"><li><b>Interesados para cerrar</b><span>El anuncio lleva a WhatsApp o a un formulario; se mide en cuántos interesados llegan y cuántos cierran.</span></li><li><b>Vender directo</b><span>El anuncio lleva a comprar o a cotizar; se mide en ventas y en cuánto costó cada una.</span></li><li><b>Que la conozcan</b><span>El anuncio busca que mucha gente vea la marca; se mide en alcance. Prepara el terreno para que después vendan los otros dos.</span></li></ul></div>';
+ return h};
 
-    var dg=aceptados("d");
-    x+='<div class="sec"><h3>2. Diagnóstico</h3>'+(dg.length?'<ul>'+dg.map(function(d){return '<li>'+esc(d)+'</li>'}).join("")+'</ul>':'<p>'+F("aceptar el diagnóstico en la propuesta")+'</p>')+'</div>';
+function cplAuto(){var g=parseFloat(S.gastoPrevio),r=parseFloat(S.resultadoPrevio);return g>0&&r>0?g/r:0}
+/* Costo por interesado de referencia: anuncios de Meta con objetivo de clientes potenciales, Estados Unidos, 2025.
+   Fuente: WordStream/LocaliQ, «Facebook Ads Benchmarks 2025». Donde el estudio no trae la industria se usa su promedio general. */
+var REF={prom:[27.66,"todas las industrias"],inmo:[16.61,"bienes raíces"],med:[47.47,"médicos y cirujanos"],dent:[76.71,"dentistas"],ind:[37.34,"industrial y comercial"],
+ mueb:[40.04,"muebles"],hogar:[41.26,"hogar"],bell:[51.42,"belleza y cuidado personal"],dep:[19.30,"deportes y recreación"],edu:[28.22,"educación"]};
+function refDe(prod){var c=(prod&&prod.cat)||"";
+ if(S.tipo==="inmobiliaria")return REF.inmo;
+ if(S.tipo==="salud")return /Odonto/.test(c)?REF.dent:REF.med;
+ if(S.tipo==="b2b")return /Industria/.test(c)?REF.ind:REF.prom;
+ if(S.tipo==="retail"){if(/Hogar/.test(c))return REF.hogar;if(/Belleza/.test(c))return REF.bell;if(/Deportes/.test(c))return REF.dep}
+ return REF.prom}
+var TC=null,TCpedido=false;
+function tasa(){if(!S.moneda||S.moneda==="USD")return 1;if(TC&&TC[S.moneda])return TC[S.moneda];
+ if(!TCpedido){TCpedido=true;fetch("https://open.er-api.com/v6/latest/USD").then(function(r){return r.json()}).then(function(j){TC=j&&j.rates||{};pintarCalc()}).catch(function(){TC={}})}return null}
+function cplAuto(){var g=parseFloat(S.gastoPrevio),r=parseFloat(S.resultadoPrevio);return g>0&&r>0?g/r:0}
+/* Escalera por tipo: la pauta trae interesados → paso del medio → venta */
+var ESC={seguros:{lead:"interesados",mid:"cotizaciones",mid1:"una cotización",venta:"pólizas",venta1:"póliza"},
+ b2b:{lead:"interesados",mid:"reuniones",mid1:"una reunión",venta:"contratos",venta1:"contrato"},
+ salud:{lead:"interesados",mid:"citas agendadas",mid1:"agendar cita",venta:"pacientes atendidos",venta1:"paciente atendido"},
+ inmobiliaria:{lead:"interesados",mid:"visitas al proyecto",mid1:"visitar el proyecto",venta:"cierres",venta1:"cierre"},
+ startup:{lead:"registros",mid:"demos o pruebas",mid1:"una demo o prueba",venta:"clientes que pagan",venta1:"cliente que paga"},
+ retail:{lead:"interesados",mid:null,venta:"pedidos",venta1:"pedido"},
+ otro:{lead:"interesados",mid:null,venta:"ventas",venta1:"venta"}};
+function esc1(){return ESC[S.tipo]||ESC.otro}
+/* Nadie cierra medio contrato: menos de 1 al mes se dice como «1 cada N meses» */
+function entero(n,uno,varios){if(n>=0.5){var k=Math.round(n);return '<b>'+k.toLocaleString("es-GT")+'</b><span>'+(k===1?uno:varios)+' al mes</span>'}
+ if(!(n>0))return '<b>0</b><span>'+varios+' al mes</span>';var m=Math.round(1/n);return '<b>1 cada '+m+' meses</b><span>'+uno+'</span>'}
+function enteroTxt(n,uno,varios){if(n>=0.5){var k=Math.round(n);return k+" "+(k===1?uno:varios)+" al mes"}if(!(n>0))return "0";return "1 cada "+Math.round(1/n)+" meses"}
+function sing(w){return w.replace(/ones\b/,"ón").replace(/([^s])s\b/g,"$1").replace(/es\b/,"")}
+/* Supuestos de los escenarios (de cada 100). Mismo método que el plan de Zero Risk: conservador, base, optimista. */
+var CASOS=[["Conservador",20,10,4],["Base",30,15,8],["Optimista",40,20,12]]; // [nombre, interesados→paso medio, paso medio→venta, interesados→venta si no hay paso medio]
+/* Qué tan seguido paga un cliente: el valor del paso 3 es mensual, anual o de una sola vez según el tipo */
+var PAGO={seguros:"anual",b2b:"mensual",startup:"mensual",salud:"unico",inmobiliaria:"unico",retail:"unico",otro:"unico"};
+function valorProd(prod){var v=parseFloat(prod&&!prod.nose&&prod.valor);if(v>0)return v;var ok=S.productos.filter(function(x){return !x.nose&&parseFloat(x.valor)>0});
+ return ok.length?ok.reduce(function(a,x){return a+parseFloat(x.valor)},0)/ok.length:0}
+function pintarCalc(){var c=$("calc");if(!c)return;var E=esc1(),sm=sim(),q=function(n){return sm+Math.round(n).toLocaleString("es-GT")};
+ var m=parseFloat(S.calcMonto||S.pauta);if(!(m>0)){c.innerHTML="";var sp=$("sepaga");if(sp)sp.innerHTML="";return}
+ var prod=S.productos.filter(function(x){return x.nombre&&x.nombre===S.calcProd})[0]||S.productos[0];
+ var cpl,de;
+ if(parseFloat(S.cpl)>0){cpl=parseFloat(S.cpl);de="con el costo por interesado que usted escribió"}
+ else if(cplAuto()){cpl=cplAuto();de="con lo que le costó cada interesado en su pauta anterior"}
+ else{var r=refDe(prod),t=tasa();if(t==null){c.innerHTML='<p class="ayuda" style="margin:0">Calculando…</p>';return}
+  cpl=r[0]*(t||1);de="con lo que cuesta en promedio un interesado en anuncios de Meta ("+r[1]+": US$"+r[0].toFixed(2)+", estudio de WordStream 2025 en Estados Unidos)"+(t?"":". Cifras en dólares")}
+ var lead=m/cpl,r1=parseFloat(S.pasoMedio),r2=parseFloat(S.cierre),propio=(!E.mid||r1>0)&&r2>0;
+ var casos=propio?[["Con sus datos",r1||0,r2,r2]]:CASOS;
+ var res=casos.map(function(k){var mid=E.mid?lead*k[1]/100:lead,v=E.mid?mid*k[2]/100:lead*k[3]/100;return {n:k[0],k:k,mid:mid,v:v,cac:v>0?m/v:0}});
+ var h='<div class="emb"><div class="paso1"><b>'+entero(lead,E.lead.replace(/s$/,""),E.lead).replace(/<\/?b>|<span>|<\/span>/g," ").trim()+'</b><span>Con '+q(m)+' de pauta al mes</span></div></div>';
+ h+='<div class="casos">';res.forEach(function(x,i){var k=x.k;
+  h+='<div class="caso'+(i===1||propio?' base':'')+'"><span class="cn">'+esc(x.n)+'</span><b class="cac">'+(x.cac?q(x.cac):"—")+'</b><span class="cs">cuesta cada '+esc(E.venta1)+'</span><ul>'+
+   (E.mid?'<li><span>Llegan a '+esc(E.mid1)+'</span><b>'+k[1]+' de 100</b></li><li><span>'+esc(Cap(E.mid))+'</span><b>'+enteroTxt(x.mid,sing(E.mid),E.mid)+'</b></li><li><span>Terminan en '+esc(E.venta1)+'</span><b>'+k[2]+' de 100</b></li>':'<li><span>Compran</span><b>'+k[3]+' de 100</b></li>')+
+   '<li class="tot"><span>'+esc(Cap(E.venta))+'</span><b>'+enteroTxt(x.v,E.venta1,E.venta)+'</b></li></ul></div>'});
+ h+='</div><p class="ayuda" style="margin:10px 0 0">'+(propio?'Calculado con sus propias tasas.':'Los tres casos son supuestos para comparar; el plan trabaja con el caso base hasta tener los datos reales.')+' Interesados calculados '+esc(de)+'. Brandloop lo recalcula cada mes con los resultados de la pauta.</p>';
+ c.innerHTML=h;
+ /* ¿Este cliente se paga? */
+ var sp=$("sepaga");if(!sp)return;var val=valorProd(prod),base=res[propio?0:1];
+ if(!(val>0)||!base.cac){sp.innerHTML='<div class="paga gris"><b>¿Este cliente se paga?</b><span>Ponga en el paso 3 lo que deja un cliente y aquí verá si la pauta se recupera.</span></div>';return}
+ var tipo=PAGO[S.tipo]||"unico",txt,ok,mes;
+ if(tipo==="unico"){var x=val/base.cac;ok=x>=1;txt=ok?"Cada "+E.venta1+" deja "+q(val)+": "+x.toLocaleString("es-GT",{maximumFractionDigits:1})+" veces lo que costó conseguirla.":"Cada "+E.venta1+" deja "+q(val)+" y cuesta "+q(base.cac)+": hoy no se paga con una sola venta."}
+ else{mes=tipo==="anual"?val/12:val;var n=Math.ceil(base.cac/mes);ok=n<=12;txt="Un cliente deja "+q(mes)+" al mes: recupera lo que costó en "+n+(n===1?" mes":" meses")+"."}
+ sp.innerHTML='<div class="paga '+(ok?"si":"no")+'"><b>¿Este cliente se paga? '+(ok?"Sí, es rentable":"Todavía no")+'</b><span>'+esc(txt)+(tipo!=="unico"?' Rentable = se recupera en 12 meses o menos.':'')+' Caso base.</span></div>'}
+function Cap(x){return x.charAt(0).toUpperCase()+x.slice(1)}
+V.trabajo=function(){var h='<div class="eti">Paso 7</div><h2>¿Cómo trabajamos?</h2><p class="intro">Brandloop prepara y publica el contenido. Usted decide cuánto quiere revisar antes.</p>';
+ var M=[["auto","Piloto automático","Brandloop publica solo. Lo delicado (precios, quejas, temas legales) siempre se le consulta."],["persona","Una persona aprueba cada pieza","Nada sale sin el visto bueno de alguien de la marca."],["mes","Aprobar el mes completo de una vez","Revisa la parrilla del mes en una sola sesión y luego sale sola."]];
+ h+='<div class="caja"><h3>Aprobación</h3><div class="modos">';M.forEach(function(m){h+='<label class="modo"><input type="radio" name="modo" data-k="modo" value="'+m[0]+'"'+(S.modo===m[0]?" checked":"")+'><span class="bola"></span><b>'+m[1]+'</b><span>'+m[2]+'</span></label>'});h+='</div>';
+ h+='<div id="quienAprueba"'+(S.modo==="persona"||S.modo==="mes"?"":" hidden")+'><div class="fila">'+campo("¿Quién aprueba?",txt("aprueba","Nombre y puesto"))+campo("¿En cuánto tiempo suele revisar lo que se le manda?",'<select data-k="plazo">'+sel(["El mismo día","En 24 horas","En 48 horas","En una semana"],S.plazo,"Elija")+'</select>')+'</div></div></div>';
+ if(C&&C.extra){h+='<div class="caja"><h3>'+esc(C.extra.t)+'</h3>';C.extra.q.forEach(function(q){h+='<div class="campo"><span>'+esc(q.l)+'</span>'+chips("x-"+q.k,q.o,S.extra[q.k]||"",true)+'</div>'});h+='</div>'}
+ h+='<div class="caja"><h3>Tono y límites</h3><div class="campo"><span>¿Cómo le habla a su cliente?</span>'+chips("trato",["De usted","De tú","De vos"],S.trato,true)+'</div>'+
+  campo("¿Qué no se puede decir ni mostrar? "+opc(),area("noDecir",C?C.noDecir:"",2))+campo("Textos que deben ir siempre "+opc(),txt("obligatorio","Ej.: «Aplican restricciones»"))+'</div>';
+ return h};
 
-    x+='<div class="sec"><h3>3. Meta y objetivos</h3><p><b>'+val(S.objetivo,"qué quiere que pase")+'</b> · '+esc(C.u)+' al mes</p>';
-    if(c.extra!==null){x+='<div class="escalera"><div><div class="k">Hoy</div><b>'+fmt(c.hoy)+'</b></div>';per.forEach(function(p,i){x+='<div'+(i===c.n-1?' class="fin"':'')+'><div class="k">'+Cap(p.mes)+'</div><b>'+fmt(c.hoy+c.extra*((i+1)/c.n))+'</b></div>'});x+='</div>'}
-    else x+='<p>'+F(C.u+" de hoy y del final")+'</p>';
-    var ob=aceptados("o");if(ob.length)x+='<ul>'+ob.map(function(o,i){return '<li><b>'+(i+1)+' · '+esc(o.texto)+'</b><span class="de">'+esc(o.indicador)+': '+esc(o.de)+' → '+esc(o.a)+'</span></li>'}).join("")+'</ul>';
-    x+='</div>';
+V.material=function(){var h='<div class="eti">Paso 8</div><h2>Material que ya tiene</h2><p class="intro">Todo lo que suba llega a su espacio en Brandloop, junto con sus respuestas. Su equipo de Brandloop lo ve ahí mismo.</p>';
+ h+='<div class="caja"><h3>¿Qué tiene listo?</h3>'+chips("material",C?C.mat:T.otro.mat,S.material)+'</div>';
+ h+='<div class="caja"><h3>Archivos '+opc()+'</h3><label class="subir" id="zona"><input type="file" id="archivos" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"><span class="ic">'+ico("nube")+'</span><b>Suba brochures, logos, fotos o presentaciones</b><small>Arrástrelos aquí o toque para elegirlos. Hasta 6 archivos de 8 MB cada uno.</small></label><ul class="archivos" id="listaArch"></ul>'+
+  campo("¿Tiene una carpeta en Drive? Pegue el enlace "+opc(),txt("link","https://drive.google.com/…",' inputmode="url"'))+'</div>';
+ return h};
 
-    x+='<div class="sec"><h3>4. Las cuentas</h3>';
-    if(!c.filas.length)x+='<p>'+F(C.u+", cierre y presupuesto de pauta")+'</p>';
-    else{x+='<div class="tabla"><table>';c.filas.forEach(function(f){x+='<tr><td>'+esc(f[0])+'</td><td class="n">'+esc(f[1])+'</td></tr>'});x+='</table></div>'}
-    if(c.pauta===0)x+='<p class="nota">Sin pauta en este periodo.</p>';
-    else if(c.pauta&&c.cpl===null)x+='<p class="nota">Sin datos de pauta anterior no se puede decir cuánto trae. El primer mes da ese número.</p>';
-    var pa=aceptados("p");if(pa.length)x+='<ul>'+pa.map(function(o){var it=item("p",o);return '<li><b>'+esc(it.t)+'</b><span class="de">'+esc(it.s)+'</span></li>'}).join("")+'</ul>';
-    x+='</div>';
+function lista(a){a=(a||[]).filter(Boolean);return a.length?esc(a.join(", ")):""}
+function dd(v){return v&&String(v).trim()?esc(v):'<span class="sin">Sin responder</span>'}
+V.revisar=function(){var h='<div class="eti">Último paso</div><h2>Revise y envíe</h2><p class="intro">Toque «Cambiar» en cualquier parte para corregirla antes de enviar.</p>';
+ h+='<div class="aviso"><span class="ic">'+ico("reloj",20)+'</span><div><b>En 24 horas su plan estará en Brandloop</b><span>No le enviamos nada por correo: lo verá en su panel, con un plan para cada '+esc(cosa())+'.</span></div></div><div class="resumen">';
+ function B(i,t,filas){h+='<section class="bloqueR"><header><h4>'+t+'</h4><button type="button" class="link" data-ir="'+i+'">Cambiar</button></header><dl>';filas.forEach(function(f){h+='<dt>'+f[0]+'</dt><dd>'+dd(f[1])+'</dd>'});h+='</dl></section>'}
+ var pn=S.paises.map(function(c){var p=PAISES.filter(function(x){return x.c===c})[0];return p?p.n:c});
+ B(0,"Tipo de empresa",[["Tipo",S.tipo==="otro"?S.tipoOtro:(C?C.n:"")]]);
+ B(1,"La empresa",[["Nombre",S.marca],["Sitio web",S.web],["Países",pn.join(", ")],["Moneda",S.moneda],["Contacto",[S.contactoNombre,S.correo,S.telefono?S.codigo+" "+S.telefono:""].filter(Boolean).join(" · ")],["Redes",[S.ig,S.fb,S.li,S.tt,S.yt,S.otraRed].filter(Boolean).join(" · ")]]);
+ B(2,"Qué vende",S.productos.filter(function(p){return p.nombre}).map(function(p,i){return [esc(cosa().charAt(0).toUpperCase()+cosa().slice(1))+" "+(i+1),[p.nombre,p.cat,p.gana?"más ganancia":"",p.dificil?"cuesta vender":"",p.nose?"valor variable":(p.valor?sim()+p.valor:"")].filter(Boolean).join(" · ")]}).concat(S.productos.some(function(p){return p.nombre})?[]:[["Productos",""]]));
+ B(3,"A quién le vende",[["Clientes",S.clientes.filter(function(c){return c.quien}).map(function(c){return c.quien+(c.importa?" ("+c.importa+")":"")}).join("; ")],["Preguntas",S.preguntas.split("\n").filter(Boolean).join(" · ")]]);
+ B(4,"La meta",[["Objetivos",S.objetivos.join(", ")],["Hoy → meta",S.hoy||S.meta?(S.hoy||"?")+" → "+(S.meta||"?"):""],["Le llegan por",S.entradas.join(", ")],["Plan",(meses().filter(function(m){return m.v===S.inicio})[0]||{n:S.inicio}).n+", "+S.meses+" meses"]]);
+ B(5,"Fechas y pauta",[["Fechas",S.fechas.filter(function(f){return f.que}).map(function(f){return (f.mes?f.mes+": ":"")+f.que}).join(" · ")],["Pauta al mes",S.pautaNose?"Quiere que Brandloop le recomiende":(S.pauta?sim()+S.pauta:"")],["La pauta es para",(S.pautaPara||[]).join(", ")]]);
+ var mo={auto:"Piloto automático",persona:"Una persona aprueba cada pieza",mes:"Aprobar el mes completo"}[S.modo]||"";
+ B(6,"Cómo trabajamos",[["Aprobación",mo+(S.aprueba?" · "+S.aprueba:"")+(S.plazo?" · "+S.plazo:"")],["Trato",S.trato]]);
+ B(7,"Material",[["Tiene",S.material.join(", ")],["Archivos",FILES.map(function(f){return f.name}).join(", ")],["Drive",S.link]]);
+ h+='</div><p class="error" id="error" role="alert" hidden></p>';
+ return h};
 
-    var te=aceptados("t");
-    x+='<div class="sec"><h3>5. Temas de contenido</h3>'+(te.length?'<ul>'+te.map(function(o){return '<li><b>'+esc(o.titulo)+'</b><span class="de">Responde a «'+esc(o.sale_de)+'» · '+esc(o.formato)+' · '+esc(o.canal)+'</span></li>'}).join("")+'</ul>':'<p>'+F("aceptar temas en la propuesta")+'</p>')+(C.notaTemas?'<p class="nota">'+esc(C.notaTemas)+'</p>':'')+'</div>';
+V.listo=function(){return '<div class="listo paso"><span class="check">'+ico("check",38)+'</span><h2>¡Listo, '+esc(S.marca||"gracias")+'!</h2><p>Brandloop ya está analizando su empresa. Esto es lo que sigue:</p><ol>'+
+ '<li><i>1</i><span>Los agentes de Brandloop revisan su sitio, sus redes y su competencia en cada país.</span></li>'+
+ '<li><i>2</i><span>Arman un plan para cada '+esc(cosa())+': estrategia, historia y calendario.</span></li>'+
+ '<li><i>3</i><span>En 24 horas el plan aparece en su panel para que lo apruebe o lo comente.</span></li></ol>'+
+ '<button type="button" class="link" id="editar" style="margin-top:10px">Cambiar una respuesta</button></div>'};
 
-    var ri=aceptados("r");
-    x+='<div class="sec"><h3>6. Canales y ritmo</h3>'+(ri.length?'<ul>'+ri.map(function(o){var it=item("r",o);return '<li><b>'+esc(it.t)+'</b><span class="de">'+esc(it.s)+'</span></li>'}).join("")+'</ul>':'<p>'+F("aceptar canales en la propuesta")+'</p>')+'</div>';
+/* ---------- pintar ---------- */
+function pintar(){pintarPasos();$("agencia").hidden=!AGENCIA;
+ if(S.enviado){$("hoja").innerHTML=V.listo();bindListo();return}
+ var p=PASOS[S.paso];
+ $("hoja").innerHTML='<section class="paso">'+V[p.k]()+'</section><div class="nav"><button type="button" class="btn" id="atras"'+(S.paso===0?" hidden":"")+'>Atrás</button><span class="cuenta">'+(S.paso+1)+' de '+PASOS.length+'</span><button type="button" class="btn pri" id="sig">'+(S.paso===PASOS.length-1?"Enviar a Brandloop":"Continuar")+'</button></div>';
+ if(p.k==="empresa")pintarPaises();if(p.k==="fechas")pintarCalc();if(p.k==="material")pintarArch();
+ estadoSig();window.scrollTo({top:0,behavior:"smooth"})}
+function estadoSig(){var b=$("sig");if(!b)return;var p=PASOS[S.paso].k;b.disabled=(p==="tipo"&&(!S.tipo||(S.tipo==="otro"&&S.tipoOtro.trim().length<2)))||(p==="empresa"&&S.marca.trim().length<2)}
+function ir(i){S.paso=Math.max(0,Math.min(PASOS.length-1,i));if(S.paso>0&&!S.tipo)S.paso=0;guardar();pintar()}
 
-    var ca=aceptados("c"),fe=lineas(S.fechas);
-    x+='<div class="sec"><h3>7. Calendario</h3><ul>';
-    per.forEach(function(p){var m=ca.filter(function(o){return String(o.mes||"").toLowerCase().indexOf(p.mes)>=0})[0];
-      var fijas=fe.filter(function(f){return f.toLowerCase().indexOf(p.mes)===0}).map(function(f){var k=f.indexOf(":");return k>0?f.slice(k+1).trim():f});
-      x+='<li><b>'+Cap(p.mes)+':</b> '+(m?esc(m.foco)+'<span class="de">'+esc(m.entregas)+'</span>':F("aceptar el mes en la propuesta"))+(fijas.length?'<span class="de">Fecha fija: '+esc(fijas.join(" · "))+'</span>':'')+'</li>'});
-    x+='</ul></div>';
+/* ---------- eventos ---------- */
+var hoja=$("hoja");
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.ir!=null){if(S.enviado){S.enviado=false}ir(+t.dataset.ir);return}
+ if(t.id==="sig"){if(S.paso===PASOS.length-1)enviar();else ir(S.paso+1);return}
+ if(t.id==="atras"){ir(S.paso-1);return}
+ if(t.dataset.mas){var k=t.dataset.mas;S[k].push(k==="productos"?nuevoProd():k==="clientes"?nuevoCli():nuevaFecha());guardar();pintar();var it=hoja.querySelectorAll('[data-arr="'+k+'"][data-f]');var last=[].filter.call(it,function(x){return x.tagName!=="SELECT"&&x.type==="text"}).pop();if(last)last.focus();return}
+ if(t.dataset.quitar){S[t.dataset.quitar].splice(+t.dataset.i,1);guardar();pintar();return}
+ if(t.dataset.addpais){agregarPais(t.dataset.addpais);var b=$("buscaPais");b.value="";listaPaises("");b.focus();return}
+ if(t.dataset.quitapais){S.paises=S.paises.filter(function(c){return c!==t.dataset.quitapais});guardar();pintarPaises();return}
+ if(t.dataset.pais){agregarPais(t.dataset.pais);return}
+ if(t.dataset.region==="ca"){["GT","SV","HN","NI","CR","PA"].forEach(agregarPais);return}
+ if(t.dataset.quitarch!=null){FILES.splice(+t.dataset.quitarch,1);pintarArch();return}
+});
+hoja.addEventListener("input",function(e){var t=e.target;
+ if(t.id==="buscaPais"){listaPaises(t.value);return}
+ if(t.dataset.k&&t.type!=="checkbox"&&t.type!=="radio"){S[t.dataset.k]=t.value;guardar();estadoSig();pintarCalc();return}
+ if(t.dataset.arr&&t.type!=="checkbox"){S[t.dataset.arr][+t.dataset.i][t.dataset.f]=t.value;guardar();return}
+});
+hoja.addEventListener("change",function(e){var t=e.target;
+ if(t.dataset.tipo){S.tipo=t.dataset.tipo;C=T[S.tipo];guardar();if(S.tipo==="otro"){pintar();var o=document.querySelector('[data-k="tipoOtro"]');if(o)o.focus();return}estadoSig();setTimeout(function(){ir(1)},220);return}
+ if(t.dataset.chip){var k=t.dataset.chip;if(k.indexOf("x-")===0){S.extra[k.slice(2)]=t.value}else if(t.type==="radio"){S[k]=t.value}else{var a=S[k]||(S[k]=[]),i=a.indexOf(t.value);if(t.checked&&i<0)a.push(t.value);if(!t.checked&&i>=0)a.splice(i,1)}guardar();return}
+ if(t.dataset.k==="modo"){S.modo=t.value;guardar();$("quienAprueba").hidden=!(S.modo==="persona"||S.modo==="mes");return}
+ if(t.dataset.k==="pautaNose"){S.pautaNose=t.checked;guardar();pintar();return}
+ if(t.dataset.k==="moneda"){S.moneda=t.value;guardar();return}
+ if(t.dataset.k&&t.tagName==="SELECT"){S[t.dataset.k]=t.value;guardar();pintarCalc();return}
+ if(t.dataset.arr){var o=S[t.dataset.arr][+t.dataset.i];if(t.type==="checkbox"){o[t.dataset.f]=t.checked;if(t.checked&&(t.dataset.f==="gana"||t.dataset.f==="dificil")){S.productos.forEach(function(x,j){if(j!==+t.dataset.i)x[t.dataset.f]=false})}guardar();if(t.dataset.f==="nose"||t.dataset.f==="gana"||t.dataset.f==="dificil")pintar()}else{o[t.dataset.f]=t.value;guardar()}return}
+ if(t.id==="archivos"){sumar(t.files);t.value="";return}
+});
+hoja.addEventListener("keydown",function(e){if(e.target.id==="buscaPais"&&e.key==="Enter"){e.preventDefault();var a=document.querySelector("#listaPais [data-addpais]");if(a)a.click()}});
+document.addEventListener("click",function(e){if(!e.target.closest(".buscador")){var l=$("listaPais");if(l)l.hidden=true}});
+hoja.addEventListener("dragover",function(e){var z=e.target.closest("#zona");if(z){e.preventDefault();z.classList.add("sobre")}});
+hoja.addEventListener("dragleave",function(e){var z=e.target.closest("#zona");if(z)z.classList.remove("sobre")});
+hoja.addEventListener("drop",function(e){var z=e.target.closest("#zona");if(z){e.preventDefault();z.classList.remove("sobre");sumar(e.dataTransfer.files)}});
+function sumar(fl){[].forEach.call(fl||[],function(f){if(FILES.length>=6)return;if(f.size>8*1024*1024){alert("«"+f.name+"» pesa más de 8 MB.");return}FILES.push(f)});pintarArch()}
+function pintarArch(){var l=$("listaArch");if(!l)return;l.innerHTML=FILES.map(function(f,i){return '<li><span>'+esc(f.name)+'</span><button type="button" class="link" data-quitarch="'+i+'">Quitar</button></li>'}).join("")}
+function bindListo(){var b=$("editar");if(b)b.onclick=function(){S.enviado=false;ir(PASOS.length-1)}}
 
-    x+='<div class="sec"><h3>8. Cómo se trabaja</h3><ul>';
-    x+='<li><b>Aprobación:</b> '+val(S.aprueba,"quién aprueba")+(S.plazo?", "+esc(S.plazo.toLowerCase())+".":"")+'</li>';
-    C.extras.forEach(function(e){if(e.k==="plazoLegal"&&S.x.legal!=="Sí")return;x+='<li><b>'+esc(e.p)+':</b> '+(S.x[e.k]?esc(S.x[e.k]):F(min(e.l)))+'</li>'});
-    x+='<li><b>En nombre de la marca:</b> '+val(S.cara,"quién aparece")+(S.graba==="No"?". No graba: los videos se hacen sin persona a cámara.":S.graba==="Sí"?". Graba: los videos cortos van con esa persona.":". "+F("si graba o no"))+'</li>';
-    x+='<li><b>'+esc(C.atiendeLbl)+':</b> '+(S.atiende?esc(S.atiende):F("quién"))+(S.horario.trim()?", "+esc(S.horario.trim())+". Fuera de ese horario responde el bot de Brandloop, toma los datos y los pasa.":"")+'</li>';
-    x+='<li><b>Trato:</b> '+val(S.trato,"usted, tú o vos")+'</li>';
-    x+='<li><b>No se dice ni se muestra:</b> '+(S.noDecir.trim()?esc(S.noDecir.trim()):"Sin restricciones indicadas")+'</li>';
-    if(S.obligatorio.trim())x+='<li><b>Va siempre:</b> '+esc(S.obligatorio.trim())+'</li>';
-    x+='</ul></div>';
+/* ---------- envío: llega a Clientes nuevos en la cuenta de Brandloop ---------- */
+function sesion(){try{var j=JSON.parse(localStorage.getItem("bl-auth")||"null");return j||null}catch(e){return null}}
+function paquete(){var R=[];function a(g,p,r){if(r&&(!Array.isArray(r)||r.length))R.push({g:g,p:p,r:r})}
+ var pn=S.paises.map(function(c){var p=PAISES.filter(function(x){return x.c===c})[0];return p?p.n:c});
+ a("La empresa","Nombre",S.marca);a("La empresa","Sitio web",S.web);a("La empresa","Países donde opera (el primero es el principal)",pn);a("La empresa","Moneda",S.moneda);
+ [["ig","Instagram"],["fb","Facebook"],["li","LinkedIn"],["tt","TikTok"],["yt","YouTube"],["otraRed","Otra red"]].forEach(function(x){a("Redes",x[1],S[x[0]])});
+ S.productos.filter(function(p){return p.nombre}).forEach(function(p,i){a("Qué vende",(cosa()+" "+(i+1)),[p.nombre,p.cat?"Categoría: "+p.cat:"",p.gana?"Es el que más ganancia deja":"",p.dificil?"Es el que más cuesta vender":"",p.nose?"Valor por cliente: varía o no lo sabe":(p.valor?(C?C.valor:"Valor")+": "+S.moneda+" "+p.valor:"")].filter(Boolean))});
+ S.clientes.filter(function(c){return c.quien}).forEach(function(c,i){a("A quién le vende","Tipo de cliente "+(i+1),[c.quien,c.importa?"Le importa: "+c.importa:""].filter(Boolean))});
+ a("A quién le vende","Qué le preguntan antes de comprar",S.preguntas);a("A quién le vende","Por qué preguntan y no compran",S.noCompran);a("A quién le vende","Por qué no vuelven o cancelan",S.noVuelven);
+ a("La meta","Objetivos",S.objetivos.concat(S.objetivoOtro?[S.objetivoOtro]:[]));a("La meta",(C?C.uf:"Ventas")+" al mes hoy",S.hoy);a("La meta",(C?C.uf:"Ventas")+" al mes, meta",S.meta);a("La meta","Por dónde le llegan",S.entradas.concat(S.entradaOtra?[S.entradaOtra]:[]));a("Fechas y pauta","Costo por interesado",S.cpl||(cplAuto()?cplAuto().toFixed(2)+" (calculado)":""));a("Fechas y pauta","De cada 100 llegan al paso del medio",S.pasoMedio);a("Fechas y pauta","De cada 100 terminan en venta",S.cierre);a("La meta","Inicio del plan",S.inicio);a("La meta","Duración en meses",S.meses);
+ a("Fechas y pauta","Fechas que no se pueden mover",S.fechas.filter(function(f){return f.que}).map(function(f){return (f.mes?f.mes+": ":"")+f.que}));
+ a("Fechas y pauta","Pauta al mes",S.pautaNose?"Quiere que Brandloop le recomiende un monto":(S.pauta?S.moneda+" "+S.pauta:""));a("Fechas y pauta","Qué quiere que logre la pauta",S.pautaPara);a("Fechas y pauta","Pauta anterior: gasto",S.gastoPrevio?S.moneda+" "+S.gastoPrevio:"");a("Fechas y pauta","Pauta anterior: "+(C?C.u:"resultados"),S.resultadoPrevio);
+ a("Cómo trabajamos","Aprobación",{auto:"Piloto automático",persona:"Una persona aprueba cada pieza",mes:"Aprobar el mes completo"}[S.modo]||"");a("Cómo trabajamos","Quién aprueba",S.aprueba);a("Cómo trabajamos","Tiempo de revisión",S.plazo);
+ if(C&&C.extra)C.extra.q.forEach(function(q){a("Cómo trabajamos",q.l,S.extra[q.k]||"")});
+ a("Cómo trabajamos","Trato",S.trato);a("Cómo trabajamos","No se puede decir ni mostrar",S.noDecir);a("Cómo trabajamos","Textos obligatorios",S.obligatorio);
+ a("Material","Material que tiene",S.material);
+ var ses=sesion(),u=ses&&ses.user?(ses.user.email||ses.user.id||""):"";
+ return {tipo:S.tipo,tipoNombre:S.tipo==="otro"?("Otro: "+S.tipoOtro.trim()):(C?C.n:""),marca:S.marca.trim(),web:S.web.trim(),paises:pn,moneda:S.moneda,productos:S.productos.filter(function(p){return p.nombre}),redes:{ig:S.ig,fb:S.fb,li:S.li,tt:S.tt,yt:S.yt,otra:S.otraRed},cid:CID,modo:AGENCIA?"agencia":"marca",
+  contacto:{nombre:S.contactoNombre.trim()||(AGENCIA?"Brandloop con la marca":"Usuario de la marca"),medio:[S.correo.trim(),S.telefono.trim()?S.codigo+" "+S.telefono.trim():""].filter(Boolean).join(" · ")||("En la plataforma"+(u?" ("+u+")":""))},respuestas:R,cuentas:[],link:S.link||""}}
+var enviando=false;
+function enviar(){if(enviando)return;var er=$("error");function err(t){er.textContent=t;er.hidden=!t}err("");
+ if(!S.tipo){err("Falta el tipo de empresa.");return}if(S.marca.trim().length<2){err("Falta el nombre de la empresa, en el paso 2.");return}
+ if(S.contactoNombre.trim().length<2||(!/\S+@\S+\.\S+/.test(S.correo)&&S.telefono.replace(/\D/g,"").length<7)){err("Falta la persona de contacto con su correo o WhatsApp, en el paso 2.");return}
+ if(!ENDPOINT){S.enviado=true;guardar();pintar();return} // vista de muestra: no envía
+ var ses=sesion();if(!ses||!ses.access_token){err("Inicie sesión en Brandloop para enviar.");return}
+ var fd=new FormData();fd.append("datos",JSON.stringify(paquete()));FILES.forEach(function(f){fd.append("archivo",f,f.name)});
+ enviando=true;$("sig").disabled=true;$("sig").textContent="Enviando…";
+ fetch(ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+ses.access_token},body:fd}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+  .then(function(o){if(o.ok&&o.j&&o.j.ok){S.enviado=true;guardar();pintar();try{if(window.parent!==window)window.parent.postMessage("plan-enviado",location.origin)}catch(e){}}else err((o.j&&typeof o.j.error==="string"&&o.j.error)||"No se pudo enviar. Intente de nuevo.")})
+  .catch(function(){err("No se pudo enviar. Revise su conexión e intente de nuevo.")})
+  .then(function(){enviando=false;var b=$("sig");if(b){b.disabled=false;b.textContent="Enviar a Brandloop"}})}
 
-    x+='<div class="sec"><h3>Pendiente</h3>';
-    if(pend.length){x+='<ul class="pend">';pend.forEach(function(p){x+=p[1]<0?'<li class="eq">Equipo: '+esc(p[0])+'</li>':'<li><button type="button" data-ir="'+p[1]+'">'+esc(p[0])+' · paso '+(p[1]+1)+'</button></li>'});x+='</ul>'}
-    else x+='<p class="listo">Nada pendiente. El plan se puede presentar.</p>';
-    x+='</div>';
-    $("doc").innerHTML=x;pintarProp();
-    var nc=pend.filter(function(p){return p[1]>=0}).length;
-    $("faltanEnvio").textContent=nc?("Quedan "+nc+" respuesta"+(nc===1?"":"s")+" en blanco. Puede enviarlo así; Brandloop se las pide después."):"Todas las respuestas están completas.";
-    var falt={};pend.forEach(function(p){falt[p[1]]=true});
-    document.querySelectorAll("#steps button").forEach(function(b){var i=+b.dataset.ir;b.className=(i===paso?"aqui":(!falt[i]?"hecho":""))})}
-
-  function prompt(){return ""}
-  var COPIA={not_granted:"No se dio permiso para generar la propuesta en esta página.",sampling_disabled:"La generación no está disponible para esta cuenta.",rate_limited:"Hay demasiadas solicitudes o se alcanzó el límite de uso. Intente más tarde.",session_expired:"La sesión venció. Vuelva a entrar.",refused:"No se pudo generar con estas respuestas. Revise el texto e intente de nuevo.",invalid_json:"La respuesta llegó incompleta. Pídala otra vez.",cancelled:"Detenido."};
-  function fijar(t){$("estado").dataset.fijo=t?"1":"";$("estado").textContent=t||""}
-  function limpia(v){var o={};GRUPOS.forEach(function(g){var a=v&&v[g[1]];o[g[1]]=Array.isArray(a)?a.filter(function(e){return g[0]==="d"?typeof e==="string":e&&typeof e==="object"}).slice(0,8):[]});
-    o.faltantes=Array.isArray(v&&v.faltantes)?v.faltantes.filter(function(e){return typeof e==="string"}).slice(0,4):[];return o}
-  function pedir(){if(ocupado||!sample)return;ocupado=true;ctl=new AbortController();fijar("Brandloop está leyendo las respuestas. Puede tardar hasta un minuto.");pintarProp();
-    var f=firma(S),destino=S;
-    sample.json(prompt(),{signal:ctl.signal,cache:false,onText:function(u){fijar("Escribiendo la propuesta… "+u.text.length+" caracteres")}})
-      .then(function(v){var p=limpia(v);if(!p.diagnostico.length&&!p.temas.length){fijar(COPIA.invalid_json);return}
-        destino.prop=p;destino.firma=f;destino.dec={};destino.ejemplo=false;guardar();fijar("");$("avisoEj").hidden=!S.ejemplo})
-      .catch(function(e){fijar(COPIA[e&&e.code]||"No se pudo pedir la propuesta. Intente de nuevo.")})
-      .then(function(){ocupado=false;ctl=null;pintarPlan()})}
-
-  function irA(i){paso=Math.max(0,Math.min(PASOS.length-1,i));
-    document.querySelectorAll(".paso").forEach(function(s){s.hidden=(+s.dataset.paso!==paso)});
-    if($("form").scrollIntoView&&$("form").getBoundingClientRect&&$("form").getBoundingClientRect().top<0)$("form").scrollIntoView({block:"start"});
-    $("atras").disabled=(paso===0);pintarEnvio();
-    pintarPlan()}
-  function pintarEnvio(){var fin=(paso===PASOS.length-1),ya=!!S.enviado;
-    $("enviado").hidden=!ya;$("porEnviar").hidden=ya;
-    $("sig").textContent=fin?(enviando?"Enviando…":ya?"Enviado":"Enviar a Brandloop"):"Siguiente";$("sig").disabled=fin&&(ya||enviando)}
-  function errEnvio(t){$("errorEnvio").textContent=t||"";$("errorEnvio").hidden=!t}
-  function paquete(){var c=calc(),R=[];function a(g,p,r){R.push({g:g,p:p,r:r})}
-    var g=PASOS[1];a(g,C.entidadLbl,S.marca);a(g,"Sitio web",S.web);a(g,C.catLbl,S.cat);a(g,C.prodLbl,S.producto);a(g,C.ganLbl,S.masGanancia);a(g,C.difLbl,S.masDificil);a(g,C.valorLbl,S.valor!==""?S.moneda+S.valor:"");if(C.factorLbl)a(g,C.factorLbl,S.factor);
-    g=PASOS[2];a(g,C.clienteLbl,S.cliente);a(g,C.pregLbl,S.preguntas);a(g,C.noCompLbl,S.noCompran);a(g,C.noVuelLbl,S.noVuelven);
-    g=PASOS[3];a(g,"Qué quiere que pase",S.objetivo);a(g,Cap(C.u)+" al mes hoy",S.hoy);a(g,Cap(C.u)+" al mes al final",S.meta);a(g,"De cada 10 "+C.u+", terminan en "+C.uf1,S.cierre);a(g,"Por dónde le llegan hoy",S.entradas);a(g,"Meses del plan",c.per.map(function(x){return x.mes+" de "+x.anio}));
-    g=PASOS[4];a(g,"Presupuesto de pauta al mes",S.pauta!==""?S.moneda+S.pauta:"");a(g,"Pauta anterior: cuánto gastó",S.gastoPrevio!==""?S.moneda+S.gastoPrevio:"");a(g,"Pauta anterior: "+C.u+" que obtuvo",S.resultadoPrevio);a(g,"Fechas que no se pueden mover",S.fechas);
-    g=PASOS[5];a(g,"Quién aprueba el contenido",S.aprueba);a(g,"En cuánto tiempo responde",S.plazo);C.extras.forEach(function(e){a(g,e.l,S.x[e.k]||"")});a(g,"Quién aparece en nombre de la marca",S.cara);a(g,"¿Está dispuesto a grabar?",S.graba);a(g,C.atiendeLbl,S.atiende);a(g,"En qué horario",S.horario);a(g,"Cómo le habla a su cliente",S.trato);a(g,"Qué no se puede decir ni mostrar",S.noDecir);a(g,"Textos que deben ir siempre",S.obligatorio);a(g,"Material que tiene",S.material);
-    return {tipo:G.tipo,tipoNombre:C.nombre,marca:S.marca.trim(),web:S.web.trim(),contacto:{nombre:S.contactoNombre.trim(),medio:S.contacto.trim()},respuestas:R,cuentas:c.filas,link:S.link||""}}
-  function enviar(){if(enviando||S.enviado)return;errEnvio("");
-    if(S.marca.trim().length<2){errEnvio("Falta el nombre de la empresa, en el paso 2.");return}
-    if(S.contactoNombre.trim().length<2||S.contacto.trim().length<5){errEnvio("Escriba su nombre y un correo o WhatsApp para enviarle el plan.");return}
-    if(!ENDPOINT){S.enviado=true;guardar();pintarEnvio();return}
-    var tk=sesion();if(!tk){errEnvio("Inicie sesión en Brandloop para enviar el formulario.");return}
-    var pq=paquete();pq.cid=CID;var fd=new FormData();fd.append("datos",JSON.stringify(pq));fd.append("sitio2",$("f-sitio2").value||"");(FILES[G.tipo]||[]).forEach(function(f){fd.append("archivo",f,f.name)});
-    enviando=true;pintarEnvio();var dest=S;
-    fetch(ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+tk},body:fd}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-      .then(function(o){if(o.ok&&o.j&&o.j.ok){dest.enviado=true;guardar();try{if(window.parent!==window)window.parent.postMessage("plan-enviado",location.origin)}catch(e){}}else errEnvio((o.j&&typeof o.j.error==="string"&&o.j.error)||"No se pudo enviar. Intente de nuevo.")})
-      .catch(function(){errEnvio("No se pudo enviar. Revise su conexión e intente de nuevo.")})
-      .then(function(){enviando=false;pintarEnvio()})}
-  function toastArch(t){var z=$("zona"),sm=z.querySelector?z.querySelector("small"):null;if(sm)sm.textContent=t}
-  function pintarArchivos(){var a=S.archivos||[],h="";a.forEach(function(n,i){h+='<li><span>'+esc(n)+'</span><button type="button" class="link" data-quitar="'+i+'">Quitar</button></li>'});
-    $("listaArchivos").innerHTML=h;$("listaArchivos").hidden=!a.length}
-  function sumarArchivos(lista){if(!S.archivos)S.archivos=[];var F=FILES[G.tipo]||(FILES[G.tipo]=[]),no=[];
-    for(var i=0;i<lista.length;i++){var f=lista[i],n=f.name;if(!n||S.archivos.indexOf(n)>=0)continue;
-      if(S.archivos.length>=6||f.size>8*1024*1024||!/\.(png|jpe?g|webp|gif|heic|pdf|docx?|pptx?|xlsx?)$/i.test(n)){no.push(n);continue}
-      S.archivos.push(n);F.push(f)}
-    errEnvio("");if(no.length)toastArch("No se agregó: "+no.join(", ")+". Solo imágenes, PDF y documentos de hasta 8 MB; máximo 6.");
-    S.enviado=false;guardar();pintarArchivos();pintarEnvio();pintarPlan()}
-  function tab(t){document.body.dataset.tab=t;$("tabForm").setAttribute("aria-pressed",t==="form");$("tabPlan").setAttribute("aria-pressed",t==="plan")}
-  function soloPlan(on){document.body.classList.toggle("solo-plan",on);var v=$("volver");if(v)v.remove();
-    if(on){var b=document.createElement("button");b.type="button";b.id="volver";b.className="btn";b.textContent="Volver al formulario";b.style.alignSelf="flex-start";
-      b.onclick=function(){soloPlan(false)};document.querySelector(".cols").before(b)}
-    tab(on?"plan":"form")}
-
-  $("form").addEventListener("submit",function(e){e.preventDefault()});
-  $("form").addEventListener("input",function(e){var el=e.target;
-    if(el.name==="tipoEmpresa"){if(ocupado)return pintarForm();G.tipo=el.value;guardar();fijar("");aplicarTipo();pintarPlan();return}
-    if(el.type==="file")return;
-    if(el.id==="cat")S.cat=el.value?[el.value]:[];
-    else if(el.dataset.k){S[el.dataset.k]=el.value;if(el.dataset.k==="moneda")document.querySelectorAll("[data-mon]").forEach(function(m){m.textContent=S.moneda})}
-    else if(el.dataset.x)S.x[el.dataset.x]=el.value;
-    else if(el.dataset.lista){var a=S[el.dataset.lista],k=a.indexOf(el.value);if(el.checked&&k<0)a.push(el.value);if(!el.checked&&k>=0)a.splice(k,1)}
-    else if(el.type==="radio")S[el.name]=el.value;
-    else return;
-    S.enviado=false;guardar();pintarEnvio();pintarPlan()});
-  $("f-archivos").addEventListener("change",function(e){sumarArchivos(e.target.files||[]);e.target.value=""});
-  ["dragover","dragleave","drop"].forEach(function(ev){$("zona").addEventListener(ev,function(e){e.preventDefault();$("zona").classList.toggle("sobre",ev==="dragover");if(ev==="drop"&&e.dataTransfer)sumarArchivos(e.dataTransfer.files||[])})});
-  document.addEventListener("click",function(e){
-    var d=e.target.closest("[data-dec]");
-    if(d){var v=d.dataset.v==="1";S.dec[d.dataset.dec]=(S.dec[d.dataset.dec]===v)?null:v;guardar();pintarPlan();return}
-    var q=e.target.closest("[data-quitar]");
-    if(q){var qn=S.archivos.splice(+q.dataset.quitar,1)[0];FILES[G.tipo]=(FILES[G.tipo]||[]).filter(function(f){return f.name!==qn});guardar();pintarArchivos();pintarPlan();return}
-    var b=e.target.closest("[data-ir]");if(!b)return;
-    if(document.body.classList.contains("solo-plan"))soloPlan(false);tab("form");irA(+b.dataset.ir)});
-  $("atras").onclick=function(){irA(paso-1)};
-  $("sig").onclick=function(){if(paso===PASOS.length-1)enviar();else irA(paso+1)};
-  $("editar").onclick=function(){S.enviado=false;guardar();irA(1)};
-  $("verTodo").onclick=function(){soloPlan(true)};
-  $("vaciar").onclick=function(){if(ocupado)return;FILES[G.tipo]=[];G.datos[G.tipo]=vacio();guardar();fijar("");aplicarTipo();irA(1)};
-  $("pedir").onclick=pedir;
-  $("parar").onclick=function(){if(ctl)ctl.abort()};
-  $("todoSi").onclick=function(){if(!S.prop)return;GRUPOS.forEach(function(g){(S.prop[g[1]]||[]).forEach(function(_,i){S.dec[g[0]+i]=true})});guardar();pintarPlan()};
-  $("tabForm").onclick=function(){if(document.body.classList.contains("solo-plan"))soloPlan(false);tab("form")};
-  $("tabPlan").onclick=function(){tab("plan")};
-
-  tab("form");aplicarTipo();irA(0);
-  var w=window.claude;
-  if(w&&w.use)w.use("sample").then(function(s){sample=s||null;sampleListo=true;pintarProp()},function(){sampleListo=true;pintarProp()});
-  else{sampleListo=true;pintarProp()}
-  window.__prueba=function(t){G.tipo=t;aplicarTipo();pintarPlan();return calc().filas};
+pintar();
 })();
 </script>
-
 </body>
 </html>
