@@ -1,11 +1,15 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { estructura } from "./datos.ts";
 
 // Formulario de plan de marketing -> Clientes nuevos (solo administración). Siempre con sesión de Brandloop.
 // POST multipart (sesión de la marca): datos=<JSON>, archivo=<File>...  -> docs `intake/{id}`, archivos en bucket privado `intake`,
 //                                                                     y marca la cuenta como hecha en `clients/{cid}/docs/plan_form`
 // POST JSON {mode:"estado", cid} (sesión)        -> {pendiente:true} si esa marca no ha llenado el formulario ni tiene publicaciones
 // POST JSON {mode:"urls", id}   (sesión de admin) -> enlaces temporales a los archivos de ese envío
+// Cada envío guarda aparte países, moneda, productos, redes y modo (datos.ts). Con modo "agencia" y una marca
+// que existe, lo que llena la administración con la empresa es real (no «Prueba») y la marca queda con su
+// formulario hecho. Si la marca está en alta (bl-alta), la cadena recibe esos datos.
 const TIPOS = ["seguros", "retail", "startup", "salud", "inmobiliaria", "b2b", "otro"];
 const MAX_ARCHIVOS = 6;
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -134,13 +138,29 @@ Deno.serve(async (req: Request) => {
   }
 
   const esAdmin = m.role === "admin";
+  const e = estructura(d, respuestas);
+  // la administración llenándolo con la empresa (modo agencia) para una marca que existe: es un envío real
+  let marcaExiste = false;
+  if (cid) { const { data: c } = await db.from("docs").select("path").eq("path", `clients/${cid}`).maybeSingle(); marcaExiste = !!c; }
+  const real = !esAdmin || (e.modo === "agencia" && marcaExiste);
   const data = {
     ca: ahora.getTime(), st: "nuevo", tipo, tipoNombre: txt(d?.tipoNombre, 60), marca, web: txt(d?.web, 200),
-    cid, usuario: m.uname, contacto, respuestas, cuentas, link, archivos, omitidos, prueba: esAdmin,
+    cid, usuario: m.uname, contacto, respuestas, cuentas, link, archivos, omitidos, prueba: !real,
+    paises: e.paises, moneda: e.moneda, productos: e.productos, redes: e.redes, modo: e.modo || (esAdmin ? "agencia" : "marca"),
   };
   const { error } = await db.from("docs").insert({ path: "intake/" + id, parent: "intake", data });
   if (error) return json({ error: "No se pudo guardar. Intente de nuevo." }, 500);
-  if (cid && !esAdmin) {
+  // cliente nuevo en alta: la cadena usa los países, productos y redes del formulario (fijado a esa marca)
+  if (cid && real) {
+    const { data: al } = await db.from("docs").select("data").eq("path", `alta/${cid}`).maybeSingle();
+    const alta = al?.data;
+    if (alta && alta.cid === cid) {
+      alta.intake = id;
+      alta.datos = { ...(alta.datos || {}), intake: { paises: e.paises, moneda: e.moneda, productos: e.productos, redes: e.redes } };
+      await db.from("docs").upsert({ path: `alta/${cid}`, parent: "alta", data: alta, updated_at: ahora.toISOString() });
+    }
+  }
+  if (cid && real) {
     await db.from("docs").upsert({ path: `clients/${cid}/docs/plan_form`, parent: `clients/${cid}/docs`, data: { done: true, at: ahora.getTime(), id, by: m.uname }, updated_at: ahora.toISOString() });
   }
   return json({ ok: true, id, archivos: archivos.length, omitidos });
