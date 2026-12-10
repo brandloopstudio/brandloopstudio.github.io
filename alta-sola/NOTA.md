@@ -1,6 +1,6 @@
 # Alta sola: qué está hecho y qué falta para publicarlo
 
-Rama `alta-sola` (worktree `~/brandloop-app-alta-sola`). Nada desplegado ni publicado. El diseño está en `DISENO.md`.
+Rama `alta-sola` (worktree `~/brandloop-app-alta-sola`). Funciones y relojes desplegados el 9 dic 2026 (ver abajo); la app sin publicar. El diseño está en `DISENO.md`.
 
 ## Qué hace
 Luisa crea el cliente en **Nuevo cliente** con nombre, página web y «Lo que sé de esta marca» (los países son opcionales).
@@ -24,6 +24,11 @@ Sintaxis: `node pruebas/revisar-ts.mjs functions/*/*.ts` y `node pruebas/revisar
 
 La prueba es simulada (las funciones de IA responden con datos fijos). **Falta una corrida real** con una marca de prueba
 después de desplegar: no se pudo hacer sin desplegar, y desplegar necesita el visto bueno de Luisa.
+
+## Estado del despliegue (9 dic 2026, con visto bueno de Luisa)
+- Hecho: `bl-alta` v1, `bl-intake` v8, `bl-audit` v7, `bl-escucha` v1 (nueva), `bl-nightly` v8, `bl-agent` v28. Todas arrancan.
+- Hecho: relojes `brandloop-alta` (*/2) y `brandloop-escucha` (minuto 17 de cada hora). La escucha toma una marca por hora, cada una cada 7 días, y salta las pausadas y las que están en alta.
+- Falta: publicar la app (ojo: al publicar, las marcas sin posts y sin formulario de plan ven el formulario al entrar) y la corrida real.
 
 ## Para publicarlo (en este orden, con visto bueno)
 1. Desplegar funciones (todas incluyen `_shared/revision.ts` donde lo importan):
