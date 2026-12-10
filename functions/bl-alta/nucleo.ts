@@ -222,7 +222,8 @@ export async function iniciar(d: Deps, p: Pedido) {
   await escribir(d, cid, ALTA(cid), alta);
   if (notas.trim()) await guardarNotas(d, cid, notas, p.por);
   // el nombre y la web van a la ficha de la marca: los escribió Luisa (no es análisis)
-  if (web && !marca.website) await escribir(d, cid, `clients/${cid}`, { ...marca, website: web, updatedAt: ahora });
+  // alta_revision: marca pública para que la app no arme contenido sola mientras Luisa revisa
+  await escribir(d, cid, `clients/${cid}`, { ...marca, ...(web && !marca.website ? { website: web } : {}), alta_revision: true, updatedAt: ahora });
   return { ok: true, alta: await d.base.get(ALTA(cid)) };
 }
 const PASOS_BASE: Omit<Paso, "estado" | "intentos" | "usd">[] = [
@@ -519,6 +520,11 @@ function recalcular(a: Alta) {
   if (a.pasos.every((x) => RESUELTO.has(x.estado))) { a.estado = "lista"; a.revision = false; }
   else if (a.estado === "lista") { a.estado = "revision"; a.revision = true; }
 }
+/** la ficha de la marca lleva la misma marca pública que alta.revision */
+async function marcarFicha(d: Deps, a: Alta) {
+  const marca = await d.base.get(`clients/${a.cid}`);
+  if (marca && marca.alta_revision !== a.revision) await escribir(d, a.cid, `clients/${a.cid}`, { ...marca, alta_revision: a.revision, updatedAt: d.ahora() });
+}
 export async function aprobar(d: Deps, cid: string, pasoId: string, por: string, extra: { paises?: string[]; cita?: string } = {}) {
   const a: Alta = await d.base.get(ALTA(cid));
   if (!a) throw new Error("No hay alta para esa marca");
@@ -545,6 +551,7 @@ export async function aprobar(d: Deps, cid: string, pasoId: string, por: string,
   }
   recalcular(a);
   await escribir(d, cid, ALTA(cid), a);
+  await marcarFicha(d, a);
   return a;
 }
 export async function rechazar(d: Deps, cid: string, pasoId: string, por: string, repetir: boolean, motivo = "") {
@@ -558,6 +565,7 @@ export async function rechazar(d: Deps, cid: string, pasoId: string, por: string
   else p.estado = "rechazado";
   recalcular(a);
   await escribir(d, cid, ALTA(cid), a);
+  await marcarFicha(d, a);
   return a;
 }
 export async function cambiarTope(d: Deps, cid: string, tope: number) {

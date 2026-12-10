@@ -98,6 +98,7 @@ test("recorrido completo: nombre, página y comentarios → marca lista tras la 
   assert.equal(alta0.revision, true);
   assert.deepEqual(alta0.paises, [{ nombre: "Guatemala", fuente: "Luisa" }], "países de los comentarios de Luisa, con su fuente");
   assert.equal(docs.get(`clients/${CID}`).website, WEB, "la web que escribió Luisa queda en la ficha");
+  assert.equal(docs.get(`clients/${CID}`).alta_revision, true, "la ficha queda marcada en revisión");
   // notas: cifradas, marcadas como dato de Luisa, fuera de clients/
   const notas = docs.get(`notas/${CID}`);
   assert.equal(notas.fuente, "Luisa"); assert.ok(notas.e && !JSON.stringify(notas).includes("Su fuerte es auto"));
@@ -127,6 +128,7 @@ test("recorrido completo: nombre, página y comentarios → marca lista tras la 
   await N.aprobar(d, CID, "todo", "luisa", { cita: "Aprobado" });
   const final = docs.get(`alta/${CID}`);
   assert.equal(final.estado, "lista"); assert.equal(final.revision, false);
+  assert.equal(docs.get(`clients/${CID}`).alta_revision, false, "al aprobar todo la ficha deja de estar en revisión");
   assert.equal((await N.borradoresDe(d, CID)).length, 0);
   const rutas = marcaVe(docs).map(([p]) => p).sort();
   for (const r of [`clients/${CID}/research/alta-identidad`, `clients/${CID}/research/alta-competencia-guatemala`, `clients/${CID}/competitors/alta-guatemala-rival-uno-guatemala`,

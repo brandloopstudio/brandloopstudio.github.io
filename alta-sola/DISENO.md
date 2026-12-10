@@ -12,7 +12,7 @@ Rama `alta-sola` del repositorio de la app · 9 dic 2026 · **sin publicar y sin
 
 ## La cadena (función nueva `bl-alta`)
 
-Un reloj (`brandloop-alta`, cada 2 minutos) llama a `bl-alta?mode=trabajo`; cada llamada hace **un paso** de una marca, como la revisión de cada noche. Antes de cada paso que gasta revisa `pauses/<cid>` y el tope de gasto de la marca (`BL_ALTA_MAX_USD`, 3 US$ por alta).
+Un reloj (`brandloop-alta`, cada 2 minutos) llama a `bl-alta?mode=trabajo`; cada llamada hace **un paso** de una marca, como la revisión de cada noche. Antes de cada paso que gasta revisa `pauses/<cid>` y el tope de gasto de la marca (`BL_ALTA_MAX_USD`, 6 US$ por alta si no se cambia; Luisa lo ajusta por marca en Clientes nuevos).
 
 | # | Paso | Usa | Qué deja |
 |---|---|---|---|
@@ -57,4 +57,4 @@ Mientras la marca está en revisión (`alta/<cid>.revision = true`), `bl-agent` 
 
 App (rama `alta-sola`): «Agregar cliente» con nombre, web y comentarios; caja «Lo que sé de esta marca» en el perfil; «Altas en curso» en Clientes nuevos con el avance por paso y Aprobar / Rechazar / Volver a hacer.
 
-Relojes nuevos (solo con visto bueno): `brandloop-alta` cada 2 min y `brandloop-escucha` semanal.
+Relojes nuevos (solo con visto bueno): `brandloop-alta` cada 2 min y `brandloop-escucha` cada hora (toma una marca con 7 días sin escucha).
