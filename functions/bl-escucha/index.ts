@@ -25,7 +25,7 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const err = (code: string, message = "") => json({ error: { code, message } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const parentOf = (p: string) => p.split("/").slice(0, -1).join("/");
-const norm = (x: unknown) => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const norm = (x: unknown) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const normC = (x: unknown) => norm(String(x || "").split(/[(,;]/)[0]).trim();
 const dkey = (d: Date) => d.toISOString().slice(0, 10);
 const gtNow = () => new Date(Date.now() - 6 * 3600e3);

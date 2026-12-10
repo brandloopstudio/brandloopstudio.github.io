@@ -63,7 +63,7 @@ const PAISES: Record<string, { nombre: string; iso: string }> = {
   "colombia": { nombre: "Colombia", iso: "CO" }, "republica dominicana": { nombre: "República Dominicana", iso: "DO" },
   "belice": { nombre: "Belice", iso: "BZ" },
 };
-export const norm = (x: unknown) => String(x ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+export const norm = (x: unknown) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 export const slug = (x: unknown) => norm(String(x ?? "").split(/[(,;]/)[0]).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 export const paisDe = (x: unknown) => PAISES[norm(String(x ?? "").split(/[(,;]/)[0])] || null;
 const r4 = (n: number) => Math.round((Number(n) || 0) * 10000) / 10000;
