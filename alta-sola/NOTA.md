@@ -28,7 +28,10 @@ después de desplegar: no se pudo hacer sin desplegar, y desplegar necesita el v
 ## Estado del despliegue (9 dic 2026, con visto bueno de Luisa)
 - Hecho: `bl-alta` v1, `bl-intake` v8, `bl-audit` v7, `bl-escucha` v1 (nueva), `bl-nightly` v8, `bl-agent` v28. Todas arrancan.
 - Hecho: relojes `brandloop-alta` (*/2) y `brandloop-escucha` (minuto 17 de cada hora). La escucha toma una marca por hora, cada una cada 7 días, y salta las pausadas y las que están en alta.
-- Falta: publicar la app (ojo: al publicar, las marcas sin posts y sin formulario de plan ven el formulario al entrar) y la corrida real.
+- Hecho: app publicada (main 803e5ed, junto con «¿Dónde mira la gente?» que ya estaba en main).
+- Corrida real empezada el 9 dic 2026 (21:20 hora GT) con `aseguradora-prueba-regional` (marca de prueba, web ficticia aseguradora-prueba.example):
+  identificar → «sin datos» (correcto: la web no existe), 0.0037 US$. Leer la página → falló: **sin saldo en la API de Claude**.
+  El aviso «Se acabó el saldo de Claude» salió solo para Luisa, como debía. La corrida sigue sola cuando haya saldo; luego se borra la marca.
 
 ## Para publicarlo (en este orden, con visto bueno)
 1. Desplegar funciones (todas incluyen `_shared/revision.ts` donde lo importan):
