@@ -14,6 +14,15 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 const err = (code: string, message = "", s = 200) => json({ error: { code, message } }, s);
 const clean = (s: unknown, n: number) => String(s ?? "").slice(0, n);
+// Pausa por marca: la admin la pone en pauses/<cid> (solo ella la lee). Con la marca en pausa no se llama
+// a ninguna API externa ni corre ningún proceso automático. El motivo nunca sale en la respuesta.
+async function marcaEnPausa(cid: string): Promise<boolean> {
+  if (!cid) return false;
+  const { data } = await db.from("docs").select("data").eq("path", `pauses/${cid}`).maybeSingle();
+  return (data?.data as any)?.paused === true;
+}
+const PAUSA_ADMIN = "Marca en pausa: Brandloop no corre procesos ni llama APIs para esta marca hasta reanudarla.";
+const PAUSA_MARCA = "Esta función no está disponible por ahora.";
 
 async function member(req: Request) {
   const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -84,6 +93,8 @@ Deno.serve(async (req) => {
   let b: any; try { b = await req.json(); } catch { return err("failed", "Cuerpo inválido", 400); }
   const cid = clean(b.cid, 40); if (!cid) return err("failed", "Falta la marca", 400);
   if (m.role !== "admin" && !(m.brands || []).includes(cid)) return err("not_granted", "Sin acceso a esta marca", 403);
+  // marca en pausa: se rechaza antes de llamar a Claude, Gemini o ChatGPT
+  if (await marcaEnPausa(cid).catch(() => false)) return err("paused", m.role === "admin" ? PAUSA_ADMIN : PAUSA_MARCA);
   const engine = b.engine === "gemini" ? "Gemini" : b.engine === "chatgpt" ? "ChatGPT" : "Claude";
   if (!A_KEY || (engine === "Gemini" && !G_KEY) || (engine === "ChatGPT" && !O_KEY)) return err("sin_clave", "Falta la clave de esa IA en el servidor");
   const brand = clean(b.brand, 80).trim(), country = clean(b.country, 40).trim() || "Guatemala";
