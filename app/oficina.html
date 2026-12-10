@@ -1261,10 +1261,10 @@ function makeWorld2D(){
   });
   var tu = document.createElement('span'); tu.className = 'lb tu'; tu.textContent = window.innerWidth < 600 ? 'Tú' : 'Tú · sala de juntas'; labels.appendChild(tu);
   function skin(ac){
-    var m = ac.a.id === 'loop' && mk && mk.img ? mk : null, s = ac.sp.style, b = ac.bd.style;
+    var m = ac.a.id === 'loop' && mk && mk.img && !mk.sheet ? mk : null, s = ac.sp.style, b = ac.bd.style;
     if(m){ ac.img = m.img; ac.h = W2.ph * 1.5; s.width = Math.round(ac.h * 0.86) + 'px'; s.height = Math.round(ac.h) + 'px'; ac.l1.style.display = ac.l2.style.display = 'none';
       b.top = '0'; b.width = '100%'; b.height = '100%'; b.backgroundImage = 'url(' + m.img + ')'; b.backgroundSize = 'contain'; b.backgroundPosition = '50% 100%'; }
-    else { ac.img = null; ac.h = W2.ph; s.width = cw + 'px'; s.height = ch + 'px'; var u = 'url(' + ac.c.s + ')', z = (cw * 4) + 'px ' + ch + 'px';
+    else { ac.img = null; ac.h = W2.ph; s.width = cw + 'px'; s.height = ch + 'px'; var u = 'url(' + ((ac.a.id === 'loop' && mk && mk.sheet) || ac.c.s) + ')', z = (cw * 4) + 'px ' + ch + 'px';
       b.top = '0'; b.width = cw + 'px'; b.height = (HIP * K) + 'px'; b.backgroundImage = u; b.backgroundSize = z;
       [ac.l1, ac.l2].forEach(function(l){ var t = l.style; t.display = 'block'; t.top = ((HIP - OV) * K) + 'px'; t.height = ((CH - HIP + OV) * K) + 'px'; t.backgroundImage = u; t.backgroundSize = z; });
       face(ac, ac.dir, true); }
