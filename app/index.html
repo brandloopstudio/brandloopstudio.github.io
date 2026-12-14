@@ -3171,8 +3171,11 @@ function fitDesign(el){const st=el.shadowRoot&&el.shadowRoot.querySelector(".st"
 window.addEventListener("resize",()=>{if(S.uiTour)uiTourPlace()});
 let fitTimer=null;window.addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(()=>document.querySelectorAll(".dz").forEach(fitDesign),120)});
 
-/* ---------- ¿Dónde mira la gente? Atención predictiva con el servicio «mirada» de Brandloop ---------- */
-const MIRADA_URL=()=>String(localStorage.getItem("bl-mirada-url")||"http://127.0.0.1:8787").replace(/\/+$/,"");
+/* ---------- ¿Dónde mira la gente? Atención predictiva con el motor «bl-mirada» del servidor de Brandloop ----------
+   La app toma la foto del diseño con html2canvas, ubica el logo, el titular y el botón, arma hasta 4 versiones ajustadas
+   (más grande / más contraste, sin imágenes nuevas) y manda todo a bl-mirada, que corre el modelo de atención y devuelve
+   la lectura. Los mapas de calor y «lo que se ve» se pintan aquí con el mapa que devuelve el servidor. */
+const MIR_FN=p=>window.BL_SB_URL+"/functions/v1/bl-mirada"+p;
 const miradaOk=()=>!V.enabled||V.user?.role==="admin";
 const mSafe=x=>String(x||"").replace(/[^A-Za-z0-9_.-]/g,"-").slice(0,80)||"x";
 const MIR_VISTAS=[["orden","Orden de la mirada","Los números son el orden en que la mirada recorre la pieza en los primeros segundos."],["calor","Mapa de calor","Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí."],["foco","Lo que se ve","Lo iluminado es lo que la gente alcanza a ver. Lo oscuro, casi nadie lo ve."],["original","Diseño","El diseño tal cual, sin nada encima."]];
@@ -3180,38 +3183,144 @@ function miradaFormato(d){const n=d.slides.length,W=d.w||1080,H=d.h||1350;if(n>1
 function miradaHTML(c,d){const doc=new DOMParser().parseFromString(`<div id="__r">${designSlideHTML(c,d,0)}</div>`,"text/html");const r=doc.getElementById("__r");r.querySelectorAll("img[data-logo-filter]").forEach(im=>{im.style.filter=im.getAttribute("data-logo-filter")});return r.innerHTML}
 function miradaPaso(ms){return ms<3500?"Tomando la foto del diseño…":ms<9000?"Calculando dónde mira la gente…":"Probando ajustes para que el mensaje se vea más…"}
 const mirRes=x=>x?{w:x.imagen.ancho,h:x.imagen.alto,fx:(x.fijaciones||[]).slice(0,5).map(f=>[Math.round(f.x),Math.round(f.y)])}:null;
+async function mirPost(path,body){const r0=await window.BLSB.auth.getSession();const tk=r0&&r0.data&&r0.data.session&&r0.data.session.access_token;if(!tk)throw new Error("sin_sesion");
+  const r=await fetch(MIR_FN(path),{method:"POST",headers:{"content-type":"application/json",apikey:window.BL_SB_KEY,authorization:"Bearer "+tk},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error((j.error&&j.error.code)||("http_"+r.status));return j}
+/* tamaño de entrada del modelo (múltiplos de 32, ~100–120 celdas, la proporción más parecida a la pieza; igual que UNISAL) */
+function mirTam(W,H){const ar=H/W;let best=[320,384],bs=-1;for(let a=7;a<14;a++)for(let b=7;b<14;b++){if(a*b<100||a*b>120)continue;const r=Math.min(ar,a/b)/Math.max(ar,a/b);if(r>bs){bs=r;best=[b*32,a*32]}}return best}
+async function mirMontar(c,D,html){
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+  const W=D.w||1080,H=D.h||1350;(D.fonts||[]).forEach(ensureFontLink);try{await document.fonts.ready}catch(e){}
+  const host=document.createElement("div");host.setAttribute("aria-hidden","true");host.style.cssText=`position:fixed;left:-${W+200}px;top:0;width:${W}px;height:${H}px;overflow:hidden;z-index:-1;pointer-events:none`;
+  host.innerHTML=`<div style="width:${W}px;height:${H}px;position:relative;overflow:hidden">${html}</div>`;document.body.appendChild(host);
+  await Promise.all([...host.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+  return {host,root:host.firstElementChild,W,H}}
+async function mirFoto(M){
+  for(const im of M.root.querySelectorAll("img[data-logo-filter]")){try{const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;const x=cv.getContext("2d");x.filter=im.getAttribute("data-logo-filter");x.drawImage(im,0,0);im.style.filter="";im.src=cv.toDataURL("image/png");await new Promise(r=>{if(im.complete)r();else im.onload=im.onerror=r})}catch(e){}}
+  await new Promise(r=>setTimeout(r,60));
+  return await window.html2canvas(M.root,{scale:1,width:M.W,height:M.H,backgroundColor:"#ffffff",useCORS:true,logging:false})}
+function mirJpg(cv,w,h,q){let src=cv;while(src.width>w*2){const t=document.createElement("canvas");t.width=Math.round(src.width/2);t.height=Math.round(src.height/2);t.getContext("2d").drawImage(src,0,0,t.width,t.height);src=t}
+  const o=document.createElement("canvas");o.width=w;o.height=h;const x=o.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(src,0,0,w,h);return o.toDataURL("image/jpeg",q)}
+const MIR_CTA=/\b(agenda|ag[eé]ndal[ao]|reserva|compra|c[oó]mpral[ao]|descarga|cotiza|solicita|escr[ií]benos|cont[aá]ctanos|ll[aá]manos|conoce m[aá]s|ver m[aá]s|saber m[aá]s|m[aá]s informaci[oó]n|reg[ií]strate|inscr[ií]bete|suscr[ií]bete|pide|pru[eé]balo|demo|whatsapp|link en (la )?bio|visita|participa|aplica|[uú]nete|empieza|comienza|obt[eé]n|aprovecha|shop now|buy|book|learn more|sign up|get started|download|contact)\b|→|➜|👉/i;
+function mirCaja(M,el){const R=M.root.getBoundingClientRect(),b=el.getBoundingClientRect();const x=Math.max(0,b.left-R.left),y=Math.max(0,b.top-R.top),x2=Math.min(M.W,b.right-R.left),y2=Math.min(M.H,b.bottom-R.top);return x2-x>3&&y2-y>3?[Math.round(x),Math.round(y),Math.round(x2-x),Math.round(y2-y)]:null}
+function mirUnion(ks){const x=Math.min(...ks.map(k=>k[0])),y=Math.min(...ks.map(k=>k[1]));return [x,y,Math.max(...ks.map(k=>k[0]+k[2]))-x,Math.max(...ks.map(k=>k[1]+k[3]))-y]}
+function mirInter(a,b){const w=Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]),h=Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]);return w>0&&h>0?w*h:0}
+/* ubica en el diseño montado el logo, el botón, el titular, el texto de apoyo y la imagen principal */
+function mirElementos(M,c){
+  const visible=el=>{for(let e=el;e&&e!==M.root;e=e.parentElement){const s=getComputedStyle(e);if(s.display==="none"||s.visibility==="hidden"||+s.opacity<0.15)return false}return true};
+  const out=[],lurls=[c.logoUrl,c.logoOnDark].filter(Boolean);
+  let logo=null,la=0;
+  M.root.querySelectorAll("img").forEach(im=>{const s=im.getAttribute("src")||"";if(!(lurls.includes(s)||im.hasAttribute("data-logo-filter")||/logo/i.test((im.alt||"")+" "+(im.className||""))))return;if(!visible(im))return;const k=mirCaja(M,im);if(k&&k[2]*k[3]>la){la=k[2]*k[3];logo=im}});
+  if(!logo){const nm=String(c.name||"").trim();M.root.querySelectorAll("span,div,p,b,strong,h1,h2,h3").forEach(e=>{if(!logo&&nm&&e.children.length===0&&e.textContent.trim()===nm&&visible(e))logo=e})}
+  if(logo){const k=mirCaja(M,logo);if(k)out.push({rol:"logo",nombre:"Logo",texto:"",caja:k,els:[logo]})}
+  const textos=[];
+  M.root.querySelectorAll("*").forEach(e=>{if(e===logo||/^(STYLE|SCRIPT|svg)$/i.test(e.tagName))return;if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return;if(!visible(e))return;const k=mirCaja(M,e);if(!k)return;
+    const t=(e.innerText||e.textContent||"").replace(/\s+/g," ").trim();if(t)textos.push({el:e,k,t,fs:parseFloat(getComputedStyle(e).fontSize)||0})});
+  let cta=null,cs=0;
+  for(const x of textos){if(x.t.length>42)continue;let sc=MIR_CTA.test(x.t)?3:0,forma=null;
+    for(let e=x.el,i=0;e&&e!==M.root&&i<3;e=e.parentElement,i++){const s=getComputedStyle(e),bg=s.backgroundColor;const fondo=(bg&&bg!=="transparent"&&!/rgba\([^)]*,\s*0\)$/.test(bg))||s.backgroundImage!=="none";const k=mirCaja(M,e);if((fondo||parseFloat(s.borderTopWidth)>0)&&k&&k[2]*k[3]<M.W*M.H*0.12){forma=e;break}}
+    if(forma)sc+=2;if(x.k[1]+x.k[3]/2>M.H*0.55)sc+=1;
+    if(sc>=3&&sc>cs){cs=sc;cta={el:forma||x.el,t:x.t}}}
+  if(cta){const k=mirCaja(M,cta.el);if(k)out.push({rol:"cta",nombre:"Botón",texto:cta.t,caja:k,els:[cta.el]})}
+  const rest=textos.filter(x=>!(cta&&cta.el.contains(x.el))&&!(logo&&logo.contains(x.el))&&x.t.length>1);
+  if(rest.length){const mx=Math.max(...rest.map(x=>x.fs));const main=rest.find(x=>x.fs===mx);
+    const big=rest.filter(x=>x.fs>=mx*0.9&&Math.abs((x.k[1]+x.k[3]/2)-(main.k[1]+main.k[3]/2))<mx*4);
+    out.push({rol:"titular",nombre:"Titular",texto:big.map(x=>x.t).join(" ").slice(0,160),caja:mirUnion(big.map(x=>x.k)),els:big.map(x=>x.el)});
+    const sub=rest.filter(x=>!big.includes(x)&&x.t.length>=12).sort((a,b)=>b.fs-a.fs||b.t.length-a.t.length)[0];
+    if(sub)out.push({rol:"subtitulo",nombre:"Texto de apoyo",texto:sub.t.slice(0,160),caja:sub.k,els:[sub.el]})}
+  let img=null,ia=0;M.root.querySelectorAll("img").forEach(im=>{if(im===logo||!visible(im))return;const k=mirCaja(M,im);if(!k)return;const a=k[2]*k[3];if(a>M.W*M.H*0.08&&a<M.W*M.H*0.85&&a>ia){ia=a;img={el:im,k}}});
+  if(img)out.push({rol:"imagen",nombre:"Imagen",texto:"",caja:img.k,els:[img.el]});
+  return out}
+function mirMarcados(M,base){return base.map(e=>{const ns=[...M.root.querySelectorAll(`[data-bl-id="${e.rol}"]`)];const ks=ns.map(n=>mirCaja(M,n)).filter(Boolean);return ks.length?{rol:e.rol,nombre:e.nombre,texto:e.texto,caja:mirUnion(ks)}:null}).filter(Boolean)}
+/* color de fondo alrededor de una caja, para elegir un color de botón que resalte */
+function mirFondo(cv,k){try{const x=cv.getContext("2d");const pts=[];const m=14;for(let i=0;i<12;i++){const t=i/11;pts.push([k[0]+k[2]*t,k[1]-m],[k[0]+k[2]*t,k[1]+k[3]+m],[k[0]-m,k[1]+k[3]*t],[k[0]+k[2]+m,k[1]+k[3]*t])}
+  let r=0,g=0,b=0,n=0;for(const [px,py] of pts){if(px<0||py<0||px>=cv.width||py>=cv.height)continue;const d=x.getImageData(Math.round(px),Math.round(py),1,1).data;r+=d[0];g+=d[1];b+=d[2];n++}return n?[r/n,g/n,b/n]:[255,255,255]}catch(e){return [255,255,255]}}
+const mirLum=([r,g,b])=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)};
+const mirContraste=(a,b)=>{const x=mirLum(a),y=mirLum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+const mirRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function mirEscala(k,s0,W,H,otros){const cx=k[0]+k[2]/2,cy=k[1]+k[3]/2;let s=Math.min(s0,(2*(Math.min(cx,W-cx)-12))/k[2],(2*(Math.min(cy,H-cy)-12))/k[3]);
+  for(;s>1.06;s-=0.04){const nk=[cx-k[2]*s/2,cy-k[3]*s/2,k[2]*s,k[3]*s];if(!otros.some(o=>mirInter(nk,o)>mirInter(k,o)+4))break}
+  return s>1.06?Math.round(s*100)/100:0}
+/* versiones ajustadas: el mismo diseño con el botón, el logo o el titular más grandes y el botón con más contraste */
+function mirVariantes(c,marcado,els,cvA,W,H){
+  const por=r=>els.find(e=>e.rol===r);const otrosDe=r=>els.filter(e=>e.rol!==r&&e.rol!=="imagen").map(e=>e.caja);
+  const planes=[["cta"],["logo"],["cta","logo"],["titular"]];const out=[],vistos=new Set();
+  for(const plan of planes){
+    const doc=new DOMParser().parseFromString(`<div id="__r">${marcado}</div>`,"text/html");const r=doc.getElementById("__r");const cambios=[];
+    for(const rol of plan){const e=por(rol);if(!e)continue;const ns=[...r.querySelectorAll(`[data-bl-id="${rol}"]`)];if(!ns.length)continue;
+      const s0=rol==="logo"?1.4:rol==="cta"?1.3:1.12;const s=ns.length===1?mirEscala(e.caja,s0,W,H,otrosDe(rol)):0;const n=ns[0];let color=false;
+      if(rol==="cta"){const fondo=mirFondo(cvA,e.caja);const cand=[...brandPal(c).map(x=>x.hex),"#FFFFFF","#111111"];const best=cand.map(h=>[h,mirContraste(mirRGB(h),fondo)]).sort((a,b)=>b[1]-a[1])[0];
+        const bgAct=getComputedStyle(els.find(x=>x.rol==="cta").els[0]).backgroundColor.match(/\d+(\.\d+)?/g);const actual=bgAct&&bgAct.length>=3&&!(bgAct.length===4&&+bgAct[3]===0)?mirContraste(bgAct.slice(0,3).map(Number),fondo):1;
+        if(best&&best[1]>actual*1.25&&best[1]>=2.2){const tinta=mirContraste([255,255,255],mirRGB(best[0]))>=mirContraste([17,17,17],mirRGB(best[0]))?"#FFFFFF":"#111111";
+          if(actual<=1.05&&!n.style.padding)Object.assign(n.style,{padding:"0.35em 0.9em",borderRadius:"999px"});n.style.background=best[0];n.style.color=tinta;n.querySelectorAll("*").forEach(x=>{if(x.style)x.style.color=tinta});color=true}}
+      if(s){if(getComputedStyle(e.els[0]).display==="inline")n.style.display="inline-block";n.style.transform=((n.style.transform||"")+` scale(${s})`).trim();n.style.transformOrigin="center center"}
+      if(!s&&!color)continue;
+      const pct=s?Math.round((s-1)*100):0;
+      cambios.push(rol==="cta"?(pct?`Agrandamos el botón un ${pct}%`:"Le pusimos al botón")+(color?(pct?" y le pusimos un color que resalta más sobre el fondo.":" un color que resalta más sobre el fondo."):"."):rol==="logo"?`Agrandamos el logo un ${pct}%.`:`Agrandamos el titular un ${pct}%.`)}
+    if(!cambios.length)continue;const html=r.innerHTML;if(vistos.has(html))continue;vistos.add(html);out.push({html,cambios})}
+  return out.slice(0,4)}
+function mirLado(cv,W,H,mw,mh,els){const fw=Math.min(720,W);return {ancho:W,alto:H,mw,mh,img:mirJpg(cv,mw,mh,.92),foto:mirJpg(cv,fw,Math.round(fw*H/W),.85),elementos:els.map(e=>({rol:e.rol,nombre:e.nombre,texto:e.texto,caja:e.caja}))}}
+function mirCargar(src){return new Promise((res,rej)=>{const im=new Image();if(!/^data:/.test(src))im.crossOrigin="anonymous";im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+/* pinta «mapa de calor» y «lo que se ve» sobre la foto con el mapa de atención del servidor */
+async function mirVistas(src,mp){
+  const im=await mirCargar(src);const w=im.naturalWidth,h=im.naturalHeight;
+  const sm=document.createElement("canvas");sm.width=mp.w;sm.height=mp.h;const sx=sm.getContext("2d");const id=sx.createImageData(mp.w,mp.h);const raw=atob(mp.d);
+  for(let i=0;i<raw.length;i++){const v=raw.charCodeAt(i);id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}sx.putImageData(id,0,0);
+  const big=document.createElement("canvas");big.width=w;big.height=h;const bx=big.getContext("2d");bx.imageSmoothingEnabled=true;bx.imageSmoothingQuality="high";bx.filter=`blur(${Math.max(2,Math.round(w/120))}px)`;bx.drawImage(sm,0,0,w,h);const S=bx.getImageData(0,0,w,h).data;
+  const base=document.createElement("canvas");base.width=w;base.height=h;const x=base.getContext("2d");x.drawImage(im,0,0,w,h);const O=x.getImageData(0,0,w,h);
+  const C=new ImageData(new Uint8ClampedArray(O.data),w,h),F=new ImageData(new Uint8ClampedArray(O.data),w,h);
+  for(let q=0;q<w*h;q++){const v=S[q*4]/255,k=q*4;
+    if(v>0.1){const t=Math.min(1,(v-0.1)/0.9),a=0.3+0.45*t,col=[255,Math.round(225*(1-t)+25*t),Math.round(40*(1-t))];for(let ch=0;ch<3;ch++)C.data[k+ch]=C.data[k+ch]*(1-a)+col[ch]*a}
+    const f=0.12+0.88*Math.min(1,Math.pow(v/0.45,0.8));F.data[k]*=f;F.data[k+1]*=f;F.data[k+2]*=f}
+  const sal=d=>{x.putImageData(d,0,0);return base.toDataURL("image/jpeg",.86)};
+  return {original:src,calor:sal(C),foco:sal(F)}}
 async function miradaRun(id){
   const p=postV(id),c=client();const D=dzOf(p,c);if(!D||!c||!miradaOk())return;
   S.mirada={id,cid:c.id,loading:true,t0:Date.now()};render();
   const tick=setInterval(()=>{const m=S.mirada;if(!m||!m.loading||m.id!==id)return clearInterval(tick);const el=document.querySelector(".mir-paso");if(el)el.textContent=miradaPaso(Date.now()-m.t0)},800);
-  const body={proyecto:{cid:mSafe(c.id),pieza_id:mSafe(p.id),nombre:p.title||""},
-    fuente:{tipo:"diseno",html:miradaHTML(c,D),ancho:D.w||1080,alto:D.h||1350,fuentes:(D.fonts||[]).filter(u=>FONT_LINK_OK.test(u))},
-    formato:miradaFormato(D),marca:{nombre:c.name,paleta:brandPal(c).map(x=>x.hex.toUpperCase())},objetivo:{orden_esperado:["logo","titular","cta"]}};
-  try{const r=await fetch(MIRADA_URL()+"/v1/ciclo?vistas=1",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
-    if(!r.ok)throw new Error("http "+r.status);const s=await r.json();if(!S.mirada||S.mirada.id!==id)return;
+  const montajes=[];
+  try{
+    const W=D.w||1080,H=D.h||1350;const [mw,mh]=mirTam(W,H);
+    const A=await mirMontar(c,D,miradaHTML(c,D));montajes.push(A);
+    const els=mirElementos(A,c);els.forEach(e=>e.els.forEach(n=>n.setAttribute("data-bl-id",e.rol)));
+    const marcado=A.root.innerHTML;const cvA=await mirFoto(A);
+    const lados=[mirLado(cvA,W,H,mw,mh,els)];
+    for(const v of mirVariantes(c,marcado,els,cvA,W,H)){const M=await mirMontar(c,D,v.html);montajes.push(M);const ev=mirMarcados(M,els);const cv=await mirFoto(M);lados.push({...mirLado(cv,W,H,mw,mh,ev),cambios:v.cambios,html:v.html})}
+    montajes.forEach(m=>m.host.remove());
+    const body={proyecto:{cid:mSafe(c.id),pieza_id:mSafe(p.id),nombre:p.title||""},formato:miradaFormato(D),marca:{nombre:c.name,paleta:brandPal(c).map(x=>x.hex.toUpperCase())},objetivo:{orden_esperado:["logo","titular","cta"]},lados};
+    const s=await mirPost("/v1/ciclo",body);if(!S.mirada||S.mirada.id!==id)return;
+    s.a.vista=await mirVistas(lados[0].foto,s.a.mapa).catch(()=>({original:lados[0].foto}));
+    if(s.b){const lb=lados.find(l=>l.html&&l.html===s.html_b)||lados[1];s.b.vista=await mirVistas(lb.foto,s.b.mapa).catch(()=>({original:lb.foto}))}
     S.mirada={id,cid:c.id,rid:s.id,pz:mSafe(p.id),s,vista:"orden"};
     const atencion={at:Date.now(),rid:s.id,pz:mSafe(p.id),lectura:s.lectura,a:mirRes(s.a),b:mirRes(s.b),prev:p.design||null};
     const i=S.posts.findIndex(x=>x.id===id);if(i>=0)S.posts[i]={...S.posts[i],atencion};
     write(()=>col("posts").doc(id).update({atencion}));
-  }catch(e){if(S.mirada&&S.mirada.id===id)S.mirada={id,cid:c.id,error:true}}
-  finally{clearInterval(tick);render()}
+  }catch(e){console.warn("mirada",e);if(S.mirada&&S.mirada.id===id)S.mirada={id,cid:c.id,error:true,code:String(e&&e.message||"")}}
+  finally{montajes.forEach(m=>m.host.remove());clearInterval(tick);render()}
 }
-function miradaVer(id){const p=postV(id),c=client();const a=p&&p.atencion;if(!a||!c)return;S.mirada={id,cid:c.id,rid:a.rid,pz:a.pz,d:a,vista:"orden"};render()}
-function mirImg(m,lado,v){const x=m.s&&m.s[lado];const k=v==="orden"?"original":v;if(x&&x.vista)return x.vista[k];return `${MIRADA_URL()}/v1/reportes/${mSafe(m.cid)}/${m.pz}/${m.rid}/${lado}-${k==="original"?"original.png":k+".jpg"}`}
+async function miradaVer(id){const p=postV(id),c=client();const a=p&&p.atencion;if(!a||!c)return;
+  S.mirada={id,cid:c.id,rid:a.rid,pz:a.pz,d:a,vista:"orden",cargando:true};render();
+  try{const s=await mirPost("/v1/datos",{cid:mSafe(c.id),pz:a.pz,rid:a.rid});if(!S.mirada||S.mirada.id!==id||S.mirada.rid!==a.rid)return;
+    s.a.vista=await mirVistas(s.a.foto,s.a.mapa).catch(()=>({original:s.a.foto}));if(s.b)s.b.vista=await mirVistas(s.b.foto,s.b.mapa).catch(()=>({original:s.b.foto}));
+    S.mirada={id,cid:c.id,rid:a.rid,pz:a.pz,s,vista:S.mirada.vista||"orden"}}
+  catch(e){if(S.mirada&&S.mirada.id===id)S.mirada={...S.mirada,cargando:false}}
+  render()}
+function mirImg(m,lado,v){const x=m.s&&m.s[lado];const k=v==="orden"?"original":v;return x&&x.vista?(x.vista[k]||x.vista.original||""):""}
 function mirSvg(R){if(!R||!R.fx||!R.fx.length)return "";const r=Math.max(18,Math.min(R.w,R.h)*.034);
   return `<svg viewBox="0 0 ${R.w} ${R.h}" aria-hidden="true"><polyline class="lin" points="${R.fx.map(f=>f.join(",")).join(" ")}" stroke-width="${(r*.18).toFixed(1)}" stroke-dasharray="${Math.round(r*.5)} ${Math.round(r*.45)}"/>${R.fx.map((f,i)=>`<circle cx="${f[0]}" cy="${f[1]}" r="${Math.round(r)}" stroke-width="${(r*.16).toFixed(1)}"/><text x="${f[0]}" y="${f[1]}" font-size="${Math.round(r*1.05)}">${i+1}</text>`).join("")}</svg>`}
 const MIR_QUE=`<details class="mir-que"><summary>¿Qué es esto y cómo se lee?</summary><div>
-  <p>Brandloop mira el diseño como lo vería una persona en los <b>primeros 3 segundos</b>: qué ve primero, qué ve después y qué casi no ve. Si el botón o el logo se pierden, mueve, agranda o resalta lo que hace falta y vuelve a medir. Así se sabe, antes de pagar pauta, si el mensaje se va a ver.</p>
+  <p>Brandloop mira el diseño como lo vería una persona en los <b>primeros 3 segundos</b>: qué ve primero, qué ve después y qué casi no ve. Si el botón o el logo se pierden, prueba agrandarlos o resaltarlos y vuelve a medir. Así se sabe, antes de pagar pauta, si el mensaje se va a ver.</p>
   <ul><li><b>«5 de cada 100 miradas»</b>: si 100 personas ven la pieza, unas 5 se fijan en eso. Para el botón, lo ideal es 10 o más.</li>
   <li><b>Verde</b> se ve bien · <b>amarillo</b> se ve poco · <b>rojo</b> casi nadie lo ve.</li>
-  <li>No usa cámaras ni personas reales: es una estimación con un modelo entrenado con miles de estudios de cómo mira la gente. No mide clics ni ventas; eso se confirma con los resultados de la pauta.</li></ul></div></details>`;
+  <li>No usa cámaras ni personas reales: es una estimación con un modelo de atención entrenado con miles de imágenes y ajustado con estudios reales de rastreo de la mirada. No mide clics ni ventas; eso se confirma con los resultados de la pauta.</li></ul></div></details>`;
 function miradaBody(m,p,c){
   const src=m.s||m.d||{};const L=src.lectura||{};const A=m.s?mirRes(m.s.a):m.d.a,B=m.s?mirRes(m.s.b):m.d.b;const v=m.vista||"orden";const VV=MIR_VISTAS.find(x=>x[0]===v)||MIR_VISTAS[0];
   const ico={bien:"✓",regular:"!",mal:"✕"};
   const sem=(L.semaforo||[]).map(f=>{const n=f.despues!=null?f.despues:f.antes;const ant=f.despues!=null&&f.frase_antes&&f.frase_antes!==f.frase?`<div class="ant">Antes: ${esc(f.frase_antes)}</div>`:"";
     return `<div class="mir-t ${esc(f.estado)}"><span class="ico" aria-hidden="true">${ico[f.estado]||"·"}</span><div><b>${esc(f.nombre)}</b><p>${esc(f.frase)}</p>${ant}</div><div class="n">${n}<small>de 100</small></div></div>`}).join("");
   const fig=(lado,R)=>`<figure class="mir-fig ${v==="orden"?"orden":""}"><img src="${esc(mirImg(m,lado,v))}" alt="${lado==="a"?"Diseño original":"Versión ajustada"}" loading="lazy">${v==="orden"?mirSvg(R):""}</figure>`;
-  const lados=B?`<div class="mir-lados"><div class="mir-lado"><h4><span class="mir-tag">Antes</span>Diseño original</h4>${fig("a",A)}</div><div class="mir-lado"><h4><span class="mir-tag b">Después</span>Ajustada por Brandloop</h4>${fig("b",B)}</div></div>`
+  const lados=!m.s?`<p class="s">${m.cargando?"Cargando las imágenes de la medición…":"Las imágenes de esta medición no se guardaron en el servidor. Mide de nuevo para verlas."}</p>`
+    :B?`<div class="mir-lados"><div class="mir-lado"><h4><span class="mir-tag">Antes</span>Diseño original</h4>${fig("a",A)}</div><div class="mir-lado"><h4><span class="mir-tag b">Después</span>Ajustada por Brandloop</h4>${fig("b",B)}</div></div>`
     :`<div class="mir-lados uno"><div class="mir-lado">${fig("a",A)}</div></div>`;
   const pasos=`<ol class="mir-pasos">${(L.orden||[]).map(o=>`<li><span class="k">${o.n}</span><div><b>${esc(o.nombre)}</b>${o.texto?`<span>«${esc(o.texto)}»</span>`:""}</div><em>${esc(o.cuando||"")}</em></li>`).join("")}</ol>`;
   const rep=(B?`<div class="mir-ley2"><span><i style="background:var(--faint)"></i>Antes</span><span><i style="background:var(--accent)"></i>Después</span></div>`:"")+`<div class="mir-rep">${(L.reparto||[]).map(f=>B&&f.despues!=null?`<div class="mir-fila"><div class="nm">${esc(f.nombre)}<span>${f.antes} → <b>${f.despues}</b></span></div><div class="mir-bar a"><i style="width:${f.antes}%"></i></div><div class="mir-bar"><i style="width:${f.despues}%"></i></div></div>`:`<div class="mir-fila"><div class="nm">${esc(f.nombre)}<span><b>${f.antes}</b> de 100</span></div><div class="mir-bar"><i style="width:${f.antes}%"></i></div></div>`).join("")}</div>`;
@@ -3221,7 +3330,6 @@ function miradaBody(m,p,c){
      <section class="mir-box"><h3>Resultado</h3><p class="s">Antes y después, en miradas de cada 100.</p><div class="mir-res">${(L.resultado||[]).map(r=>`<div class="${r.sube?"sube":r.baja?"baja":""}">${esc(r.texto)}</div>`).join("")}</div>${(L.falta||[]).length?`<div class="mir-falta"><b>Todavía falta:</b> ${L.falta.map(esc).join(" ")}</div>`:""}</section></div>`
     :L.nota_cambios?`<p class="s" style="color:var(--muted)">${esc(L.nota_cambios)}</p>`:"";
   const probs=(L.problemas||[]).length?`<section class="mir-box"><h3>Lo que encontramos${B?" en el diseño original":""}</h3><p class="s">Comparado con lo que debe lograr una pieza de este formato.</p><ul class="mir-list prob">${L.problemas.map(x=>`<li class="${esc(x.gravedad)}">${esc(x.texto)}</li>`).join("")}</ul>${(L.consejos||[]).length?`<h3 style="margin-top:16px">Qué se puede hacer a mano</h3><ul class="mir-list">${L.consejos.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</section>`:"";
-  const rurl=`${MIRADA_URL()}/v1/reportes/${mSafe(m.cid)}/${m.pz}/${m.rid}`;
   return `<div class="mir-h"><span class="mir-eyebrow">${ic("eye")} ¿Dónde mira la gente? · primeros ${esc(String(L.segundos||3))} s</span><span class="s">${esc(p.title||"")}${L.formato?" · "+esc(L.formato):""}</span><h2>${esc(L.titular||"")}</h2></div>
    <div class="mir-sem">${sem}</div>
    ${MIR_QUE}
@@ -3229,15 +3337,34 @@ function miradaBody(m,p,c){
     <div class="mir-seg" role="group" aria-label="Vista">${MIR_VISTAS.map(([k,l])=>`<button data-act="miradaVista" data-v="${k}" aria-pressed="${k===v}">${l}</button>`).join("")}</div><p class="mir-ley">${esc(VV[2])}</p>${lados}</section>
    <div class="mir-dos"><section class="mir-box"><h3>En qué orden lo ven${B?" (versión ajustada)":""}</h3><p class="s">Lo primero que se mira, lo segundo y así.</p>${pasos}</section><section class="mir-box"><h3>Cómo se reparten 100 miradas</h3><p class="s">De cada 100 veces que alguien mira la pieza, cuántas caen en cada cosa.</p>${rep}</section></div>
    ${cambios}${probs}
-   <div class="mir-acc"><button class="btn sm" data-act="miradaRun" data-id="${esc(m.id)}">${ic("eye")} Medir de nuevo</button><a class="btn ghost sm" href="${esc(rurl)}" target="_blank" rel="noopener">Abrir reporte completo</a></div>
+   <div class="mir-acc"><button class="btn sm" data-act="miradaRun" data-id="${esc(m.id)}">${ic("eye")} Medir de nuevo</button>${m.s?`<button class="btn ghost sm" data-act="miradaReporte">Abrir reporte completo</button>`:""}</div>
    <p class="mir-aviso">${esc(L.aviso||"")}</p>`;
 }
 function miradaSheet(){const m=S.mirada;if(!m)return "";const c=client();const p=postV(m.id);if(!c||!p||c.id!==m.cid)return "";
   let inner;
   if(m.loading)inner=`<div class="mir-load"><div class="mir-eye">${ic("eye")}</div><h2>Midiendo dónde mira la gente</h2><p class="s mir-paso" aria-live="polite">${miradaPaso(Date.now()-m.t0)}</p><p class="s">Suele tardar menos de un minuto.</p></div>`;
-  else if(m.error)inner=`<div class="mir-load"><h2>No se pudo medir esta pieza</h2><p class="s">El motor de atención no respondió. Se enciende en la Mac de Brandloop con «mirada servir».</p><button class="btn" data-act="miradaRun" data-id="${esc(m.id)}">Intentar de nuevo</button></div>`;
+  else if(m.error)inner=`<div class="mir-load"><h2>No se pudo medir esta pieza</h2><p class="s">${m.code==="paused"?"La marca está en pausa: Brandloop no corre procesos para ella hasta reanudarla.":m.code==="sin_sesion"||m.code==="not_granted"?"Tu sesión no tiene acceso a esta marca. Vuelve a iniciar sesión e intenta otra vez.":"El motor de atención no respondió. Intenta de nuevo en un momento."}</p><button class="btn" data-act="miradaRun" data-id="${esc(m.id)}">Intentar de nuevo</button></div>`;
   else inner=miradaBody(m,p,c);
   return `<div class="ofsheet mir" role="dialog" aria-modal="true" aria-label="Dónde mira la gente"><div class="adlb-bg" data-act="miradaClose"></div><div class="ofs-in mir-in"><button class="icbtn sm ofs-x" data-act="miradaClose" aria-label="Cerrar">×</button>${inner}</div></div>`}
+/* reporte completo en una pestaña aparte (para guardar o imprimir), armado aquí con las mismas imágenes */
+function miradaReporte(){const m=S.mirada;if(!m||!m.s)return;const p=postV(m.id),c=client();if(!p||!c)return;const L=m.s.lectura||{};const A=mirRes(m.s.a),B=mirRes(m.s.b);
+  const figs=(lado,R,t)=>{const x=m.s[lado];if(!x||!x.vista)return "";return `<h2>${t}</h2><div class="g">${[["orden","Orden de la mirada"],["calor","Mapa de calor"],["foco","Lo que se ve"]].map(([k,n])=>`<figure><div class="f"><img src="${x.vista[k==="orden"?"original":k]||x.vista.original}" alt="">${k==="orden"?mirSvg(R):""}</div><figcaption>${n}</figcaption></figure>`).join("")}</div>`};
+  const li=a=>(a||[]).map(x=>`<li>${esc(typeof x==="string"?x:x.texto)}</li>`).join("");
+  const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>¿Dónde mira la gente? · ${esc(c.name)} · ${esc(p.title||"")}</title><style>
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1b19;max-width:1080px;margin:0 auto;padding:32px 24px;background:#fbfaf8}h1{font-size:26px;margin:4px 0 6px;line-height:1.2}h2{font-size:18px;margin:28px 0 10px}.s{color:#6b6560;font-size:13px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}figure{margin:0}.f{position:relative;border-radius:12px;overflow:hidden;background:#eee}.f img{display:block;width:100%}.f svg{position:absolute;inset:0;width:100%;height:100%}figcaption{font-size:12.5px;color:#6b6560;margin-top:6px}
+svg .lin{fill:none;stroke:#fff;stroke-linecap:round;opacity:.9}svg circle{fill:#ff7a1a;stroke:#fff}svg text{fill:#fff;font-weight:800;text-anchor:middle;dominant-baseline:central}
+table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:1px solid #e7e2dc;text-align:left}th{font-size:12px;color:#6b6560;text-transform:uppercase;letter-spacing:.04em}.bien{color:#1f8a4c}.regular{color:#b7791f}.mal{color:#c53030}ul{padding-left:20px}.av{margin-top:28px;font-size:12.5px;color:#6b6560;border-top:1px dashed #d8d2ca;padding-top:12px}
+@media(max-width:760px){.g{grid-template-columns:1fr}}@media print{body{background:#fff}}</style></head><body>
+<p class="s">¿Dónde mira la gente? · primeros ${esc(String(L.segundos||3))} s · ${esc(c.name)} · ${esc(p.title||"")}${L.formato?" · "+esc(L.formato):""} · ${new Date().toLocaleDateString("es-GT")}</p><h1>${esc(L.titular||"")}</h1>
+<table><tr><th>Qué</th><th>Estado</th><th>Miradas de cada 100</th></tr>${(L.semaforo||[]).map(f=>`<tr><td><b>${esc(f.nombre)}</b><br><span class="s">${esc(f.frase)}</span></td><td class="${esc(f.estado)}">${f.estado==="bien"?"Se ve bien":f.estado==="regular"?"Se ve poco":"Casi no se ve"}</td><td>${f.despues!=null?`${f.antes} → <b>${f.despues}</b>`:`<b>${f.antes}</b>`}</td></tr>`).join("")}</table>
+${figs("a",A,B?"Diseño original":"Así la mira la gente")}${B?figs("b",B,"Versión ajustada por Brandloop"):""}
+<h2>En qué orden lo ven</h2><ol>${(L.orden||[]).map(o=>`<li><b>${esc(o.nombre)}</b>${o.texto?` «${esc(o.texto)}»`:""} <span class="s">· ${esc(o.cuando||"")}</span></li>`).join("")}</ol>
+<h2>Cómo se reparten 100 miradas</h2><table><tr><th>Qué</th><th>${B?"Antes":"Miradas"}</th>${B?"<th>Después</th>":""}</tr>${(L.reparto||[]).map(f=>`<tr><td>${esc(f.nombre)}</td><td>${f.antes}</td>${B?`<td>${f.despues!=null?f.despues:""}</td>`:""}</tr>`).join("")}</table>
+${B?`<h2>Lo que cambió Brandloop</h2><ul>${li(L.cambios)}</ul><ul>${li(L.resultado)}</ul>${(L.falta||[]).length?`<p><b>Todavía falta:</b> ${L.falta.map(esc).join(" ")}</p>`:""}`:L.nota_cambios?`<p class="s">${esc(L.nota_cambios)}</p>`:""}
+${(L.problemas||[]).length?`<h2>Lo que encontramos</h2><ul>${li(L.problemas)}</ul>`:""}${(L.consejos||[]).length?`<h2>Qué se puede hacer a mano</h2><ul>${li(L.consejos)}</ul>`:""}
+<p class="av">${esc(L.aviso||"")}</p></body></html>`;
+  const u=URL.createObjectURL(new Blob([html],{type:"text/html"}));const w=window.open(u,"_blank");if(!w)toast("Permite ventanas emergentes para abrir el reporte.");setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function miradaRestaurar(hb,c,D){
   const doc=new DOMParser().parseFromString(`<div id="__r">${hb}</div>`,"text/html");const r=doc.getElementById("__r");const o=String(D.slides[0]||"");
   const L1=logoFor(c,D.bg!=="light"),Ld=logoFor(c,false),Lo=logoFor(c,true);
@@ -3247,7 +3374,7 @@ function miradaRestaurar(hb,c,D){
   r.querySelectorAll("[data-bl-id]").forEach(e=>e.removeAttribute("data-bl-id"));return r.innerHTML}
 async function miradaUsarB(){const m=S.mirada;if(!m)return;const p=postV(m.id),c=client();const D=dzOf(p,c);if(!D)return;
   let hb=m.s&&m.s.html_b;S.busyX="mir-b";render();
-  try{if(!hb){const r=await fetch(`${MIRADA_URL()}/v1/reportes/${mSafe(m.cid)}/${m.pz}/${m.rid}/datos`);hb=(await r.json()).html_b}
+  try{if(!hb)hb=(await mirPost("/v1/datos",{cid:mSafe(m.cid),pz:m.pz,rid:m.rid})).html_b;
     if(!hb)throw new Error("sin html_b");
     const design={v:1,bg:D.bg==="light"?"light":"dark",w:D.w||1080,h:D.h||1350,fonts:(D.fonts||[]).filter(u=>FONT_LINK_OK.test(u)),slides:[miradaRestaurar(hb,c,D),...D.slides.slice(1).map(String)],by:"atencion",rid:m.rid,style:D.style||"",photo:D.photo||undefined,at:Date.now()};
     if(!design.photo)delete design.photo;
@@ -6765,7 +6892,7 @@ const A={
   pf:b=>{S.pf=b.dataset.v;render()}, sf:b=>{S.sf=b.dataset.v;render()}, mf:b=>{S.mf=b.dataset.v;render()},
   cap:b=>{const id=b.dataset.id;S.openCap[id]=!S.openCap[id];const el=b.previousElementSibling&&b.previousElementSibling.classList.contains("cap")?b.previousElementSibling:(b.closest(".post-b")||document).querySelector(".cap");if(el){el.classList.toggle("open",!!S.openCap[id]);b.textContent=S.openCap[id]?"Ver menos":"Ver todo el texto"}else render()},
   goPost:b=>{S.view="posts";S.pf="all";S.sf="all";S.mf="all";render();document.getElementById("post-"+b.dataset.id)?.scrollIntoView({block:"center"})},
-  miradaRun:b=>miradaRun(b.dataset.id), miradaVer:b=>miradaVer(b.dataset.id), miradaClose:()=>{S.mirada=null;render()}, miradaVista:b=>{if(S.mirada){S.mirada.vista=b.dataset.v;render()}}, miradaUsarB:()=>miradaUsarB(), miradaVolver:()=>miradaVolver(),
+  miradaRun:b=>miradaRun(b.dataset.id), miradaVer:b=>miradaVer(b.dataset.id), miradaClose:()=>{S.mirada=null;render()}, miradaVista:b=>{if(S.mirada){S.mirada.vista=b.dataset.v;render()}}, miradaUsarB:()=>miradaUsarB(), miradaVolver:()=>miradaVolver(), miradaReporte:()=>miradaReporte(),
   status:b=>{const s=b.dataset.s;const _p=S.posts.find(x=>x.id===b.dataset.id)||{};write(()=>col("posts").doc(b.dataset.id).update({status:s,decidedAt:Date.now(),decidedBy:myId()}),s==="approved"?"Post aprobado":"Marcado como publicado");logAct(s==="approved"?"post":"publicado",_p.title||b.dataset.id,{post:b.dataset.id})},
   askChg:b=>{S.changeFor=b.dataset.id;render();document.getElementById("chg-"+b.dataset.id)?.focus()},
   cancelChg:()=>{S.changeFor=null;render()},
