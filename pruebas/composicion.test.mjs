@@ -12,6 +12,7 @@ test("4:5 de 1080 × 1350: 60 px de margen y franjas de 135 px arriba y abajo",(
 test("marca lo que queda pegado al borde y el titular fuera del cuadro central",()=>{
   const r=M.mirRevisar([{rol:"logo",caja:[20,40,120,60]},{rol:"titular",caja:[100,1200,800,100]},{rol:"cta",caja:[400,1100,280,80]}],1080,1350);
   assert.deepEqual(r.map(x=>x.rol+":"+x.tipo),["logo:margen","logo:zona","titular:margen","titular:zona"])});
+test("marca el texto encima de la imagen",()=>{const r=M.mirRevisar([{rol:"imagen",caja:[500,300,500,700]},{rol:"titular",caja:[100,400,700,200]},{rol:"cta",caja:[100,1000,300,80]}],1080,1350);assert.deepEqual(r.map(x=>x.rol+":"+x.tipo),["titular:encima"])});
 test("al acomodar, todo queda dentro del margen y la zona segura",()=>{
   const els=[{rol:"logo",caja:[20,40,120,60]},{rol:"titular",caja:[30,1200,1040,100]}],fx=M.mirAcomodo(els,1080,1350);
   for(const f of fx)assert.deepEqual(M.mirRevisar([{rol:f.rol,caja:f.caja}],1080,1350),[],f.rol);

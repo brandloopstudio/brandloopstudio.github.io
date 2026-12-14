@@ -3436,7 +3436,7 @@ let fitTimer=null;window.addEventListener("resize",()=>{clearTimeout(fitTimer);f
 const MIR_FN=p=>window.BL_SB_URL+"/functions/v1/bl-mirada"+p;
 const miradaOk=()=>!V.enabled||V.user?.role==="admin";
 const mSafe=x=>String(x||"").replace(/[^A-Za-z0-9_.-]/g,"-").slice(0,80)||"x";
-const MIR_VISTAS=[["orden","Orden de la mirada","Los números son el orden en que la mirada recorre la pieza en los primeros segundos."],["calor","Mapa de calor","Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí."],["foco","Lo que se ve","Lo iluminado es lo que la gente alcanza a ver. Lo oscuro, casi nadie lo ve."],["original","Diseño","El diseño tal cual, sin nada encima."],["guias","Márgenes","El marco punteado son los 60 px de margen. Las franjas rayadas de arriba y abajo se cortan en la cuadrícula del perfil: el titular y el logo van en el cuadro central."]];
+const MIR_VISTAS=[["orden","Orden de la mirada","Los números son el orden en que la mirada recorre la pieza en los primeros segundos."],["calor","Mapa de calor","Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí."],["foco","Lo que se ve","Lo iluminado es lo que la gente alcanza a ver. Lo oscuro, casi nadie lo ve."],["original","Diseño","El diseño tal cual, sin nada encima."],["guias","Márgenes","El marco punteado son los 60 px de margen. Las franjas rayadas de arriba y abajo se cortan en la cuadrícula del perfil: el titular y el logo van en el cuadro central. En rojo, lo que se sale o queda encima de la imagen."]];
 function miradaFormato(d){const n=d.slides.length,W=d.w||1080,H=d.h||1350;if(n>1)return "carrusel";if(H/W>1.6)return "historia_9x16";if(Math.abs(H-W)<10)return "feed_1x1";return "feed_4x5"}
 function miradaHTML(c,d){const doc=new DOMParser().parseFromString(`<div id="__r">${designSlideHTML(c,d,0)}</div>`,"text/html");const r=doc.getElementById("__r");r.querySelectorAll("img[data-logo-filter]").forEach(im=>{im.style.filter=im.getAttribute("data-logo-filter")});return r.innerHTML}
 function miradaPaso(ms){return ms<3500?"Tomando la foto del diseño…":ms<9000?"Calculando dónde mira la gente…":"Probando ajustes para que el mensaje se vea más…"}
@@ -3498,12 +3498,14 @@ const mirContraste=(a,b)=>{const x=mirLum(a),y=mirLum(b);return (Math.max(x,y)+0
 const mirRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /* reglas de composición del feed (4:5 y 3:4): 60 px libres en cada borde (al acomodar se deja 80) y titular y logo dentro
    del cuadro central de ancho × ancho, que es lo que se ve en la cuadrícula del perfil */
-const MIR_M=60,MIR_MO=80,MIR_ZONA=["titular","logo"],MIR_NOM={logo:"El logo",titular:"El titular",cta:"El botón",subtitulo:"El texto de apoyo"};
+const MIR_M=60,MIR_MO=80,MIR_ZONA=["titular","logo"],MIR_TEXTO=["titular","subtitulo","cta"],MIR_NOM={logo:"El logo",titular:"El titular",cta:"El botón",subtitulo:"El texto de apoyo"};
 function mirGuia(W,H){const f=W/1080;return {m:Math.round(MIR_M*f),mo:Math.round(MIR_MO*f),sz:H>W+4?[0,Math.round((H-W)/2),W,W]:null}}
 function mirRevisar(els,W,H){const g=mirGuia(W,H),out=[];
   for(const e of els||[]){if(!e||!Array.isArray(e.caja)||e.rol==="imagen")continue;const k=e.caja,nm=MIR_NOM[e.rol]||e.nombre||e.rol;
     const d=Math.round(Math.min(k[0],k[1],W-k[0]-k[2],H-k[1]-k[3]));if(d<g.m)out.push({rol:e.rol,tipo:"margen",caja:k,txt:`${nm} queda a ${Math.max(0,d)} px del borde; lo mínimo son ${g.m} px.`});
     if(g.sz&&MIR_ZONA.includes(e.rol)&&(k[1]<g.sz[1]-1||k[1]+k[3]>g.sz[1]+g.sz[3]+1))out.push({rol:e.rol,tipo:"zona",caja:k,txt:`${nm} se sale del cuadro central de ${W} × ${W} px: en la cuadrícula del perfil se puede cortar.`})}
+  const img=(els||[]).find(e=>e&&e.rol==="imagen"&&Array.isArray(e.caja));
+  if(img)for(const e of els){if(!e||!MIR_TEXTO.includes(e.rol)||!Array.isArray(e.caja))continue;const k=e.caja;if(mirInter(k,img.caja)>k[2]*k[3]*0.06)out.push({rol:e.rol,tipo:"encima",caja:k,txt:`${MIR_NOM[e.rol]||e.nombre||e.rol} está encima de la imagen: el texto va en su propio espacio, separado de la imagen.`})}
   return out}
 function mirEscala(k,s0,W,H,otros,rol){const g=mirGuia(W,H),cx=k[0]+k[2]/2,cy=k[1]+k[3]/2;
   let s=Math.min(s0,(2*(Math.min(cx,W-cx)-g.m))/k[2],(2*(Math.min(cy,H-cy)-g.m))/k[3]);
@@ -3512,7 +3514,7 @@ function mirEscala(k,s0,W,H,otros,rol){const g=mirGuia(W,H),cx=k[0]+k[2]/2,cy=k[
   return s>1.06?Math.floor(s*100)/100:0}
 /* lo que hay que mover (y achicar si no cabe) para que cada cosa respete el margen y la zona segura */
 function mirAcomodo(els,W,H){const g=mirGuia(W,H),out=[];
-  for(const e of els){if(e.rol==="imagen"||!mirRevisar([e],W,H).length)continue;const k=e.caja;let x0=g.mo,y0=g.mo,x1=W-g.mo,y1=H-g.mo;
+  for(const e of els){if(e.rol==="imagen"||!mirRevisar([e],W,H).some(x=>x.tipo!=="encima"))continue;const k=e.caja;let x0=g.mo,y0=g.mo,x1=W-g.mo,y1=H-g.mo;
     if(g.sz&&MIR_ZONA.includes(e.rol)){y0=Math.max(y0,g.sz[1]+Math.round(g.mo/3));y1=Math.min(y1,g.sz[1]+g.sz[3]-Math.round(g.mo/3))}
     const f=Math.min(1,(x1-x0)/k[2],(y1-y0)/k[3]),w=k[2]*f,h=k[3]*f,cx=k[0]+k[2]/2,cy=k[1]+k[3]/2;
     const nx=Math.min(Math.max(cx,x0+w/2),x1-w/2),ny=Math.min(Math.max(cy,y0+h/2),y1-h/2);
@@ -3521,7 +3523,7 @@ function mirAcomodo(els,W,H){const g=mirGuia(W,H),out=[];
 /* versiones ajustadas: el mismo diseño con el botón, el logo o el titular más grandes y el botón con más contraste */
 function mirVariantes(c,marcado,els,cvA,W,H){
   const g=mirGuia(W,H),fix=mirAcomodo(els,W,H),fixDe=r=>fix.find(x=>x.rol===r);
-  const por=r=>{const e=els.find(x=>x.rol===r);const f=e&&fixDe(r);return f?{...e,caja:f.caja}:e};const otrosDe=r=>els.filter(e=>e.rol!==r&&e.rol!=="imagen").map(e=>(fixDe(e.rol)||e).caja);
+  const por=r=>{const e=els.find(x=>x.rol===r);const f=e&&fixDe(r);return f?{...e,caja:f.caja}:e};const otrosDe=r=>els.filter(e=>e.rol!==r&&(e.rol!=="imagen"||MIR_TEXTO.includes(r))).map(e=>(fixDe(e.rol)||e).caja);
   const planes=[...(fix.length?[[]]:[]),["cta"],["logo"],["cta","logo"],["titular"]];const out=[],vistos=new Set();
   for(const plan of planes){
     const doc=new DOMParser().parseFromString(`<div id="__r">${marcado}</div>`,"text/html");const r=doc.getElementById("__r");const cambios=[];
@@ -3596,7 +3598,7 @@ const MIR_QUE=`<details class="mir-que"><summary>¿Qué es esto y cómo se lee?<
   <ul><li><b>«5 de cada 100 miradas»</b>: si 100 personas ven la pieza, unas 5 se fijan en eso. Para el botón, lo ideal es 10 o más.</li>
   <li><b>Verde</b> se ve bien · <b>amarillo</b> se ve poco · <b>rojo</b> casi nadie lo ve.</li>
   <li>No usa cámaras ni personas reales: es una estimación con un modelo de atención entrenado con miles de imágenes y ajustado con estudios reales de rastreo de la mirada. No mide clics ni ventas; eso se confirma con los resultados de la pauta.</li></ul></div></details>`;
-function mirRevLista(rev){return rev.length?`<ul class="mir-list prob">${rev.map(x=>`<li class="${x.tipo==="zona"?"media":"alta"}">${esc(x.txt)}</li>`).join("")}</ul>`:`<p class="mir-ok">✓ Todo respeta el margen y la zona segura.</p>`}
+function mirRevLista(rev){return rev.length?`<ul class="mir-list prob">${rev.map(x=>`<li class="${x.tipo==="zona"?"media":"alta"}">${esc(x.txt)}</li>`).join("")}</ul>`:`<p class="mir-ok">✓ Todo respeta el margen y la zona segura, y ningún texto queda encima de la imagen.</p>`}
 function mirGuiaCapa(els,W,H){const g=mirGuia(W,H),bad=mirRevisar(els,W,H),pc=(v,t)=>(v/t*100).toFixed(2)+"%";
   return `<div class="mir-guia" style="--gx:${pc(g.m,W)};--gy:${pc(g.m,H)};--zt:${g.sz?pc(g.sz[1],H):"0%"}" aria-hidden="true">${g.sz?`<i class="zt"></i><i class="zb"></i>`:""}<i class="fr"></i>${bad.map(b=>`<i class="bad" style="left:${pc(b.caja[0],W)};top:${pc(b.caja[1],H)};width:${pc(b.caja[2],W)};height:${pc(b.caja[3],H)}"></i>`).join("")}</div>`}
 function miradaBody(m,p,c){
@@ -3607,7 +3609,7 @@ function miradaBody(m,p,c){
   const elsDe=lado=>m.s?((m.s[lado]||{}).elementos||[]):((src[lado]||{}).el||[]),RW=R=>(R&&R.w)||1080,RH=R=>(R&&R.h)||1350;
   const fig=(lado,R)=>`<figure class="mir-fig ${v==="orden"?"orden":""}"><img src="${esc(mirImg(m,lado,v))}" alt="${lado==="a"?"Diseño original":"Versión ajustada"}" loading="lazy">${v==="orden"?mirSvg(R):v==="guias"?mirGuiaCapa(elsDe(lado),RW(R),RH(R)):""}</figure>`;
   const revA=mirRevisar(elsDe("a"),RW(A),RH(A)),revB=B?mirRevisar(elsDe("b"),RW(B),RH(B)):null,hayEls=elsDe("a").length>0;
-  const comp=hayEls?`<section class="mir-box"><h3>Márgenes y zona segura</h3><p class="s">Feed ${RW(A)} × ${RH(A)}: ${mirGuia(RW(A),RH(A)).m} px libres en cada borde${mirGuia(RW(A),RH(A)).sz?`, y el titular y el logo dentro del cuadro central de ${RW(A)} × ${RW(A)} px`:""}.</p>
+  const comp=hayEls?`<section class="mir-box"><h3>Márgenes, zona segura y espacios</h3><p class="s">Feed ${RW(A)} × ${RH(A)}: ${mirGuia(RW(A),RH(A)).m} px libres en cada borde${mirGuia(RW(A),RH(A)).sz?`, y el titular y el logo dentro del cuadro central de ${RW(A)} × ${RW(A)} px`:""}.</p>
      ${B?`<div class="mir-dos"><div><h4 class="mir-sub">Diseño original</h4>${mirRevLista(revA)}</div><div><h4 class="mir-sub">Versión ajustada</h4>${mirRevLista(revB)}</div></div>`:mirRevLista(revA)}</section>`:"";
   const lados=!m.s?`<p class="s">${m.cargando?"Cargando las imágenes de la medición…":"Las imágenes de esta medición no se guardaron en el servidor. Mide de nuevo para verlas."}</p>`
     :B?`<div class="mir-lados"><div class="mir-lado"><h4><span class="mir-tag">Antes</span>Diseño original</h4>${fig("a",A)}</div><div class="mir-lado"><h4><span class="mir-tag b">Después</span>Ajustada por Brandloop</h4>${fig("b",B)}</div></div>`
@@ -3952,6 +3954,12 @@ ${slides>1?`CARRUSEL: la 1 es el gancho (con "Desliza →" pequeño), la última
 FORMATO TÉCNICO (obligatorio)
 - Cada diapositiva es UN <div> raíz con style="width:1080px;height:${H}px;position:relative;overflow:hidden;…" y todo dentro, con estilos EN LÍNEA. Puedes usar SVG en línea.
 - Prohibido: <script>, eventos on*, <iframe>, <link>, @import, URLs externas, emojis. Texto mínimo 18px.
+
+COMPOSICIÓN (obligatorio, son reglas de la marca)
+- Margen: deja entre 60 y 100 px libres en los cuatro bordes. Ningún texto, logo, botón ni foto recortada toca ese margen (solo un fondo de color o textura puede llegar al borde).
+- Zona segura del perfil: el titular, el logo y cualquier rostro van dentro del cuadro central de 1080×1080 px. ${H===1440?"En 3:4 deja 180 px":"En 4:5 deja 135 px"} arriba y abajo sin titular, logo ni rostros.
+- Nunca pongas texto encima de una imagen, foto, mockup o personaje. Cada texto va en su propio espacio, separado de la imagen por al menos 40 px.
+- Ordena todo en una retícula clara: bloques alineados, aire parejo entre ellos y nada amontonado.
 
 COLOR (obligatorio): toda la pieza usa la paleta de ${c.name}: principal ${brandColors(c).P}, profundo ${brandColors(c).D}${brandColors(c).pal.length>2?", acentos "+brandColors(c).pal.slice(2).join(", "):""}, y sus tintes/sombras. Ningún color ajeno a la marca.
 
@@ -4627,7 +4635,7 @@ function mirFig(c,it,v,lado){const L=lado||(it.uso?"b":"a"),R=it.a[L]||it.a.a,D=
   return dz}
 function mirCard(c,it){const v=S.mirVista||"diseno",sm=it.L.semaforo||[];
   return `<button class="dx-pc" data-act="miradaVer" data-id="${esc(it.p.id)}"><div class="dx-fig ${v==="orden"?"dim":""}"><span class="dx-sc" style="--scc:${mirCol(it.best)}" title="Puntaje de atención">${it.best??"—"}</span>${it.pb!=null?`<span class="dx-abt">A/B · ${it.pb>=it.pa?"+":""}${it.pb-it.pa}</span>`:""}${mirFig(c,it,v)}</div>
-   <span class="nm">${esc(it.p.title||"Sin título")}</span><span class="mt"><span class="dx-dots">${sm.map(s=>`<i style="background:${s.estado==="bien"?"var(--ok)":s.estado==="regular"?"var(--warn)":"var(--bad)"}" title="${esc(s.nombre)}: ${s.despues??s.antes} de 100"></i>`).join("")}</span>${esc(it.L.formato||"")}${it.at?" · "+esc(fmtTs(it.at)):""}${it.uso?" · ajustada en uso":""}${(()=>{const R=it.a[it.uso?"b":"a"]||it.a.a;if(!R||!R.el||!R.el.length||typeof mirRevisar!=="function")return "";const n=mirRevisar(R.el,R.w||1080,R.h||1350).length;return n?` · <span class="dx-mg bad">${n} fuera de margen</span>`:` · <span class="dx-mg">Márgenes ✓</span>`})()}</span></button>`}
+   <span class="nm">${esc(it.p.title||"Sin título")}</span><span class="mt"><span class="dx-dots">${sm.map(s=>`<i style="background:${s.estado==="bien"?"var(--ok)":s.estado==="regular"?"var(--warn)":"var(--bad)"}" title="${esc(s.nombre)}: ${s.despues??s.antes} de 100"></i>`).join("")}</span>${esc(it.L.formato||"")}${it.at?" · "+esc(fmtTs(it.at)):""}${it.uso?" · ajustada en uso":""}${(()=>{const R=it.a[it.uso?"b":"a"]||it.a.a;if(!R||!R.el||!R.el.length||typeof mirRevisar!=="function")return "";const n=mirRevisar(R.el,R.w||1080,R.h||1350).length;return n?` · <span class="dx-mg bad">${n} ${n===1?"cosa por acomodar":"cosas por acomodar"}</span>`:` · <span class="dx-mg">Márgenes ✓</span>`})()}</span></button>`}
 const mirVsel=(cur,act)=>`<div class="dx-vsel" role="group" aria-label="Vista">${MIR_DX_VISTAS.map(([k,l])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
 const MIR_VLEY={guias:"El marco punteado son los 60 px de margen; las franjas rayadas se cortan en la cuadrícula del perfil. En rojo, lo que se sale.",diseno:"La pieza tal como está ahora.",calor:"Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí.",orden:"Los números son el orden en que la mirada recorre la pieza en los primeros 3 segundos.",foco:"Lo iluminado es lo que la gente alcanza a ver; lo oscuro, casi nadie lo ve."};
 function mirHist(it){const h=Array.isArray(it.a.hist)&&it.a.hist.length?it.a.hist:[{at:it.a.at,rid:it.a.rid,pa:it.pa,pb:it.pb}];return h.filter(e=>e&&e.at)}
