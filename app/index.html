@@ -1449,15 +1449,8 @@ html.of-open,html.of-open body{overflow:hidden}
 .dx-hc-leg{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--muted)}
 .dx-hc-leg span{display:inline-flex;align-items:center;gap:7px}.dx-hc-leg b{color:var(--fg);font-variant-numeric:tabular-nums}
 .dx-hc-leg i{display:inline-block;width:18px;height:0}.dx-hc-leg i.thr{border-top:1.5px dashed var(--muted)}.dx-hc-leg i.avg{border-top:1.5px solid color-mix(in srgb,var(--muted) 45%,transparent)}.dx-hc-leg i.pk{width:10px;height:10px;border-radius:50%;background:var(--fc)}
-.dx-hc2{display:grid;grid-template-columns:minmax(0,1fr) 138px;gap:14px;align-items:stretch}
-.dx-hc2 .dx-hc-plot{height:250px;border-radius:14px;overflow:hidden}
-.dx-hc2 .dx-hc-svg{top:0;bottom:0;height:100%}
-.dx-hc2-lab{position:relative;height:250px}
-.dx-hc2-lab span{position:absolute;left:0;right:0;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--fg);white-space:nowrap;transform:translateY(-50%);cursor:default}
-.dx-hc2-lab span.me{font-weight:800}.dx-hc2-lab span em{font-style:normal;color:var(--muted);font-weight:600;margin-left:auto;font-variant-numeric:tabular-nums}
-.dx-hc2-lab span b{overflow:hidden;text-overflow:ellipsis;font-weight:inherit}
 
-@media (max-width:620px){.dx-hc-plot{height:170px}.dx-hc-flag{font-size:11px;padding:0 9px;height:22px;max-width:78%}.dx-hc-x{font-size:11px}.dx-hc2{grid-template-columns:minmax(0,1fr) 104px;gap:12px}.dx-hc2 .dx-hc-plot,.dx-hc2-lab{height:200px}.dx-hc2-lab span{font-size:11.5px;gap:5px}}
+@media (max-width:620px){.dx-hc-plot{height:170px}.dx-hc-flag{font-size:11px;padding:0 9px;height:22px;max-width:78%}.dx-hc-x{font-size:11px}}
 .dx-logo svg{width:100%!important;height:100%!important}
 .dx-cm .q{align-items:flex-start}.dx-cm .q>div{flex:1;min-width:0}
 .dx-cm .left{font-size:12px;color:var(--muted);white-space:nowrap;flex:none;margin-left:auto}
@@ -1473,6 +1466,71 @@ html.of-open,html.of-open body{overflow:hidden}
 .dx-cmdias{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:8px}.dx-cmdias select{font:600 13px var(--body);padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
 @media (max-width:620px){.dx-cmd2{grid-template-columns:minmax(0,1fr)}.dx-cm .q{flex-wrap:wrap}.dx-cm .left{margin-left:46px}}
 .dx-cm.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.dx-race{--rh:62px;display:flex;flex-direction:column;gap:14px}
+.dx-race-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.dx-race-now{display:flex;flex-direction:column;gap:2px}.dx-race-now.r{text-align:right;align-items:flex-end}
+.dx-race-now span{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dx-race-now b{font:800 26px/1.05 var(--display);letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums;transition:color .4s}
+.dx-race-rows{position:relative;height:calc(var(--rh) * var(--n))}
+.dx-race-row{position:absolute;left:0;right:0;top:0;height:calc(var(--rh) - 8px);transform:translateY(calc(var(--rk) * var(--rh)));transition:transform .7s cubic-bezier(.22,.9,.24,1);display:grid;grid-template-columns:30px minmax(0,1fr) 64px 58px;gap:14px;align-items:center;padding:0 16px;border-radius:16px;background:var(--panel,var(--card));border:1px solid var(--line)}
+.dx-race-row.yo{background:linear-gradient(100deg,color-mix(in srgb,var(--fc) 16%,var(--panel,var(--card))),var(--panel,var(--card)) 65%);border-color:color-mix(in srgb,var(--fc) 45%,var(--line));box-shadow:0 8px 24px -14px color-mix(in srgb,var(--fc) 70%,transparent)}
+.dx-race-rk{font:800 13px var(--display);color:var(--muted);font-variant-numeric:tabular-nums}
+.dx-race-row.yo .dx-race-rk{color:var(--fc)}
+.dx-race-mid{display:flex;flex-direction:column;gap:7px;min-width:0}
+.dx-race-nm{display:flex;align-items:center;gap:9px;min-width:0}
+.dx-race-av{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:800 11px var(--display);font-style:normal;color:#fff;background:var(--fc);flex:none}
+.dx-race-nm b{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-race-nm em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--fc);background:color-mix(in srgb,var(--fc) 15%,transparent);padding:2px 7px;border-radius:99px;flex:none}
+.dx-race-bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--fg) 7%,transparent);overflow:hidden}
+.dx-race-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 55%,#fff),var(--fc));transition:width .7s cubic-bezier(.22,.9,.24,1)}
+.dx-race-pc{font:800 24px/1 var(--display);letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums}
+.dx-race-dl{justify-self:end;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:99px;color:var(--muted);background:color-mix(in srgb,var(--fg) 6%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dx-race-dl.up{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.dx-race-dl.dn{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.dx-race-tl{display:flex;align-items:center;gap:14px;padding:12px 16px 4px;border-radius:16px;background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.dx-race-play{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--fg);color:var(--panel,#fff);flex:none;margin-bottom:12px;transition:transform .15s}
+.dx-race-play:hover{transform:scale(1.06)}.dx-race-play svg{width:18px;height:18px;fill:currentColor}.dx-race-play .pa{display:none}.dx-race-play.on .pa{display:block}.dx-race-play.on .pl{display:none}
+.dx-race-track{position:relative;flex:1;padding-bottom:20px}
+.dx-race-track input{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--bc,var(--accent)) var(--p),color-mix(in srgb,var(--fg) 10%,transparent) var(--p));outline:none;margin:0;cursor:pointer}
+.dx-race-track input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--panel,#fff);border:3px solid var(--bc,var(--accent));box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.dx-race-track input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--panel,#fff);border:3px solid var(--bc,var(--accent))}
+.dx-race-ticks{position:absolute;left:10px;right:10px;bottom:0;height:14px;font-size:11px;color:var(--muted)}
+.dx-race-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.dx-race-ticks span.l{transform:none}.dx-race-ticks span.r{transform:translateX(-100%)}
+.dx-race-cap{font-size:12px;color:var(--muted);margin:0}
+@media (max-width:620px){.dx-race{--rh:58px}.dx-race-row{grid-template-columns:22px minmax(0,1fr) 46px 48px;gap:9px;padding:0 11px}.dx-race-pc{font-size:19px}.dx-race-now b{font-size:20px}.dx-race-nm em{display:none}}
+@media (prefers-reduced-motion:reduce){.dx-race-row,.dx-race-bar i{transition:none}}
+.dx-switch{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--fg);cursor:pointer}.dx-switch input{position:absolute;opacity:0;width:0;height:0}.dx-switch span{width:38px;height:22px;border-radius:99px;background:color-mix(in srgb,var(--fg) 15%,transparent);position:relative;transition:background .2s;flex:none}.dx-switch span::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}.dx-switch input:checked+span{background:var(--ok)}.dx-switch input:checked+span::after{transform:translateX(16px)}.dx-switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.dx-race{gap:18px}
+.dx-race-rows{margin:0 -4px}
+.dx-race-row{background:transparent!important;border:0!important;border-radius:14px;box-shadow:none!important;grid-template-columns:34px minmax(0,1fr) 72px 62px;padding:0 14px}
+.dx-race-row::after{content:"";position:absolute;left:14px;right:14px;bottom:-4px;border-bottom:1px solid var(--line)}
+.dx-race-row.yo{background:linear-gradient(90deg,color-mix(in srgb,var(--bc,var(--accent)) 12%,transparent),transparent 80%)!important}
+.dx-race-row.yo::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--bc,var(--accent))}
+.dx-race-row.yo::after{display:none}
+.dx-race-rk{font:600 15px var(--display);letter-spacing:.02em;color:color-mix(in srgb,var(--fg) 38%,transparent)}
+.dx-race-row.yo .dx-race-rk{color:var(--bc,var(--accent));font-weight:800}
+.dx-race-row.yo .dx-race-av{color:#fff;background:linear-gradient(135deg,var(--bc2,var(--bc,var(--accent))),var(--bc,var(--accent)))}
+.dx-race-nm b{font-size:14.5px}
+.dx-race-row:not(.yo) .dx-race-nm b{font-weight:600;color:color-mix(in srgb,var(--fg) 82%,transparent)}
+.dx-race-nm em{color:var(--bc,var(--accent));background:color-mix(in srgb,var(--bc,var(--accent)) 14%,transparent)}
+.dx-race-bar{height:10px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.dx-race-row.yo .dx-race-bar i{background:linear-gradient(90deg,var(--bc2,var(--bc,var(--accent))),var(--bc,var(--accent)));box-shadow:0 0 14px -2px color-mix(in srgb,var(--bc,var(--accent)) 60%,transparent)}
+.dx-race-pc{font-size:26px;font-weight:700}
+.dx-race-row.yo .dx-race-pc{color:var(--bc,var(--accent));font-weight:800}
+.dx-race-now b{font-size:28px}.dx-race-lead{color:var(--fg)!important}
+.dx-race-tl{background:transparent;border-top:1px solid var(--line);border-radius:0;padding:16px 4px 0}
+.dx-race-play{background:var(--bc,var(--accent));color:#fff;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--bc,var(--accent)) 70%,transparent)}
+@media (max-width:620px){.dx-race-row{grid-template-columns:24px minmax(0,1fr) 50px 50px;padding:0 10px}.dx-race-pc{font-size:20px}.dx-race-now b{font-size:21px}}
+.dx-feed li{grid-template-columns:40px minmax(0,1fr) auto}
+.dx-open{align-self:center;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel,var(--card));color:var(--fg);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}.dx-open svg{width:14px;height:14px}.dx-open:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:620px){.dx-open span{display:none}.dx-open{padding:7px}}
+.dx-race-av{width:26px;height:26px;border-radius:8px;font-size:12px;color:var(--fc);background:color-mix(in srgb,var(--fc) 14%,transparent)}
+.dx-race-row:not(.yo) .dx-race-bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 45%,transparent),var(--fc))}
+.mir-fig{position:relative}.mir-guia{position:absolute;inset:0;pointer-events:none}
+.mir-guia .fr{position:absolute;left:var(--gx);right:var(--gx);top:var(--gy);bottom:var(--gy);border:1.5px dashed rgba(255,255,255,.95);outline:1px dashed rgba(0,0,0,.45);outline-offset:-2.5px;border-radius:2px}
+.mir-guia .zt,.mir-guia .zb{position:absolute;left:0;right:0;height:var(--zt);background:repeating-linear-gradient(135deg,rgba(20,20,20,.34) 0 6px,rgba(20,20,20,.12) 6px 12px)}.mir-guia .zt{top:0}.mir-guia .zb{bottom:0}
+.mir-guia .bad{position:absolute;border:2px solid #ef4444;background:rgba(239,68,68,.14);border-radius:4px;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.mir-sub{font-size:13px;margin:6px 0 6px}.mir-ok{color:var(--ok);font-weight:600;font-size:14px;margin:6px 0}
+.dx-fig{position:relative}.dx-mg{font-weight:700;color:var(--ok)}.dx-mg.bad{color:var(--bad)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a3a0a"/><stop offset=".55" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs></svg>
@@ -3378,11 +3436,11 @@ let fitTimer=null;window.addEventListener("resize",()=>{clearTimeout(fitTimer);f
 const MIR_FN=p=>window.BL_SB_URL+"/functions/v1/bl-mirada"+p;
 const miradaOk=()=>!V.enabled||V.user?.role==="admin";
 const mSafe=x=>String(x||"").replace(/[^A-Za-z0-9_.-]/g,"-").slice(0,80)||"x";
-const MIR_VISTAS=[["orden","Orden de la mirada","Los números son el orden en que la mirada recorre la pieza en los primeros segundos."],["calor","Mapa de calor","Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí."],["foco","Lo que se ve","Lo iluminado es lo que la gente alcanza a ver. Lo oscuro, casi nadie lo ve."],["original","Diseño","El diseño tal cual, sin nada encima."]];
+const MIR_VISTAS=[["orden","Orden de la mirada","Los números son el orden en que la mirada recorre la pieza en los primeros segundos."],["calor","Mapa de calor","Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí."],["foco","Lo que se ve","Lo iluminado es lo que la gente alcanza a ver. Lo oscuro, casi nadie lo ve."],["original","Diseño","El diseño tal cual, sin nada encima."],["guias","Márgenes","El marco punteado son los 60 px de margen. Las franjas rayadas de arriba y abajo se cortan en la cuadrícula del perfil: el titular y el logo van en el cuadro central."]];
 function miradaFormato(d){const n=d.slides.length,W=d.w||1080,H=d.h||1350;if(n>1)return "carrusel";if(H/W>1.6)return "historia_9x16";if(Math.abs(H-W)<10)return "feed_1x1";return "feed_4x5"}
 function miradaHTML(c,d){const doc=new DOMParser().parseFromString(`<div id="__r">${designSlideHTML(c,d,0)}</div>`,"text/html");const r=doc.getElementById("__r");r.querySelectorAll("img[data-logo-filter]").forEach(im=>{im.style.filter=im.getAttribute("data-logo-filter")});return r.innerHTML}
 function miradaPaso(ms){return ms<3500?"Tomando la foto del diseño…":ms<9000?"Calculando dónde mira la gente…":"Probando ajustes para que el mensaje se vea más…"}
-const mirRes=x=>x?{w:x.imagen.ancho,h:x.imagen.alto,fx:(x.fijaciones||[]).slice(0,5).map(f=>[Math.round(f.x),Math.round(f.y)])}:null;
+const mirRes=x=>x?{w:x.imagen.ancho,h:x.imagen.alto,fx:(x.fijaciones||[]).slice(0,5).map(f=>[Math.round(f.x),Math.round(f.y)]),el:(x.elementos||[]).filter(e=>Array.isArray(e.caja)).map(e=>({rol:e.rol,nombre:e.nombre,caja:e.caja.map(v=>Math.round(v))}))}:null;
 async function mirPost(path,body){const r0=await window.BLSB.auth.getSession();const tk=r0&&r0.data&&r0.data.session&&r0.data.session.access_token;if(!tk)throw new Error("sin_sesion");
   const r=await fetch(MIR_FN(path),{method:"POST",headers:{"content-type":"application/json",apikey:window.BL_SB_KEY,authorization:"Bearer "+tk},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error((j.error&&j.error.code)||("http_"+r.status));return j}
@@ -3438,17 +3496,40 @@ function mirFondo(cv,k){try{const x=cv.getContext("2d");const pts=[];const m=14;
 const mirLum=([r,g,b])=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)};
 const mirContraste=(a,b)=>{const x=mirLum(a),y=mirLum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
 const mirRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-function mirEscala(k,s0,W,H,otros){const cx=k[0]+k[2]/2,cy=k[1]+k[3]/2;let s=Math.min(s0,(2*(Math.min(cx,W-cx)-12))/k[2],(2*(Math.min(cy,H-cy)-12))/k[3]);
+/* reglas de composición del feed (4:5 y 3:4): 60 px libres en cada borde (al acomodar se deja 80) y titular y logo dentro
+   del cuadro central de ancho × ancho, que es lo que se ve en la cuadrícula del perfil */
+const MIR_M=60,MIR_MO=80,MIR_ZONA=["titular","logo"],MIR_NOM={logo:"El logo",titular:"El titular",cta:"El botón",subtitulo:"El texto de apoyo"};
+function mirGuia(W,H){const f=W/1080;return {m:Math.round(MIR_M*f),mo:Math.round(MIR_MO*f),sz:H>W+4?[0,Math.round((H-W)/2),W,W]:null}}
+function mirRevisar(els,W,H){const g=mirGuia(W,H),out=[];
+  for(const e of els||[]){if(!e||!Array.isArray(e.caja)||e.rol==="imagen")continue;const k=e.caja,nm=MIR_NOM[e.rol]||e.nombre||e.rol;
+    const d=Math.round(Math.min(k[0],k[1],W-k[0]-k[2],H-k[1]-k[3]));if(d<g.m)out.push({rol:e.rol,tipo:"margen",caja:k,txt:`${nm} queda a ${Math.max(0,d)} px del borde; lo mínimo son ${g.m} px.`});
+    if(g.sz&&MIR_ZONA.includes(e.rol)&&(k[1]<g.sz[1]-1||k[1]+k[3]>g.sz[1]+g.sz[3]+1))out.push({rol:e.rol,tipo:"zona",caja:k,txt:`${nm} se sale del cuadro central de ${W} × ${W} px: en la cuadrícula del perfil se puede cortar.`})}
+  return out}
+function mirEscala(k,s0,W,H,otros,rol){const g=mirGuia(W,H),cx=k[0]+k[2]/2,cy=k[1]+k[3]/2;
+  let s=Math.min(s0,(2*(Math.min(cx,W-cx)-g.m))/k[2],(2*(Math.min(cy,H-cy)-g.m))/k[3]);
+  if(g.sz&&MIR_ZONA.includes(rol))s=Math.min(s,(2*Math.min(cy-g.sz[1],g.sz[1]+g.sz[3]-cy))/k[3]);
   for(;s>1.06;s-=0.04){const nk=[cx-k[2]*s/2,cy-k[3]*s/2,k[2]*s,k[3]*s];if(!otros.some(o=>mirInter(nk,o)>mirInter(k,o)+4))break}
-  return s>1.06?Math.round(s*100)/100:0}
+  return s>1.06?Math.floor(s*100)/100:0}
+/* lo que hay que mover (y achicar si no cabe) para que cada cosa respete el margen y la zona segura */
+function mirAcomodo(els,W,H){const g=mirGuia(W,H),out=[];
+  for(const e of els){if(e.rol==="imagen"||!mirRevisar([e],W,H).length)continue;const k=e.caja;let x0=g.mo,y0=g.mo,x1=W-g.mo,y1=H-g.mo;
+    if(g.sz&&MIR_ZONA.includes(e.rol)){y0=Math.max(y0,g.sz[1]+Math.round(g.mo/3));y1=Math.min(y1,g.sz[1]+g.sz[3]-Math.round(g.mo/3))}
+    const f=Math.min(1,(x1-x0)/k[2],(y1-y0)/k[3]),w=k[2]*f,h=k[3]*f,cx=k[0]+k[2]/2,cy=k[1]+k[3]/2;
+    const nx=Math.min(Math.max(cx,x0+w/2),x1-w/2),ny=Math.min(Math.max(cy,y0+h/2),y1-h/2);
+    out.push({rol:e.rol,dx:Math.round(nx-cx),dy:Math.round(ny-cy),f:Math.floor(f*100)/100,caja:[nx-w/2,ny-h/2,w,h],zona:mirRevisar([e],W,H).some(x=>x.tipo==="zona")})}
+  return out}
 /* versiones ajustadas: el mismo diseño con el botón, el logo o el titular más grandes y el botón con más contraste */
 function mirVariantes(c,marcado,els,cvA,W,H){
-  const por=r=>els.find(e=>e.rol===r);const otrosDe=r=>els.filter(e=>e.rol!==r&&e.rol!=="imagen").map(e=>e.caja);
-  const planes=[["cta"],["logo"],["cta","logo"],["titular"]];const out=[],vistos=new Set();
+  const g=mirGuia(W,H),fix=mirAcomodo(els,W,H),fixDe=r=>fix.find(x=>x.rol===r);
+  const por=r=>{const e=els.find(x=>x.rol===r);const f=e&&fixDe(r);return f?{...e,caja:f.caja}:e};const otrosDe=r=>els.filter(e=>e.rol!==r&&e.rol!=="imagen").map(e=>(fixDe(e.rol)||e).caja);
+  const planes=[...(fix.length?[[]]:[]),["cta"],["logo"],["cta","logo"],["titular"]];const out=[],vistos=new Set();
   for(const plan of planes){
     const doc=new DOMParser().parseFromString(`<div id="__r">${marcado}</div>`,"text/html");const r=doc.getElementById("__r");const cambios=[];
+    for(const f of fix){const ns=[...r.querySelectorAll(`[data-bl-id="${f.rol}"]`)];if(!ns.length)continue;const sc=ns.length===1&&f.f<1?` scale(${f.f})`:"";
+      ns.forEach(n=>{if(n.style.display===""&&/^(span|a|b|strong|em|i)$/i.test(n.tagName))n.style.display="inline-block";n.style.transform=(`translate(${f.dx}px,${f.dy}px)${sc} `+(n.style.transform||"")).trim();n.style.transformOrigin="center center"});
+      cambios.push(`Movimos ${(MIR_NOM[f.rol]||"el elemento").toLowerCase()} hacia adentro${sc?" y lo achicamos un poco":""} para dejar ${g.mo} px de margen${f.zona?" y que quede dentro del cuadro central que se ve en la cuadrícula del perfil":""}.`)}
     for(const rol of plan){const e=por(rol);if(!e)continue;const ns=[...r.querySelectorAll(`[data-bl-id="${rol}"]`)];if(!ns.length)continue;
-      const s0=rol==="logo"?1.4:rol==="cta"?1.3:1.12;const s=ns.length===1?mirEscala(e.caja,s0,W,H,otrosDe(rol)):0;const n=ns[0];let color=false;
+      const s0=rol==="logo"?1.4:rol==="cta"?1.3:1.12;const s=ns.length===1?mirEscala(e.caja,s0,W,H,otrosDe(rol),rol):0;const n=ns[0];let color=false;
       if(rol==="cta"){const fondo=mirFondo(cvA,e.caja);const cand=[...brandPal(c).map(x=>x.hex),"#FFFFFF","#111111"];const best=cand.map(h=>[h,mirContraste(mirRGB(h),fondo)]).sort((a,b)=>b[1]-a[1])[0];
         const bgAct=getComputedStyle(els.find(x=>x.rol==="cta").els[0]).backgroundColor.match(/\d+(\.\d+)?/g);const actual=bgAct&&bgAct.length>=3&&!(bgAct.length===4&&+bgAct[3]===0)?mirContraste(bgAct.slice(0,3).map(Number),fondo):1;
         if(best&&best[1]>actual*1.25&&best[1]>=2.2){const tinta=mirContraste([255,255,255],mirRGB(best[0]))>=mirContraste([17,17,17],mirRGB(best[0]))?"#FFFFFF":"#111111";
@@ -3507,7 +3588,7 @@ async function miradaVer(id){const p=postV(id),c=client();const a=p&&p.atencion;
     S.mirada={id,cid:c.id,rid:a.rid,pz:a.pz,s,vista:S.mirada.vista||"orden"}}
   catch(e){if(S.mirada&&S.mirada.id===id)S.mirada={...S.mirada,cargando:false}}
   render()}
-function mirImg(m,lado,v){const x=m.s&&m.s[lado];const k=v==="orden"?"original":v;return x&&x.vista?(x.vista[k]||x.vista.original||""):""}
+function mirImg(m,lado,v){const x=m.s&&m.s[lado];const k=v==="orden"||v==="guias"?"original":v;return x&&x.vista?(x.vista[k]||x.vista.original||""):""}
 function mirSvg(R){if(!R||!R.fx||!R.fx.length)return "";const r=Math.max(18,Math.min(R.w,R.h)*.034);
   return `<svg viewBox="0 0 ${R.w} ${R.h}" aria-hidden="true"><polyline class="lin" points="${R.fx.map(f=>f.join(",")).join(" ")}" stroke-width="${(r*.18).toFixed(1)}" stroke-dasharray="${Math.round(r*.5)} ${Math.round(r*.45)}"/>${R.fx.map((f,i)=>`<circle cx="${f[0]}" cy="${f[1]}" r="${Math.round(r)}" stroke-width="${(r*.16).toFixed(1)}"/><text x="${f[0]}" y="${f[1]}" font-size="${Math.round(r*1.05)}">${i+1}</text>`).join("")}</svg>`}
 const MIR_QUE=`<details class="mir-que"><summary>¿Qué es esto y cómo se lee?</summary><div>
@@ -3515,12 +3596,19 @@ const MIR_QUE=`<details class="mir-que"><summary>¿Qué es esto y cómo se lee?<
   <ul><li><b>«5 de cada 100 miradas»</b>: si 100 personas ven la pieza, unas 5 se fijan en eso. Para el botón, lo ideal es 10 o más.</li>
   <li><b>Verde</b> se ve bien · <b>amarillo</b> se ve poco · <b>rojo</b> casi nadie lo ve.</li>
   <li>No usa cámaras ni personas reales: es una estimación con un modelo de atención entrenado con miles de imágenes y ajustado con estudios reales de rastreo de la mirada. No mide clics ni ventas; eso se confirma con los resultados de la pauta.</li></ul></div></details>`;
+function mirRevLista(rev){return rev.length?`<ul class="mir-list prob">${rev.map(x=>`<li class="${x.tipo==="zona"?"media":"alta"}">${esc(x.txt)}</li>`).join("")}</ul>`:`<p class="mir-ok">✓ Todo respeta el margen y la zona segura.</p>`}
+function mirGuiaCapa(els,W,H){const g=mirGuia(W,H),bad=mirRevisar(els,W,H),pc=(v,t)=>(v/t*100).toFixed(2)+"%";
+  return `<div class="mir-guia" style="--gx:${pc(g.m,W)};--gy:${pc(g.m,H)};--zt:${g.sz?pc(g.sz[1],H):"0%"}" aria-hidden="true">${g.sz?`<i class="zt"></i><i class="zb"></i>`:""}<i class="fr"></i>${bad.map(b=>`<i class="bad" style="left:${pc(b.caja[0],W)};top:${pc(b.caja[1],H)};width:${pc(b.caja[2],W)};height:${pc(b.caja[3],H)}"></i>`).join("")}</div>`}
 function miradaBody(m,p,c){
   const src=m.s||m.d||{};const L=src.lectura||{};const A=m.s?mirRes(m.s.a):m.d.a,B=m.s?mirRes(m.s.b):m.d.b;const v=m.vista||"orden";const VV=MIR_VISTAS.find(x=>x[0]===v)||MIR_VISTAS[0];
   const ico={bien:"✓",regular:"!",mal:"✕"};
   const sem=(L.semaforo||[]).map(f=>{const n=f.despues!=null?f.despues:f.antes;const ant=f.despues!=null&&f.frase_antes&&f.frase_antes!==f.frase?`<div class="ant">Antes: ${esc(f.frase_antes)}</div>`:"";
     return `<div class="mir-t ${esc(f.estado)}"><span class="ico" aria-hidden="true">${ico[f.estado]||"·"}</span><div><b>${esc(f.nombre)}</b><p>${esc(f.frase)}</p>${ant}</div><div class="n">${n}<small>de 100</small></div></div>`}).join("");
-  const fig=(lado,R)=>`<figure class="mir-fig ${v==="orden"?"orden":""}"><img src="${esc(mirImg(m,lado,v))}" alt="${lado==="a"?"Diseño original":"Versión ajustada"}" loading="lazy">${v==="orden"?mirSvg(R):""}</figure>`;
+  const elsDe=lado=>m.s?((m.s[lado]||{}).elementos||[]):((src[lado]||{}).el||[]),RW=R=>(R&&R.w)||1080,RH=R=>(R&&R.h)||1350;
+  const fig=(lado,R)=>`<figure class="mir-fig ${v==="orden"?"orden":""}"><img src="${esc(mirImg(m,lado,v))}" alt="${lado==="a"?"Diseño original":"Versión ajustada"}" loading="lazy">${v==="orden"?mirSvg(R):v==="guias"?mirGuiaCapa(elsDe(lado),RW(R),RH(R)):""}</figure>`;
+  const revA=mirRevisar(elsDe("a"),RW(A),RH(A)),revB=B?mirRevisar(elsDe("b"),RW(B),RH(B)):null,hayEls=elsDe("a").length>0;
+  const comp=hayEls?`<section class="mir-box"><h3>Márgenes y zona segura</h3><p class="s">Feed ${RW(A)} × ${RH(A)}: ${mirGuia(RW(A),RH(A)).m} px libres en cada borde${mirGuia(RW(A),RH(A)).sz?`, y el titular y el logo dentro del cuadro central de ${RW(A)} × ${RW(A)} px`:""}.</p>
+     ${B?`<div class="mir-dos"><div><h4 class="mir-sub">Diseño original</h4>${mirRevLista(revA)}</div><div><h4 class="mir-sub">Versión ajustada</h4>${mirRevLista(revB)}</div></div>`:mirRevLista(revA)}</section>`:"";
   const lados=!m.s?`<p class="s">${m.cargando?"Cargando las imágenes de la medición…":"Las imágenes de esta medición no se guardaron en el servidor. Mide de nuevo para verlas."}</p>`
     :B?`<div class="mir-lados"><div class="mir-lado"><h4><span class="mir-tag">Antes</span>Diseño original</h4>${fig("a",A)}</div><div class="mir-lado"><h4><span class="mir-tag b">Después</span>Ajustada por Brandloop</h4>${fig("b",B)}</div></div>`
     :`<div class="mir-lados uno"><div class="mir-lado">${fig("a",A)}</div></div>`;
@@ -3538,7 +3626,7 @@ function miradaBody(m,p,c){
    <section class="mir-box"><h3>Así la mira la gente</h3><p class="s">Cambia la vista para ver el recorrido, dónde se concentra la mirada o qué se alcanza a ver.</p>
     <div class="mir-seg" role="group" aria-label="Vista">${MIR_VISTAS.map(([k,l])=>`<button data-act="miradaVista" data-v="${k}" aria-pressed="${k===v}">${l}</button>`).join("")}</div><p class="mir-ley">${esc(VV[2])}</p>${lados}</section>
    <div class="mir-dos"><section class="mir-box"><h3>En qué orden lo ven${B?" (versión ajustada)":""}</h3><p class="s">Lo primero que se mira, lo segundo y así.</p>${pasos}</section><section class="mir-box"><h3>Cómo se reparten 100 miradas</h3><p class="s">De cada 100 veces que alguien mira la pieza, cuántas caen en cada cosa.</p>${rep}</section></div>
-   ${cambios}${probs}
+   ${comp}${cambios}${probs}
    <div class="mir-acc"><button class="btn sm" data-act="miradaRun" data-id="${esc(m.id)}">${ic("eye")} Medir de nuevo</button>${m.s?`<button class="btn ghost sm" data-act="miradaReporte">Abrir reporte completo</button>`:""}</div>
    <p class="mir-aviso">${esc(L.aviso||"")}</p>`;
 }
@@ -4321,7 +4409,7 @@ const DX_NET={
  YouTube:{c:"#ff0000",s:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#FF0000"/><path d="M10 8.6v6.8l5.8-3.4z" fill="#fff"/></svg>'},
  X:{c:"#000000",s:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#000"/><path d="M7 6.5h2.9l2.6 3.6 3-3.6h1.3l-3.7 4.4 4.2 6.6h-2.9l-2.8-4-3.4 4H6.9l4.1-4.8z" fill="#fff"/></svg>'},
  Prensa:{c:"#334155",s:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#334155"/><path d="M7 7.5h8.5v9H8.2A1.2 1.2 0 0 1 7 15.3zM15.5 10h1.5v5.3a1.2 1.2 0 0 1-1.2 1.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 10h4.5M9 12.2h4.5M9 14.4h3" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>'},
- "Sitios y blogs":{c:"#0f766e",s:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0f766e"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M6.4 12h11.2M12 6.4c1.8 1.6 2.6 3.5 2.6 5.6s-.8 4-2.6 5.6c-1.8-1.6-2.6-3.5-2.6-5.6s.8-4 2.6-5.6z" fill="none" stroke="#fff" stroke-width="1.3"/></svg>'}};
+ "Sitios y blogs":{c:"#0e7490",s:'<svg viewBox="0 0 24 24"><defs><linearGradient id="dxweb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#dxweb)"/><g fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="2.6" ry="6"/><path d="M6.4 10h11.2M6.4 14h11.2"/></g></svg>'}};
 const dxNetOf=canal=>ESC_CANAL[canal]==="Sitios y blogs"?"Sitios y blogs":ESC_CANAL[canal]||"Prensa";
 const dxLogo=(canal,s=22)=>{const n=dxNetOf(canal);return `<span class="dx-logo" style="width:${s}px;height:${s}px" role="img" aria-label="${esc(n)}" title="${esc(n)}">${(DX_NET[n]||DX_NET.Prensa).s}</span>`};
 const dxTip=h=>`data-dxtip="${esc(h)}"`;
@@ -4364,7 +4452,7 @@ function dxWeekChart(wk){if(!wk.some(x=>x.n))return `<p class="hint">Sin mencion
   const bars=wk.map((x,i)=>{const o=x.n-x.pos-x.neg,X=pl+i*bw+bw*.2,w=bw*.6;let top=H-pb;const seg=(v,col,r)=>{if(!v)return "";const h=y(v);top-=h;return `<rect x="${X.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,h-1.5).toFixed(1)}" rx="${r}" fill="${col}"/>`};const lab=dxDay(x.a);
     return `<g class="wk" ${dxTip(`<b>Semana del ${esc(lab)}</b>${x.n} menciones · ${x.pos} positivas · ${x.neg} negativas`)}><rect class="hit" x="${(pl+i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H-pb}" rx="8"/>${seg(x.neg,"var(--bad)",2)}${seg(o,"var(--faint)",2)}${seg(x.pos,"var(--ok)",4)}${x.n?`<text x="${(X+w/2).toFixed(1)}" y="${(H-pb-y(x.n)-6).toFixed(1)}" text-anchor="middle" style="fill:var(--fg);font-weight:700">${x.n}</text>`:""}${wk.length<=6||i%2===wk.length%2?"":`<text x="${(X+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(lab)}</text>`}</g>`}).join("");
   return `<svg class="dx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Menciones por semana y por sentimiento">${grid}<line class="ax" x1="${pl}" x2="${W}" y1="${H-pb}" y2="${H-pb}"/>${bars}</svg><div class="dx-lg"><span><i style="background:var(--ok)"></i>Positivas</span><span><i style="background:var(--faint)"></i>Neutrales o mixtas</span><span><i style="background:var(--bad)"></i>Negativas</span></div>`}
-const DX_RIV=["#7b8cf5","#3fb8a0","#ee8fb0","#b9a6f7","#f2a65a"];
+const DX_RIV=["#2f4b7c","#1f7a75","#7a4e7e","#b5654a","#5f7a3a"];
 function escShares(x,c){const sv=escSov(x.men,x.riv,x.hasta,c.name),prev=escSov(x.men,x.riv,dxAdd(x.hasta,-30),c.name);
   return sv.filas.map(f=>{const i=f.propia?-1:x.riv.findIndex(r=>r.nombre===f.nombre),p=prev.filas.find(g=>g.nombre===f.nombre);return {...f,col:f.propia?"var(--bc,var(--accent))":DX_RIV[i%DX_RIV.length],d:prev.total&&p?Math.round(f.pct-p.pct):null}})}
 function dxSovBar(rows){const t=rows.reduce((a,r)=>a+r.n,0);if(!t)return `<p class="hint">Sin menciones en prensa y sitios de la marca ni de su competencia en 30 días.</p>`;
@@ -4406,7 +4494,7 @@ function viewEscucha(c){const g=escGate(c,"Escucha social","listen");if(g)return
 function dxMenRow(m){const own=m.origen==="propio";
   return `<li data-q="${esc(norm([m.titulo,m.texto,m.c.resumen,m.medio,m.c.asunto].join(" ")))}"><span class="src">${dxLogo(m.canal,40)}</span><div><div class="top3"><b>${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))}</b><span>${esc(ESC_CANAL[m.canal]||m.canal)}${own?" · tu cuenta":""}</span>${m.medio?`<span>· ${esc(m.medio)}</span>`:""}${escPill(m.c.sentimiento)}${m.c.riesgo==="alto"?`<span class="pill" style="--pc:var(--bad)">Riesgo alto</span>`:""}${own&&m.c.responder?`<span class="pill" style="--pc:var(--warn)">Espera respuesta</span>`:""}</div>
    <div class="tt">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titulo||m.c.resumen||m.texto||"Ver mención")}</a>`:esc(m.titulo||m.c.resumen||"")}</div>
-   ${m.titulo&&m.c.resumen?`<div class="rs">${esc(m.c.resumen)}</div>`:own&&m.texto?`<div class="rs">«${esc(String(m.texto).slice(0,240))}»</div>`:""}${m.c.asunto?`<div class="rs">Tema: ${esc(m.c.asunto)}</div>`:""}</div></li>`}
+   ${m.titulo&&m.c.resumen?`<div class="rs">${esc(m.c.resumen)}</div>`:own&&m.texto?`<div class="rs">«${esc(String(m.texto).slice(0,240))}»</div>`:""}${m.c.asunto?`<div class="rs">Tema: ${esc(m.c.asunto)}</div>`:""}</div>${m.url?`<a class="dx-open" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="Abrir la mención en ${esc(ESC_CANAL[m.canal]||m.canal)}"><span>Abrir</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`:""}</li>`}
 function viewEscMen(c){const g=escGate(c,"Menciones","listen");if(g)return g;const x=escCtx(c);
   const F=[["todas","Todas"],["neg","Negativas"],["pos","Positivas"],["riesgo","Riesgo alto"],["prensa","Prensa y sitios"],["redes","Redes"],["propias","Tus cuentas"]],fl=escMenFiltered(c,x.all),shown=fl.slice(0,S.escN||25),q=norm(S.escQ||"");
   const neg=x.r30.filter(m=>m.c.sentimiento==="negativo").length;
@@ -4435,20 +4523,34 @@ function dxhLine(o){const v=o.vals,n=v.length,mx=o.mx,X=i=>i/(n-1)*100,F=x=>1-Ma
   return `<div class="dx-hc" style="--pt:${pt}px;--lc:${o.col||"var(--bc,var(--accent))"}" role="img" aria-label="${esc(o.aria||"")}"><div class="dx-hc-plot">${bands}${hl}
    <svg class="dx-hc-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${o.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${o.col||"var(--bc,var(--accent))"}" stop-opacity=".38"/><stop offset="1" stop-color="${o.col||"var(--bc,var(--accent))"}" stop-opacity="0"/></linearGradient></defs><path d="${line}L1000,100L0,100Z" fill="url(#${o.id})"/><path d="${line}" fill="none" stroke="${o.col||"var(--bc,var(--accent))"}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
    ${dots}${flags}${hits}</div><div class="dx-hc-x">${ticks}</div>${o.legend?`<div class="dx-hc-leg">${o.legend}</div>`:""}</div>`}
-function dxhStack(o){const S=o.series,n=o.labels.length,X=i=>i/(n-1)*1000,tot=o.labels.map((_,i)=>S.reduce((a,s)=>a+s.vals[i],0)||1);let base=o.labels.map(()=>0);const labs=[];
-  const paths=S.map(s=>{const lo=base.slice(),hi=base.map((b,i)=>b+s.vals[i]/tot[i]);base=hi;const top=hi.map((v,i)=>[X(i),(1-v)*100]),bot=lo.map((v,i)=>[X(i),(1-v)*100]).reverse();
-    const share=Math.round(s.vals[n-1]/tot[n-1]*100);labs.push({s,share,mid:1-(hi[n-1]+lo[n-1])/2});
-    return `<path d="${dxSmooth(top)}L${dxSmooth(bot).slice(1)}Z" fill="${s.col}" opacity="${s.me?1:.8}" ${o.tip(s,share)}/>${s.me?`<path d="${dxSmooth(top)}" fill="none" stroke="var(--panel)" stroke-width="2" vector-effect="non-scaling-stroke"/>`:""}`}).join("");
-  labs.sort((a,b)=>a.mid-b.mid);const g=.09;labs.forEach((l,i)=>{l.y=Math.max(l.mid,i?labs[i-1].y+g:.05)});for(let i=labs.length-1;i>=0;i--)labs[i].y=Math.min(labs[i].y,i<labs.length-1?labs[i+1].y-g:.95);
-  const ticks=o.labels.map((w,i)=>(n-1-i)%2?"":`<span class="${i===0?"l":i===n-1?"r":""}" style="left:${dxhN(i/(n-1)*100)}%">${esc(w)}</span>`).join("");
-  return `<div class="dx-hc2" role="img" aria-label="${esc(o.aria||"")}"><div><div class="dx-hc-plot"><svg class="dx-hc-svg" viewBox="0 0 1000 100" preserveAspectRatio="none">${paths}</svg></div><div class="dx-hc-x">${ticks}</div></div>
-   <div class="dx-hc2-lab">${labs.map(l=>`<span class="${l.s.me?"me":""}" style="top:${dxhN(l.y*100)}%" ${o.tip(l.s,l.share)}><i class="dx-sw" style="background:${l.s.col}"></i><b>${esc(l.s.n)}</b><em>${l.share}%</em></span>`).join("")}</div></div>`}
+function dxRaceHTML(o){const S2=o.series,n=o.labels.length,tot=o.labels.map((_,k)=>S2.reduce((a,s)=>a+(s.vals[k]||0),0));
+  const pc=(i,k)=>tot[k]?S2[i].vals[k]/tot[k]*100:0,k=n-1,sh=S2.map((_,i)=>pc(i,k)),mx=Math.max(...sh)||1,ord=sh.map((_,i)=>i).sort((a,b)=>sh[b]-sh[a]),rk=[];ord.forEach((i,r)=>rk[i]=r);
+  const D={l:o.labels,tot,s:S2.map(s=>({n:s.n,v:s.vals}))};
+  const rows=S2.map((s,i)=>{const d=Math.round(sh[i])-Math.round(pc(i,Math.max(0,k-4)));return `<div class="dx-race-row${s.me?" yo":""}" style="--fc:${s.col};--rk:${rk[i]}"><span class="dx-race-rk">${String(rk[i]+1).padStart(2,"0")}</span>
+    <div class="dx-race-mid"><span class="dx-race-nm"><i class="dx-race-av">${esc(String(s.n).trim().charAt(0).toUpperCase())}</i><b>${esc(s.n)}</b>${s.me?`<em>Tu marca</em>`:""}</span><span class="dx-race-bar"><i style="width:${(sh[i]/mx*100).toFixed(1)}%"></i></span></div>
+    <span class="dx-race-pc">${Math.round(sh[i])}%</span><span class="dx-race-dl ${d>0?"up":d<0?"dn":""}">${d>0?"▲ "+d:d<0?"▼ "+(-d):"="}</span></div>`}).join("");
+  const ticks=o.labels.map((w,j)=>`<span style="left:${(j/(n-1)*100).toFixed(2)}%" class="${j===0?"l":j===n-1?"r":""}">${(n-1-j)%2?"":esc(w)}</span>`).join("");
+  return `<div class="dx-race" data-race="${esc(JSON.stringify(D))}" style="--n:${S2.length}">
+   <div class="dx-race-top"><div class="dx-race-now"><span>Semana del</span><b class="dx-race-wk">${esc(o.labels[k])}</b></div><div class="dx-race-now r"><span>Lidera</span><b class="dx-race-lead" style="color:${S2[ord[0]].col}">${esc(S2[ord[0]].n)}</b></div></div>
+   <div class="dx-race-rows">${rows}</div>
+   <div class="dx-race-tl"><button class="dx-race-play" type="button" aria-label="Ver la evolución semana a semana"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5.5v13l11-6.5z"/><path class="pa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+    <div class="dx-race-track"><input type="range" min="0" max="${n-1}" step="1" value="${k}" aria-label="Semana" style="--p:100%"><div class="dx-race-ticks">${ticks}</div></div></div>
+   <p class="dx-race-cap">Porcentaje de la conversación del sector en prensa y sitios. La flecha compara con 4 semanas antes. Arrastra la línea de tiempo o dale play.</p></div>`}
+function dxRaceMount(){document.querySelectorAll(".dx-race:not([data-b])").forEach(r=>{r.dataset.b="1";let D;try{D=JSON.parse(r.dataset.race)}catch(e){return}
+  const n=D.l.length,rows=[...r.querySelectorAll(".dx-race-row")],rng=r.querySelector("input[type=range]"),wk=r.querySelector(".dx-race-wk"),ld=r.querySelector(".dx-race-lead"),btn=r.querySelector(".dx-race-play");let t=null;
+  const pc=(i,k)=>D.tot[k]?D.s[i].v[k]/D.tot[k]*100:0;
+  const go=k=>{const sh=D.s.map((_,i)=>pc(i,k)),mx=Math.max(...sh)||1,ord=sh.map((_,i)=>i).sort((a,b)=>sh[b]-sh[a]);
+    ord.forEach((i,rk)=>{const el=rows[i];if(!el)return;el.style.setProperty("--rk",rk);el.querySelector(".dx-race-rk").textContent=String(rk+1).padStart(2,"0");el.querySelector(".dx-race-bar i").style.width=(sh[i]/mx*100).toFixed(1)+"%";el.querySelector(".dx-race-pc").textContent=Math.round(sh[i])+"%";
+      const d=Math.round(sh[i])-Math.round(pc(i,Math.max(0,k-4))),dl=el.querySelector(".dx-race-dl");dl.className="dx-race-dl"+(d>0?" up":d<0?" dn":"");dl.textContent=d>0?"▲ "+d:d<0?"▼ "+(-d):"="});
+    wk.textContent=D.l[k];ld.textContent=D.s[ord[0]].n;ld.style.color=getComputedStyle(rows[ord[0]]).getPropertyValue("--fc");rng.value=k;rng.style.setProperty("--p",(k/(n-1)*100).toFixed(2)+"%")};
+  const stop=()=>{if(t){clearInterval(t);t=null}btn.classList.remove("on")};
+  rng.addEventListener("input",()=>{stop();go(+rng.value)});
+  btn.addEventListener("click",()=>{if(t){stop();return}let k=+rng.value;if(k>=n-1){k=0;go(0)}btn.classList.add("on");t=setInterval(()=>{if(!r.isConnected){stop();return}k++;go(k);if(k>=n-1)stop()},850)});
+})}
 function dxStack(x,c,wk){const names=[c.name,...x.riv.map(r=>r.nombre)],cols=["var(--bc,var(--accent))",...x.riv.map((_,i)=>DX_RIV[i%DX_RIV.length])],off=S.escOff||{};
   const idx=names.map((_,i)=>i).filter(i=>!off[names[i]]);if(!idx.length)return `<p class="hint">Elige al menos una marca.</p>`;
   if(!wk.length||!wk.some(w=>idx.some(i=>w.v[i])))return `<p class="hint">Sin menciones en prensa y sitios en estas semanas.</p>`;
-  const vals=i=>wk.map(w=>{const t=idx.reduce((a,j)=>a+w.v[j],0);return t?w.v[i]:1});
-  return dxhStack({series:idx.map(i=>({n:names[i],me:i===0,col:cols[i],vals:vals(i)})),labels:wk.map(w=>dxDay(w.a)),aria:"Share of voice por semana",
-    tip:(s,share)=>dxTip(`<b>${esc(s.n)}</b>${share} % de las menciones del sector la última semana`)})}
+  return dxRaceHTML({series:idx.map(i=>({n:names[i],me:i===0,col:cols[i],vals:wk.map(w=>w.v[i])})),labels:wk.map(w=>dxDay(w.a))})}
 function dxDaily(x){const n=30,days=Array.from({length:n},(_,i)=>dxAdd(x.hasta,i-n+1)),cnt=days.map(d=>x.men.filter(m=>m.fecha===d).length);
   const base=Array.from({length:28},(_,i)=>dxAdd(x.hasta,i-34)).map(d=>x.men.filter(m=>m.fecha===d).length),media=base.reduce((a,v)=>a+v,0)/28,desv=Math.sqrt(base.reduce((a,v)=>a+(v-media)**2,0)/28),thr=Math.max(3*media,media+3*desv,3/7);
   const mx=Math.max(4,thr*1.15,...cnt)*1.08,avg=cnt.reduce((a,v)=>a+v,0)/n,top=Math.max(...cnt),ti=cnt.indexOf(top),fmt=v=>(Math.round(v*10)/10).toLocaleString("es");
@@ -4468,7 +4570,7 @@ function viewEscComp(c){const g=escGate(c,"Competencia","comp");if(g)return g;co
     return `<div class="dx-sc ${i===0?"me":""}"><span class="nm"><i class="dx-sw" style="background:${cols[i]}"></i>${esc(nm)}</span><b>${r.pct} %</b>${r.d==null?`<span class="hint">${r.n} menciones</span>`:dxDelta(r.d," pts contra el mes anterior")}${dxSpark(series,cols[i])}</div>`}).join("")}</section>`;
   const rows=[{n:c.name,l:x.men.filter(m=>m.origen!=="propio"&&(m.canal==="prensa"||m.canal==="blog")&&escIn(m.fecha,x.hasta,30)),col:cols[0]},...x.riv.map((r,i)=>({n:r.nombre,l:(r.menciones||[]).filter(m=>escIn(m.fecha,x.hasta,30)),col:cols[i+1]}))];
   return dxHero("Competencia","comp",title,"De todo lo que se publicó del sector en prensa y sitios, qué parte habla de cada marca. Se compara con las mismas fuentes para todos.",escActs(c))+escMsg(c)+cards
-   +`<article class="panel"><div class="ph"><div class="t"><h2>Cómo se reparte la conversación</h2><span class="s">Cada franja es una marca; su alto es su parte del total, semana a semana</span></div></div>
+   +`<article class="panel"><div class="ph"><div class="t"><h2>Cómo se reparte la conversación</h2><span class="s">El ranking del share of voice, semana a semana</span></div></div>
     <div class="filters">${names.map((nm,i)=>`<button data-act="escOff" data-v="${esc(nm)}" aria-pressed="${!(S.escOff||{})[nm]}"><i class="dot" style="--chc:${cols[i]}"></i>${esc(nm)}</button>`).join("")}</div><div class="inner">${dxStack(x,c,wk)}</div></article>
    <article class="panel"><div class="ph"><div class="t"><h2>Cómo hablan de cada uno</h2><span class="s">Prensa y sitios, últimos 30 días</span></div></div><div style="overflow-x:auto"><table class="dx-tbl"><thead><tr><th>Marca</th><th>Menciones</th><th>Sentimiento neto</th><th>Fuente que más habla</th></tr></thead><tbody>${rows.map(r=>{const s=escNsr(r.l),f=escCount(r.l.map(m=>m.medio),1)[0];return `<tr><td><span style="display:inline-flex;gap:8px;align-items:center"><i class="dx-sw" style="background:${r.col}"></i><b>${esc(r.n)}</b></span></td><td class="dx-n">${r.l.length}</td><td>${s==null?`<span class="hint">—</span>`:`<span class="dp ${s>20?"up":s<0?"dn":"eq"}">${s>0?"+":""}${s}</span>`}</td><td class="hint">${f?esc(f[0]):"—"}</td></tr>`}).join("")}</tbody></table></div></article>`}
 function viewEscAlert(c){const g=escGate(c,"Alertas","bulb");if(g)return g;const x=escCtx(c),al=(x.d.alertas||[]).filter(a=>!x.iso||!a.pais||a.pais===x.iso),cr=al.filter(a=>a.nivel==="crisis").length;
@@ -4477,25 +4579,26 @@ function viewEscAlert(c){const g=escGate(c,"Alertas","bulb");if(g)return g;const
    +`<article class="panel"><div class="ph"><div class="t"><h2>Menciones por día</h2><span class="s">Últimos 30 días. Pasa el cursor por la línea para ver cada día.</span></div></div><div class="inner">${dxDaily(x)}</div></article>
    <article class="panel"><div class="ph"><div class="t"><h2>Cuándo avisamos</h2></div></div><ul class="mir-list"><li><b>Posible crisis:</b> un pico de menciones con 60 % o más negativas. Aviso inmediato.</li><li><b>Pide atención:</b> la mitad o más de las menciones de la semana son negativas, aunque el total no suba.</li><li><b>Pico de menciones:</b> al menos el triple de lo normal al día, sin importar el tono.</li><li><b>Para seguir de cerca:</b> hubo alguna mención de riesgo alto.</li></ul></article>`}
 const DX_CHAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
-function escResp(){const r=S.escResp||{};return {ok:r.ok||{},dias:[7,14,30].includes(+r.dias)?+r.dias:14}}
-async function escRespSave(fn,msg){const cur=escResp(),d={ok:{...cur.ok},dias:cur.dias};fn(d);const lim=Date.now()-40*864e5;for(const k in d.ok)if(d.ok[k]<lim)delete d.ok[k];S.escResp=d;render();
+function escResp(){const r=S.escResp||{};return {ok:r.ok||{},dias:[7,14,30].includes(+r.dias)?+r.dias:14,auto:r.auto===true}}
+async function escRespSave(fn,msg){const cur=escResp(),d={ok:{...cur.ok},dias:cur.dias,auto:cur.auto};fn(d);const lim=Date.now()-40*864e5;for(const k in d.ok)if(d.ok[k]<lim)delete d.ok[k];S.escResp=d;render();
   await write(()=>S.db.doc(`clients/${S.cid}/docs/escresp`).set({...d,updatedAt:Date.now()}),msg)}
-function escCmCard(m,R,hoy){const ok=R.ok[m.id],edad=Math.round((Date.parse(hoy+"T12:00:00Z")-Date.parse(m.fecha+"T12:00:00Z"))/864e5),quedan=Math.max(0,R.dias-edad),red=ESC_CANAL[m.canal]||m.canal;
+function escCmCard(m,R,hoy){const solo=m.c.auto&&m.c.auto.ok,ok=R.ok[m.id]||solo,edad=Math.round((Date.parse(hoy+"T12:00:00Z")-Date.parse(m.fecha+"T12:00:00Z"))/864e5),quedan=Math.max(0,R.dias-edad),red=ESC_CANAL[m.canal]||m.canal;
   const box=(k,t,lbl,icn,rec)=>`<div class="dx-cmd ${rec?"rec":""}"><div class="h"><span>${icn==="chat"?DX_CHAT:ic(icn)} ${lbl}</span>${rec?`<em>Mejor para dudas</em>`:""}</div><p>${esc(t)}</p><button class="btn sm" data-act="escCopy" data-v="${esc(m.id)}" data-k="${k}">${ic("copy")} Copiar</button></div>`;
-  return `<div class="dx-cm ${ok?"ok":""}"><div class="q">${dxLogo(m.canal,36)}<div><p>${esc(m.texto?`«${String(m.texto).slice(0,300)}»`:m.c.resumen||"")}</p><div class="meta">${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))} · ${esc(red)} ${escPill(m.c.sentimiento)}${m.c.duda?` <span class="pill" style="--pc:var(--info)">Duda</span>`:""}${m.c.riesgo==="alto"?` <span class="pill" style="--pc:var(--bad)">Riesgo alto</span>`:""}</div>${m.c.asunto?`<div class="meta">Tema: ${esc(m.c.asunto)}</div>`:""}</div><span class="left">${ok?"Respondido":`Sale de la lista en ${quedan} ${quedan===1?"día":"días"}`}</span></div>
+  return `<div class="dx-cm ${ok?"ok":""}"><div class="q">${dxLogo(m.canal,36)}<div><p>${esc(m.texto?`«${String(m.texto).slice(0,300)}»`:m.c.resumen||"")}</p><div class="meta">${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))} · ${esc(red)} ${escPill(m.c.sentimiento)}${m.c.duda?` <span class="pill" style="--pc:var(--info)">Duda</span>`:""}${m.c.riesgo==="alto"?` <span class="pill" style="--pc:var(--bad)">Riesgo alto</span>`:""}${m.c.auto&&!m.c.auto.ok?` <span class="pill" style="--pc:var(--warn)" title="${esc(m.c.auto.error||"")}">No se pudo responder solo</span>`:""}</div>${m.c.asunto?`<div class="meta">Tema: ${esc(m.c.asunto)}</div>`:""}</div><span class="left">${ok?"Respondido":`Sale de la lista en ${quedan} ${quedan===1?"día":"días"}`}</span></div>
    ${ok?"":m.c.rc||m.c.rm?`<div class="dx-cmd2">${m.c.rc?box("rc",m.c.rc,"En el comentario","chat",0):""}${m.c.rm?box("rm",m.c.rm,"Por mensaje directo","send",m.c.duda):""}</div>`:`<p class="hint">Las respuestas sugeridas para este comentario salen en la próxima búsqueda.</p>`}
-   <div class="row" style="gap:8px;flex-wrap:wrap">${ok?`<span class="pill st-approved">Respondido</span>${S.canWrite?`<button class="btn sm ghost" data-act="escUndo" data-v="${esc(m.id)}">Deshacer</button>`:""}`:`${S.canWrite?`<button class="btn sm accent" data-act="escDone" data-v="${esc(m.id)}">Marcar como respondido</button>`:""}${m.url?`<a class="btn sm ghost" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir en ${esc(red)}</a>`:""}`}</div></div>`}
+   <div class="row" style="gap:8px;flex-wrap:wrap">${ok?`<span class="pill st-approved">${solo?"Se respondió solo en el comentario":"Respondido"}</span>${solo?"":S.canWrite?`<button class="btn sm ghost" data-act="escUndo" data-v="${esc(m.id)}">Deshacer</button>`:""}${m.url?`<a class="btn sm ghost" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir en ${esc(red)}</a>`:""}`:`${S.canWrite?`<button class="btn sm accent" data-act="escDone" data-v="${esc(m.id)}">Marcar como respondido</button>`:""}${m.url?`<a class="btn sm ghost" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir en ${esc(red)}</a>`:""}`}</div></div>`}
 function escCmList(x){const R=escResp(),hoy=x.hasta||new Date().toISOString().slice(0,10),desde=dxAdd(hoy,-(R.dias-1));
   const all=x.men.filter(m=>m.origen==="propio"&&m.c.responder).sort((a,b)=>b.fecha.localeCompare(a.fecha)),dentro=all.filter(m=>m.fecha>=desde);
-  return {R,hoy,pend:dentro.filter(m=>!R.ok[m.id]),done:dentro.filter(m=>R.ok[m.id]),fuera:all.length-dentro.length}}
+  const hecho=m=>R.ok[m.id]||(m.c.auto&&m.c.auto.ok);return {R,hoy,pend:dentro.filter(m=>!hecho(m)),done:dentro.filter(hecho),fuera:all.length-dentro.length}}
 function viewEscCom(c){const g=escGate(c,"Comentarios","mail");if(g)return g;const x=escCtx(c),L=escCmList(x),tab=S.escCmTab==="done"?"done":"pend",list=(tab==="pend"?L.pend:L.done).slice(0,60);
   const conn=x.d.cobertura?.facebook?.propia||x.d.cobertura?.instagram?.propia;
   return dxHero("Comentarios en tus cuentas","mail",L.pend.length?`${L.pend.length} ${L.pend.length===1?"comentario espera":"comentarios esperan"} respuesta`:"No hay comentarios esperando respuesta","A cada comentario le preparamos dos respuestas: una corta para contestar en el comentario y otra más personal para seguir por mensaje directo. Las dudas se atienden mejor por mensaje. Nada se publica solo: copias la que quieras y la pegas en la red.")+escMsg(c)
    +`<div class="dx-cmbar"><div class="dx-seg" role="group" aria-label="Comentarios"><button data-act="escCmTab" data-v="pend" aria-pressed="${tab==="pend"}">Por responder <b>${L.pend.length}</b></button><button data-act="escCmTab" data-v="done" aria-pressed="${tab==="done"}">Respondidos <b>${L.done.length}</b></button></div>
+     <label class="dx-switch"><input type="checkbox" data-escauto ${L.R.auto?"checked":""} ${S.canWrite?"":"disabled"}><span></span>Responder solo en Instagram</label>
      <label class="dx-cmdias">Quitar de la lista a los <select data-escdias ${S.canWrite?"":"disabled"}>${[7,14,30].map(d=>`<option value="${d}" ${L.R.dias===d?"selected":""}>${d} días</option>`).join("")}</select></label></div>`
    +(list.length?`<div class="dx-inbox">${list.map(m=>escCmCard(m,L.R,L.hoy)).join("")}</div>`
      :tab==="done"?emptyBox("Ninguno marcado todavía","Cuando respondas un comentario, márcalo como respondido y pasa a esta lista."):emptyBox(conn?"Todo respondido":"Sin cuentas conectadas",conn?"No hay preguntas ni quejas pendientes en tus cuentas.":"Conecta Facebook e Instagram de la marca para ver aquí los comentarios que esperan respuesta."))
-   +`<p class="hint">${L.fuera?`${L.fuera} ${L.fuera===1?"comentario ya salió":"comentarios ya salieron"} de la lista por tener más de ${L.R.dias} días. `:""}Los comentarios salen de esta lista a los ${L.R.dias} días de publicados, pero siguen contando en Menciones y en los informes.</p>`}
+   +`<p class="hint">${L.fuera?`${L.fuera} ${L.fuera===1?"comentario ya salió":"comentarios ya salieron"} de la lista por tener más de ${L.R.dias} días. `:""}Los comentarios salen de esta lista a los ${L.R.dias} días de publicados, pero siguen contando en Menciones y en los informes.${L.R.auto?" Los comentarios nuevos de Instagram se contestan solos con la respuesta para el comentario; los de riesgo alto esperan revisión. Los de Facebook todavía no se pueden contestar solos.":""}</p>`}
 function viewEscInf(c){const L=escInformes();
   return dxHero("Informes","deck",L.length?"Un informe cada semana con todo lo que pasó":"Todavía no hay informes","Menciones, sentimiento, alertas, competencia, comentarios por responder y qué hacer, en una sola lectura. Sale cada domingo y espera tu revisión en la oficina.")
    +(L.length?`<div class="dx-reps">${L.map(t=>{const x=escInfTxt(t);return `<button class="dx-rep" data-act="ofOpen" data-id="${esc(t.id)}"><span class="d">Informe semanal · ${esc(fmtTs(t.ua))}${t.st==="revisar"?" · por revisar":""}</span><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></button>`}).join("")}</div>`
@@ -4507,7 +4610,7 @@ function mirPts(L,lado){const v=((L&&L.semaforo)||[]).map(s=>{const n=lado==="b"
 function mirItems(){return (S.posts||[]).filter(p=>p.atencion&&p.atencion.lectura).map(p=>{const a=p.atencion,L=a.lectura,pa=mirPts(L,"a"),pb=a.b?mirPts(L,"b"):null;
   return {p,a,L,pa,pb,best:pb!=null&&pa!=null?Math.max(pa,pb):pa,uso:!!(p.design&&p.design.by==="atencion"&&p.design.rid===a.rid),at:a.at||0}}).sort((x,y)=>y.at-x.at)}
 const mirCol=s=>s==null?"var(--muted)":s>=80?"var(--ok)":s>=55?"var(--warn)":"var(--bad)";
-const MIR_DX_VISTAS=[["diseno","Diseño"],["calor","Mapa de calor"],["orden","Orden de la mirada"],["foco","Lo que se ve"]];
+const MIR_DX_VISTAS=[["diseno","Diseño"],["calor","Mapa de calor"],["orden","Orden de la mirada"],["foco","Lo que se ve"],["guias","Márgenes"]];
 const MQ={q:[],n:0};
 function mirWant(c,it){S.mirV=S.mirV||{};const k=it.a.rid;if(!k||S.mirV[k]||MQ.q.some(x=>x.a.rid===k))return;MQ.q.push(it);mirPump(c)}
 function mirPump(c){while(MQ.n<2&&MQ.q.length){const it=MQ.q.shift(),k=it.a.rid;MQ.n++;S.mirV[k]={loading:true};
@@ -4519,13 +4622,14 @@ function mirFig(c,it,v,lado){const L=lado||(it.uso?"b":"a"),R=it.a[L]||it.a.a,D=
     if(V&&V.err)return (D?`<div class="dz" data-pid="${esc(it.p.id)}" data-slide="0" style="--dw:${W};--dh:${H}"></div>`:"")+`<span class="ld">No se pudieron cargar las imágenes</span>`}
   const dz=D?`<div class="dz" data-pid="${esc(it.p.id)}" data-slide="0" style="--dw:${W};--dh:${H}" role="img" aria-label="${esc(it.p.title||"Pieza")}"></div>`:`<div style="aspect-ratio:4/5;display:grid;place-items:center" class="hint">Sin diseño</div>`;
   if(v==="calor"||v==="foco")return dz+`<span class="ld">Cargando…</span>`;
+  if(v==="guias")return dz+(typeof mirGuiaCapa==="function"?mirGuiaCapa((R&&R.el)||[],(R&&R.w)||W,(R&&R.h)||H):"");
   if(v==="orden"&&R&&R.fx&&R.fx.length){const r=Math.max(18,Math.min(R.w,R.h)*.034);return dz+`<svg class="ord" viewBox="0 0 ${R.w} ${R.h}" aria-hidden="true"><polyline class="ln" points="${R.fx.map(f=>f.join(",")).join(" ")}" stroke-width="${(r*.18).toFixed(1)}" stroke-dasharray="${Math.round(r*.5)} ${Math.round(r*.45)}"/>${R.fx.map((f,i)=>`<circle cx="${f[0]}" cy="${f[1]}" r="${Math.round(r)}" stroke-width="${(r*.16).toFixed(1)}"/><text x="${f[0]}" y="${f[1]}" font-size="${Math.round(r*1.05)}">${i+1}</text>`).join("")}</svg>`}
   return dz}
 function mirCard(c,it){const v=S.mirVista||"diseno",sm=it.L.semaforo||[];
   return `<button class="dx-pc" data-act="miradaVer" data-id="${esc(it.p.id)}"><div class="dx-fig ${v==="orden"?"dim":""}"><span class="dx-sc" style="--scc:${mirCol(it.best)}" title="Puntaje de atención">${it.best??"—"}</span>${it.pb!=null?`<span class="dx-abt">A/B · ${it.pb>=it.pa?"+":""}${it.pb-it.pa}</span>`:""}${mirFig(c,it,v)}</div>
-   <span class="nm">${esc(it.p.title||"Sin título")}</span><span class="mt"><span class="dx-dots">${sm.map(s=>`<i style="background:${s.estado==="bien"?"var(--ok)":s.estado==="regular"?"var(--warn)":"var(--bad)"}" title="${esc(s.nombre)}: ${s.despues??s.antes} de 100"></i>`).join("")}</span>${esc(it.L.formato||"")}${it.at?" · "+esc(fmtTs(it.at)):""}${it.uso?" · ajustada en uso":""}</span></button>`}
+   <span class="nm">${esc(it.p.title||"Sin título")}</span><span class="mt"><span class="dx-dots">${sm.map(s=>`<i style="background:${s.estado==="bien"?"var(--ok)":s.estado==="regular"?"var(--warn)":"var(--bad)"}" title="${esc(s.nombre)}: ${s.despues??s.antes} de 100"></i>`).join("")}</span>${esc(it.L.formato||"")}${it.at?" · "+esc(fmtTs(it.at)):""}${it.uso?" · ajustada en uso":""}${(()=>{const R=it.a[it.uso?"b":"a"]||it.a.a;if(!R||!R.el||!R.el.length||typeof mirRevisar!=="function")return "";const n=mirRevisar(R.el,R.w||1080,R.h||1350).length;return n?` · <span class="dx-mg bad">${n} fuera de margen</span>`:` · <span class="dx-mg">Márgenes ✓</span>`})()}</span></button>`}
 const mirVsel=(cur,act)=>`<div class="dx-vsel" role="group" aria-label="Vista">${MIR_DX_VISTAS.map(([k,l])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
-const MIR_VLEY={diseno:"La pieza tal como está ahora.",calor:"Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí.",orden:"Los números son el orden en que la mirada recorre la pieza en los primeros 3 segundos.",foco:"Lo iluminado es lo que la gente alcanza a ver; lo oscuro, casi nadie lo ve."};
+const MIR_VLEY={guias:"El marco punteado son los 60 px de margen; las franjas rayadas se cortan en la cuadrícula del perfil. En rojo, lo que se sale.",diseno:"La pieza tal como está ahora.",calor:"Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí.",orden:"Los números son el orden en que la mirada recorre la pieza en los primeros 3 segundos.",foco:"Lo iluminado es lo que la gente alcanza a ver; lo oscuro, casi nadie lo ve."};
 function mirHist(it){const h=Array.isArray(it.a.hist)&&it.a.hist.length?it.a.hist:[{at:it.a.at,rid:it.a.rid,pa:it.pa,pb:it.pb}];return h.filter(e=>e&&e.at)}
 function mirWeeks(items){const all=items.flatMap(it=>mirHist(it).map(e=>({at:e.at,s:e.pb!=null&&e.pa!=null?Math.max(e.pa,e.pb):e.pa}))).filter(e=>e.s!=null);if(!all.length)return [];
   const wk=t=>{const d=new Date(t-6*3600e3);const w=(d.getUTCDay()+6)%7;return new Date(d.getTime()-w*864e5).toISOString().slice(0,10)};const m=new Map();for(const e of all){const k=wk(e.at);const o=m.get(k)||[];o.push(e.s);m.set(k,o)}
@@ -4588,7 +4692,7 @@ function viewMirRec(c){const its=mirItems(),g=mirGate(c,"Recomendaciones","bulb"
   recs.sort((a,b)=>b.w-a.w);
   return dxHero("Recomendaciones","bulb",recs.length?`${recs.length} ${recs.length===1?"cambio sube":"cambios suben"} la atención en las próximas piezas`:"Las piezas medidas no muestran problemas que se repitan",`Salen de comparar todas las piezas medidas de ${c.name}.`)
    +(recs.length?`<div class="dx-recs">${recs.map(r=>`<article class="dx-rec"><span class="ix">${ic(r.ic)}</span><h3>${esc(r.t)}</h3><p>${esc(r.p)}</p>${r.imp?`<span class="imp">${esc(r.imp)}</span>`:""}<div class="ev">${r.its.slice(0,6).map(it=>`<button class="chip" data-act="miradaVer" data-id="${esc(it.p.id)}">${esc(String(it.p.title||"Pieza").slice(0,26))}</button>`).join("")}</div></article>`).join("")}</div>`:emptyBox("Todo en orden","El logo, el titular y el botón se ven bien en las piezas medidas."))}
-function dxMount(){const c=document.getElementById("dx-cmp");if(!c||c.dataset.b)return;c.dataset.b="1";let drag=false;
+function dxMount(){dxRaceMount();const c=document.getElementById("dx-cmp");if(!c||c.dataset.b)return;c.dataset.b="1";let drag=false;
   const put=x=>{x=Math.max(0,Math.min(100,x));c.style.setProperty("--cut",x.toFixed(1)+"%");c.setAttribute("aria-valuenow",Math.round(x))};
   const set=e=>{const r=c.getBoundingClientRect();put((e.clientX-r.left)/r.width*100)};
   c.addEventListener("pointerdown",e=>{drag=true;try{c.setPointerCapture(e.pointerId)}catch(_){}set(e)});c.addEventListener("pointermove",e=>{if(drag)set(e)});c.addEventListener("pointerup",()=>drag=false);c.addEventListener("pointercancel",()=>drag=false);
@@ -7563,6 +7667,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const el=e.target;
+  if(el.dataset&&el.dataset.escauto!=null){const v=el.checked;escRespSave(d=>{d.auto=v},v?"Listo: los comentarios nuevos de Instagram se contestan solos":"Respuesta automática apagada");return}
   if(el.dataset&&el.dataset.escdias!=null){const v=+el.value;escRespSave(d=>{d.dias=v},"Listo: los comentarios salen de la lista a los "+v+" días");return}
   if(el.dataset?.voice){const [n,f]=el.dataset.voice.split(":");S.voiceDraft={...(S.voiceDraft||{}),[n]:{...((S.voiceDraft||{})[n]||{}),[f]:el.value}};render();return}
   if(el.id==="hw-legal"){S.drafts["hw-legal"]=el.value;render();return}

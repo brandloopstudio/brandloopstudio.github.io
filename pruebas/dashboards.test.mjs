@@ -58,3 +58,8 @@ M.S.escResp={ok:{a:Date.now()},dias:30};const hc2=M.views.viewEscCom(c);M.S.escC
 test("los respondidos pasan a su propia lista y el plazo de la lista se puede cambiar",()=>{
   assert.match(hc2,/2 comentarios esperan respuesta/);assert.match(hc2,/pregunta viejo/);assert.doesNotMatch(hc2,/pregunta a»/);
   assert.match(hc3,/pregunta a»/);assert.match(hc3,/Respondido/);assert.doesNotMatch(hc3,/pregunta b»/)});
+M.S.escucha={menciones:[cm("s","2026-12-12",{rc:"Hola",rm:"Hola",auto:{at:1,ok:true}}),cm("e","2026-12-12",{rc:"Hola",auto:{at:1,ok:false,error:"sin permiso"}})],competencia:[],hasta:"2026-12-13"};
+M.S.escResp={ok:{},dias:14,auto:true};M.S.escCmTab="done";const ha=M.views.viewEscCom(c);M.S.escCmTab="pend";const hb=M.views.viewEscCom(c);
+test("los que se respondieron solos pasan a Respondidos y los que fallaron lo dicen",()=>{
+  assert.match(ha,/Se respondió solo en el comentario/);assert.match(ha,/pregunta s»/);assert.doesNotMatch(ha,/pregunta e»/);
+  assert.match(hb,/No se pudo responder solo/);assert.match(hb,/data-escauto checked/);assert.match(hb,/1 comentario espera respuesta/)});

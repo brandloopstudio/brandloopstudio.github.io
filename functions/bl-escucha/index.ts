@@ -13,7 +13,7 @@
 // Regla de Brandloop: nada inventado. Cada mención tiene enlace y fecha; lo que no se pudo revisar se dice.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { crearRevision } from "../_shared/revision.ts";
-import { alertas, alertasNuevas, nombreEn, sov, textoAlerta, NIVEL } from "./nucleo.ts";
+import { alertas, alertasNuevas, nombreEn, sov, textoAlerta, NIVEL, paraResponder } from "./nucleo.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const A_KEY = Deno.env.get("ANTHROPIC_API_KEY") || "";
@@ -21,6 +21,7 @@ const API_VERSION = Deno.env.get("BL_API_VERSION") || "2026-10-21";
 const C_MODEL = Deno.env.get("BL_ESCUCHA_MODEL") || "claude-haiku-5-5";          // clasificar: muchas menciones, barato
 const R_MODEL = Deno.env.get("BL_ESCUCHA_REDES_MODEL") || "claude-sonnet-5-5";   // buscar en redes con web_search
 const AGENT_KEY = Deno.env.get("AGENT_KEY") || "";
+const WINDSOR_KEY = Deno.env.get("WINDSOR_API_KEY") || "";                  // respuesta automática en Instagram (acciones de Windsor)
 const PRIMERA_DIAS = Number(Deno.env.get("BL_ESCUCHA_PRIMERA_DIAS") || 183);    // la primera vez: seis meses
 const ESPERA_H = Number(Deno.env.get("BL_ESCUCHA_ESPERA_H") || 6);              // una corrida pedida desde la app cada 6 h
 const REDES = (Deno.env.get("BL_ESCUCHA_REDES") || "1") !== "0";
@@ -181,26 +182,48 @@ async function propios(cid: string, desde: string) {
   if (!pg?.token) return res;
   const t0 = Date.parse(desde + "T00:00:00Z");
   try {
-    const d = await gget(`${G}/${pg.id}/posts?fields=id,message,created_time,permalink_url,comments.limit(50).filter(stream){id,message,created_time,permalink_url}&since=${Math.floor(t0 / 1000)}&limit=25&access_token=${encodeURIComponent(pg.token)}`);
+    const d = await gget(`${G}/${pg.id}/posts?fields=id,message,created_time,permalink_url,comments.limit(50).filter(stream){id,message,created_time,permalink_url,from{id}}&since=${Math.floor(t0 / 1000)}&limit=25&access_token=${encodeURIComponent(pg.token)}`);
     let n = 0;
     for (const p of d.data || []) for (const c of p.comments?.data || []) {
-      if (!c.message || Date.parse(c.created_time) < t0) continue; n++;
+      if (!c.message || Date.parse(c.created_time) < t0 || c.from?.id === pg.id) continue; n++;
       res.items.push({ url: c.permalink_url || p.permalink_url || "", fecha: dkey(new Date(c.created_time)), titulo: "", texto: String(c.message).slice(0, 600), medio: pg.name, canal: "facebook", formato: "comentario", origen: "propio", sobre: String(p.message || "").slice(0, 140), cid_meta: c.id, consulta: "comentarios en la página de la marca" });
     }
     res.facebook = { estado: "revisado", nota: `Comentarios en las publicaciones de la página ${pg.name} (${n} desde ${desde}).` };
   } catch (e) { res.facebook = { estado: "sin_permiso", nota: `Meta no dejó leer los comentarios de la página: ${(e as Error).message}. Hay que volver a conectar Facebook con el permiso de leer comentarios.` }; }
   if (pg.ig) {
     try {
-      const d = await gget(`${G}/${pg.ig}/media?fields=id,caption,timestamp,permalink,comments.limit(50){id,text,timestamp}&limit=25&access_token=${encodeURIComponent(pg.token)}`);
+      const d = await gget(`${G}/${pg.ig}/media?fields=id,caption,timestamp,permalink,comments.limit(50){id,text,timestamp,username}&limit=25&access_token=${encodeURIComponent(pg.token)}`);
       let n = 0;
       for (const p of d.data || []) for (const c of p.comments?.data || []) {
-        if (!c.text || Date.parse(c.timestamp) < t0) continue; n++;
-        res.items.push({ url: p.permalink || "", fecha: dkey(new Date(c.timestamp)), titulo: "", texto: String(c.text).slice(0, 600), medio: "@" + (pg.igUser || "instagram"), canal: "instagram", formato: "comentario", origen: "propio", sobre: String(p.caption || "").slice(0, 140), cid_meta: c.id, consulta: "comentarios en Instagram de la marca" });
+        if (!c.text || Date.parse(c.timestamp) < t0 || (pg.igUser && c.username === pg.igUser)) continue; n++;
+        res.items.push({ url: p.permalink || "", fecha: dkey(new Date(c.timestamp)), titulo: "", texto: String(c.text).slice(0, 600), medio: "@" + (pg.igUser || "instagram"), canal: "instagram", formato: "comentario", origen: "propio", sobre: String(p.caption || "").slice(0, 140), cid_meta: c.id, cuenta: pg.ig, consulta: "comentarios en Instagram de la marca" });
       }
       res.instagram = { estado: "revisado", nota: `Comentarios en las publicaciones de @${pg.igUser || "la cuenta"} (${n} desde ${desde}).` };
     } catch (e) { res.instagram = { estado: "sin_permiso", nota: `Meta no dejó leer los comentarios de Instagram: ${(e as Error).message}. Hay que volver a conectar con el permiso de comentarios de Instagram.` }; }
   } else res.instagram = { estado: "no_conectado", nota: "La página conectada no tiene una cuenta de Instagram de empresa." };
   return res;
+}
+
+// ---------- 3b) responder solo en Instagram (acciones de Windsor) ----------
+// Se enciende por marca en Comentarios (clients/<marca>/docs/escresp → auto). Usa la llave de Windsor de Brandloop
+// (secreto WINDSOR_API_KEY) y la cuenta de Instagram que la marca conectó. Facebook no tiene esta acción en Windsor.
+async function windsor(connector: string, account: string, action: string, params: Record<string, unknown>) {
+  const r = await fetch(`https://connectors.windsor.ai/${connector}/actions?api_key=${encodeURIComponent(WINDSOR_KEY)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ account, action, params }), signal: AbortSignal.timeout(25000) }).catch((e) => ({ ok: false, status: 0, json: async () => ({ error: String(e) }) } as any));
+  const d: any = await r.json().catch(() => ({}));
+  if (!r.ok || d?.error) throw new Error(String(d?.error?.message || d?.error || d?.detail || `Windsor respondió ${r.status}`).slice(0, 160));
+  return d;
+}
+async function responderSolo(cid: string, nuevas: any[], hoy: Date) {
+  const out = { enviadas: 0, errores: 0, ultimoError: "" };
+  if (!WINDSOR_KEY) return out;
+  const cfg = await getDoc(`clients/${cid}/docs/escresp`).catch(() => null);
+  if (!cfg?.auto) return out;
+  for (const m of nuevas.filter((x) => paraResponder(x, hoy)).slice(0, 25)) {
+    try { await windsor("instagram", String(m.cuenta), "reply_to_comment", { comment_id: m.cid_meta, message: String(m.c.rc).slice(0, 2200) }); m.c.auto = { at: Date.now(), ok: true }; out.enviadas++; }
+    catch (e) { m.c.auto = { at: Date.now(), ok: false, error: String((e as Error).message).slice(0, 160) }; out.errores++; out.ultimoError = m.c.auto.error; }
+    await sleep(400);
+  }
+  return out;
 }
 
 // ---------- 4) clasificar con Claude ----------
@@ -309,12 +332,14 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
       // sin señal de país: si la marca está en un solo país, es de ese país; si está en varios, se guarda sin país (sale en «Todos»)
       if (!paises.length && isos.size === 1) paises.push(principal);
       nuevas.push({ id: "m" + await hash(m.url + (m.cid_meta || "")), fecha: m.fecha, titulo: m.titulo, texto: (m.texto || m.titulo || "").slice(0, 500), url: m.url, medio: m.medio, paises, origen: propio ? "propio" : "organico", canal: m.canal, formato: m.formato,
-        ...(m.cid_meta ? { cid_meta: m.cid_meta, sobre: m.sobre } : {}),
+        ...(m.cid_meta ? { cid_meta: m.cid_meta, sobre: m.sobre, ...(m.cuenta ? { cuenta: m.cuenta } : {}) } : {}),
         traza: propio ? "Comentario en la cuenta de la marca (Meta)" : m.consulta === "búsqueda pública en redes" ? "Búsqueda pública en redes" : `Google Noticias «${m.consulta}»`,
         c: { sentimiento: x.sentimiento, riesgo: x.riesgo, asunto: x.asunto, emocion: x.emocion, resumen: x.resumen, responder: propio && !!x.responder,
           ...(propio && x.responder ? { duda: !!x.duda, rc: String(x.resp_comentario || "").slice(0, 400), rm: String(x.resp_mensaje || "").slice(0, 900) } : {}) } });
     }
   }
+  // respuesta automática: solo comentarios nuevos de Instagram, de los últimos 3 días, que esperan respuesta y no son de riesgo alto
+  const auto = await responderSolo(cid, nuevas, hoy); 
   const corte = dkey(new Date(hoy.getTime() - 366 * 864e5));
   let menciones = [...nuevas, ...(prev?.menciones || []).map((m: any) => { const { calidad, ...r } = m; return r; })].filter((m) => m.fecha >= corte).sort((a, z) => z.fecha.localeCompare(a.fecha));
   const prop = menciones.filter((m) => m.origen === "propio"); if (prop.length > MAX_PROPIOS) { const fuera = new Set(prop.slice(MAX_PROPIOS).map((m) => m.id)); menciones = menciones.filter((m) => !fuera.has(m.id)); }

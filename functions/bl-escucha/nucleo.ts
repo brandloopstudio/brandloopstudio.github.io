@@ -124,3 +124,10 @@ export function textoAgente(doc: any, marca: string, hasta: string) {
   else L.push("No hubo menciones en los últimos 30 días.");
   return L.filter(Boolean).join("\n\n");
 }
+
+// Respuesta automática: solo comentarios de Instagram en la cuenta de la marca, de los últimos 3 días,
+// que esperan respuesta, traen borrador y no son de riesgo alto (esos esperan revisión de una persona).
+export function paraResponder(m: any, hoy: Date) {
+  return m.origen === "propio" && m.canal === "instagram" && !!m.cid_meta && !!m.cuenta && !!m.c?.responder && !!m.c?.rc && m.c?.riesgo !== "alto"
+    && Date.parse(m.fecha + "T12:00:00Z") >= hoy.getTime() - 3 * 864e5;
+}
