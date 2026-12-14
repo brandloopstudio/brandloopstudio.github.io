@@ -1503,19 +1503,16 @@ html.of-open,html.of-open body{overflow:hidden}
 .dx-race-rows{margin:0 -4px}
 .dx-race-row{background:transparent!important;border:0!important;border-radius:14px;box-shadow:none!important;grid-template-columns:34px minmax(0,1fr) 72px 62px;padding:0 14px}
 .dx-race-row::after{content:"";position:absolute;left:14px;right:14px;bottom:-4px;border-bottom:1px solid var(--line)}
-.dx-race-row:not(.yo){--fc:color-mix(in srgb,var(--fg) 62%,transparent)!important}
 .dx-race-row.yo{background:linear-gradient(90deg,color-mix(in srgb,var(--bc,var(--accent)) 12%,transparent),transparent 80%)!important}
 .dx-race-row.yo::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--bc,var(--accent))}
 .dx-race-row.yo::after{display:none}
 .dx-race-rk{font:600 15px var(--display);letter-spacing:.02em;color:color-mix(in srgb,var(--fg) 38%,transparent)}
 .dx-race-row.yo .dx-race-rk{color:var(--bc,var(--accent));font-weight:800}
-.dx-race-av{width:26px;height:26px;border-radius:8px;font-size:12px;color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
 .dx-race-row.yo .dx-race-av{color:#fff;background:linear-gradient(135deg,var(--bc2,var(--bc,var(--accent))),var(--bc,var(--accent)))}
 .dx-race-nm b{font-size:14.5px}
 .dx-race-row:not(.yo) .dx-race-nm b{font-weight:600;color:color-mix(in srgb,var(--fg) 82%,transparent)}
 .dx-race-nm em{color:var(--bc,var(--accent));background:color-mix(in srgb,var(--bc,var(--accent)) 14%,transparent)}
 .dx-race-bar{height:10px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
-.dx-race-row:not(.yo) .dx-race-bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--fg) 18%,transparent),color-mix(in srgb,var(--fg) 40%,transparent))}
 .dx-race-row.yo .dx-race-bar i{background:linear-gradient(90deg,var(--bc2,var(--bc,var(--accent))),var(--bc,var(--accent)));box-shadow:0 0 14px -2px color-mix(in srgb,var(--bc,var(--accent)) 60%,transparent)}
 .dx-race-pc{font-size:26px;font-weight:700}
 .dx-race-row.yo .dx-race-pc{color:var(--bc,var(--accent));font-weight:800}
@@ -1526,6 +1523,8 @@ html.of-open,html.of-open body{overflow:hidden}
 .dx-feed li{grid-template-columns:40px minmax(0,1fr) auto}
 .dx-open{align-self:center;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel,var(--card));color:var(--fg);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}.dx-open svg{width:14px;height:14px}.dx-open:hover{border-color:var(--accent);color:var(--accent)}
 @media (max-width:620px){.dx-open span{display:none}.dx-open{padding:7px}}
+.dx-race-av{width:26px;height:26px;border-radius:8px;font-size:12px;color:var(--fc);background:color-mix(in srgb,var(--fc) 14%,transparent)}
+.dx-race-row:not(.yo) .dx-race-bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 45%,transparent),var(--fc))}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a3a0a"/><stop offset=".55" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs></svg>
@@ -4417,7 +4416,7 @@ function dxWeekChart(wk){if(!wk.some(x=>x.n))return `<p class="hint">Sin mencion
   const bars=wk.map((x,i)=>{const o=x.n-x.pos-x.neg,X=pl+i*bw+bw*.2,w=bw*.6;let top=H-pb;const seg=(v,col,r)=>{if(!v)return "";const h=y(v);top-=h;return `<rect x="${X.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,h-1.5).toFixed(1)}" rx="${r}" fill="${col}"/>`};const lab=dxDay(x.a);
     return `<g class="wk" ${dxTip(`<b>Semana del ${esc(lab)}</b>${x.n} menciones · ${x.pos} positivas · ${x.neg} negativas`)}><rect class="hit" x="${(pl+i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H-pb}" rx="8"/>${seg(x.neg,"var(--bad)",2)}${seg(o,"var(--faint)",2)}${seg(x.pos,"var(--ok)",4)}${x.n?`<text x="${(X+w/2).toFixed(1)}" y="${(H-pb-y(x.n)-6).toFixed(1)}" text-anchor="middle" style="fill:var(--fg);font-weight:700">${x.n}</text>`:""}${wk.length<=6||i%2===wk.length%2?"":`<text x="${(X+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(lab)}</text>`}</g>`}).join("");
   return `<svg class="dx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Menciones por semana y por sentimiento">${grid}<line class="ax" x1="${pl}" x2="${W}" y1="${H-pb}" y2="${H-pb}"/>${bars}</svg><div class="dx-lg"><span><i style="background:var(--ok)"></i>Positivas</span><span><i style="background:var(--faint)"></i>Neutrales o mixtas</span><span><i style="background:var(--bad)"></i>Negativas</span></div>`}
-const DX_RIV=["#5b6b82","#7d8ba0","#9aa6b8","#b7c0cd","#4a5568"];
+const DX_RIV=["#2f4b7c","#1f7a75","#7a4e7e","#b5654a","#5f7a3a"];
 function escShares(x,c){const sv=escSov(x.men,x.riv,x.hasta,c.name),prev=escSov(x.men,x.riv,dxAdd(x.hasta,-30),c.name);
   return sv.filas.map(f=>{const i=f.propia?-1:x.riv.findIndex(r=>r.nombre===f.nombre),p=prev.filas.find(g=>g.nombre===f.nombre);return {...f,col:f.propia?"var(--bc,var(--accent))":DX_RIV[i%DX_RIV.length],d:prev.total&&p?Math.round(f.pct-p.pct):null}})}
 function dxSovBar(rows){const t=rows.reduce((a,r)=>a+r.n,0);if(!t)return `<p class="hint">Sin menciones en prensa y sitios de la marca ni de su competencia en 30 días.</p>`;
