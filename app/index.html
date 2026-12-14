@@ -3962,18 +3962,20 @@ ${st.desc}
 
 ${DZ_ANTI_AI}
 
-${slides>1?`CARRUSEL: la 1 es el gancho (con "Desliza →" pequeño), la última cierra con el CTA. Mismo sistema en todas (fondo, márgenes, numeración "01 / 0${slides}"), pero cada una con su propia visualización.`:""}
+${slides>1?`CARRUSEL: la 1 es el gancho, la última cierra con el CTA. Mismo sistema en todas (fondo, márgenes), pero cada una con su propia visualización. Sin textos chiquitos: nada de numeración de lámina, "Desliza", encabezados de serie ni pies de página.`:""}
 
 FORMATO TÉCNICO (obligatorio)
 - Cada diapositiva es UN <div> raíz con style="width:1080px;height:${H}px;position:relative;overflow:hidden;…" y todo dentro, con estilos EN LÍNEA. Puedes usar SVG en línea.
 - Prohibido: <script>, eventos on*, <iframe>, <link>, @import, URLs externas, emojis. Texto mínimo 18px.
 
 COMPOSICIÓN (obligatorio, son reglas de la marca)
-- Margen: deja entre 60 y 100 px libres en los cuatro bordes. Ningún texto, logo, botón ni foto recortada toca ese margen (solo un fondo de color o textura puede llegar al borde).
+- Margen: deja entre 60 y 100 px libres en los cuatro bordes. Ningún texto, logo ni botón toca ese margen. La única excepción es la imagen u objeto principal: puede salir por un borde (sangrado), como en las referencias de la marca.
 - Zona segura del perfil: el titular, el logo y cualquier rostro van dentro del cuadro central de 1080×1080 px. ${H===1440?"En 3:4 deja 180 px":"En 4:5 deja 135 px"} arriba y abajo sin titular, logo ni rostros.
 - Nunca pongas texto encima de una imagen, foto, mockup o personaje. Cada texto va en su propio espacio, separado de la imagen por al menos 40 px.
 - Ordena todo en una retícula clara: bloques alineados, aire parejo entre ellos y nada amontonado.
 - Aprovecha todo el espacio: nada de huecos grandes vacíos ni texto arriba con la mitad de la pieza en blanco. La imagen y los textos llenan la pieza de forma pareja.
+- Escala de las referencias de la marca: el titular es grande y ocupa un bloque amplio (2 a 4 líneas cortas, con una palabra clave en el color principal); la imagen u objeto principal también es grande y ocupa su propia zona, a un lado o abajo del texto; el logo va pequeño arriba o abajo.
+- Ningún espacio vacío dentro del margen puede pasar de ${Math.round(mirComp().hueco_max*100)} % del área útil.
 
 COLOR (obligatorio): toda la pieza usa la paleta de ${c.name}: principal ${brandColors(c).P}, profundo ${brandColors(c).D}${brandColors(c).pal.length>2?", acentos "+brandColors(c).pal.slice(2).join(", "):""}, y sus tintes/sombras. Ningún color ajeno a la marca.
 

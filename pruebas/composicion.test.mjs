@@ -23,3 +23,7 @@ test("marca el hueco grande: texto arriba y media pieza vacía",()=>{
   const lleno=[...vacio,{rol:"imagen",caja:[80,460,920,740]}];
   assert.ok(M.mirHueco(vacio,1080,1350)>0.5);assert.ok(M.mirHueco(lleno,1080,1350)<0.2);
   assert.ok(M.mirRevisar(vacio,1080,1350).some(x=>x.tipo==="hueco"));assert.ok(!M.mirRevisar(lleno,1080,1350).some(x=>x.tipo==="hueco"))});
+test("composicion.json trae un límite de huecos medido y razonable",()=>{
+  const j=JSON.parse(readFileSync(new URL("../app/composicion.json",import.meta.url),"utf8"));
+  assert.ok(j.piezas>=10);assert.ok(j.reglas.hueco_max>=0.05&&j.reglas.hueco_max<=0.3);
+  assert.ok(!/Desliza →|numeración "01/.test(a.slice(a.indexOf("CARRUSEL:"),a.indexOf("CARRUSEL:")+400)),"el carrusel no pide textos chiquitos")});
