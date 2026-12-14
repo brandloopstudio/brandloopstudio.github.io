@@ -76,3 +76,14 @@ test("la entrega de alerta cita las menciones reales con su enlace", () => {
   assert.match(t, /## Para tu revisión/);
   for (const x of men) assert.ok(t.includes(x.url));
 });
+
+test("respuesta automática: solo comentarios recientes de Instagram con borrador y sin riesgo alto", () => {
+  const hoy = new Date("2026-12-14T15:00:00Z");
+  const base = { origen: "propio", canal: "instagram", cid_meta: "1", cuenta: "178", fecha: "2026-12-13", c: { responder: true, rc: "¡Hola!", riesgo: "bajo" } };
+  assert.equal(N.paraResponder(base, hoy), true);
+  assert.equal(N.paraResponder({ ...base, canal: "facebook" }, hoy), false);
+  assert.equal(N.paraResponder({ ...base, c: { ...base.c, riesgo: "alto" } }, hoy), false);
+  assert.equal(N.paraResponder({ ...base, c: { ...base.c, rc: "" } }, hoy), false);
+  assert.equal(N.paraResponder({ ...base, fecha: "2026-12-01" }, hoy), false);
+  assert.equal(N.paraResponder({ ...base, origen: "organico" }, hoy), false);
+});
