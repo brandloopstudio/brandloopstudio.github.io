@@ -146,9 +146,32 @@ body:has(#apbar) #loopi{right:330px}
 #loopi .lp-fabin{display:flex;flex-direction:column;align-items:center;animation:lpFloat 4.2s ease-in-out infinite;transform-origin:50% 100%;transition:transform .4s var(--lp-ease)}
 #loopi .lp-fab:hover .lp-fabin{animation:lpWave .9s cubic-bezier(.3,1.3,.5,1)}
 #loopi.is-open .lp-fabin{animation:none;transform:scale(.9)}
-#loopi .lp-fabbot{width:76px;height:auto;display:block;filter:drop-shadow(0 0 1px rgba(255,180,110,.55)) drop-shadow(0 10px 12px rgba(20,8,0,.35)) drop-shadow(0 0 16px rgba(255,122,26,.28))}
+#loopi .lp-fab{width:104px;height:118px;justify-content:flex-end}
+#loopi .lp-fabin{position:relative}
+#loopi .lp-fabbot{width:auto;height:80px;max-width:104px;object-fit:contain;display:block;filter:drop-shadow(0 0 1px rgba(255,180,110,.55)) drop-shadow(0 10px 12px rgba(20,8,0,.35)) drop-shadow(0 0 16px rgba(255,122,26,.28))}
 #loopi .lp-fab .lp-halo{width:42px;margin-bottom:-3px;animation:lpHalo 4.2s ease-in-out infinite}
 #loopi .lp-floor{width:50px;height:9px;margin-top:-3px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,98,10,.45),rgba(242,98,10,0));animation:lpFloor 4.2s ease-in-out infinite}
+#loopi .lp-fabbot.lp-pop{animation:lpPop .5s var(--lp-ease)}
+#loopi[data-idle="work"] .lp-fabbot{height:74px}#loopi[data-idle="think"] .lp-fabbot{height:86px}#loopi[data-idle="eureka"] .lp-fabbot{height:94px}
+#loopi[data-idle="eureka"] .lp-fab .lp-halo{opacity:0;width:0;margin:0}#loopi .lp-fab .lp-halo{transition:opacity .25s}
+#loopi[data-idle="work"] .lp-fabin{animation:lpFloat 4.2s ease-in-out infinite,lpTypeS .2s ease-in-out infinite alternate}
+#loopi[data-idle="think"] .lp-fabin{animation:lpRock 1.8s ease-in-out infinite}
+#loopi[data-idle="jump"] .lp-fabin{animation:lpJump .75s cubic-bezier(.3,1.4,.5,1) 2}
+#loopi[data-idle="eureka"] .lp-fabin{animation:lpHop .6s cubic-bezier(.3,1.5,.5,1)}
+#loopi .lp-fab:hover .lp-fabin{animation:lpWave .9s cubic-bezier(.3,1.3,.5,1)!important}
+#loopi .lp-fabcloud{position:absolute;right:-8px;top:2px;display:flex;gap:3px;padding:5px 7px;border-radius:999px;background:var(--panel,#fff);box-shadow:0 4px 12px -4px rgba(60,20,0,.35);opacity:0;transform:translateY(5px) scale(.7);transition:opacity .3s var(--lp-ease),transform .3s var(--lp-ease)}
+#loopi .lp-fabcloud i{width:5px;height:5px;border-radius:50%;background:var(--lp-o);animation:lpDot 1.1s ease-in-out infinite}#loopi .lp-fabcloud i:nth-child(2){animation-delay:.15s}#loopi .lp-fabcloud i:nth-child(3){animation-delay:.3s}
+#loopi[data-idle="think"] .lp-fabcloud{opacity:1;transform:none}
+#loopi .lp-fabburst{position:absolute;left:50%;top:30%;width:0;height:0}
+#loopi .lp-fabburst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:2px;background:var(--lp-g);opacity:0}
+#loopi .lp-fabburst i:nth-child(even){background:var(--lp-o2);border-radius:50%}
+#loopi[data-idle="eureka"] .lp-fabburst i{animation:lpBurstS .9s var(--lp-ease) .15s forwards}
+#loopi .lp-fabburst i:nth-child(1){--a:-150deg}#loopi .lp-fabburst i:nth-child(2){--a:-90deg}#loopi .lp-fabburst i:nth-child(3){--a:-30deg}#loopi .lp-fabburst i:nth-child(4){--a:30deg}#loopi .lp-fabburst i:nth-child(5){--a:90deg}#loopi .lp-fabburst i:nth-child(6){--a:150deg}
+#loopi .lp-say2{position:absolute;right:calc(100% - 4px);top:22px;white-space:nowrap;background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px 999px 4px 999px;box-shadow:0 10px 26px -10px rgba(20,12,8,.4);opacity:0;transform:translateX(8px) scale(.92);filter:blur(3px);transition:opacity .35s var(--lp-ease),transform .35s var(--lp-ease),filter .35s var(--lp-ease);pointer-events:none}
+#loopi .lp-say2.on{opacity:1;transform:none;filter:none}
+#loopi .lp-fab:hover~.lp-say2,#loopi.is-open .lp-say2{opacity:0}
+@keyframes lpTypeS{from{translate:0 0}to{translate:0 1.5px}}
+@keyframes lpBurstS{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-44px) scale(1)}}
 @keyframes lpWave{0%{transform:none}25%{transform:rotate(-8deg) translateY(-4px)}55%{transform:rotate(6deg) translateY(-2px)}100%{transform:none}}
 @keyframes lpFloor{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.8);opacity:.6}}
 #loopi .lp-halo{overflow:visible;filter:drop-shadow(0 0 5px rgba(255,140,30,.65))}
@@ -256,7 +279,7 @@ body:has(#apbar) #loopi{right:330px}
 @keyframes lpPop{0%{transform:translateY(10px) scale(.9);filter:blur(3px);opacity:.4}100%{transform:none;filter:none;opacity:1}}
 @keyframes lpIn{0%{opacity:0;transform:translateY(10px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes lpDot{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-5px);opacity:1}}
-@media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fab{width:68px}#loopi .lp-fabbot{width:62px}#loopi .lp-fab .lp-halo{width:34px}
+@media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fab{width:86px;height:100px}#loopi .lp-fabbot{height:66px}#loopi[data-idle="work"] .lp-fabbot{height:60px}#loopi[data-idle="think"] .lp-fabbot{height:72px}#loopi[data-idle="eureka"] .lp-fabbot{height:78px}#loopi .lp-fab .lp-halo{width:34px}#loopi .lp-say2{display:none}
  #loopi .lp-panel{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-width:none;height:min(86vh,680px)}#loopi .lp-tip{display:none}}
 @media (prefers-reduced-motion:reduce){#loopi *,#loopi,.lp-spot,.lp-fly,.lp-flytip{animation:none!important;transition:none!important}}
 `;
@@ -265,7 +288,7 @@ function build(){
   if(L.built)return;L.built=true;
   const st=document.createElement("style");st.id="loopi-css";st.textContent=CSS;document.head.appendChild(st);
   const r=document.createElement("div");r.id="loopi";r.className="lp-root";r.dataset.mood="joy";r.hidden=true;
-  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi"><span class="lp-fabin">${HALO}<img class="lp-fabbot" src="${IMG.jump}" alt="" width="224" height="234"></span><span class="lp-floor" aria-hidden="true"></span><span class="lp-tip" aria-hidden="true">¿Dudas? Pregúntame</span></button>
+  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi"><span class="lp-fabin">${HALO}<img class="lp-fabbot" src="${IMG.jump}" alt=""><span class="lp-fabcloud" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-fabburst" aria-hidden="true">${"<i></i>".repeat(6)}</span></span><span class="lp-floor" aria-hidden="true"></span><span class="lp-say2" aria-hidden="true"></span><span class="lp-tip" aria-hidden="true">¿Dudas? Pregúntame</span></button>
    <div class="lp-hello" hidden><button type="button" class="lp-hx" aria-label="Cerrar">×</button><b>Hola, soy Loopi.</b><span>Si no encuentras algo o no sabes para qué sirve una sección, pregúntame.</span></div>
    <section class="lp-panel" id="lp-panel" role="dialog" aria-label="Loopi, tu guía en Brandloop" hidden>
     <header class="lp-stage"><div class="lp-glow" aria-hidden="true"></div><div class="lp-botwrap"><div class="lp-motion">${HALO}<img class="lp-bot" src="${IMG.joy}" alt="Loopi"></div><div class="lp-burst" aria-hidden="true">${"<i></i>".repeat(8)}</div><div class="lp-cloud" aria-hidden="true"><i></i><i></i><i></i></div></div>
@@ -399,6 +422,16 @@ async function go(v,sel){
   if(sel&&v)spot(sel);
   setMood("joy")}
 
+/* ---------- Loopi nunca se queda quieto: hace cosas mientras espera ---------- */
+const IDLE=[["work",5200],["jump",2600],["think",4600],["eureka",3000],["jump",2400],["work",4200],["think",3600]];
+const LINES=["¿Buscas algo? Pregúntame","Te llevo a cualquier sección","Sé cómo se aprueba un post","Pregúntame qué hay de nuevo"];
+function setFab(p){const r=document.getElementById("loopi");if(!r)return;r.dataset.idle=p;const im=r.querySelector(".lp-fabbot");if(im&&!im.src.endsWith(IMG[p])){im.classList.remove("lp-pop");void im.offsetWidth;im.src=IMG[p];im.classList.add("lp-pop")}}
+function say2(t){const b=document.querySelector("#loopi .lp-say2");if(!b)return;b.textContent=t;b.classList.add("on");setTimeout(()=>b.classList.remove("on"),3600)}
+function idleStart(){if(L.idleT)return;let i=0,n=0;
+  const step=()=>{const r=document.getElementById("loopi");if(!r||r.hidden||L.open||document.hidden||calm()){if(r&&!L.open)setFab("jump");L.idleT=setTimeout(step,3000);return}
+    const [p,ms]=IDLE[i%IDLE.length];setFab(p);if(p==="eureka"&&n<4&&i>0&&r.querySelector(".lp-hello").hidden){say2(LINES[n%LINES.length]);n++}i++;L.idleT=setTimeout(step,ms)};
+  L.idleT=setTimeout(step,1600)}
+
 /* ---------- se llama al final de cada render() ---------- */
 function sync(){
   if(typeof S==="undefined")return;build();const r=document.getElementById("loopi");
@@ -406,7 +439,7 @@ function sync(){
   const show=!!c&&!S.gate&&!S.tour&&!S.uiTour;
   r.hidden=!show;if(!show){if(L.open)toggle(false);return}
   if(L.cid!==S.cid){L.cid=S.cid;L.msgs=[];if(L.ctl)L.ctl.abort()}
-  if(!L.shown){L.shown=true;if(!lg("bl-loopi-hello"))setTimeout(()=>{const h=r.querySelector(".lp-hello");if(h&&!L.open)h.hidden=false},1800)}
+  if(!L.shown){L.shown=true;idleStart();if(!lg("bl-loopi-hello"))setTimeout(()=>{const h=r.querySelector(".lp-hello");if(h&&!L.open)h.hidden=false},1800)}
 }
 window.loopiSync=sync;
 window.loopiGuide=()=>T.filter(t=>t.v&&avail(t)&&!/^¿/.test(t.t)).map(t=>{const w=where(t.v);return w&&w.ok?`- ${t.t} (${crumb(w)})`:null}).filter(Boolean).join("\n");
