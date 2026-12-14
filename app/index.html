@@ -1479,7 +1479,8 @@ const IC={
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
  logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/>',
- geo:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 7.5v6M7.5 10.5h6"/>'
+ geo:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 7.5v6M7.5 10.5h6"/>',
+ listen:'<path d="M5 9.5a7 7 0 0 1 14 0c0 3.2-2.2 4.4-3.4 5.6-.9.9-1 1.9-1.1 2.9a3 3 0 0 1-5.4 1.6"/><path d="M9 9.8a3 3 0 0 1 6 0c0 1.4-1.2 2-1.8 2.6"/><path d="M2.5 6.5L1 5M21.5 6.5L23 5"/>'
 };
 const ic=(n,cls="i")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const CHANNELS=["Web","Instagram","Facebook","LinkedIn","TikTok","Email"];
@@ -1494,7 +1495,7 @@ const VIEWS=[["home","Inicio","home"],["posts","Posts","posts"],["trends","Tende
 const GROUPS_ALL=[
   ["home","Inicio","home",[["home","Resumen"]]],
   ["mkt","Plan y estrategia","plan",[["plan","Plan 2027"],["strategy","Estrategia"],["funnel","Embudo de ventas"],["audience","Audiencia"],["compass","Brújula de marca"]]],
-  ["market","Mercado","trends",[["trends:sector","Tendencias del mercado"],["comp","Competencia"],["innovation","Oportunidades de negocio"],["geo","IA Search"]]],
+  ["market","Mercado","trends",[["trends:sector","Tendencias del mercado"],["comp","Competencia"],["escucha","Escucha social"],["innovation","Oportunidades de negocio"],["geo","IA Search"]]],
   ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["pauta","Estrategia de pauta"],["ads","Pauta"],["organic","Métricas orgánicas"],["trends:social","Tendencias en redes"],["mc","Masterclass"]]],
   ["ads","Campañas","ads",[["campaigns","Campañas y eventos"],["email","Email marketing"],["events","Eventos y asociaciones"]]],
   ["brandg","Marca","brand",[["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["docs","Documentos con la marca"],["prodstory","Historias por producto"],["web","Página web"],["people","Perfiles profesionales"]]],
@@ -1507,7 +1508,8 @@ const CLIENT_GROUPS=[
   ["mkt","Plan","plan",[["plan","Plan 2027"],["strategy","Estrategia"]]],
   ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["ads","Pauta"],["organic","Resultados en redes"],["mc","Masterclass"]]],
   ["ads","Campañas","ads",[["campaigns","Campañas y eventos"],["email","Email marketing"]]],
-  ["res","Visibilidad en IA","geo",[["geo","¿Las IA nos recomiendan?"]]]
+  ["res","Visibilidad en IA","geo",[["geo","¿Las IA nos recomiendan?"]]],
+  ["listen","Qué dicen de ti","listen",[["escucha","Escucha social"]]]
 ];
 const isClient=()=>!!(V.user&&V.user.role!=="admin");
 /* Módulos de Brandloop. Lo que el usuario no elige sigue existiendo: se oculta del menú y se puede volver a encender cuando quiera. */
@@ -1515,6 +1517,7 @@ const MODULES=[
   ["plan","Plan 2027","Plan anual de crecimiento: eventos, gremiales, pauta y campañas de correo por trimestre.","El equipo arma el plan con datos de la marca y del mercado; tú lo apruebas o pides cambios. Se revisa cada trimestre.",["plan"],true],
   ["strategy","Estrategia","Objetivos del trimestre y cómo se van cumpliendo.","El sistema calcula el avance con los datos reales de cada módulo y te avisa cuando una meta va atrasada.",["strategy","funnel","audience","compass"],true],
   ["market","Mercado","Tendencias del sector, competencia y oportunidades de negocio.","Cada semana se investiga en la web qué se movió en tu sector y qué hace la competencia; solo te mostramos lo que tiene impacto en tu estrategia.",["trends:sector","comp","innovation"],true],
+  ["escucha","Escucha social","Qué se dice de tu marca en prensa, sitios, redes y en tus propias cuentas, y cómo te comparas con tu competencia.","Cada semana se revisan prensa, sitios y redes; se mide el sentimiento y tu share of voice, y se vigilan los picos de menciones. Si hay una posible crisis, te avisamos ese mismo día.",["escucha"],true],
   ["geo","Visibilidad en IA","Si ChatGPT, Gemini y Claude te recomiendan cuando un cliente pregunta.","Dos veces al mes se hacen 10 preguntas reales a cada IA y se mide en cuántas respuestas apareces; luego se propone qué publicar para entrar.",["geo"],true],
   ["social","Social Media","Calendario del mes, parrilla diaria, carruseles y videos.","El equipo propone la parrilla cada semana a partir del plan y las tendencias; nada se publica sin tu aprobación.",["cal","posts","mc","organic","trends:social"],true],
   ["pauta","Pauta","Campañas pagadas en Meta: cuánto se invierte y qué rinde.","Se lee el gasto y los resultados reales de Meta; puedes pausar o activar campañas desde aquí y el equipo propone ajustes.",["pauta","ads"],true],
@@ -1697,7 +1700,7 @@ function body(){
   if(PORTAL&&!S.clients.length) return emptyBox("Tu portal se está preparando","Tu equipo de Brandloop está cargando la información de tu marca. Vuelve a abrir esta página en unos minutos.");
   if(S.view==="newclient"||!S.clients.length) return viewNewClient();
   const c=client(); if(!c) return "";
-  const rb=["home","comp","geo","events","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
+  const rb=["home","comp","geo","escucha","events","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
   return rb+bodyView(c);
 }
 function bodyView(c){
@@ -1707,6 +1710,7 @@ function bodyView(c){
     case "people": return viewPeople(c);
     case "trends": return viewTrends(c);
     case "comp": return viewComp(c);
+    case "escucha": return viewEscucha(c);
     case "geo": return (geoCtry(c)&&normC(geoCtry(c))===normC(geoMain(c))?iaBlock(c):"")+viewGeo(c);
     case "office": return viewOffice(c);
     case "agents": return viewAgents(c);
@@ -1845,7 +1849,7 @@ let MRAW_SESSION=null;
 const V={enabled:false,meta:null,keys:{},M:null,user:null,cache:{}};
 const KDF_ITERS=600000;
 const SECRET_COLS=new Set(["posts","people","lposts","tasks","deals","metrics","plan","campaigns","ads","geo","organic","emailcamps","wishes","documents"]);
-const SECRET_DOCS=new Set(["howwork","nightly","finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
+const SECRET_DOCS=new Set(["escucha","howwork","nightly","finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
 const PUBLIC_CLIENT=new Set(["name","short","industry","country","countries","website","lang","order","color","logoUrl","logoOnDark","trendTags","createdAt","tagline","fonts","palette","portalUrl","updatedAt"]);
 const te=new TextEncoder(),td=new TextDecoder();
 function b64(buf){const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
@@ -2383,7 +2387,7 @@ const bellIc=()=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="current
    (las reglas de la base de datos no dejan leer esa ruta a nadie más). La marca ve a su equipo, en qué va cada
    agente (clients/{marca}/docs/office) y sube su biblioteca de precios y catálogo (clients/{marca}/office_kb). */
 const OF={layer:null,frame:null,cid:null,subs:[],pubT:null};
-const OF_AG=[["loop", "Loop", "#F2620A"], ["maya", "Maya", "#D6457A"], ["dani", "Dani", "#E0523A"], ["nico", "Nico", "#7D5CE0"], ["lia", "Lía", "#C48407"], ["elena", "Elena", "#1B8FB3"], ["iris", "Iris", "#2F9E6F"], ["bruno", "Bruno", "#8F5A2B"], ["tomas", "Armando", "#4A6FE3"], ["renata", "Renata", "#B0468F"], ["victoria", "Betty", "#0E7C66"], ["mateo", "Mateo", "#6B7A1F"]];
+const OF_AG=[["loop", "Loop", "#F2620A"], ["maya", "Maya", "#D6457A"], ["dani", "Dani", "#E0523A"], ["nico", "Nico", "#7D5CE0"], ["lia", "Lía", "#C48407"], ["elena", "Elena", "#1B8FB3"], ["iris", "Iris", "#2F9E6F"], ["bruno", "Bruno", "#8F5A2B"], ["tomas", "Armando", "#4A6FE3"], ["renata", "Renata", "#B0468F"], ["victoria", "Betty", "#0E7C66"], ["mateo", "Mateo", "#6B7A1F"], ["sofia", "Sofía", "#3D5A80"]];
 const ofAdm=()=>!!(V.user&&V.user.role==="admin");
 /* ---------- pausa por marca ----------
    La admin pausa una marca en pauses/<cid> (documento que solo ella lee y escribe). Con la marca en pausa el
@@ -2394,7 +2398,7 @@ window.BL_PAUSED=cid=>!!pausaDe(cid||S.cid);
 window.BL_CID=()=>S.cid||"";
 function pauseMsg(){return ofAdm()?"Marca en pausa: reanúdala en Usuarios y accesos para volver a usar la IA y los procesos automáticos.":"Esta función no está disponible por ahora."}
 window.BL_PAUSE_MSG=pauseMsg;
-const SPEND_ACTS=new Set(["ask","sug","research","geoClaude","auditNow","mkAllLangs","mkLang","decidePauta","designAI","docMake","storyPost","pKit","pHead","lpGen","lpRewrite","adAnalyze","adAnOne","genStrat","genPlan","genNet","genInvest","genInn","genAud","socialConnect","syncOrg","syncMeta","syncSheet","qRetry"]);
+const SPEND_ACTS=new Set(["escRun","ask","sug","research","geoClaude","auditNow","mkAllLangs","mkLang","decidePauta","designAI","docMake","storyPost","pKit","pHead","lpGen","lpRewrite","adAnalyze","adAnOne","genStrat","genPlan","genNet","genInvest","genInn","genAud","socialConnect","syncOrg","syncMeta","syncSheet","qRetry"]);
 function loadPauses(){if(!ofAdm()||S.pausesUnsub)return;S.pauses=S.pauses||{};S.pausesUnsub=S.rawdb.collection("pauses").onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()});S.pauses=o;render()},()=>{})}
 async function setPause(cid,on){if(!ofAdm()||!cid)return;const cur=(S.pauses||{})[cid]||{};const note=String(S.drafts["pz-"+cid]??cur.note??"").trim().slice(0,300);const who=V.user.uname;
   const next=on?{...cur,paused:true,pausedAt:Date.now(),pausedBy:who,note}:{...cur,paused:false,resumedAt:Date.now(),resumedBy:who,note};
@@ -2492,6 +2496,7 @@ function ofSample(cid){return (prompt,o)=>{o=o||{};
   return new Promise((res,rej)=>{const ab=()=>rej({code:"cancelled"});if(o.signal.aborted)return ab();o.signal.addEventListener("abort",ab,{once:true});run.then(res,rej)})}}
 function ofContext(id){
   const L=[],v=x=>x==null||x===""?"sin dato":x;
+  if(id==="sofia")L.push(escAgentText());
   if(id==="bruno"&&S.ads&&S.ads.length)L.push("Campañas pagadas de la marca (datos reales):\n"+S.ads.filter(a=>a&&a.name).slice(0,20).map(a=>`- ${a.name} · ${a.platform||""} · objetivo: ${a.objective||"sin dato"} · estado: ${a.status||"sin dato"} · ${a.period||""}: gastado ${v(a.spent)} ${a.currency||""}${a.budget?" de un presupuesto de "+a.budget:""}, impresiones ${v(a.impressions)}, alcance ${v(a.reach)}, clics al enlace ${v(a.clicks)}, leads ${v(a.leads)}, conversaciones ${v(a.messages)}`).join("\n"));
   if(S.trends&&S.trends.length)L.push("Tendencias guardadas (con fuente):\n"+S.trends.slice(0,8).map(t=>`- ${t.title}: ${t.summary||""} (${t.source||"sin fuente"}${t.url?", "+t.url:""})`).join("\n"));
   const today=new Date().toISOString().slice(0,10),ev=(S.events||[]).filter(e=>e.date&&e.date>=today).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,6);
@@ -4086,6 +4091,118 @@ async function geoClaude(){
     if(saved)toast("Medición guardada");
     if(fails.length)S.geoRun.error=`No se pudo completar la medición en ${fails.join(" ni en ")}. Intenta más tarde.`;
   }finally{S.geoRun.running=false;S.geoRun.ctl=null;render()}
+}
+
+/* ---------- Escucha social (función bl-escucha en el servidor) ----------
+   Lo que se dice de la marca en prensa, sitios, redes y en sus propias cuentas, con sentimiento neto, share of voice
+   frente a su competencia y alertas por pico. El documento llega cifrado con la llave de la marca (clients/{marca}/docs/escucha):
+   cada marca solo puede abrir el suyo. Los cálculos son los mismos de functions/bl-escucha/nucleo.ts. */
+const ESC_SENT={positivo:["Positiva","var(--ok)"],neutral:["Neutral","var(--muted)"],mixto:["Mixta","var(--info)"],negativo:["Negativa","var(--bad)"]};
+const ESC_CANAL={prensa:"Prensa",blog:"Sitios y blogs",facebook:"Facebook",instagram:"Instagram",tiktok:"TikTok",x:"X",linkedin:"LinkedIn",youtube:"YouTube"};
+const ESC_NIVEL={crisis:["Posible crisis","var(--bad)"],atencion:["Pide atención","var(--warn)"],pico:["Pico de menciones","var(--info)"],seguimiento:["Para seguir de cerca","var(--muted)"]};
+const ESC_COB={revisado:"Revisado",parcial:"Parcial",no_incluido:"No revisado",no_conectado:"Sin conectar",sin_permiso:"Falta permiso"};
+const escDay=d=>{const x=new Date(Date.now()-6*3600e3-d*864e5);return x.toISOString().slice(0,10)};
+const escIn=(f,hasta,dias)=>{const a=Date.parse(hasta+"T00:00:00Z")-Date.parse(f+"T00:00:00Z");return a>=0&&a<dias*864e5};
+function escNsr(l){let p=0,n=0;for(const m of l){const s=m.c?m.c.sentimiento:m.sentimiento;if(s==="positivo")p++;else if(s==="negativo")n++}return p+n?Math.round((p-n)/(p+n)*100):null}
+function escSov(men,riv,hasta,marca){const own=men.filter(m=>m.origen!=="propio"&&(m.canal==="prensa"||m.canal==="blog")&&escIn(m.fecha,hasta,30)).length;
+  const f=[{nombre:marca,n:own,propia:true},...(riv||[]).map(r=>({nombre:r.nombre,n:(r.menciones||[]).filter(m=>escIn(m.fecha,hasta,30)).length}))];const t=f.reduce((a,x)=>a+x.n,0);
+  return {total:t,filas:f.map(x=>({...x,pct:t?Math.round(x.n/t*1000)/10:0})).sort((a,b)=>b.n-a.n)}}
+function escCount(l,max=6){const m=new Map();for(const x of l){const k=String(x||"").trim();if(k)m.set(k,(m.get(k)||0)+1)}return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,max)}
+function escWeeks(men,hasta,n=12){const fin=new Date(hasta+"T00:00:00Z"),w=(fin.getUTCDay()+6)%7,lun=fin.getTime()-w*864e5,out=[];
+  for(let i=n-1;i>=0;i--){const a=new Date(lun-i*7*864e5).toISOString().slice(0,10),b=new Date(lun-i*7*864e5+6*864e5).toISOString().slice(0,10);const de=men.filter(m=>m.fecha>=a&&m.fecha<=b);
+    out.push({a,n:de.length,pos:de.filter(m=>m.c.sentimiento==="positivo").length,neg:de.filter(m=>m.c.sentimiento==="negativo").length})}return out}
+function escChart(wk){
+  if(!wk.some(x=>x.n))return `<p class="hint">Sin menciones en estas 12 semanas.</p>`;
+  const W=560,H=150,pl=26,pb=22,mx=Math.max(1,...wk.map(x=>x.n)),bw=(W-pl)/wk.length,y=v=>H-pb-(v/mx)*(H-pb-8);
+  const bars=wk.map((x,i)=>{const X=pl+i*bw+bw*.18,w=bw*.64,oth=x.n-x.pos-x.neg;let top=H-pb;const seg=(v,col)=>{if(!v)return "";const h=(v/mx)*(H-pb-8);top-=h;return `<rect x="${X.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}"/>`};
+    const lab=new Date(x.a+"T12:00:00Z").toLocaleDateString("es",{day:"numeric",month:"short"});
+    return `<g><title>Semana del ${lab}: ${x.n} menciones (${x.pos} positivas, ${x.neg} negativas)</title>${seg(x.neg,"var(--bad)")}${seg(oth,"var(--faint)")}${seg(x.pos,"var(--ok)")}${x.n?`<text x="${(X+w/2).toFixed(1)}" y="${(y(x.n)-3).toFixed(1)}" text-anchor="middle" font-size="10" fill="currentColor">${x.n}</text>`:""}${i%2===wk.length%2?"":`<text x="${(X+w/2).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">${esc(lab)}</text>`}</g>`}).join("");
+  const sum=wk.reduce((a,x)=>a+x.n,0);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${sum} menciones en 12 semanas, por semana y por sentimiento" style="max-height:190px;color:var(--fg)"><line x1="${pl}" y1="${H-pb}" x2="${W}" y2="${H-pb}" stroke="var(--line)"/>${bars}</svg>
+   <div class="hint" style="display:flex;gap:14px;flex-wrap:wrap"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ok);margin-right:5px"></i>Positivas</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--faint);margin-right:5px"></i>Neutrales o mixtas</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--bad);margin-right:5px"></i>Negativas</span></div>`}
+const escPill=s=>{const x=ESC_SENT[s]||[s||"—","var(--muted)"];return `<span class="pill" style="--pc:${x[1]}">${esc(x[0])}</span>`};
+function escRow(m){const own=m.origen==="propio";
+  return `<li style="display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid var(--line)">
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px"><b>${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))}</b><span class="chip" style="padding:1px 8px">${esc(ESC_CANAL[m.canal]||m.canal)}${own?" · tu cuenta":""}</span><span class="hint">${esc(m.medio||"")}</span>${escPill(m.c.sentimiento)}${m.c.riesgo==="alto"?`<span class="pill" style="--pc:var(--bad)">Riesgo alto</span>`:""}${own&&m.c.responder?`<span class="pill" style="--pc:var(--warn)">Espera respuesta</span>`:""}</div>
+   <div>${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titulo||m.c.resumen||m.texto||"Ver mención")}</a>`:esc(m.titulo||m.c.resumen||"")}</div>
+   ${m.titulo&&m.c.resumen?`<span class="hint">${esc(m.c.resumen)}</span>`:own&&m.texto?`<span class="hint">«${esc(String(m.texto).slice(0,240))}»</span>`:""}
+   ${m.c.asunto?`<span class="hint">Tema: ${esc(m.c.asunto)}</span>`:""}</li>`}
+function escMenFiltered(c,all){const iso=ctryAct(c)==="all"?null:geoIso(ctryAct(c));let l=iso?all.filter(m=>(m.paises||[]).includes(iso)):all;
+  const f=S.escF||"todas";if(f==="pos")l=l.filter(m=>m.c.sentimiento==="positivo");else if(f==="neg")l=l.filter(m=>m.c.sentimiento==="negativo");else if(f==="prensa")l=l.filter(m=>m.origen!=="propio"&&(m.canal==="prensa"||m.canal==="blog"));else if(f==="redes")l=l.filter(m=>m.origen!=="propio"&&m.canal!=="prensa"&&m.canal!=="blog");else if(f==="propias")l=l.filter(m=>m.origen==="propio");else if(f==="riesgo")l=l.filter(m=>m.c.riesgo==="alto");return l}
+function viewEscucha(c){
+  const d=S.escucha,adm=ofAdm(),run=S.escRun&&S.escRun.cid===c.id?S.escRun:null;
+  const head=`<section class="greet"><div class="hello"><h1>Escucha social</h1><p class="sub">Qué se dice de ${esc(c.name)} en prensa, sitios, redes y en sus propias cuentas, y cómo se compara con su competencia.</p></div>${adm?`<button class="btn ink lg" data-act="escRun" ${run?.running?"disabled":""}>${run?.running?'<span class="spin"></span>':ic("spark")} ${run?.running?"Buscando…":"Buscar ahora"}</button>`:""}</section>`;
+  const msg=run?.msg?`<div class="note" role="status">${esc(run.msg)}</div>`:"";
+  if(!S.escuchaL)return head+`<div class="thinkrow thinking">${loopSvg()} Abriendo la escucha de ${esc(c.name)}…</div>`;
+  if(!d||!Array.isArray(d.menciones))return head+msg+emptyBox("Todavía no hay escucha social","Brandloop revisa cada marca una vez por semana. La primera búsqueda mira los últimos seis meses."+(adm?" Puedes pedirla ahora con «Buscar ahora».":""))+(adm?escCfgPanel(c):"");
+  const hasta=d.hasta||escDay(0),iso=ctryAct(c)==="all"?null:geoIso(ctryAct(c));
+  const all=(d.menciones||[]).filter(m=>m&&m.c&&m.fecha),men=iso?all.filter(m=>(m.paises||[]).includes(iso)):all;
+  const r30=men.filter(m=>escIn(m.fecha,hasta,30)),antes=men.filter(m=>{const a=Date.parse(hasta+"T00:00:00Z")-Date.parse(m.fecha+"T00:00:00Z");return a>=30*864e5&&a<60*864e5});
+  const nsr=escNsr(r30),nsrA=escNsr(antes),sv=escSov(men,d.competencia,hasta,c.name),yo=sv.filas.find(x=>x.propia),resp=men.filter(m=>m.origen==="propio"&&m.c.responder&&escIn(m.fecha,hasta,30));
+  const chg=antes.length?Math.round((r30.length-antes.length)/antes.length*100):null;
+  const kpi=(l,v,sub)=>`<div class="kpi"><span class="lbl">${esc(l)}</span><span class="num" style="font-size:30px">${v}</span>${sub?`<span class="hint">${esc(sub)}</span>`:""}</div>`;
+  const kpis=kpi("Menciones · 30 días",r30.length,chg==null?"Sin mes anterior para comparar":`${chg>=0?"+":""}${chg} % contra los 30 días anteriores`)
+   +kpi("Sentimiento neto",nsr==null?"—":(nsr>0?"+":"")+nsr,nsr==null?"Sin menciones positivas ni negativas":nsrA==null?"De −100 a +100":`Antes: ${nsrA>0?"+":""}${nsrA} · de −100 a +100`)
+   +kpi("Share of voice",sv.total&&(d.competencia||[]).length?yo.pct+" %":"—",(d.competencia||[]).length?`Prensa y sitios, 30 días, contra ${(d.competencia||[]).length} competidores`:"Agrega competidores en Mercado → Competencia")
+   +kpi("Comentarios por responder",resp.length,d.cobertura?.facebook?.propia||d.cobertura?.instagram?.propia?"En tus cuentas, últimos 30 días":"Conecta Facebook e Instagram para verlos");
+  const al=(d.alertas||[]).filter(a=>!iso||!a.pais||a.pais===iso);
+  const alerts=al.length?`<div class="stack" style="gap:10px">${al.map(a=>{const n=ESC_NIVEL[a.nivel]||[a.nivel,"var(--muted)"];return `<div class="note" role="alert" style="border-left:4px solid ${n[1]};display:flex;flex-direction:column;gap:4px"><b>${esc(n[0])}${a.pais?" · "+esc(a.pais):""}</b><span>${a.menciones_ventana} menciones entre ${esc(a.ventana)} (${a.por_dia_ventana} al día; antes ${a.por_dia_base}). ${a.pct_negativas} % negativas.${(a.temas||[]).length?" Temas: "+esc(a.temas.join("; "))+".":""}</span>${adm&&(a.nivel==="crisis"||a.nivel==="atencion")?`<span class="hint">Sofía dejó la alerta en la oficina para que decidas si se responde.</span>`:""}</div>`}).join("")}</div>`:"";
+  const sentRows=["positivo","neutral","mixto","negativo"].map(k=>{const n=r30.filter(m=>m.c.sentimiento===k).length,p=r30.length?Math.round(n/r30.length*100):0;return `<div class="obj"><div class="top2"><b>${ESC_SENT[k][0]}s</b><span class="pct">${n} · ${p} %</span></div><div class="bar"><i style="width:${p}%;background:${ESC_SENT[k][1]}"></i></div></div>`}).join("");
+  const maxS=Math.max(1,...sv.filas.map(x=>x.n));
+  const sovP=(d.competencia||[]).length?`<article class="panel"><div class="ph"><div class="t"><h2>Share of voice</h2><span class="s">Menciones en prensa y sitios, últimos 30 días. Se compara con las mismas fuentes para todos.</span></div></div><div class="inner" style="display:flex;flex-direction:column;gap:12px">${sv.total?sv.filas.map(x=>`<div class="obj"><div class="top2"><b>${esc(x.nombre)}${x.propia?' <span class="chip" style="padding:1px 8px">Tú</span>':""}</b><span class="pct">${x.pct} % · ${x.n}</span></div><div class="bar"><i style="width:${Math.round(x.n/maxS*100)}%;${x.propia?"":"background:var(--faint)"}"></i></div></div>`).join(""):`<p class="hint">Ni la marca ni su competencia salieron en prensa en estos 30 días.</p>`}</div></article>`:`<article class="panel"><div class="ph"><div class="t"><h2>Share of voice</h2></div></div><p class="hint">Para compararte, agrega a tu competencia en Mercado → Competencia. La próxima búsqueda la incluye.</p></article>`;
+  const temas=escCount(r30.map(m=>m.c.asunto)),medios=escCount(r30.filter(m=>m.origen!=="propio").map(m=>m.medio));
+  const list=(t,l)=>`<article class="panel"><div class="ph"><div class="t"><h2>${t}</h2><span class="s">Últimos 30 días</span></div></div>${l.length?`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${l.map(([k,n])=>`<li><span>${esc(k)}</span> <span class="hint">· ${n}</span></li>`).join("")}</ol>`:`<p class="hint">Sin datos en este periodo.</p>`}</article>`;
+  const byId=Object.fromEntries(all.map(m=>[m.id,m]));
+  const ev=ids=>(ids||[]).map(id=>byId[id]).filter(Boolean).slice(0,4).map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener" class="hint">${esc(m.medio||ESC_CANAL[m.canal]||"fuente")} · ${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))}</a>`).join(" · ");
+  const ins=(d.hallazgos||[]).length||(d.recomendaciones||[]).length?`<section class="home" style="--cols:minmax(0,1fr) minmax(0,1fr)"><article class="panel"><div class="ph"><div class="t"><h2>Lo que encontramos</h2><span class="s">Cada punto cita menciones reales</span></div></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">${(d.hallazgos||[]).map(h=>`<li><b>${esc(h.titulo)}</b><div>${esc(h.detalle||"")}</div><div>${ev(h.evidencia)}</div></li>`).join("")||`<li class="hint">Sin hallazgos todavía.</li>`}</ul></article>
+    <article class="panel"><div class="ph"><div class="t"><h2>Qué te recomendamos</h2></div></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">${(d.recomendaciones||[]).map(r=>`<li><b>${esc(r.texto)}</b>${r.estrategia?`<div class="hint">${esc(r.estrategia)}</div>`:""}<div>${ev(r.evidencia)}</div></li>`).join("")||`<li class="hint">Sin recomendaciones todavía.</li>`}</ul></article></section>`:"";
+  const respP=resp.length?`<article class="panel"><div class="ph"><div class="t"><h2>Comentarios que esperan respuesta</h2><span class="s">Preguntas, quejas o pedidos en tus propias cuentas. Sofía prepara los borradores cada semana; nada se responde sin tu aprobación.</span></div></div><ul style="margin:0;padding:0;list-style:none">${resp.slice(0,10).map(escRow).join("")}</ul></article>`:"";
+  const F=[["todas","Todas"],["neg","Negativas"],["pos","Positivas"],["riesgo","Riesgo alto"],["prensa","Prensa y sitios"],["redes","Redes"],["propias","Tus cuentas"]],fl=escMenFiltered(c,all),shown=fl.slice(0,S.escN||25);
+  const feed=`<article class="panel"><div class="ph"><div class="t"><h2>Menciones</h2><span class="s">${fl.length} de ${men.length} · del ${esc(fmtTs(Date.parse((d.desde||hasta)+"T12:00:00Z")))} al ${esc(fmtTs(Date.parse(hasta+"T12:00:00Z")))}</span></div></div>
+   <div class="vtabs" role="tablist" aria-label="Filtrar menciones" style="flex-wrap:wrap">${F.map(([k,l])=>`<button role="tab" aria-selected="${(S.escF||"todas")===k}" data-act="escF" data-v="${k}">${l}</button>`).join("")}</div>
+   ${shown.length?`<ul style="margin:0;padding:0;list-style:none">${shown.map(escRow).join("")}</ul>${fl.length>shown.length?`<button class="btn sm" data-act="escMore" style="margin-top:10px">Ver ${Math.min(25,fl.length-shown.length)} más</button>`:""}`:`<p class="hint">No hay menciones con este filtro.</p>`}</article>`;
+  const cob=d.cobertura||{},cobRows=Object.keys(ESC_CANAL).filter(k=>cob[k]).map(k=>`<tr><td>${esc(ESC_CANAL[k])}</td><td>${esc(ESC_COB[cob[k].estado]||cob[k].estado)}</td><td class="hint">${esc(cob[k].nota||"")}</td></tr>`).join("");
+  const cobP=`<article class="panel"><div class="ph"><div class="t"><h2>Qué se revisó</h2><span class="s">Brandloop solo muestra lo que pudo revisar; lo que falta se dice aquí.</span></div></div>${cobRows?`<div style="overflow-x:auto"><table class="ptable"><thead><tr><th>Canal</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>${cobRows}</tbody></table></div>`:""}
+   <p class="hint">Última búsqueda completa: ${esc(fmtTs(d.semana_at||d.at))}${d.pulso_at?` · revisión rápida de alertas: ${esc(fmtTs(d.pulso_at))}`:""}. Se buscó como: ${esc((d.claves||[c.name]).join(", "))}. Se descartaron ${Number(d.descartadas)||0} resultados por ser de otra empresa, de otro país, repetidos o fuera de fecha.</p></article>`;
+  return head+msg+alerts+`<section class="greet" style="padding-top:0"><div style="display:flex;gap:12px;flex-wrap:wrap">${kpis}</div></section>
+   <section class="home" style="--cols:minmax(0,1fr) minmax(280px,380px)"><article class="panel"><div class="ph"><div class="t"><h2>Menciones por semana</h2><span class="s">Últimas 12 semanas, por sentimiento</span></div></div><div class="inner">${escChart(escWeeks(men,hasta))}</div></article>
+    <div class="stack"><article class="panel"><div class="ph"><div class="t"><h2>Sentimiento</h2><span class="s">Últimos 30 días</span></div></div><div class="inner" style="display:flex;flex-direction:column;gap:10px">${r30.length?sentRows:`<p class="hint">Sin menciones en 30 días.</p>`}</div></article>${sovP}</div></section>
+   ${ins}${respP}<section class="home" style="--cols:minmax(0,1fr) minmax(0,1fr)">${list("Temas más mencionados",temas)}${list("Fuentes que más hablan de la marca",medios)}</section>
+   ${feed}${cobP}${adm?escCfgPanel(c):""}`;
+}
+function escCfgPanel(c){const e=c.escucha||{},v=(k,l)=>esc((S.drafts[`esc-${k}-${c.id}`]??(Array.isArray(e[l])?e[l].join("\n"):"")));
+  const ta=(k,l,lab,help)=>`<div class="field"><label for="esc-${k}">${lab}</label><textarea id="esc-${k}" data-draft="esc-${k}-${c.id}" style="min-height:84px">${v(k,l)}</textarea><span class="hint">${help}</span></div>`;
+  return `<article class="panel"><div class="ph"><div class="t"><h2>Cómo se busca a ${esc(c.name)}</h2><span class="s">Solo lo ve la dirección. Uno por línea. Se usa desde la próxima búsqueda.</span></div></div>
+   <form data-form="escCfg" style="display:flex;flex-direction:column;gap:12px">${ta("claves","claves","Otros nombres de la marca","Siglas, nombres de productos, errores comunes de escritura y la cuenta (@). El nombre de la marca ya se busca solo.")}
+   ${ta("excluir","excluir","Palabras que descartan una mención","Para nombres que se confunden con otra cosa. Ejemplo: si la marca se llama Bex, «Bexley».")}
+   ${ta("propias","propias","Páginas de la propia marca","Enlaces o partes del enlace de las cuentas de la marca, para no contar sus propias publicaciones como menciones.")}
+   ${ta("comp","competidores","Competidores a comparar (hasta 5)","Con el nombre con el que sale en prensa. Si lo dejas vacío, se toman los primeros competidores directos de Mercado → Competencia.")}
+   ${ta("sin","sin_competidores","Competidores que no se comparan","Solo cuando se toman de Mercado → Competencia: los que no quieres en el share of voice.")}
+   <button class="btn ink sm" style="align-self:flex-start">Guardar</button></form></article>`}
+/* lo que lee Sofía cuando se le encarga algo desde la oficina (el turno de madrugada lee lo mismo en el servidor) */
+function escAgentText(){
+  const d=S.escucha,c=client();if(!d||!Array.isArray(d.menciones))return "La escucha social de esta marca todavía no tiene datos.";
+  const hasta=d.hasta||escDay(0),men=d.menciones.filter(m=>m&&m.c),w7=men.filter(m=>escIn(m.fecha,hasta,7)),w30=men.filter(m=>escIn(m.fecha,hasta,30)),ant=men.filter(m=>{const a=Date.parse(hasta+"T00:00:00Z")-Date.parse(m.fecha+"T00:00:00Z");return a>=7*864e5&&a<14*864e5});
+  const sv=escSov(men,d.competencia,hasta,c?.name||"La marca");
+  const L=[`DATOS REALES DE LA ESCUCHA SOCIAL (corte ${hasta}; revisado desde ${d.desde||"-"})`,
+    `Últimos 7 días: ${w7.length} menciones (${w7.filter(m=>m.origen==="propio").length} comentarios en las cuentas de la marca), sentimiento neto ${escNsr(w7)??"sin dato"}. Semana anterior: ${ant.length}.`,
+    `Últimos 30 días: ${w30.length} menciones, sentimiento neto ${escNsr(w30)??"sin dato"}.`,
+    `Share of voice en prensa y sitios (30 días): ${sv.total&&(d.competencia||[]).length?sv.filas.map(f=>`${f.nombre} ${f.pct} % (${f.n})`).join(", "):"sin datos de competencia"}.`,
+    (d.alertas||[]).length?"ALERTAS:\n"+d.alertas.map(a=>`- ${(ESC_NIVEL[a.nivel]||[a.nivel])[0]}${a.pais?" en "+a.pais:""}: ${a.menciones_ventana} menciones entre ${a.ventana}, ${a.pct_negativas} % negativas`).join("\n"):"Sin alertas.",
+    "COBERTURA:\n"+Object.entries(d.cobertura||{}).map(([k,v])=>`- ${k}: ${v.estado}${v.nota?" · "+v.nota:""}`).join("\n")];
+  if(w30.length)L.push("MENCIONES DE LOS ÚLTIMOS 30 DÍAS (id · fecha · canal · fuente · sentimiento · riesgo · tema · resumen · enlace):\n"+w30.slice(0,60).map(m=>`- ${m.id} · ${m.fecha} · ${m.origen==="propio"?m.canal+" (comentario en la cuenta de la marca"+(m.c.responder?", espera respuesta":"")+")":m.canal} · ${m.medio||"-"} · ${m.c.sentimiento} · ${m.c.riesgo} · ${m.c.asunto} · ${String(m.c.resumen||m.titulo||"").slice(0,160)} · ${m.url}`).join("\n"));
+  else L.push("No hubo menciones en los últimos 30 días.");
+  return L.join("\n\n");
+}
+async function escRunNow(){
+  const c=client();if(!c||!ofAdm()||S.escRun?.running)return;const cid=c.id;
+  S.escRun={running:true,cid,msg:"Buscando menciones de la marca y de su competencia. Tarda unos minutos; puedes seguir trabajando."};render();
+  try{const r=await window.BL_FN("bl-escucha",{cid,mode:"correr",force:true});
+    if(r&&r.corriendo)S.escRun.msg="Ya hay una búsqueda en curso para esta marca.";
+    else if(r&&r.apagada)S.escRun.msg="La escucha de esta marca está apagada.";
+    for(let i=0;i<40&&S.cid===cid;i++){await new Promise(ok=>setTimeout(ok,15000));const st=await window.BL_FN("bl-escucha",{cid,mode:"estado"}).catch(()=>null);if(st&&!st.corriendo){S.escRun.msg=st.error?"La búsqueda no terminó: "+st.error:"Listo: la escucha está al día.";break}}
+  }catch(e){S.escRun.msg=e&&e.code==="paused"?pauseMsg():"No se pudo iniciar la búsqueda. Intenta más tarde."}
+  finally{if(S.escRun)S.escRun.running=false;render()}
 }
 
 /* ---------- pipeline ---------- */
@@ -6541,6 +6658,7 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   unsubs.push(S.db.collection(base+"/competitors").orderBy("order").onSnapshot(s=>{S.comps=s.docs.map(d=>({id:d.id,...d.data()})).filter(k=>!k.mergedInto);render()},dbErr));S.compSum=null;
   unsubs.push(S.db.doc(base+"/docs/compsum").onSnapshot(d=>{S.compSum=d.exists?d.data():null;render()},()=>{}));
   if(ofAdm())unsubs.push(S.db.doc("nightly/alerts").onSnapshot(d=>{S.aiAlerts=d.exists?d.data():null;render()},()=>{}));
+  S.escucha=null;S.escuchaL=false;S.escF="todas";S.escN=25;unsubs.push(S.db.doc(base+"/docs/escucha").onSnapshot(d=>{if(S.cid!==id)return;S.escucha=d.exists?d.data():null;S.escuchaL=true;if(S.view==="escucha")render()},()=>{S.escuchaL=true;if(S.view==="escucha")render()}));
   S.nightly=null;S.nightSkip=null;unsubs.push(S.db.doc(base+"/docs/nightly").onSnapshot(d=>{S.nightly=d.exists?d.data():null;render()},()=>{}));
   unsubs.push(S.db.doc(base+"/docs/nightlyskip").onSnapshot(d=>{S.nightSkip=d.exists?d.data():null;render()},()=>{}));
   S.people=[];S.lposts=[];S.pSel=null;S.pRun={};S.pErr={};S.lpEdit=S.lpChg=S.lpRw=null;
@@ -6959,6 +7077,7 @@ const A={
   genNet:b=>{const n=b.dataset.v;const s=new Set(S.genNets||[]);s.has(n)?s.delete(n):s.add(n);S.genNets=NETS.filter(x=>s.has(x));render()},
   openGen:()=>{S.view="posts";S.showGen=true;render();window.scrollTo({top:0})},
   geoClaude:()=>geoClaude(), stopGeo:()=>S.geoRun.ctl?.abort(),
+  escRun:()=>escRunNow(), escF:b=>{S.escF=b.dataset.v;S.escN=25;render()}, escMore:()=>{S.escN=(S.escN||25)+25;render()},
   geoManual:()=>{S.geoManual=!S.geoManual;render()},
   sankeyBy:b=>{S.sankeyBy=b.dataset.v;render()},
   toggleDeal:()=>{S.showNewDeal=!S.showNewDeal;render()},
@@ -7072,6 +7191,9 @@ const F={
         catch(e){toast("No se pudo iniciar el análisis automático: "+(e.message||e.code||"error"));try{await S.db.doc("clients/"+id).update({alta_revision:false})}catch(_){}autoOn(id)}}
       else autoOn(id);
       ["nc-name","nc-short","nc-color","nc-ind","nc-web","nc-notas","nc-countries","nc-bill","nc-rec","nc-ticket","nc-gross","nc-resell","nc-tax"].forEach(k=>delete d[k]);if(alta){S.view="intake";render()}else{S.view="brand";selectClient(id);render()}}},
+  escCfg:async()=>{const c=client();if(!c||!ofAdm())return;const cur=c.escucha||{},k=n=>`esc-${n}-${c.id}`,L=n=>String(S.drafts[k(n)]??"").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,20);
+    const next={...cur};let ch=0;[["claves","claves"],["excluir","excluir"],["propias","propias"],["comp","competidores"],["sin","sin_competidores"]].forEach(([n,f])=>{if(k(n) in S.drafts){next[f]=L(n);ch++}});if(!ch){toast("No hay cambios.");return}
+    const ok=await write(()=>S.db.doc("clients/"+c.id).update({escucha:next,updatedAt:Date.now()}),"Listo: la próxima búsqueda usa estos ajustes");if(ok)["claves","excluir","propias","comp","sin"].forEach(n=>delete S.drafts[k(n)])},
   geoPrompts:async()=>{const c=client();const pais=geoCtry(c);if(!pais){toast("Elige un país arriba.");return}const v=S.drafts["geo-prompts-"+c.id+"-"+pais];if(v==null){toast("No hay cambios.");return}const list=v.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,15);const by={...(c.geoPromptsBy||{}),[pais]:list};const upd={geoPromptsBy:by};if(normC(pais)===normC(geoMain(c)))upd.geoPrompts=list;await write(()=>S.db.doc("clients/"+c.id).update(upd),"Búsquedas de "+pais+" guardadas")},
   geoManual:async()=>{const c=client();const pais=geoCtry(c);if(!pais){toast("Elige un país arriba.");return}const prompts=geoP(c);const d=S.drafts;const engine=d["gm-engine"]||"ChatGPT";
     const results=prompts.map((p,i)=>{const ranking=String(d["gm-r-"+i]||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,10);let pos=Number(d["gm-p-"+i])||0;if(!pos)pos=matches(ranking,c.name);return {prompt:p,ranking,brandPos:pos}});

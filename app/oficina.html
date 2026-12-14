@@ -357,8 +357,15 @@ var AG = [
    gives:'La lista de oportunidades de la semana: quién es, por qué ahora, la fuente y el siguiente paso que te sugiere.',
    no:['No contacta a nadie: no escribe, no llama ni envía correos.','No inventa empresas, contactos, cifras ni fechas: cada oportunidad lleva su fuente.','No comparte oportunidades de una marca con otra.'],
    routine:'Busca en la web oportunidades nuevas para la marca: hasta 6 empresas o instituciones que podrían ser clientes y muestran una señal de los últimos 30 días, y los eventos, premiaciones o convocatorias de gremiales de los próximos 90 días donde conviene estar. Si no encuentras nada verificable, dilo.',
-   color:'#6B7A1F', skin:'#E0B48F', hair:'#2A1D17', style:'short', top:'#6B7A1F', bottom:'#2A2F33'}
+   color:'#6B7A1F', skin:'#E0B48F', hair:'#2A1D17', style:'short', top:'#6B7A1F', bottom:'#2A2F33'},
+  {id:'sofia', name:'Sofía', role:'Escucha social', mode:'Programada y por encargo', sched:'Domingo · 3:00', plan:[[5,'Domingo · 3:00','Informe semanal de escucha social']], tier:'default',
+   does:'Escucha lo que se dice de la marca: prensa, sitios, redes y los comentarios en sus propias cuentas. Mide el sentimiento neto y el share of voice frente a la competencia, vigila los picos de menciones y avisa en cuanto hay una posible crisis.',
+   gives:'El informe semanal de escucha social con las alertas, los temas, los comentarios que esperan respuesta (con su borrador) y 3 acciones recomendadas. Si aparece una posible crisis, deja la alerta en el tablero ese mismo día.',
+   no:['No responde comentarios ni publica nada: deja los borradores para que tú los apruebes.','No inventa menciones ni cifras: cada dato sale de una mención real con su enlace y fecha.','No mezcla datos de una marca con otra.'],
+   routine:'Con los datos reales de la escucha social de la marca, prepara el informe semanal: qué pasó en la semana (cuántas menciones, sentimiento neto y share of voice frente a la competencia, comparado con la semana anterior), las alertas, los temas que más se mencionan, los comentarios en las cuentas de la marca que esperan respuesta y 3 acciones recomendadas.',
+   color:'#3D5A80', skin:'#C98E6B', hair:'#2B1D16', style:'long', top:'#3D5A80', bottom:'#2A2F33'}
 ];
+var AG_TODOS = AG;
 var EXTRA = {
   mateo:'Empieza con «Fecha de investigación: AAAA-MM-DD». Investiga en la web y cita cada oportunidad con su fuente y enlace. Usa estas secciones: «## Empresas con señal reciente», «## Eventos y premiaciones» y «## Gremiales y alianzas». En cada punto: quién es, por qué ahora (la señal o la fecha), la fuente y el siguiente paso sugerido. No des teléfonos ni correos de personas: solo la empresa y su canal público. Si en una sección no hay nada verificable, dilo en una línea.',
   victoria:'Trabaja como una directora financiera con experiencia: muestra cada cálculo con su fórmula y sus números, cuadra los totales, separa datos de supuestos, y cuando proyectes entrega tres escenarios (conservador, base y optimista) diciendo qué supuesto cambia en cada uno. Señala riesgos de caja antes que oportunidades. Usa la moneda de las cifras recibidas; si no viene indicada, pregunta en «Para tu revisión».',
@@ -366,7 +373,8 @@ var EXTRA = {
   lia:'Cada carrusel lleva de 5 a 8 láminas. Por lámina: título corto, texto (máximo 25 palabras) y dirección visual. Solo título, texto, imagen y logo: nada de numeración ni etiquetas pequeñas. La portada debe poder entenderse sola.',
   nico:'Entrega dos variantes de estilo claramente distintas. En cada una: estilo visual, y por escena el movimiento de cámara o de elementos, las entradas (aparecer y subir), el texto en pantalla, la voz en off y el sonido. No describas personas reales.',
   maya:'Varía los formatos y los ángulos: que dos piezas de la semana no se parezcan.',
-  loop:'Sé breve: el resumen debe leerse en un minuto.'
+  loop:'Sé breve: el resumen debe leerse en un minuto.',
+  sofia:'Empieza con «## La semana en una mirada»: 3 frases con el dato más importante, el sentimiento neto y cómo se compara con la semana anterior. Luego «## Alertas», «## Qué se dijo» (temas, con el id y el enlace de las menciones que lo respaldan), «## Share of voice» (frente a la competencia, solo prensa y sitios), «## Comentarios que esperan respuesta» (por cada uno: qué pidió y un borrador de respuesta corto, amable y en la voz de la marca, para que la directora lo apruebe) y «## Acciones recomendadas» (3, en orden de impacto). Usa solo los datos de la escucha que vienen abajo; si una red no se pudo revisar, dilo. Nunca escribas nombres de personas que comentaron.'
 };
 var byId = {}; AG.forEach(function(a){ byId[a.id] = a; });
 EXTRA.bruno = 'Empieza con tu lectura en dos o tres frases: cómo crees que va la pauta y por qué. Después, qué rindió, qué no y los ajustes que propones, con el dato que respalda cada uno.';
@@ -805,6 +813,7 @@ document.addEventListener('keydown', function(e){
 
 /* ---------- la oficina en 3D ---------- */
 function makeWorld(){
+  var AG = AG_TODOS.filter(function(a){ return a.id !== 'sofia'; }); /* la oficina 3D de respaldo tiene escritorio para el equipo original */
   var T = window.THREE; if(!T) return null;
   var cv = $('#cv'), stage = $('#v-oficina'), labels = $('#labels');
   var renderer;
@@ -1001,7 +1010,7 @@ function makeWorld(){
   /* figuras */
   var SC = 1.34, HIP = 0.56;
   /* vestuario de oficina: cada agente con su prenda */
-  var OUTFIT = {loop:'saco', maya:'blusa falda', dani:'camisa', nico:'sudadera audifonos', lia:'blusa', elena:'saco', iris:'blusa', bruno:'saco corbata', tomas:'camisa corbata', renata:'saco falda', victoria:'saco falda', mateo:'saco corbata'};
+  var OUTFIT = {sofia:'blusa', loop:'saco', maya:'blusa falda', dani:'camisa', nico:'sudadera audifonos', lia:'blusa', elena:'saco', iris:'blusa', bruno:'saco corbata', tomas:'camisa corbata', renata:'saco falda', victoria:'saco falda', mateo:'saco corbata'};
   function outfit(g, u, a, PL){
     var o = ' ' + (OUTFIT[a.id] || '') + ' ', y0 = HIP + 0.3, W = mat('#FFFFFF', PL), has = function(k){ return o.indexOf(' ' + k + ' ') >= 0; };
     var shade = new T.MeshStandardMaterial({color:0x000000, transparent:true, opacity:0.3, roughness:0.4});
