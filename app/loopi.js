@@ -1,0 +1,339 @@
+/* Loopi · el robot guía de Brandloop.
+   Responde dudas sobre la plataforma: qué hace cada sección, dónde está cada cosa y cómo se hace cada paso.
+   Primero busca en la guía de abajo (al instante y sin gastar preguntas); si no encuentra, le pregunta a la IA solo con esta guía.
+   Nunca lee ni manda datos de ninguna marca: la guía es la misma para todos y Loopi no ve el contenido de la marca abierta. */
+(function(){
+"use strict";
+const IMG={joy:"m/loopi-joy.webp",think:"m/loopi-think.webp",eureka:"m/loopi-eureka.webp",sad:"m/loopi-sad.webp",jump:"m/loopi-jump.webp",face:"m/loopi-cara.webp"};
+const HELP_LIMIT=20;
+
+/* ---------- la guía ----------
+   v: sección a la que lleva «Llévame ahí» · sel: lo que se ilumina en pantalla · adm: solo la directora · k: palabras con que la buscan */
+const T=[
+ // secciones
+ {id:"home",v:"home",t:"Inicio",k:"inicio resumen dashboard tablero principal empezar primera pantalla kpi semana",a:"Es la primera pantalla de cada día. Arriba está lo que espera tu visto bueno (piezas, cambios de pauta, entregas de los agentes) y abajo los números de la semana: alcance, clics y contactos nuevos. Si solo tienes dos minutos, con esto basta."},
+ {id:"plan",v:"plan",t:"Plan 2027",k:"plan anual 2027 año eventos premiaciones gremiales trimestre plan de marketing",a:"Dice dónde debe estar la marca durante el año y qué mover cada mes: eventos, premiaciones, gremiales, pauta y correos. El equipo lo arma con datos de la marca y del mercado, y tú lo apruebas o pides cambios."},
+ {id:"strategy",v:"strategy",t:"Estrategia del trimestre",k:"estrategia objetivos metas trimestre avance trimestral",a:"Los objetivos del trimestre para ventas, redes, marca, eventos, pauta y web, con su avance. El avance se calcula solo con los datos reales de cada módulo y te avisa cuando una meta va atrasada."},
+ {id:"funnel",v:"funnel",t:"Embudo de ventas",k:"embudo funnel viaje del cliente etapas customer journey",a:"El viaje del cliente: las etapas del embudo, desde que alguien conoce la marca hasta que compra, y qué hacer en cada una."},
+ {id:"audience",v:"audience",t:"Audiencia",k:"audiencia buyer persona publico objetivo clientes nicho mercado meta target",a:"Tu mercado, los clientes actuales y futuros, los buyer personas (retratos del cliente ideal) y la historia que le contamos a cada nicho."},
+ {id:"compass",v:"compass",t:"Brújula de marca",k:"brujula marca pasos preguntas definir estrategia proposito",a:"Los pasos para definir la estrategia de la marca y las preguntas que toda marca debe poder responder."},
+ {id:"trends",v:"trends:sector",t:"Tendencias del mercado",k:"tendencias mercado sector industria novedades que pasa afuera",a:"Lo que se movió esta semana en tu sector. Se investiga cada semana y solo se muestra lo que tiene impacto en tu estrategia. Desde cada tendencia puedes crear un post."},
+ {id:"comp",v:"comp",t:"Competencia",k:"competencia competidores rivales mapa que hace diferenciarme oportunidad benchmark",a:"El mapa de competidores de tu país: qué hace cada uno, qué no hace y dónde está tu oportunidad. Puedes agregar competidores y pedir ideas para diferenciarte."},
+ {id:"innovation",v:"innovation",t:"Oportunidades de negocio",k:"oportunidades negocio innovacion mercados nuevos ideas producto",a:"Mercados nuevos donde la marca puede entrar e ideas de producto, cruzando las tendencias con los huecos de la competencia. Cada idea se puede pasar a pendientes."},
+ {id:"geo",v:"geo",t:"IA Search: ¿las IA te recomiendan?",k:"ia search visibilidad chatgpt gemini claude perplexity recomiendan aparezco buscadores ia geo",a:"Mide si ChatGPT, Gemini y Claude recomiendan tu marca cuando alguien pregunta por tu categoría, y en qué lugar sale tu competencia. Se mide sola cada 15 días y también puedes tocar «Medir en las IA ahora»."},
+ {id:"cal",v:"cal",sel:'.top .tb[data-v="cal"]',t:"Calendario del mes",k:"calendario mes que sale cada dia programado publicaciones fechas agenda",a:"Muestra qué se publica cada día del mes. Pasa el cursor sobre una pieza para verla sin entrar. Desde cualquier pantalla tienes el botón «Calendario» arriba a la derecha."},
+ {id:"wish",v:"wish",t:"Contenidos del próximo mes",k:"contenidos proximo mes deseos ideas pedir temas fechas productos ejemplos que quiero publicar",a:"Aquí cuentas qué quieres que se publique el próximo mes: temas, fechas importantes, productos que quieres empujar o ejemplos que te gustan. El equipo lo usa para armar la parrilla."},
+ {id:"posts",v:"posts",t:"Parrilla diaria",k:"parrilla posts piezas publicaciones contenido diario carrusel textos artes copy",a:"Es el detalle pieza por pieza: textos, artes y fecha de cada publicación. Aquí apruebas, pides cambios o creas piezas nuevas con IA."},
+ {id:"pauta",v:"pauta",t:"Estrategia de pauta",k:"estrategia pauta que pautar anuncios pagados decidir competencia pauta",a:"Qué conviene pautar, qué pauta la competencia y qué no pautar, con la razón de cada decisión."},
+ {id:"ads",v:"ads",t:"Pauta",k:"pauta anuncios meta facebook ads campañas pagadas inversion gasto presupuesto pausar",a:"Las campañas pagadas en Meta: cuánto se invierte y qué rinde. Se leen el gasto y los resultados reales, y puedes pausar o activar campañas desde aquí."},
+ {id:"organic",v:"organic",t:"Métricas orgánicas",k:"metricas organicas resultados redes alcance seguidores interacciones sin pagar estadisticas",a:"Lo que logran tus redes sin pagar: alcance, interacciones y seguidores de las cuentas conectadas."},
+ {id:"trendsSocial",v:"trends:social",t:"Tendencias en redes",k:"tendencias redes sociales formatos virales tiktok reels",a:"Lo que está funcionando en redes para tu sector: formatos, temas y estilos, con ideas para usarlos."},
+ {id:"mc",v:"mc",t:"Masterclass",k:"masterclass clase webinar campaña masterclass",a:"Las piezas de la campaña de masterclass, en su propia sección. Solo aparece en el menú cuando la marca tiene una masterclass cargada."},
+ {id:"campaigns",v:"campaigns",t:"Campañas y eventos",k:"campañas lanzamiento evento concepto fases campaña especial",a:"Le cuentas a la IA qué evento o campaña viene y arma el concepto, las fases, las piezas para la parrilla y, si quieres, la pauta en Meta."},
+ {id:"email",v:"email",t:"Email marketing",k:"email correo mailing newsletter envios base de datos campañas de correo",a:"Las campañas de correo a tu base: cuántos se enviaron, cuántos respondieron y quiénes son."},
+ {id:"events",v:"events",t:"Eventos y asociaciones",k:"eventos ferias congresos asociaciones gremiales donde estar",a:"Dónde debe estar la marca para conseguir clientes: primero en tu país y luego las buenas oportunidades afuera. Puedes agregar eventos y crear una campaña desde cada uno."},
+ {id:"escucha",v:"escucha",t:"Escucha social",k:"escucha social menciones que dicen de mi marca reputacion prensa sentimiento",a:"Qué se dice de tu marca en prensa, sitios, redes y en tus propias cuentas, y cómo te comparas con la competencia. Se revisa cada semana y, si hay una posible crisis, te avisamos ese mismo día."},
+ {id:"escMen",v:"escMen",t:"Menciones",k:"menciones notas articulos donde me mencionan enlaces tono",a:"Todo lo que se dijo de la marca en los últimos días, con su enlace. Puedes filtrar por tono (positivo, negativo) o por dónde se dijo."},
+ {id:"escComp",v:"escComp",t:"Competencia en escucha",k:"share of voice competencia escucha ranking cuanto hablan comparacion",a:"Un ranking de cuánto se habla de tu marca frente a tu competencia (share of voice) y cómo cambia cada semana."},
+ {id:"escAlert",v:"escAlert",t:"Alertas",k:"alertas crisis pico menciones negativas aviso",a:"Cada día se compara la última semana con las cuatro anteriores. Si las menciones se disparan o crecen las negativas, aquí sale la alerta y se avisa en la oficina."},
+ {id:"escCom",v:"escCom",t:"Comentarios en tus cuentas",k:"comentarios responder respuestas instagram facebook mensajes directos dm",a:"Los comentarios de tus cuentas que esperan respuesta. Cada uno trae dos respuestas listas: una corta para el comentario y otra para mandar por mensaje directo. Los respondidos pasan a su propia pestaña."},
+ {id:"escInf",v:"escInf",adm:1,t:"Informes de escucha",k:"informes reporte semanal escucha resumen domingo",a:"Un informe cada domingo con todo lo que pasó: menciones, sentimiento, alertas, competencia, comentarios por responder y qué hacer."},
+ {id:"mirada",v:"mirada",t:"¿Dónde mira la gente?",k:"donde mira la gente eye tracking atencion mapa de calor primeros segundos se ve primero",a:"Muestra qué se ve primero en cada pieza antes de publicarla: un puntaje de 0 a 100, mapas de calor y el orden en que la gente mira el logo, el titular y el botón."},
+ {id:"mirPz",v:"mirPz",t:"Piezas medidas",k:"piezas medidas puntaje bajo medir piezas lista",a:"Todas las piezas medidas con su puntaje. Puedes cambiar la vista (diseño, calor, orden o foco) para compararlas con el mismo lente."},
+ {id:"mirAB",v:"mirAB",t:"Pruebas A/B",k:"prueba ab a/b comparar versiones version ajustada mejora",a:"Cuando Brandloop encuentra un ajuste que mejora una pieza, guarda la versión ajustada y aquí se comparan las dos. Arrastra la línea para ver la diferencia."},
+ {id:"mirHist",v:"mirHist",t:"Historial de mediciones",k:"historial mediciones evolucion puntaje promedio",a:"Cada medición queda guardada, así ves cómo sube el puntaje promedio con el tiempo. Toca una columna para ordenar."},
+ {id:"mirRec",v:"mirRec",t:"Recomendaciones de diseño",k:"recomendaciones consejos diseño que se repite mejorar piezas",a:"Lo que más se repite en tus piezas y qué cambiar para que el mensaje se vea primero."},
+ {id:"brand",v:"brand",t:"Perfil de marca",k:"perfil marca voz tono tagline datos de la marca informacion",a:"La información que usan Loop y los agentes para escribir: a qué se dedica la marca, su voz, su tono y sus datos fijos. Mientras más precisa, mejores resultados."},
+ {id:"identity",v:"identity",t:"Identidad visual",k:"identidad visual logo colores tipografia fuentes paleta firma de correo brandbook",a:"El sistema visual de la marca en una vista: logo, colores y tipografía. Desde aquí descargas el logo y la firma de correo, y todas las piezas lo usan."},
+ {id:"mockups",v:"mockups",t:"Aplicaciones de marca",k:"aplicaciones mockups papeleria roll up gafete tarjetas",a:"Cómo se aplica la marca en papelería, roll-up, gafete y redes, según su brandbook."},
+ {id:"docs",v:"docs",t:"Documentos con la marca",k:"documentos presentacion pdf limpio con la marca subir archivo formato",a:"Subes un documento o una presentación en borrador y te lo devolvemos con el logo, los colores y las letras de la marca, en HTML y PDF. El texto no se cambia."},
+ {id:"prodstory",v:"prodstory",t:"Historias por producto",k:"historias producto storytelling heroe problema guia exito",a:"La historia de cada producto: el héroe, su problema, la guía y el éxito. Sirve de base para videos y anuncios."},
+ {id:"web",v:"web",t:"Página web",k:"pagina web sitio seo analizar conversion landing crear pagina",a:"Pones la página de la marca y se analiza: SEO, visibilidad en IA, conversión y mensaje. Si no tiene página, la describes y se crea una."},
+ {id:"people",v:"people",t:"Perfiles profesionales",k:"perfiles profesionales linkedin personas voceros ceo",a:"Las personas de la marca que hablan en LinkedIn. La IA escribe con la voz de cada una y el contexto de la marca."},
+ {id:"pipe",v:"pipe",t:"Pipeline de ventas",k:"pipeline prospectos oportunidades ventas etapas leads clientes potenciales crm",a:"De dónde vienen las oportunidades de venta y en qué etapa está cada una. Puedes arrastrar cada tarjeta a su nueva etapa."},
+ {id:"track",v:"track",t:"Trackers",k:"trackers indicadores metricas mes a mes kpi seguimiento",a:"Las métricas que importan para la marca, mes a mes. Puedes crear un tracker nuevo para lo que quieras seguir."},
+ {id:"export",v:"export",t:"Documentos para enviar",k:"exportar documentos cotizacion presentacion correo descargar powerpoint",a:"Documentos listos para enviar con la información de la marca: presentaciones, cotizaciones y correos."},
+ {id:"office",v:"office",t:"Oficina de agentes",k:"oficina agentes equipo de ia quien hace que entregas madrugada",a:"Un equipo de agentes de IA trabaja de madrugada por tu marca: investiga, redacta, diseña y mide. En la oficina ves qué entregó cada uno, lo apruebas o le pides cambios."},
+ {id:"agents",v:"agents",t:"Agentes",k:"agentes ai solutions lista de agentes que hace cada agente",a:"La lista de agentes de IA que trabajan para la marca y qué hace cada uno."},
+ {id:"loop",v:"loop",t:"Pregúntale a tu robot",k:"preguntale robot asistente chat ideas explicar numero preguntas al dia",a:"El asistente que conoce tu marca, tu plan y tus números. Pregúntale qué significa una métrica, pídele ideas o que te deje una pieza lista en la parrilla. Los clientes tienen 10 preguntas al día."},
+ {id:"access",v:"access",adm:1,t:"Usuarios y accesos",k:"usuarios accesos contraseña crear usuario permisos dar acceso cliente",a:"Cada persona entra con su usuario y contraseña y solo ve las marcas que le asignes. Aquí creas usuarios, cambias contraseñas y quitas accesos. Está al final del menú."},
+ {id:"intake",v:"intake",adm:1,t:"Clientes nuevos",k:"clientes nuevos formulario intake alta plan 24 horas",a:"Aquí cae el formulario que cada marca llena la primera vez que entra. El plan se entrega en 24 horas desde que llega."},
+ // cómo se hace
+ {id:"aprobar",v:"posts",sel:'.top .icbtn[data-act="pendingPosts"]',t:"¿Cómo apruebo un post?",k:"aprobar apruebo aprobacion visto bueno autorizar post pieza publicar",a:"Entra a Parrilla diaria: cada pieza tiene los botones «Aprobar» y «Pedir cambios». La campanita de arriba te lleva directo a las piezas que esperan tu visto bueno."},
+ {id:"cambios",v:"posts",t:"¿Cómo pido cambios a una pieza?",k:"pedir cambios corregir modificar ajustar editar pieza post comentario",a:"En Parrilla diaria, toca «Pedir cambios» en la pieza y escribe qué quieres distinto. La pieza queda marcada con cambios y el equipo la corrige."},
+ {id:"nuevopost",v:null,sel:'.top .btn.accent',t:"¿Cómo creo un post nuevo?",k:"nuevo post crear pieza idea publicar algo nuevo escribir",a:"Toca «Nuevo post» arriba a la derecha y escribe la idea en dos líneas. El equipo la convierte en una pieza completa y te la deja para aprobar. En Parrilla diaria también está «Crear con IA»."},
+ {id:"medir",v:"mirPz",t:"¿Cómo mido dónde mira la gente en una pieza?",k:"medir pieza atencion eye tracking puntaje mapa de calor como mido",a:"En Parrilla diaria, cada pieza con diseño tiene el botón «¿Dónde mira la gente?». El resultado tarda unos segundos y queda guardado en Piezas medidas."},
+ {id:"responder",v:"escCom",t:"¿Cómo respondo los comentarios?",k:"responder comentarios contestar respuesta automatica instagram",a:"En Escucha social › Comentarios cada comentario trae dos respuestas listas. Cópiala y respóndela en la red, y márcalo como respondido. Para Instagram hay un interruptor de respuesta automática; las quejas y los temas delicados esperan tu revisión."},
+ {id:"modulos",v:"home",t:"¿Cómo enciendo o apago módulos?",k:"modulos apagar encender ocultar menu configurar secciones elegir que ver",a:"En Inicio, baja hasta la tarjeta «Módulos de la marca» y toca «Activo» o «Apagado» en cada uno. Lo apagado no se borra, solo se oculta del menú. Para verlo de nuevo sin encenderlo, usa «Ver módulos apagados» al final del menú."},
+ {id:"nivel",v:"home",t:"¿Cómo cambio cuánto hace Brandloop solo?",k:"nivel aprobacion autopiloto avisar antes apruebo todo automatico configurar",a:"En Inicio, en la tarjeta de módulos, toca «Volver a configurar». En el paso 3 eliges entre Autopiloto, Me avisas antes o Yo apruebo todo. En cualquier nivel, los gastos nuevos siempre se consultan."},
+ {id:"recorrido",v:null,sel:'aside.side [data-act="uiTourOpen"]',t:"¿Cómo repito el recorrido?",k:"recorrido tutorial como se usa ayuda guia tour explicacion",a:"Al final del menú está «¿Cómo se usa?». Te lleva por cada parte de la pantalla con flechitas."},
+ {id:"tema",v:null,sel:"aside.side .themes",t:"¿Cómo cambio a modo oscuro?",k:"modo oscuro claro tema colores pantalla noche",a:"Al final del menú hay dos botones: sol para tema claro y luna para oscuro."},
+ {id:"buscar",v:null,sel:".top .search",t:"¿Cómo encuentro una sección rápido?",k:"buscar seccion encontrar busqueda donde esta",a:"Arriba está el buscador «Buscar sección…»: escribe el nombre y te lleva. Y si no sabes cómo se llama, pregúntame a mí."},
+ {id:"marca",v:null,sel:"aside.side .ws",t:"¿Cómo cambio de marca?",k:"cambiar marca cliente otra marca switch seleccionar modo reunion",a:"Arriba del menú está el nombre de la marca abierta. Tócalo para elegir otra. Todo lo que ves es solo de esa marca; nunca se mezcla con otra."},
+ {id:"salir",v:null,sel:'.top [data-act="logout"]',t:"¿Cómo cierro sesión?",k:"cerrar sesion salir logout",a:"Arriba a la derecha está el botón para cerrar sesión."},
+ {id:"seguridad",v:null,t:"¿Mis datos están seguros?",k:"seguridad datos privacidad cifrado otras marcas ven mezclan",a:"Sí. Cada marca está cifrada con su propia llave y cada persona solo ve las marcas que tiene asignadas. Lo de una marca nunca se mezcla con otra, y yo no leo los datos de ninguna."},
+ {id:"preguntas",v:"loop",t:"¿Cuántas preguntas puedo hacer?",k:"limite preguntas al dia cuantas preguntas se acabaron",a:"En Pregúntale, cada cliente tiene 10 preguntas al día y se renuevan a medianoche. Las dudas sobre cómo usar Brandloop me las puedes hacer a mí aparte."},
+ {id:"fueradatos",v:"loop",t:"Preguntas sobre los resultados de tu marca",k:"como vamos resultados ideas dame ideas escribe un post mis numeros ventas de mi marca",a:"Eso lo responde el asistente de tu marca en Pregúntale, porque conoce tu plan, tus posts y tus números. Yo te ayudo a usar la plataforma."},
+ // palabras
+ {id:"sov",v:"escComp",t:"¿Qué es share of voice?",k:"que es share of voice sov participacion de voz",a:"Es qué parte de la conversación es sobre tu marca frente a tu competencia. Si de 100 menciones del sector 30 son tuyas, tu share of voice es 30 %."},
+ {id:"alcance",v:"organic",t:"¿Qué es el alcance?",k:"que es alcance reach impresiones personas vieron",a:"Es cuántas personas distintas vieron tu contenido. Las impresiones, en cambio, cuentan cada vez que se vio, aunque sea la misma persona."},
+ {id:"cac",v:"plan",t:"¿Qué es CAC y LTV?",k:"que es cac ltv costo de adquisicion valor de vida cliente",a:"CAC es lo que cuesta conseguir un cliente nuevo. LTV es lo que ese cliente deja en total mientras compra. Lo sano es que el LTV sea al menos tres veces el CAC."},
+ {id:"lead",v:"pipe",t:"¿Qué es un lead?",k:"que es lead prospecto contacto nuevo",a:"Es una persona que dejó sus datos o mostró interés y puede volverse cliente. En Pipeline ves en qué etapa va cada uno."},
+ {id:"sentimiento",v:"escucha",t:"¿Qué es el sentimiento?",k:"que es sentimiento tono positivo negativo neutral",a:"Es el tono con que hablan de tu marca: positivo, negativo, neutral o mixto. Lo marca la IA en cada mención."},
+ {id:"puntaje",v:"mirada",t:"¿Qué significa el puntaje de atención?",k:"puntaje atencion 100 que significa calificacion score",a:"Va de 0 a 100 y dice qué tan bien se ven el logo, el titular y el botón en los primeros segundos. Arriba de 70 la pieza comunica bien."},
+ {id:"pr",v:null,adm:1,t:"¿Qué es un PR?",k:"que es pr pull request unir cambios version",a:"Es un paquete de cambios a Brandloop que preparamos antes de publicarlo. Cuando la directora dice «unir», los cambios pasan a la app para todas las marcas. Lo nuevo que ya está publicado lo ves en «¿Qué hay de nuevo?»."},
+ {id:"novedades",v:null,t:"¿Qué hay de nuevo?",k:"novedades nuevo cambios ultimas actualizaciones que cambio que hay de nuevo",news:1,a:"Esto es lo más reciente que se publicó en Brandloop:"}
+];
+const NEWS=[
+ ["14 dic 2026","Llegué yo, Loopi: el botón de ayuda que está en todas las pantallas."],
+ ["14 dic 2026","Reglas de diseño para los posts: márgenes de 60 a 100 px, titulares, rostros y logo dentro del cuadro central, y nada de texto encima de la imagen."],
+ ["14 dic 2026","Comentarios de Instagram que se responden solos, con interruptor por marca. Las quejas esperan revisión."],
+ ["14 dic 2026","Competencia en Escucha social ahora es un ranking animado."],
+ ["14 dic 2026","Dashboards propios para Escucha social y ¿Dónde mira la gente?"]
+];
+const REL={home:["aprobar","modulos","nivel"],posts:["aprobar","cambios","medir"],cal:["aprobar","nuevopost","wish"],escucha:["sov","sentimiento","responder"],escCom:["responder","escAlert"],escComp:["sov"],mirada:["puntaje","medir","mirAB"],mirPz:["medir","puntaje"],mirAB:["puntaje"],geo:["comp"],loop:["preguntas","fueradatos"],office:["agents","nivel"],pipe:["lead","track"],plan:["strategy","cac"],ads:["pauta","alcance"],organic:["alcance"],brand:["identity","people"]};
+const DEF_CHIPS=["aprobar","nuevopost","medir","novedades"];
+
+/* ---------- búsqueda en la guía ---------- */
+const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9/ ]/g," ").replace(/\s+/g," ").trim();
+const STOP=new Set("a al algo como con cual cuales de del donde el en es esta este esto hay la las lo los me mi mis para pero por puedo que se si su sus te tengo tu un una uno y o hago hacer quiero saber ver veo esta estan son ser hola loopi favor porfa porfavor puedes dime ayuda necesito no encuentro encontrar busco ubico".split(" "));
+const SYN={post:["pieza","publicacion","contenido"],pieza:["post"],publicacion:["post"],apruebo:["aprobar"],aprobacion:["aprobar"],aprueba:["aprobar"],anuncio:["pauta","ads"],anuncios:["pauta"],ads:["pauta"],correo:["email"],correos:["email"],mail:["email"],competidor:["competencia"],competidores:["competencia"],comentario:["comentarios"],responde:["responder"],contesto:["responder"],contestar:["responder"],logo:["identidad"],colores:["identidad"],eye:["mirada","atencion"],tracking:["atencion"],calor:["atencion"],usuario:["usuarios"],clave:["contraseña"],password:["contraseña"],ia:["ia"],chatgpt:["ia"],oscuro:["tema"],modo:["tema"],nuevo:["nuevo"],cambio:["cambios"],corregir:["cambios"],prospecto:["lead"],prospectos:["pipeline"],ventas:["pipeline"],novedad:["novedades"]};
+const toks=s=>nrm(s).split(" ").filter(w=>w&&!STOP.has(w));
+const avail=t=>!(t.adm&&!(typeof ofAdm==="function"&&ofAdm()));
+function idx(t){if(!t._i){t._i={t:toks(t.t),k:toks(t.k),a:toks(t.a)}}return t._i}
+function hit(list,w){let best=0;for(const x of list){if(x===w)return 1;if(w.length>=4&&x.length>=4&&(x.startsWith(w)||w.startsWith(x)))best=Math.max(best,.7)}return best}
+function score(t,q){const I=idx(t);let s=0,n=0;for(const w0 of q){const ws=[w0,...(SYN[w0]||[])];let b=0;for(const w of ws)b=Math.max(b,3*hit(I.t,w),2*hit(I.k,w),.8*hit(I.a,w));if(b)n++;s+=b}
+  if(q.length>1&&n===q.length)s+=1.5;if(/^(que es|que significa)/.test(q.join(" "))&&/^¿Qué/.test(t.t))s+=1;return s}
+function find(text){const q=toks(text),qn=nrm(text);if(!q.length)return [];return T.filter(avail).map(t=>({t,s:score(t,q)+(qn.length>5&&nrm(t.t).includes(qn)?4:0)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s)}
+
+/* ---------- dónde está cada cosa (según el menú que ve esta persona) ---------- */
+function where(v){if(!v||typeof navG!=="function")return null;const G=navG();for(const g of G)for(const [k,l] of g[3]){if(k===v)return {g:g[1],l,ok:true}}
+  if(typeof GROUPS_ALL!=="undefined")for(const g of GROUPS_ALL)for(const [k,l] of g[3]){if(k===v)return {g:g[1],l,ok:false}}
+  if(v==="access")return {g:"Menú",l:"Usuarios y accesos",ok:true};if(v==="intake")return {g:"Menú",l:"Clientes nuevos",ok:true};return null}
+const crumb=w=>w.g===w.l||w.g==="Menú"?`Menú › ${w.l}`:`Menú › ${w.g} › ${w.l}`;
+function screenTopic(){const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;return T.find(t=>t.v===v&&avail(t)&&!/^¿/.test(t.t))||null}
+
+/* ---------- estado ---------- */
+const L={open:false,msgs:[],mood:"joy",busy:false,cid:null,ctl:null,live:"",moodT:0,built:false,shown:false};
+const E=s=>(typeof esc==="function"?esc(s):String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
+const lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ls=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const isAdm=()=>typeof ofAdm==="function"&&ofAdm();
+function helpLeft(){if(isAdm())return Infinity;const n=+(lg("bl-loopi-q-"+today())||0);return Math.max(0,HELP_LIMIT-n)}
+function helpCount(){if(isAdm())return;const k="bl-loopi-q-"+today();ls(k,String(+(lg(k)||0)+1))}
+const robot=()=>(typeof botName==="function"?botName():"Loop");
+
+function setMood(m,back){L.mood=m;clearTimeout(L.moodT);paintMood();if(back)L.moodT=setTimeout(()=>{L.mood="joy";paintMood()},back)}
+function paintMood(){const r=document.getElementById("loopi");if(!r)return;r.dataset.mood=L.mood;const im=r.querySelector(".lp-stage .lp-bot");if(im&&!im.src.endsWith(IMG[L.mood])){im.classList.remove("lp-pop");void im.offsetWidth;im.src=IMG[L.mood];im.classList.add("lp-pop")}}
+
+/* ---------- pantalla ---------- */
+const CSS=`
+#loopi{--lp-o:#F2620A;--lp-o2:#FF9A3D;--lp-g:#FFB800;--lp-ob:#1F121C;--lp-cream:linear-gradient(160deg,#FFF6EE 0%,#FFE3C9 58%,#FFCB9A 100%);--lp-ease:cubic-bezier(.22,1,.36,1);position:fixed;right:max(22px,env(safe-area-inset-right,0px));bottom:max(22px,env(safe-area-inset-bottom,0px));z-index:95;font-family:var(--body,system-ui)}
+:root[data-theme="dark"] #loopi{--lp-cream:linear-gradient(160deg,#2B1B13 0%,#3B2215 55%,#5B2D10 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #loopi{--lp-cream:linear-gradient(160deg,#2B1B13 0%,#3B2215 55%,#5B2D10 100%)}}
+#loopi[hidden]{display:none}
+body:has(#apbar) #loopi{right:330px}
+#loopi .lp-fab{position:relative;width:66px;height:66px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--lp-cream);box-shadow:0 0 0 2px rgba(242,98,10,.55),0 14px 34px -8px rgba(242,98,10,.55),0 4px 10px rgba(20,12,8,.18);display:grid;place-items:end center;transition:transform .35s var(--lp-ease),box-shadow .35s var(--lp-ease);animation:lpFloat 4.2s ease-in-out infinite}
+#loopi .lp-fab:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 0 0 3px rgba(242,98,10,.75),0 18px 40px -8px rgba(242,98,10,.65),0 4px 10px rgba(20,12,8,.2)}
+#loopi.is-open .lp-fab{animation:none;transform:scale(.92)}
+#loopi .lp-face{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:end center}
+#loopi .lp-face img{width:56px;height:auto;display:block;margin-bottom:5px;transition:transform .45s var(--lp-ease)}
+#loopi .lp-fab:hover .lp-face img{transform:rotate(-7deg) translateY(-1px)}
+#loopi .lp-fab>.lp-halo{position:absolute;left:50%;top:-15px;width:40px;margin-left:-20px;animation:lpHalo 4.2s ease-in-out infinite}
+#loopi .lp-halo{overflow:visible;filter:drop-shadow(0 0 5px rgba(255,140,30,.65))}
+#loopi .lp-tip{position:absolute;right:calc(100% + 12px);top:50%;white-space:nowrap;background:var(--ink,#15171d);color:var(--on-ink,#fff);font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:var(--shadow);opacity:0;transform:translate(10px,-50%);filter:blur(3px);transition:opacity .3s var(--lp-ease),transform .3s var(--lp-ease),filter .3s var(--lp-ease);pointer-events:none}
+#loopi .lp-fab:hover .lp-tip,#loopi .lp-fab:focus-visible .lp-tip{opacity:1;transform:translate(0,-50%);filter:none}
+#loopi.is-open .lp-tip{display:none}
+#loopi .lp-hello{position:absolute;right:0;bottom:84px;width:262px;background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:20px 20px 6px 20px;box-shadow:0 18px 44px -14px rgba(20,12,8,.35);padding:14px 34px 14px 16px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.45;cursor:pointer;animation:lpIn .5s var(--lp-ease) both}
+#loopi .lp-hello[hidden]{display:none}
+#loopi .lp-hello b{font-family:var(--display,inherit);font-size:15px;font-weight:600}
+#loopi .lp-hello span{color:var(--muted,#7b8190)}
+#loopi .lp-hx,#loopi .lp-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.6}
+#loopi .lp-hx:hover,#loopi .lp-x:hover{opacity:1;background:rgba(0,0,0,.06)}
+#loopi .lp-panel{position:absolute;right:0;bottom:84px;width:396px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 130px));background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:26px;box-shadow:0 30px 70px -20px rgba(20,12,8,.45),0 8px 24px rgba(20,12,8,.12);display:flex;flex-direction:column;overflow:hidden;transform-origin:calc(100% - 33px) calc(100% + 50px);opacity:0;transform:translateY(14px) scale(.94);filter:blur(4px);transition:opacity .28s var(--lp-ease),transform .38s var(--lp-ease),filter .3s var(--lp-ease)}
+#loopi .lp-panel.in{opacity:1;transform:none;filter:none}
+#loopi .lp-panel[hidden]{display:none}
+#loopi .lp-stage{position:relative;flex:none;height:128px;background:var(--lp-cream);display:flex;align-items:flex-end;gap:12px;padding:0 18px 16px 118px;overflow:hidden}
+#loopi .lp-glow{position:absolute;left:-30px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,140,40,.55),rgba(255,140,40,0) 65%);animation:lpGlow 4.2s ease-in-out infinite}
+#loopi .lp-botwrap{position:absolute;left:14px;bottom:-6px;width:98px;display:flex;flex-direction:column;align-items:center;animation:lpFloat 4.2s ease-in-out infinite}
+#loopi .lp-botwrap .lp-halo{width:52px;margin-bottom:-2px;animation:lpHalo 4.2s ease-in-out infinite}
+#loopi[data-mood="eureka"] .lp-botwrap .lp-halo,#loopi[data-mood="sad"] .lp-botwrap .lp-halo{opacity:0}
+#loopi .lp-bot{width:98px;height:112px;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 10px 14px rgba(60,20,0,.28))}
+#loopi[data-mood="eureka"] .lp-bot,#loopi[data-mood="sad"] .lp-bot{height:128px}
+#loopi .lp-bot.lp-pop{animation:lpPop .55s var(--lp-ease)}
+#loopi .lp-ttl{position:relative;min-width:0}
+#loopi .lp-ttl h2{font-family:var(--display,inherit);font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:0;color:var(--fg)}
+#loopi .lp-ttl p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+#loopi .lp-x{top:12px;right:12px;color:var(--fg)}
+#loopi .lp-log{flex:1;overflow-y:auto;padding:16px 14px 6px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;overscroll-behavior:contain}
+#loopi .lp-m{display:flex;gap:8px;align-items:flex-end;animation:lpIn .42s var(--lp-ease) both}
+#loopi .lp-m.u{justify-content:flex-end}
+#loopi .lp-m.u p{margin:0;max-width:80%;background:var(--ink,#15171d);color:var(--on-ink,#fff);padding:10px 14px;border-radius:18px 18px 6px 18px;font-size:14px;line-height:1.45}
+#loopi .lp-av{width:30px;height:30px;flex:none;border-radius:50%;object-fit:cover;object-position:center 30%;background:var(--lp-cream);box-shadow:0 0 0 1.5px rgba(242,98,10,.45);padding:3px 2px 0}
+#loopi .lp-b{min-width:0;flex:1;display:flex;flex-direction:column;gap:8px}
+#loopi .lp-say{margin:0;font-size:14px;line-height:1.5;background:var(--inner,#f4f5f8);padding:10px 14px;border-radius:18px 18px 18px 6px}
+#loopi .lp-card{background:var(--inner,#f4f5f8);border-radius:18px 18px 18px 6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5}
+#loopi .lp-card p{margin:0}
+#loopi .lp-ct{font-family:var(--display,inherit);font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+#loopi .lp-here .lp-card{background:var(--panel,#fff);border:1px solid var(--line);border-radius:18px}
+#loopi .lp-eye{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lp-o);margin:2px 0 6px 4px}
+#loopi .lp-where{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--panel,#fff);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+#loopi .lp-here .lp-where{background:var(--inner)}
+#loopi .lp-off{color:var(--warn,#c48407)}
+#loopi .lp-note{font-size:12.5px;color:var(--muted)}
+#loopi .lp-acts{display:flex;gap:8px;flex-wrap:wrap}
+#loopi .lp-go{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;background:var(--lp-o);color:#fff;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:999px;box-shadow:0 6px 16px -6px rgba(242,98,10,.7);transition:transform .25s var(--lp-ease),box-shadow .25s var(--lp-ease)}
+#loopi .lp-go:hover{transform:translateY(-1px);box-shadow:0 10px 22px -6px rgba(242,98,10,.8)}
+#loopi .lp-go:hover svg{transform:translateX(2px)}#loopi .lp-go svg{transition:transform .25s var(--lp-ease)}
+#loopi .lp-go.ghost{background:var(--panel,#fff);color:var(--fg);box-shadow:none;border:1px solid var(--line)}
+#loopi .lp-news{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#loopi .lp-news li{display:flex;flex-direction:column;gap:1px;padding-left:12px;border-left:2px solid var(--lp-o2)}
+#loopi .lp-news span{font-size:11.5px;font-weight:700;color:var(--muted)}
+#loopi .lp-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#loopi .lp-chips>span{width:100%;font-size:12px;color:var(--muted);margin:2px 0 0 2px}
+#loopi .lp-chips button{border:1px solid var(--line);background:var(--panel,#fff);color:var(--fg);font-size:13px;font-weight:500;padding:7px 12px;border-radius:999px;cursor:pointer;text-align:left;transition:background .2s,border-color .2s,transform .25s var(--lp-ease)}
+#loopi .lp-chips button:hover{background:var(--accent-soft,#fff0e4);border-color:rgba(242,98,10,.45);transform:translateY(-1px)}
+#loopi .lp-typing{display:inline-flex;gap:5px;background:var(--inner);padding:12px 14px;border-radius:18px 18px 18px 6px;align-self:flex-start}
+#loopi .lp-typing i{width:7px;height:7px;border-radius:50%;background:var(--lp-o);animation:lpDot 1.1s ease-in-out infinite}
+#loopi .lp-typing i:nth-child(2){animation-delay:.15s}#loopi .lp-typing i:nth-child(3){animation-delay:.3s}
+#loopi .lp-stoprow{display:flex;justify-content:center}
+#loopi .lp-stoprow button{border:1px solid var(--line);background:none;color:var(--muted);font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer}
+#loopi .lp-form{flex:none;display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+#loopi .lp-form input{flex:1;min-width:0;background:var(--inner);border:1px solid var(--line);border-radius:999px;padding:11px 16px;font-size:14px;color:var(--fg)}
+#loopi .lp-form input:focus{outline:2px solid var(--lp-o);outline-offset:1px}
+#loopi .lp-send{width:42px;height:42px;flex:none;border-radius:50%;border:0;background:var(--lp-o);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .25s var(--lp-ease)}
+#loopi .lp-send:hover{transform:scale(1.06)}#loopi .lp-send:disabled,#loopi .lp-form input:disabled{opacity:.5;cursor:default}
+.lp-spot{animation:lpSpot 1.05s ease-in-out 3;outline:2px solid rgba(242,98,10,.95);outline-offset:-2px;border-radius:14px}
+@keyframes lpSpot{0%,100%{box-shadow:inset 0 0 0 0 rgba(242,98,10,0);background-color:transparent}45%{box-shadow:inset 0 0 0 4px rgba(242,98,10,.35);background-color:rgba(242,98,10,.14)}}
+@keyframes lpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes lpHalo{0%,100%{transform:translateY(0) scale(1);opacity:.95}50%{transform:translateY(-3px) scale(1.04);opacity:1}}
+@keyframes lpGlow{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes lpPop{0%{transform:translateY(10px) scale(.9);filter:blur(3px);opacity:.4}100%{transform:none;filter:none;opacity:1}}
+@keyframes lpIn{0%{opacity:0;transform:translateY(10px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes lpDot{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-5px);opacity:1}}
+@media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fab{width:58px;height:58px}#loopi .lp-face img{width:50px}
+ #loopi .lp-panel{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-width:none;height:min(86vh,680px)}#loopi .lp-tip{display:none}}
+@media (prefers-reduced-motion:reduce){#loopi *,#loopi,.lp-spot{animation:none!important;transition:none!important}}
+`;
+const HALO=`<svg class="lp-halo" viewBox="0 0 120 50" aria-hidden="true"><defs><linearGradient id="lpg" x1="0" x2="1"><stop offset="0" stop-color="#FF7A1A"/><stop offset=".55" stop-color="#FFB24A"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient><filter id="lpf" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path filter="url(#lpf)" d="M60 25C50 12 30 8 20 16 10 24 16 38 30 37 42 36 52 30 60 25 68 20 78 14 90 13 104 12 110 26 100 34 90 42 70 38 60 25Z" fill="none" stroke="url(#lpg)" stroke-width="5.5" stroke-linecap="round"/></svg>`;
+function build(){
+  if(L.built)return;L.built=true;
+  const st=document.createElement("style");st.id="loopi-css";st.textContent=CSS;document.head.appendChild(st);
+  const r=document.createElement("div");r.id="loopi";r.className="lp-root";r.dataset.mood="joy";r.hidden=true;
+  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi">${HALO}<span class="lp-face"><img src="${IMG.face}" alt="" width="144" height="104"></span><span class="lp-tip" aria-hidden="true">¿Dudas? Pregúntame</span></button>
+   <div class="lp-hello" hidden><button type="button" class="lp-hx" aria-label="Cerrar">×</button><b>Hola, soy Loopi.</b><span>Si no encuentras algo o no sabes para qué sirve una sección, pregúntame.</span></div>
+   <section class="lp-panel" id="lp-panel" role="dialog" aria-label="Loopi, tu guía en Brandloop" hidden>
+    <header class="lp-stage"><div class="lp-glow" aria-hidden="true"></div><div class="lp-botwrap">${HALO}<img class="lp-bot" src="${IMG.joy}" alt="Loopi"></div>
+     <div class="lp-ttl"><h2>Loopi</h2><p>Tu guía en Brandloop</p></div><button class="lp-x" type="button" aria-label="Cerrar la ayuda">×</button></header>
+    <div class="lp-log" id="lp-log" aria-live="polite"></div>
+    <form class="lp-form" autocomplete="off"><input type="text" id="lp-in" maxlength="300" placeholder="Pregúntame dónde está algo o cómo se hace" aria-label="Tu pregunta para Loopi"><button class="lp-send" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form>
+   </section>`;
+  document.body.appendChild(r);
+  r.querySelector(".lp-fab").onclick=()=>toggle();
+  r.querySelector(".lp-x").onclick=()=>toggle(false);
+  r.querySelector(".lp-hx").onclick=e=>{e.stopPropagation();hideHello()};
+  r.querySelector(".lp-hello").onclick=()=>{hideHello();toggle(true)};
+  r.querySelector(".lp-form").onsubmit=e=>{e.preventDefault();const i=document.getElementById("lp-in");const q=i.value.trim();if(!q||L.busy)return;i.value="";ask(q)};
+  r.querySelector("#lp-in").addEventListener("input",e=>{if(!L.busy&&e.target.value.trim().length>2&&L.mood!=="think")setMood("think",1400)});
+  r.addEventListener("click",e=>{const b=e.target.closest("[data-lp]");if(!b)return;const k=b.dataset.lp,v=b.dataset.v;
+    if(k==="go")go(v,b.dataset.sel);else if(k==="topic")showTopic(v,true);else if(k==="stop"){L.ctl&&L.ctl.abort()}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&L.open){toggle(false);r.querySelector(".lp-fab").focus()}});
+}
+function hideHello(){const h=document.querySelector("#loopi .lp-hello");if(h)h.hidden=true;ls("bl-loopi-hello","1")}
+function toggle(on){const r=document.getElementById("loopi");if(!r)return;L.open=on==null?!L.open:on;const p=r.querySelector(".lp-panel"),f=r.querySelector(".lp-fab");
+  f.setAttribute("aria-expanded",String(L.open));r.classList.toggle("is-open",L.open);
+  if(L.open){hideHello();p.hidden=false;requestAnimationFrame(()=>p.classList.add("in"));if(!L.msgs.length)greet();paint();setTimeout(()=>{const i=document.getElementById("lp-in");if(i&&matchMedia("(pointer:fine)").matches)i.focus()},180)}
+  else{p.classList.remove("in");setTimeout(()=>{if(!L.open)p.hidden=true},220)}}
+function greet(){const st=screenTopic();L.msgs.push({who:"l",kind:"hi",topic:st?st.id:null});setMood("jump",1600)}
+
+function topicCard(t,opts){opts=opts||{};const w=t.v?where(t.v):null;
+  let h=`<div class="lp-card">${opts.head===false?"":`<b class="lp-ct">${E(t.t)}</b>`}<p>${E(t.a)}</p>`;
+  if(t.news)h+=`<ul class="lp-news">${NEWS.map(([d,x])=>`<li><span>${E(d)}</span>${E(x)}</li>`).join("")}</ul>`;
+  if(w)h+=`<div class="lp-where">${w.ok?"":'<span class="lp-off">Módulo apagado</span>'}${E(crumb(w))}</div>`;
+  const btns=[];if(w&&(w.ok||(typeof S!=="undefined"&&S.showAll)))btns.push(`<button type="button" class="lp-go" data-lp="go" data-v="${E(t.v)}"${t.sel?` data-sel="${E(t.sel)}"`:""}>Llévame ahí<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>`);
+  else if(t.sel)btns.push(`<button type="button" class="lp-go ghost" data-lp="go" data-v="" data-sel="${E(t.sel)}">Muéstrame dónde</button>`);
+  if(w&&!w.ok)h+=`<p class="lp-note">Esta sección está oculta para esta marca. ${isAdm()?"Enciéndela en Inicio › Módulos, o usa «Ver módulos apagados» al final del menú.":"Pídele a tu equipo de Brandloop que la encienda."}</p>`;
+  if(btns.length)h+=`<div class="lp-acts">${btns.join("")}</div>`;
+  return h+"</div>"}
+function chips(ids,label){const L2=ids.map(id=>T.find(t=>t.id===id)).filter(t=>t&&avail(t));if(!L2.length)return "";
+  return `<div class="lp-chips">${label?`<span>${E(label)}</span>`:""}${L2.map(t=>`<button type="button" data-lp="topic" data-v="${E(t.id)}">${E(t.t)}</button>`).join("")}</div>`}
+function aiHTML(text){const keys=[];let s=E(String(text||"")).replace(/\[\[ir:([a-zA-Z:]+)\]\]/g,(m,k)=>{if(!keys.includes(k))keys.push(k);return ""}).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").trim();
+  const go=keys.map(k=>({k,w:where(k)})).filter(x=>x.w&&x.w.ok).slice(0,2);
+  return `<div class="lp-card"><p>${s.replace(/\n{2,}/g,"</p><p>").replace(/\n/g,"<br>")}</p>${go.length?`<div class="lp-acts">${go.map(x=>`<button type="button" class="lp-go${go.length>1?" ghost":""}" data-lp="go" data-v="${E(x.k)}">${E(x.w.l)}<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>`).join("")}</div>`:""}</div>`}
+function msgHTML(m){
+  if(m.who==="u")return `<div class="lp-m u"><p>${E(m.text)}</p></div>`;
+  let body="";
+  if(m.kind==="hi"){const t=m.topic&&T.find(x=>x.id===m.topic);
+    body=`<p class="lp-say">Hola, soy Loopi. Te digo dónde está cada cosa y cómo se hace. Pregúntame con tus palabras.</p>${t?`<div class="lp-here"><span class="lp-eye">Estás en</span>${topicCard(t)}</div>`:""}${chips([...(REL[t&&t.v]||[]),...DEF_CHIPS].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),"Lo que más me preguntan")}`}
+  else if(m.kind==="topic"){const t=T.find(x=>x.id===m.topic);body=(m.say?`<p class="lp-say">${E(m.say)}</p>`:"")+topicCard(t)+(m.rel&&m.rel.length?chips(m.rel,"También te puede servir"):"")}
+  else if(m.kind==="ai")body=aiHTML(m.text)+(m.rel&&m.rel.length?chips(m.rel,"Quizá buscabas"):"");
+  else if(m.kind==="live")return `<div class="lp-m l" id="lp-live"><img class="lp-av" src="${IMG.face}" alt=""><div class="lp-b">${m.text?`<div class="lp-card"><p>${E(m.text.replace(/\[\[ir:[^\]]*\]?\]?/g,""))}</p></div>`:`<div class="lp-typing" aria-label="Loopi está pensando"><i></i><i></i><i></i></div>`}</div></div>`;
+  else if(m.kind==="miss")body=`<p class="lp-say">${E(m.text)}</p>${m.rel&&m.rel.length?chips(m.rel,"¿Era alguna de estas?"):chips(DEF_CHIPS,"Prueba con una de estas")}`;
+  return `<div class="lp-m l"><img class="lp-av" src="${IMG.face}" alt="">${'<div class="lp-b">'+body+"</div>"}</div>`}
+function paint(){const log=document.getElementById("lp-log");if(!log)return;const all=L.msgs.slice(-24);
+  log.innerHTML=all.map(msgHTML).join("")+(L.busy?`<div class="lp-stoprow"><button type="button" data-lp="stop">Detener</button></div>`:"");
+  requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight});
+  const inp=document.getElementById("lp-in");if(inp){const off=L.busy;inp.disabled=off;document.querySelector("#loopi .lp-send").disabled=off}}
+
+/* ---------- responder ---------- */
+function showTopic(id,fromChip){const t=T.find(x=>x.id===id);if(!t)return;if(fromChip)L.msgs.push({who:"u",text:t.t});
+  L.msgs.push({who:"l",kind:"topic",topic:id,rel:(REL[t.v]||[]).filter(x=>x!==id).slice(0,2)});setMood("eureka",2600);paint()}
+async function ask(q){
+  L.msgs.push({who:"u",text:q});
+  const r=find(q),top=r[0];
+  if(/^(gracias|muchas gracias|listo|ok|perfecto|genial|super|vale)\b/.test(nrm(q))&&q.length<40){L.msgs.push({who:"l",kind:"miss",text:"¡Con gusto! Aquí sigo si te surge otra duda.",rel:[]});setMood("jump",1800);paint();return}
+  if(top&&top.s>=3&&(!r[1]||top.s>=r[1].s*1.15||top.s>=5)){L.msgs.push({who:"l",kind:"topic",topic:top.t.id,rel:r.slice(1,3).filter(x=>x.s>=2).map(x=>x.t.id)});setMood("eureka",2600);paint();return}
+  const rel=r.slice(0,3).filter(x=>x.s>=1.5).map(x=>x.t.id);
+  if(typeof S==="undefined"||!S.sample||S.sampleOff||helpLeft()<=0){
+    L.msgs.push({who:"l",kind:"miss",text:helpLeft()<=0?"Por hoy ya no puedo buscar más allá de mi guía. Prueba con otras palabras o con una de estas:":"No encontré eso en mi guía. Prueba con otras palabras o con una de estas:",rel});setMood("sad",2600);paint();return}
+  await askAI(q,rel);
+}
+function guideText(){const lines=[];
+  for(const t of T){if(!avail(t))continue;const w=t.v?where(t.v):null;lines.push(`- ${t.t}${t.v?` [clave ${t.v}]`:""}${w?` (${crumb(w)}${w.ok?"":", módulo apagado"})`:""}: ${t.a}${t.news?" "+NEWS.map(n=>n[1]).join(" "):""}`)}
+  return lines.join("\n")}
+async function askAI(q,rel){
+  helpCount();L.busy=true;L.ctl=new AbortController();const live={who:"l",kind:"live",text:""};L.msgs.push(live);setMood("think");paint();
+  const st=screenTopic();
+  const rules=`Eres Loopi, el robot guía de Brandloop, la plataforma de marketing de Brand Loop Studio. Solo ayudas a usar la plataforma: qué hace cada sección, dónde está cada cosa y cómo se hace cada paso.
+Escribe en español, de tú, cálido y breve: máximo 80 palabras, en frases completas, sin tecnicismos y sin listas largas.
+Responde SOLO con lo que dice la guía de abajo. Si la guía no lo dice, dilo con honestidad y sugiere la sección más cercana. No inventes botones, secciones ni funciones.
+Si te preguntan por los datos, resultados o ideas de la marca (no por cómo usar la plataforma), di que eso lo responde ${robot()} en «Pregúntale» y agrega [[ir:loop]].
+Cuando nombres una sección a la que la persona puede ir, agrega al final [[ir:CLAVE]] con la clave exacta de la guía (máximo dos).
+La persona es ${isAdm()?"la directora de la agencia (ve todo)":"parte del equipo de una marca"}. Está en la pantalla «${st?st.t:(S.view||"Inicio")}».
+
+GUÍA DE BRANDLOOP
+${guideText()}`;
+  const turns=L.msgs.filter(m=>m.who==="u"||m.kind==="ai"||m.kind==="topic").slice(-7,-1).map(m=>m.who==="u"?{role:"user",content:m.text}:{role:"assistant",content:m.kind==="ai"?m.text:(T.find(x=>x.id===m.topic)||{}).a||""});
+  const input=[{role:"user",content:rules},...turns,{role:"user",content:q}];
+  try{const {text}=await S.sample(input,{signal:L.ctl.signal,cache:false,modelTier:"quick",onText:({text})=>{live.text=text;const el=document.querySelector("#lp-live .lp-b");if(el)el.innerHTML=`<div class="lp-card"><p>${E(String(text).replace(/\[\[ir:[^\]]*\]?\]?/g,""))}</p></div>`;else paint();const lg2=document.getElementById("lp-log");if(lg2)lg2.scrollTop=lg2.scrollHeight}});
+    L.msgs.splice(L.msgs.indexOf(live),1,{who:"l",kind:"ai",text:String(text||"").trim()||"No encontré una respuesta clara. Prueba preguntarlo de otra forma.",rel});setMood("eureka",2600)}
+  catch(e){L.msgs.splice(L.msgs.indexOf(live),1);
+    if(e&&e.code==="cancelled"){L.msgs.push({who:"l",kind:"miss",text:"Listo, me detuve.",rel:[]})}
+    else{L.msgs.push({who:"l",kind:"miss",text:"No pude buscar más allá de mi guía en este momento. Prueba con otras palabras o con una de estas:",rel});setMood("sad",2600)}}
+  finally{L.busy=false;L.ctl=null;paint()}
+}
+
+/* ---------- llevar a la sección e iluminarla ---------- */
+function spot(sel){const all=[...document.querySelectorAll(sel)].filter(el=>el.offsetParent!==null);const el=all[all.length-1];if(!el)return false;
+  el.scrollIntoView({block:"nearest",behavior:"smooth"});el.classList.remove("lp-spot");void el.offsetWidth;el.classList.add("lp-spot");setTimeout(()=>el.classList.remove("lp-spot"),3200);return true}
+function go(v,sel){
+  if(v&&typeof A!=="undefined"&&A.view){const w=where(v);if(w&&!w.ok&&isAdm()&&!S.showAll)S.showAll=true;A.view({dataset:{v}})}
+  setMood("jump",1500);
+  setTimeout(()=>{if(v)spot(`aside.side [data-v="${v}"]`);if(sel)spot(sel)},v?120:20);
+  if(innerWidth<720)toggle(false)}
+
+/* ---------- se llama al final de cada render() ---------- */
+function sync(){
+  if(typeof S==="undefined")return;build();const r=document.getElementById("loopi");
+  const c=typeof client==="function"?client():null;
+  const show=!!c&&!S.gate&&!S.tour&&!S.uiTour;
+  r.hidden=!show;if(!show){if(L.open)toggle(false);return}
+  if(L.cid!==S.cid){L.cid=S.cid;L.msgs=[];if(L.ctl)L.ctl.abort()}
+  if(!L.shown){L.shown=true;if(!lg("bl-loopi-hello"))setTimeout(()=>{const h=r.querySelector(".lp-hello");if(h&&!L.open)h.hidden=false},1800)}
+}
+window.loopiSync=sync;
+window.loopiGuide=()=>T.filter(t=>t.v&&avail(t)&&!/^¿/.test(t.t)).map(t=>{const w=where(t.v);return w&&w.ok?`- ${t.t} (${crumb(w)})`:null}).filter(Boolean).join("\n");
+window.loopiOpen=q=>{build();toggle(true);if(q)ask(String(q))};
+window.__loopi={find,where,T,NEWS,guideText,aiHTML,score:(t,q)=>score(t,toks(q)),L};
+if(typeof S!=="undefined"&&document.getElementById("app"))setTimeout(sync,0);
+})();
