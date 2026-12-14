@@ -86,6 +86,7 @@ const T=[
 ];
 const NEWS=[
  ["14 dic 2026","Llegué yo, Loopi: el botón de ayuda que está en todas las pantallas."],
+ ["14 dic 2026","El diseñador aprendió de tus posts favoritos: huecos vacíos de máximo 18 % de la pieza, la imagen principal puede salirse por un borde y los carruseles van sin numeración."],
  ["14 dic 2026","Reglas de diseño para los posts: márgenes de 60 a 100 px, titulares, rostros y logo dentro del cuadro central, y nada de texto encima de la imagen."],
  ["14 dic 2026","Comentarios de Instagram que se responden solos, con interruptor por marca. Las quejas esperan revisión."],
  ["14 dic 2026","Competencia en Escucha social ahora es un ranking animado."],
