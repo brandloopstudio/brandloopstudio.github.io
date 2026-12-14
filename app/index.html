@@ -3506,7 +3506,20 @@ function mirRevisar(els,W,H){const g=mirGuia(W,H),out=[];
     if(g.sz&&MIR_ZONA.includes(e.rol)&&(k[1]<g.sz[1]-1||k[1]+k[3]>g.sz[1]+g.sz[3]+1))out.push({rol:e.rol,tipo:"zona",caja:k,txt:`${nm} se sale del cuadro central de ${W} × ${W} px: en la cuadrícula del perfil se puede cortar.`})}
   const img=(els||[]).find(e=>e&&e.rol==="imagen"&&Array.isArray(e.caja));
   if(img)for(const e of els){if(!e||!MIR_TEXTO.includes(e.rol)||!Array.isArray(e.caja))continue;const k=e.caja;if(mirInter(k,img.caja)>k[2]*k[3]*0.06)out.push({rol:e.rol,tipo:"encima",caja:k,txt:`${MIR_NOM[e.rol]||e.nombre||e.rol} está encima de la imagen: el texto va en su propio espacio, separado de la imagen.`})}
+  if((els||[]).filter(e=>e&&e.rol!=="imagen"&&Array.isArray(e.caja)).length>=2){const hu=mirHueco(els,W,H),lim=mirComp().hueco_max;
+    if(hu>lim)out.push({rol:"pieza",tipo:"hueco",caja:hu.caja,txt:`Queda un espacio vacío grande (${Math.round(hu*100)} % del área útil). Las piezas bien resueltas dejan como máximo ${Math.round(lim*100)} %: reparte el contenido o agranda la imagen.`})}
   return out}
+/* espacio vacío más grande dentro del margen, en una rejilla de 40×40 (fracción del área útil) */
+let MIR_COMP=null;
+function mirComp(){return MIR_COMP||{hueco_max:0.3,provisional:true}}
+try{fetch("composicion.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.reglas&&j.reglas.hueco_max)MIR_COMP={...j.reglas,fuente:j.fuente}}).catch(()=>{})}catch(e){}
+function mirHueco(els,W,H){const g=mirGuia(W,H),n=40,uw=W-2*g.m,uh=H-2*g.m,occ=[];
+  const bs=(els||[]).filter(e=>e&&Array.isArray(e.caja)).map(e=>e.caja);
+  for(let j=0;j<n;j++){const yc=g.m+(j+.5)*uh/n,f=[];for(let i=0;i<n;i++){const xc=g.m+(i+.5)*uw/n;f.push(bs.some(k=>xc>=k[0]&&xc<=k[0]+k[2]&&yc>=k[1]&&yc<=k[1]+k[3]))}occ.push(f)}
+  const alt=new Array(n).fill(0);let best=0,bc=null;
+  for(let j=0;j<n;j++){for(let i=0;i<n;i++)alt[i]=occ[j][i]?0:alt[i]+1;const pila=[];
+    for(let i=0;i<=n;i++){const h=i<n?alt[i]:0;let ini=i;while(pila.length&&pila[pila.length-1][1]>=h){const [a,hh]=pila.pop();ini=a;if(hh*(i-a)>best){best=hh*(i-a);bc=[g.m+a*uw/n,g.m+(j-hh+1)*uh/n,(i-a)*uw/n,hh*uh/n]}}pila.push([ini,h])}}
+  const v=new Number(best/(n*n));v.caja=bc;return v}
 function mirEscala(k,s0,W,H,otros,rol){const g=mirGuia(W,H),cx=k[0]+k[2]/2,cy=k[1]+k[3]/2;
   let s=Math.min(s0,(2*(Math.min(cx,W-cx)-g.m))/k[2],(2*(Math.min(cy,H-cy)-g.m))/k[3]);
   if(g.sz&&MIR_ZONA.includes(rol))s=Math.min(s,(2*Math.min(cy-g.sz[1],g.sz[1]+g.sz[3]-cy))/k[3]);
@@ -3960,6 +3973,7 @@ COMPOSICIÓN (obligatorio, son reglas de la marca)
 - Zona segura del perfil: el titular, el logo y cualquier rostro van dentro del cuadro central de 1080×1080 px. ${H===1440?"En 3:4 deja 180 px":"En 4:5 deja 135 px"} arriba y abajo sin titular, logo ni rostros.
 - Nunca pongas texto encima de una imagen, foto, mockup o personaje. Cada texto va en su propio espacio, separado de la imagen por al menos 40 px.
 - Ordena todo en una retícula clara: bloques alineados, aire parejo entre ellos y nada amontonado.
+- Aprovecha todo el espacio: nada de huecos grandes vacíos ni texto arriba con la mitad de la pieza en blanco. La imagen y los textos llenan la pieza de forma pareja.
 
 COLOR (obligatorio): toda la pieza usa la paleta de ${c.name}: principal ${brandColors(c).P}, profundo ${brandColors(c).D}${brandColors(c).pal.length>2?", acentos "+brandColors(c).pal.slice(2).join(", "):""}, y sus tintes/sombras. Ningún color ajeno a la marca.
 
