@@ -1429,6 +1429,36 @@ html.of-open,html.of-open body{overflow:hidden}
 .dx-dl2 .r2 i{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:var(--faint)}.dx-dl2 .r2 i.b{background:var(--accent);height:5px;top:2px}
 .dx-rec .ev .chip{cursor:pointer}
 @media (max-width:620px){.dx-chg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dx-hc{position:relative;--pt:34px}
+.dx-hc-plot{position:relative;height:250px}
+.dx-hc-svg{position:absolute;left:0;right:0;top:var(--pt);bottom:4px;width:100%;height:calc(100% - var(--pt) - 4px);overflow:visible}
+.dx-hc-band{position:absolute;top:calc(var(--pt) - 6px);bottom:0;border-radius:12px;background:color-mix(in srgb,var(--fc) 11%,transparent);pointer-events:none}
+.dx-hc-hl{position:absolute;left:0;right:0;height:0;pointer-events:none}
+.dx-hc-hl.thr{border-top:1.5px dashed color-mix(in srgb,var(--muted) 70%,transparent)}
+.dx-hc-hl.avg{border-top:1px solid var(--line)}
+.dx-hc-flag{position:absolute;display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:999px;background:var(--fc);color:#fff;font:700 12px/1 var(--display);white-space:nowrap;max-width:62%;overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);box-shadow:0 2px 6px color-mix(in srgb,var(--fc) 35%,transparent);z-index:2}
+.dx-hc-flag.l{transform:translateX(-12px)}.dx-hc-flag.r{transform:translateX(calc(-100% + 12px))}
+.dx-hc-stem{position:absolute;width:0;border-left:1.5px solid var(--fc);transform:translateX(-.75px);pointer-events:none;z-index:1}
+.dx-hc-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--fc,var(--lc));border:2px solid var(--panel);transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.dx-hc-dot.pk{width:9px;height:9px;border-width:2.5px}
+.dx-hc-hit{position:absolute;top:var(--pt);bottom:0;transform:translateX(-50%);z-index:3}
+.dx-hc-hit::after{content:"";position:absolute;left:50%;top:0;bottom:4px;border-left:1px solid var(--fg);opacity:0;transition:opacity .15s}
+.dx-hc-hit:hover::after{opacity:.18}
+.dx-hc-x{position:relative;height:18px;margin-top:8px;font-size:12px;color:var(--muted)}
+.dx-hc-x span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}.dx-hc-x span.l{transform:none}.dx-hc-x span.r{transform:translateX(-100%)}
+.dx-hc-leg{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.dx-hc-leg span{display:inline-flex;align-items:center;gap:7px}.dx-hc-leg b{color:var(--fg);font-variant-numeric:tabular-nums}
+.dx-hc-leg i{display:inline-block;width:18px;height:0}.dx-hc-leg i.thr{border-top:1.5px dashed var(--muted)}.dx-hc-leg i.avg{border-top:1.5px solid color-mix(in srgb,var(--muted) 45%,transparent)}.dx-hc-leg i.pk{width:10px;height:10px;border-radius:50%;background:var(--fc)}
+.dx-hc2{display:grid;grid-template-columns:minmax(0,1fr) 138px;gap:14px;align-items:stretch}
+.dx-hc2 .dx-hc-plot{height:250px;border-radius:14px;overflow:hidden}
+.dx-hc2 .dx-hc-svg{top:0;bottom:0;height:100%}
+.dx-hc2-lab{position:relative;height:250px}
+.dx-hc2-lab span{position:absolute;left:0;right:0;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--fg);white-space:nowrap;transform:translateY(-50%);cursor:default}
+.dx-hc2-lab span.me{font-weight:800}.dx-hc2-lab span em{font-style:normal;color:var(--muted);font-weight:600;margin-left:auto;font-variant-numeric:tabular-nums}
+.dx-hc2-lab span b{overflow:hidden;text-overflow:ellipsis;font-weight:inherit}
+
+@media (max-width:620px){.dx-hc-plot{height:170px}.dx-hc-flag{font-size:11px;padding:0 9px;height:22px;max-width:78%}.dx-hc-x{font-size:11px}.dx-hc2{grid-template-columns:minmax(0,1fr) 104px;gap:12px}.dx-hc2 .dx-hc-plot,.dx-hc2-lab{height:200px}.dx-hc2-lab span{font-size:11.5px;gap:5px}}
+.dx-logo svg{width:100%!important;height:100%!important}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a3a0a"/><stop offset=".55" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs></svg>
@@ -4377,16 +4407,44 @@ function escWeekShares(x,c,n=12){const fin=new Date(x.hasta+"T00:00:00Z"),w=(fin
   const own=x.men.filter(m=>m.origen!=="propio"&&(m.canal==="prensa"||m.canal==="blog"));
   for(let i=n-1;i>=0;i--){const a=new Date(lun-i*7*864e5).toISOString().slice(0,10),b=new Date(lun-i*7*864e5+6*864e5).toISOString().slice(0,10),inW=m=>m.fecha>=a&&m.fecha<=b;
     out.push({a,v:[own.filter(inW).length,...x.riv.map(r=>(r.menciones||[]).filter(inW).length)]})}return out}
+const dxhN=v=>(+v).toFixed(4).replace(/\.?0+$/,"");
+const dxhY=f=>`calc(var(--pt) + (100% - var(--pt) - 4px) * ${dxhN(f)})`;
+function dxhLine(o){const v=o.vals,n=v.length,mx=o.mx,X=i=>i/(n-1)*100,F=x=>1-Math.min(x,mx)/mx;
+  const pts=v.map((x,i)=>[X(i)*10,F(x)*100]),line=dxSmooth(pts),pk=(o.peaks||[]).slice().sort((a,b)=>a.i-b.i),lanes=Math.min(pk.length,3);
+  const pt=lanes?lanes*30+8:14,al=x=>x<14?"l":x>86?"r":"";
+  const bands=pk.filter(p=>p.a!=null).map(p=>`<i class="dx-hc-band" style="--fc:${p.col};left:calc(${dxhN(X(p.a))}% - 7px);width:calc(${dxhN(X(p.b)-X(p.a))}% + 14px)"></i>`).join("");
+  const flags=pk.map((p,k)=>{const L=k%3,x=X(p.i);return `<span class="dx-hc-stem" style="--fc:${p.col};left:${dxhN(x)}%;top:${L*30+24}px;bottom:calc((100% - var(--pt) - 4px) * ${dxhN(1-F(v[p.i]))} + 10px)"></span><span class="dx-hc-flag ${al(x)}" style="--fc:${p.col};left:${dxhN(x)}%;top:${L*30}px" title="${esc(p.l)}">${esc(p.l)}</span>`}).join("");
+  const dots=v.map((x,i)=>{const p=pk.find(q=>q.i===i);return `<i class="dx-hc-dot${p?" pk":""}" style="left:${dxhN(X(i))}%;top:${dxhY(F(x))}${p?`;--fc:${p.col}`:""}"></i>`}).join("");
+  const hits=v.map((x,i)=>`<span class="dx-hc-hit" style="left:${dxhN(X(i))}%;width:${dxhN(100/(n-1))}%" ${o.tip(i)}></span>`).join("");
+  const hl=(o.thr!=null?`<i class="dx-hc-hl thr" style="top:${dxhY(F(o.thr))}"></i>`:"")+(o.avg!=null?`<i class="dx-hc-hl avg" style="top:${dxhY(F(o.avg))}"></i>`:"");
+  const ticks=o.ticks.map(i=>`<span class="${i===0?"l":i===n-1?"r":""}" style="left:${dxhN(X(i))}%">${esc(o.lab(i))}</span>`).join("");
+  return `<div class="dx-hc" style="--pt:${pt}px;--lc:${o.col||"var(--bc,var(--accent))"}" role="img" aria-label="${esc(o.aria||"")}"><div class="dx-hc-plot">${bands}${hl}
+   <svg class="dx-hc-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${o.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${o.col||"var(--bc,var(--accent))"}" stop-opacity=".38"/><stop offset="1" stop-color="${o.col||"var(--bc,var(--accent))"}" stop-opacity="0"/></linearGradient></defs><path d="${line}L1000,100L0,100Z" fill="url(#${o.id})"/><path d="${line}" fill="none" stroke="${o.col||"var(--bc,var(--accent))"}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+   ${dots}${flags}${hits}</div><div class="dx-hc-x">${ticks}</div>${o.legend?`<div class="dx-hc-leg">${o.legend}</div>`:""}</div>`}
+function dxhStack(o){const S=o.series,n=o.labels.length,X=i=>i/(n-1)*1000,tot=o.labels.map((_,i)=>S.reduce((a,s)=>a+s.vals[i],0)||1);let base=o.labels.map(()=>0);const labs=[];
+  const paths=S.map(s=>{const lo=base.slice(),hi=base.map((b,i)=>b+s.vals[i]/tot[i]);base=hi;const top=hi.map((v,i)=>[X(i),(1-v)*100]),bot=lo.map((v,i)=>[X(i),(1-v)*100]).reverse();
+    const share=Math.round(s.vals[n-1]/tot[n-1]*100);labs.push({s,share,mid:1-(hi[n-1]+lo[n-1])/2});
+    return `<path d="${dxSmooth(top)}L${dxSmooth(bot).slice(1)}Z" fill="${s.col}" opacity="${s.me?1:.8}" ${o.tip(s,share)}/>${s.me?`<path d="${dxSmooth(top)}" fill="none" stroke="var(--panel)" stroke-width="2" vector-effect="non-scaling-stroke"/>`:""}`}).join("");
+  labs.sort((a,b)=>a.mid-b.mid);const g=.09;labs.forEach((l,i)=>{l.y=Math.max(l.mid,i?labs[i-1].y+g:.05)});for(let i=labs.length-1;i>=0;i--)labs[i].y=Math.min(labs[i].y,i<labs.length-1?labs[i+1].y-g:.95);
+  const ticks=o.labels.map((w,i)=>(n-1-i)%2?"":`<span class="${i===0?"l":i===n-1?"r":""}" style="left:${dxhN(i/(n-1)*100)}%">${esc(w)}</span>`).join("");
+  return `<div class="dx-hc2" role="img" aria-label="${esc(o.aria||"")}"><div><div class="dx-hc-plot"><svg class="dx-hc-svg" viewBox="0 0 1000 100" preserveAspectRatio="none">${paths}</svg></div><div class="dx-hc-x">${ticks}</div></div>
+   <div class="dx-hc2-lab">${labs.map(l=>`<span class="${l.s.me?"me":""}" style="top:${dxhN(l.y*100)}%" ${o.tip(l.s,l.share)}><i class="dx-sw" style="background:${l.s.col}"></i><b>${esc(l.s.n)}</b><em>${l.share}%</em></span>`).join("")}</div></div>`}
 function dxStack(x,c,wk){const names=[c.name,...x.riv.map(r=>r.nombre)],cols=["var(--bc,var(--accent))",...x.riv.map((_,i)=>DX_RIV[i%DX_RIV.length])],off=S.escOff||{};
   const idx=names.map((_,i)=>i).filter(i=>!off[names[i]]);if(!idx.length)return `<p class="hint">Elige al menos una marca.</p>`;
-  const W=640,H=240,pl=8,pr=118,pt=10,pb=26,n=wk.length,X=i=>pl+i*(W-pl-pr)/Math.max(1,n-1),Y=v=>pt+(1-v)*(H-pt-pb);
-  const tot=wk.map(w=>idx.reduce((a,i)=>a+w.v[i],0));if(!tot.some(Boolean))return `<p class="hint">Sin menciones en prensa y sitios en estas semanas.</p>`;
-  let base=wk.map(()=>0);const labels=[];
-  const bands=idx.map(i=>{const lo=base.slice(),hi=base.map((b,k)=>b+(tot[k]?wk[k].v[i]/tot[k]:1/idx.length));base=hi;
-    const top=hi.map((v,k)=>[X(k),Y(v)]),bot=lo.map((v,k)=>[X(k),Y(v)]).reverse(),sh=tot[n-1]?Math.round(wk[n-1].v[i]/tot[n-1]*100):0;labels.push([(Y(hi[n-1])+Y(lo[n-1]))/2,names[i],sh,i===0]);
-    return `<g ${dxTip(`<b>${esc(names[i])}</b>${sh} % de las menciones del sector la última semana`)}><path d="${dxSmooth(top)}${dxSmooth(bot).replace(/^M/,"L")}Z" fill="${cols[i]}" opacity="${i===0?1:.8}"/></g>`}).join("");
-  labels.sort((a,b)=>a[0]-b[0]);for(let k=1;k<labels.length;k++)if(labels[k][0]-labels[k-1][0]<14)labels[k][0]=labels[k-1][0]+14;
-  return `<svg class="dx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of voice por semana">${bands}${labels.map(([y,nm,sh,me])=>`<text x="${W-pr+10}" y="${(y+4).toFixed(1)}" style="fill:var(--fg);font-weight:${me?800:600};font-size:12px">${esc(String(nm).slice(0,14))} · ${sh} %</text>`).join("")}${wk.map((w,i)=>i%2?"":`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(dxDay(w.a))}</text>`).join("")}</svg>`}
+  if(!wk.length||!wk.some(w=>idx.some(i=>w.v[i])))return `<p class="hint">Sin menciones en prensa y sitios en estas semanas.</p>`;
+  const vals=i=>wk.map(w=>{const t=idx.reduce((a,j)=>a+w.v[j],0);return t?w.v[i]:1});
+  return dxhStack({series:idx.map(i=>({n:names[i],me:i===0,col:cols[i],vals:vals(i)})),labels:wk.map(w=>dxDay(w.a)),aria:"Share of voice por semana",
+    tip:(s,share)=>dxTip(`<b>${esc(s.n)}</b>${share} % de las menciones del sector la última semana`)})}
+function dxDaily(x){const n=30,days=Array.from({length:n},(_,i)=>dxAdd(x.hasta,i-n+1)),cnt=days.map(d=>x.men.filter(m=>m.fecha===d).length);
+  const base=Array.from({length:28},(_,i)=>dxAdd(x.hasta,i-34)).map(d=>x.men.filter(m=>m.fecha===d).length),media=base.reduce((a,v)=>a+v,0)/28,desv=Math.sqrt(base.reduce((a,v)=>a+(v-media)**2,0)/28),thr=Math.max(3*media,media+3*desv,3/7);
+  const mx=Math.max(4,thr*1.15,...cnt)*1.08,avg=cnt.reduce((a,v)=>a+v,0)/n,top=Math.max(...cnt),ti=cnt.indexOf(top),fmt=v=>(Math.round(v*10)/10).toLocaleString("es");
+  const peaks=(x.d.alertas||[]).map(a=>{const m=String(a.ventana||"").match(/(\d{4}-\d{2}-\d{2}) a (\d{4}-\d{2}-\d{2})/);if(!m)return null;const i0=days.findIndex(d=>d>=m[1]),i1=days.map(d=>d<=m[2]).lastIndexOf(true);if(i0<0||i1<i0)return null;
+    let pi=i0;for(let k=i0;k<=i1;k++)if(cnt[k]>cnt[pi])pi=k;const lv=ESC_NIVEL[a.nivel]||[a.nivel||"Alerta","var(--muted)"];return {i:pi,a:i0,b:i1,l:lv[0],col:lv[1]}}).filter(Boolean)
+    .filter((p,k,A)=>A.findIndex(q=>q.i===p.i)===k).slice(0,3);
+  const over=cnt.filter(v=>v>=thr).length;
+  return dxhLine({id:"dxdg",vals:cnt,mx,thr,avg,aria:"Menciones por día, últimos 30 días",lab:i=>dxDay(days[i]),ticks:[0,7,14,21,29],peaks,
+    tip:i=>dxTip(`<b>${esc(dxDay(days[i]))}</b>${cnt[i]} ${cnt[i]===1?"mención":"menciones"}`),
+    legend:`<span><i class="thr"></i>Umbral de pico: <b>${fmt(thr)}</b> al día</span><span><i class="avg"></i>Promedio: <b>${fmt(avg)}</b> al día</span><span>Día más alto: <b>${top}</b>${top?` (${esc(dxDay(days[ti]))})`:""}</span><span>Días sobre el umbral: <b>${over}</b></span>`})}
 function viewEscComp(c){const g=escGate(c,"Competencia","comp");if(g)return g;const x=escCtx(c);
   if(!x.riv.length)return dxHero("Competencia","comp","Todavía no hay competidores para comparar",`Agrega competidores en Mercado → Competencia o en los ajustes de la búsqueda, y la próxima búsqueda los mide junto a ${c.name}.`,escActs(c))+escMsg(c);
   const sh=escShares(x,c),wk=escWeekShares(x,c),names=[c.name,...x.riv.map(r=>r.nombre)],cols=["var(--bc,var(--accent))",...x.riv.map((_,i)=>DX_RIV[i%DX_RIV.length])];
@@ -4399,19 +4457,6 @@ function viewEscComp(c){const g=escGate(c,"Competencia","comp");if(g)return g;co
    +`<article class="panel"><div class="ph"><div class="t"><h2>Cómo se reparte la conversación</h2><span class="s">Cada franja es una marca; su alto es su parte del total, semana a semana</span></div></div>
     <div class="filters">${names.map((nm,i)=>`<button data-act="escOff" data-v="${esc(nm)}" aria-pressed="${!(S.escOff||{})[nm]}"><i class="dot" style="--chc:${cols[i]}"></i>${esc(nm)}</button>`).join("")}</div><div class="inner">${dxStack(x,c,wk)}</div></article>
    <article class="panel"><div class="ph"><div class="t"><h2>Cómo hablan de cada uno</h2><span class="s">Prensa y sitios, últimos 30 días</span></div></div><div style="overflow-x:auto"><table class="dx-tbl"><thead><tr><th>Marca</th><th>Menciones</th><th>Sentimiento neto</th><th>Fuente que más habla</th></tr></thead><tbody>${rows.map(r=>{const s=escNsr(r.l),f=escCount(r.l.map(m=>m.medio),1)[0];return `<tr><td><span style="display:inline-flex;gap:8px;align-items:center"><i class="dx-sw" style="background:${r.col}"></i><b>${esc(r.n)}</b></span></td><td class="dx-n">${r.l.length}</td><td>${s==null?`<span class="hint">—</span>`:`<span class="dp ${s>20?"up":s<0?"dn":"eq"}">${s>0?"+":""}${s}</span>`}</td><td class="hint">${f?esc(f[0]):"—"}</td></tr>`}).join("")}</tbody></table></div></article>`}
-function dxDaily(x){const n=30,days=Array.from({length:n},(_,i)=>dxAdd(x.hasta,i-n+1)),cnt=days.map(d=>x.men.filter(m=>m.fecha===d).length);
-  const base=Array.from({length:28},(_,i)=>dxAdd(x.hasta,i-34)).map(d=>x.men.filter(m=>m.fecha===d).length),media=base.reduce((a,v)=>a+v,0)/28,desv=Math.sqrt(base.reduce((a,v)=>a+(v-media)**2,0)/28),thr=Math.max(3*media,media+3*desv,3/7);
-  const wins=(x.d.alertas||[]).map(a=>{const m=String(a.ventana||"").match(/(\d{4}-\d{2}-\d{2}) a (\d{4}-\d{2}-\d{2})/);return m?{a:m[1],b:m[2],col:(ESC_NIVEL[a.nivel]||[0,"var(--muted)"])[1],l:(ESC_NIVEL[a.nivel]||[a.nivel])[0]}:null}).filter(Boolean);
-  const W=640,H=210,pl=8,pr=8,pt=34,pb=26,mx=Math.max(4,thr*1.15,...cnt)*1.1,X=i=>pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(1-v/mx)*(H-pt-pb);
-  const pts=cnt.map((v,i)=>[X(i),Y(v)]),line=dxSmooth(pts),avg=cnt.reduce((a,v)=>a+v,0)/n,top=Math.max(...cnt),ti=cnt.indexOf(top);
-  const band=wins.map(w=>{const i0=days.findIndex(d=>d>=w.a),i1=days.map(d=>d<=w.b).lastIndexOf(true);if(i0<0||i1<i0)return "";const lw=w.l.length*6.2+20,cx=(X(i0)+X(i1))/2,bx=Math.min(W-pr-lw,Math.max(pl,cx-lw/2));
-    return `<rect x="${(X(i0)-6).toFixed(1)}" y="${pt-6}" width="${(X(i1)-X(i0)+12).toFixed(1)}" height="${H-pt-pb+6}" rx="10" fill="${w.col}" opacity=".1"/><rect x="${bx.toFixed(1)}" y="2" width="${lw.toFixed(1)}" height="22" rx="11" fill="${w.col}"/><text x="${(bx+lw/2).toFixed(1)}" y="17" text-anchor="middle" style="fill:#fff;font-weight:700">${esc(w.l)}</text>`}).join("");
-  return `<svg class="dx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Menciones por día, últimos 30 días"><defs><linearGradient id="dxdg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--bc,var(--accent))" stop-opacity=".4"/><stop offset="1" stop-color="var(--bc,var(--accent))" stop-opacity="0"/></linearGradient></defs>${band}
-   <line x1="${pl}" x2="${W-pr}" y1="${Y(thr).toFixed(1)}" y2="${Y(thr).toFixed(1)}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="6 4" opacity=".7"/><text x="${W-pr}" y="${(Y(thr)-6).toFixed(1)}" text-anchor="end">Umbral de pico · ${(Math.round(thr*10)/10).toLocaleString("es")} al día</text>
-   <path d="${line}L${X(n-1).toFixed(1)},${H-pb}L${X(0).toFixed(1)},${H-pb}Z" fill="url(#dxdg)"/><path d="${line}" fill="none" stroke="var(--bc,var(--accent))" stroke-width="2.6" stroke-linecap="round"/>
-   ${cnt.map((v,i)=>`<g ${dxTip(`<b>${esc(dxDay(days[i]))}</b>${v} ${v===1?"mención":"menciones"}`)}><rect x="${(X(i)-9).toFixed(1)}" y="${pt}" width="18" height="${H-pt-pb}" fill="transparent"/><circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${v>=thr?6:2.6}" fill="${v>=thr?"var(--info)":"var(--bc,var(--accent))"}" stroke="var(--panel)" stroke-width="2"/></g>`).join("")}
-   ${[0,7,14,21,29].map(i=>`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="${i===0?"start":i===29?"end":"middle"}">${esc(dxDay(days[i]))}</text>`).join("")}</svg>
-   <div class="dx-dsum"><span><b>${(Math.round(avg*10)/10).toLocaleString("es")}</b> menciones al día en promedio</span><span><b>${top}</b> el día más alto (${esc(dxDay(days[ti]))})</span><span><b>${cnt.filter(v=>v>=thr).length}</b> días por encima del umbral</span></div>`}
 function viewEscAlert(c){const g=escGate(c,"Alertas","bulb");if(g)return g;const x=escCtx(c),al=(x.d.alertas||[]).filter(a=>!x.iso||!a.pais||a.pais===x.iso),cr=al.filter(a=>a.nivel==="crisis").length;
   const title=!al.length?"Sin alertas esta semana":`${al.length} ${al.length===1?"alerta":"alertas"} esta semana${cr?`, ${cr} de posible crisis`:", ninguna es una crisis"}`;
   return dxHero("Alertas","bulb",title,"Cada día se compara la última semana con las cuatro anteriores. Si las menciones se disparan o crecen las negativas, Sofía avisa ese mismo día en la oficina.",escActs(c))+escMsg(c)+escAlertCards(x)
