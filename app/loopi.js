@@ -4,7 +4,7 @@
    Nunca lee ni manda datos de ninguna marca: la guía es la misma para todos y Loopi no ve el contenido de la marca abierta. */
 (function(){
 "use strict";
-const IMG={joy:"m/loopi-joy.webp",think:"m/loopi-think.webp",eureka:"m/loopi-eureka.webp",sad:"m/loopi-sad.webp",jump:"m/loopi-jump.webp",face:"m/loopi-cara.webp"};
+const IMG={work:"m/loopi-work.webp",joy:"m/loopi-joy.webp",think:"m/loopi-think.webp",eureka:"m/loopi-eureka.webp",sad:"m/loopi-sad.webp",jump:"m/loopi-jump.webp",face:"m/loopi-cara.webp"};
 const HELP_LIMIT=20;
 
 /* ---------- la guía ----------
@@ -124,8 +124,15 @@ function helpLeft(){if(isAdm())return Infinity;const n=+(lg("bl-loopi-q-"+today(
 function helpCount(){if(isAdm())return;const k="bl-loopi-q-"+today();ls(k,String(+(lg(k)||0)+1))}
 const robot=()=>(typeof botName==="function"?botName():"Loop");
 
+const SAY={joy:"Tu guía en Brandloop",search:"Buscando en Brandloop",think:"Pensando",ai:"Preguntándole a la IA",eureka:"¡Lo encontré!",sad:"No lo encontré",jump:"¡Te llevo!"};
+const POSE={search:"work",ai:"think"};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const calm=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function setMood(m,back){L.mood=m;clearTimeout(L.moodT);paintMood();if(back)L.moodT=setTimeout(()=>{L.mood="joy";paintMood()},back)}
-function paintMood(){const r=document.getElementById("loopi");if(!r)return;r.dataset.mood=L.mood;const im=r.querySelector(".lp-stage .lp-bot");if(im&&!im.src.endsWith(IMG[L.mood])){im.classList.remove("lp-pop");void im.offsetWidth;im.src=IMG[L.mood];im.classList.add("lp-pop")}}
+function paintMood(){const r=document.getElementById("loopi");if(!r)return;const m=L.mood,pose=POSE[m]||m;r.dataset.mood=m;
+  const im=r.querySelector(".lp-stage .lp-bot");if(im&&!im.src.endsWith(IMG[pose])){im.classList.remove("lp-pop");void im.offsetWidth;im.src=IMG[pose];im.classList.add("lp-pop")}
+  const st=r.querySelector(".lp-st");if(st&&st.dataset.m!==m){st.dataset.m=m;st.classList.remove("lp-swap");void st.offsetWidth;st.classList.add("lp-swap");st.innerHTML=E(SAY[m]||SAY.joy)+(/^(search|think|ai)$/.test(m)?'<span class="lp-ell"><i></i><i></i><i></i></span>':"")}
+  const bu=r.querySelector(".lp-burst");if(bu&&m==="eureka"){bu.classList.remove("go");void bu.offsetWidth;bu.classList.add("go")}}
 
 /* ---------- pantalla ---------- */
 const CSS=`
@@ -154,17 +161,53 @@ body:has(#apbar) #loopi{right:330px}
 #loopi .lp-panel{position:absolute;right:0;bottom:84px;width:396px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 130px));background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:26px;box-shadow:0 30px 70px -20px rgba(20,12,8,.45),0 8px 24px rgba(20,12,8,.12);display:flex;flex-direction:column;overflow:hidden;transform-origin:calc(100% - 33px) calc(100% + 50px);opacity:0;transform:translateY(14px) scale(.94);filter:blur(4px);transition:opacity .28s var(--lp-ease),transform .38s var(--lp-ease),filter .3s var(--lp-ease)}
 #loopi .lp-panel.in{opacity:1;transform:none;filter:none}
 #loopi .lp-panel[hidden]{display:none}
-#loopi .lp-stage{position:relative;flex:none;height:128px;background:var(--lp-cream);display:flex;align-items:flex-end;gap:12px;padding:0 18px 16px 118px;overflow:hidden}
+#loopi .lp-stage{position:relative;flex:none;height:134px;background:var(--lp-cream);display:flex;align-items:flex-end;gap:12px;padding:0 18px 18px 150px;overflow:hidden}
 #loopi .lp-glow{position:absolute;left:-30px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,140,40,.55),rgba(255,140,40,0) 65%);animation:lpGlow 4.2s ease-in-out infinite}
-#loopi .lp-botwrap{position:absolute;left:14px;bottom:-6px;width:98px;display:flex;flex-direction:column;align-items:center;animation:lpFloat 4.2s ease-in-out infinite}
+#loopi .lp-botwrap{position:absolute;left:10px;bottom:-6px;width:134px;display:flex;flex-direction:column;align-items:center;animation:lpFloat 4.2s ease-in-out infinite}
+#loopi .lp-motion{display:flex;flex-direction:column;align-items:center;transform-origin:50% 90%}
 #loopi .lp-botwrap .lp-halo{width:52px;margin-bottom:-2px;animation:lpHalo 4.2s ease-in-out infinite}
-#loopi[data-mood="eureka"] .lp-botwrap .lp-halo,#loopi[data-mood="sad"] .lp-botwrap .lp-halo{opacity:0}
-#loopi .lp-bot{width:98px;height:112px;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 10px 14px rgba(60,20,0,.28))}
+#loopi[data-mood="eureka"] .lp-botwrap .lp-halo,#loopi[data-mood="sad"] .lp-botwrap .lp-halo,#loopi[data-mood="search"] .lp-botwrap .lp-halo{opacity:0}
+#loopi .lp-botwrap .lp-halo{transition:opacity .25s}
+#loopi .lp-bot{width:auto;max-width:134px;height:112px;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 10px 14px rgba(60,20,0,.28))}
 #loopi[data-mood="eureka"] .lp-bot,#loopi[data-mood="sad"] .lp-bot{height:128px}
 #loopi .lp-bot.lp-pop{animation:lpPop .55s var(--lp-ease)}
 #loopi .lp-ttl{position:relative;min-width:0}
 #loopi .lp-ttl h2{font-family:var(--display,inherit);font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:0;color:var(--fg)}
-#loopi .lp-ttl p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+#loopi .lp-ttl p{margin:4px 0 0;font-size:13.5px;color:var(--muted);display:flex;align-items:baseline;gap:2px;min-height:20px}
+#loopi .lp-st.lp-swap{animation:lpIn .38s var(--lp-ease)}
+#loopi[data-mood="search"] .lp-st,#loopi[data-mood="think"] .lp-st,#loopi[data-mood="ai"] .lp-st,#loopi[data-mood="eureka"] .lp-st,#loopi[data-mood="jump"] .lp-st{color:var(--lp-o);font-weight:600}
+#loopi .lp-ell{display:inline-flex;gap:2px;margin-left:2px}#loopi .lp-ell i{width:3px;height:3px;border-radius:50%;background:currentColor;animation:lpDot 1s ease-in-out infinite}#loopi .lp-ell i:nth-child(2){animation-delay:.15s}#loopi .lp-ell i:nth-child(3){animation-delay:.3s}
+#loopi[data-mood="search"] .lp-motion{animation:lpType .22s ease-in-out infinite alternate}
+#loopi[data-mood="think"] .lp-motion,#loopi[data-mood="ai"] .lp-motion{animation:lpRock 1.8s ease-in-out infinite}
+#loopi[data-mood="jump"] .lp-motion{animation:lpJump .7s cubic-bezier(.3,1.4,.5,1) 2}
+#loopi[data-mood="sad"] .lp-motion{animation:lpSink .9s var(--lp-ease) both}
+#loopi[data-mood="eureka"] .lp-motion{animation:lpHop .6s cubic-bezier(.3,1.5,.5,1)}
+#loopi .lp-cloud{position:absolute;left:96px;top:-8px;display:flex;gap:4px;padding:7px 9px;border-radius:999px;background:var(--panel,#fff);box-shadow:0 6px 16px -6px rgba(60,20,0,.35);opacity:0;transform:translateY(6px) scale(.8);transition:opacity .3s var(--lp-ease),transform .3s var(--lp-ease)}
+#loopi .lp-cloud::after{content:"";position:absolute;left:4px;bottom:-6px;width:8px;height:8px;border-radius:50%;background:inherit}
+#loopi .lp-cloud i{width:6px;height:6px;border-radius:50%;background:var(--lp-o);animation:lpDot 1.1s ease-in-out infinite}#loopi .lp-cloud i:nth-child(2){animation-delay:.15s}#loopi .lp-cloud i:nth-child(3){animation-delay:.3s}
+#loopi[data-mood="think"] .lp-cloud,#loopi[data-mood="ai"] .lp-cloud{opacity:1;transform:none}
+#loopi .lp-burst{position:absolute;left:50%;top:38%;width:0;height:0;pointer-events:none}
+#loopi .lp-burst i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:2px;background:var(--lp-g);opacity:0;transform:rotate(45deg)}
+#loopi .lp-burst i:nth-child(even){background:var(--lp-o2);width:6px;height:6px;border-radius:50%}
+#loopi .lp-burst.go i{animation:lpBurst .9s var(--lp-ease) forwards}
+#loopi .lp-burst i:nth-child(1){--a:0deg}#loopi .lp-burst i:nth-child(2){--a:45deg}#loopi .lp-burst i:nth-child(3){--a:90deg}#loopi .lp-burst i:nth-child(4){--a:135deg}#loopi .lp-burst i:nth-child(5){--a:180deg}#loopi .lp-burst i:nth-child(6){--a:225deg}#loopi .lp-burst i:nth-child(7){--a:270deg}#loopi .lp-burst i:nth-child(8){--a:315deg}
+#loopi .lp-steps{display:flex;flex-direction:column;gap:7px;background:var(--inner);border-radius:18px 18px 18px 6px;padding:12px 14px;font-size:13.5px}
+#loopi .lp-step{display:flex;align-items:center;gap:9px;color:var(--faint,#aab0bc);transition:color .3s}
+#loopi .lp-step.run{color:var(--fg)}#loopi .lp-step.ok{color:var(--muted)}
+#loopi .lp-dot{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;transition:background .3s,border-color .3s,color .3s}
+#loopi .lp-step.run .lp-dot{border-color:var(--lp-o);border-right-color:transparent;animation:lpSpin .7s linear infinite}
+#loopi .lp-step.ok .lp-dot{background:var(--lp-o);border-color:var(--lp-o);color:#fff;animation:lpCheck .35s cubic-bezier(.3,1.6,.5,1)}
+#loopi .lp-stop{align-self:flex-start;margin-top:2px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer}
+.lp-fly{position:fixed;left:0;top:0;width:60px;height:auto;z-index:300;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(60,20,0,.3));will-change:transform}
+.lp-flytip{position:fixed;z-index:301;pointer-events:none;background:#F2620A;color:#fff;font:600 13px/1 var(--body,system-ui);padding:8px 12px;border-radius:999px 999px 999px 4px;box-shadow:0 8px 20px -6px rgba(242,98,10,.7);animation:lpIn .35s cubic-bezier(.22,1,.36,1)}
+@keyframes lpType{from{transform:translateY(0)}to{transform:translateY(1.5px)}}
+@keyframes lpRock{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes lpJump{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-16px) scale(.97,1.04)}60%{transform:translateY(0) scale(1.05,.95)}}
+@keyframes lpHop{0%{transform:scale(.92)}50%{transform:translateY(-8px) scale(1.04)}100%{transform:none}}
+@keyframes lpSink{0%{transform:none}100%{transform:translateY(5px) rotate(-2deg)}}
+@keyframes lpBurst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) rotate(45deg) scale(.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-62px) rotate(45deg) scale(1)}}
+@keyframes lpSpin{to{transform:rotate(360deg)}}
+@keyframes lpCheck{0%{transform:scale(.4)}100%{transform:scale(1)}}
 #loopi .lp-x{top:12px;right:12px;color:var(--fg)}
 #loopi .lp-log{flex:1;overflow-y:auto;padding:16px 14px 6px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;overscroll-behavior:contain}
 #loopi .lp-m{display:flex;gap:8px;align-items:flex-end;animation:lpIn .42s var(--lp-ease) both}
@@ -197,8 +240,6 @@ body:has(#apbar) #loopi{right:330px}
 #loopi .lp-typing{display:inline-flex;gap:5px;background:var(--inner);padding:12px 14px;border-radius:18px 18px 18px 6px;align-self:flex-start}
 #loopi .lp-typing i{width:7px;height:7px;border-radius:50%;background:var(--lp-o);animation:lpDot 1.1s ease-in-out infinite}
 #loopi .lp-typing i:nth-child(2){animation-delay:.15s}#loopi .lp-typing i:nth-child(3){animation-delay:.3s}
-#loopi .lp-stoprow{display:flex;justify-content:center}
-#loopi .lp-stoprow button{border:1px solid var(--line);background:none;color:var(--muted);font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer}
 #loopi .lp-form{flex:none;display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
 #loopi .lp-form input{flex:1;min-width:0;background:var(--inner);border:1px solid var(--line);border-radius:999px;padding:11px 16px;font-size:14px;color:var(--fg)}
 #loopi .lp-form input:focus{outline:2px solid var(--lp-o);outline-offset:1px}
@@ -214,7 +255,7 @@ body:has(#apbar) #loopi{right:330px}
 @keyframes lpDot{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-5px);opacity:1}}
 @media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fab{width:58px;height:58px}#loopi .lp-face img{width:50px}
  #loopi .lp-panel{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-width:none;height:min(86vh,680px)}#loopi .lp-tip{display:none}}
-@media (prefers-reduced-motion:reduce){#loopi *,#loopi,.lp-spot{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){#loopi *,#loopi,.lp-spot,.lp-fly,.lp-flytip{animation:none!important;transition:none!important}}
 `;
 const HALO=`<svg class="lp-halo" viewBox="0 0 120 50" aria-hidden="true"><defs><linearGradient id="lpg" x1="0" x2="1"><stop offset="0" stop-color="#FF7A1A"/><stop offset=".55" stop-color="#FFB24A"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient><filter id="lpf" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path filter="url(#lpf)" d="M60 25C50 12 30 8 20 16 10 24 16 38 30 37 42 36 52 30 60 25 68 20 78 14 90 13 104 12 110 26 100 34 90 42 70 38 60 25Z" fill="none" stroke="url(#lpg)" stroke-width="5.5" stroke-linecap="round"/></svg>`;
 function build(){
@@ -224,18 +265,19 @@ function build(){
   r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi">${HALO}<span class="lp-face"><img src="${IMG.face}" alt="" width="144" height="104"></span><span class="lp-tip" aria-hidden="true">¿Dudas? Pregúntame</span></button>
    <div class="lp-hello" hidden><button type="button" class="lp-hx" aria-label="Cerrar">×</button><b>Hola, soy Loopi.</b><span>Si no encuentras algo o no sabes para qué sirve una sección, pregúntame.</span></div>
    <section class="lp-panel" id="lp-panel" role="dialog" aria-label="Loopi, tu guía en Brandloop" hidden>
-    <header class="lp-stage"><div class="lp-glow" aria-hidden="true"></div><div class="lp-botwrap">${HALO}<img class="lp-bot" src="${IMG.joy}" alt="Loopi"></div>
-     <div class="lp-ttl"><h2>Loopi</h2><p>Tu guía en Brandloop</p></div><button class="lp-x" type="button" aria-label="Cerrar la ayuda">×</button></header>
+    <header class="lp-stage"><div class="lp-glow" aria-hidden="true"></div><div class="lp-botwrap"><div class="lp-motion">${HALO}<img class="lp-bot" src="${IMG.joy}" alt="Loopi"></div><div class="lp-burst" aria-hidden="true">${"<i></i>".repeat(8)}</div><div class="lp-cloud" aria-hidden="true"><i></i><i></i><i></i></div></div>
+     <div class="lp-ttl"><h2>Loopi</h2><p class="lp-st" aria-live="polite" data-m="joy">Tu guía en Brandloop</p></div><button class="lp-x" type="button" aria-label="Cerrar la ayuda">×</button></header>
     <div class="lp-log" id="lp-log" aria-live="polite"></div>
     <form class="lp-form" autocomplete="off"><input type="text" id="lp-in" maxlength="300" placeholder="Pregúntame dónde está algo o cómo se hace" aria-label="Tu pregunta para Loopi"><button class="lp-send" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form>
    </section>`;
   document.body.appendChild(r);
+  Object.values(IMG).forEach(u=>{const i=new Image();i.src=u});
   r.querySelector(".lp-fab").onclick=()=>toggle();
   r.querySelector(".lp-x").onclick=()=>toggle(false);
   r.querySelector(".lp-hx").onclick=e=>{e.stopPropagation();hideHello()};
   r.querySelector(".lp-hello").onclick=()=>{hideHello();toggle(true)};
   r.querySelector(".lp-form").onsubmit=e=>{e.preventDefault();const i=document.getElementById("lp-in");const q=i.value.trim();if(!q||L.busy)return;i.value="";ask(q)};
-  r.querySelector("#lp-in").addEventListener("input",e=>{if(!L.busy&&e.target.value.trim().length>2&&L.mood!=="think")setMood("think",1400)});
+  r.querySelector("#lp-in").addEventListener("input",e=>{if(!L.busy&&e.target.value.trim().length>2&&L.mood==="joy")setMood("think",1400)});
   r.addEventListener("click",e=>{const b=e.target.closest("[data-lp]");if(!b)return;const k=b.dataset.lp,v=b.dataset.v;
     if(k==="go")go(v,b.dataset.sel);else if(k==="topic")showTopic(v,true);else if(k==="stop"){L.ctl&&L.ctl.abort()}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&L.open){toggle(false);r.querySelector(".lp-fab").focus()}});
@@ -264,6 +306,7 @@ function aiHTML(text){const keys=[];let s=E(String(text||"")).replace(/\[\[ir:([
 function msgHTML(m){
   if(m.who==="u")return `<div class="lp-m u"><p>${E(m.text)}</p></div>`;
   let body="";
+  if(m.kind==="prog")return `<div class="lp-m l lp-prog"><img class="lp-av" src="${IMG.face}" alt=""><div class="lp-b">${stepsHTML(m)}</div></div>`;
   if(m.kind==="hi"){const t=m.topic&&T.find(x=>x.id===m.topic);
     body=`<p class="lp-say">Hola, soy Loopi. Te digo dónde está cada cosa y cómo se hace. Pregúntame con tus palabras.</p>${t?`<div class="lp-here"><span class="lp-eye">Estás en</span>${topicCard(t)}</div>`:""}${chips([...(REL[t&&t.v]||[]),...DEF_CHIPS].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),"Lo que más me preguntan")}`}
   else if(m.kind==="topic"){const t=T.find(x=>x.id===m.topic);body=(m.say?`<p class="lp-say">${E(m.say)}</p>`:"")+topicCard(t)+(m.rel&&m.rel.length?chips(m.rel,"También te puede servir"):"")}
@@ -271,29 +314,44 @@ function msgHTML(m){
   else if(m.kind==="live")return `<div class="lp-m l" id="lp-live"><img class="lp-av" src="${IMG.face}" alt=""><div class="lp-b">${m.text?`<div class="lp-card"><p>${E(m.text.replace(/\[\[ir:[^\]]*\]?\]?/g,""))}</p></div>`:`<div class="lp-typing" aria-label="Loopi está pensando"><i></i><i></i><i></i></div>`}</div></div>`;
   else if(m.kind==="miss")body=`<p class="lp-say">${E(m.text)}</p>${m.rel&&m.rel.length?chips(m.rel,"¿Era alguna de estas?"):chips(DEF_CHIPS,"Prueba con una de estas")}`;
   return `<div class="lp-m l"><img class="lp-av" src="${IMG.face}" alt="">${'<div class="lp-b">'+body+"</div>"}</div>`}
-function paint(){const log=document.getElementById("lp-log");if(!log)return;const all=L.msgs.slice(-24);
-  log.innerHTML=all.map(msgHTML).join("")+(L.busy?`<div class="lp-stoprow"><button type="button" data-lp="stop">Detener</button></div>`:"");
+let SEQ=0;
+const STEPS=["Buscando en el menú","Revisando cómo se hace","Armando tu respuesta"];
+function stepsHTML(m){return `<div class="lp-steps">${STEPS.map((x,i)=>`<div class="lp-step ${i<m.step?"ok":i===m.step?"run":""}"><span class="lp-dot"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>${E(i===2&&m.ai?"Preguntándole a la IA":x)}</div>`).join("")}${m.ai?'<button type="button" class="lp-stop" data-lp="stop">Detener</button>':""}</div>`}
+function paintProg(m){const n=document.querySelector(`#lp-log [data-k="${m.k}"] .lp-steps`);if(n)n.outerHTML=stepsHTML(m)}
+function paint(){const log=document.getElementById("lp-log");if(!log)return;const all=L.msgs.slice(-24),keep=new Set();let prev=null;
+  for(const m of all){if(!m.k)m.k=++SEQ;const k=String(m.k);keep.add(k);let n=log.querySelector(`:scope>[data-k="${k}"]`);
+    if(!n){const t=document.createElement("div");t.innerHTML=msgHTML(m);n=t.firstElementChild;n.dataset.k=k;if(prev)prev.after(n);else log.prepend(n)}
+    else if(prev&&n.previousElementSibling!==prev)prev.after(n);
+    prev=n}
+  [...log.children].forEach(c=>{if(!keep.has(c.dataset.k))c.remove()});
   requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight});
-  const inp=document.getElementById("lp-in");if(inp){const off=L.busy;inp.disabled=off;document.querySelector("#loopi .lp-send").disabled=off}}
+  const inp=document.getElementById("lp-in");if(inp){inp.disabled=L.busy;document.querySelector("#loopi .lp-send").disabled=L.busy}}
 
 /* ---------- responder ---------- */
-function showTopic(id,fromChip){const t=T.find(x=>x.id===id);if(!t)return;if(fromChip)L.msgs.push({who:"u",text:t.t});
-  L.msgs.push({who:"l",kind:"topic",topic:id,rel:(REL[t.v]||[]).filter(x=>x!==id).slice(0,2)});setMood("eureka",2600);paint()}
-async function ask(q){
+function swap(old,msg){const i=L.msgs.indexOf(old);if(i>=0)L.msgs.splice(i,1,msg);else L.msgs.push(msg)}
+function finish(old,msg,mood){swap(old,msg);L.busy=false;setMood(mood,2800);paint()}
+async function steps(fast){const prog={who:"l",kind:"prog",step:0};L.busy=true;L.msgs.push(prog);setMood("search");paint();
+  await wait(calm()?150:fast?520:700);prog.step=1;paintProg(prog);setMood("think");await wait(calm()?150:fast?440:620);return prog}
+async function showTopic(id,fromChip){const t=T.find(x=>x.id===id);if(!t||L.busy)return;if(fromChip)L.msgs.push({who:"u",text:t.t});
+  const prog=await steps(true);prog.step=2;paintProg(prog);await wait(calm()?0:300);
+  finish(prog,{who:"l",kind:"topic",topic:id,rel:(REL[t.v]||[]).filter(x=>x!==id).slice(0,2)},"eureka")}
+async function ask(q){if(L.busy)return;
   L.msgs.push({who:"u",text:q});
-  const r=find(q),top=r[0];
   if(/^(gracias|muchas gracias|listo|ok|perfecto|genial|super|vale)\b/.test(nrm(q))&&q.length<40){L.msgs.push({who:"l",kind:"miss",text:"¡Con gusto! Aquí sigo si te surge otra duda.",rel:[]});setMood("jump",1800);paint();return}
-  if(top&&top.s>=3&&(!r[1]||top.s>=r[1].s*1.15||top.s>=5)){L.msgs.push({who:"l",kind:"topic",topic:top.t.id,rel:r.slice(1,3).filter(x=>x.s>=2).map(x=>x.t.id)});setMood("eureka",2600);paint();return}
+  const r=find(q),top=r[0];const prog=await steps(false);
+  if(top&&top.s>=3&&(!r[1]||top.s>=r[1].s*1.15||top.s>=5)){prog.step=2;paintProg(prog);await wait(calm()?0:300);
+    finish(prog,{who:"l",kind:"topic",topic:top.t.id,rel:r.slice(1,3).filter(x=>x.s>=2).map(x=>x.t.id)},"eureka");return}
   const rel=r.slice(0,3).filter(x=>x.s>=1.5).map(x=>x.t.id);
   if(typeof S==="undefined"||!S.sample||S.sampleOff||helpLeft()<=0){
-    L.msgs.push({who:"l",kind:"miss",text:helpLeft()<=0?"Por hoy ya no puedo buscar más allá de mi guía. Prueba con otras palabras o con una de estas:":"No encontré eso en mi guía. Prueba con otras palabras o con una de estas:",rel});setMood("sad",2600);paint();return}
-  await askAI(q,rel);
+    finish(prog,{who:"l",kind:"miss",text:helpLeft()<=0?"Por hoy ya no puedo buscar más allá de mi guía. Prueba con otras palabras o con una de estas:":"No encontré eso en mi guía. Prueba con otras palabras o con una de estas:",rel},"sad");return}
+  prog.step=2;prog.ai=true;paintProg(prog);setMood("ai");
+  await askAI(q,rel,prog);
 }
 function guideText(){const lines=[];
   for(const t of T){if(!avail(t))continue;const w=t.v?where(t.v):null;lines.push(`- ${t.t}${t.v?` [clave ${t.v}]`:""}${w?` (${crumb(w)}${w.ok?"":", módulo apagado"})`:""}: ${t.a}${t.news?" "+NEWS.map(n=>n[1]).join(" "):""}`)}
   return lines.join("\n")}
-async function askAI(q,rel){
-  helpCount();L.busy=true;L.ctl=new AbortController();const live={who:"l",kind:"live",text:""};L.msgs.push(live);setMood("think");paint();
+async function askAI(q,rel,prog){
+  helpCount();L.busy=true;L.ctl=new AbortController();const live={who:"l",kind:"live",text:""};let cur=prog;
   const st=screenTopic();
   const rules=`Eres Loopi, el robot guía de Brandloop, la plataforma de marketing de Brand Loop Studio. Solo ayudas a usar la plataforma: qué hace cada sección, dónde está cada cosa y cómo se hace cada paso.
 Escribe en español, de tú, cálido y breve: máximo 80 palabras, en frases completas, sin tecnicismos y sin listas largas.
@@ -306,22 +364,37 @@ GUÍA DE BRANDLOOP
 ${guideText()}`;
   const turns=L.msgs.filter(m=>m.who==="u"||m.kind==="ai"||m.kind==="topic").slice(-7,-1).map(m=>m.who==="u"?{role:"user",content:m.text}:{role:"assistant",content:m.kind==="ai"?m.text:(T.find(x=>x.id===m.topic)||{}).a||""});
   const input=[{role:"user",content:rules},...turns,{role:"user",content:q}];
-  try{const {text}=await S.sample(input,{signal:L.ctl.signal,cache:false,modelTier:"quick",onText:({text})=>{live.text=text;const el=document.querySelector("#lp-live .lp-b");if(el)el.innerHTML=`<div class="lp-card"><p>${E(String(text).replace(/\[\[ir:[^\]]*\]?\]?/g,""))}</p></div>`;else paint();const lg2=document.getElementById("lp-log");if(lg2)lg2.scrollTop=lg2.scrollHeight}});
-    L.msgs.splice(L.msgs.indexOf(live),1,{who:"l",kind:"ai",text:String(text||"").trim()||"No encontré una respuesta clara. Prueba preguntarlo de otra forma.",rel});setMood("eureka",2600)}
-  catch(e){L.msgs.splice(L.msgs.indexOf(live),1);
-    if(e&&e.code==="cancelled"){L.msgs.push({who:"l",kind:"miss",text:"Listo, me detuve.",rel:[]})}
-    else{L.msgs.push({who:"l",kind:"miss",text:"No pude buscar más allá de mi guía en este momento. Prueba con otras palabras o con una de estas:",rel});setMood("sad",2600)}}
+  try{const {text}=await S.sample(input,{signal:L.ctl.signal,cache:false,modelTier:"quick",onText:({text})=>{live.text=text;if(cur!==live){swap(cur,live);cur=live;setMood("think");paint()}const el=document.querySelector("#lp-live .lp-b");if(el)el.innerHTML=`<div class="lp-card"><p>${E(String(text).replace(/\[\[ir:[^\]]*\]?\]?/g,""))}</p></div>`;else paint();const lg2=document.getElementById("lp-log");if(lg2)lg2.scrollTop=lg2.scrollHeight}});
+    swap(cur,{who:"l",kind:"ai",text:String(text||"").trim()||"No encontré una respuesta clara. Prueba preguntarlo de otra forma.",rel});setMood("eureka",2600)}
+  catch(e){
+    if(e&&e.code==="cancelled"){swap(cur,{who:"l",kind:"miss",text:"Listo, me detuve.",rel:[]});setMood("joy")}
+    else{swap(cur,{who:"l",kind:"miss",text:"No pude buscar más allá de mi guía en este momento. Prueba con otras palabras o con una de estas:",rel});setMood("sad",2600)}}
   finally{L.busy=false;L.ctl=null;paint()}
 }
 
 /* ---------- llevar a la sección e iluminarla ---------- */
 function spot(sel){const all=[...document.querySelectorAll(sel)].filter(el=>el.offsetParent!==null);const el=all[all.length-1];if(!el)return false;
   el.scrollIntoView({block:"nearest",behavior:"smooth"});el.classList.remove("lp-spot");void el.offsetWidth;el.classList.add("lp-spot");setTimeout(()=>el.classList.remove("lp-spot"),3200);return true}
-function go(v,sel){
+function pick(sel){if(!sel)return null;const all=[...document.querySelectorAll(sel)].filter(el=>el.offsetParent!==null||el.getClientRects().length);return all[all.length-1]||null}
+function fromBox(){const r=document.getElementById("loopi");const b=L.open&&r.querySelector(".lp-stage .lp-bot");return (b||r.querySelector(".lp-fab")).getBoundingClientRect()}
+function fly(a,el){return new Promise(res=>{const b=el.getBoundingClientRect(),W=60,H=63;
+  const im=document.createElement("img");im.src=IMG.jump;im.alt="";im.className="lp-fly";document.body.appendChild(im);
+  const x0=a.left+a.width/2-W/2,y0=a.top+a.height/2-H/2;let x1=b.right+8,y1=b.top+b.height/2-H*.62;if(x1+W>innerWidth-8)x1=b.left-W-8;x1=Math.max(8,x1);y1=Math.max(8,Math.min(innerHeight-H-8,y1));
+  const mx=(x0+x1)/2,my=Math.max(8,Math.min(y0,y1)-110),T0=`translate(${x0}px,${y0}px)`,T1=`translate(${x1}px,${y1}px)`;
+  const an=im.animate([{transform:T0+" scale(.55) rotate(0deg)",opacity:0,filter:"blur(0px)"},{offset:.14,opacity:1,filter:"blur(1px)"},{offset:.5,transform:`translate(${mx}px,${my}px) scale(1.05) rotate(-14deg)`,filter:"blur(2.5px)"},{offset:.86,filter:"blur(.6px)"},{transform:T1+" scale(1) rotate(0deg)",opacity:1,filter:"blur(0px)"}],{duration:980,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
+  an.onfinish=()=>{im.animate([{transform:T1},{transform:T1+" translateY(-9px) scale(1.03,.97)"},{transform:T1}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"});
+    const tip=document.createElement("div");tip.className="lp-flytip";tip.textContent="¡Aquí está!";tip.style.left=Math.min(innerWidth-130,x1+W-6)+"px";tip.style.top=Math.max(6,y1-16)+"px";document.body.appendChild(tip);
+    setTimeout(()=>{const o=[im.animate([{opacity:1,transform:T1},{opacity:0,transform:T1+" translateY(-14px) scale(.8)",filter:"blur(2px)"}],{duration:420,easing:"ease-in",fill:"forwards"}),tip.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"})];o[0].onfinish=()=>{im.remove();tip.remove()}},1900);
+    res()}})}
+async function go(v,sel){
+  setMood("jump");const a=fromBox();await wait(calm()?0:420);
+  if(innerWidth<720)toggle(false);
   if(v&&typeof A!=="undefined"&&A.view){const w=where(v);if(w&&!w.ok&&isAdm()&&!S.showAll)S.showAll=true;A.view({dataset:{v}})}
-  setMood("jump",1500);
-  setTimeout(()=>{if(v)spot(`aside.side [data-v="${v}"]`);if(sel)spot(sel)},v?120:20);
-  if(innerWidth<720)toggle(false)}
+  await wait(160);
+  const el=pick(v?`aside.side [data-v="${v}"]`:null)||pick(sel);
+  if(el){el.scrollIntoView({block:"nearest"});await wait(40);if(!calm()&&typeof el.animate==="function"&&typeof Element.prototype.animate==="function")await fly(a,el);spot(v?`aside.side [data-v="${v}"]`:sel)}
+  if(sel&&v)spot(sel);
+  setMood("joy")}
 
 /* ---------- se llama al final de cada render() ---------- */
 function sync(){
