@@ -1459,6 +1459,20 @@ html.of-open,html.of-open body{overflow:hidden}
 
 @media (max-width:620px){.dx-hc-plot{height:170px}.dx-hc-flag{font-size:11px;padding:0 9px;height:22px;max-width:78%}.dx-hc-x{font-size:11px}.dx-hc2{grid-template-columns:minmax(0,1fr) 104px;gap:12px}.dx-hc2 .dx-hc-plot,.dx-hc2-lab{height:200px}.dx-hc2-lab span{font-size:11.5px;gap:5px}}
 .dx-logo svg{width:100%!important;height:100%!important}
+.dx-cm .q{align-items:flex-start}.dx-cm .q>div{flex:1;min-width:0}
+.dx-cm .left{font-size:12px;color:var(--muted);white-space:nowrap;flex:none;margin-left:auto}
+.dx-cmd2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dx-cmd{background:var(--inner);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;border:1px solid transparent}
+.dx-cmd.rec{border-color:color-mix(in srgb,var(--info) 40%,transparent);background:color-mix(in srgb,var(--info) 6%,var(--inner))}
+.dx-cmd .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.dx-cmd .h span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--bc,var(--accent))}.dx-cmd .h span svg{width:15px;height:15px}
+.dx-cmd .h em{font-style:normal;font-size:11px;font-weight:700;color:var(--info);background:color-mix(in srgb,var(--info) 14%,transparent);padding:2px 8px;border-radius:99px}
+.dx-cmd p{font-size:14px;line-height:1.45;flex:1}.dx-cmd .btn{align-self:flex-start}.dx-cmd .btn svg{width:14px;height:14px}
+.dx-cmbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dx-seg{display:inline-flex;background:var(--inner);border-radius:999px;padding:4px;gap:2px}.dx-seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font:600 13px var(--body);color:var(--muted);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.dx-seg button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.08)}.dx-seg b{font-size:12px;color:inherit}
+.dx-cmdias{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:8px}.dx-cmdias select{font:600 13px var(--body);padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+@media (max-width:620px){.dx-cmd2{grid-template-columns:minmax(0,1fr)}.dx-cm .q{flex-wrap:wrap}.dx-cm .left{margin-left:46px}}
+.dx-cm.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a3a0a"/><stop offset=".55" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs></svg>
@@ -4371,7 +4385,7 @@ function viewEscucha(c){const g=escGate(c,"Escucha social","listen");if(g)return
   const ch=x.antes.length?Math.round((x.r30.length-x.antes.length)/x.antes.length*100):null,tem=escCount(x.r30.map(m=>m.c.asunto),1)[0];
   const crisis=(x.d.alertas||[]).find(a=>a.nivel==="crisis");
   const title=crisis?`Posible crisis: ${crisis.pct_negativas} % de las menciones de la última semana son negativas`:ch==null?`${x.r30.length} menciones de ${c.name} en los últimos 30 días`:`Se habla ${Math.abs(ch)} % ${ch>=0?"más":"menos"} de ${c.name} que el mes anterior`;
-  const nsr=escNsr(x.r30),nsrA=escNsr(x.antes),sh=escShares(x,c),yo=sh.find(r=>r.propia),wk=escWeeks(x.men,x.hasta,S.escR||12),resp=x.men.filter(m=>m.origen==="propio"&&m.c.responder&&escIn(m.fecha,x.hasta,30));
+  const nsr=escNsr(x.r30),nsrA=escNsr(x.antes),sh=escShares(x,c),yo=sh.find(r=>r.propia),wk=escWeeks(x.men,x.hasta,S.escR||12),resp=escCmList(x).pend;
   const inf=adm?escInformes()[0]:null;
   const kpis=`<section class="dx-kpis">${dxKpi("Menciones · 30 días",`${x.r30.length}${ch==null?"":` <span class="dp ${ch>0?"up":ch<0?"dn":"eq"}">${ch>0?"+":""}${ch} %</span>`}`,ch==null?"Sin mes anterior para comparar":`Contra los 30 días anteriores (${x.antes.length})`,dxSpark(escWeeks(x.men,x.hasta,12).map(w=>w.n)))}
    ${dxKpi("Sentimiento neto",nsr==null?"—":`${nsr>0?"+":""}${nsr}<small>de −100 a +100</small>`,nsr==null?"Sin menciones positivas ni negativas":nsrA==null?"Positivas menos negativas":`Antes: ${nsrA>0?"+":""}${nsrA}. Positivas menos negativas.`,nsr==null?"":`<div class="dx-gauge" aria-hidden="true"><i style="left:${(nsr+100)/2}%"></i></div>`)}
@@ -4462,12 +4476,26 @@ function viewEscAlert(c){const g=escGate(c,"Alertas","bulb");if(g)return g;const
   return dxHero("Alertas","bulb",title,"Cada día se compara la última semana con las cuatro anteriores. Si las menciones se disparan o crecen las negativas, Sofía avisa ese mismo día en la oficina.",escActs(c))+escMsg(c)+escAlertCards(x)
    +`<article class="panel"><div class="ph"><div class="t"><h2>Menciones por día</h2><span class="s">Últimos 30 días. Pasa el cursor por la línea para ver cada día.</span></div></div><div class="inner">${dxDaily(x)}</div></article>
    <article class="panel"><div class="ph"><div class="t"><h2>Cuándo avisamos</h2></div></div><ul class="mir-list"><li><b>Posible crisis:</b> un pico de menciones con 60 % o más negativas. Aviso inmediato.</li><li><b>Pide atención:</b> la mitad o más de las menciones de la semana son negativas, aunque el total no suba.</li><li><b>Pico de menciones:</b> al menos el triple de lo normal al día, sin importar el tono.</li><li><b>Para seguir de cerca:</b> hubo alguna mención de riesgo alto.</li></ul></article>`}
-function viewEscCom(c){const g=escGate(c,"Comentarios","mail");if(g)return g;const x=escCtx(c),adm=ofAdm();
-  const L=x.men.filter(m=>m.origen==="propio"&&m.c.responder).sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,40),inf=adm?escInformes()[0]:null,conn=x.d.cobertura?.facebook?.propia||x.d.cobertura?.instagram?.propia;
-  return dxHero("Comentarios en tus cuentas","mail",L.length?`${L.length} ${L.length===1?"comentario espera":"comentarios esperan"} respuesta`:"No hay comentarios esperando respuesta","Preguntas, quejas y pedidos en las cuentas de la marca. Nada se responde sin aprobación.",inf?`<button class="btn ink lg" data-act="ofOpen" data-id="${esc(inf.id)}">${ic("mail")} Ver respuestas sugeridas</button>`:"")+escMsg(c)
-   +(L.length?`<div class="dx-inbox">${L.map(m=>`<div class="dx-cm"><div class="q">${dxLogo(m.canal,36)}<div><p>${esc(m.texto?`«${String(m.texto).slice(0,300)}»`:m.c.resumen||"")}</p><div class="meta">${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))} · ${esc(ESC_CANAL[m.canal]||m.canal)} ${escPill(m.c.sentimiento)}${m.c.riesgo==="alto"?` <span class="pill" style="--pc:var(--bad)">Riesgo alto</span>`:""}</div>${m.c.asunto?`<div class="meta">Tema: ${esc(m.c.asunto)}</div>`:""}</div></div>${m.url?`<a class="btn sm" href="${esc(m.url)}" target="_blank" rel="noopener" style="align-self:flex-start">Abrir en ${esc(ESC_CANAL[m.canal]||"la red")}</a>`:""}</div>`).join("")}</div>`
-     :emptyBox(conn?"Todo respondido":"Sin cuentas conectadas",conn?"No hay preguntas ni quejas pendientes en tus cuentas.":"Conecta Facebook e Instagram de la marca para ver aquí los comentarios que esperan respuesta."))
-   +(adm?`<p class="hint">Las respuestas sugeridas vienen en el informe semanal de la escucha.</p>${ofSheet(c)}`:"")}
+const DX_CHAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+function escResp(){const r=S.escResp||{};return {ok:r.ok||{},dias:[7,14,30].includes(+r.dias)?+r.dias:14}}
+async function escRespSave(fn,msg){const cur=escResp(),d={ok:{...cur.ok},dias:cur.dias};fn(d);const lim=Date.now()-40*864e5;for(const k in d.ok)if(d.ok[k]<lim)delete d.ok[k];S.escResp=d;render();
+  await write(()=>S.db.doc(`clients/${S.cid}/docs/escresp`).set({...d,updatedAt:Date.now()}),msg)}
+function escCmCard(m,R,hoy){const ok=R.ok[m.id],edad=Math.round((Date.parse(hoy+"T12:00:00Z")-Date.parse(m.fecha+"T12:00:00Z"))/864e5),quedan=Math.max(0,R.dias-edad),red=ESC_CANAL[m.canal]||m.canal;
+  const box=(k,t,lbl,icn,rec)=>`<div class="dx-cmd ${rec?"rec":""}"><div class="h"><span>${icn==="chat"?DX_CHAT:ic(icn)} ${lbl}</span>${rec?`<em>Mejor para dudas</em>`:""}</div><p>${esc(t)}</p><button class="btn sm" data-act="escCopy" data-v="${esc(m.id)}" data-k="${k}">${ic("copy")} Copiar</button></div>`;
+  return `<div class="dx-cm ${ok?"ok":""}"><div class="q">${dxLogo(m.canal,36)}<div><p>${esc(m.texto?`«${String(m.texto).slice(0,300)}»`:m.c.resumen||"")}</p><div class="meta">${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))} · ${esc(red)} ${escPill(m.c.sentimiento)}${m.c.duda?` <span class="pill" style="--pc:var(--info)">Duda</span>`:""}${m.c.riesgo==="alto"?` <span class="pill" style="--pc:var(--bad)">Riesgo alto</span>`:""}</div>${m.c.asunto?`<div class="meta">Tema: ${esc(m.c.asunto)}</div>`:""}</div><span class="left">${ok?"Respondido":`Sale de la lista en ${quedan} ${quedan===1?"día":"días"}`}</span></div>
+   ${ok?"":m.c.rc||m.c.rm?`<div class="dx-cmd2">${m.c.rc?box("rc",m.c.rc,"En el comentario","chat",0):""}${m.c.rm?box("rm",m.c.rm,"Por mensaje directo","send",m.c.duda):""}</div>`:`<p class="hint">Las respuestas sugeridas para este comentario salen en la próxima búsqueda.</p>`}
+   <div class="row" style="gap:8px;flex-wrap:wrap">${ok?`<span class="pill st-approved">Respondido</span>${S.canWrite?`<button class="btn sm ghost" data-act="escUndo" data-v="${esc(m.id)}">Deshacer</button>`:""}`:`${S.canWrite?`<button class="btn sm accent" data-act="escDone" data-v="${esc(m.id)}">Marcar como respondido</button>`:""}${m.url?`<a class="btn sm ghost" href="${esc(m.url)}" target="_blank" rel="noopener">Abrir en ${esc(red)}</a>`:""}`}</div></div>`}
+function escCmList(x){const R=escResp(),hoy=x.hasta||new Date().toISOString().slice(0,10),desde=dxAdd(hoy,-(R.dias-1));
+  const all=x.men.filter(m=>m.origen==="propio"&&m.c.responder).sort((a,b)=>b.fecha.localeCompare(a.fecha)),dentro=all.filter(m=>m.fecha>=desde);
+  return {R,hoy,pend:dentro.filter(m=>!R.ok[m.id]),done:dentro.filter(m=>R.ok[m.id]),fuera:all.length-dentro.length}}
+function viewEscCom(c){const g=escGate(c,"Comentarios","mail");if(g)return g;const x=escCtx(c),L=escCmList(x),tab=S.escCmTab==="done"?"done":"pend",list=(tab==="pend"?L.pend:L.done).slice(0,60);
+  const conn=x.d.cobertura?.facebook?.propia||x.d.cobertura?.instagram?.propia;
+  return dxHero("Comentarios en tus cuentas","mail",L.pend.length?`${L.pend.length} ${L.pend.length===1?"comentario espera":"comentarios esperan"} respuesta`:"No hay comentarios esperando respuesta","A cada comentario le preparamos dos respuestas: una corta para contestar en el comentario y otra más personal para seguir por mensaje directo. Las dudas se atienden mejor por mensaje. Nada se publica solo: copias la que quieras y la pegas en la red.")+escMsg(c)
+   +`<div class="dx-cmbar"><div class="dx-seg" role="group" aria-label="Comentarios"><button data-act="escCmTab" data-v="pend" aria-pressed="${tab==="pend"}">Por responder <b>${L.pend.length}</b></button><button data-act="escCmTab" data-v="done" aria-pressed="${tab==="done"}">Respondidos <b>${L.done.length}</b></button></div>
+     <label class="dx-cmdias">Quitar de la lista a los <select data-escdias ${S.canWrite?"":"disabled"}>${[7,14,30].map(d=>`<option value="${d}" ${L.R.dias===d?"selected":""}>${d} días</option>`).join("")}</select></label></div>`
+   +(list.length?`<div class="dx-inbox">${list.map(m=>escCmCard(m,L.R,L.hoy)).join("")}</div>`
+     :tab==="done"?emptyBox("Ninguno marcado todavía","Cuando respondas un comentario, márcalo como respondido y pasa a esta lista."):emptyBox(conn?"Todo respondido":"Sin cuentas conectadas",conn?"No hay preguntas ni quejas pendientes en tus cuentas.":"Conecta Facebook e Instagram de la marca para ver aquí los comentarios que esperan respuesta."))
+   +`<p class="hint">${L.fuera?`${L.fuera} ${L.fuera===1?"comentario ya salió":"comentarios ya salieron"} de la lista por tener más de ${L.R.dias} días. `:""}Los comentarios salen de esta lista a los ${L.R.dias} días de publicados, pero siguen contando en Menciones y en los informes.</p>`}
 function viewEscInf(c){const L=escInformes();
   return dxHero("Informes","deck",L.length?"Un informe cada semana con todo lo que pasó":"Todavía no hay informes","Menciones, sentimiento, alertas, competencia, comentarios por responder y qué hacer, en una sola lectura. Sale cada domingo y espera tu revisión en la oficina.")
    +(L.length?`<div class="dx-reps">${L.map(t=>{const x=escInfTxt(t);return `<button class="dx-rep" data-act="ofOpen" data-id="${esc(t.id)}"><span class="d">Informe semanal · ${esc(fmtTs(t.ua))}${t.st==="revisar"?" · por revisar":""}</span><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></button>`}).join("")}</div>`
@@ -7054,7 +7082,8 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   unsubs.push(S.db.collection(base+"/competitors").orderBy("order").onSnapshot(s=>{S.comps=s.docs.map(d=>({id:d.id,...d.data()})).filter(k=>!k.mergedInto);render()},dbErr));S.compSum=null;
   unsubs.push(S.db.doc(base+"/docs/compsum").onSnapshot(d=>{S.compSum=d.exists?d.data():null;render()},()=>{}));
   if(ofAdm())unsubs.push(S.db.doc("nightly/alerts").onSnapshot(d=>{S.aiAlerts=d.exists?d.data():null;render()},()=>{}));
-  S.escucha=null;S.escuchaL=false;S.escF="todas";S.escN=25;unsubs.push(S.db.doc(base+"/docs/escucha").onSnapshot(d=>{if(S.cid!==id)return;S.escucha=d.exists?d.data():null;S.escuchaL=true;if(S.view==="escucha")render()},()=>{S.escuchaL=true;if(S.view==="escucha")render()}));
+  S.escucha=null;S.escuchaL=false;S.escF="todas";S.escN=25;unsubs.push(S.db.doc(base+"/docs/escucha").onSnapshot(d=>{if(S.cid!==id)return;S.escucha=d.exists?d.data():null;S.escuchaL=true;if(ESC_VIEWS.includes(S.view))render()},()=>{S.escuchaL=true;if(ESC_VIEWS.includes(S.view))render()}));
+  S.escResp=null;unsubs.push(S.rawdb.doc(base+"/docs/escresp").onSnapshot(d=>{if(S.cid!==id)return;S.escResp=d.exists?d.data():null;if(S.view==="escCom"||S.view==="escucha")render()},()=>{}));
   S.nightly=null;S.nightSkip=null;unsubs.push(S.db.doc(base+"/docs/nightly").onSnapshot(d=>{S.nightly=d.exists?d.data():null;render()},()=>{}));
   unsubs.push(S.db.doc(base+"/docs/nightlyskip").onSnapshot(d=>{S.nightSkip=d.exists?d.data():null;render()},()=>{}));
   S.people=[];S.lposts=[];S.pSel=null;S.pRun={};S.pErr={};S.lpEdit=S.lpChg=S.lpRw=null;
@@ -7474,7 +7503,9 @@ const A={
   openGen:()=>{S.view="posts";S.showGen=true;render();window.scrollTo({top:0})},
   geoClaude:()=>geoClaude(), stopGeo:()=>S.geoRun.ctl?.abort(),
   escRun:()=>escRunNow(), escF:b=>{S.escF=b.dataset.v;S.escN=25;render()}, escMore:()=>{S.escN=(S.escN||25)+25;render()},
-  escR:b=>{S.escR=+b.dataset.v||12;render()}, escOff:b=>{S.escOff=S.escOff||{};S.escOff[b.dataset.v]=!S.escOff[b.dataset.v];render()},
+  escR:b=>{S.escR=+b.dataset.v||12;render()}, escCmTab:b=>{S.escCmTab=b.dataset.v;render()},
+  escCopy:b=>{const m=(S.escucha?.menciones||[]).find(x=>x.id===b.dataset.v),t=m&&m.c&&m.c[b.dataset.k];if(!t)return;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Respuesta copiada. Pégala en la red."),()=>toast("No se pudo copiar. Selecciona el texto y cópialo."))},
+  escDone:b=>escRespSave(d=>{d.ok[b.dataset.v]=Date.now()},"Marcado como respondido"), escUndo:b=>escRespSave(d=>{delete d.ok[b.dataset.v]},null), escOff:b=>{S.escOff=S.escOff||{};S.escOff[b.dataset.v]=!S.escOff[b.dataset.v];render()},
   mirVista:b=>{S.mirVista=b.dataset.v;render()}, mirAB:b=>{S.mirAB=b.dataset.id;render()}, mirAbV:b=>{S.mirAbV=b.dataset.v;render()}, mirSort:b=>{const k=b.dataset.v;S.mirSort=[k,S.mirSort&&S.mirSort[0]===k?-S.mirSort[1]:-1];render()},
   geoManual:()=>{S.geoManual=!S.geoManual;render()},
   sankeyBy:b=>{S.sankeyBy=b.dataset.v;render()},
@@ -7532,6 +7563,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const el=e.target;
+  if(el.dataset&&el.dataset.escdias!=null){const v=+el.value;escRespSave(d=>{d.dias=v},"Listo: los comentarios salen de la lista a los "+v+" días");return}
   if(el.dataset?.voice){const [n,f]=el.dataset.voice.split(":");S.voiceDraft={...(S.voiceDraft||{}),[n]:{...((S.voiceDraft||{})[n]||{}),[f]:el.value}};render();return}
   if(el.id==="hw-legal"){S.drafts["hw-legal"]=el.value;render();return}
   if(el.id==="wish-img"&&el.files?.length){const fs=[...el.files];el.value="";wishImgUp(fs);return}

@@ -45,3 +45,16 @@ M.views.viewMirAB(c);await new Promise(r=>setTimeout(r,50));const hh=M.views.vie
 test("la prueba A/B carga las imágenes del servidor y muestra el comparador",()=>{assert.ok(hh.includes('id="dx-cmp"'));assert.ok(hh.includes("data:ac"))});
 M.S.escucha={menciones:[{id:"q",fecha:"2026-12-10",titulo:'<img src=x onerror=alert(1)>',url:"https://x",medio:"<i>m</i>",paises:[],canal:"prensa",c:{sentimiento:"positivo",asunto:'<script>x</script>',resumen:"r"}}],competencia:[],hasta:"2026-12-13"};
 const h2=M.views.viewEscucha(c)+M.views.viewEscMen(c);test("el texto de las menciones sale escapado",()=>{assert.doesNotMatch(h2,/<img src=x|<script>x|<i>m<\/i>/)});
+
+// Comentarios: dos borradores (comentario y mensaje directo), respondidos aparte y la lista se limpia a los N días.
+const cm=(id,fecha,extra={})=>({id,fecha,titulo:"",texto:"pregunta "+id,url:"https://x/"+id,medio:"Tu cuenta",paises:["GT"],canal:"instagram",origen:"propio",c:{sentimiento:"neutral",riesgo:"bajo",asunto:"Precio",responder:true,...extra}});
+M.S.escucha={menciones:[cm("a","2026-12-12",{duda:true,rc:"Te escribimos por mensaje.",rm:"¡Hola! ¿Cuántas casas tiene tu condominio?"}),cm("b","2026-12-10"),cm("viejo","2026-11-20",{rc:"x",rm:"y"})],competencia:[],hasta:"2026-12-13"};
+M.S.escResp=null;M.S.escCmTab="pend";const hc1=M.views.viewEscCom(c);
+test("cada comentario trae la respuesta para el comentario y la del mensaje directo",()=>{
+  assert.match(hc1,/En el comentario/);assert.match(hc1,/Por mensaje directo/);assert.match(hc1,/Mejor para dudas/);
+  assert.match(hc1,/¿Cuántas casas tiene tu condominio\?/);assert.match(hc1,/salen en la próxima búsqueda/);
+  assert.match(hc1,/2 comentarios esperan respuesta/);assert.doesNotMatch(hc1,/pregunta viejo/);assert.match(hc1,/1 comentario ya salió de la lista por tener más de 14 días/)});
+M.S.escResp={ok:{a:Date.now()},dias:30};const hc2=M.views.viewEscCom(c);M.S.escCmTab="done";const hc3=M.views.viewEscCom(c);M.S.escCmTab="pend";
+test("los respondidos pasan a su propia lista y el plazo de la lista se puede cambiar",()=>{
+  assert.match(hc2,/2 comentarios esperan respuesta/);assert.match(hc2,/pregunta viejo/);assert.doesNotMatch(hc2,/pregunta a»/);
+  assert.match(hc3,/pregunta a»/);assert.match(hc3,/Respondido/);assert.doesNotMatch(hc3,/pregunta b»/)});
