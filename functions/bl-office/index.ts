@@ -4,6 +4,7 @@
 //    primero la cola (encargos y cambios pendientes), luego la rutina que toque ese día en cada marca.
 // Todo queda en office/{marca}/tasks como "para revisar". Nada se publica, se envía ni se paga.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { textoAgente } from "../bl-escucha/nucleo.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL");
 const db = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
@@ -96,6 +97,15 @@ async function decCol(cid, col) {
   }
   return out;
 }
+// escucha social de la marca (bl-escucha): documento cifrado con la llave de la marca, AAD clients/<marca>/docs
+async function escuchaText(cid, name) {
+  const k = await brandKey(cid); if (!k) return null;
+  const raw = await getDoc(`clients/${cid}/docs/escucha`); if (!raw?.e) return null;
+  let doc; try { const u = ub64(raw.e); doc = JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: te.encode(`clients/${cid}/docs`) }, k, u.slice(12)))); } catch (_) { return null; }
+  const hoy = dayKey(), hace30 = new Date(Date.parse(hoy) - 30 * 864e5).toISOString().slice(0, 10);
+  if (!(doc.menciones || []).some((m) => m.fecha >= hace30) && !(doc.alertas || []).length) return null;
+  return textoAgente(doc, name || cid, hoy);
+}
 async function adsText(cid) {
   const a = (await decCol(cid, "ads")).filter((x) => x && x.name);
   if (!a.length) return "";
@@ -146,6 +156,7 @@ const ago = (ms) => { const h = Math.round((Date.now() - (ms || 0)) / 3600e3); r
 async function extraFor(a, cid, X, tasks) {
   if (a.id === "bruno") { const ads = await adsText(cid); return ads ? "CAMPAÑAS PAGADAS DE LA MARCA (datos reales, últimos 30 días)\n" + ads : null; }
   if (a.id === "tomas" || a.id === "victoria") return X.kb.length ? "" : null;
+  if (a.id === "sofia") return await escuchaText(cid, X.c.name);
   if (a.id === "nico") { const g = tasks.filter((t) => t.agent === "dani" && t.st === "aprobado" && t.out).sort((x, y) => (y.ua || 0) - (x.ua || 0))[0]; return g ? "GUION APROBADO DE DANI\n" + g.out : null; }
   if (a.id === "dani" || a.id === "lia") { const pl = tasks.filter((t) => t.agent === "maya" && t.out && (t.st === "aprobado" || t.st === "revisar")).sort((x, y) => (x.st === y.st ? (y.ua || 0) - (x.ua || 0) : x.st === "aprobado" ? -1 : 1))[0]; return pl ? `PARRILLA MÁS RECIENTE DE MAYA (${pl.st === "aprobado" ? "aprobada" : "todavía en revisión: dilo al inicio"})\n${pl.out}` : ""; }
   if (a.id === "loop") { const open = tasks.filter((t) => ["revisar", "trabajando", "cambios"].includes(t.st)); return open.length ? "ESTADO DEL TABLERO\n" + open.slice(0, 40).map((t) => `- ${t.agent} · ${t.st} · ${ago(t.ua)} · ${String(t.brief || "").slice(0, 110)}`).join("\n") : null; }
@@ -268,8 +279,8 @@ async function produceAudio(cid, t) {
   }
 }
 
-const WHY = { bruno: "sin datos de pauta", tomas: "sin datos en la biblioteca", victoria: "sin cifras en la biblioteca", nico: "sin guion aprobado", loop: "tablero vacío" };
-const ORDER = ["elena", "maya", "dani", "lia", "nico", "mateo", "iris", "bruno", "tomas", "victoria", "loop"];
+const WHY = { sofia: "sin menciones en los últimos 30 días", bruno: "sin datos de pauta", tomas: "sin datos en la biblioteca", victoria: "sin cifras en la biblioteca", nico: "sin guion aprobado", loop: "tablero vacío" };
+const ORDER = ["elena", "maya", "dani", "lia", "nico", "mateo", "iris", "bruno", "tomas", "victoria", "sofia", "loop"];
 const SEARCH = ["elena", "mateo"]; // agentes que investigan en la web
 function due(id, d) {
   const wd = d.getUTCDay(), dom = d.getUTCDate();
@@ -282,6 +293,7 @@ function due(id, d) {
   if (id === "victoria") return wd === 5 || dom === 1;
   if (id === "tomas") return dom === 1;
   if (id === "loop") return wd >= 1 && wd <= 5;
+  if (id === "sofia") return wd === 0; // domingo de madrugada: el informe espera a la directora el lunes (los lunes ya van llenos)
   return false;
 }
 
