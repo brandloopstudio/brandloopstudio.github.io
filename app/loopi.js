@@ -141,24 +141,27 @@ const CSS=`
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #loopi{--lp-cream:linear-gradient(160deg,#2B1B13 0%,#3B2215 55%,#5B2D10 100%)}}
 #loopi[hidden]{display:none}
 body:has(#apbar) #loopi{right:330px}
-#loopi .lp-fab{position:relative;width:66px;height:66px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--lp-cream);box-shadow:0 0 0 2px rgba(242,98,10,.55),0 14px 34px -8px rgba(242,98,10,.55),0 4px 10px rgba(20,12,8,.18);display:grid;place-items:end center;transition:transform .35s var(--lp-ease),box-shadow .35s var(--lp-ease);animation:lpFloat 4.2s ease-in-out infinite}
-#loopi .lp-fab:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 0 0 3px rgba(242,98,10,.75),0 18px 40px -8px rgba(242,98,10,.65),0 4px 10px rgba(20,12,8,.2)}
-#loopi.is-open .lp-fab{animation:none;transform:scale(.92)}
-#loopi .lp-face{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:end center}
-#loopi .lp-face img{width:56px;height:auto;display:block;margin-bottom:5px;transition:transform .45s var(--lp-ease)}
-#loopi .lp-fab:hover .lp-face img{transform:rotate(-7deg) translateY(-1px)}
-#loopi .lp-fab>.lp-halo{position:absolute;left:50%;top:-15px;width:40px;margin-left:-20px;animation:lpHalo 4.2s ease-in-out infinite}
+#loopi .lp-fab{position:relative;width:84px;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
+#loopi .lp-fab:focus-visible{outline:2px solid var(--lp-o);outline-offset:4px;border-radius:20px}
+#loopi .lp-fabin{display:flex;flex-direction:column;align-items:center;animation:lpFloat 4.2s ease-in-out infinite;transform-origin:50% 100%;transition:transform .4s var(--lp-ease)}
+#loopi .lp-fab:hover .lp-fabin{animation:lpWave .9s cubic-bezier(.3,1.3,.5,1)}
+#loopi.is-open .lp-fabin{animation:none;transform:scale(.9)}
+#loopi .lp-fabbot{width:76px;height:auto;display:block;filter:drop-shadow(0 0 1px rgba(255,180,110,.55)) drop-shadow(0 10px 12px rgba(20,8,0,.35)) drop-shadow(0 0 16px rgba(255,122,26,.28))}
+#loopi .lp-fab .lp-halo{width:42px;margin-bottom:-3px;animation:lpHalo 4.2s ease-in-out infinite}
+#loopi .lp-floor{width:50px;height:9px;margin-top:-3px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,98,10,.45),rgba(242,98,10,0));animation:lpFloor 4.2s ease-in-out infinite}
+@keyframes lpWave{0%{transform:none}25%{transform:rotate(-8deg) translateY(-4px)}55%{transform:rotate(6deg) translateY(-2px)}100%{transform:none}}
+@keyframes lpFloor{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.8);opacity:.6}}
 #loopi .lp-halo{overflow:visible;filter:drop-shadow(0 0 5px rgba(255,140,30,.65))}
-#loopi .lp-tip{position:absolute;right:calc(100% + 12px);top:50%;white-space:nowrap;background:var(--ink,#15171d);color:var(--on-ink,#fff);font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:var(--shadow);opacity:0;transform:translate(10px,-50%);filter:blur(3px);transition:opacity .3s var(--lp-ease),transform .3s var(--lp-ease),filter .3s var(--lp-ease);pointer-events:none}
+#loopi .lp-tip{position:absolute;right:calc(100% + 6px);top:58%;white-space:nowrap;background:var(--ink,#15171d);color:var(--on-ink,#fff);font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:var(--shadow);opacity:0;transform:translate(10px,-50%);filter:blur(3px);transition:opacity .3s var(--lp-ease),transform .3s var(--lp-ease),filter .3s var(--lp-ease);pointer-events:none}
 #loopi .lp-fab:hover .lp-tip,#loopi .lp-fab:focus-visible .lp-tip{opacity:1;transform:translate(0,-50%);filter:none}
 #loopi.is-open .lp-tip{display:none}
-#loopi .lp-hello{position:absolute;right:0;bottom:84px;width:262px;background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:20px 20px 6px 20px;box-shadow:0 18px 44px -14px rgba(20,12,8,.35);padding:14px 34px 14px 16px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.45;cursor:pointer;animation:lpIn .5s var(--lp-ease) both}
+#loopi .lp-hello{position:absolute;right:6px;bottom:124px;width:262px;background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:20px 20px 6px 20px;box-shadow:0 18px 44px -14px rgba(20,12,8,.35);padding:14px 34px 14px 16px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.45;cursor:pointer;animation:lpIn .5s var(--lp-ease) both}
 #loopi .lp-hello[hidden]{display:none}
 #loopi .lp-hello b{font-family:var(--display,inherit);font-size:15px;font-weight:600}
 #loopi .lp-hello span{color:var(--muted,#7b8190)}
 #loopi .lp-hx,#loopi .lp-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.6}
 #loopi .lp-hx:hover,#loopi .lp-x:hover{opacity:1;background:rgba(0,0,0,.06)}
-#loopi .lp-panel{position:absolute;right:0;bottom:84px;width:396px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 130px));background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:26px;box-shadow:0 30px 70px -20px rgba(20,12,8,.45),0 8px 24px rgba(20,12,8,.12);display:flex;flex-direction:column;overflow:hidden;transform-origin:calc(100% - 33px) calc(100% + 50px);opacity:0;transform:translateY(14px) scale(.94);filter:blur(4px);transition:opacity .28s var(--lp-ease),transform .38s var(--lp-ease),filter .3s var(--lp-ease)}
+#loopi .lp-panel{position:absolute;right:0;bottom:122px;width:396px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 160px));background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:26px;box-shadow:0 30px 70px -20px rgba(20,12,8,.45),0 8px 24px rgba(20,12,8,.12);display:flex;flex-direction:column;overflow:hidden;transform-origin:calc(100% - 42px) calc(100% + 70px);opacity:0;transform:translateY(14px) scale(.94);filter:blur(4px);transition:opacity .28s var(--lp-ease),transform .38s var(--lp-ease),filter .3s var(--lp-ease)}
 #loopi .lp-panel.in{opacity:1;transform:none;filter:none}
 #loopi .lp-panel[hidden]{display:none}
 #loopi .lp-stage{position:relative;flex:none;height:134px;background:var(--lp-cream);display:flex;align-items:flex-end;gap:12px;padding:0 18px 18px 150px;overflow:hidden}
@@ -253,7 +256,7 @@ body:has(#apbar) #loopi{right:330px}
 @keyframes lpPop{0%{transform:translateY(10px) scale(.9);filter:blur(3px);opacity:.4}100%{transform:none;filter:none;opacity:1}}
 @keyframes lpIn{0%{opacity:0;transform:translateY(10px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes lpDot{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-5px);opacity:1}}
-@media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fab{width:58px;height:58px}#loopi .lp-face img{width:50px}
+@media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fab{width:68px}#loopi .lp-fabbot{width:62px}#loopi .lp-fab .lp-halo{width:34px}
  #loopi .lp-panel{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-width:none;height:min(86vh,680px)}#loopi .lp-tip{display:none}}
 @media (prefers-reduced-motion:reduce){#loopi *,#loopi,.lp-spot,.lp-fly,.lp-flytip{animation:none!important;transition:none!important}}
 `;
@@ -262,7 +265,7 @@ function build(){
   if(L.built)return;L.built=true;
   const st=document.createElement("style");st.id="loopi-css";st.textContent=CSS;document.head.appendChild(st);
   const r=document.createElement("div");r.id="loopi";r.className="lp-root";r.dataset.mood="joy";r.hidden=true;
-  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi">${HALO}<span class="lp-face"><img src="${IMG.face}" alt="" width="144" height="104"></span><span class="lp-tip" aria-hidden="true">¿Dudas? Pregúntame</span></button>
+  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi"><span class="lp-fabin">${HALO}<img class="lp-fabbot" src="${IMG.jump}" alt="" width="224" height="234"></span><span class="lp-floor" aria-hidden="true"></span><span class="lp-tip" aria-hidden="true">¿Dudas? Pregúntame</span></button>
    <div class="lp-hello" hidden><button type="button" class="lp-hx" aria-label="Cerrar">×</button><b>Hola, soy Loopi.</b><span>Si no encuentras algo o no sabes para qué sirve una sección, pregúntame.</span></div>
    <section class="lp-panel" id="lp-panel" role="dialog" aria-label="Loopi, tu guía en Brandloop" hidden>
     <header class="lp-stage"><div class="lp-glow" aria-hidden="true"></div><div class="lp-botwrap"><div class="lp-motion">${HALO}<img class="lp-bot" src="${IMG.joy}" alt="Loopi"></div><div class="lp-burst" aria-hidden="true">${"<i></i>".repeat(8)}</div><div class="lp-cloud" aria-hidden="true"><i></i><i></i><i></i></div></div>
