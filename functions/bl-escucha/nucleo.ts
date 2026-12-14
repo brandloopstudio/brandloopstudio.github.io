@@ -6,7 +6,7 @@
 //   - Alertas por pico: la última semana contra el promedio diario de las cuatro semanas anteriores.
 // Regla de Brandloop: nada inventado. Todo sale de menciones reales con enlace y fecha.
 
-export type Clasif = { sentimiento: string; riesgo: string; asunto: string; emocion: string; resumen: string; responder?: boolean };
+export type Clasif = { sentimiento: string; riesgo: string; asunto: string; emocion: string; resumen: string; responder?: boolean; duda?: boolean; rc?: string; rm?: string };
 export type Mencion = { id: string; fecha: string; titulo?: string; texto?: string; url: string; medio?: string; paises: string[]; canal: string; formato?: string; origen?: string; c: Clasif };
 export type Rival = { id: string; nombre: string; menciones: { id: string; fecha: string; titulo: string; url: string; medio: string; paises: string[]; sentimiento: string }[] };
 
