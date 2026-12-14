@@ -1293,6 +1293,142 @@ html.of-open,html.of-open body{overflow:hidden}
 .wish-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center}
 .wish-rows .nn{display:flex;gap:8px;align-items:center;min-width:0}.wish-rows .nn .mono{width:26px;height:26px;flex:none}
 @media (max-width:640px){.wish-rows li{grid-template-columns:minmax(0,1fr) auto}.wish-rows .dd{grid-column:1}.wish-grid{grid-template-columns:minmax(0,1fr)}}
+/* ===== Dashboards propios: Escucha social y ¿Dónde mira la gente? (prefijo dx-) ===== */
+.dx-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;border:1px solid var(--line);padding:26px 28px;background:linear-gradient(160deg,color-mix(in srgb,var(--panel) 90%,var(--bc,var(--accent))) 0%,var(--panel) 60%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:end}
+.dx-hero:before{content:"";position:absolute;z-index:-1;right:-6%;top:-70%;width:52%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--bc,var(--accent)) 38%,transparent),transparent 70%);filter:blur(12px)}
+.dx-hero:after{content:"";position:absolute;z-index:-1;inset:0;background-image:linear-gradient(rgba(127,127,127,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.06) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.dx-kick{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--bc,var(--accent));margin-bottom:10px}.dx-kick svg{width:17px;height:17px}
+.dx-hero h1{font-size:clamp(24px,3.1vw,38px);line-height:1.12;font-weight:600;letter-spacing:-.025em;max-width:26ch}
+.dx-hero .sub{color:var(--muted);margin-top:8px;max-width:64ch;font-size:15px}
+.dx-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dx-ag{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--muted)}.dx-ag b{color:var(--fg);font-weight:600}
+.dx-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--display);color:#fff;background:linear-gradient(135deg,#7d5ce0,#d6457a);flex:none}
+.dx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dx-kt{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.dx-kt .lbl{font-size:12.5px;color:var(--muted);font-weight:600}
+.dx-kt .v{font:600 34px/1.05 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dx-kt .v small{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0}
+.dx-kt.hi{background:linear-gradient(150deg,color-mix(in srgb,var(--bc,var(--accent)) 15%,var(--panel)),var(--panel) 70%)}
+.dx-kt svg.spk{width:100%;height:34px;margin-top:4px}
+.dx-gauge{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--bad),var(--faint) 50%,var(--ok));position:relative;margin-top:8px}
+.dx-gauge i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--panel);border:3px solid var(--fg);transform:translate(-50%,-50%)}
+.dx-g2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:18px}
+.dx-g2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.dx-chart{width:100%;display:block;overflow:visible;color:var(--fg)}
+.dx-chart .gl{stroke:var(--line);stroke-dasharray:3 4}.dx-chart .ax{stroke:var(--line)}
+.dx-chart text{font:500 11px var(--body);fill:var(--muted)}
+.dx-chart [data-tip]{cursor:pointer}.dx-chart g.wk .hit{fill:transparent}.dx-chart g.wk:hover .hit{fill:color-mix(in srgb,var(--fg) 5%,transparent)}
+.dx-tip{position:fixed;z-index:400;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12.5px;line-height:1.4;border-radius:12px;padding:8px 11px;box-shadow:var(--shadow);max-width:260px;opacity:0;transition:opacity .15s}
+.dx-tip.on{opacity:1}.dx-tip b{display:block;font-size:13px}
+.dx-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.dx-lg span{display:inline-flex;align-items:center;gap:6px}.dx-lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.dx-al{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border-radius:20px;padding:14px 16px;background:color-mix(in srgb,var(--ac) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--ac) 30%,var(--line))}
+.dx-al .ai{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff}.dx-al .ai svg{width:20px;height:20px}
+.dx-al b{display:block}.dx-al span{font-size:13.5px;color:var(--muted)}
+.dx-sov{display:flex;flex-direction:column;gap:12px}
+.dx-sr{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:13.5px}
+.dx-sr .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-sr .t{height:12px;border-radius:99px;background:var(--inner);overflow:hidden}.dx-sr .t i{display:block;height:100%;border-radius:99px;background:var(--faint)}
+.dx-sr.me .t i{background:linear-gradient(90deg,var(--bc,var(--accent)),var(--bc2,var(--accent-hi)))}.dx-sr.me .n b{color:var(--bc,var(--accent))}
+.dx-sr .p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.dx-don{display:flex;gap:18px;align-items:center}.dx-don svg{width:132px;height:132px;flex:none}
+.dx-don ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}.dx-don li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px}.dx-don li i{width:12px;height:12px;border-radius:4px}.dx-don li b{font-variant-numeric:tabular-nums}
+.dx-bars{display:flex;flex-direction:column;gap:10px}
+.dx-b{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:4px 10px;font-size:13.5px}
+.dx-b .l{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dx-b>b{text-align:right;font-variant-numeric:tabular-nums}
+.dx-b .r{grid-column:1/-1;height:7px;border-radius:99px;background:var(--inner);overflow:hidden;display:flex}.dx-b .r i{display:block;height:100%}
+.dx-sof{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--inner);border-radius:20px;padding:16px}
+.dx-sof p{font-size:14px;line-height:1.55;white-space:pre-line}
+.dx-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.dx-tbl th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dx-tbl th[data-act]{cursor:pointer;user-select:none}.dx-tbl th[aria-sort="descending"]::after{content:" ↓";color:var(--accent)}.dx-tbl th[aria-sort="ascending"]::after{content:" ↑";color:var(--accent)}
+.dx-tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dx-n{font-weight:700;font-variant-numeric:tabular-nums}
+.dx-srch{display:flex;align-items:center;gap:8px;background:var(--inner);border:1px solid var(--line);border-radius:999px;padding:2px 14px;max-width:360px;color:var(--faint)}
+.dx-srch input{border:0!important;background:none!important;padding:8px 0!important}.dx-srch input:focus{outline:none}
+.dx-reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.dx-rep{border:1px solid var(--line);border-radius:20px;padding:16px;background:var(--card);display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;transition:border-color .2s,transform .2s;color:inherit}
+.dx-rep:hover{border-color:var(--bc,var(--accent));transform:translateY(-2px)}
+.dx-rep .d{font-size:12px;color:var(--muted);font-weight:600}.dx-rep h3{font-size:16px;font-weight:600;line-height:1.3}.dx-rep p{font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.dx-vsel{display:flex;gap:3px;background:var(--inner);border-radius:999px;padding:4px;width:max-content;max-width:100%;overflow:auto}
+.dx-vsel button{border:0;background:none;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.dx-vsel button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+.dx-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.dx-pc{display:flex;flex-direction:column;gap:9px;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;min-width:0}
+.dx-fig{position:relative;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);background:var(--inner);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.dx-pc:hover .dx-fig{transform:translateY(-3px)}
+.dx-fig>img{display:block;width:100%;height:auto}
+.dx-fig.dim .dz{filter:brightness(.62) saturate(.85)}
+.dx-fig svg.ord{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.dx-fig svg.ord .ln{fill:none;stroke:#fff;stroke-linecap:round;opacity:.92}.dx-fig svg.ord circle{fill:var(--accent);stroke:#fff}
+.dx-fig svg.ord text{fill:#fff;font-weight:800;font-family:var(--display);text-anchor:middle;dominant-baseline:central}
+.dx-fig .ld{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:color-mix(in srgb,var(--panel) 55%,transparent);font-size:12.5px;font-weight:600;color:var(--muted)}
+.dx-sc{position:absolute;top:10px;right:10px;z-index:4;min-width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--display);color:#fff;background:var(--scc);box-shadow:0 4px 14px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.85)}
+.dx-abt{position:absolute;top:12px;left:12px;z-index:4;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--accent);color:#fff}
+.dx-pc .nm{font-weight:600;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dx-pc .mt{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dx-dots{display:inline-flex;gap:4px}.dx-dots i{width:9px;height:9px;border-radius:50%}
+.dx-els{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dx-el{background:var(--inner);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.dx-el .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}.dx-el .h span{color:var(--muted);font-weight:500}
+.dx-el .v{font:700 26px/1 var(--display);letter-spacing:-.02em}.dx-el .v small{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
+.dx-el .mini{display:flex;gap:3px;align-items:flex-end;height:28px}.dx-el .mini i{flex:1;border-radius:3px 3px 0 0;min-height:3px}
+.dx-abx{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:18px;align-items:start}
+.dx-cmp{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);touch-action:none;cursor:ew-resize;max-width:520px;width:100%;margin-inline:auto;background:var(--inner)}
+.dx-cmp img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.dx-cmp .b{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut,50%))}.dx-cmp .b img{height:100%;object-fit:cover}
+.dx-cmp .hd{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:3px;margin-left:-1.5px;background:#fff;z-index:5;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.dx-cmp .hd b{position:absolute;top:50%;left:50%;width:42px;height:42px;border-radius:50%;background:#fff;color:#111;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.dx-cmp .tg{position:absolute;bottom:12px;z-index:6;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}.dx-cmp .tg.l{left:12px}.dx-cmp .tg.r{right:12px;background:var(--accent)}
+.dx-abl{display:flex;flex-direction:column;gap:8px}
+.dx-abl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px;cursor:pointer;color:inherit}
+.dx-abl button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.dx-abl b{font-size:13.5px;display:block;line-height:1.25}.dx-abl span{font-size:12px;color:var(--muted)}.dx-abl .up{font:800 15px var(--display);color:var(--ok)}
+.dx-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13.5px;align-items:center}
+.dx-dl .r2{grid-column:1/-1;position:relative;height:9px;border-radius:99px;background:var(--inner)}
+.dx-dl .r2 i{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:var(--faint)}.dx-dl .r2 i.b{background:var(--accent);height:5px;top:2px}
+.dx-recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.dx-rec{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.dx-rec .ix{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--bc,var(--accent)) 16%,transparent);color:var(--bc,var(--accent))}.dx-rec .ix svg{width:20px;height:20px}
+.dx-rec h3{font-size:16px;font-weight:600;line-height:1.3}.dx-rec p{font-size:13.5px;color:var(--muted)}.dx-rec .imp{font-size:12.5px;font-weight:700;color:var(--ok)}
+.dx-rec .ev{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+@media (max-width:1100px){.dx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dx-g2,.dx-g2e,.dx-abx{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.dx-hero{grid-template-columns:minmax(0,1fr);padding:20px}.dx-acts{justify-content:flex-start}.dx-kt .v{font-size:28px}.dx-gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dx-sr{grid-template-columns:minmax(0,96px) minmax(0,1fr) 50px}.dx-al{grid-template-columns:auto minmax(0,1fr)}.dx-al .btn{grid-column:1/-1}.dx-els{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.dx-pc .dx-fig,.dx-rep{transition:none}}
+.dx-logo{display:inline-grid;flex:none;border-radius:28%;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.12);vertical-align:middle}.dx-logo svg{width:100%;height:100%;display:block}
+.dx-chg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dx-ch{background:var(--inner);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0;transition:transform .2s}.dx-ch:hover{transform:translateY(-2px)}
+.dx-ch .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.dx-ch .pc{font-size:12px;font-weight:700;color:var(--muted)}
+.dx-ch b{font:700 22px/1 var(--display);letter-spacing:-.02em}.dx-ch .lb{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-ch .br{height:5px;border-radius:99px;background:color-mix(in srgb,var(--fg) 8%,transparent);margin-top:8px;overflow:hidden}.dx-ch .br i{display:block;height:100%;border-radius:99px}
+.dx-sovbar{display:flex;height:44px;border-radius:14px;overflow:hidden;gap:3px}
+.dx-sovbar i{display:flex;align-items:center;justify-content:center;min-width:6px;cursor:pointer;transition:filter .2s}.dx-sovbar i:hover{filter:brightness(1.08)}
+.dx-sovbar i span{font:800 13px var(--display);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.dx-sovl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.dx-sovl li{display:grid;grid-template-columns:22px 12px minmax(0,1fr) auto 58px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}.dx-sovl li:first-child{border-top:0}
+.dx-sovl .rk{font:700 12px var(--display);color:var(--muted)}.dx-sovl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dx-sovl b{font-variant-numeric:tabular-nums}.dx-sovl li.me .nm{font-weight:700;color:var(--bc,var(--accent))}
+.dx-sw{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
+.dx-dl{font-size:12px;font-weight:700;color:var(--muted);text-align:right;white-space:nowrap;letter-spacing:0}.dx-dl.up{color:var(--ok)}.dx-dl.dn{color:var(--bad)}
+.dx-kt .v .dx-dl{font-size:12.5px}
+.dx-sovc{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.dx-sc{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.dx-sc.me{background:linear-gradient(150deg,color-mix(in srgb,var(--bc,var(--accent)) 16%,var(--panel)),var(--panel) 70%);border-color:color-mix(in srgb,var(--bc,var(--accent)) 40%,var(--line))}
+.dx-sc .nm{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-sc b{font:700 28px/1.05 var(--display);letter-spacing:-.03em}.dx-sc .dx-dl{text-align:left}.dx-sc svg.spk{width:100%;height:30px;margin-top:4px}
+.dx-dsum{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.dx-dsum span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted)}.dx-dsum b{color:var(--fg)}
+.dx-feed{list-style:none;margin:0;padding:0}
+.dx-feed li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.dx-feed li[hidden]{display:none}
+.dx-feed .src .dx-logo{border-radius:12px}
+.dx-feed .top3{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.dx-feed .top3 b{color:var(--fg);font-size:13px}
+.dx-feed .tt{font-weight:600;font-size:14.5px;margin-top:3px}.dx-feed .tt a{color:inherit}.dx-feed .tt a:hover{color:var(--accent)}.dx-feed .rs{font-size:13.5px;color:var(--muted);margin-top:2px}
+.dx-inbox{display:flex;flex-direction:column;gap:12px}
+.dx-cm{border:1px solid var(--line);border-radius:20px;padding:16px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.dx-cm .q{display:flex;gap:12px;align-items:flex-start}.dx-cm .q .dx-logo{border-radius:11px}.dx-cm .q p{font-size:14.5px}.dx-cm .meta{font-size:12.5px;color:var(--muted);margin-top:4px}
+.dx-dl2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13.5px;align-items:center}
+.dx-dl2 .r2{grid-column:1/-1;position:relative;height:9px;border-radius:99px;background:var(--inner)}
+.dx-dl2 .r2 i{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:var(--faint)}.dx-dl2 .r2 i.b{background:var(--accent);height:5px;top:2px}
+.dx-rec .ev .chip{cursor:pointer}
+@media (max-width:620px){.dx-chg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a3a0a"/><stop offset=".55" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs></svg>
@@ -1495,9 +1631,11 @@ const VIEWS=[["home","Inicio","home"],["posts","Posts","posts"],["trends","Tende
 const GROUPS_ALL=[
   ["home","Inicio","home",[["home","Resumen"]]],
   ["mkt","Plan y estrategia","plan",[["plan","Plan 2027"],["strategy","Estrategia"],["funnel","Embudo de ventas"],["audience","Audiencia"],["compass","Brújula de marca"]]],
-  ["market","Mercado","trends",[["trends:sector","Tendencias del mercado"],["comp","Competencia"],["escucha","Escucha social"],["innovation","Oportunidades de negocio"],["geo","IA Search"]]],
+  ["market","Mercado","trends",[["trends:sector","Tendencias del mercado"],["comp","Competencia"],["innovation","Oportunidades de negocio"],["geo","IA Search"]]],
   ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["pauta","Estrategia de pauta"],["ads","Pauta"],["organic","Métricas orgánicas"],["trends:social","Tendencias en redes"],["mc","Masterclass"]]],
   ["ads","Campañas","ads",[["campaigns","Campañas y eventos"],["email","Email marketing"],["events","Eventos y asociaciones"]]],
+  ["escucha","Escucha social","listen",[["escucha","Resumen"],["escMen","Menciones"],["escComp","Competencia"],["escAlert","Alertas"],["escCom","Comentarios"],["escInf","Informes"]]],
+  ["mirada","¿Dónde mira la gente?","eye",[["mirada","Resumen"],["mirPz","Piezas medidas"],["mirAB","Pruebas A/B"],["mirHist","Historial"],["mirRec","Recomendaciones"]]],
   ["brandg","Marca","brand",[["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["docs","Documentos con la marca"],["prodstory","Historias por producto"],["web","Página web"],["people","Perfiles profesionales"]]],
   ["sales","Ventas","pipe",[["pipe","Pipeline"],["track","Trackers"],["export","Documentos"]]],
   ["ai","Equipo de IA","spark",[["office","Oficina de agentes"],["agents","Agentes"],["loop","Pregúntale"]]]
@@ -1509,7 +1647,8 @@ const CLIENT_GROUPS=[
   ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["ads","Pauta"],["organic","Resultados en redes"],["mc","Masterclass"]]],
   ["ads","Campañas","ads",[["campaigns","Campañas y eventos"],["email","Email marketing"]]],
   ["res","Visibilidad en IA","geo",[["geo","¿Las IA nos recomiendan?"]]],
-  ["listen","Qué dicen de ti","listen",[["escucha","Escucha social"]]]
+  ["escucha","Qué dicen de ti","listen",[["escucha","Resumen"],["escMen","Menciones"],["escComp","Competencia"],["escAlert","Alertas"],["escCom","Comentarios"]]],
+  ["mirada","Cómo se ven tus piezas","eye",[["mirada","Resumen"],["mirPz","Piezas medidas"],["mirAB","Pruebas A/B"],["mirHist","Historial"],["mirRec","Recomendaciones"]]]
 ];
 const isClient=()=>!!(V.user&&V.user.role!=="admin");
 /* Módulos de Brandloop. Lo que el usuario no elige sigue existiendo: se oculta del menú y se puede volver a encender cuando quiera. */
@@ -1517,7 +1656,8 @@ const MODULES=[
   ["plan","Plan 2027","Plan anual de crecimiento: eventos, gremiales, pauta y campañas de correo por trimestre.","El equipo arma el plan con datos de la marca y del mercado; tú lo apruebas o pides cambios. Se revisa cada trimestre.",["plan"],true],
   ["strategy","Estrategia","Objetivos del trimestre y cómo se van cumpliendo.","El sistema calcula el avance con los datos reales de cada módulo y te avisa cuando una meta va atrasada.",["strategy","funnel","audience","compass"],true],
   ["market","Mercado","Tendencias del sector, competencia y oportunidades de negocio.","Cada semana se investiga en la web qué se movió en tu sector y qué hace la competencia; solo te mostramos lo que tiene impacto en tu estrategia.",["trends:sector","comp","innovation"],true],
-  ["escucha","Escucha social","Qué se dice de tu marca en prensa, sitios, redes y en tus propias cuentas, y cómo te comparas con tu competencia.","Cada semana se revisan prensa, sitios y redes; se mide el sentimiento y tu share of voice, y se vigilan los picos de menciones. Si hay una posible crisis, te avisamos ese mismo día.",["escucha"],true],
+  ["escucha","Escucha social","Qué se dice de tu marca en prensa, sitios, redes y en tus propias cuentas, y cómo te comparas con tu competencia.","Cada semana se revisan prensa, sitios y redes; se mide el sentimiento y tu share of voice, y se vigilan los picos de menciones. Si hay una posible crisis, te avisamos ese mismo día.",["escucha","escMen","escComp","escAlert","escCom","escInf"],true],
+  ["mirada","¿Dónde mira la gente?","Qué se ve primero en cada pieza antes de publicarla: puntaje, mapas de calor, pruebas A/B y recomendaciones.","Cada pieza de la parrilla se mide con un modelo de atención; aquí se ven todas juntas, cómo mejoran con los ajustes y qué se repite.",["mirada","mirPz","mirAB","mirHist","mirRec"],true],
   ["geo","Visibilidad en IA","Si ChatGPT, Gemini y Claude te recomiendan cuando un cliente pregunta.","Dos veces al mes se hacen 10 preguntas reales a cada IA y se mide en cuántas respuestas apareces; luego se propone qué publicar para entrar.",["geo"],true],
   ["social","Social Media","Calendario del mes, parrilla diaria, carruseles y videos.","El equipo propone la parrilla cada semana a partir del plan y las tendencias; nada se publica sin tu aprobación.",["cal","posts","mc","organic","trends:social"],true],
   ["pauta","Pauta","Campañas pagadas en Meta: cuánto se invierte y qué rinde.","Se lee el gasto y los resultados reales de Meta; puedes pausar o activar campañas desde aquí y el equipo propone ajustes.",["pauta","ads"],true],
@@ -1535,7 +1675,7 @@ const modOf=v=>MOD_VIEWS[v]||MOD_VIEWS[String(v).split(":")[0]]||null;
 const modOn=k=>{const m=(S.modCfg&&S.modCfg.m)||{};return !(m[k]&&m[k].on===false)};
 const viewOn=v=>{if(S.showAll)return true;const k=modOf(v);return !k||modOn(k)};
 
-const navG=()=>GROUPS_ALL.map(g=>[g[0],g[1],g[2],g[3].filter(([k])=>viewOn(k))]).filter(g=>g[3].length);
+const navG=()=>GROUPS_ALL.map(g=>[g[0],g[1],g[2],g[3].filter(([k])=>viewOn(k)&&(k!=="escInf"||ofAdm()))]).filter(g=>g[3].length);
 const CLIENT_VIEWS=new Set(["home","plan","strategy","campaigns","ads","email","cal","wish","posts","mc","organic","geo","brand"]);
 
 function moveDeal(id,stage,msg){const d=S.deals.find(x=>x.id===id);if(!d||d.stage===stage)return;write(()=>col("deals").doc(id).update({stage,updatedAt:Date.now()}),msg||"Etapa actualizada")}
@@ -1656,6 +1796,7 @@ function render(){
   if(S.view==="mockups"&&document.getElementById("studio-host"))mountStudio().catch(()=>{});else if(ST.raf){cancelAnimationFrame(ST.raf);ST.raf=0}
   mountStyleThumbs();
   mountSitePreview();
+  dxMount();
   {const sn=document.querySelector('.subnav [aria-current="page"]');if(sn&&sn.parentElement.scrollWidth>sn.parentElement.clientWidth){const P=sn.parentElement;P.scrollLeft=sn.offsetLeft-P.clientWidth/2+sn.clientWidth/2}}
 }
 function scrollChat(){const l=document.getElementById("chat-log");if(l)l.scrollTop=l.scrollHeight}
@@ -1669,7 +1810,7 @@ function rail(){
   ${c?`<div class="switch ws"><button class="ws-btn" ${PORTAL?"disabled":`data-act="menu" aria-expanded="${S.menu}"`} id="sw-btn">${lf?`<span class="swlogo"><img src="${esc(lf.url)}" alt="" style="${lf.f?"filter:"+lf.f:""}"></span>`:`${monoHTML(c,"")}`}<span class="who"><b>${esc(c.name)}</b><span>${pausaDe(c.id)?"En pausa":esc(c.industry||"Cliente")}</span></span>${PORTAL?"":`<span class="updown" aria-hidden="true">${ic("chev")}</span>`}</button>
    ${S.menu?`<div class="menu" role="menu">${S.clients.filter(k=>!S.meet||k.id===S.meet).map(k=>`<button role="menuitem" data-act="client" data-id="${esc(k.id)}" aria-current="${k.id===S.cid}">${monoHTML(k,"")}<span>${esc(k.name)}${pausaDe(k.id)?` <span class="pill st-draft pzpill">En pausa</span>`:""}<br><span class="hint">${esc(k.industry||"")}</span></span></button>`).join("")}
      ${S.clients.length>1?`<button data-act="meet">${S.meet?"Salir del modo reunión":"Modo reunión: mostrar solo esta marca"}</button>`:""}${S.meet?"":S.canWrite&&V.user?.role!=="admin"&&V.enabled?"":S.canWrite?`<button data-act="view" data-v="newclient">${ic("plus")} Agregar cliente</button>`:""}</div>`:""}</div>`:`<a class="logo" href="${SITE_URL}" target="_blank" rel="noopener" title="Ir a la página de Brandloop">${loopSvg()}</a>`}
-  <nav class="nav" aria-label="Áreas">${(()=>{const G=navG(),a=G.filter(g=>["home","mkt","market","social","ads"].includes(g[0])),b=G.filter(g=>!["home","mkt","market","social","ads"].includes(g[0]));return `<span class="sec">Estrategia y contenido</span><ul>${a.map(item).join("")}</ul>${b.length?`<span class="sec">Marca, ventas y equipo</span><ul>${b.map(item).join("")}</ul>`:""}`})()}${MODULES.some(m=>!modOn(m[0]))?`<button class="nv modsall" data-act="showAll" aria-pressed="${!!S.showAll}" title="Módulos apagados"><span class="ic">${ic("plus")}</span><span class="nl">${S.showAll?"Ocultar módulos apagados":"Ver módulos apagados"}</span></button>`:""}</nav>
+  <nav class="nav" aria-label="Áreas">${(()=>{const G=navG(),A=["home","mkt","market","social","ads"],M=["escucha","mirada"],a=G.filter(g=>A.includes(g[0])),m=G.filter(g=>M.includes(g[0])),b=G.filter(g=>!A.includes(g[0])&&!M.includes(g[0]));return `<span class="sec">Estrategia y contenido</span><ul>${a.map(item).join("")}</ul>${m.length?`<span class="sec">Escucha y atención</span><ul>${m.map(item).join("")}</ul>`:""}${b.length?`<span class="sec">Marca, ventas y equipo</span><ul>${b.map(item).join("")}</ul>`:""}`})()}${MODULES.some(m=>!modOn(m[0]))?`<button class="nv modsall" data-act="showAll" aria-pressed="${!!S.showAll}" title="Módulos apagados"><span class="ic">${ic("plus")}</span><span class="nl">${S.showAll?"Ocultar módulos apagados":"Ver módulos apagados"}</span></button>`:""}</nav>
   <div class="side-foot"><button class="nv" data-act="uiTourOpen" title="Recorrido por la plataforma"><span class="ic">${ic("bulb")}</span><span class="nl">¿Cómo se usa?</span></button><div class="themes" role="group" aria-label="Tema"><button class="ic2" data-act="theme" data-t="light" aria-pressed="${th==="light"}" aria-label="Tema claro" title="Tema claro">${ic("sun")}</button><button class="ic2" data-act="theme" data-t="dark" aria-pressed="${th==="dark"}" aria-label="Tema oscuro" title="Tema oscuro">${ic("moon")}</button></div>
    ${V.user?.role==="admin"?(()=>{if(S.intake==null&&!S.intakeBusy&&S.rawdb)loadIntake();const n=(S.intake||[]).filter(x=>x.st==="nuevo").length;return `<button class="nv" data-act="view" data-v="intake" ${S.view==="intake"?'aria-current="page"':""}><span class="ic">${ic("plus")}</span><span class="nl">Clientes nuevos${n?` <span class="pill st-draft" style="margin-left:6px">${n}</span>`:""}</span></button>`})():""}
    ${V.user?.role==="admin"?`<button class="nv" data-act="view" data-v="access" ${S.view==="access"?'aria-current="page"':""}><span class="ic">${ic("brand")}</span><span class="nl">Usuarios y accesos</span></button>`:""}
@@ -1700,7 +1841,7 @@ function body(){
   if(PORTAL&&!S.clients.length) return emptyBox("Tu portal se está preparando","Tu equipo de Brandloop está cargando la información de tu marca. Vuelve a abrir esta página en unos minutos.");
   if(S.view==="newclient"||!S.clients.length) return viewNewClient();
   const c=client(); if(!c) return "";
-  const rb=["home","comp","geo","escucha","events","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
+  const rb=["home","comp","geo","escucha","escMen","escComp","escAlert","escCom","events","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
   return rb+bodyView(c);
 }
 function bodyView(c){
@@ -1711,6 +1852,16 @@ function bodyView(c){
     case "trends": return viewTrends(c);
     case "comp": return viewComp(c);
     case "escucha": return viewEscucha(c);
+    case "escMen": return viewEscMen(c);
+    case "escComp": return viewEscComp(c);
+    case "escAlert": return viewEscAlert(c);
+    case "escCom": return viewEscCom(c);
+    case "escInf": return ofAdm()?viewEscInf(c):viewEscucha(c);
+    case "mirada": return viewMirada(c);
+    case "mirPz": return viewMirPz(c);
+    case "mirAB": return viewMirAB(c);
+    case "mirHist": return viewMirHist(c);
+    case "mirRec": return viewMirRec(c);
     case "geo": return (geoCtry(c)&&normC(geoCtry(c))===normC(geoMain(c))?iaBlock(c):"")+viewGeo(c);
     case "office": return viewOffice(c);
     case "agents": return viewAgents(c);
@@ -3297,7 +3448,9 @@ async function miradaRun(id){
     s.a.vista=await mirVistas(lados[0].foto,s.a.mapa).catch(()=>({original:lados[0].foto}));
     if(s.b){const lb=lados.find(l=>l.html&&l.html===s.html_b)||lados[1];s.b.vista=await mirVistas(lb.foto,s.b.mapa).catch(()=>({original:lb.foto}))}
     S.mirada={id,cid:c.id,rid:s.id,pz:mSafe(p.id),s,vista:"orden"};
-    const atencion={at:Date.now(),rid:s.id,pz:mSafe(p.id),lectura:s.lectura,a:mirRes(s.a),b:mirRes(s.b),prev:p.design||null};
+    const pa0=p.atencion,hist=(Array.isArray(pa0&&pa0.hist)?pa0.hist:pa0&&pa0.lectura?[{at:pa0.at,rid:pa0.rid,pa:mirPts(pa0.lectura,"a"),pb:pa0.b?mirPts(pa0.lectura,"b"):null}]:[]).slice(-11);
+    hist.push({at:Date.now(),rid:s.id,pa:mirPts(s.lectura,"a"),pb:s.b?mirPts(s.lectura,"b"):null});
+    const atencion={at:Date.now(),rid:s.id,pz:mSafe(p.id),lectura:s.lectura,a:mirRes(s.a),b:mirRes(s.b),prev:p.design||null,hist};
     const i=S.posts.findIndex(x=>x.id===id);if(i>=0)S.posts[i]={...S.posts[i],atencion};
     write(()=>col("posts").doc(id).update({atencion}));
   }catch(e){console.warn("mirada",e);if(S.mirada&&S.mirada.id===id)S.mirada={id,cid:c.id,error:true,code:String(e&&e.message||"")}}
@@ -4111,65 +4264,263 @@ function escCount(l,max=6){const m=new Map();for(const x of l){const k=String(x|
 function escWeeks(men,hasta,n=12){const fin=new Date(hasta+"T00:00:00Z"),w=(fin.getUTCDay()+6)%7,lun=fin.getTime()-w*864e5,out=[];
   for(let i=n-1;i>=0;i--){const a=new Date(lun-i*7*864e5).toISOString().slice(0,10),b=new Date(lun-i*7*864e5+6*864e5).toISOString().slice(0,10);const de=men.filter(m=>m.fecha>=a&&m.fecha<=b);
     out.push({a,n:de.length,pos:de.filter(m=>m.c.sentimiento==="positivo").length,neg:de.filter(m=>m.c.sentimiento==="negativo").length})}return out}
-function escChart(wk){
-  if(!wk.some(x=>x.n))return `<p class="hint">Sin menciones en estas 12 semanas.</p>`;
-  const W=560,H=150,pl=26,pb=22,mx=Math.max(1,...wk.map(x=>x.n)),bw=(W-pl)/wk.length,y=v=>H-pb-(v/mx)*(H-pb-8);
-  const bars=wk.map((x,i)=>{const X=pl+i*bw+bw*.18,w=bw*.64,oth=x.n-x.pos-x.neg;let top=H-pb;const seg=(v,col)=>{if(!v)return "";const h=(v/mx)*(H-pb-8);top-=h;return `<rect x="${X.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}"/>`};
-    const lab=new Date(x.a+"T12:00:00Z").toLocaleDateString("es",{day:"numeric",month:"short"});
-    return `<g><title>Semana del ${lab}: ${x.n} menciones (${x.pos} positivas, ${x.neg} negativas)</title>${seg(x.neg,"var(--bad)")}${seg(oth,"var(--faint)")}${seg(x.pos,"var(--ok)")}${x.n?`<text x="${(X+w/2).toFixed(1)}" y="${(y(x.n)-3).toFixed(1)}" text-anchor="middle" font-size="10" fill="currentColor">${x.n}</text>`:""}${i%2===wk.length%2?"":`<text x="${(X+w/2).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">${esc(lab)}</text>`}</g>`}).join("");
-  const sum=wk.reduce((a,x)=>a+x.n,0);
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${sum} menciones en 12 semanas, por semana y por sentimiento" style="max-height:190px;color:var(--fg)"><line x1="${pl}" y1="${H-pb}" x2="${W}" y2="${H-pb}" stroke="var(--line)"/>${bars}</svg>
-   <div class="hint" style="display:flex;gap:14px;flex-wrap:wrap"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ok);margin-right:5px"></i>Positivas</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--faint);margin-right:5px"></i>Neutrales o mixtas</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--bad);margin-right:5px"></i>Negativas</span></div>`}
 const escPill=s=>{const x=ESC_SENT[s]||[s||"—","var(--muted)"];return `<span class="pill" style="--pc:${x[1]}">${esc(x[0])}</span>`};
-function escRow(m){const own=m.origen==="propio";
-  return `<li style="display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid var(--line)">
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px"><b>${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))}</b><span class="chip" style="padding:1px 8px">${esc(ESC_CANAL[m.canal]||m.canal)}${own?" · tu cuenta":""}</span><span class="hint">${esc(m.medio||"")}</span>${escPill(m.c.sentimiento)}${m.c.riesgo==="alto"?`<span class="pill" style="--pc:var(--bad)">Riesgo alto</span>`:""}${own&&m.c.responder?`<span class="pill" style="--pc:var(--warn)">Espera respuesta</span>`:""}</div>
-   <div>${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titulo||m.c.resumen||m.texto||"Ver mención")}</a>`:esc(m.titulo||m.c.resumen||"")}</div>
-   ${m.titulo&&m.c.resumen?`<span class="hint">${esc(m.c.resumen)}</span>`:own&&m.texto?`<span class="hint">«${esc(String(m.texto).slice(0,240))}»</span>`:""}
-   ${m.c.asunto?`<span class="hint">Tema: ${esc(m.c.asunto)}</span>`:""}</li>`}
 function escMenFiltered(c,all){const iso=ctryAct(c)==="all"?null:geoIso(ctryAct(c));let l=iso?all.filter(m=>(m.paises||[]).includes(iso)):all;
   const f=S.escF||"todas";if(f==="pos")l=l.filter(m=>m.c.sentimiento==="positivo");else if(f==="neg")l=l.filter(m=>m.c.sentimiento==="negativo");else if(f==="prensa")l=l.filter(m=>m.origen!=="propio"&&(m.canal==="prensa"||m.canal==="blog"));else if(f==="redes")l=l.filter(m=>m.origen!=="propio"&&m.canal!=="prensa"&&m.canal!=="blog");else if(f==="propias")l=l.filter(m=>m.origen==="propio");else if(f==="riesgo")l=l.filter(m=>m.c.riesgo==="alto");return l}
-function viewEscucha(c){
-  const d=S.escucha,adm=ofAdm(),run=S.escRun&&S.escRun.cid===c.id?S.escRun:null;
-  const head=`<section class="greet"><div class="hello"><h1>Escucha social</h1><p class="sub">Qué se dice de ${esc(c.name)} en prensa, sitios, redes y en sus propias cuentas, y cómo se compara con su competencia.</p></div>${adm?`<button class="btn ink lg" data-act="escRun" ${run?.running?"disabled":""}>${run?.running?'<span class="spin"></span>':ic("spark")} ${run?.running?"Buscando…":"Buscar ahora"}</button>`:""}</section>`;
-  const msg=run?.msg?`<div class="note" role="status">${esc(run.msg)}</div>`:"";
-  if(!S.escuchaL)return head+`<div class="thinkrow thinking">${loopSvg()} Abriendo la escucha de ${esc(c.name)}…</div>`;
-  if(!d||!Array.isArray(d.menciones))return head+msg+emptyBox("Todavía no hay escucha social","Brandloop revisa cada marca una vez por semana. La primera búsqueda mira los últimos seis meses."+(adm?" Puedes pedirla ahora con «Buscar ahora».":""))+(adm?escCfgPanel(c):"");
+/* ---------- Dashboards propios: Escucha social y ¿Dónde mira la gente? ----------
+   Cada función tiene su sección del menú. Todo sale de los datos reales de la marca: el documento cifrado de la escucha
+   (clients/{marca}/docs/escucha) y las mediciones guardadas en cada pieza (post.atencion). Cada marca ve solo lo suyo. */
+const ESC_VIEWS=["escucha","escMen","escComp","escAlert","escCom","escInf"],MIR_VIEWS=["mirada","mirPz","mirAB","mirHist","mirRec"];
+const DX_NET={
+ Instagram:{c:"#e1306c",s:'<svg viewBox="0 0 24 24"><defs><radialGradient id="dxig" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#dxig)"/><rect x="6.2" y="6.2" width="11.6" height="11.6" rx="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg>'},
+ Facebook:{c:"#1877f2",s:SOC_ICO.Facebook},LinkedIn:{c:"#0a66c2",s:SOC_ICO.LinkedIn},TikTok:{c:"#111111",s:SOC_ICO.TikTok},
+ YouTube:{c:"#ff0000",s:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#FF0000"/><path d="M10 8.6v6.8l5.8-3.4z" fill="#fff"/></svg>'},
+ X:{c:"#000000",s:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#000"/><path d="M7 6.5h2.9l2.6 3.6 3-3.6h1.3l-3.7 4.4 4.2 6.6h-2.9l-2.8-4-3.4 4H6.9l4.1-4.8z" fill="#fff"/></svg>'},
+ Prensa:{c:"#334155",s:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#334155"/><path d="M7 7.5h8.5v9H8.2A1.2 1.2 0 0 1 7 15.3zM15.5 10h1.5v5.3a1.2 1.2 0 0 1-1.2 1.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 10h4.5M9 12.2h4.5M9 14.4h3" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>'},
+ "Sitios y blogs":{c:"#0f766e",s:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0f766e"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M6.4 12h11.2M12 6.4c1.8 1.6 2.6 3.5 2.6 5.6s-.8 4-2.6 5.6c-1.8-1.6-2.6-3.5-2.6-5.6s.8-4 2.6-5.6z" fill="none" stroke="#fff" stroke-width="1.3"/></svg>'}};
+const dxNetOf=canal=>ESC_CANAL[canal]==="Sitios y blogs"?"Sitios y blogs":ESC_CANAL[canal]||"Prensa";
+const dxLogo=(canal,s=22)=>{const n=dxNetOf(canal);return `<span class="dx-logo" style="width:${s}px;height:${s}px" role="img" aria-label="${esc(n)}" title="${esc(n)}">${(DX_NET[n]||DX_NET.Prensa).s}</span>`};
+const dxTip=h=>`data-dxtip="${esc(h)}"`;
+(function(){let t=null;document.addEventListener("pointermove",e=>{const g=e.target&&e.target.closest&&e.target.closest("[data-dxtip]");if(!g){if(t)t.classList.remove("on");return}
+  if(!t){t=document.createElement("div");t.className="dx-tip";t.setAttribute("role","tooltip");document.body.appendChild(t)}
+  t.innerHTML=g.dataset.dxtip;t.classList.add("on");const x=Math.min(e.clientX+14,innerWidth-t.offsetWidth-10),y=Math.max(10,e.clientY-t.offsetHeight-12);t.style.left=x+"px";t.style.top=y+"px"});
+ document.addEventListener("input",e=>{if(e.target&&e.target.id==="dx-escq"){S.escQ=e.target.value;dxFiltrar()}});
+})();
+function dxFiltrar(){const q=norm(S.escQ||"");document.querySelectorAll(".dx-feed li[data-q]").forEach(li=>{li.hidden=!!q&&!li.dataset.q.includes(q)})}
+function dxSmooth(pts){let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+  d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d}
+function dxSpark(arr,col="var(--bc,var(--accent))"){if(!arr||arr.length<2)return "";const W=200,H=34,mx=Math.max(...arr),mn=Math.min(...arr),p=arr.map((v,i)=>[i*W/(arr.length-1),H-3-(v-mn)/((mx-mn)||1)*(H-8)]);const pts=p.map(q=>q.map(n=>n.toFixed(1)).join(","));
+ return `<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="M${pts.join("L")}L${W},${H}L0,${H}Z" fill="${col}" opacity=".12"/><polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}
+const dxDelta=(d,suf="")=>d==null?"":`<span class="dx-dl ${d>0?"up":d<0?"dn":""}">${d>0?"▲ "+d:d<0?"▼ "+(-d):"="}${suf}</span>`;
+const dxKpi=(l,v,sub,extra="",hi=false)=>`<div class="dx-kt${hi?" hi":""}"><span class="lbl">${esc(l)}</span><span class="v">${v}</span>${sub?`<span class="hint">${esc(sub)}</span>`:""}${extra}</div>`;
+const dxHero=(kick,icon,title,sub,acts="",extra="")=>`<section class="dx-hero"><div><span class="dx-kick">${ic(icon)} ${esc(kick)}</span><h1>${esc(title)}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:""}${extra}</div>${acts?`<div class="dx-acts">${acts}</div>`:""}</section>`;
+const dxDay=(s,o)=>new Date(s+"T12:00:00Z").toLocaleDateString("es",o||{day:"numeric",month:"short"});
+const dxAdd=(s,n)=>new Date(Date.parse(s+"T00:00:00Z")+n*864e5).toISOString().slice(0,10);
+
+/* --- datos de la escucha --- */
+function escCtx(c){const d=S.escucha;if(!d||!Array.isArray(d.menciones))return null;
   const hasta=d.hasta||escDay(0),iso=ctryAct(c)==="all"?null:geoIso(ctryAct(c));
-  const all=(d.menciones||[]).filter(m=>m&&m.c&&m.fecha),men=iso?all.filter(m=>(m.paises||[]).includes(iso)):all;
-  const r30=men.filter(m=>escIn(m.fecha,hasta,30)),antes=men.filter(m=>{const a=Date.parse(hasta+"T00:00:00Z")-Date.parse(m.fecha+"T00:00:00Z");return a>=30*864e5&&a<60*864e5});
-  const nsr=escNsr(r30),nsrA=escNsr(antes),sv=escSov(men,d.competencia,hasta,c.name),yo=sv.filas.find(x=>x.propia),resp=men.filter(m=>m.origen==="propio"&&m.c.responder&&escIn(m.fecha,hasta,30));
-  const chg=antes.length?Math.round((r30.length-antes.length)/antes.length*100):null;
-  const kpi=(l,v,sub)=>`<div class="kpi"><span class="lbl">${esc(l)}</span><span class="num" style="font-size:30px">${v}</span>${sub?`<span class="hint">${esc(sub)}</span>`:""}</div>`;
-  const kpis=kpi("Menciones · 30 días",r30.length,chg==null?"Sin mes anterior para comparar":`${chg>=0?"+":""}${chg} % contra los 30 días anteriores`)
-   +kpi("Sentimiento neto",nsr==null?"—":(nsr>0?"+":"")+nsr,nsr==null?"Sin menciones positivas ni negativas":nsrA==null?"De −100 a +100":`Antes: ${nsrA>0?"+":""}${nsrA} · de −100 a +100`)
-   +kpi("Share of voice",sv.total&&(d.competencia||[]).length?yo.pct+" %":"—",(d.competencia||[]).length?`Prensa y sitios, 30 días, contra ${(d.competencia||[]).length} competidores`:"Agrega competidores en Mercado → Competencia")
-   +kpi("Comentarios por responder",resp.length,d.cobertura?.facebook?.propia||d.cobertura?.instagram?.propia?"En tus cuentas, últimos 30 días":"Conecta Facebook e Instagram para verlos");
-  const al=(d.alertas||[]).filter(a=>!iso||!a.pais||a.pais===iso);
-  const alerts=al.length?`<div class="stack" style="gap:10px">${al.map(a=>{const n=ESC_NIVEL[a.nivel]||[a.nivel,"var(--muted)"];return `<div class="note" role="alert" style="border-left:4px solid ${n[1]};display:flex;flex-direction:column;gap:4px"><b>${esc(n[0])}${a.pais?" · "+esc(a.pais):""}</b><span>${a.menciones_ventana} menciones entre ${esc(a.ventana)} (${a.por_dia_ventana} al día; antes ${a.por_dia_base}). ${a.pct_negativas} % negativas.${(a.temas||[]).length?" Temas: "+esc(a.temas.join("; "))+".":""}</span>${adm&&(a.nivel==="crisis"||a.nivel==="atencion")?`<span class="hint">Sofía dejó la alerta en la oficina para que decidas si se responde.</span>`:""}</div>`}).join("")}</div>`:"";
-  const sentRows=["positivo","neutral","mixto","negativo"].map(k=>{const n=r30.filter(m=>m.c.sentimiento===k).length,p=r30.length?Math.round(n/r30.length*100):0;return `<div class="obj"><div class="top2"><b>${ESC_SENT[k][0]}s</b><span class="pct">${n} · ${p} %</span></div><div class="bar"><i style="width:${p}%;background:${ESC_SENT[k][1]}"></i></div></div>`}).join("");
-  const maxS=Math.max(1,...sv.filas.map(x=>x.n));
-  const sovP=(d.competencia||[]).length?`<article class="panel"><div class="ph"><div class="t"><h2>Share of voice</h2><span class="s">Menciones en prensa y sitios, últimos 30 días. Se compara con las mismas fuentes para todos.</span></div></div><div class="inner" style="display:flex;flex-direction:column;gap:12px">${sv.total?sv.filas.map(x=>`<div class="obj"><div class="top2"><b>${esc(x.nombre)}${x.propia?' <span class="chip" style="padding:1px 8px">Tú</span>':""}</b><span class="pct">${x.pct} % · ${x.n}</span></div><div class="bar"><i style="width:${Math.round(x.n/maxS*100)}%;${x.propia?"":"background:var(--faint)"}"></i></div></div>`).join(""):`<p class="hint">Ni la marca ni su competencia salieron en prensa en estos 30 días.</p>`}</div></article>`:`<article class="panel"><div class="ph"><div class="t"><h2>Share of voice</h2></div></div><p class="hint">Para compararte, agrega a tu competencia en Mercado → Competencia. La próxima búsqueda la incluye.</p></article>`;
-  const temas=escCount(r30.map(m=>m.c.asunto)),medios=escCount(r30.filter(m=>m.origen!=="propio").map(m=>m.medio));
-  const list=(t,l)=>`<article class="panel"><div class="ph"><div class="t"><h2>${t}</h2><span class="s">Últimos 30 días</span></div></div>${l.length?`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${l.map(([k,n])=>`<li><span>${esc(k)}</span> <span class="hint">· ${n}</span></li>`).join("")}</ol>`:`<p class="hint">Sin datos en este periodo.</p>`}</article>`;
-  const byId=Object.fromEntries(all.map(m=>[m.id,m]));
+  const all=d.menciones.filter(m=>m&&m.c&&m.fecha),men=iso?all.filter(m=>(m.paises||[]).includes(iso)):all;
+  const r30=men.filter(m=>escIn(m.fecha,hasta,30)),antes=men.filter(m=>escIn(m.fecha,dxAdd(hasta,-30),30));
+  return {d,hasta,iso,all,men,r30,antes,riv:Array.isArray(d.competencia)?d.competencia:[]}}
+function escGate(c,kick,icon){const adm=ofAdm(),run=S.escRun&&S.escRun.cid===c.id?S.escRun:null;
+  const acts=adm?`<button class="btn ink lg" data-act="escRun" ${run?.running?"disabled":""}>${run?.running?'<span class="spin"></span>':ic("spark")} ${run?.running?"Buscando…":"Buscar ahora"}</button>`:"";
+  const msg=run?.msg?`<div class="note" role="status">${esc(run.msg)}</div>`:"";
+  if(!S.escuchaL)return dxHero(kick,icon,"Escucha social",`Qué se dice de ${c.name} en prensa, sitios, redes y en sus propias cuentas.`,acts)+`<div class="thinkrow thinking">${loopSvg()} Abriendo la escucha de ${esc(c.name)}…</div>`;
+  if(!escCtx(c))return dxHero(kick,icon,"Escucha social",`Qué se dice de ${c.name} en prensa, sitios, redes y en sus propias cuentas.`,acts)+msg+emptyBox("Todavía no hay escucha social","Brandloop revisa cada marca una vez por semana. La primera búsqueda mira los últimos seis meses."+(adm?" Puedes pedirla ahora con «Buscar ahora».":""))+(adm?escCfgPanel(c):"");
+  return null}
+function escActs(c){const run=S.escRun&&S.escRun.cid===c.id?S.escRun:null;return ofAdm()?`<button class="btn ink lg" data-act="escRun" ${run?.running?"disabled":""}>${run?.running?'<span class="spin"></span>':ic("spark")} ${run?.running?"Buscando…":"Buscar ahora"}</button>`:""}
+function escMsg(c){const run=S.escRun&&S.escRun.cid===c.id?S.escRun:null;return run?.msg?`<div class="note" role="status">${esc(run.msg)}</div>`:""}
+function escNets(l){const m=new Map();for(const x of l){const n=dxNetOf(x.canal);m.set(n,(m.get(n)||0)+1)}return [...m.entries()].sort((a,b)=>b[1]-a[1])}
+function dxNetTiles(l){const L=escNets(l);if(!L.length)return `<p class="hint">Sin menciones en este periodo.</p>`;const t=L.reduce((a,x)=>a+x[1],0),mx=L[0][1];
+  return `<div class="dx-chg">${L.map(([n,v])=>`<div class="dx-ch" ${dxTip(`<b>${esc(n)}</b>${v} menciones`)}><div class="top">${dxLogo(Object.keys(ESC_CANAL).find(k=>dxNetOf(k)===n)||"prensa",30)}<span class="pc">${Math.round(v/t*100)} %</span></div><b>${v}</b><span class="lb">${esc(n)}</span><span class="br"><i style="width:${v/mx*100}%;background:${(DX_NET[n]||DX_NET.Prensa).c}"></i></span></div>`).join("")}</div>`}
+function dxWeekChart(wk){if(!wk.some(x=>x.n))return `<p class="hint">Sin menciones en estas semanas.</p>`;
+  const W=640,H=210,pl=30,pb=26,mx=Math.max(...wk.map(x=>x.n))*1.15,bw=(W-pl)/wk.length,y=v=>(v/mx)*(H-pb-10),step=Math.max(1,Math.ceil(mx/1.15/4));
+  const grid=[0,1,2,3,4].map(k=>k*step).filter(v=>v<=mx).map(v=>`<line class="gl" x1="${pl}" x2="${W}" y1="${H-pb-y(v)}" y2="${H-pb-y(v)}"/><text x="${pl-6}" y="${H-pb-y(v)+4}" text-anchor="end">${v}</text>`).join("");
+  const bars=wk.map((x,i)=>{const o=x.n-x.pos-x.neg,X=pl+i*bw+bw*.2,w=bw*.6;let top=H-pb;const seg=(v,col,r)=>{if(!v)return "";const h=y(v);top-=h;return `<rect x="${X.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,h-1.5).toFixed(1)}" rx="${r}" fill="${col}"/>`};const lab=dxDay(x.a);
+    return `<g class="wk" ${dxTip(`<b>Semana del ${esc(lab)}</b>${x.n} menciones · ${x.pos} positivas · ${x.neg} negativas`)}><rect class="hit" x="${(pl+i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H-pb}" rx="8"/>${seg(x.neg,"var(--bad)",2)}${seg(o,"var(--faint)",2)}${seg(x.pos,"var(--ok)",4)}${x.n?`<text x="${(X+w/2).toFixed(1)}" y="${(H-pb-y(x.n)-6).toFixed(1)}" text-anchor="middle" style="fill:var(--fg);font-weight:700">${x.n}</text>`:""}${wk.length<=6||i%2===wk.length%2?"":`<text x="${(X+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(lab)}</text>`}</g>`}).join("");
+  return `<svg class="dx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Menciones por semana y por sentimiento">${grid}<line class="ax" x1="${pl}" x2="${W}" y1="${H-pb}" y2="${H-pb}"/>${bars}</svg><div class="dx-lg"><span><i style="background:var(--ok)"></i>Positivas</span><span><i style="background:var(--faint)"></i>Neutrales o mixtas</span><span><i style="background:var(--bad)"></i>Negativas</span></div>`}
+const DX_RIV=["#7b8cf5","#3fb8a0","#ee8fb0","#b9a6f7","#f2a65a"];
+function escShares(x,c){const sv=escSov(x.men,x.riv,x.hasta,c.name),prev=escSov(x.men,x.riv,dxAdd(x.hasta,-30),c.name);
+  return sv.filas.map(f=>{const i=f.propia?-1:x.riv.findIndex(r=>r.nombre===f.nombre),p=prev.filas.find(g=>g.nombre===f.nombre);return {...f,col:f.propia?"var(--bc,var(--accent))":DX_RIV[i%DX_RIV.length],d:prev.total&&p?Math.round(f.pct-p.pct):null}})}
+function dxSovBar(rows){const t=rows.reduce((a,r)=>a+r.n,0);if(!t)return `<p class="hint">Sin menciones en prensa y sitios de la marca ni de su competencia en 30 días.</p>`;
+  return `<div class="dx-sovbar" role="img" aria-label="Share of voice de los últimos 30 días">${rows.filter(r=>r.n).map(r=>`<i style="flex:${r.n};background:${r.col}" ${dxTip(`<b>${esc(r.nombre)}</b>${r.pct} % de las menciones · ${r.n}`)}>${r.pct>=12?`<span>${Math.round(r.pct)} %</span>`:""}</i>`).join("")}</div>
+   <ol class="dx-sovl">${rows.map((r,i)=>`<li class="${r.propia?"me":""}"><span class="rk">${i+1}</span><i class="dx-sw" style="background:${r.col}"></i><span class="nm">${esc(r.nombre)}${r.propia?' <span class="chip" style="padding:1px 8px">Tú</span>':""}</span><b>${r.pct} %</b>${r.d==null?"<span></span>":dxDelta(r.d)}</li>`).join("")}</ol>`}
+function escTemas(l){const m=new Map();for(const x of l){const k=String(x.c.asunto||"").trim();if(!k)continue;const o=m.get(k)||{n:0,p:0,g:0};o.n++;if(x.c.sentimiento==="positivo")o.p++;else if(x.c.sentimiento==="negativo")o.g++;m.set(k,o)}
+  const L=[...m.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,7);if(!L.length)return `<p class="hint">Sin temas en este periodo.</p>`;const mx=L[0][1].n;
+  return `<div class="dx-bars">${L.map(([k,o])=>`<div class="dx-b" ${dxTip(`<b>${esc(k)}</b>${o.n} menciones · ${o.p} positivas · ${o.g} negativas`)}><span class="l">${esc(k)}</span><b>${o.n}</b><span class="r" style="width:${o.n/mx*100}%"><i style="width:${o.p/o.n*100}%;background:var(--ok)"></i><i style="width:${(o.n-o.p-o.g)/o.n*100}%;background:var(--faint)"></i><i style="width:${o.g/o.n*100}%;background:var(--bad)"></i></span></div>`).join("")}</div>`}
+function escAlertCards(x){const al=(x.d.alertas||[]).filter(a=>!x.iso||!a.pais||a.pais===x.iso);if(!al.length)return "";
+  return `<div class="stack" style="gap:10px">${al.map(a=>{const n=ESC_NIVEL[a.nivel]||[a.nivel,"var(--muted)"];return `<div class="dx-al" role="alert" style="--ac:${n[1]}"><span class="ai">${ic(a.nivel==="pico"?"trends":"bulb")}</span><div><b>${esc(n[0])}${a.pais?" · "+esc(a.pais):""}</b><span>${a.menciones_ventana} menciones entre ${esc(a.ventana)} (${a.por_dia_ventana} al día; antes ${a.por_dia_base}). ${a.pct_negativas} % negativas.${(a.temas||[]).length?" Temas: "+esc(a.temas.join("; "))+".":""}</span></div><button class="btn sm" data-act="view" data-v="escMen">Ver menciones</button></div>`}).join("")}</div>`}
+function escCob(x,c){const cob=x.d.cobertura||{},rows=Object.keys(ESC_CANAL).filter(k=>cob[k]).map(k=>`<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${dxLogo(k,22)}${esc(ESC_CANAL[k])}</span></td><td><span class="pill" style="--pc:${cob[k].estado==="revisado"?"var(--ok)":cob[k].estado==="parcial"?"var(--warn)":"var(--muted)"}">${esc(ESC_COB[cob[k].estado]||cob[k].estado)}</span></td><td class="hint">${esc(cob[k].nota||"")}</td></tr>`).join("");
+  return `<article class="panel"><div class="ph"><div class="t"><h2>Qué se revisó</h2><span class="s">Brandloop solo muestra lo que pudo revisar; lo que falta se dice aquí.</span></div></div>${rows?`<div style="overflow-x:auto"><table class="dx-tbl"><thead><tr><th>Canal</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>${rows}</tbody></table></div>`:""}
+   <p class="hint">Última búsqueda completa: ${esc(fmtTs(x.d.semana_at||x.d.at))}${x.d.pulso_at?` · revisión rápida de alertas: ${esc(fmtTs(x.d.pulso_at))}`:""}. Se buscó como: ${esc((x.d.claves||[c.name]).join(", "))}. Se descartaron ${Number(x.d.descartadas)||0} resultados por ser de otra empresa, de otro país, repetidos o fuera de fecha.</p></article>`}
+const escInformes=()=>(S.ofTasks||[]).filter(t=>t.agent==="sofia"&&t.out).sort((a,b)=>(b.ua||0)-(a.ua||0));
+function escInfTxt(t){const s=String(t.out||"");const h=(s.match(/^\s*#{1,4}\s+(.+)$/m)||[])[1]||"Informe semanal";const p=s.split(/\n\s*\n/).map(x=>x.replace(/^\s*#{1,4}\s+.*$/gm,"").replace(/\*\*/g,"").trim()).find(x=>x.length>40)||"";return {h:h.replace(/\*\*/g,"").slice(0,120),p:p.slice(0,320)}}
+
+function viewEscucha(c){const g=escGate(c,"Escucha social","listen");if(g)return g;const x=escCtx(c),adm=ofAdm();
+  const ch=x.antes.length?Math.round((x.r30.length-x.antes.length)/x.antes.length*100):null,tem=escCount(x.r30.map(m=>m.c.asunto),1)[0];
+  const crisis=(x.d.alertas||[]).find(a=>a.nivel==="crisis");
+  const title=crisis?`Posible crisis: ${crisis.pct_negativas} % de las menciones de la última semana son negativas`:ch==null?`${x.r30.length} menciones de ${c.name} en los últimos 30 días`:`Se habla ${Math.abs(ch)} % ${ch>=0?"más":"menos"} de ${c.name} que el mes anterior`;
+  const nsr=escNsr(x.r30),nsrA=escNsr(x.antes),sh=escShares(x,c),yo=sh.find(r=>r.propia),wk=escWeeks(x.men,x.hasta,S.escR||12),resp=x.men.filter(m=>m.origen==="propio"&&m.c.responder&&escIn(m.fecha,x.hasta,30));
+  const inf=adm?escInformes()[0]:null;
+  const kpis=`<section class="dx-kpis">${dxKpi("Menciones · 30 días",`${x.r30.length}${ch==null?"":` <span class="dp ${ch>0?"up":ch<0?"dn":"eq"}">${ch>0?"+":""}${ch} %</span>`}`,ch==null?"Sin mes anterior para comparar":`Contra los 30 días anteriores (${x.antes.length})`,dxSpark(escWeeks(x.men,x.hasta,12).map(w=>w.n)))}
+   ${dxKpi("Sentimiento neto",nsr==null?"—":`${nsr>0?"+":""}${nsr}<small>de −100 a +100</small>`,nsr==null?"Sin menciones positivas ni negativas":nsrA==null?"Positivas menos negativas":`Antes: ${nsrA>0?"+":""}${nsrA}. Positivas menos negativas.`,nsr==null?"":`<div class="dx-gauge" aria-hidden="true"><i style="left:${(nsr+100)/2}%"></i></div>`)}
+   ${dxKpi("Share of voice",x.riv.length&&yo&&sh.reduce((a,r)=>a+r.n,0)?`${yo.pct} %${yo.d!=null?" "+dxDelta(yo.d," pts"):""}`:"—",x.riv.length?`Prensa y sitios, contra ${x.riv.length} competidores`:"Agrega competidores en Mercado → Competencia","",true)}
+   ${dxKpi("Comentarios por responder",`${resp.length}<small>en tus cuentas</small>`,x.d.cobertura?.facebook?.propia||x.d.cobertura?.instagram?.propia?"Últimos 30 días":"Conecta Facebook e Instagram para verlos",resp.length?`<button class="btn sm" data-act="view" data-v="escCom" style="align-self:flex-start;margin-top:6px">Revisar</button>`:"")}</section>`;
+  const byId=Object.fromEntries(x.all.map(m=>[m.id,m]));
   const ev=ids=>(ids||[]).map(id=>byId[id]).filter(Boolean).slice(0,4).map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener" class="hint">${esc(m.medio||ESC_CANAL[m.canal]||"fuente")} · ${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))}</a>`).join(" · ");
-  const ins=(d.hallazgos||[]).length||(d.recomendaciones||[]).length?`<section class="home" style="--cols:minmax(0,1fr) minmax(0,1fr)"><article class="panel"><div class="ph"><div class="t"><h2>Lo que encontramos</h2><span class="s">Cada punto cita menciones reales</span></div></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">${(d.hallazgos||[]).map(h=>`<li><b>${esc(h.titulo)}</b><div>${esc(h.detalle||"")}</div><div>${ev(h.evidencia)}</div></li>`).join("")||`<li class="hint">Sin hallazgos todavía.</li>`}</ul></article>
-    <article class="panel"><div class="ph"><div class="t"><h2>Qué te recomendamos</h2></div></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">${(d.recomendaciones||[]).map(r=>`<li><b>${esc(r.texto)}</b>${r.estrategia?`<div class="hint">${esc(r.estrategia)}</div>`:""}<div>${ev(r.evidencia)}</div></li>`).join("")||`<li class="hint">Sin recomendaciones todavía.</li>`}</ul></article></section>`:"";
-  const respP=resp.length?`<article class="panel"><div class="ph"><div class="t"><h2>Comentarios que esperan respuesta</h2><span class="s">Preguntas, quejas o pedidos en tus propias cuentas. Sofía prepara los borradores cada semana; nada se responde sin tu aprobación.</span></div></div><ul style="margin:0;padding:0;list-style:none">${resp.slice(0,10).map(escRow).join("")}</ul></article>`:"";
-  const F=[["todas","Todas"],["neg","Negativas"],["pos","Positivas"],["riesgo","Riesgo alto"],["prensa","Prensa y sitios"],["redes","Redes"],["propias","Tus cuentas"]],fl=escMenFiltered(c,all),shown=fl.slice(0,S.escN||25);
-  const feed=`<article class="panel"><div class="ph"><div class="t"><h2>Menciones</h2><span class="s">${fl.length} de ${men.length} · del ${esc(fmtTs(Date.parse((d.desde||hasta)+"T12:00:00Z")))} al ${esc(fmtTs(Date.parse(hasta+"T12:00:00Z")))}</span></div></div>
-   <div class="vtabs" role="tablist" aria-label="Filtrar menciones" style="flex-wrap:wrap">${F.map(([k,l])=>`<button role="tab" aria-selected="${(S.escF||"todas")===k}" data-act="escF" data-v="${k}">${l}</button>`).join("")}</div>
-   ${shown.length?`<ul style="margin:0;padding:0;list-style:none">${shown.map(escRow).join("")}</ul>${fl.length>shown.length?`<button class="btn sm" data-act="escMore" style="margin-top:10px">Ver ${Math.min(25,fl.length-shown.length)} más</button>`:""}`:`<p class="hint">No hay menciones con este filtro.</p>`}</article>`;
-  const cob=d.cobertura||{},cobRows=Object.keys(ESC_CANAL).filter(k=>cob[k]).map(k=>`<tr><td>${esc(ESC_CANAL[k])}</td><td>${esc(ESC_COB[cob[k].estado]||cob[k].estado)}</td><td class="hint">${esc(cob[k].nota||"")}</td></tr>`).join("");
-  const cobP=`<article class="panel"><div class="ph"><div class="t"><h2>Qué se revisó</h2><span class="s">Brandloop solo muestra lo que pudo revisar; lo que falta se dice aquí.</span></div></div>${cobRows?`<div style="overflow-x:auto"><table class="ptable"><thead><tr><th>Canal</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>${cobRows}</tbody></table></div>`:""}
-   <p class="hint">Última búsqueda completa: ${esc(fmtTs(d.semana_at||d.at))}${d.pulso_at?` · revisión rápida de alertas: ${esc(fmtTs(d.pulso_at))}`:""}. Se buscó como: ${esc((d.claves||[c.name]).join(", "))}. Se descartaron ${Number(d.descartadas)||0} resultados por ser de otra empresa, de otro país, repetidos o fuera de fecha.</p></article>`;
-  return head+msg+alerts+`<section class="greet" style="padding-top:0"><div style="display:flex;gap:12px;flex-wrap:wrap">${kpis}</div></section>
-   <section class="home" style="--cols:minmax(0,1fr) minmax(280px,380px)"><article class="panel"><div class="ph"><div class="t"><h2>Menciones por semana</h2><span class="s">Últimas 12 semanas, por sentimiento</span></div></div><div class="inner">${escChart(escWeeks(men,hasta))}</div></article>
-    <div class="stack"><article class="panel"><div class="ph"><div class="t"><h2>Sentimiento</h2><span class="s">Últimos 30 días</span></div></div><div class="inner" style="display:flex;flex-direction:column;gap:10px">${r30.length?sentRows:`<p class="hint">Sin menciones en 30 días.</p>`}</div></article>${sovP}</div></section>
-   ${ins}${respP}<section class="home" style="--cols:minmax(0,1fr) minmax(0,1fr)">${list("Temas más mencionados",temas)}${list("Fuentes que más hablan de la marca",medios)}</section>
-   ${feed}${cobP}${adm?escCfgPanel(c):""}`;
-}
+  const ins=(x.d.hallazgos||[]).length||(x.d.recomendaciones||[]).length?`<section class="dx-g2e"><article class="panel"><div class="ph"><div class="t"><h2>Lo que encontramos</h2><span class="s">Cada punto cita menciones reales</span></div></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">${(x.d.hallazgos||[]).map(h=>`<li><b>${esc(h.titulo)}</b><div>${esc(h.detalle||"")}</div><div>${ev(h.evidencia)}</div></li>`).join("")||`<li class="hint">Sin hallazgos todavía.</li>`}</ul></article>
+    <article class="panel"><div class="ph"><div class="t"><h2>Qué te recomendamos</h2></div></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">${(x.d.recomendaciones||[]).map(r=>`<li><b>${esc(r.texto)}</b>${r.estrategia?`<div class="hint">${esc(r.estrategia)}</div>`:""}<div>${ev(r.evidencia)}</div></li>`).join("")||`<li class="hint">Sin recomendaciones todavía.</li>`}</ul></article></section>`:"";
+  const lastInf=inf?(()=>{const t=escInfTxt(inf);return `<article class="panel"><div class="ph"><div class="t"><h2>Lo más importante de la semana</h2><span class="s">Del informe del ${esc(fmtTs(inf.ua))}</span></div></div><div class="dx-sof"><span class="dx-av">${ic("listen")}</span><div><b>${esc(t.h)}</b><p class="hint" style="margin-top:4px">${esc(t.p)}</p></div></div><button class="btn sm" data-act="ofOpen" data-id="${esc(inf.id)}" style="align-self:flex-start">Leer el informe</button></article>`})():"";
+  return dxHero("Escucha social · corte "+dxDay(x.hasta,{day:"numeric",month:"long"}),"listen",title+(tem&&!crisis?`; el tema que más se repite es «${tem[0]}»`:""),`Qué se dice de ${c.name} en prensa, sitios, redes y en sus propias cuentas, y cómo se compara con su competencia.`,escActs(c),`<div class="dx-ag"><span class="dx-av">S</span><span><b>Sofía</b> revisa las alertas cada día y deja el informe completo cada domingo.</span></div>`)
+   +escMsg(c)+escAlertCards(x)+kpis
+   +`<section class="dx-g2"><article class="panel"><div class="ph"><div class="t"><h2>Menciones por semana</h2><span class="s">Por sentimiento. Pasa el cursor por cada semana.</span></div><div class="seg2" role="group" aria-label="Periodo"><button data-act="escR" data-v="6" aria-pressed="${(S.escR||12)===6}">6 semanas</button><button data-act="escR" data-v="12" aria-pressed="${(S.escR||12)===12}">12 semanas</button></div></div><div class="inner">${dxWeekChart(wk)}</div></article>
+    <div class="stack"><article class="panel"><div class="ph"><div class="t"><h2>Share of voice</h2><span class="s">Qué parte de la conversación del sector es tuya · 30 días</span></div>${x.riv.length?`<button class="btn sm ghost" data-act="view" data-v="escComp">Ver más</button>`:""}</div>${x.riv.length?dxSovBar(sh):`<p class="hint">Agrega competidores en Mercado → Competencia para compararte.</p>`}</article>
+    <article class="panel"><div class="ph"><div class="t"><h2>Dónde se habla</h2><span class="s">Últimos 30 días, por red y medio</span></div></div>${dxNetTiles(x.r30)}</article></div></section>
+   <section class="dx-g2e"><article class="panel"><div class="ph"><div class="t"><h2>Temas más mencionados</h2><span class="s">Últimos 30 días. El color muestra el sentimiento de cada tema.</span></div></div>${escTemas(x.r30)}</article>${lastInf||`<article class="panel"><div class="ph"><div class="t"><h2>Fuentes que más hablan de la marca</h2><span class="s">Últimos 30 días, sin tus cuentas</span></div></div>${(()=>{const l=escCount(x.r30.filter(m=>m.origen!=="propio").map(m=>m.medio));return l.length?`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${l.map(([k,n])=>`<li>${esc(k)} <span class="hint">· ${n}</span></li>`).join("")}</ol>`:`<p class="hint">Sin datos en este periodo.</p>`})()}</article>`}</section>
+   ${ins}${escCob(x,c)}${adm?escCfgPanel(c):""}${adm?ofSheet(c):""}`}
+function dxMenRow(m){const own=m.origen==="propio";
+  return `<li data-q="${esc(norm([m.titulo,m.texto,m.c.resumen,m.medio,m.c.asunto].join(" ")))}"><span class="src">${dxLogo(m.canal,40)}</span><div><div class="top3"><b>${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))}</b><span>${esc(ESC_CANAL[m.canal]||m.canal)}${own?" · tu cuenta":""}</span>${m.medio?`<span>· ${esc(m.medio)}</span>`:""}${escPill(m.c.sentimiento)}${m.c.riesgo==="alto"?`<span class="pill" style="--pc:var(--bad)">Riesgo alto</span>`:""}${own&&m.c.responder?`<span class="pill" style="--pc:var(--warn)">Espera respuesta</span>`:""}</div>
+   <div class="tt">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titulo||m.c.resumen||m.texto||"Ver mención")}</a>`:esc(m.titulo||m.c.resumen||"")}</div>
+   ${m.titulo&&m.c.resumen?`<div class="rs">${esc(m.c.resumen)}</div>`:own&&m.texto?`<div class="rs">«${esc(String(m.texto).slice(0,240))}»</div>`:""}${m.c.asunto?`<div class="rs">Tema: ${esc(m.c.asunto)}</div>`:""}</div></li>`}
+function viewEscMen(c){const g=escGate(c,"Menciones","listen");if(g)return g;const x=escCtx(c);
+  const F=[["todas","Todas"],["neg","Negativas"],["pos","Positivas"],["riesgo","Riesgo alto"],["prensa","Prensa y sitios"],["redes","Redes"],["propias","Tus cuentas"]],fl=escMenFiltered(c,x.all),shown=fl.slice(0,S.escN||25),q=norm(S.escQ||"");
+  const neg=x.r30.filter(m=>m.c.sentimiento==="negativo").length;
+  return dxHero("Menciones","listen",`${x.r30.length} menciones en 30 días; ${neg} ${neg===1?"es negativa":"son negativas"}`,`Todo lo que se dijo de ${c.name}, con su enlace. Filtra por tono o por dónde se dijo.`,escActs(c))+escMsg(c)
+   +`<section class="dx-g2"><article class="panel"><div class="ph"><div class="t"><h2>Menciones</h2><span class="s">${fl.length} de ${x.men.length} · del ${esc(fmtTs(Date.parse((x.d.desde||x.hasta)+"T12:00:00Z")))} al ${esc(fmtTs(Date.parse(x.hasta+"T12:00:00Z")))}</span></div></div>
+    <label class="dx-srch">${ic("geo")}<input type="text" id="dx-escq" placeholder="Buscar en las menciones" value="${esc(S.escQ||"")}" aria-label="Buscar en las menciones" autocomplete="off"></label>
+    <div class="vtabs" role="tablist" aria-label="Filtrar menciones" style="flex-wrap:wrap">${F.map(([k,l])=>`<button role="tab" aria-selected="${(S.escF||"todas")===k}" data-act="escF" data-v="${k}">${l}</button>`).join("")}</div>
+    ${shown.length?`<ul class="dx-feed">${shown.map(m=>dxMenRow(m).replace("<li ",`<li ${q&&!norm([m.titulo,m.texto,m.c.resumen,m.medio,m.c.asunto].join(" ")).includes(q)?"hidden ":""}`)).join("")}</ul>${fl.length>shown.length?`<button class="btn sm" data-act="escMore" style="margin-top:10px">Ver ${Math.min(25,fl.length-shown.length)} más</button>`:""}`:`<p class="hint">No hay menciones con este filtro.</p>`}</article>
+    <div class="stack"><article class="panel"><div class="ph"><div class="t"><h2>Por red y medio</h2><span class="s">Últimos 30 días</span></div></div>${dxNetTiles(x.r30)}</article>
+    <article class="panel"><div class="ph"><div class="t"><h2>Fuentes que más hablan de la marca</h2><span class="s">Sin contar tus cuentas</span></div></div>${(()=>{const l=escCount(x.r30.filter(m=>m.origen!=="propio").map(m=>m.medio));return l.length?`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${l.map(([k,n])=>`<li>${esc(k)} <span class="hint">· ${n}</span></li>`).join("")}</ol>`:`<p class="hint">Sin datos en este periodo.</p>`})()}</article></div></section>`}
+function escWeekShares(x,c,n=12){const fin=new Date(x.hasta+"T00:00:00Z"),w=(fin.getUTCDay()+6)%7,lun=fin.getTime()-w*864e5,out=[];
+  const own=x.men.filter(m=>m.origen!=="propio"&&(m.canal==="prensa"||m.canal==="blog"));
+  for(let i=n-1;i>=0;i--){const a=new Date(lun-i*7*864e5).toISOString().slice(0,10),b=new Date(lun-i*7*864e5+6*864e5).toISOString().slice(0,10),inW=m=>m.fecha>=a&&m.fecha<=b;
+    out.push({a,v:[own.filter(inW).length,...x.riv.map(r=>(r.menciones||[]).filter(inW).length)]})}return out}
+function dxStack(x,c,wk){const names=[c.name,...x.riv.map(r=>r.nombre)],cols=["var(--bc,var(--accent))",...x.riv.map((_,i)=>DX_RIV[i%DX_RIV.length])],off=S.escOff||{};
+  const idx=names.map((_,i)=>i).filter(i=>!off[names[i]]);if(!idx.length)return `<p class="hint">Elige al menos una marca.</p>`;
+  const W=640,H=240,pl=8,pr=118,pt=10,pb=26,n=wk.length,X=i=>pl+i*(W-pl-pr)/Math.max(1,n-1),Y=v=>pt+(1-v)*(H-pt-pb);
+  const tot=wk.map(w=>idx.reduce((a,i)=>a+w.v[i],0));if(!tot.some(Boolean))return `<p class="hint">Sin menciones en prensa y sitios en estas semanas.</p>`;
+  let base=wk.map(()=>0);const labels=[];
+  const bands=idx.map(i=>{const lo=base.slice(),hi=base.map((b,k)=>b+(tot[k]?wk[k].v[i]/tot[k]:1/idx.length));base=hi;
+    const top=hi.map((v,k)=>[X(k),Y(v)]),bot=lo.map((v,k)=>[X(k),Y(v)]).reverse(),sh=tot[n-1]?Math.round(wk[n-1].v[i]/tot[n-1]*100):0;labels.push([(Y(hi[n-1])+Y(lo[n-1]))/2,names[i],sh,i===0]);
+    return `<g ${dxTip(`<b>${esc(names[i])}</b>${sh} % de las menciones del sector la última semana`)}><path d="${dxSmooth(top)}${dxSmooth(bot).replace(/^M/,"L")}Z" fill="${cols[i]}" opacity="${i===0?1:.8}"/></g>`}).join("");
+  labels.sort((a,b)=>a[0]-b[0]);for(let k=1;k<labels.length;k++)if(labels[k][0]-labels[k-1][0]<14)labels[k][0]=labels[k-1][0]+14;
+  return `<svg class="dx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of voice por semana">${bands}${labels.map(([y,nm,sh,me])=>`<text x="${W-pr+10}" y="${(y+4).toFixed(1)}" style="fill:var(--fg);font-weight:${me?800:600};font-size:12px">${esc(String(nm).slice(0,14))} · ${sh} %</text>`).join("")}${wk.map((w,i)=>i%2?"":`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(dxDay(w.a))}</text>`).join("")}</svg>`}
+function viewEscComp(c){const g=escGate(c,"Competencia","comp");if(g)return g;const x=escCtx(c);
+  if(!x.riv.length)return dxHero("Competencia","comp","Todavía no hay competidores para comparar",`Agrega competidores en Mercado → Competencia o en los ajustes de la búsqueda, y la próxima búsqueda los mide junto a ${c.name}.`,escActs(c))+escMsg(c);
+  const sh=escShares(x,c),wk=escWeekShares(x,c),names=[c.name,...x.riv.map(r=>r.nombre)],cols=["var(--bc,var(--accent))",...x.riv.map((_,i)=>DX_RIV[i%DX_RIV.length])];
+  const lead=sh[0],yo=sh.find(r=>r.propia);
+  const title=lead&&lead.propia?`${c.name} lidera la conversación del sector con ${yo.pct} %`:yo?`${c.name} tiene ${yo.pct} % de la conversación; ${lead.nombre} lidera con ${lead.pct} %`:"Share of voice";
+  const cards=`<section class="dx-sovc">${names.map((nm,i)=>{const r=sh.find(f=>i===0?f.propia:f.nombre===nm)||{pct:0,n:0,d:null};const series=wk.map(w=>{const t=w.v.reduce((a,b)=>a+b,0);return t?Math.round(w.v[i]/t*100):0});
+    return `<div class="dx-sc ${i===0?"me":""}"><span class="nm"><i class="dx-sw" style="background:${cols[i]}"></i>${esc(nm)}</span><b>${r.pct} %</b>${r.d==null?`<span class="hint">${r.n} menciones</span>`:dxDelta(r.d," pts contra el mes anterior")}${dxSpark(series,cols[i])}</div>`}).join("")}</section>`;
+  const rows=[{n:c.name,l:x.men.filter(m=>m.origen!=="propio"&&(m.canal==="prensa"||m.canal==="blog")&&escIn(m.fecha,x.hasta,30)),col:cols[0]},...x.riv.map((r,i)=>({n:r.nombre,l:(r.menciones||[]).filter(m=>escIn(m.fecha,x.hasta,30)),col:cols[i+1]}))];
+  return dxHero("Competencia","comp",title,"De todo lo que se publicó del sector en prensa y sitios, qué parte habla de cada marca. Se compara con las mismas fuentes para todos.",escActs(c))+escMsg(c)+cards
+   +`<article class="panel"><div class="ph"><div class="t"><h2>Cómo se reparte la conversación</h2><span class="s">Cada franja es una marca; su alto es su parte del total, semana a semana</span></div></div>
+    <div class="filters">${names.map((nm,i)=>`<button data-act="escOff" data-v="${esc(nm)}" aria-pressed="${!(S.escOff||{})[nm]}"><i class="dot" style="--chc:${cols[i]}"></i>${esc(nm)}</button>`).join("")}</div><div class="inner">${dxStack(x,c,wk)}</div></article>
+   <article class="panel"><div class="ph"><div class="t"><h2>Cómo hablan de cada uno</h2><span class="s">Prensa y sitios, últimos 30 días</span></div></div><div style="overflow-x:auto"><table class="dx-tbl"><thead><tr><th>Marca</th><th>Menciones</th><th>Sentimiento neto</th><th>Fuente que más habla</th></tr></thead><tbody>${rows.map(r=>{const s=escNsr(r.l),f=escCount(r.l.map(m=>m.medio),1)[0];return `<tr><td><span style="display:inline-flex;gap:8px;align-items:center"><i class="dx-sw" style="background:${r.col}"></i><b>${esc(r.n)}</b></span></td><td class="dx-n">${r.l.length}</td><td>${s==null?`<span class="hint">—</span>`:`<span class="dp ${s>20?"up":s<0?"dn":"eq"}">${s>0?"+":""}${s}</span>`}</td><td class="hint">${f?esc(f[0]):"—"}</td></tr>`}).join("")}</tbody></table></div></article>`}
+function dxDaily(x){const n=30,days=Array.from({length:n},(_,i)=>dxAdd(x.hasta,i-n+1)),cnt=days.map(d=>x.men.filter(m=>m.fecha===d).length);
+  const base=Array.from({length:28},(_,i)=>dxAdd(x.hasta,i-34)).map(d=>x.men.filter(m=>m.fecha===d).length),media=base.reduce((a,v)=>a+v,0)/28,desv=Math.sqrt(base.reduce((a,v)=>a+(v-media)**2,0)/28),thr=Math.max(3*media,media+3*desv,3/7);
+  const wins=(x.d.alertas||[]).map(a=>{const m=String(a.ventana||"").match(/(\d{4}-\d{2}-\d{2}) a (\d{4}-\d{2}-\d{2})/);return m?{a:m[1],b:m[2],col:(ESC_NIVEL[a.nivel]||[0,"var(--muted)"])[1],l:(ESC_NIVEL[a.nivel]||[a.nivel])[0]}:null}).filter(Boolean);
+  const W=640,H=210,pl=8,pr=8,pt=34,pb=26,mx=Math.max(4,thr*1.15,...cnt)*1.1,X=i=>pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(1-v/mx)*(H-pt-pb);
+  const pts=cnt.map((v,i)=>[X(i),Y(v)]),line=dxSmooth(pts),avg=cnt.reduce((a,v)=>a+v,0)/n,top=Math.max(...cnt),ti=cnt.indexOf(top);
+  const band=wins.map(w=>{const i0=days.findIndex(d=>d>=w.a),i1=days.map(d=>d<=w.b).lastIndexOf(true);if(i0<0||i1<i0)return "";const lw=w.l.length*6.2+20,cx=(X(i0)+X(i1))/2,bx=Math.min(W-pr-lw,Math.max(pl,cx-lw/2));
+    return `<rect x="${(X(i0)-6).toFixed(1)}" y="${pt-6}" width="${(X(i1)-X(i0)+12).toFixed(1)}" height="${H-pt-pb+6}" rx="10" fill="${w.col}" opacity=".1"/><rect x="${bx.toFixed(1)}" y="2" width="${lw.toFixed(1)}" height="22" rx="11" fill="${w.col}"/><text x="${(bx+lw/2).toFixed(1)}" y="17" text-anchor="middle" style="fill:#fff;font-weight:700">${esc(w.l)}</text>`}).join("");
+  return `<svg class="dx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Menciones por día, últimos 30 días"><defs><linearGradient id="dxdg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--bc,var(--accent))" stop-opacity=".4"/><stop offset="1" stop-color="var(--bc,var(--accent))" stop-opacity="0"/></linearGradient></defs>${band}
+   <line x1="${pl}" x2="${W-pr}" y1="${Y(thr).toFixed(1)}" y2="${Y(thr).toFixed(1)}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="6 4" opacity=".7"/><text x="${W-pr}" y="${(Y(thr)-6).toFixed(1)}" text-anchor="end">Umbral de pico · ${(Math.round(thr*10)/10).toLocaleString("es")} al día</text>
+   <path d="${line}L${X(n-1).toFixed(1)},${H-pb}L${X(0).toFixed(1)},${H-pb}Z" fill="url(#dxdg)"/><path d="${line}" fill="none" stroke="var(--bc,var(--accent))" stroke-width="2.6" stroke-linecap="round"/>
+   ${cnt.map((v,i)=>`<g ${dxTip(`<b>${esc(dxDay(days[i]))}</b>${v} ${v===1?"mención":"menciones"}`)}><rect x="${(X(i)-9).toFixed(1)}" y="${pt}" width="18" height="${H-pt-pb}" fill="transparent"/><circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${v>=thr?6:2.6}" fill="${v>=thr?"var(--info)":"var(--bc,var(--accent))"}" stroke="var(--panel)" stroke-width="2"/></g>`).join("")}
+   ${[0,7,14,21,29].map(i=>`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="${i===0?"start":i===29?"end":"middle"}">${esc(dxDay(days[i]))}</text>`).join("")}</svg>
+   <div class="dx-dsum"><span><b>${(Math.round(avg*10)/10).toLocaleString("es")}</b> menciones al día en promedio</span><span><b>${top}</b> el día más alto (${esc(dxDay(days[ti]))})</span><span><b>${cnt.filter(v=>v>=thr).length}</b> días por encima del umbral</span></div>`}
+function viewEscAlert(c){const g=escGate(c,"Alertas","bulb");if(g)return g;const x=escCtx(c),al=(x.d.alertas||[]).filter(a=>!x.iso||!a.pais||a.pais===x.iso),cr=al.filter(a=>a.nivel==="crisis").length;
+  const title=!al.length?"Sin alertas esta semana":`${al.length} ${al.length===1?"alerta":"alertas"} esta semana${cr?`, ${cr} de posible crisis`:", ninguna es una crisis"}`;
+  return dxHero("Alertas","bulb",title,"Cada día se compara la última semana con las cuatro anteriores. Si las menciones se disparan o crecen las negativas, Sofía avisa ese mismo día en la oficina.",escActs(c))+escMsg(c)+escAlertCards(x)
+   +`<article class="panel"><div class="ph"><div class="t"><h2>Menciones por día</h2><span class="s">Últimos 30 días. Pasa el cursor por la línea para ver cada día.</span></div></div><div class="inner">${dxDaily(x)}</div></article>
+   <article class="panel"><div class="ph"><div class="t"><h2>Cuándo avisamos</h2></div></div><ul class="mir-list"><li><b>Posible crisis:</b> un pico de menciones con 60 % o más negativas. Aviso inmediato.</li><li><b>Pide atención:</b> la mitad o más de las menciones de la semana son negativas, aunque el total no suba.</li><li><b>Pico de menciones:</b> al menos el triple de lo normal al día, sin importar el tono.</li><li><b>Para seguir de cerca:</b> hubo alguna mención de riesgo alto.</li></ul></article>`}
+function viewEscCom(c){const g=escGate(c,"Comentarios","mail");if(g)return g;const x=escCtx(c),adm=ofAdm();
+  const L=x.men.filter(m=>m.origen==="propio"&&m.c.responder).sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,40),inf=adm?escInformes()[0]:null,conn=x.d.cobertura?.facebook?.propia||x.d.cobertura?.instagram?.propia;
+  return dxHero("Comentarios en tus cuentas","mail",L.length?`${L.length} ${L.length===1?"comentario espera":"comentarios esperan"} respuesta`:"No hay comentarios esperando respuesta","Preguntas, quejas y pedidos en las cuentas de la marca. Nada se responde sin aprobación.",inf?`<button class="btn ink lg" data-act="ofOpen" data-id="${esc(inf.id)}">${ic("mail")} Ver respuestas sugeridas</button>`:"")+escMsg(c)
+   +(L.length?`<div class="dx-inbox">${L.map(m=>`<div class="dx-cm"><div class="q">${dxLogo(m.canal,36)}<div><p>${esc(m.texto?`«${String(m.texto).slice(0,300)}»`:m.c.resumen||"")}</p><div class="meta">${esc(fmtTs(Date.parse(m.fecha+"T12:00:00Z")))} · ${esc(ESC_CANAL[m.canal]||m.canal)} ${escPill(m.c.sentimiento)}${m.c.riesgo==="alto"?` <span class="pill" style="--pc:var(--bad)">Riesgo alto</span>`:""}</div>${m.c.asunto?`<div class="meta">Tema: ${esc(m.c.asunto)}</div>`:""}</div></div>${m.url?`<a class="btn sm" href="${esc(m.url)}" target="_blank" rel="noopener" style="align-self:flex-start">Abrir en ${esc(ESC_CANAL[m.canal]||"la red")}</a>`:""}</div>`).join("")}</div>`
+     :emptyBox(conn?"Todo respondido":"Sin cuentas conectadas",conn?"No hay preguntas ni quejas pendientes en tus cuentas.":"Conecta Facebook e Instagram de la marca para ver aquí los comentarios que esperan respuesta."))
+   +(adm?`<p class="hint">Las respuestas sugeridas vienen en el informe semanal de la escucha.</p>${ofSheet(c)}`:"")}
+function viewEscInf(c){const L=escInformes();
+  return dxHero("Informes","deck",L.length?"Un informe cada semana con todo lo que pasó":"Todavía no hay informes","Menciones, sentimiento, alertas, competencia, comentarios por responder y qué hacer, en una sola lectura. Sale cada domingo y espera tu revisión en la oficina.")
+   +(L.length?`<div class="dx-reps">${L.map(t=>{const x=escInfTxt(t);return `<button class="dx-rep" data-act="ofOpen" data-id="${esc(t.id)}"><span class="d">Informe semanal · ${esc(fmtTs(t.ua))}${t.st==="revisar"?" · por revisar":""}</span><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></button>`}).join("")}</div>`
+     :emptyBox("Sin informes todavía","El primer informe sale el domingo, después de que la oficina se abra una vez con la escucha activada."))+ofSheet(c)}
+
+/* --- ¿Dónde mira la gente? --- */
+const MIR_META={logo:5,titular:25,cta:10};
+function mirPts(L,lado){const v=((L&&L.semaforo)||[]).map(s=>{const n=lado==="b"?s.despues:s.antes,m=MIR_META[s.rol];return n==null||!m?null:Math.min(1,n/m)}).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100):null}
+function mirItems(){return (S.posts||[]).filter(p=>p.atencion&&p.atencion.lectura).map(p=>{const a=p.atencion,L=a.lectura,pa=mirPts(L,"a"),pb=a.b?mirPts(L,"b"):null;
+  return {p,a,L,pa,pb,best:pb!=null&&pa!=null?Math.max(pa,pb):pa,uso:!!(p.design&&p.design.by==="atencion"&&p.design.rid===a.rid),at:a.at||0}}).sort((x,y)=>y.at-x.at)}
+const mirCol=s=>s==null?"var(--muted)":s>=80?"var(--ok)":s>=55?"var(--warn)":"var(--bad)";
+const MIR_DX_VISTAS=[["diseno","Diseño"],["calor","Mapa de calor"],["orden","Orden de la mirada"],["foco","Lo que se ve"]];
+const MQ={q:[],n:0};
+function mirWant(c,it){S.mirV=S.mirV||{};const k=it.a.rid;if(!k||S.mirV[k]||MQ.q.some(x=>x.a.rid===k))return;MQ.q.push(it);mirPump(c)}
+function mirPump(c){while(MQ.n<2&&MQ.q.length){const it=MQ.q.shift(),k=it.a.rid;MQ.n++;S.mirV[k]={loading:true};
+  (async()=>{try{const s=await mirPost("/v1/datos",{cid:mSafe(c.id),pz:it.a.pz,rid:k});const o={a:await mirVistas(s.a.foto,s.a.mapa).catch(()=>({original:s.a.foto}))};if(s.b)o.b=await mirVistas(s.b.foto,s.b.mapa).catch(()=>({original:s.b.foto}));S.mirV[k]=o}catch(e){S.mirV[k]={err:true}}})()
+   .finally(()=>{MQ.n--;if(MIR_VIEWS.includes(S.view)&&S.cid===c.id)render();mirPump(c)})}}
+function mirFig(c,it,v,lado){const L=lado||(it.uso?"b":"a"),R=it.a[L]||it.a.a,D=dzOf(it.p,c),W=(D&&D.w)||1080,H=(D&&D.h)||1350;
+  if(v==="calor"||v==="foco"){mirWant(c,it);const V=(S.mirV||{})[it.a.rid];const src=V&&V[L]&&(V[L][v]||V[L].original);
+    if(src)return `<img src="${esc(src)}" alt="${v==="calor"?"Mapa de calor":"Lo que se ve"} de ${esc(it.p.title||"la pieza")}" loading="lazy">`;
+    if(V&&V.err)return (D?`<div class="dz" data-pid="${esc(it.p.id)}" data-slide="0" style="--dw:${W};--dh:${H}"></div>`:"")+`<span class="ld">No se pudieron cargar las imágenes</span>`}
+  const dz=D?`<div class="dz" data-pid="${esc(it.p.id)}" data-slide="0" style="--dw:${W};--dh:${H}" role="img" aria-label="${esc(it.p.title||"Pieza")}"></div>`:`<div style="aspect-ratio:4/5;display:grid;place-items:center" class="hint">Sin diseño</div>`;
+  if(v==="calor"||v==="foco")return dz+`<span class="ld">Cargando…</span>`;
+  if(v==="orden"&&R&&R.fx&&R.fx.length){const r=Math.max(18,Math.min(R.w,R.h)*.034);return dz+`<svg class="ord" viewBox="0 0 ${R.w} ${R.h}" aria-hidden="true"><polyline class="ln" points="${R.fx.map(f=>f.join(",")).join(" ")}" stroke-width="${(r*.18).toFixed(1)}" stroke-dasharray="${Math.round(r*.5)} ${Math.round(r*.45)}"/>${R.fx.map((f,i)=>`<circle cx="${f[0]}" cy="${f[1]}" r="${Math.round(r)}" stroke-width="${(r*.16).toFixed(1)}"/><text x="${f[0]}" y="${f[1]}" font-size="${Math.round(r*1.05)}">${i+1}</text>`).join("")}</svg>`}
+  return dz}
+function mirCard(c,it){const v=S.mirVista||"diseno",sm=it.L.semaforo||[];
+  return `<button class="dx-pc" data-act="miradaVer" data-id="${esc(it.p.id)}"><div class="dx-fig ${v==="orden"?"dim":""}"><span class="dx-sc" style="--scc:${mirCol(it.best)}" title="Puntaje de atención">${it.best??"—"}</span>${it.pb!=null?`<span class="dx-abt">A/B · ${it.pb>=it.pa?"+":""}${it.pb-it.pa}</span>`:""}${mirFig(c,it,v)}</div>
+   <span class="nm">${esc(it.p.title||"Sin título")}</span><span class="mt"><span class="dx-dots">${sm.map(s=>`<i style="background:${s.estado==="bien"?"var(--ok)":s.estado==="regular"?"var(--warn)":"var(--bad)"}" title="${esc(s.nombre)}: ${s.despues??s.antes} de 100"></i>`).join("")}</span>${esc(it.L.formato||"")}${it.at?" · "+esc(fmtTs(it.at)):""}${it.uso?" · ajustada en uso":""}</span></button>`}
+const mirVsel=(cur,act)=>`<div class="dx-vsel" role="group" aria-label="Vista">${MIR_DX_VISTAS.map(([k,l])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
+const MIR_VLEY={diseno:"La pieza tal como está ahora.",calor:"Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí.",orden:"Los números son el orden en que la mirada recorre la pieza en los primeros 3 segundos.",foco:"Lo iluminado es lo que la gente alcanza a ver; lo oscuro, casi nadie lo ve."};
+function mirHist(it){const h=Array.isArray(it.a.hist)&&it.a.hist.length?it.a.hist:[{at:it.a.at,rid:it.a.rid,pa:it.pa,pb:it.pb}];return h.filter(e=>e&&e.at)}
+function mirWeeks(items){const all=items.flatMap(it=>mirHist(it).map(e=>({at:e.at,s:e.pb!=null&&e.pa!=null?Math.max(e.pa,e.pb):e.pa}))).filter(e=>e.s!=null);if(!all.length)return [];
+  const wk=t=>{const d=new Date(t-6*3600e3);const w=(d.getUTCDay()+6)%7;return new Date(d.getTime()-w*864e5).toISOString().slice(0,10)};const m=new Map();for(const e of all){const k=wk(e.at);const o=m.get(k)||[];o.push(e.s);m.set(k,o)}
+  return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-10).map(([k,v])=>[k,Math.round(v.reduce((a,b)=>a+b,0)/v.length),v.length])}
+function mirScoreChart(wk){if(wk.length<2)return `<p class="hint">La gráfica aparece cuando haya mediciones en al menos dos semanas distintas.</p>`;
+  const W=640,H=190,pl=30,pb=26,x=i=>pl+20+i*(W-pl-40)/(wk.length-1),y=v=>H-pb-v/100*(H-pb-14),pts=wk.map((d,i)=>[x(i),y(d[1])]);
+  return `<svg class="dx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Puntaje promedio por semana">${[25,50,75,100].map(v=>`<line class="gl" x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join("")}
+   <line x1="${pl}" x2="${W}" y1="${y(80)}" y2="${y(80)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W}" y="${y(80)-6}" text-anchor="end">Todo se ve bien · 80</text>
+   <path d="${dxSmooth(pts)}L${pts.at(-1)[0]},${H-pb}L${pts[0][0]},${H-pb}Z" fill="var(--bc,var(--accent))" opacity=".12"/><path d="${dxSmooth(pts)}" fill="none" stroke="var(--bc,var(--accent))" stroke-width="3" stroke-linecap="round"/>
+   ${pts.map((p,i)=>`<g ${dxTip(`<b>Semana del ${esc(dxDay(wk[i][0]))}</b>Puntaje promedio ${wk[i][1]} de 100 · ${wk[i][2]} ${wk[i][2]===1?"medición":"mediciones"}`)}><circle cx="${p[0]}" cy="${p[1]}" r="12" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--bc,var(--accent))" stroke="var(--panel)" stroke-width="2"/><text x="${p[0]}" y="${H-8}" text-anchor="middle">${esc(dxDay(wk[i][0]))}</text></g>`).join("")}</svg>`}
+function mirRoles(items){const R={};for(const it of items)for(const s of it.L.semaforo||[]){const o=R[s.rol]||(R[s.rol]={rol:s.rol,nombre:s.nombre,vals:[],malos:0,ganA:[],ganB:[],its:[]});const n=s.despues??s.antes;o.vals.push(n);if(estadoMir(s.rol,s.antes)!=="bien"){o.malos++;o.its.push(it)}if(s.despues!=null){o.ganA.push(s.antes);o.ganB.push(s.despues)}}return R}
+const estadoMir=(rol,n)=>!(rol in MIR_META)?"bien":n>=MIR_META[rol]?"bien":n>=MIR_META[rol]/2?"regular":"mal";
+const dxAvg=l=>l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length):null;
+function mirGate(c,kick,icon,items){if(items.length)return null;
+  return dxHero(kick,icon,"Todavía no hay piezas medidas",`Mide una pieza de la parrilla con «¿Dónde mira la gente?» y aquí verás todas las de ${c.name} juntas.`,miradaOk()?`<button class="btn ink lg" data-act="view" data-v="posts">${ic("posts")} Ir a la parrilla</button>`:"")}
+function viewMirada(c){const its=mirItems(),g=mirGate(c,"¿Dónde mira la gente?","eye",its);if(g)return g;
+  const R=mirRoles(its),peor=Object.values(R).sort((a,b)=>b.malos/b.vals.length-a.malos/a.vals.length)[0],ab=its.filter(i=>i.pb!=null&&i.pa!=null),up=ab.length?dxAvg(ab.map(i=>i.pb-i.pa)):null;
+  const sc=dxAvg(its.map(i=>i.best).filter(v=>v!=null)),first=its.filter(i=>((i.L.orden||[])[0]||{}).rol==="titular").length,w=mirWeeks(its);
+  const title=peor&&peor.malos?`${peor.nombre} se ve poco en ${peor.malos} de ${its.length} ${its.length===1?"pieza":"piezas"}${up?`; con los ajustes, el puntaje sube ${up} puntos`:""}`:`Lo importante se ve en las ${its.length} ${its.length===1?"pieza medida":"piezas medidas"}`;
+  const v=S.mirVista||"diseno",reps=Object.values(R).filter(o=>o.rol in MIR_META);
+  return dxHero("¿Dónde mira la gente? · primeros 3 segundos","eye",title,`Todas las piezas medidas de ${c.name}: qué se ve primero, qué casi no se ve y cómo mejoran con la versión ajustada.`,`<button class="btn lg" data-act="view" data-v="mirRec">Ver recomendaciones</button>`)
+   +`<section class="dx-kpis">${dxKpi("Piezas medidas",`${its.length}`,`${ab.length} con versión ajustada`,dxSpark(w.map(x=>x[2])))}${dxKpi("Puntaje promedio",sc==null?"—":`${sc}<small>de 100</small>`,"Qué tan bien se ven el logo, el titular y el botón",dxSpark(w.map(x=>x[1])),true)}${dxKpi("El mensaje se ve primero",`${first} de ${its.length}`,"Piezas donde el titular es lo primero que se mira")}${dxKpi("Mejora con la versión ajustada",up==null?"—":`${up>=0?"+":""}${up}<small>puntos</small>`,ab.length?`Promedio de ${ab.length} ${ab.length===1?"prueba":"pruebas"} A/B`:"Todavía sin pruebas A/B")}</section>
+   <article class="panel"><div class="ph"><div class="t"><h2>Las piezas, como las mira la gente</h2><span class="s">${esc(MIR_VLEY[v])} Toca una pieza para ver el detalle.</span></div>${mirVsel(v,"mirVista")}</div><div class="dx-gal">${its.slice(0,12).map(it=>mirCard(c,it)).join("")}</div>${its.length>12?`<button class="btn sm" data-act="view" data-v="mirPz" style="align-self:flex-start">Ver las ${its.length}</button>`:""}</article>
+   <section class="dx-g2"><article class="panel"><div class="ph"><div class="t"><h2>Puntaje promedio por semana</h2><span class="s">Promedio de 0 a 100 entre logo, titular y botón, con la mejor versión de cada pieza</span></div></div><div class="inner">${mirScoreChart(w)}</div></article>
+    <article class="panel"><div class="ph"><div class="t"><h2>Cuánto se ve cada cosa</h2><span class="s">Miradas de cada 100, en promedio</span></div></div><div class="dx-els">${reps.map(o=>{const a=dxAvg(o.vals),m=MIR_META[o.rol],k=estadoMir(o.rol,a);return `<div class="dx-el"><div class="h">${esc(o.nombre)}<span>Lo ideal: ${m} o más</span></div><span class="v" style="color:${k==="bien"?"var(--ok)":k==="regular"?"var(--warn)":"var(--bad)"}">${a}<small>de 100</small></span><div class="mini">${o.vals.slice(0,14).map(n=>{const e=estadoMir(o.rol,n);return `<i style="height:${Math.max(10,Math.min(100,n/(m*2)*100))}%;background:${e==="bien"?"var(--ok)":e==="regular"?"var(--warn)":"var(--bad)"}"></i>`}).join("")}</div></div>`}).join("")}</div></article></section>`}
+function viewMirPz(c){const its=mirItems(),g=its.length?null:mirGate(c,"Piezas medidas","posts",its);const v=S.mirVista||"diseno";
+  const sin=miradaOk()?(S.posts||[]).filter(p=>!p.atencion&&dzOf(p,c)).sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)).slice(0,8):[];
+  const low=its.filter(i=>i.best!=null&&i.best<55).length;
+  const pend=sin.length?`<article class="panel"><div class="ph"><div class="t"><h2>Piezas sin medir</h2><span class="s">Las más recientes de la parrilla con diseño. Cada medición tarda unos segundos.</span></div></div><div class="dx-gal">${sin.map(p=>{const D=dzOf(p,c);return `<div class="dx-pc"><div class="dx-fig"><div class="dz" data-pid="${esc(p.id)}" data-slide="0" style="--dw:${D.w||1080};--dh:${D.h||1350}"></div></div><span class="nm">${esc(p.title||"Sin título")}</span><button class="btn sm" data-act="miradaRun" data-id="${esc(p.id)}" style="align-self:flex-start">${ic("eye")} Medir</button></div>`}).join("")}</div></article>`:"";
+  if(g)return g+pend;
+  return dxHero("Piezas medidas","posts",`${its.length} ${its.length===1?"pieza medida":"piezas medidas"}${low?`; ${low} con puntaje bajo`:""}`,"Cambia la vista para comparar todas las piezas con el mismo lente.")
+   +`<article class="panel"><div class="ph"><div class="t"><h2>Todas las piezas</h2><span class="s">${esc(MIR_VLEY[v])}</span></div>${mirVsel(v,"mirVista")}</div><div class="dx-gal">${its.map(it=>mirCard(c,it)).join("")}</div></article>`+pend}
+function viewMirAB(c){const its=mirItems().filter(i=>i.pb!=null),all=mirItems();if(!its.length)return all.length?dxHero("Pruebas A/B","comp","Todavía no hay pruebas A/B","Cuando Brandloop encuentra un ajuste que mejora la pieza, guarda la versión ajustada y aquí se comparan las dos."):mirGate(c,"Pruebas A/B","comp",all);
+  const it=its.find(i=>i.p.id===S.mirAB)||its[0],v=S.mirAbV||"original",V=(S.mirV||{})[it.a.rid];mirWant(c,it);
+  const img=l=>V&&V[l]?(V[l][v]||V[l].original):"",sa=img("a"),sb=img("b"),up=Math.round(dxAvg(its.map(i=>i.pb-i.pa)));
+  const VS=[["original","Diseño"],["calor","Mapa de calor"],["foco","Lo que se ve"]];
+  const cmp=sa&&sb?`<div class="dx-cmp" id="dx-cmp" style="--cut:50%" tabindex="0" role="slider" aria-label="Comparar antes y después" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><img src="${esc(sa)}" alt="Antes"><div class="b"><img src="${esc(sb)}" alt="Después"></div><span class="hd"><b>⇆</b></span><span class="tg l">Antes · ${it.pa}</span><span class="tg r">Después · ${it.pb}</span></div>`
+    :`<div class="thinkrow thinking">${V&&V.err?"No se pudieron cargar las imágenes de esta medición.":loopSvg()+" Cargando las imágenes de la medición…"}</div>`;
+  return dxHero("Pruebas A/B","comp",`Las versiones ajustadas ganan en promedio ${up} puntos`,"Brandloop ajusta el mismo diseño, sin imágenes nuevas, y vuelve a medir. Arrastra la línea para comparar.")
+   +`<section class="dx-abx"><article class="panel"><div class="ph"><div class="t"><h2>${esc(it.p.title||"Sin título")}</h2><span class="s">Puntaje ${it.pa} → <b style="color:var(--ok)">${it.pb}</b>${it.uso?" · la versión ajustada está en uso":""}</span></div><div class="dx-vsel" role="group" aria-label="Vista">${VS.map(([k,l])=>`<button data-act="mirAbV" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join("")}</div></div>${cmp}</article>
+    <div class="stack"><article class="panel"><div class="ph"><div class="t"><h2>Pruebas</h2></div></div><div class="dx-abl">${its.map(i=>`<button data-act="mirAB" data-id="${esc(i.p.id)}" aria-pressed="${i===it}"><span><b>${esc(i.p.title||"Sin título")}</b><span>${esc(fmtTs(i.at))} · ${i.pa} → ${i.pb}</span></span><span class="up">${i.pb>=i.pa?"+":""}${i.pb-i.pa}</span></button>`).join("")}</div></article>
+     <article class="panel"><div class="ph"><div class="t"><h2>Miradas de cada 100</h2></div></div><div class="mir-ley2"><span><i style="background:var(--faint)"></i>Antes</span><span><i style="background:var(--accent)"></i>Después</span></div><div class="dx-bars">${(it.L.semaforo||[]).map(s=>`<div class="dx-dl2"><span>${esc(s.nombre)}</span><b style="color:${(s.despues??s.antes)>=s.antes?"var(--ok)":"var(--warn)"}">${s.antes} → ${s.despues??s.antes}</b><span class="r2"><i style="width:${Math.min(100,s.antes*2)}%"></i><i class="b" style="width:${Math.min(100,(s.despues??s.antes)*2)}%"></i></span></div>`).join("")}</div></article>
+     <article class="panel"><div class="ph"><div class="t"><h2>Lo que cambió</h2></div></div><ul class="mir-list">${(it.L.cambios||[]).map(x=>`<li>${esc(x)}</li>`).join("")||`<li>Sin cambios registrados.</li>`}</ul><button class="btn sm" data-act="miradaVer" data-id="${esc(it.p.id)}" style="align-self:flex-start">Abrir la medición</button></article></div></section>`}
+function viewMirHist(c){const its=mirItems(),g=mirGate(c,"Historial","track",its);if(g)return g;
+  const rows=its.flatMap(it=>mirHist(it).map(e=>({it,t:it.p.title||"Sin título",at:e.at,pa:e.pa,pb:e.pb,s:e.pb!=null&&e.pa!=null?Math.max(e.pa,e.pb):e.pa,last:e.rid===it.a.rid})));
+  const [k,dir]=S.mirSort||["at",-1];rows.sort((a,b)=>((a[k]??-1)>(b[k]??-1)?1:(a[k]??-1)<(b[k]??-1)?-1:0)*dir);
+  const w=mirWeeks(its),th=(key,l)=>`<th data-act="mirSort" data-v="${key}" ${k===key?`aria-sort="${dir>0?"ascending":"descending"}"`:""}>${l}</th>`;
+  return dxHero("Historial","track",w.length>=2?`De ${w[0][1]} a ${w.at(-1)[1]} de puntaje promedio desde el ${dxDay(w[0][0])}`:`${rows.length} ${rows.length===1?"medición guardada":"mediciones guardadas"}`,"Cada medición queda guardada. Toca una columna para ordenar.")
+   +`<article class="panel"><div class="ph"><div class="t"><h2>Puntaje promedio por semana</h2></div></div><div class="inner">${mirScoreChart(w)}</div></article>
+   <article class="panel"><div class="ph"><div class="t"><h2>Todas las mediciones</h2><span class="s">${rows.length} mediciones</span></div></div><div style="overflow-x:auto"><table class="dx-tbl"><thead><tr>${th("t","Pieza")}${th("at","Fecha")}${th("pa","Original")}${th("pb","Ajustada")}${th("s","Mejor puntaje")}<th></th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td><b>${esc(r.t)}</b></td><td>${esc(fmtTs(r.at))}</td><td class="dx-n">${r.pa??"—"}</td><td class="dx-n">${r.pb??"—"}</td><td><span class="dx-n" style="color:${mirCol(r.s)}">${r.s??"—"}</span></td><td>${r.last?`<button class="btn sm ghost" data-act="miradaVer" data-id="${esc(r.it.p.id)}">Ver</button>`:""}</td></tr>`).join("")}</tbody></table></div></article>`}
+function viewMirRec(c){const its=mirItems(),g=mirGate(c,"Recomendaciones","bulb",its);if(g)return g;
+  const R=mirRoles(its),recs=[];
+  for(const o of Object.values(R)){if(!(o.rol in MIR_META)||!o.malos)continue;const cons=new Map();
+    for(const it of o.its){const sm=(it.L.semaforo||[]).filter(s=>s.rol in MIR_META&&estadoMir(s.rol,s.antes)!=="bien");const j=sm.findIndex(s=>s.rol===o.rol),t=(it.L.consejos||[])[j];if(t)cons.set(t,(cons.get(t)||0)+1)}
+    const con=[...cons.entries()].sort((a,b)=>b[1]-a[1])[0],gA=dxAvg(o.ganA),gB=dxAvg(o.ganB);
+    recs.push({w:o.malos,ic:o.rol==="logo"?"brand":o.rol==="cta"?"arrow":"posts",t:`${o.nombre}: se ve poco en ${o.malos} de ${o.vals.length} ${o.vals.length===1?"pieza":"piezas"}`,p:`Recibe en promedio ${dxAvg(o.its.map(it=>(it.L.semaforo||[]).find(s=>s.rol===o.rol).antes))} de cada 100 miradas; lo ideal es ${MIR_META[o.rol]} o más.${con?" "+con[0]:""}`,imp:o.ganB.length&&gB>gA?`Con la versión ajustada subió de ${gA} a ${gB} miradas de cada 100`:"",its:o.its})}
+  const tarde=its.filter(it=>(it.L.problemas||[]).some(p=>/llega primero a/.test(p.texto)));if(tarde.length)recs.push({w:tarde.length,ic:"eye",t:`La mirada llega al titular después de otra cosa en ${tarde.length} ${tarde.length===1?"pieza":"piezas"}`,p:"Lo primero que se ve es una imagen o un texto secundario. Conviene que el titular sea lo más grande o lo de más contraste.",imp:"",its:tarde});
+  const vacio=its.filter(it=>((it.L.reparto||[]).find(r=>r.rol==="_resto")||{}).antes>=45);if(vacio.length)recs.push({w:vacio.length,ic:"spark",t:`Mucha mirada se va a partes sin mensaje en ${vacio.length} ${vacio.length===1?"pieza":"piezas"}`,p:"Casi la mitad de las miradas cae en fondos, adornos o espacios. Menos elementos decorativos dejan más atención para el mensaje.",imp:"",its:vacio});
+  recs.sort((a,b)=>b.w-a.w);
+  return dxHero("Recomendaciones","bulb",recs.length?`${recs.length} ${recs.length===1?"cambio sube":"cambios suben"} la atención en las próximas piezas`:"Las piezas medidas no muestran problemas que se repitan",`Salen de comparar todas las piezas medidas de ${c.name}.`)
+   +(recs.length?`<div class="dx-recs">${recs.map(r=>`<article class="dx-rec"><span class="ix">${ic(r.ic)}</span><h3>${esc(r.t)}</h3><p>${esc(r.p)}</p>${r.imp?`<span class="imp">${esc(r.imp)}</span>`:""}<div class="ev">${r.its.slice(0,6).map(it=>`<button class="chip" data-act="miradaVer" data-id="${esc(it.p.id)}">${esc(String(it.p.title||"Pieza").slice(0,26))}</button>`).join("")}</div></article>`).join("")}</div>`:emptyBox("Todo en orden","El logo, el titular y el botón se ven bien en las piezas medidas."))}
+function dxMount(){const c=document.getElementById("dx-cmp");if(!c||c.dataset.b)return;c.dataset.b="1";let drag=false;
+  const put=x=>{x=Math.max(0,Math.min(100,x));c.style.setProperty("--cut",x.toFixed(1)+"%");c.setAttribute("aria-valuenow",Math.round(x))};
+  const set=e=>{const r=c.getBoundingClientRect();put((e.clientX-r.left)/r.width*100)};
+  c.addEventListener("pointerdown",e=>{drag=true;try{c.setPointerCapture(e.pointerId)}catch(_){}set(e)});c.addEventListener("pointermove",e=>{if(drag)set(e)});c.addEventListener("pointerup",()=>drag=false);c.addEventListener("pointercancel",()=>drag=false);
+  c.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();put((+c.getAttribute("aria-valuenow")||50)+(e.key==="ArrowLeft"?-5:5))})}
+
 function escCfgPanel(c){const e=c.escucha||{},v=(k,l)=>esc((S.drafts[`esc-${k}-${c.id}`]??(Array.isArray(e[l])?e[l].join("\n"):"")));
   const ta=(k,l,lab,help)=>`<div class="field"><label for="esc-${k}">${lab}</label><textarea id="esc-${k}" data-draft="esc-${k}-${c.id}" style="min-height:84px">${v(k,l)}</textarea><span class="hint">${help}</span></div>`;
   return `<article class="panel"><div class="ph"><div class="t"><h2>Cómo se busca a ${esc(c.name)}</h2><span class="s">Solo lo ve la dirección. Uno por línea. Se usa desde la próxima búsqueda.</span></div></div>
@@ -7078,6 +7429,8 @@ const A={
   openGen:()=>{S.view="posts";S.showGen=true;render();window.scrollTo({top:0})},
   geoClaude:()=>geoClaude(), stopGeo:()=>S.geoRun.ctl?.abort(),
   escRun:()=>escRunNow(), escF:b=>{S.escF=b.dataset.v;S.escN=25;render()}, escMore:()=>{S.escN=(S.escN||25)+25;render()},
+  escR:b=>{S.escR=+b.dataset.v||12;render()}, escOff:b=>{S.escOff=S.escOff||{};S.escOff[b.dataset.v]=!S.escOff[b.dataset.v];render()},
+  mirVista:b=>{S.mirVista=b.dataset.v;render()}, mirAB:b=>{S.mirAB=b.dataset.id;render()}, mirAbV:b=>{S.mirAbV=b.dataset.v;render()}, mirSort:b=>{const k=b.dataset.v;S.mirSort=[k,S.mirSort&&S.mirSort[0]===k?-S.mirSort[1]:-1];render()},
   geoManual:()=>{S.geoManual=!S.geoManual;render()},
   sankeyBy:b=>{S.sankeyBy=b.dataset.v;render()},
   toggleDeal:()=>{S.showNewDeal=!S.showNewDeal;render()},
