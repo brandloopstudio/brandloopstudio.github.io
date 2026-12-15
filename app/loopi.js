@@ -6,6 +6,13 @@
 "use strict";
 const IMG={work:"m/loopi-work.webp",joy:"m/loopi-joy.webp",think:"m/loopi-think.webp",eureka:"m/loopi-eureka.webp",sad:"m/loopi-sad.webp",jump:"m/loopi-jump.webp",face:"m/loopi-cara.webp"};
 const HELP_LIMIT=20;
+/* Loopi «vivo»: cuerpo, brazos y una cara dibujada encima que parpadea, mira y cambia de gesto */
+const RIG={body:"m/loopi-cuerpo.webp",l:"m/loopi-brazo-i.webp",r:"m/loopi-brazo-d.webp"};
+const EYE=x=>`<g transform="translate(${x} 57)"><g class="e-in"><rect class="e-open" x="-5.5" y="-8" width="11" height="16" rx="5.5"/><path class="e-happy" d="M-8 3.5Q0-8 8 3.5"/><circle class="e-wow" r="7.5"/><path class="e-sad" d="M-8-2.5Q0 5 8-2.5"/></g></g>`;
+const rigHTML=()=>`<span class="lp-rig" data-face="open"><img class="lp-arm l" src="${RIG.l}" alt=""><img class="lp-arm r" src="${RIG.r}" alt=""><img class="lp-body" src="${RIG.body}" alt=""><svg class="lp-face" viewBox="0 0 224 234" aria-hidden="true"><g class="lp-eyes" filter="url(#lpe)">${EYE(80)}${EYE(128)}</g><g class="lp-mouth" filter="url(#lpe)" transform="translate(104 77)"><path class="m-smile" d="M-9-2Q0 8 9-2"/><path class="m-grin" d="M-11-3Q0 13 11-3Z"/><ellipse class="m-o" rx="4.5" ry="5.5"/><path class="m-flat" d="M-6 1.5Q0-0.5 6 1.5"/></g></svg></span>`;
+function face(el,f,ms){if(!el)return;el.dataset.face=f;clearTimeout(el._ft);if(ms)el._ft=setTimeout(()=>{el.dataset.face="open"},ms)}
+function wave(el,kind){if(!el||calm())return;el.classList.remove("wave","cheer");void el.offsetWidth;el.classList.add(kind||"wave");clearTimeout(el._wt);el._wt=setTimeout(()=>el.classList.remove("wave","cheer"),1500)}
+const rigs=()=>[...document.querySelectorAll("#loopi .lp-rig")];
 
 /* ---------- la guía ----------
    v: sección a la que lleva «Llévame ahí» · sel: lo que se ilumina en pantalla · adm: solo la directora · k: palabras con que la buscan */
@@ -125,12 +132,13 @@ function helpCount(){if(isAdm())return;const k="bl-loopi-q-"+today();ls(k,String
 const robot=()=>(typeof botName==="function"?botName():"Loop");
 
 const SAY={joy:"Tu guía en Brandloop",search:"Buscando en Brandloop",think:"Pensando",ai:"Preguntándole a la IA",eureka:"¡Lo encontré!",sad:"No lo encontré",jump:"¡Te llevo!"};
-const POSE={search:"work",ai:"think",joy:"jump"};
+const POSE={search:"work",ai:"think",joy:"rig",jump:"rig"};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const calm=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function setMood(m,back){L.mood=m;clearTimeout(L.moodT);paintMood();if(back)L.moodT=setTimeout(()=>{L.mood="joy";paintMood()},back)}
-function paintMood(){const r=document.getElementById("loopi");if(!r)return;const m=L.mood,pose=POSE[m]||m;r.dataset.mood=m;
-  const im=r.querySelector(".lp-stage .lp-bot");if(im&&!im.src.endsWith(IMG[pose])){im.classList.remove("lp-pop");void im.offsetWidth;im.src=IMG[pose];im.classList.add("lp-pop")}
+function paintMood(){const r=document.getElementById("loopi");if(!r)return;const m=L.mood,pose=POSE[m]||m;r.dataset.mood=m;const was=r.dataset.pose;r.dataset.pose=pose;const sr=r.querySelector(".lp-stage .lp-rig");
+  if(pose==="rig"){if(was!=="rig"&&sr){sr.classList.remove("lp-pop");void sr.offsetWidth;sr.classList.add("lp-pop")}if(m==="jump"){face(sr,"happy",1600);wave(sr,"cheer")}else if(L.talk){face(sr,"talk",1500);L.talk=false}}
+  const im=r.querySelector(".lp-stage .lp-bot");if(pose!=="rig"&&im&&!im.src.endsWith(IMG[pose])){im.classList.remove("lp-pop");void im.offsetWidth;im.src=IMG[pose];im.classList.add("lp-pop")}
   const st=r.querySelector(".lp-st");if(st&&st.dataset.m!==m){st.dataset.m=m;st.classList.remove("lp-swap");void st.offsetWidth;st.classList.add("lp-swap");st.innerHTML=E(SAY[m]||SAY.joy)+(/^(search|think|ai)$/.test(m)?'<span class="lp-ell"><i></i><i></i><i></i></span>':"")}
   const bu=r.querySelector(".lp-burst");if(bu&&m==="eureka"){bu.classList.remove("go");void bu.offsetWidth;bu.classList.add("go")}}
 
@@ -327,9 +335,38 @@ body:has(#apbar) #loopi{right:330px}
 #loopi .lp-menu .lp-mq{background:transparent;color:var(--lp-o);font-weight:600;margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:11px}
 #loopi .lp-menu .lp-mq:hover{background:var(--accent-soft,#fff0e4)}#loopi .lp-menu .lp-mq svg{opacity:1}
 #loopi .lp-say2{right:calc(100% + 10px);left:auto;bottom:56px}#loopi.lp-left .lp-say2{left:calc(100% + 10px);right:auto}
+#loopi .lp-rig{position:relative;display:block;height:88px;aspect-ratio:224/234}
+#loopi .lp-rig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#loopi .lp-rig .lp-arm.l{transform-origin:22.3% 51.3%;animation:lpArmL 3.2s ease-in-out infinite}
+#loopi .lp-rig .lp-arm.r{transform-origin:79% 52%;animation:lpArmR 3.2s ease-in-out infinite .4s}
+#loopi .lp-rig .lp-body{transform-origin:50% 100%;animation:lpBreath 3.2s ease-in-out infinite}
+#loopi .lp-rig.wave .lp-arm.r{animation:lpWaveR 1.4s cubic-bezier(.45,0,.2,1)}
+#loopi .lp-rig.cheer .lp-arm.r{animation:lpWaveR 1.4s cubic-bezier(.45,0,.2,1)}#loopi .lp-rig.cheer .lp-arm.l{animation:lpWaveL 1.4s cubic-bezier(.45,0,.2,1)}
+#loopi .lp-face{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#loopi .lp-eyes{transform:translate(var(--ex,0px),var(--ey,0px));transition:transform .28s cubic-bezier(.22,1,.36,1)}
+#loopi .lp-mouth{}
+#loopi .lp-face rect,#loopi .lp-face circle,#loopi .lp-face .m-grin,#loopi .lp-face ellipse{fill:#FFA53A}
+#loopi .lp-face .e-happy,#loopi .lp-face .e-sad,#loopi .lp-face .m-smile,#loopi .lp-face .m-flat{fill:none;stroke:#FFA53A;stroke-width:4.5;stroke-linecap:round}
+#loopi .lp-face .e-in>*,#loopi .lp-face .lp-mouth>*{opacity:0;transition:opacity .14s}
+#loopi .lp-face .e-in{transform-box:fill-box;transform-origin:center;transition:transform .07s ease-in}
+#loopi .lp-rig.blink .e-in{transform:scaleY(.12)}
+#loopi .lp-rig[data-face="open"] .e-open,#loopi .lp-rig[data-face="open"] .m-smile,#loopi .lp-rig[data-face="think"] .e-open,#loopi .lp-rig[data-face="think"] .m-flat,#loopi .lp-rig[data-face="happy"] .e-happy,#loopi .lp-rig[data-face="happy"] .m-grin,#loopi .lp-rig[data-face="wow"] .e-wow,#loopi .lp-rig[data-face="wow"] .m-o,#loopi .lp-rig[data-face="sad"] .e-sad,#loopi .lp-rig[data-face="sad"] .m-flat,#loopi .lp-rig[data-face="talk"] .e-happy{opacity:1}
+#loopi .lp-rig[data-face="talk"] .m-grin{animation:lpTalkA .32s steps(1) infinite}#loopi .lp-rig[data-face="talk"] .m-o{animation:lpTalkB .32s steps(1) infinite}
+#loopi .lp-rig[data-face="think"] .lp-eyes{transform:translate(calc(var(--ex,0px) + 3px),calc(var(--ey,0px) - 3px))}
+#loopi .lp-rig.lp-pop{animation:lpPop .5s var(--lp-ease)}
+#loopi .lp-fab .lp-rig{display:none}#loopi[data-idle="rig"] .lp-fab .lp-rig{display:block}#loopi[data-idle="rig"] .lp-fabbot{display:none}
+#loopi .lp-stage .lp-rig{display:none;height:112px}#loopi[data-pose="rig"] .lp-stage .lp-rig{display:block}#loopi[data-pose="rig"] .lp-stage .lp-bot{display:none}
+#loopi[data-pose="rig"] .lp-stage .lp-rig{filter:drop-shadow(0 10px 14px rgba(60,20,0,.28))}
+#loopi .lp-fab .lp-rig{filter:drop-shadow(0 0 1px rgba(255,180,110,.55)) drop-shadow(0 10px 12px rgba(20,8,0,.35)) drop-shadow(0 0 16px rgba(255,122,26,.28))}
+@keyframes lpArmL{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@keyframes lpArmR{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
+@keyframes lpBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.012,.992)}}
+@keyframes lpWaveR{0%{transform:rotate(0)}15%{transform:rotate(16deg)}32%{transform:rotate(-8deg)}50%{transform:rotate(16deg)}68%{transform:rotate(-8deg)}84%{transform:rotate(10deg)}100%{transform:rotate(0)}}
+@keyframes lpWaveL{0%{transform:rotate(0)}15%{transform:rotate(-16deg)}32%{transform:rotate(8deg)}50%{transform:rotate(-16deg)}68%{transform:rotate(8deg)}84%{transform:rotate(-10deg)}100%{transform:rotate(0)}}
+@keyframes lpTalkA{0%{opacity:1}50%{opacity:0}}@keyframes lpTalkB{0%{opacity:0}50%{opacity:1}}
 @keyframes lpLive{0%{box-shadow:0 0 0 0 rgba(242,98,10,.6)}70%{box-shadow:0 0 0 8px rgba(242,98,10,0)}100%{box-shadow:0 0 0 0 rgba(242,98,10,0)}}
 @media (max-width:720px){#loopi .lp-fab{width:170px;height:122px}#loopi .lp-peek{height:108px}#loopi .lp-dock{height:42px}#loopi .lp-dock b{font-size:13px}}
-@media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fabbot{height:66px}#loopi[data-idle="work"] .lp-fabbot{height:60px}#loopi[data-idle="think"] .lp-fabbot{height:72px}#loopi[data-idle="eureka"] .lp-fabbot{height:78px}#loopi .lp-fab .lp-halo{width:34px}#loopi .lp-say2{display:none}
+@media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fabbot{height:66px}#loopi .lp-fab .lp-rig{height:68px}#loopi[data-idle="work"] .lp-fabbot{height:60px}#loopi[data-idle="think"] .lp-fabbot{height:72px}#loopi[data-idle="eureka"] .lp-fabbot{height:78px}#loopi .lp-fab .lp-halo{width:34px}#loopi .lp-say2{display:none}
  #loopi .lp-panel{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-width:none;height:min(86vh,680px)}}
 @media (prefers-reduced-motion:reduce){#loopi *,#loopi,.lp-spot,.lp-fly,.lp-flytip{animation:none!important;transition:none!important}}
 `;
@@ -337,12 +374,12 @@ const HALO=`<svg class="lp-halo" viewBox="0 0 120 50" aria-hidden="true"><defs><
 function build(){
   if(L.built)return;L.built=true;
   const st=document.createElement("style");st.id="loopi-css";st.textContent=CSS;document.head.appendChild(st);
-  const r=document.createElement("div");r.id="loopi";r.className="lp-root";r.dataset.mood="joy";r.hidden=true;
-  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi" title="Clic para preguntar · arrastra para moverlo"><span class="lp-peek"><span class="lp-fabin"><span class="lp-look">${HALO}<img class="lp-fabbot" src="${IMG.jump}" alt=""><span class="lp-fabcloud" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-fabburst" aria-hidden="true">${"<i></i>".repeat(6)}</span></span></span></span><span class="lp-dock"><i class="lp-live" aria-hidden="true"></i><b>¿Dudas? Pregúntame</b></span></button>
+  const r=document.createElement("div");r.id="loopi";r.className="lp-root";r.dataset.mood="joy";r.dataset.idle="rig";r.dataset.pose="rig";r.hidden=true;
+  r.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="lpe" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg><button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi" title="Clic para preguntar · arrastra para moverlo"><span class="lp-peek"><span class="lp-fabin"><span class="lp-look">${HALO}${rigHTML()}<img class="lp-fabbot" src="${IMG.jump}" alt=""><span class="lp-fabcloud" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-fabburst" aria-hidden="true">${"<i></i>".repeat(6)}</span></span></span></span><span class="lp-dock"><i class="lp-live" aria-hidden="true"></i><b>¿Dudas? Pregúntame</b></span></button>
    <button type="button" class="lp-say2" tabindex="-1"></button><div class="lp-menu" role="menu" hidden></div>
    <div class="lp-hello" hidden><button type="button" class="lp-hx" aria-label="Cerrar">×</button><b>Hola, soy Loopi.</b><span>Si no encuentras algo o no sabes para qué sirve una sección, pregúntame.</span></div>
    <section class="lp-panel" id="lp-panel" role="dialog" aria-label="Loopi, tu guía en Brandloop" hidden>
-    <header class="lp-stage"><div class="lp-glow" aria-hidden="true"></div><div class="lp-botwrap"><div class="lp-motion">${HALO}<img class="lp-bot" src="${IMG.jump}" alt="Loopi"></div><div class="lp-burst" aria-hidden="true">${"<i></i>".repeat(8)}</div><div class="lp-cloud" aria-hidden="true"><i></i><i></i><i></i></div></div>
+    <header class="lp-stage"><div class="lp-glow" aria-hidden="true"></div><div class="lp-botwrap"><div class="lp-motion">${HALO}${rigHTML()}<img class="lp-bot" src="${IMG.jump}" alt="Loopi"></div><div class="lp-burst" aria-hidden="true">${"<i></i>".repeat(8)}</div><div class="lp-cloud" aria-hidden="true"><i></i><i></i><i></i></div></div>
      <div class="lp-ttl"><h2>Loopi</h2><p class="lp-st" aria-live="polite" data-m="joy">Tu guía en Brandloop</p></div><button class="lp-x" type="button" aria-label="Cerrar la ayuda">×</button></header>
     <div class="lp-log" id="lp-log" aria-live="polite"></div>
     <form class="lp-form" autocomplete="off"><input type="text" id="lp-in" maxlength="300" placeholder="Pregúntame dónde está algo o cómo se hace" aria-label="Tu pregunta para Loopi"><button class="lp-send" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form>
@@ -355,7 +392,7 @@ function build(){
   r.querySelector(".lp-hx").onclick=e=>{e.stopPropagation();hideHello()};
   r.querySelector(".lp-hello").onclick=()=>{hideHello();toggle(true)};
   r.querySelector(".lp-form").onsubmit=e=>{e.preventDefault();const i=document.getElementById("lp-in");const q=i.value.trim();if(!q||L.busy)return;i.value="";ask(q)};
-  r.querySelector("#lp-in").addEventListener("input",e=>{if(!L.busy&&e.target.value.trim().length>2&&L.mood==="joy")setMood("think",1400)});
+  r.querySelector("#lp-in").addEventListener("input",e=>{if(L.busy||L.mood!=="joy")return;const sr=r.querySelector(".lp-stage .lp-rig");if(!sr)return;sr.style.setProperty("--ex","-2px");sr.style.setProperty("--ey","3.5px");face(sr,e.target.value.trim().length>2?"think":"open",1600);clearTimeout(L.typT);L.typT=setTimeout(()=>{sr.style.setProperty("--ex","0px");sr.style.setProperty("--ey","0px")},1600)});
   r.addEventListener("click",e=>{const b=e.target.closest("[data-lp]");if(!b)return;const k=b.dataset.lp,v=b.dataset.v;
     if(k==="go")go(v,b.dataset.sel);else if(k==="topic")showTopic(v,true);else if(k==="stop"){L.ctl&&L.ctl.abort()}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&L.open){toggle(false);setTimeout(()=>r.querySelector(".lp-fab").focus(),260)}});
@@ -365,7 +402,7 @@ function toggle(on){const r=document.getElementById("loopi");if(!r)return;L.open
   f.setAttribute("aria-expanded",String(L.open));r.classList.toggle("is-open",L.open);
   if(L.open){hideHello();hideMenu(true);r.querySelector(".lp-say2").classList.remove("on");p.hidden=false;requestAnimationFrame(()=>p.classList.add("in"));if(!L.msgs.length)greet();paint();setTimeout(()=>{const i=document.getElementById("lp-in");if(i&&matchMedia("(pointer:fine)").matches)i.focus()},180)}
   else{p.classList.remove("in");setTimeout(()=>{if(!L.open)p.hidden=true},220)}}
-function greet(){const st=screenTopic();L.msgs.push({who:"l",kind:"hi",topic:st?st.id:null});setMood("jump",1600)}
+function greet(){const st=screenTopic();L.msgs.push({who:"l",kind:"hi",topic:st?st.id:null});setMood("jump",1600);setTimeout(()=>wave(document.querySelector("#loopi .lp-stage .lp-rig")),200)}
 
 function topicCard(t,opts){opts=opts||{};const w=t.v?where(t.v):null;
   let h=`<div class="lp-card">${opts.head===false?"":`<b class="lp-ct">${E(t.t)}</b>`}<p>${E(t.a)}</p>`;
@@ -407,7 +444,7 @@ function paint(){const log=document.getElementById("lp-log");if(!log)return;cons
 
 /* ---------- responder ---------- */
 function swap(old,msg){const i=L.msgs.indexOf(old);if(i>=0)L.msgs.splice(i,1,msg);else L.msgs.push(msg)}
-function finish(old,msg,mood){swap(old,msg);L.busy=false;setMood(mood,2800);paint()}
+function finish(old,msg,mood){swap(old,msg);L.busy=false;L.talk=mood==="eureka";setMood(mood,2400);paint()}
 async function steps(fast){const prog={who:"l",kind:"prog",step:0};L.busy=true;L.msgs.push(prog);setMood("search");paint();
   await wait(calm()?150:fast?520:700);prog.step=1;paintProg(prog);setMood("think");await wait(calm()?150:fast?440:620);return prog}
 async function showTopic(id,fromChip){const t=T.find(x=>x.id===id);if(!t||L.busy)return;if(fromChip)L.msgs.push({who:"u",text:t.t});
@@ -475,29 +512,43 @@ async function go(v,sel){
   setMood("joy")}
 
 /* ---------- Loopi nunca se queda quieto: hace cosas mientras espera ---------- */
-const IDLE=[["work",5200],["jump",2600],["think",4600],["eureka",3000],["jump",2400],["work",4200],["think",3600]];
+const IDLE=[["rig",7000],["work",3600],["rig",6500],["think",3400],["rig",6000],["eureka",2600]];
 const LINES=["¿Buscas algo? Pregúntame","Te llevo a cualquier sección","Sé cómo se aprueba un post","Pregúntame qué hay de nuevo"];
-function setFab(p){const r=document.getElementById("loopi");if(!r)return;r.dataset.idle=p;const im=r.querySelector(".lp-fabbot");if(im&&!im.src.endsWith(IMG[p])){im.classList.remove("lp-pop");void im.offsetWidth;im.src=IMG[p];im.classList.add("lp-pop")}}
+function setFab(p){const r=document.getElementById("loopi");if(!r)return;if(p==="jump")p="rig";const was=r.dataset.idle;r.dataset.idle=p;const fr=r.querySelector(".lp-fab .lp-rig");if(p==="rig"){if(was!=="rig"&&fr){fr.classList.remove("lp-pop");void fr.offsetWidth;fr.classList.add("lp-pop")}return}const im=r.querySelector(".lp-fabbot");if(im&&!im.src.endsWith(IMG[p])){im.classList.remove("lp-pop");void im.offsetWidth;im.src=IMG[p];im.classList.add("lp-pop")}}
 function say2(t,topic,ms){const b=document.querySelector("#loopi .lp-say2");if(!b||L.menuOn)return;b.textContent=t;b.dataset.topic=topic||"";b.classList.add("on");clearTimeout(L.sayT);L.sayT=setTimeout(()=>b.classList.remove("on"),ms||3800)}
 function idleStart(){if(L.idleT)return;let i=0,n=0;
   const step=()=>{const r=document.getElementById("loopi");if(!r||r.hidden||L.open||document.hidden||calm()||L.att||L.drag||L.menuOn){if(r&&!L.open&&!L.att&&!L.drag&&!L.menuOn)setFab("jump");L.idleT=setTimeout(step,1500);return}
     const [p,ms]=IDLE[i%IDLE.length];setFab(p);if(p==="eureka"&&n<3&&i>0&&r.querySelector(".lp-hello").hidden){say2(LINES[n%LINES.length]);n++}i++;L.idleT=setTimeout(step,ms)};
-  L.idleT=setTimeout(step,1600)}
+  L.idleT=setTimeout(step,1600);
+  // gestos pequeños mientras está «vivo»: mira a los lados, saluda, se sorprende, sonríe
+  const fx=()=>{const r=document.getElementById("loopi"),fr=r&&r.querySelector(".lp-fab .lp-rig");
+    if(fr&&!r.hidden&&!L.open&&!L.drag&&!calm()&&r.dataset.idle==="rig"&&!document.hidden){const quiet=Date.now()-(L.lastMove||0)>2500;const k=Math.random();
+      if(quiet&&k<.35){const x=(Math.random()<.5?-1:1)*(3+Math.random()*2.5);fr.style.setProperty("--ex",x.toFixed(1)+"px");fr.style.setProperty("--ey",(Math.random()*2-1).toFixed(1)+"px");setTimeout(()=>{if(Date.now()-(L.lastMove||0)>2500){fr.style.setProperty("--ex","0px");fr.style.setProperty("--ey","0px")}},1400)}
+      else if(k<.55){face(fr,"happy",1400);wave(fr)}else if(k<.65){face(fr,"wow",700)}else if(k<.8){face(fr,"happy",1200)}}
+    L.fxT=setTimeout(fx,1800+Math.random()*1600)};
+  L.fxT=setTimeout(fx,2400);
+  // parpadeo
+  const blink=()=>{if(!calm()&&!document.hidden){const R=rigs();R.forEach(x=>x.classList.add("blink"));setTimeout(()=>{R.forEach(x=>x.classList.remove("blink"));if(Math.random()<.22)setTimeout(()=>{R.forEach(x=>x.classList.add("blink"));setTimeout(()=>R.forEach(x=>x.classList.remove("blink")),110)},170)},120)}
+    setTimeout(blink,2200+Math.random()*3600)};
+  setTimeout(blink,1800)}
 
 /* ---------- en la esquina: te sigue con la mirada, se deja mover, te ofrece atajos y reacciona cuando cambias de sección ---------- */
 const POS_KEY="bl-loopi-pos";
 function place(r,pos){if(!pos)return;const W=innerWidth,H=innerHeight,fw=196,fh=150;const x=Math.max(8,Math.min(W-fw-8,pos.x)),y=Math.max(8,Math.min(H-fh-8,pos.y));
   r.style.right=x+"px";r.style.bottom=y+"px";r.classList.toggle("lp-left",W-x-fw/2<W/2);r.classList.toggle("lp-down",H-y-fh<360)}
 function interact(r){
+  let sy=scrollY;addEventListener("scroll",()=>{const fr=r.querySelector(".lp-fab .lp-rig");if(!fr||L.open||calm())return;const d=scrollY-sy;sy=scrollY;if(Math.abs(d)<4)return;fr.style.setProperty("--ey",(d>0?3.5:-3.5)+"px");clearTimeout(L.scT);L.scT=setTimeout(()=>fr.style.setProperty("--ey","0px"),500)},{passive:true});
   const fab=r.querySelector(".lp-fab"),look=r.querySelector(".lp-look");
   try{const p=JSON.parse(lg(POS_KEY)||"null");if(p&&innerWidth>720)place(r,p)}catch(e){}
   addEventListener("resize",()=>{try{const p=JSON.parse(lg(POS_KEY)||"null");if(p&&innerWidth>720)place(r,p)}catch(e){}});
   // te sigue con la mirada
   let raf=0,mx=0,my=0;
-  document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;mx=e.clientX;my=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(L.open||L.drag||calm())return;
+  document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;mx=e.clientX;my=e.clientY;L.lastMove=Date.now();if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(L.drag||calm())return;
+    for(const g of rigs()){if(!g.offsetParent)continue;const q=g.getBoundingClientRect();if(!q.width)continue;const ex=mx-(q.left+q.width*.47),ey=my-(q.top+q.height*.25);g.style.setProperty("--ex",(Math.max(-1,Math.min(1,ex/140))*5.5).toFixed(2)+"px");g.style.setProperty("--ey",(Math.max(-1,Math.min(1,ey/140))*3.8).toFixed(2)+"px")}
+    if(L.open)return;
     const b=fab.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height*.35,dx=mx-cx,dy=my-cy,d=Math.hypot(dx,dy);
     const k=Math.min(1,260/Math.max(d,1));look.style.setProperty("--lx",(Math.max(-1,Math.min(1,dx/300))*5*k).toFixed(2)+"px");look.style.setProperty("--ly",(Math.max(-1,Math.min(1,dy/300))*3*k).toFixed(2)+"px");look.style.setProperty("--lr",(Math.max(-1,Math.min(1,dx/260))*9*k).toFixed(2)+"deg");
-    const near=d<170;if(near&&!L.att){L.att=true;setFab("jump");r.classList.add("lp-att")}else if(!near&&d>240&&L.att){L.att=false;r.classList.remove("lp-att")}})},{passive:true});
+    const near=d<170;if(near&&!L.att){L.att=true;setFab("rig");r.classList.add("lp-att");const fr=r.querySelector(".lp-fab .lp-rig");face(fr,"wow",450);setTimeout(()=>{face(fr,"happy",1800);wave(fr)},450)}else if(!near&&d>240&&L.att){L.att=false;r.classList.remove("lp-att")}})},{passive:true});
   // se deja mover a otro lugar
   fab.addEventListener("pointerdown",e=>{if(e.button!==0)return;const b=r.getBoundingClientRect();L.drag={x0:e.clientX,y0:e.clientY,r0:innerWidth-b.right,b0:innerHeight-b.bottom,moved:false,lx:e.clientX};});
   addEventListener("pointermove",e=>{const g=L.drag;if(!g)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;if(!g.moved&&Math.hypot(dx,dy)<7)return;
@@ -522,8 +573,8 @@ function showMenu(){const r=document.getElementById("loopi");if(!r||L.open||L.dr
   const rel=((st&&REL[st.v])||DEF_CHIPS).map(id=>T.find(t=>t.id===id)).filter(t=>t&&avail(t)).slice(0,2);
   const ar='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   m.innerHTML=`<span class="lp-mt">${st?"Estás en "+E(st.t):"¿En qué te ayudo?"}</span>${st?`<button type="button" role="menuitem" data-m="topic" data-v="${E(st.id)}"><span>¿Para qué sirve esta pantalla?</span>${ar}</button>`:""}${rel.map(t=>`<button type="button" role="menuitem" data-m="topic" data-v="${E(t.id)}"><span>${E(t.t)}</span>${ar}</button>`).join("")}<button type="button" role="menuitem" class="lp-mq" data-m="ask"><span>Pregúntame otra cosa</span>${ar}</button>`;
-  L.menuOn=true;r.querySelector(".lp-say2").classList.remove("on");m.hidden=false;requestAnimationFrame(()=>m.classList.add("in"));setFab("jump")}
-function hideMenu(now){const r=document.getElementById("loopi");if(!r)return;const m=r.querySelector(".lp-menu");L.menuOn=false;m.classList.remove("in");if(now)m.hidden=true;else setTimeout(()=>{if(!L.menuOn)m.hidden=true},250)}
+  L.menuOn=true;r.querySelector(".lp-say2").classList.remove("on");m.hidden=false;requestAnimationFrame(()=>m.classList.add("in"));setFab("rig");const fr=r.querySelector(".lp-fab .lp-rig");face(fr,"happy");wave(fr,"cheer")}
+function hideMenu(now){const r=document.getElementById("loopi");if(!r)return;const fr=r.querySelector(".lp-fab .lp-rig");if(L.menuOn&&fr)face(fr,"open");const m=r.querySelector(".lp-menu");L.menuOn=false;m.classList.remove("in");if(now)m.hidden=true;else setTimeout(()=>{if(!L.menuOn)m.hidden=true},250)}
 function onView(){const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;if(L.view===v)return;const first=L.view==null;L.view=v;if(first||L.open||L.seen.has(v)||L.seen.size>=6)return;
   L.seen.add(v);const t=screenTopic();if(!t)return;const r=document.getElementById("loopi");setFab("eureka");land(r);setTimeout(()=>say2(`Estás en «${t.t}». ¿Te cuento?`,t.id,4600),280)}
 
