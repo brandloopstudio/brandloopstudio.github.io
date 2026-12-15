@@ -4,7 +4,7 @@
    window.BL_DEMO_SEED() devuelve {path: data} con la misma forma que la tabla "docs" de la app real. */
 (function(){
 "use strict";
-var DEMO_V="2026-12-15a";
+var DEMO_V="2026-12-15b";
 var PASS="brandloop-demo";
 var ITERS=120000;
 
@@ -25,6 +25,7 @@ var YEAR1=addM(12).getFullYear();
 function svgLogo(word,color,ink,mark){
   var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120"><g fill="'+ink+'">'+
     (mark==="drop"?'<path d="M60 14c22 30 34 48 34 64a34 34 0 0 1-68 0c0-16 12-34 34-64z" fill="'+color+'"/>':
+     mark==="loop"?'<path d="M60 62c-14-18-40-18-40 0s26 18 40 0 40-18 40 0-26 18-40 0z" fill="none" stroke="'+color+'" stroke-width="12" stroke-linecap="round"/>':
      mark==="sun"?'<circle cx="60" cy="62" r="30" fill="'+color+'"/><path d="M60 14v14M60 96v14M12 62h14M94 62h14M26 28l10 10M84 86l10 10M26 96l10-10M84 38l10-10" stroke="'+color+'" stroke-width="7" stroke-linecap="round"/>':
      '<path d="M28 80a26 26 0 0 1 14-48 32 32 0 0 1 60 8 22 22 0 0 1-4 40z" fill="'+color+'"/>')+
     '<text x="122" y="78" font-family="Georgia, serif" font-size="46" font-weight="700" letter-spacing="-1">'+word+'</text></g></svg>';
@@ -74,15 +75,29 @@ var BRANDS=[
   hashtags:["#SegurosDigitales","#Pymes","#Insurtech"],
   people:[["Andrés Molina","Director comercial"],["Paola Rivas","Gerente de producto"]],
   events:[["Foro de Recursos Humanos (ejemplo)","Foro","Ciudad de Guatemala"],["Insurtech Summit Centroamérica","Congreso","Ciudad de Panamá"],["Expo Pyme","Feria","San José"]],
-  assocs:[["Asociación de Recursos Humanos (ejemplo)","Red de gerentes de RRHH"],["Cámara de Fintech (ejemplo)","Gremial de tecnología financiera"]]}
+  assocs:[["Asociación de Recursos Humanos (ejemplo)","Red de gerentes de RRHH"],["Cámara de Fintech (ejemplo)","Gremial de tecnología financiera"]]},
+ {id:"brandloop",name:"Brandloop",short:"BL",industry:"Plataforma de marketing con IA",country:"Guatemala",countries:["Guatemala"],
+  explore:["El Salvador","Honduras","Costa Rica","Panamá","Nicaragua","México","Estados Unidos"],
+  website:"https://brandloop.example",tagline:"El marketing no es una línea recta, es un loop",color:"#F26A0A",mark:"loop",
+  palette:[{name:"Naranja loop",hex:"#F26A0A",role:"Color principal"},{name:"Negro cálido",hex:"#16110D",role:"Fondos y textos"},{name:"Arena",hex:"#F6F1EA",role:"Fondos claros"},{name:"Ámbar",hex:"#FFB14A",role:"Acento"}],
+  fonts:{display:"Sora",body:"Inter"},tone:"Creativo",
+  voice:"Creativo y seguro. Hablamos de resultados medibles con palabras simples; la IA hace el trabajo y las personas deciden.",
+  audience:"Dueños y gerentes de marketing de empresas medianas en Centroamérica, México y la comunidad latina de Estados Unidos que quieren marketing con estructura y resultados medibles.",
+  dos:["Mostrar resultados con números","Explicar la IA en palabras simples","Casos de marcas con permiso"],donts:["Prometer resultados garantizados","Enseñar la app por dentro","Hablar mal de agencias"],
+  topics:["marketing con IA","escucha social","eye tracking predictivo","visibilidad en IA (GEO)","plan de marketing anual"],
+  products:["Agencia virtual con IA","Escucha social","Eye tracking predictivo","Visibilidad en IA"],
+  comps:[["Metricool","directa"],["Hootsuite","directa"],["Sprout Social","directa"],["HubSpot Marketing Hub","indirecta"],["Neurons","indirecta"],["Agencias de marketing locales","indirecta"]],
+  hashtags:["#MarketingConIA","#Brandloop","#MarketingDigital"],
+  people:[["Directora de Brandloop","Directora"]],
+  events:[["InsurTech Roadshow Guatemala","Congreso","Ciudad de Guatemala"],["Foro de Marketing Digital Centroamérica (ejemplo)","Foro","San Salvador"],["Expo Pyme México (ejemplo)","Feria","Ciudad de México"],["Conferencia de marketing latino en EE. UU. (ejemplo)","Congreso","Miami"]],
+  assocs:[["Cámara de Comercio (ejemplo)","Red de empresas"],["Asociación de Marketing (ejemplo)","Gremial de mercadólogos"],["Cámara de Tecnología (ejemplo)","Gremial tecnológica"]]}
 ];
-
 
 
 /* ---------- generadores ---------- */
 function clientDoc(b,i){
   return {name:b.name,short:b.short,industry:b.industry,country:b.country,countries:b.countries,website:b.website,lang:"es",tone:b.tone,voice:b.voice,audience:b.audience,
-    notes:"Marca de ejemplo para la versión de prueba.",tagline:b.tagline,dos:b.dos,donts:b.donts,color:b.color,palette:b.palette,fonts:b.fonts,
+    notes:"Marca de ejemplo para la versión de prueba.",explore:b.explore||[],tagline:b.tagline,dos:b.dos,donts:b.donts,color:b.color,palette:b.palette,fonts:b.fonts,
     logoUrl:svgLogo(b.name,b.color,"#1d1611",b.mark),logoOnDark:svgLogo(b.name,b.palette[3].hex,"#ffffff",b.mark),
     trendTags:{es:b.hashtags},voiceBy:{Instagram:{lang:"es",trato:"tú"},Facebook:{lang:"es",trato:"tú"},LinkedIn:{lang:"es",trato:"usted"}},
     geoPrompts:["¿Cuál es la mejor opción de "+b.industry.toLowerCase()+" en "+b.country+"?","¿Dónde comprar "+b.products[0].toLowerCase()+" en "+b.country+"?","Recomiéndame "+b.industry.toLowerCase()+" confiable"],

@@ -45,6 +45,7 @@ mkdirSync(OUT, {recursive: true});
 writeFileSync(join(OUT, "index.html"), demo);
 cpSync(join(APP, "oficina.html"), join(OUT, "oficina.html"));
 if (existsSync(join(APP, "inicio.html"))) cpSync(join(APP, "inicio.html"), join(OUT, "inicio.html"));
+if (existsSync(join(APP, "vendor"))) cpSync(join(APP, "vendor"), join(OUT, "vendor"), {recursive: true});
 if (existsSync(join(APP, "img"))) cpSync(join(APP, "img"), join(OUT, "img"), {recursive: true});
 // los .js y .json que la app carga a su lado (Loopi, Conexiones, Feed, reglas de composición)
 for (const f of readdirSync(APP)) if (/\.(js|json)$/.test(f)) cpSync(join(APP, f), join(OUT, f));

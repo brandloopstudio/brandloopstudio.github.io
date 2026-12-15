@@ -1563,6 +1563,9 @@ html.of-open,html.of-open body{overflow:hidden}
 .sm-t b{font-size:28px;line-height:1}.sm-t span{font-size:13px;color:var(--muted)}.sm-t i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--bc);margin-top:6px;display:inline-flex;gap:4px;align-items:center}.sm-t i svg{width:14px;height:14px}
 @media(max-width:900px){.sm-head{grid-template-columns:1fr}}
 .cal-g .cal-t{font-size:24px;letter-spacing:-.015em}
+.lq-head h1{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em}.lq-head .sub{color:var(--muted);margin-top:6px}
+.lq-chips{display:flex;flex-wrap:wrap;gap:8px}.lq-chips button{border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;font-size:13.5px;padding:8px 14px;border-radius:999px;cursor:pointer}.lq-chips button:hover{border-color:var(--accent);color:var(--accent)}
+.loopi-slot{height:calc(100vh - 290px);min-height:520px;border-radius:26px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a3a0a"/><stop offset=".55" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs></svg>
@@ -1909,6 +1912,7 @@ function planCheck(){
   window.BL_FN("bl-intake",{mode:"estado",cid}).then(r=>{if(r&&r.pendiente&&S.cid===cid&&!S.gate)planGate(cid)}).catch(()=>{});
 }
 function render(){
+  if(window.loopiUndock)loopiUndock();
   if(S.view==='feed'){S.view='posts';S.postView='feed'}
   if(V.user)blSessTouch();
   planCheck();
@@ -1945,7 +1949,7 @@ window.BLHome={
   data(){const c=client();if(!c)return null;const fmt=n=>Number(n).toLocaleString("es-GT");
     const today=todayStr();
     const brands=(S.clients||[]).filter(k=>!S.meet||k.id===S.meet).map(k=>{const lf=logoFor(k,false);const ev=k.id===c.id?(S.events||[]).filter(e=>e.date&&e.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]:null;
-      return {id:k.id,name:k.name,industry:k.industry||"",palette:brandPal(k),color:(brandPal(k)[0]||{}).hex,fonts:k.fonts||null,countries:ctryList(k),tagline:k.tagline||"",voice:"",logo:lf?lf.url:"",hashtags:k.hashtags||[],
+      return {id:k.id,name:k.name,industry:k.industry||"",palette:brandPal(k),color:(brandPal(k)[0]||{}).hex,fonts:k.fonts||null,countries:ctryList(k),explore:k.explore||[],tagline:k.tagline||"",voice:"",logo:lf?lf.url:"",hashtags:k.hashtags||[],
         goal:k.id===c.id?[planPct()+" %","del plan del trimestre"]:["—","plan del trimestre"],
         ev:ev?[ev.name,[ev.city,ev.country].filter(Boolean).join(", "),Math.max(0,Math.round((Date.parse(ev.date)-Date.parse(today))/864e5))]:["Sin eventos próximos","",0]}});
     const posts=(S.posts||[]).map(p=>({id:p.id,title:p.title||"Pieza",status:p.status,format:p.format||"",channel:p.channel||"Instagram",variants:p.variants||[],date:p.date||"",time:p.time||"",ago:p.date?fmtD(p.date):""}));
@@ -4372,7 +4376,12 @@ function viewAgents(c){
   ${card("trends","Investigación semanal","Cada lunes actualiza tendencias del mercado, tendencias en redes, hashtags y el mapa de competencia.","Ver tendencias",'data-act="view" data-v="trends:sector"',`<p class="hint">Última actualización: ${S.trends.length?esc(fmtTs(Math.max(...S.trends.map(t=>t.updatedAt||0)))):"pendiente"}</p>`)}
   </div>`;
 }
-function viewLoop(c){return `<section class="greet"><div class="hello"><h1>Pregúntale a ${esc(botName())}</h1><p class="sub">${S.mascot?esc(botName())+" es el robot de "+esc(c.name)+": conoce tu marca, tu plan y tus resultados.":"Tu asistente de IA para "+esc(c.name)+"."} Pídele ideas, que te explique un número o que te deje una pieza lista en la parrilla.${ofAdm()?"":" Hasta "+ASK_LIMIT+" preguntas al día."}</p></div></section><div class="loopwide">${chatPanel(c)}</div>`}
+function viewLoop(c){
+  if(!window.loopiAsk)return `<section class="greet"><div class="hello"><h1>Pregúntale a ${esc(botName())}</h1></div></section><div class="loopwide">${chatPanel(c)}</div>`;
+  const Q=["¿Dónde apruebo una pieza?","¿Dónde veo a mi competencia?","¿Cómo veo mis piezas en el feed?","¿Qué es el eye tracking predictivo?","¿Qué dicen de mi marca en redes?","¿Dónde está el plan 2027?","¿Cómo encargo un trabajo a un agente?","¿Cómo conecto Instagram?","¿Las IA recomiendan mi marca?","¿Qué es share of voice?"];
+  return `<section class="lq-head"><div><h1>Pregúntale a Loopi</h1><p class="sub">Pregúntale dónde está algo o cómo se hace. Si es una sección, te lleva y te la señala.</p></div></section>
+  <div class="lq-chips" role="group" aria-label="Preguntas frecuentes">${Q.map(q=>`<button type="button" data-act="loopiQ" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+  <div id="loopi-slot" class="loopi-slot"></div>`}
 
 /* ---------- IA Search (GEO) ---------- */
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
@@ -7568,6 +7577,7 @@ const A={
   actSeen:()=>{lsSet("bl-act-seen-"+(V.user.uname||""),String(Date.now()));render()},
   actAllOpen:()=>{S.actAllOpen=!S.actAllOpen;render()},
   officeVis:()=>officeToggle(),
+  loopiQ:b=>{if(window.loopiAsk)loopiAsk(b.dataset.q)},
   bellMenu:()=>{S.bellOpen=!S.bellOpen;render()},
   bellGo:b=>{S.bellOpen=false;b.dataset.to==='act'?A.actGo():A.pendingPosts()},
   actGo:()=>{S.view="home";S.actAllOpen=true;render();setTimeout(()=>{const el=document.querySelector(".act");if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},50)},

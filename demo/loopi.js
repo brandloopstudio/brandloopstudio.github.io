@@ -30,6 +30,7 @@ const T=[
  {id:"geo",v:"geo",t:"Visibilidad en IA: ¿las IA te recomiendan?",k:"ia search visibilidad chatgpt gemini claude perplexity recomiendan aparezco buscadores ia geo",a:"Mide si ChatGPT, Gemini y Claude recomiendan tu marca cuando alguien pregunta por tu categoría, y en qué lugar sale tu competencia. Se mide sola cada 15 días y también puedes tocar «Medir en las IA ahora»."},
  {id:"cal",v:"cal",sel:'.top .tb[data-v="cal"]',t:"Calendario del mes",k:"calendario mes que sale cada dia programado publicaciones fechas agenda",a:"Muestra qué se publica cada día del mes. Pasa el cursor sobre una pieza para verla sin entrar. Desde cualquier pantalla tienes el botón «Calendario» arriba a la derecha."},
  {id:"wish",v:"wish",t:"Contenidos del próximo mes",k:"contenidos proximo mes deseos ideas pedir temas fechas productos ejemplos que quiero publicar",a:"Aquí cuentas qué quieres que se publique el próximo mes: temas, fechas importantes, productos que quieres empujar o ejemplos que te gustan. El equipo lo usa para armar la parrilla."},
+ {id:"feed",v:"feed",t:"Vista del feed",k:"feed grid cuadricula perfil como se ve instagram facebook linkedin vista previa",a:"Muestra cómo se verán tus piezas en el perfil de Instagram, Facebook y LinkedIn, una junto a otra, antes de publicarlas."},
  {id:"posts",v:"posts",t:"Parrilla diaria",k:"parrilla posts piezas publicaciones contenido diario carrusel textos artes copy",a:"Es el detalle pieza por pieza: textos, artes y fecha de cada publicación. Aquí apruebas, pides cambios o creas piezas nuevas con IA."},
  {id:"pauta",v:"pauta",t:"Estrategia de pauta",k:"estrategia pauta que pautar anuncios pagados decidir competencia pauta",a:"Qué conviene pautar, qué pauta la competencia y qué no pautar, con la razón de cada decisión."},
  {id:"ads",v:"ads",t:"Pauta",k:"pauta anuncios meta facebook ads campañas pagadas inversion gasto presupuesto pausar",a:"Las campañas pagadas en Meta: cuánto se invierte y qué rinde. Se leen el gasto y los resultados reales, y puedes pausar o activar campañas desde aquí."},
@@ -144,6 +145,17 @@ function paintMood(){const r=document.getElementById("loopi");if(!r)return;const
 
 /* ---------- pantalla ---------- */
 const CSS=`
+#loopi.lp-docked .lp-fab,#loopi.lp-docked .lp-say2,#loopi.lp-docked .lp-hello,#loopi.lp-docked .lp-menu{display:none!important}
+#loopi.lp-docked .lp-panel{max-width:none!important;max-height:none!important;display:grid!important;grid-template-columns:minmax(260px,36%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;transform:none!important;opacity:1!important;border-radius:26px;overflow:hidden}
+#loopi.lp-docked .lp-panel .lp-stage{grid-row:1/3;grid-column:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;height:auto!important;padding:30px!important}
+#loopi.lp-docked .lp-panel .lp-botwrap{position:relative!important;left:auto!important;bottom:auto!important;scale:1.9;margin:40px 0 40px}
+#loopi.lp-docked .lp-panel .lp-ttl{text-align:center}#loopi.lp-docked .lp-panel .lp-ttl h2{font-size:30px}#loopi.lp-docked .lp-panel .lp-st{font-size:15px}
+#loopi.lp-docked .lp-panel .lp-x{display:none}
+#loopi.lp-docked .lp-panel .lp-log{grid-column:2;grid-row:1;max-height:none!important;height:auto!important;padding:22px 26px;font-size:15px}
+#loopi.lp-docked .lp-panel .lp-form{grid-column:2;grid-row:2;padding:14px 22px 20px}
+#loopi.lp-docked .lp-panel #lp-in{font-size:16px;padding:14px 16px}
+@media(max-width:760px){#loopi.lp-docked .lp-panel{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}#loopi.lp-docked .lp-panel .lp-stage{grid-row:1;padding:16px;flex-direction:row}#loopi.lp-docked .lp-panel .lp-botwrap{scale:1;margin:0}#loopi.lp-docked .lp-panel .lp-log,#loopi.lp-docked .lp-panel .lp-form{grid-column:1}#loopi.lp-docked .lp-panel .lp-log{grid-row:2}#loopi.lp-docked .lp-panel .lp-form{grid-row:3}}
+
 #loopi{--lp-o:#F2620A;--lp-o2:#FF9A3D;--lp-g:#FFB800;--lp-ob:#1F121C;--lp-cream:linear-gradient(160deg,#FFF6EE 0%,#FFE3C9 58%,#FFCB9A 100%);--lp-ease:cubic-bezier(.22,1,.36,1);position:fixed;right:max(22px,env(safe-area-inset-right,0px));bottom:max(22px,env(safe-area-inset-bottom,0px));z-index:95;font-family:var(--body,system-ui)}
 :root[data-theme="dark"] #loopi{--lp-cream:linear-gradient(160deg,#2B1B13 0%,#3B2215 55%,#5B2D10 100%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #loopi{--lp-cream:linear-gradient(160deg,#2B1B13 0%,#3B2215 55%,#5B2D10 100%)}}
@@ -393,7 +405,7 @@ function build(){
   r.querySelector(".lp-hello").onclick=()=>{hideHello();toggle(true)};
   r.querySelector(".lp-form").onsubmit=e=>{e.preventDefault();const i=document.getElementById("lp-in");const q=i.value.trim();if(!q||L.busy)return;i.value="";ask(q)};
   r.querySelector("#lp-in").addEventListener("input",e=>{if(L.busy||L.mood!=="joy")return;const sr=r.querySelector(".lp-stage .lp-rig");if(!sr)return;sr.style.setProperty("--ex","-2px");sr.style.setProperty("--ey","3.5px");face(sr,e.target.value.trim().length>2?"think":"open",1600);clearTimeout(L.typT);L.typT=setTimeout(()=>{sr.style.setProperty("--ex","0px");sr.style.setProperty("--ey","0px")},1600)});
-  r.addEventListener("click",e=>{const b=e.target.closest("[data-lp]");if(!b)return;const k=b.dataset.lp,v=b.dataset.v;
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-lp]");if(!b||!b.closest("#loopi,.lp-panel"))return;const k=b.dataset.lp,v=b.dataset.v;
     if(k==="go")go(v,b.dataset.sel);else if(k==="topic")showTopic(v,true);else if(k==="stop"){L.ctl&&L.ctl.abort()}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&L.open){toggle(false);setTimeout(()=>r.querySelector(".lp-fab").focus(),260)}});
 }
@@ -440,7 +452,7 @@ function paint(){const log=document.getElementById("lp-log");if(!log)return;cons
     prev=n}
   [...log.children].forEach(c=>{if(!keep.has(c.dataset.k))c.remove()});
   requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight});
-  const inp=document.getElementById("lp-in");if(inp){inp.disabled=L.busy;document.querySelector("#loopi .lp-send").disabled=L.busy}}
+  const inp=document.getElementById("lp-in");if(inp){inp.disabled=L.busy;const sb=document.querySelector(".lp-panel .lp-send");if(sb)sb.disabled=L.busy}}
 
 /* ---------- responder ---------- */
 function swap(old,msg){const i=L.msgs.indexOf(old);if(i>=0)L.msgs.splice(i,1,msg);else L.msgs.push(msg)}
@@ -454,7 +466,7 @@ async function ask(q){if(L.busy)return;
   L.msgs.push({who:"u",text:q});
   if(/^(gracias|muchas gracias|listo|ok|perfecto|genial|super|vale)\b/.test(nrm(q))&&q.length<40){L.msgs.push({who:"l",kind:"miss",text:"¡Con gusto! Aquí sigo si te surge otra duda.",rel:[]});setMood("jump",1800);paint();return}
   const r=find(q),top=r[0];const prog=await steps(false);
-  if(top&&top.s>=3&&(!r[1]||top.s>=r[1].s*1.15||top.s>=5)){prog.step=2;paintProg(prog);await wait(calm()?0:300);
+  if(top&&top.s>=3&&(!r[1]||top.s>=r[1].s*1.15||top.s>=5||/^(donde|en donde|como llego|llevame|en que parte|ensename|muestrame)\b/.test(nrm(q)))){prog.step=2;paintProg(prog);await wait(calm()?0:300);
     finish(prog,{who:"l",kind:"topic",topic:top.t.id,rel:r.slice(1,3).filter(x=>x.s>=2).map(x=>x.t.id)},"eureka");return}
   const rel=r.slice(0,3).filter(x=>x.s>=1.5).map(x=>x.t.id);
   if(typeof S==="undefined"||!S.sample||S.sampleOff||helpLeft()<=0){
@@ -585,9 +597,21 @@ function sync(){
   const show=!!c&&!S.gate&&!S.tour&&!S.uiTour;
   r.hidden=!show;if(!show){if(L.open)toggle(false);return}
   if(L.cid!==S.cid){L.cid=S.cid;L.msgs=[];if(L.ctl)L.ctl.abort()}
-  onView();
+  dockSync();onView();
   if(!L.shown){L.shown=true;idleStart();if(!lg("bl-loopi-hello"))setTimeout(()=>{const h=r.querySelector(".lp-hello");if(h&&!L.open){h.hidden=false;setTimeout(hideHello,7000)}},1800)}
 }
+
+/* ---------- Pregúntale a Loop: el panel de Loopi en grande, encima de su lugar en la página ---------- */
+const DK={raf:0};
+function dockPlace(){const slot=document.getElementById("loopi-slot"),r=document.getElementById("loopi"),p=r&&r.querySelector(".lp-panel");if(!slot||!p||!r.classList.contains("lp-docked")){DK.raf=0;return}
+  const b=slot.getBoundingClientRect();Object.assign(p.style,{position:"fixed",left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px",right:"auto",bottom:"auto"});DK.raf=requestAnimationFrame(dockPlace)}
+function dockSync(){const slot=document.getElementById("loopi-slot"),r=document.getElementById("loopi");if(!r)return;const p=r.querySelector(".lp-panel");if(!p)return;
+  if(slot){if(!r.classList.contains("lp-docked")){r.classList.add("lp-docked");p.classList.add("docked")}
+    if(!L.open){L.open=true;r.classList.add("is-open");p.hidden=false;p.classList.add("in");if(!L.msgs.length)greet();paint()}
+    if(!DK.raf)dockPlace()}
+  else if(r.classList.contains("lp-docked")){r.classList.remove("lp-docked");p.classList.remove("docked");["position","left","top","width","height","right","bottom"].forEach(k=>p.style[k]="");L.open=false;r.classList.remove("is-open");p.classList.remove("in");p.hidden=true}}
+window.loopiUndock=()=>{};
+window.loopiAsk=q=>{build();if(!document.querySelector("#loopi.lp-docked"))toggle(true);ask(String(q))};
 window.loopiSync=sync;
 window.loopiGuide=()=>T.filter(t=>t.v&&avail(t)&&!/^¿/.test(t.t)).map(t=>{const w=where(t.v);return w&&w.ok?`- ${t.t} (${crumb(w)})`:null}).filter(Boolean).join("\n");
 window.loopiOpen=q=>{build();toggle(true);if(q)ask(String(q))};
