@@ -115,7 +115,7 @@ const crumb=w=>w.g===w.l||w.g==="Menú"?`Menú › ${w.l}`:`Menú › ${w.g} ›
 function screenTopic(){const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;return T.find(t=>t.v===v&&avail(t)&&!/^¿/.test(t.t))||null}
 
 /* ---------- estado ---------- */
-const L={open:false,msgs:[],mood:"joy",busy:false,cid:null,ctl:null,live:"",moodT:0,built:false,shown:false};
+const L={seen:new Set(),view:null,att:false,drag:null,dragged:false,menuT:0,msgs:[],mood:"joy",busy:false,cid:null,ctl:null,live:"",moodT:0,built:false,shown:false};
 const E=s=>(typeof esc==="function"?esc(s):String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
 const lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ls=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -144,7 +144,7 @@ body:has(#apbar) #loopi{right:330px}
 #loopi .lp-fab{position:relative;width:84px;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
 #loopi .lp-fab:focus-visible{outline:2px solid var(--lp-o);outline-offset:4px;border-radius:20px}
 #loopi .lp-fabin{display:flex;flex-direction:column;align-items:center;animation:lpFloat 4.2s ease-in-out infinite;transform-origin:50% 100%;transition:transform .4s var(--lp-ease)}
-#loopi .lp-fab:hover .lp-fabin{animation:lpWave .9s cubic-bezier(.3,1.3,.5,1)}
+
 #loopi.is-open .lp-fabin{animation:none;transform:scale(.9)}
 #loopi .lp-fab{width:104px;height:118px;justify-content:flex-end}
 #loopi .lp-fabin{position:relative}
@@ -158,7 +158,26 @@ body:has(#apbar) #loopi{right:330px}
 #loopi[data-idle="think"] .lp-fabin{animation:lpRock 1.8s ease-in-out infinite}
 #loopi[data-idle="jump"] .lp-fabin{animation:lpJump .75s cubic-bezier(.3,1.4,.5,1) 2}
 #loopi[data-idle="eureka"] .lp-fabin{animation:lpHop .6s cubic-bezier(.3,1.5,.5,1)}
-#loopi .lp-fab:hover .lp-fabin{animation:lpWave .9s cubic-bezier(.3,1.3,.5,1)!important}
+
+#loopi .lp-look{display:flex;flex-direction:column;align-items:center;transform:translate(var(--lx,0),var(--ly,0)) rotate(var(--lr,0deg));transform-origin:50% 100%;transition:transform .35s var(--lp-ease)}
+#loopi .lp-fab{touch-action:none;cursor:grab}
+#loopi.lp-dragging .lp-fab{cursor:grabbing}#loopi.lp-dragging .lp-look{transition:transform .08s linear}
+#loopi.lp-dragging .lp-fabin{animation:none!important;transform:translateY(-10px) scale(1.08)}
+#loopi.lp-dragging .lp-floor{transform:scale(.55);opacity:.4;animation:none}
+#loopi.lp-land .lp-fabin{animation:lpLand .55s cubic-bezier(.3,1.5,.5,1)!important}
+#loopi.lp-att .lp-fabin{animation:lpJump .75s cubic-bezier(.3,1.4,.5,1) 1}
+@keyframes lpLand{0%{transform:translateY(-10px) scale(1.06)}45%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
+#loopi .lp-menu{position:absolute;right:96px;bottom:18px;width:236px;background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:20px 20px 6px 20px;box-shadow:0 22px 50px -16px rgba(20,12,8,.42);padding:12px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateX(10px) scale(.95);filter:blur(4px);transform-origin:100% 100%;transition:opacity .3s var(--lp-ease),transform .35s var(--lp-ease),filter .3s var(--lp-ease)}
+#loopi .lp-menu.in{opacity:1;transform:none;filter:none}#loopi .lp-menu[hidden]{display:none}
+#loopi .lp-menu b{font-family:var(--display,inherit);font-size:14px;font-weight:600;padding:2px 4px 4px}
+#loopi .lp-menu button{text-align:left;border:1px solid var(--line);background:var(--inner,#f4f5f8);color:var(--fg);font-size:13px;font-weight:500;padding:8px 11px;border-radius:12px;cursor:pointer;transition:background .2s,border-color .2s,transform .25s var(--lp-ease)}
+#loopi .lp-menu button:hover{background:var(--accent-soft,#fff0e4);border-color:rgba(242,98,10,.45);transform:translateX(-2px)}
+#loopi .lp-menu .lp-mq{background:var(--lp-o);border-color:var(--lp-o);color:#fff;font-weight:600}#loopi .lp-menu .lp-mq:hover{background:#e0560a}
+#loopi .lp-mh{font-size:11.5px;color:var(--muted);text-align:center;padding-top:2px}
+#loopi.lp-left .lp-menu{right:auto;left:96px;border-radius:20px 20px 20px 6px;transform-origin:0 100%}
+#loopi.lp-left .lp-say2{right:auto;left:calc(100% - 4px);border-radius:999px 999px 999px 4px}
+#loopi.lp-left .lp-panel,#loopi.lp-left .lp-hello{right:auto;left:0}
+#loopi.lp-down .lp-panel,#loopi.lp-down .lp-hello{bottom:auto;top:122px}#loopi.lp-down .lp-menu{bottom:auto;top:10px}
 #loopi .lp-fabcloud{position:absolute;right:-8px;top:2px;display:flex;gap:3px;padding:5px 7px;border-radius:999px;background:var(--panel,#fff);box-shadow:0 4px 12px -4px rgba(60,20,0,.35);opacity:0;transform:translateY(5px) scale(.7);transition:opacity .3s var(--lp-ease),transform .3s var(--lp-ease)}
 #loopi .lp-fabcloud i{width:5px;height:5px;border-radius:50%;background:var(--lp-o);animation:lpDot 1.1s ease-in-out infinite}#loopi .lp-fabcloud i:nth-child(2){animation-delay:.15s}#loopi .lp-fabcloud i:nth-child(3){animation-delay:.3s}
 #loopi[data-idle="think"] .lp-fabcloud{opacity:1;transform:none}
@@ -167,17 +186,15 @@ body:has(#apbar) #loopi{right:330px}
 #loopi .lp-fabburst i:nth-child(even){background:var(--lp-o2);border-radius:50%}
 #loopi[data-idle="eureka"] .lp-fabburst i{animation:lpBurstS .9s var(--lp-ease) .15s forwards}
 #loopi .lp-fabburst i:nth-child(1){--a:-150deg}#loopi .lp-fabburst i:nth-child(2){--a:-90deg}#loopi .lp-fabburst i:nth-child(3){--a:-30deg}#loopi .lp-fabburst i:nth-child(4){--a:30deg}#loopi .lp-fabburst i:nth-child(5){--a:90deg}#loopi .lp-fabburst i:nth-child(6){--a:150deg}
-#loopi .lp-say2{position:absolute;right:calc(100% - 4px);top:22px;white-space:nowrap;background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px 999px 4px 999px;box-shadow:0 10px 26px -10px rgba(20,12,8,.4);opacity:0;transform:translateX(8px) scale(.92);filter:blur(3px);transition:opacity .35s var(--lp-ease),transform .35s var(--lp-ease),filter .35s var(--lp-ease);pointer-events:none}
-#loopi .lp-say2.on{opacity:1;transform:none;filter:none}
-#loopi .lp-fab:hover~.lp-say2,#loopi.is-open .lp-say2{opacity:0}
+#loopi .lp-say2{position:absolute;right:96px;bottom:62px;cursor:pointer;font-family:inherit;white-space:nowrap;background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px 999px 4px 999px;box-shadow:0 10px 26px -10px rgba(20,12,8,.4);opacity:0;transform:translateX(8px) scale(.92);filter:blur(3px);transition:opacity .35s var(--lp-ease),transform .35s var(--lp-ease),filter .35s var(--lp-ease);pointer-events:none}
+#loopi .lp-say2.on{opacity:1;transform:none;filter:none;pointer-events:auto}
+#loopi .lp-say2:hover{border-color:rgba(242,98,10,.5)}
+#loopi.is-open .lp-say2{opacity:0;pointer-events:none}
 @keyframes lpTypeS{from{translate:0 0}to{translate:0 1.5px}}
 @keyframes lpBurstS{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-44px) scale(1)}}
 @keyframes lpWave{0%{transform:none}25%{transform:rotate(-8deg) translateY(-4px)}55%{transform:rotate(6deg) translateY(-2px)}100%{transform:none}}
 @keyframes lpFloor{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.8);opacity:.6}}
 #loopi .lp-halo{overflow:visible;filter:drop-shadow(0 0 5px rgba(255,140,30,.65))}
-#loopi .lp-tip{position:absolute;right:calc(100% + 6px);top:58%;white-space:nowrap;background:var(--ink,#15171d);color:var(--on-ink,#fff);font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:var(--shadow);opacity:0;transform:translate(10px,-50%);filter:blur(3px);transition:opacity .3s var(--lp-ease),transform .3s var(--lp-ease),filter .3s var(--lp-ease);pointer-events:none}
-#loopi .lp-fab:hover .lp-tip,#loopi .lp-fab:focus-visible .lp-tip{opacity:1;transform:translate(0,-50%);filter:none}
-#loopi.is-open .lp-tip{display:none}
 #loopi .lp-hello{position:absolute;right:6px;bottom:124px;width:262px;background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:20px 20px 6px 20px;box-shadow:0 18px 44px -14px rgba(20,12,8,.35);padding:14px 34px 14px 16px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.45;cursor:pointer;animation:lpIn .5s var(--lp-ease) both}
 #loopi .lp-hello[hidden]{display:none}
 #loopi .lp-hello b{font-family:var(--display,inherit);font-size:15px;font-weight:600}
@@ -280,7 +297,7 @@ body:has(#apbar) #loopi{right:330px}
 @keyframes lpIn{0%{opacity:0;transform:translateY(10px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes lpDot{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-5px);opacity:1}}
 @media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fab{width:86px;height:100px}#loopi .lp-fabbot{height:66px}#loopi[data-idle="work"] .lp-fabbot{height:60px}#loopi[data-idle="think"] .lp-fabbot{height:72px}#loopi[data-idle="eureka"] .lp-fabbot{height:78px}#loopi .lp-fab .lp-halo{width:34px}#loopi .lp-say2{display:none}
- #loopi .lp-panel{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-width:none;height:min(86vh,680px)}#loopi .lp-tip{display:none}}
+ #loopi .lp-panel{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-width:none;height:min(86vh,680px)}}
 @media (prefers-reduced-motion:reduce){#loopi *,#loopi,.lp-spot,.lp-fly,.lp-flytip{animation:none!important;transition:none!important}}
 `;
 const HALO=`<svg class="lp-halo" viewBox="0 0 120 50" aria-hidden="true"><defs><linearGradient id="lpg" x1="0" x2="1"><stop offset="0" stop-color="#FF7A1A"/><stop offset=".55" stop-color="#FFB24A"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient><filter id="lpf" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path filter="url(#lpf)" d="M60 25C50 12 30 8 20 16 10 24 16 38 30 37 42 36 52 30 60 25 68 20 78 14 90 13 104 12 110 26 100 34 90 42 70 38 60 25Z" fill="none" stroke="url(#lpg)" stroke-width="5.5" stroke-linecap="round"/></svg>`;
@@ -288,7 +305,8 @@ function build(){
   if(L.built)return;L.built=true;
   const st=document.createElement("style");st.id="loopi-css";st.textContent=CSS;document.head.appendChild(st);
   const r=document.createElement("div");r.id="loopi";r.className="lp-root";r.dataset.mood="joy";r.hidden=true;
-  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi"><span class="lp-fabin">${HALO}<img class="lp-fabbot" src="${IMG.jump}" alt=""><span class="lp-fabcloud" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-fabburst" aria-hidden="true">${"<i></i>".repeat(6)}</span></span><span class="lp-floor" aria-hidden="true"></span><span class="lp-say2" aria-hidden="true"></span><span class="lp-tip" aria-hidden="true">¿Dudas? Pregúntame</span></button>
+  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi"><span class="lp-fabin"><span class="lp-look">${HALO}<img class="lp-fabbot" src="${IMG.jump}" alt=""><span class="lp-fabcloud" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-fabburst" aria-hidden="true">${"<i></i>".repeat(6)}</span></span></span><span class="lp-floor" aria-hidden="true"></span></button>
+   <button type="button" class="lp-say2" tabindex="-1"></button><div class="lp-menu" role="menu" hidden></div>
    <div class="lp-hello" hidden><button type="button" class="lp-hx" aria-label="Cerrar">×</button><b>Hola, soy Loopi.</b><span>Si no encuentras algo o no sabes para qué sirve una sección, pregúntame.</span></div>
    <section class="lp-panel" id="lp-panel" role="dialog" aria-label="Loopi, tu guía en Brandloop" hidden>
     <header class="lp-stage"><div class="lp-glow" aria-hidden="true"></div><div class="lp-botwrap"><div class="lp-motion">${HALO}<img class="lp-bot" src="${IMG.joy}" alt="Loopi"></div><div class="lp-burst" aria-hidden="true">${"<i></i>".repeat(8)}</div><div class="lp-cloud" aria-hidden="true"><i></i><i></i><i></i></div></div>
@@ -298,7 +316,8 @@ function build(){
    </section>`;
   document.body.appendChild(r);
   Object.values(IMG).forEach(u=>{const i=new Image();i.src=u});
-  r.querySelector(".lp-fab").onclick=()=>toggle();
+  r.querySelector(".lp-fab").onclick=()=>{if(L.dragged){L.dragged=false;return}hideMenu(true);toggle()};
+  interact(r);
   r.querySelector(".lp-x").onclick=()=>toggle(false);
   r.querySelector(".lp-hx").onclick=e=>{e.stopPropagation();hideHello()};
   r.querySelector(".lp-hello").onclick=()=>{hideHello();toggle(true)};
@@ -311,7 +330,7 @@ function build(){
 function hideHello(){const h=document.querySelector("#loopi .lp-hello");if(h)h.hidden=true;ls("bl-loopi-hello","1")}
 function toggle(on){const r=document.getElementById("loopi");if(!r)return;L.open=on==null?!L.open:on;const p=r.querySelector(".lp-panel"),f=r.querySelector(".lp-fab");
   f.setAttribute("aria-expanded",String(L.open));r.classList.toggle("is-open",L.open);
-  if(L.open){hideHello();p.hidden=false;requestAnimationFrame(()=>p.classList.add("in"));if(!L.msgs.length)greet();paint();setTimeout(()=>{const i=document.getElementById("lp-in");if(i&&matchMedia("(pointer:fine)").matches)i.focus()},180)}
+  if(L.open){hideHello();hideMenu(true);r.querySelector(".lp-say2").classList.remove("on");p.hidden=false;requestAnimationFrame(()=>p.classList.add("in"));if(!L.msgs.length)greet();paint();setTimeout(()=>{const i=document.getElementById("lp-in");if(i&&matchMedia("(pointer:fine)").matches)i.focus()},180)}
   else{p.classList.remove("in");setTimeout(()=>{if(!L.open)p.hidden=true},220)}}
 function greet(){const st=screenTopic();L.msgs.push({who:"l",kind:"hi",topic:st?st.id:null});setMood("jump",1600)}
 
@@ -426,11 +445,53 @@ async function go(v,sel){
 const IDLE=[["work",5200],["jump",2600],["think",4600],["eureka",3000],["jump",2400],["work",4200],["think",3600]];
 const LINES=["¿Buscas algo? Pregúntame","Te llevo a cualquier sección","Sé cómo se aprueba un post","Pregúntame qué hay de nuevo"];
 function setFab(p){const r=document.getElementById("loopi");if(!r)return;r.dataset.idle=p;const im=r.querySelector(".lp-fabbot");if(im&&!im.src.endsWith(IMG[p])){im.classList.remove("lp-pop");void im.offsetWidth;im.src=IMG[p];im.classList.add("lp-pop")}}
-function say2(t){const b=document.querySelector("#loopi .lp-say2");if(!b)return;b.textContent=t;b.classList.add("on");setTimeout(()=>b.classList.remove("on"),3600)}
+function say2(t,topic,ms){const b=document.querySelector("#loopi .lp-say2");if(!b||L.menuOn)return;b.textContent=t;b.dataset.topic=topic||"";b.classList.add("on");clearTimeout(L.sayT);L.sayT=setTimeout(()=>b.classList.remove("on"),ms||3800)}
 function idleStart(){if(L.idleT)return;let i=0,n=0;
-  const step=()=>{const r=document.getElementById("loopi");if(!r||r.hidden||L.open||document.hidden||calm()){if(r&&!L.open)setFab("jump");L.idleT=setTimeout(step,3000);return}
-    const [p,ms]=IDLE[i%IDLE.length];setFab(p);if(p==="eureka"&&n<4&&i>0&&r.querySelector(".lp-hello").hidden){say2(LINES[n%LINES.length]);n++}i++;L.idleT=setTimeout(step,ms)};
+  const step=()=>{const r=document.getElementById("loopi");if(!r||r.hidden||L.open||document.hidden||calm()||L.att||L.drag||L.menuOn){if(r&&!L.open&&!L.att&&!L.drag&&!L.menuOn)setFab("jump");L.idleT=setTimeout(step,1500);return}
+    const [p,ms]=IDLE[i%IDLE.length];setFab(p);if(p==="eureka"&&n<3&&i>0&&r.querySelector(".lp-hello").hidden){say2(LINES[n%LINES.length]);n++}i++;L.idleT=setTimeout(step,ms)};
   L.idleT=setTimeout(step,1600)}
+
+/* ---------- en la esquina: te sigue con la mirada, se deja mover, te ofrece atajos y reacciona cuando cambias de sección ---------- */
+const POS_KEY="bl-loopi-pos";
+function place(r,pos){if(!pos)return;const W=innerWidth,H=innerHeight,fw=104,fh=118;const x=Math.max(8,Math.min(W-fw-8,pos.x)),y=Math.max(8,Math.min(H-fh-8,pos.y));
+  r.style.right=x+"px";r.style.bottom=y+"px";r.classList.toggle("lp-left",W-x-fw/2<W/2);r.classList.toggle("lp-down",H-y-fh<360)}
+function interact(r){
+  const fab=r.querySelector(".lp-fab"),look=r.querySelector(".lp-look");
+  try{const p=JSON.parse(lg(POS_KEY)||"null");if(p&&innerWidth>720)place(r,p)}catch(e){}
+  addEventListener("resize",()=>{try{const p=JSON.parse(lg(POS_KEY)||"null");if(p&&innerWidth>720)place(r,p)}catch(e){}});
+  // te sigue con la mirada
+  let raf=0,mx=0,my=0;
+  document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;mx=e.clientX;my=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(L.open||L.drag||calm())return;
+    const b=fab.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height*.35,dx=mx-cx,dy=my-cy,d=Math.hypot(dx,dy);
+    const k=Math.min(1,260/Math.max(d,1));look.style.setProperty("--lx",(Math.max(-1,Math.min(1,dx/300))*5*k).toFixed(2)+"px");look.style.setProperty("--ly",(Math.max(-1,Math.min(1,dy/300))*3*k).toFixed(2)+"px");look.style.setProperty("--lr",(Math.max(-1,Math.min(1,dx/260))*9*k).toFixed(2)+"deg");
+    const near=d<170;if(near&&!L.att){L.att=true;setFab("jump");r.classList.add("lp-att")}else if(!near&&d>240&&L.att){L.att=false;r.classList.remove("lp-att")}})},{passive:true});
+  // se deja mover a otro lugar
+  fab.addEventListener("pointerdown",e=>{if(e.button!==0)return;const b=r.getBoundingClientRect();L.drag={x0:e.clientX,y0:e.clientY,r0:innerWidth-b.right,b0:innerHeight-b.bottom,moved:false,lx:e.clientX};});
+  addEventListener("pointermove",e=>{const g=L.drag;if(!g)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;if(!g.moved&&Math.hypot(dx,dy)<7)return;
+    if(!g.moved){g.moved=true;hideMenu(true);if(L.open)toggle(false);r.classList.add("lp-dragging");setFab("jump")}
+    const tilt=Math.max(-18,Math.min(18,(e.clientX-g.lx)*1.6));g.lx=e.clientX;look.style.setProperty("--lr",tilt+"deg");
+    place(r,{x:g.r0-dx,y:g.b0-dy})});
+  addEventListener("pointerup",()=>{const g=L.drag;if(!g)return;L.drag=null;if(!g.moved)return;L.dragged=true;setTimeout(()=>{L.dragged=false},350);
+    r.classList.remove("lp-dragging");look.style.setProperty("--lr","0deg");ls(POS_KEY,JSON.stringify({x:parseFloat(r.style.right)||22,y:parseFloat(r.style.bottom)||22}));
+    setFab("eureka");land(r);if(L.seen.size<1||!lg("bl-loopi-moved")){ls("bl-loopi-moved","1");setTimeout(()=>say2("¡Aquí me quedo! Muéveme cuando quieras"),350)}});
+  // menú de atajos al pasar el cursor
+  const menu=r.querySelector(".lp-menu");
+  fab.addEventListener("mouseenter",()=>{clearTimeout(L.menuT);L.menuT=setTimeout(showMenu,260)});
+  fab.addEventListener("mouseleave",()=>{clearTimeout(L.menuT);L.menuT=setTimeout(()=>hideMenu(),450)});
+  menu.addEventListener("mouseenter",()=>clearTimeout(L.menuT));
+  menu.addEventListener("mouseleave",()=>{L.menuT=setTimeout(()=>hideMenu(),350)});
+  menu.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const k=b.dataset.m,v=b.dataset.v;hideMenu(true);toggle(true);
+    if(k==="topic")setTimeout(()=>showTopic(v,true),240);else if(k==="ask")setTimeout(()=>{const i=document.getElementById("lp-in");if(i)i.focus()},260)});
+  r.querySelector(".lp-say2").addEventListener("click",e=>{const t=e.currentTarget.dataset.topic;e.currentTarget.classList.remove("on");toggle(true);if(t)setTimeout(()=>showTopic(t,true),240)});
+}
+function land(r){r.classList.remove("lp-land");void r.offsetWidth;r.classList.add("lp-land");clearTimeout(L.landT);L.landT=setTimeout(()=>r.classList.remove("lp-land"),650)}
+function showMenu(){const r=document.getElementById("loopi");if(!r||L.open||L.drag)return;const m=r.querySelector(".lp-menu"),st=screenTopic();
+  const rel=((st&&REL[st.v])||DEF_CHIPS).map(id=>T.find(t=>t.id===id)).filter(t=>t&&avail(t)).slice(0,2);
+  m.innerHTML=`<b>${st?"Estás en «"+E(st.t)+"»":"¿En qué te ayudo?"}</b>${st?`<button type="button" role="menuitem" data-m="topic" data-v="${E(st.id)}">¿Para qué sirve esta pantalla?</button>`:""}${rel.map(t=>`<button type="button" role="menuitem" data-m="topic" data-v="${E(t.id)}">${E(t.t)}</button>`).join("")}<button type="button" role="menuitem" class="lp-mq" data-m="ask">Pregúntame otra cosa</button><span class="lp-mh">Arrástrame para moverme</span>`;
+  L.menuOn=true;r.querySelector(".lp-say2").classList.remove("on");m.hidden=false;requestAnimationFrame(()=>m.classList.add("in"));setFab("jump")}
+function hideMenu(now){const r=document.getElementById("loopi");if(!r)return;const m=r.querySelector(".lp-menu");L.menuOn=false;m.classList.remove("in");if(now)m.hidden=true;else setTimeout(()=>{if(!L.menuOn)m.hidden=true},250)}
+function onView(){const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;if(L.view===v)return;const first=L.view==null;L.view=v;if(first||L.open||L.seen.has(v)||L.seen.size>=6)return;
+  L.seen.add(v);const t=screenTopic();if(!t)return;const r=document.getElementById("loopi");setFab("eureka");land(r);setTimeout(()=>say2(`Estás en «${t.t}». ¿Te cuento?`,t.id,4600),280)}
 
 /* ---------- se llama al final de cada render() ---------- */
 function sync(){
@@ -439,6 +500,7 @@ function sync(){
   const show=!!c&&!S.gate&&!S.tour&&!S.uiTour;
   r.hidden=!show;if(!show){if(L.open)toggle(false);return}
   if(L.cid!==S.cid){L.cid=S.cid;L.msgs=[];if(L.ctl)L.ctl.abort()}
+  onView();
   if(!L.shown){L.shown=true;idleStart();if(!lg("bl-loopi-hello"))setTimeout(()=>{const h=r.querySelector(".lp-hello");if(h&&!L.open)h.hidden=false},1800)}
 }
 window.loopiSync=sync;
