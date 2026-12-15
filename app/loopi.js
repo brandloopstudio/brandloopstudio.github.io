@@ -201,7 +201,7 @@ body:has(#apbar) #loopi{right:330px}
 #loopi .lp-hello span{color:var(--muted,#7b8190)}
 #loopi .lp-hx,#loopi .lp-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.6}
 #loopi .lp-hx:hover,#loopi .lp-x:hover{opacity:1;background:rgba(0,0,0,.06)}
-#loopi .lp-panel{position:absolute;right:0;bottom:122px;width:396px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 180px));background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:26px;box-shadow:0 30px 70px -20px rgba(20,12,8,.45),0 8px 24px rgba(20,12,8,.12);display:flex;flex-direction:column;overflow:hidden;transform-origin:calc(100% - 42px) calc(100% + 70px);opacity:0;transform:translateY(14px) scale(.94);filter:blur(4px);transition:opacity .28s var(--lp-ease),transform .38s var(--lp-ease),filter .3s var(--lp-ease)}
+#loopi .lp-panel{position:absolute;right:0;bottom:122px;width:396px;max-width:calc(100vw - 32px);height:min(660px,calc(100vh - 48px));background:var(--panel,#fff);color:var(--fg,#14171f);border:1px solid var(--line,#e9ebf0);border-radius:26px;box-shadow:0 30px 70px -20px rgba(20,12,8,.45),0 8px 24px rgba(20,12,8,.12);display:flex;flex-direction:column;overflow:hidden;transform-origin:calc(100% - 42px) calc(100% + 70px);opacity:0;transform:translateY(14px) scale(.94);filter:blur(4px);transition:opacity .28s var(--lp-ease),transform .38s var(--lp-ease),filter .3s var(--lp-ease)}
 #loopi .lp-panel.in{opacity:1;transform:none;filter:none}
 #loopi .lp-panel[hidden]{display:none}
 #loopi .lp-stage{position:relative;flex:none;height:134px;background:var(--lp-cream);display:flex;align-items:flex-end;gap:12px;padding:0 18px 18px 150px;overflow:hidden}
@@ -304,9 +304,12 @@ body:has(#apbar) #loopi{right:330px}
 #loopi.is-open .lp-fabin{translate:0 18px}
 #loopi .lp-dock{position:absolute;left:0;right:0;bottom:0;height:46px;z-index:2;border-radius:999px;background:var(--lp-cream);border:1.5px solid rgba(242,98,10,.55);box-shadow:0 14px 30px -12px rgba(242,98,10,.55),0 4px 10px rgba(20,12,8,.14);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;transition:transform .35s var(--lp-ease),box-shadow .35s var(--lp-ease)}
 #loopi .lp-dock b{font-family:var(--display,inherit);font-size:14px;font-weight:600;color:var(--fg,#14171f);letter-spacing:-.01em;white-space:nowrap}
-#loopi .lp-live{width:8px;height:8px;border-radius:50%;background:var(--lp-o);box-shadow:0 0 0 0 rgba(242,98,10,.6);animation:lpLive 2s ease-out infinite}
+#loopi .lp-live{flex:none;width:8px;height:8px;border-radius:50%;background:var(--lp-o);box-shadow:0 0 0 0 rgba(242,98,10,.6);animation:lpLive 2s ease-out infinite}
 #loopi .lp-fab:hover .lp-dock{transform:translateY(-2px);box-shadow:0 18px 36px -12px rgba(242,98,10,.7),0 4px 10px rgba(20,12,8,.16)}
-#loopi.is-open .lp-dock b::after{content:" ✕";font-weight:500;opacity:.6}
+#loopi .lp-fab{transition:opacity .25s var(--lp-ease),transform .35s var(--lp-ease),filter .25s}
+#loopi.is-open .lp-fab{opacity:0;transform:translateY(16px) scale(.9);filter:blur(3px);pointer-events:none}
+#loopi.is-open .lp-panel{bottom:0;top:auto;transform-origin:calc(100% - 98px) 100%}
+#loopi.is-open.lp-down .lp-panel{top:0;bottom:auto;transform-origin:calc(100% - 98px) 0}
 #loopi .lp-floor{display:none}
 #loopi .lp-fabbot{height:88px;max-width:150px}#loopi[data-idle="work"] .lp-fabbot{height:82px}#loopi[data-idle="think"] .lp-fabbot{height:94px}#loopi[data-idle="eureka"] .lp-fabbot{height:100px}
 #loopi .lp-fabcloud{right:8px;top:6px}
@@ -355,7 +358,7 @@ function build(){
   r.querySelector("#lp-in").addEventListener("input",e=>{if(!L.busy&&e.target.value.trim().length>2&&L.mood==="joy")setMood("think",1400)});
   r.addEventListener("click",e=>{const b=e.target.closest("[data-lp]");if(!b)return;const k=b.dataset.lp,v=b.dataset.v;
     if(k==="go")go(v,b.dataset.sel);else if(k==="topic")showTopic(v,true);else if(k==="stop"){L.ctl&&L.ctl.abort()}});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&L.open){toggle(false);r.querySelector(".lp-fab").focus()}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&L.open){toggle(false);setTimeout(()=>r.querySelector(".lp-fab").focus(),260)}});
 }
 function hideHello(){const h=document.querySelector("#loopi .lp-hello");if(h)h.hidden=true;ls("bl-loopi-hello","1")}
 function toggle(on){const r=document.getElementById("loopi");if(!r)return;L.open=on==null?!L.open:on;const p=r.querySelector(".lp-panel"),f=r.querySelector(".lp-fab");
