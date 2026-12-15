@@ -10,7 +10,7 @@
   var KEY="bl-demo-v1";
   var VER=window.BL_DEMO_V||"0";
   /* Las imágenes de ejemplo viven en ./sb/storage/v1/object/public/assets/demo/ para que pasen los mismos filtros que en la app real */
-  window.BL_SB_URL=new URL("sb",location.href).href;
+  try{window.BL_SB_URL=new URL("sb",location.href).href}catch(e){window.BL_SB_URL="https://demo.invalid/sb"}
   window.BL_SB_KEY="demo";
   window.BL_DEMO=true;
 
@@ -101,7 +101,9 @@
   var realFetch=window.fetch.bind(window);
   window.fetch=function(u,o){var s=String(u&&u.url||u);if(s.indexOf(window.BL_SB_URL+"/functions/")===0||/supabase\.co/.test(s)){var name=(s.split("/functions/v1/")[1]||"").split(/[?/]/)[0];var body={};try{body=JSON.parse(o&&o.body||"{}")}catch(e){}var r=FN[name]?FN[name](body):{error:{code:"demo",message:DEMO_MSG}};if(!FN[name])note(DEMO_MSG);return wait(400).then(function(){return new Response(JSON.stringify(r),{status:FN[name]?200:503,headers:{"content-type":"application/json"}})})}return realFetch(u,o)};
 
-  window.claude={use:async function(name){return {sample:sample,social:social,mcp:mcp,db:db,user:user,downloads:downloads,assets:assets}[name]||null}};
+  var API={use:async function(name){return {sample:sample,social:social,mcp:mcp,db:db,user:user,downloads:downloads,assets:assets}[name]||null}};
+  /* window.BL_CLAUDE es el que usa el arranque de la demo; window.claude se intenta también (en la vista previa de claude.ai el visor puede ocuparlo) */
+  window.BL_CLAUDE=API;try{window.claude=API}catch(e){}
 
   /* Inicio de sesión de prueba: mismo cifrado que la app real, con usuarios de ejemplo */
   window.BL_EMAIL=function(u){return u+"@demo.brandloop"};

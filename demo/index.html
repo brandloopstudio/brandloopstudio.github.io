@@ -7666,7 +7666,7 @@ document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]
 /* ---------- boot ---------- */
 render();
 (async()=>{
-  const C=window.claude;
+  const C=window.BL_CLAUDE||window.claude;
   if(!C||!C.use){S.offline=true;S.gate="neterr";render();return}
   const [db,user]=await Promise.all([C.use("db"),C.use("user")]);
   S.rawdb=db;S.db=db?wrapDB(db):null;S.user=user;

@@ -28,6 +28,11 @@ let demo = html.slice(0, ini) +
   html.slice(fin + finMarca.length);
 demo = demo.replace("<title>Brandloop</title>", '<title>Brandloop · versión de prueba</title>\n<meta name="claude:search" content="Versión de prueba de Brandloop, una plataforma de marketing para agencias con varias marcas. Se entra como directora o como cliente y se recorren el plan, la parrilla de contenidos, la pauta, la competencia, la escucha social y la oficina de agentes con datos de ejemplo.">\n<meta name="robots" content="noindex,nofollow">');
 
+// En la vista previa de claude.ai el propio visor define window.claude; la demo usa window.BL_CLAUDE para no chocar
+const ARRANQUE = "const C=window.claude;";
+if (!demo.includes(ARRANQUE)) throw new Error("No encontré el arranque (const C=window.claude;) en app/index.html.");
+demo = demo.replace(ARRANQUE, "const C=window.BL_CLAUDE||window.claude;");
+
 // Comprobaciones: nada del servidor real en la capa de datos de la demo
 if (/BL_SB_KEY='eyJ/.test(demo)) throw new Error("Quedó la llave pública de Supabase en la demo.");
 if (demo.includes("supabase-js@")) throw new Error("Quedó supabase-js en la demo.");
