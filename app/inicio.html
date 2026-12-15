@@ -1131,7 +1131,7 @@ $('#thumbs').addEventListener('click',e=>{const t=e.target.closest('[data-j]');i
 $('#ntabs').addEventListener('click',e=>{const t=e.target.closest('[data-n]');if(t){RV.net=t.dataset.n;review(false)}});
 $('#cvars').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t){RV.v=t.dataset.v;review(false)}});
 $('#hmSeg').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;RV.hm=t.dataset.v==='h';$$('#hmSeg button').forEach(b=>b.setAttribute('aria-pressed',b===t));review(false);
- RV.sc=RV.sc||{};const k=RV.i;if(RV.hm&&!RV.sc[k]){RV.sc[k]=1;const st=$('#rstage');st.classList.add('scanning');const post=st.querySelector('.post');
+ RV.sc=RV.sc||{};const k=RV.i;if(RV.hm&&!RV.sc[k]){RV.sc[k]=1;try{if(window.parent!==window&&window.parent.BLHomeScan){window.parent.BLHomeScan('eye');return}}catch(e){}const st=$('#rstage');st.classList.add('scanning');const post=st.querySelector('.post');
   if(post&&!post.querySelector('.scanfx'))post.insertAdjacentHTML('beforeend','<div class="scanfx"><i class="ln"></i><i class="gz" style="--x:38%;--y:14%;--d:.2s"></i><i class="gz" style="--x:55%;--y:48%;--d:.6s"></i><i class="gz" style="--x:86%;--y:8%;--d:1s"></i><i class="gz" style="--x:24%;--y:90%;--d:1.3s"></i></div>');
   $('#rvAtt').innerHTML='<b>Midiendo…</b> Calculando dónde mira la gente primero';
   setTimeout(()=>{st.classList.remove('scanning');const f=st.querySelector('.scanfx');f&&f.remove();review(false)},1900)}});
