@@ -1949,7 +1949,7 @@ window.BLHome={
   data(){const c=client();if(!c)return null;const fmt=n=>Number(n).toLocaleString("es-GT");
     const today=todayStr();
     const brands=(S.clients||[]).filter(k=>!S.meet||k.id===S.meet).map(k=>{const lf=logoFor(k,false);const ev=k.id===c.id?(S.events||[]).filter(e=>e.date&&e.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]:null;
-      return {id:k.id,name:k.name,industry:k.industry||"",palette:brandPal(k),color:(brandPal(k)[0]||{}).hex,fonts:k.fonts||null,countries:ctryList(k),explore:k.explore||[],tagline:k.tagline||"",voice:"",logo:lf?lf.url:"",hashtags:k.hashtags||[],
+      return {id:k.id,name:k.name,industry:k.industry||"",palette:brandPal(k),color:(brandPal(k)[0]||{}).hex,fonts:k.fonts||null,countries:ctryList(k),explore:k.explore||[],national:!!k.national,tagline:k.tagline||"",voice:"",logo:lf?lf.url:"",hashtags:k.hashtags||[],
         goal:k.id===c.id?[planPct()+" %","del plan del trimestre"]:["—","plan del trimestre"],
         ev:ev?[ev.name,[ev.city,ev.country].filter(Boolean).join(", "),Math.max(0,Math.round((Date.parse(ev.date)-Date.parse(today))/864e5))]:["Sin eventos próximos","",0]}});
     const posts=(S.posts||[]).map(p=>({id:p.id,title:p.title||"Pieza",status:p.status,format:p.format||"",channel:p.channel||"Instagram",variants:p.variants||[],date:p.date||"",time:p.time||"",ago:p.date?fmtD(p.date):""}));

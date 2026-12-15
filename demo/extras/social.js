@@ -12,7 +12,7 @@ var pad=function(n){return String(n).padStart(2,"0")};
 var ymd=function(t){var d=new Date(t);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 function hash(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){var a=hash(seed);return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-var BRANDS=["cafe-volcan","clinica-aurora","nube-seguros","brandloop"];
+var BRANDS=["cafe-volcan","clinica-aurora","zero-risk","brandloop"];
 
 /* ---------- eye tracking ---------- */
 var META={logo:5,titular:25,cta:10};
@@ -53,8 +53,8 @@ var TEMA={educativo:"Educativo",inspiracional:"Personas y equipo",entretenido:"E
 var EXTRA={
  "cafe-volcan":[["Cómo moler el café según tu método","educativo"],["La finca en temporada de cosecha","inspiracional"],["Adivina el origen por el aroma","entretenido"],["Caja regalo para tu equipo","convincente"],["Tres recetas de café frío","educativo"],["Conoce a quien tuesta tu café","inspiracional"],["Tu café, tu ritual de lunes","motivacional"],["Suscripción: cada mes en tu puerta","convincente"],["Mitos del café descafeinado","educativo"],["Prueba a ciegas en la oficina","entretenido"],["Del grano a la taza en 60 segundos","educativo"],["Promoción de fin de año","convincente"],["El equipo de cata responde","inspiracional"],["Qué significa «tueste medio»","educativo"],["Café para tu oficina, sin contrato","convincente"],["Feliz día del caficultor","motivacional"]],
  "clinica-aurora":[["Cuándo hacer tu primer chequeo","educativo"],["Un día con el equipo de enfermería","inspiracional"],["Verdad o mito: el ayuno antes del laboratorio","entretenido"],["Plan familiar: lo que incluye","convincente"],["Señales para ir al pediatra","educativo"],["La doctora Herrera responde","inspiracional"],["Diciembre: cuida tu salud en las fiestas","motivacional"],["Chequeo ejecutivo en una mañana","convincente"],["Cómo leer tus resultados de laboratorio","educativo"],["Preguntas que siempre nos hacen","entretenido"],["Vacunas al día: calendario simple","educativo"],["Agenda en línea en dos minutos","convincente"],["Detrás de la recepción","inspiracional"],["Presión arterial: qué número es normal","educativo"],["Chequeos para empresas","convincente"],["Gracias a nuestros pacientes","motivacional"]],
- "nube-seguros":[["Qué cubre un seguro de auto básico","educativo"],["El equipo de reclamos por dentro","inspiracional"],["Adivina cuánto cuesta un choque leve","entretenido"],["Cotiza tu seguro en 3 minutos","convincente"],["Deducible vs. coaseguro, con números","educativo"],["Paola explica la app de reclamos","inspiracional"],["Empieza el año protegido","motivacional"],["Gastos médicos pyme desde 5 personas","convincente"],["Cinco preguntas antes de firmar","educativo"],["Encuesta: ¿qué te confunde del seguro?","entretenido"],["Cómo reclamar con una foto","educativo"],["Descuento por pago anual","convincente"],["Un día con el equipo comercial","inspiracional"],["Qué hacer después de un choque","educativo"],["Seguro de viaje desde la app","convincente"],["Gracias por confiar en nosotros","motivacional"]],
- "brandloop":[["Cómo arma Brandloop un plan anual","educativo"],["La directora explica la oficina de agentes","inspiracional"],["¿Humano o IA? Adivina quién escribió el copy","entretenido"],["Demo gratis de 20 minutos","convincente"],["Cinco métricas que sí importan","educativo"],["Lo que aprendimos lanzando en Centroamérica","inspiracional"],["2027: mide antes de gastar","motivacional"],["Escucha social para tu marca","convincente"],["Cómo leer un mapa de calor","educativo"],["Encuesta: ¿cuánto tardas en aprobar un post?","entretenido"],["Checklist de un buen brief","educativo"],["Plan para agencias: precio por marca","convincente"],["Así trabaja el equipo de producto","inspiracional"],["Qué es la visibilidad en IA","educativo"],["Visibilidad en IA: diagnóstico","convincente"],["Gracias por un gran 2026","motivacional"]]
+ "zero-risk":[["Qué hacer después de un choque","educativo","auto"],["El equipo que acompaña tus reclamos","inspiracional",""],["¿Moto Estándar o Moto Completo? Adiviná cuál cubre robo","entretenido","auto"],["Cotizá tu seguro de auto conversando","convincente","auto"],["Funerario Plus, explicado con calma","educativo","vida"],["Por qué hicimos una corredora 100 % digital","inspiracional",""],["Empezá el año protegido","motivacional",""],["Salud 360: consultas, exámenes y hospitalización","convincente","salud"],["Cinco preguntas antes de comprar un seguro de vida","educativo","vida"],["Encuesta: ¿qué palabra de tu seguro no entendés?","entretenido",""],["Cirugías: antes de tu procedimiento","educativo","salud"],["Moto de Lujo a valor pactado","convincente","auto"],["Integración: un día con un intermediario conectado","inspiracional","b2b"],["Vida Todo Riesgo en palabras simples","educativo","vida"],["Bancaseguros para cooperativas","convincente","banca"],["Gracias por confiar en lo digital","motivacional",""],["Sueldo Asegurado para independientes","convincente","vida"],["Qué cubre el seguro de Cáncer","educativo","salud"]],
+ "brandloop":[["Cómo arma Brandloop un plan anual","educativo","agencia"],["La directora explica la oficina de agentes","inspiracional","agencia"],["¿Humano o IA? Adivina quién escribió el copy","entretenido","agencia"],["Demo gratis de 20 minutos","convincente","agencia"],["Cinco métricas que sí importan","educativo",""],["Lo que aprendimos lanzando en Centroamérica","inspiracional",""],["2027: mide antes de gastar","motivacional",""],["Escucha social para tu marca","convincente","escucha"],["Cómo leer un mapa de calor","educativo","eye"],["Encuesta: ¿cuánto tardas en aprobar un post?","entretenido","agencia"],["Checklist de un buen brief","educativo","agencia"],["Plan para agencias: precio por marca","convincente","agencia"],["Así trabaja el equipo de producto","inspiracional",""],["Qué es la visibilidad en IA","educativo","geo"],["Visibilidad en IA: diagnóstico","convincente","geo"],["Gracias por un gran 2026","motivacional",""],["Antes y después: dónde mira la gente","educativo","eye"],["Qué se dijo de tu sector esta semana","educativo","escucha"],["¿Te recomienda ChatGPT? Hicimos la prueba","entretenido","geo"],["Prueba gratis con 3 piezas","convincente","eye"]]
 };
 var NET={
  ig:{n:30,er:.042,reach:.62,fmt:{"Carrusel":[1.45,.9],"Reel":[1.05,1.9],"Imagen":[.75,.8]},slots:[["07:30",.85],["12:30",.95],["18:30",1.3],["20:30",1.05]]},
@@ -68,15 +68,15 @@ var TEMA_M={ig:{Educativo:1.4,"Personas y equipo":1.1,Entretenimiento:1.15,"Prod
  tt:{Educativo:1.15,"Personas y equipo":1.35,Entretenimiento:1.5,"Producto y venta":.55,"Fechas y motivación":.8}};
 var COPY=[["Pregunta al final",1.25],["Lista o pasos",1.15],["Historia en primera persona",1.1],["Directo a la venta",.68]];
 var WD=[.8,1.1,1.15,1.05,1.12,.9,.75]; /* domingo..sábado */
-var FOLL={"cafe-volcan":{ig:8400,fb:15200,li:1150,tt:3900},"clinica-aurora":{ig:6100,fb:21400,li:2650,tt:1800},"nube-seguros":{ig:4300,fb:9800,li:5400,tt:2600},"brandloop":{ig:5240,fb:3800,li:2310,tt:4100}};
+var FOLL={"cafe-volcan":{ig:8400,fb:15200,li:1150,tt:3900},"clinica-aurora":{ig:6100,fb:21400,li:2650,tt:1800},"zero-risk":{ig:1860,fb:2450,li:390},"brandloop":{ig:5240,fb:3800,li:2310,tt:4100}};
 
 function organic(D,id){
   var C="clients/"+id,r=rng("org-"+id);
   Object.keys(D).forEach(function(k){if(k.indexOf(C+"/organic/")===0)delete D[k]});
-  var posts=[];for(var i=1;i<=14;i++){var p=D[C+"/posts/p"+pad(i)];if(p)posts.push({id:"p"+pad(i),t:p.title,c:p.ctype,f:p.format})}
-  var pool=posts.map(function(p){return {t:p.t,c:p.c,pid:p.id}}).concat((EXTRA[id]||[]).map(function(x){return {t:x[0],c:x[1]}}));
+  var posts=[];for(var i=1;i<=14;i++){var p=D[C+"/posts/p"+pad(i)];if(p)posts.push({id:"p"+pad(i),t:p.title,c:p.ctype,f:p.format,u:p.unit||""})}
+  var pool=posts.map(function(p){return {t:p.t,c:p.c,pid:p.id,u:p.u}}).concat((EXTRA[id]||[]).map(function(x){return {t:x[0],c:x[1],u:x[2]||""}}));
   var trend={ig:.05+r()*.3,fb:-.22+r()*.2,li:.1+r()*.35,tt:-.05+r()*.4};
-  Object.keys(NET).forEach(function(net){var N=NET[net],F=FOLL[id][net],fm=Object.keys(N.fmt),rr=rng("org-"+id+net);
+  Object.keys(NET).filter(function(n){return FOLL[id]&&FOLL[id][n]!=null}).forEach(function(net){var N=NET[net],F=FOLL[id][net],fm=Object.keys(N.fmt),rr=rng("org-"+id+net);
     var order=pool.slice().sort(function(){return rr()-.5}).slice(0,N.n);
     order.forEach(function(it,j){
       var age=Math.round(2+j*(86/N.n)+rr()*2),t=ago(age),d=new Date(t);
@@ -93,7 +93,7 @@ function organic(D,id){
       var wq=cp[0]==="Pregunta al final"?.16:.06,ws=(f==="Carrusel"||f==="Documento (PDF)"||tema==="Educativo")?.24:.07,wsh=tema==="Entretenimiento"?.14:.06;
       var likes=Math.round(inter*(1-wq-ws-wsh)),com=Math.round(inter*wq),sav=Math.round(inter*ws),sh=Math.max(0,inter-likes-com-sav);
       var m={reach:reach,views:Math.round(reach*(1.3+rr()*.5)),impressions:Math.round(reach*(1.25+rr()*.4)),likes:likes,comments:com,saves:sav,shares:sh,clicks:Math.round(reach*(f==="Enlace"?.018:.006)),follows:Math.round(inter*.03)};
-      D[C+"/organic/"+net+"_s"+pad(j)]={net:net,kind:"post",date:ymd(d.getTime()),hour:sl[0],wd:wd,type:f,tema:tema,copy:cp[0],text:it.t,postId:it.pid||null,syncedAt:ago(.2),m:m};
+      D[C+"/organic/"+net+"_s"+pad(j)]={net:net,kind:"post",date:ymd(d.getTime()),hour:sl[0],wd:wd,type:f,tema:tema,copy:cp[0],text:it.t,postId:it.pid||null,unit:it.u||"",syncedAt:ago(.2),m:m};
     });
     var nf=Math.round(F*(.03+Math.max(0,trend[net])*.06)),lost=Math.round(nf*(.15+rr()*.2));
     D[C+"/organic/sum_"+net]={net:net,kind:"summary",syncedAt:ago(.2),text:net==="ig"?id.replace("-",""):"",m:{followers:F,newF30:nf,lostF30:lost,media:N.n}};
@@ -101,7 +101,7 @@ function organic(D,id){
 }
 
 /* ---------- LinkedIn personal ---------- */
-var LI={"cafe-volcan":[{st:"connected",d:22},{st:"invited",d:2}],"clinica-aurora":[{st:"none"}],"nube-seguros":[{st:"connected",d:31},{st:"none"}],"brandloop":[{st:"connected",d:48},{st:"none"}]};
+var LI={"cafe-volcan":[{st:"connected",d:22},{st:"invited",d:2}],"clinica-aurora":[{st:"none"}],"zero-risk":[{st:"invited",d:3},{st:"none"}],"brandloop":[{st:"connected",d:48},{st:"none"}]};
 function people(D,id){var C="clients/"+id,r=rng("li-"+id);(LI[id]||[]).forEach(function(x,k){var P=D[C+"/people/per"+(k+1)];if(!P)return;
   if(x.st==="connected"){P.li={status:"connected",at:ago(x.d),exp:ago(x.d)+60*DAY,by:"La persona, con su propia cuenta",posts30:Math.round(3+r()*4),
     stats:{impr:Math.round(4200+r()*9000),reach:Math.round(2600+r()*5000),react:Math.round(120+r()*260),com:Math.round(14+r()*40),reshare:Math.round(6+r()*18),fol:Math.round(18+r()*60),pv:Math.round(90+r()*240)}}}
@@ -117,5 +117,5 @@ window.BL_DEMO_SEED=async function(){var D=await s();
       p.atencion=mirada(r,1+Math.round(r()*9),r()<.38)}
     organic(D,id);people(D,id)});
   return D};
-window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-social2";
+window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-social3";
 })();

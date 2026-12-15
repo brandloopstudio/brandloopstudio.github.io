@@ -3,7 +3,7 @@
 Copia de la app de Brandloop para recorrerla completa sin tocar la app en vivo.
 
 - **Usuarios:** directora / `brandloop-demo` (ve todas las marcas y todo el menú) y cliente / `brandloop-demo` (solo ve Café Volcán, como la ve un cliente).
-- **Datos:** tres marcas inventadas (Café Volcán, Clínica Aurora, Nube Seguros). Ninguna cifra, persona o empresa es real.
+- **Datos:** cuatro marcas de ejemplo: Café Volcán y Clínica Aurora (inventadas), Brandloop y Zero Risk (marcas reales; de Zero Risk solo se usa lo público de su sitio, zerorisk.online). Todas las cifras, resultados y personas son de ejemplo.
 - **Servidor:** no hay. Lo que en la app real hace Supabase (guardar, funciones, IA, publicación) aquí se simula en el navegador. Los cambios se quedan solo en ese navegador; «Reiniciar datos» vuelve al inicio.
 
 ## Cómo está hecha

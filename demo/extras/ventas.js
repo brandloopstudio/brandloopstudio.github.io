@@ -19,9 +19,19 @@ var BR={
  "clinica-aurora":{cur:"GTQ",base:8000,costT:300,costS:[230,250,245,275,315,345],
   products:["Chequeo ejecutivo","Plan familiar","Pediatría","Chequeos para empresas"],
   cos:["Constructora Pilar","Banco Ejemplo Rural","Call center Conecta","Colegio Montealto","Hotel Las Brisas","Fábrica Textil Sur","Grupo Andino","Agencia Rumbo","Oficinas Torre Norte","Distribuidora Maya","Coworking Central","Logística Express GT","Familia Morales","Restaurante El Patio"]},
- "nube-seguros":{cur:"GTQ",base:10000,costT:300,costS:[220,240,238,270,310,340],
-  products:["Gastos médicos pyme","Seguro de auto en línea","Vida colectivo","Reclamos en la app"],
-  cos:["Pyme Diseño Ágil","Transportes Rápidos","Software Quetzal","Colegio Montealto","Agencia Rumbo","Coworking Central","Grupo Andino","Distribuidora Maya","Clínica Dental Sonrisa","Restaurante El Patio","Constructora Pilar","Hotel Las Brisas","Logística Express GT","Tienda Rincón Chapín"]}
+ "zero-risk":{cur:"GTQ",base:12000,costT:180,costS:[260,245,232,220,210,198],
+  /* el pipeline de Zero Risk es B2B: las personas compran directo en línea; aquí están las alianzas */
+  products:["Integración","Bancaseguros","Integración","Bancaseguros"],
+  dealProd:["Integración","Bancaseguros","Integración","Bancaseguros","Bancaseguros","Integración","Bancaseguros","Integración","Bancaseguros","Bancaseguros","Integración","Bancaseguros","Integración","Bancaseguros"],
+  cos:["Correduría Sur (ejemplo)","Cooperativa Valle (ejemplo)","Agentes Unidos (ejemplo)","Financiera Progreso (ejemplo)","Cooperativa El Ahorro (ejemplo)","Correduría Altiplano (ejemplo)","Financiera Crece (ejemplo)","Correduría Norte (ejemplo)","Cooperativa Maya (ejemplo)","Banco Comunal (ejemplo)","Agencia de seguros Pacífico (ejemplo)","Cooperativa Unión (ejemplo)","Correduría Centro (ejemplo)","Financiera Rápida (ejemplo)"],
+  metrics:[
+   ["Cotizaciones con el asistente","Web","cotizaciones","3000",[980,1150,1320,1500,1720,1980],"Conversaciones con el asistente que terminaron en una cotización este mes.","Suben porque toda la pauta lleva a cotizar conversando.","Recuerda a quien cotizó y no compró a las 24 horas: es la forma más barata de sumar pólizas."],
+   ["Pólizas emitidas en línea","Web","pólizas","220",[52,60,68,77,86,96],"Pólizas pagadas en el sitio este mes, de todas las líneas.","Crecen, pero solo 1 de cada 20 cotizaciones termina en compra.","Pon la comparación de coberturas junto al botón de pago."],
+   ["Reuniones con aliados","LinkedIn","reuniones","6",[2,3,3,4,4,5],"Reuniones con entidades financieras e intermediarios. Se calcula con el Pipeline.","Suben con la propuesta de 6 páginas.","Propón dos horarios a cada aliado que está en Contactado.","pipe:meet"],
+   ["Costo por póliza","Facebook","Q","180",[260,245,232,220,210,198],"Lo que cuesta en pauta cada póliza nueva. Aquí, entre más bajo, mejor.","Baja porque la pauta de mensajes trae cotizaciones más baratas que la de alcance.","Apaga los anuncios de alcance y deja solo los que llevan al asistente.",null,true],
+   ["Seguidores Instagram","Instagram","seguidores","3000",[980,1150,1320,1480,1660,1860],"Personas que siguen la cuenta de Instagram de Zero Risk.","La cuenta es nueva: crece unos 170 seguidores al mes con los carruseles de «seguros en palabras simples».","Sigue con dos carruseles educativos por semana."],
+   ["Reclamos seguidos en línea","Web","%","85",[52,56,60,63,66,70],"De cada 100 reclamos, cuántos se siguen en el sitio, sin llamadas.","Sube porque cada póliza nueva explica cómo reclamar en línea.","Manda el paso a paso del reclamo en el correo de bienvenida."]],
+  quote:null}
 };
 
 /* etapa, origen, días en la etapa, factor de valor, siguiente paso, persona, cargo */
@@ -54,7 +64,7 @@ function deals(D,id,b){
     if(st==="won"||st==="lost")hist.push({stage:st,at:stAt});else hist[hist.length-1].at=stAt;
     var created=hist[0].at;
     var v=Math.round(b.base*t[3]/100)*100;
-    var prod=b.products[k%4];
+    var prod=(b.dealProd||[])[k]||b.products[k%4];
     D[C+"/deals/d"+k]={name:t[5],company:b.cos[k],role:t[6],email:"contacto"+k+"@ejemplo.com",phone:"5555 00"+(10+k),
       question:"Me interesa "+prod.charAt(0).toLowerCase()+prod.slice(1)+".",product:prod,campaign:k%3===1?"Pauta del mes":"",
       value:v,currency:b.cur,source:t[1],stage:st,close:ymdT(now+(8+k*3)*DAY),next:t[4],nextDate:st==="won"||st==="lost"?"":ymdT(now+((k%3)+1)*DAY),
@@ -64,6 +74,7 @@ function deals(D,id,b){
 
 function pts(arr){var off=arr.length-1;return arr.map(function(v,j){return {m:monthKey(j-off),v:v}})}
 function metrics(D,id,b){
+  if(b.metrics){var C0="clients/"+id;b.metrics.forEach(function(m,i){D[C0+"/metrics/m"+(i+1)]={name:m[0],channel:m[1],unit:m[2],target:m[3],order:i+1,points:pts(m[4]),what:m[5],why:m[6],todo:m[7],src:m[8]||undefined,inverse:m[9]||undefined}});return}
   var C="clients/"+id,cu=b.cur==="USD"?"$":"Q",p0=b.products[0];
   var M={
    m1:{name:"Prospectos nuevos",channel:"Web",unit:"prospectos",target:"10",order:1,src:"pipe:new",points:pts([5,6,8,7,9,9]),
@@ -102,5 +113,5 @@ window.BL_DEMO_SEED=async function(){
   }
   return D;
 };
-window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-ventas4";
+window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-ventas5";
 })();

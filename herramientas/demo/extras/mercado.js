@@ -99,32 +99,32 @@ var MK={
    me:{chatgpt:[3,2,1,0,2],claude:[2,0,2,0,1],gemini:[0,3,0,0,0],perplexity:[4,0,3,0,0]}},
   esc:[["Centro Médico Norte",26,{facebook:4,prensa:3,instagram:2,blog:1},.45],["Clínicas Vida Plus",14,{facebook:4,instagram:2,blog:1},.55],["App de telemedicina SaludYa",18,{instagram:3,tiktok:3,x:1,blog:1},.5],["Laboratorio Sigma",8,{facebook:3,blog:1},.6]]
  },
- "nube-seguros":{
-  trendsHead:"Las pymes quieren contratar y reclamar su seguro desde el teléfono, sin papeles. Nube Seguros nació para eso.",
+ "zero-risk":{
+  trendsHead:"Cada vez más personas quieren cotizar y comprar su seguro desde el celular, conversando. Zero Risk ya lo hace; el reto es que se sepa.",
   trends:[
-   ["Seguros contratados 100 % en línea","Tecnología",86,46,9,"Creciendo","ahora",[25,84,1.3],"Más personas cotizan y contratan sin hablar con un agente.","Nube Seguros ya lo hace; hay que hacerlo visible.","Video de 30 segundos: «cotiza en 2 minutos».","Encuesta de ejemplo a pymes"],
-   ["Beneficios de salud para retener talento","Mercado",80,34,9,"Creciendo","ahora",[30,80,1.2],"Las pymes compiten por talento con beneficios.","El seguro de gastos médicos pyme encaja perfecto.","Guía para gerentes de RRHH con costos por colaborador.","Foro de RRHH de ejemplo"],
-   ["Reclamos desde la app","Clientes",72,52,8,"Emergente","3m",[15,72,1.6],"El reclamo es el momento que define si el cliente se queda.","Reclamos en 48 horas es un mensaje que nadie más tiene.","Caso real de un reclamo resuelto.","Datos de ejemplo"],
-   ["Comparadores de seguros","Canales",60,25,6,"Madura","3m",[40,62,1],"La gente compara precios antes de decidir.","Conviene aparecer en comparadores con precio claro.","Publicar rangos de precio en la web.","Datos de ejemplo"],
-   ["Seguros por uso (pago por kilómetro)","Tecnología",44,40,5,"Emergente","12m",[5,38,1.8],"Empiezan a aparecer seguros de auto que cobran según cuánto manejas.","Podría ser un producto futuro para el seguro de auto.","Medir cuántos clientes manejan poco.","Noticias de ejemplo"],
-   ["Nuevas reglas de transparencia","Regulación",40,15,6,"Madura","12m",[25,40,1],"Se pide explicar coberturas sin letra pequeña.","Nube Seguros ya explica con números: es ventaja.","Tabla de coberturas en una página.","Noticias de ejemplo"]],
-  comp:{verdict:"Aseguradora Central te gana en confianza y Seguro Fácil en precio visible; nadie resuelve reclamos tan rápido como tú.",verdictSub:"Las aseguradoras grandes son lentas y llenas de papeles; los comparadores no acompañan después de vender. Nube Seguros puede ganar en el reclamo.",
-   axes:{x:"Precio",xl:["Económico","Premium"],y:"Todo desde el teléfono",yl:["Con papeles","100 % digital"]},
-   self:{pos:[4.8,8.8],nets:{ig:5240,fb:12800,li:2310,tt:400,yt:0},countries:["Guatemala","Costa Rica","Panamá"]},
-   rivals:{"Aseguradora Central":{pos:[7.4,2.6],price:"Desde Q 650 al mes",priceN:650,nets:{ig:15000,fb:90000,li:30000,tt:0,yt:2000},str:["Confianza de décadas","Red de hospitales"],weak:["Papeleo","Reclamos lentos"],beat:"Reclamos en 48 horas.",countries:["Guatemala","El Salvador"],threat:"alta"},
-    "Seguros Istmo":{pos:[6.0,4.4],price:"Desde Q 520 al mes",priceN:520,nets:{ig:9000,fb:40000,li:15000,tt:500,yt:0},str:["Precio competitivo","Presencia regional"],weak:["App limitada"],beat:"Todo desde la app.",countries:["Guatemala","Costa Rica","Panamá"],threat:"alta"},
-    "Corredora Digital Pacífico":{pos:[5.2,6.4],price:"Asesoría gratis",priceN:0,nets:{ig:6000,fb:12000,li:9000,tt:1000,yt:0},str:["Asesoría personal"],weak:["No es aseguradora"],beat:"Cotiza directo sin intermediarios.",countries:["Costa Rica","Panamá"],threat:"media"},
-    "Comparador Seguro Fácil":{pos:[2.2,7.0],price:"Compara gratis",priceN:0,nets:{ig:14000,fb:22000,li:3000,tt:4000,yt:0},str:["Precios visibles","Fácil de usar"],weak:["No acompaña en el reclamo"],beat:"Acompañamiento después de comprar.",countries:["Guatemala","Costa Rica"],threat:"media"}}},
-  innov:{thesis:"Nube Seguros puede crecer con pymes que quieren beneficios de salud fáciles de administrar y con el reclamo rápido como bandera.",
-   opps:[["Mercado nuevo","Pymes de 10 a 50 colaboradores",520000,"Q 520 mil al año",3,9,"Corto","Compiten por talento y no tienen tiempo para papeles.","Plan de gastos médicos con alta en minutos.","Ventas que dependen de recursos humanos.","Listar 30 pymes del Foro de RRHH."],
-    ["Geografía","Panamá con socio local",300000,"Q 300 mil al año",4,7,"Mediano","Panamá tiene muchas pymes de servicios.","Socio corredor con oficina en Ciudad de Panamá.","Regulación distinta.","Reunión con 2 corredores."],
-    ["Producto adyacente","Seguro de auto por uso",140000,"Q 140 mil al año",5,6,"Largo","Hay quienes manejan poco y pagan de más.","Piloto con 100 clientes.","Requiere tecnología de medición.","Encuesta sobre kilómetros al mes."],
-    ["Alianza","Plataformas de nómina",180000,"Q 180 mil al año",2,8,"Corto","Las pymes ya administran todo en su sistema de nómina.","Ofrecer el seguro dentro de la plataforma de nómina.","Comisión para el aliado.","Contactar 3 plataformas de nómina."]],
-   quick:["Calculadora de precio en la web","Video del reclamo en 48 horas","Testimonio de una pyme"]},
-  ia:{order:["Aseguradora Central","Seguros Istmo","Comparador Seguro Fácil","Corredora Digital Pacífico"],
-   prompts:["¿Cuál es la mejor aseguradora digital en Guatemala?","Seguro de gastos médicos para pymes en Centroamérica","¿Dónde cotizar un seguro de auto en línea en Guatemala?","Aseguradora con reclamos rápidos desde el teléfono","Seguro de vida colectivo para empresas en Guatemala"],
-   me:{chatgpt:[2,3,0,1,0],claude:[3,0,2,1,0],gemini:[0,4,0,2,0],perplexity:[0,0,0,2,0]}},
-  esc:[["Aseguradora Central",34,{facebook:4,prensa:3,linkedin:2,blog:1},.4],["Seguros Istmo",18,{facebook:3,linkedin:2,prensa:2,instagram:1},.5],["Comparador Seguro Fácil",16,{instagram:3,tiktok:2,blog:2,facebook:1},.62],["Corredora Digital Pacífico",8,{linkedin:3,facebook:2},.55]]
+   ["Compra de seguros desde el celular","Tecnología",84,44,9,"Creciendo","ahora",[25,82,1.3],"Más personas en Guatemala prefieren cotizar y comprar sin hablar con un agente.","Zero Risk ya lo hace de punta a punta; hay que mostrarlo.","Reel de 20 segundos: «cotizá conversando».","Datos de ejemplo"],
+   ["Asistentes de IA para comprar","Tecnología",78,70,9,"Emergente","ahora",[8,76,2],"La gente se acostumbra a pedir cosas conversando con un asistente.","El asistente que arma la cotización en minutos es la ventaja principal de Zero Risk.","Mostrar una conversación de principio a fin, con permiso del cliente.","Datos de ejemplo"],
+   ["La moto como herramienta de trabajo","Mercado",74,38,8,"Creciendo","ahora",[30,74,1.1],"Cada vez más personas trabajan en moto: mensajería, reparto y ventas.","Moto Estándar y Moto Completo encajan con ese motorista.","Contenido para motoristas: qué cubre cada plan, sin precios.","Datos de ejemplo"],
+   ["Seguros dentro de apps financieras","Canales",66,40,8,"Creciendo","3m",[20,66,1.3],"Bancos, cooperativas y financieras suman seguros a sus canales digitales.","Bancaseguros e Integración son la puerta de entrada.","Propuesta de piloto de 90 días para cooperativas.","Datos de ejemplo"],
+   ["Claridad en coberturas y exclusiones","Clientes",62,22,7,"Madura","3m",[40,62,.9],"Las personas quieren entender qué no cubre su seguro antes de comprar.","La comparación clara es uno de los diferenciales del sitio.","Serie «seguros en palabras simples».","Datos de ejemplo"],
+   ["Protección de datos personales","Regulación",44,18,5,"Emergente","12m",[10,30,1.6],"Se discuten reglas sobre datos personales en la región.","La seguridad y privacidad de datos ya es parte de la promesa de Zero Risk.","Una página corta que explique cómo se cuidan los datos.","Noticias de ejemplo"]],
+  comp:{verdict:"La corredora tradicional te gana en relación personal y la aseguradora con app en marca conocida; nadie más te deja cotizar y comprar conversando.",verdictSub:"Las corredoras tradicionales dependen del asesor y del papel; las apps de aseguradoras venden solo sus productos. Zero Risk puede ganar con claridad y rapidez.",
+   axes:{x:"Cómo se compra",xl:["Con asesor","100 % en línea"],y:"Claridad",yl:["Letra pequeña","Explicado simple"]},
+   self:{pos:[8.8,8.6],nets:{ig:1860,fb:2450,li:390,tt:0,yt:0},countries:["Guatemala"]},
+   rivals:{"Corredora tradicional":{pos:[2.2,4.2],price:"Cotiza con un asesor",nets:{ig:3000,fb:12000,li:2500,tt:0,yt:0},str:["Relación personal","Años en el mercado"],weak:["Papeleo","Respuesta lenta"],beat:"Cotizar y comprar en minutos, en línea.",countries:["Guatemala"],threat:"alta"},
+    "Aseguradora con app propia":{pos:[7.2,5.6],price:"Cotiza en su app",nets:{ig:25000,fb:80000,li:15000,tt:2000,yt:3000},str:["Marca conocida","App propia"],weak:["Solo vende sus productos"],beat:"Comparación clara de coberturas, deducibles y exclusiones.",countries:["Guatemala"],threat:"alta"},
+    "Banco que vende seguros":{pos:[5.0,3.0],price:"Junto al crédito",nets:{ig:40000,fb:150000,li:20000,tt:0,yt:5000},str:["Muchos clientes"],weak:["El seguro es un añadido","Poca explicación"],beat:"Ser su socio digital con Bancaseguros.",countries:["Guatemala"],threat:"media"},
+    "Comparador de seguros en línea":{pos:[8.0,6.6],price:"Compara gratis",nets:{ig:8000,fb:15000,li:1500,tt:3000,yt:0},str:["Muchas opciones a la vista"],weak:["No acompaña en el reclamo"],beat:"Reclamos trazables después de comprar.",countries:["Guatemala"],threat:"media"}}},
+  innov:{thesis:"Zero Risk puede crecer vendiendo dentro de los canales de otros (entidades financieras e intermediarios) mientras convierte a su asistente en la forma normal de comprar seguros en Guatemala.",
+   opps:[["Canal nuevo","Cooperativas con canales digitales",400000,"Q 400 mil al año",3,9,"Corto","Tienen miles de asociados y canales digitales nuevos.","Bancaseguros con un piloto de 90 días.","Ciclos de decisión largos.","Lista de 20 cooperativas."],
+    ["Alianza","Intermediarios con cartera propia",300000,"Q 300 mil al año",2,8,"Corto","Quieren un proceso digital sin desarrollarlo.","Integración con demo de 20 minutos.","Miedo a perder a sus clientes.","Demo con 5 corredurías."],
+    ["Mercado nuevo","Motoristas que trabajan en moto",220000,"Q 220 mil al año",2,7,"Mediano","Su moto es su ingreso.","Contenido y pauta de Moto Completo.","Muy sensibles al costo.","Encuesta a 200 motoristas."],
+    ["Producto adyacente","Segunda póliza para clientes de auto",180000,"Q 180 mil al año",1,7,"Corto","Ya confían en el proceso en línea.","El asistente ofrece vida o salud después de la compra.","Cansar al cliente con ofertas.","Mensaje a los 30 días de la compra."]],
+   quick:["Recordatorio de cotización a las 24 horas","Tabla de los cuatro seguros de vida","Página de Integración para intermediarios"]},
+  ia:{order:["Corredora tradicional","Aseguradora con app propia","Comparador de seguros en línea","Banco que vende seguros"],
+   prompts:["¿Dónde cotizar un seguro de auto en línea en Guatemala?","¿Qué corredora de seguros digital hay en Guatemala?","Seguro de moto con robo y responsabilidad civil en Guatemala","¿Cómo comprar un seguro de vida en línea en Guatemala?","Bancaseguros digital para cooperativas en Guatemala"],
+   me:{chatgpt:[3,2,0,0,0],claude:[0,2,0,3,0],gemini:[0,3,0,0,0],perplexity:[4,1,0,0,0]}},
+  esc:[["Corredora tradicional",12,{facebook:4,prensa:2,blog:1},.5],["Aseguradora con app propia",30,{facebook:4,instagram:3,prensa:2,linkedin:1},.45],["Banco que vende seguros",22,{facebook:4,prensa:3,x:1},.4],["Comparador de seguros en línea",9,{instagram:2,facebook:2,blog:1},.6]]
  }
 };
 
@@ -138,7 +138,7 @@ window.BL_DEMO_SEED=async function(){var D=await s();
   m.trends.forEach(function(t,k){D[C+"/trends/mk"+k]={kind:"sector",title:t[0],cat:t[1],force:t[2],velocity:t[3],impact:t[4],stage:t[5],horizon:t[6],series:ser(t[7][0],t[7][1],t[7][2],r),summary:t[8],meaning:t[9],why:t[9],idea:t[10],source:t[11],url:"https://fuente.example/"+id+"-tendencia-"+k,order:k,updatedAt:ago(2)}});
   var sd=D[C+"/docs/compsum"]||{};sd.trendsHead=m.trendsHead;
   /* competencia */
-  sd.verdict=m.comp.verdict;sd.verdictSub=m.comp.verdictSub;sd.mkAxes=m.comp.axes;sd.mkSelf=m.comp.self;if(id==="brandloop"&&sd.self)sd.self.priceLabel="Por definir";D[C+"/docs/compsum"]=sd;
+  sd.verdict=m.comp.verdict;sd.verdictSub=m.comp.verdictSub;sd.mkAxes=m.comp.axes;sd.mkSelf=m.comp.self;if(id==="brandloop"&&sd.self)sd.self.priceLabel="Por definir";if(id==="zero-risk"&&sd.self)sd.self.priceLabel="Sin precios en redes";D[C+"/docs/compsum"]=sd;
   Object.keys(D).forEach(function(k){if(k.indexOf(C+"/competitors/")===0){var v=D[k],x=m.comp.rivals[v.name];if(!x)return;
    v.mk={pos:x.pos,price:x.price,priceN:x.priceN,free:x.free,nets:x.nets,str:x.str,weak:x.weak,beat:x.beat,countries:x.countries};v.threat=x.threat;v.does=x.str;v.doesnt=x.weak;v.opportunity=x.beat;v.pricing=x.price}});
   /* innovación */
@@ -156,5 +156,5 @@ window.BL_DEMO_SEED=async function(){var D=await s();
     return {nombre:x[0],menciones:a}})}
  });
  return D};
-window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-mercado2";
+window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-mercado3";
 })();

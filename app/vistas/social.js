@@ -641,4 +641,6 @@ const css=`
 @media (prefers-reduced-motion:reduce){.so-lb{animation:none}}
 `;
 if(!document.getElementById("so-css")){const st=document.createElement("style");st.id="so-css";st.textContent=css;document.head.appendChild(st)}
+/* estrategia por producto: selector de línea o producto (ver plan.js) */
+if(window.BLP)viewOrganic=BLP.wrap("organic",viewOrganic);
 })();

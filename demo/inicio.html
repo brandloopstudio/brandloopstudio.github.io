@@ -879,7 +879,7 @@ function fromApp(){
  for(const c of H.brands){
   const pal=(c.palette||[]).map(p=>p&&p.hex).filter(Boolean),dark=pal.find(h=>lum(h)<.25)||'#1d1611',main=c.color||pal[0]||'#ff7a1a',light=pal.find(h=>lum(h)>.8)||'#f6efe8';
   const ops=(c.countries&&c.countries.length?c.countries:[c.country||'Guatemala']).map(x=>CC[String(x).toLowerCase()]).filter(Boolean);
-  const xp=(c.explore||[]).map(x=>CC[String(x).toLowerCase()]).filter(k=>k&&!ops.includes(k));const exp=xp.length?xp:ORDER.filter(k=>!ops.includes(k)&&CD[k]&&k!=='bz'&&k!=='us').sort((a,b)=>CD[b].op-CD[a].op).slice(0,2);const wide=[...ops,...exp].some(k=>k==='us');
+  const xp=(c.explore||[]).map(x=>CC[String(x).toLowerCase()]).filter(k=>k&&!ops.includes(k));const exp=xp.length?xp:c.national?[]:ORDER.filter(k=>!ops.includes(k)&&CD[k]&&k!=='bz'&&k!=='us').sort((a,b)=>CD[b].op-CD[a].op).slice(0,2);const wide=[...ops,...exp].some(k=>k==='us');
   B[c.id]={name:c.name,sub:c.industry||'',mono:[dark,main],font:c.fonts&&c.fonts.display?`"${c.fonts.display}",var(--sans)`:'var(--sans)',bg:dark,fg:light,ac:main,m:'loopi',mn:'Loopi',handle:String(c.id).replace(/-/g,''),scale:1,
    ops:ops.length?ops:['gt'],exp,goal:c.goal||['—','meta del año'],posts:['Pieza'],pids:[],pitch:[c.tagline||'',c.voice||''],q:c.tagline||'',cta:{ig:'Más en el enlace de la bio.',fb:'Escríbenos y te contamos.',li:'Hablemos.'},tags:(c.hashtags||[]).map(x=>String(x).replace(/^#/,'')),
    alert:c.alert||'Sin alertas por ahora.',ev:c.ev||['Sin eventos próximos','',0],logo:c.logo||'',wide};

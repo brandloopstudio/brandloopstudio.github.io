@@ -441,7 +441,7 @@ function p27Exec(c,P,K,txt){
   if(K.total)keys.push(["La inversión",`${fm(K.total,cur)} en el año${K.rows[0]?`; el ${Math.round([...K.rows].sort((a,b)=>b.t-a.t)[0].t/K.total*100)} % va a ${[...K.rows].sort((a,b)=>b.t-a.t)[0].l.toLowerCase()}`:""}. ${cap(MES[K.peak])} es el mes de más inversión.`]);
   const risk=g.filter(x=>x.st[2]==="bad"||x.st[2]==="mid");
   keys.push(["Cómo se controla",`${(L(P.measures).length||DEF_MEASURES.length)} indicadores revisados con datos reales.${risk.length?` Hoy ${risk.length===1?"una meta necesita":risk.length+" metas necesitan"} atención: ${andJoin(risk.map(x=>String(x.label).toLowerCase()))}.`:g.some(x=>x.pj!=null)?" Al ritmo de hoy, todas las metas se cumplen.":""}`]);
-  const g0=g[0];const perNew=g0&&K.total&&!g0.unit&&g0.target>g0.base?K.total/(g0.target-g0.base):0;
+  const g0=g[0];const perNew=g0&&K.total&&!g0.unit&&!P.noPer&&g0.target>g0.base?K.total/(g0.target-g0.base):0;
   const figs=[
     g0?[g0.label,fu(g0.target,g0.unit),`Meta a diciembre · hoy ${fu(g0.base,g0.unit)}`,true]:null,
     K.total?["Inversión del año",fmk(K.total,cur),`${fmk(K.total/12,cur)} al mes en promedio`]:null,
@@ -667,5 +667,81 @@ function auStory(c,d){
 }
 A.auSel=b=>{S.auSel=+b.dataset.v;S.auObj=null;render()};
 A.auObj=b=>{S.auObj=+b.dataset.v;render()};
+
+/* ======================================================================
+   ESTRATEGIA POR PRODUCTO (ajuste por marca: strategyBy:"product" + strategyUnits)
+   Selector sobrio arriba de Plan 2027, Estrategia, Audiencia, Embudo, Indicadores,
+   Historias por producto y Resultados en redes. «Todos» = vista consolidada.
+   Los datos de cada línea viven en clients/<id>/docs/byproduct (units.<id>.plan27data, strategy, audience, funnel, metrics).
+   La vista de una línea es de lectura: los cambios se hacen en «Todos».
+   ====================================================================== */
+(function(){
+const BLP=window.BLP={};
+const VIEWS=["plan","strategy","audience","funnel","track","prodstory","organic"];
+BLP.VIEWS=VIEWS;
+BLP.units=c=>c&&c.strategyBy==="product"&&Array.isArray(c.strategyUnits)&&c.strategyUnits.length?c.strategyUnits:null;
+BLP.selId=c=>{const us=BLP.units(c);if(!us)return null;S.bpSel=S.bpSel||{};let v=S.bpSel[c.id];
+  if(v==null){try{v=localStorage.getItem("bl-bp-"+c.id)||"all"}catch(e){v="all"}S.bpSel[c.id]=v}
+  return us.some(x=>x.id===v)?v:"all"};
+BLP.unit=c=>{const id=BLP.selId(c);return id&&id!=="all"?BLP.units(c).find(x=>x.id===id)||null:null};
+BLP.load=c=>{const st=S._bp;if(st&&st.cid===c.id)return st;
+  const o={cid:c.id,loaded:false,data:null};S._bp=o;
+  const done=()=>{o.loaded=true;if(S._bp===o&&S.cid===c.id&&VIEWS.includes(S.view)&&BLP.unit(c))render()};
+  try{S.db.doc(`clients/${c.id}/docs/byproduct`).get().then(d=>{o.data=d.exists?d.data():null;done()}).catch(done)}catch(e){o.loaded=true}
+  return o};
+BLP.data=c=>{const u=BLP.unit(c);if(!u)return null;const o=BLP.load(c);return (o.data&&o.data.units&&o.data.units[u.id])||null};
+const inUnit=(u,name)=>!!u&&(L0(u.items).includes(name));
+const L0=x=>Array.isArray(x)?x:[];
+function css(){if(document.getElementById("bp-css"))return;const st=document.createElement("style");st.id="bp-css";st.textContent=`
+.bp-bar{display:grid;gap:10px;margin:0;padding:12px 14px 12px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.bp-l{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.bp-k{font:600 13px/1.2 var(--body);color:var(--muted);white-space:nowrap}
+.bp-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--inner)}
+.bp-seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:500 13.5px/1 var(--body);padding:8px 13px;border-radius:7px;cursor:pointer;transition:background .16s ease-in-out,color .16s ease-in-out,box-shadow .16s ease-in-out}
+.bp-seg button:hover{color:var(--fg)}
+.bp-seg button:focus-visible{outline:2px solid var(--bc,var(--accent));outline-offset:1px}
+.bp-seg button[aria-selected="true"]{background:var(--panel);color:var(--fg);font-weight:600;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.06)}
+.bp-d{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.bp-d b{color:var(--fg);font-weight:600}
+`;document.head.appendChild(st)}
+BLP.bar=(c,view)=>{const us=BLP.units(c);if(!us)return "";css();
+  const sel=BLP.selId(c),u=BLP.unit(c);const lines=us.some(x=>L0(x.items).length>1);
+  const lab=lines?"Estrategia por línea":"Estrategia por producto";
+  const d=u?(L0(u.items).length>1?`<b>${esc(u.name)}:</b> ${esc(L0(u.items).join(", ").replace(/, ([^,]*)$/," y $1"))}.`:`<b>${esc(u.name)}:</b> ${esc(u.desc||"")}`)
+    :`<b>Vista consolidada</b> de ${us.length} ${lines?"líneas":"productos"}. Elige una para ver su propio plan, audiencia y metas.`;
+  return `<nav class="bp-bar" aria-label="${lab}"><div class="bp-l"><span class="bp-k" id="bp-k">${lab}</span>
+   <div class="bp-seg" role="tablist" aria-labelledby="bp-k"><button role="tab" aria-selected="${sel==="all"}" data-act="bpSel" data-v="all">Todos</button>${us.map(x=>`<button role="tab" aria-selected="${sel===x.id}" data-act="bpSel" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join("")}</div></div>
+   <p class="bp-d" aria-live="polite">${d}</p></nav>`};
+/* pone el selector justo debajo del encabezado de la vista */
+function place(html,bar){if(!bar)return html;const h=String(html);const t=h.trimStart();
+  if(t.startsWith("<section class=\"greet")){const i=h.indexOf("</section>");if(i>=0)return h.slice(0,i+10)+bar+h.slice(i+10)}
+  return bar+h}
+const headOnly=h=>{const s=String(h),i=s.indexOf("</section>");return s.trimStart().startsWith("<section class=\"greet")&&i>=0?s.slice(0,i+10):""};
+BLP.run=(c,view,orig)=>{
+  if(!BLP.units(c))return orig(c);
+  const u=BLP.unit(c);if(!u)return place(orig(c),BLP.bar(c,view));
+  const keep={},set=(k,v)=>{if(!(k in keep))keep[k]=S[k];S[k]=v};
+  let need=["plan","strategy","audience","funnel","track"].includes(view),d=null;
+  if(need){d=BLP.data(c);
+    if(!d){const o=BLP.load(c);set("canWrite",false);let h="";try{h=headOnly(orig(c))}catch(e){}finally{for(const k in keep)S[k]=keep[k]}
+      return place(h,BLP.bar(c,view))+`<div class="plx"><div class="box"><div class="thinkrow thinking">${loopSvg()} ${o.loaded?"Esta línea todavía no tiene su estrategia.":"Cargando "+esc(u.name)+"…"}</div></div></div>`}}
+  set("canWrite",false);
+  if(view==="plan")set("_pl27",{cid:c.id,loaded:true,data:d.plan27data});
+  if(view==="strategy")set("strategy",d.strategy);
+  if(view==="audience")set("audience",d.audience);
+  if(view==="funnel"){set("funnel",d.funnel);set("deals",[])}
+  if(view==="track"){set("metrics",L0(d.metrics));set("organic",[]);set("ads",[]);set("emailcamps",[]);set("deals",(S.deals||[]).filter(x=>inUnit(u,x.product)))}
+  if(view==="prodstory"&&S.prodstories){const P=L0(S.prodstories.products).filter(p=>p.unit===u.id||inUnit(u,p.name));set("prodstories",Object.assign({},S.prodstories,{products:P.length?P:L0(S.prodstories.products)}))}
+  if(view==="organic")set("organic",L0(S.organic).filter(x=>x.kind!=="post"||x.unit===u.id));
+  let html;try{html=orig(c)}finally{for(const k in keep)S[k]=keep[k]}
+  return place(html,BLP.bar(c,view));
+};
+BLP.wrap=(view,fn)=>function(c){return BLP.run(c,view,fn)};
+A.bpSel=b=>{const c=client();if(!c)return;const v=b.dataset.v;S.bpSel=S.bpSel||{};S.bpSel[c.id]=v;try{localStorage.setItem("bl-bp-"+c.id,v)}catch(e){}
+  S.plG=null;S.plM=null;S.plQ=null;S.stOpen=null;S.fnSel=null;S.stratArea=null;S.auSel=null;S.auObj=null;S.spSel=null;S.vtFlt=null;render()};
+})();
+viewPlan27=BLP.wrap("plan",viewPlan27);
+viewStrategy=BLP.wrap("strategy",viewStrategy);
+viewAudience=BLP.wrap("audience",viewAudience);
 
 })();

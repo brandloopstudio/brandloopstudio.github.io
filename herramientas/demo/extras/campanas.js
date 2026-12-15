@@ -1,6 +1,6 @@
 /* Datos de ejemplo extra · grupo campanas (Campañas y eventos, Eventos y gremiales, Email marketing, Masterclass).
    - Brandloop: eventos REALES de 2027 leídos en su página oficial (fecha y precio tal como los publica; "checked" = día en que se leyó).
-   - Café Volcán, Clínica Aurora y Nube Seguros: eventos y gremiales de EJEMPLO (ejemplo:true, sin enlaces).
+   - Café Volcán, Clínica Aurora y Zero Risk: eventos y gremiales de EJEMPLO (ejemplo:true, sin enlaces). Zero Risk es una marca real: sin precios de sus productos.
    - Campañas con objetivo, presupuesto y resultado; propuestas de correo por segmento; masterclass por marca. */
 (function(){
 var s=window.BL_DEMO_SEED;
@@ -83,11 +83,11 @@ window.BL_DEMO_SEED=async function(){
     ["Congreso de Pediatría","2027-05-13","2027-05-15","Congreso","networking","Ciudad de Guatemala","Guatemala","Q 1,800","inscripción médica",1800,"evaluar","Refuerza la reputación del área de pediatría entre médicos referentes.","Que la Dra. Herrera asista y comparta en LinkedIn."],
     ["Carrera por la Prevención","2027-09-26","2027-09-26","Evento deportivo","stand","Ciudad de Guatemala","Guatemala","Q 4,000","patrocinio con carpa",4000,"evaluar","Llega a familias activas de zona 10 y 14, el público ideal del plan familiar.","Carpa de hidratación y chequeo rápido gratis."],
     ["Premios a la Excelencia en Salud","2027-11-18","2027-11-18","Premiación","premiacion","Ciudad de Guatemala","Guatemala","Gratis","postulación",0,"evaluar","Un reconocimiento da confianza a pacientes nuevos.","Postular el programa de chequeos preventivos."]],
-   "nube-seguros":[
-    ["Foro de Recursos Humanos","2027-02-25","2027-02-25","Foro","networking","Ciudad de Guatemala","Guatemala","Q 1,500","entrada",1500,"ir","Ahí están los gerentes de RRHH que deciden el seguro médico de las pymes.","Networking y charla de 15 minutos sobre beneficios."],
-    ["Insurtech Summit Centroamérica","2027-06-17","2027-06-18","Congreso","stand","Ciudad de Panamá","Panamá","Q 9,000","stand pequeño",9000,"evaluar","Posiciona a la marca como la aseguradora digital de la región.","Stand con demo de reclamos desde la app."],
-    ["Expo Pyme","2027-08-12","2027-08-14","Feria","stand","San José","Costa Rica","Q 4,500","stand",4500,"evaluar","Miles de dueños de pymes en Costa Rica, el mercado nuevo de la marca.","Stand con cotizador en vivo."],
-    ["Premios a la Innovación Financiera","2027-10-07","2027-10-07","Premiación","premiacion","Ciudad de Guatemala","Guatemala","Gratis","postulación",0,"evaluar","Ganar refuerza el mensaje de seguro sin papeleo.","Postular la función de reclamos con foto."]]
+   "zero-risk":[
+    ["InsurTech Roadshow Guatemala","2027-08-19","2027-08-19","Congreso","networking","Ciudad de Guatemala","Guatemala","Q 1,200","entrada",1200,"ir","Ahí están los intermediarios y entidades financieras que buscan tecnología.","Reuniones agendadas antes y demo de Integración de 20 minutos."],
+    ["Feria del auto (ejemplo)","2027-03-11","2027-03-14","Feria","stand","Ciudad de Guatemala","Guatemala","Q 7,500","stand pequeño",7500,"evaluar","Quien compra carro necesita asegurarlo ese mismo día.","Stand con el asistente: cotizá conversando en el celular."],
+    ["Expo motos (ejemplo)","2027-09-09","2027-09-11","Feria","stand","Ciudad de Guatemala","Guatemala","Q 6,000","stand compartido",6000,"evaluar","El motorista compra su seguro sin asesor.","Qué cubre cada plan de moto, explicado en un minuto."],
+    ["Foro de bancaseguros (ejemplo)","2027-06-10","2027-06-10","Foro","networking","Ciudad de Guatemala","Guatemala","Q 4,000","charla de 20 minutos",4000,"ir","Entidades financieras que buscan un socio digital.","Mostrar el proceso digital de punta a punta en 15 minutos."]]
   };
   Object.keys(EX).forEach(function(id){var C="clients/"+id;clear(C+"/events/");
     EX[id].forEach(function(e,k){D[C+"/events/x"+k]={name:e[0],date:e[1],end:e[2],date_confirmed:true,type:e[3],kind:e[4],city:e[5],country:e[6],region:e[6]==="Guatemala"?"Guatemala":"Centroamérica",price:e[7],priceWhat:e[8],cost:e[7],estCost:e[9],status:e[10],why:e[11],play:e[12],audience:"",priceNote:"",url:"",ejemplo:true,source:"Evento de ejemplo",order:k,updatedAt:ago(4)}});
@@ -108,10 +108,10 @@ window.BL_DEMO_SEED=async function(){
      past:{name:"Mes de la prevención",type:"Salud",obj:"Agendar 250 chequeos preventivos.",kpi:"Chequeos agendados",target:250,actual:231,budget:8000,spent:8000,note:"Quedó cerca: faltó reforzar la última semana.",tag:"Te cuidamos en cada etapa",hash:"#SaludPreventiva"},
      now:{name:"Chequeos para empresas",type:"B2B",obj:"Cerrar 6 empresas con chequeo anual para su personal.",kpi:"Empresas cerradas",target:6,actual:4,budget:5000,spent:2600,note:"Las 4 empresas llegaron por LinkedIn y referidos.",tag:"Un equipo sano rinde más",hash:"#BienestarLaboral"},
      next:{obj:"Agendar 120 chequeos ejecutivos.",kpi:"Chequeos",target:120,budget:9000}},
-   "nube-seguros":{cur:"Q",
-     past:{name:"Cotiza en 3 minutos",type:"Ventas",obj:"Lograr 500 cotizaciones de seguro de auto en línea.",kpi:"Cotizaciones",target:500,actual:612,budget:15000,spent:14200,note:"El video de 15 segundos bajó el costo por cotización a la mitad.",tag:"Tu seguro, sin papeleo",hash:"#SegurosDigitales"},
-     now:{name:"Gastos médicos para pymes",type:"B2B",obj:"Cerrar 25 pymes con seguro de gastos médicos.",kpi:"Pymes cerradas",target:25,actual:11,budget:10000,spent:4100,note:"Las pymes de 5 a 15 personas cierran más rápido.",tag:"Beneficios que retienen talento",hash:"#Pymes"},
-     next:{obj:"Activar 400 pólizas de auto nuevas.",kpi:"Pólizas",target:400,budget:9000}}
+   "zero-risk":{cur:"Q",
+     past:{name:"Cotizá tu seguro de auto conversando",type:"Ventas",obj:"Lograr 1,500 cotizaciones de auto y moto con el asistente.",kpi:"Cotizaciones",target:1500,actual:1720,budget:9000,spent:8600,note:"El video del asistente en el celular bajó el costo por cotización.",tag:"Cotiza y compra seguros conversando",hash:"#ZeroRisk"},
+     now:{name:"Vida y Salud para clientes de auto",type:"Segunda póliza",obj:"Que 40 clientes de auto sumen un seguro de vida o de salud.",kpi:"Segundas pólizas",target:40,actual:17,budget:5000,spent:2300,note:"Vida 360 es la que más se suma.",tag:"Protegé a los tuyos sin vueltas",hash:"#SegurosEnGuatemala"},
+     next:{obj:"Emitir 200 pólizas de moto en línea.",kpi:"Pólizas de moto",target:200,budget:8000}}
   };
   Object.keys(CAMP).forEach(function(id){var C="clients/"+id,k=CAMP[id];
     var mk=function(x,s0,s1,e0,e1,done){var a=dom(s0,s1),b=dom(e0,e1);var mid=new Date((Date.parse(a)+Date.parse(b))/2);var m=ymd(mid);
@@ -158,15 +158,15 @@ window.BL_DEMO_SEED=async function(){
      m:{subject:"¿Las vacunas de tus hijos están al día?",preheader:"Revisa su carné con nuestro equipo de pediatría.",headline:"Vacunas al día,",headlineAccent:"tranquilidad para todos.",body:"Antes del regreso a clases conviene revisar el carné de vacunas. Nuestro equipo de pediatría lo revisa contigo sin costo extra para tu plan.",points:[{t:"Revisión del carné",d:"Incluida en tu plan familiar."},{t:"Te decimos qué falta",d:"Con explicación sencilla."},{t:"Citas los sábados",d:"Para que no pierdan clases."}],cta:"Agendar revisión",ps:"Consulta siempre con tu pediatra antes de cualquier vacuna."}},
     {seg:"Pacientes nuevos",segDesc:"Personas que tuvieron su primera consulta en el último mes.",size:95,stage:"fidelizacion",when:"Miércoles 10:00",goal:"Que descarguen su expediente y vuelvan.",
      m:{subject:"Bienvenida a Clínica Aurora",preheader:"Tu expediente ya está listo en línea.",headline:"Bienvenida,",headlineAccent:"aquí te cuidamos.",body:"Gracias por confiar en nosotros. Tu expediente ya está en línea y puedes ver tus resultados cuando quieras.",points:[{t:"Tu expediente en línea",d:"Resultados y recetas en un solo lugar."},{t:"Tu médico de cabecera",d:"Siempre la misma persona."},{t:"Recordatorios",d:"Te avisamos antes de tu próxima cita."}],cta:"Ver mi expediente",ps:""}}],
-   "nube-seguros":[
-    {seg:"Pymes que cotizaron",segDesc:"Pymes que cotizaron gastos médicos en los últimos 45 días y no contrataron.",size:132,stage:"conversion",when:"Martes 9:00",goal:"Cerrar 12 pymes.",
-     m:{subject:"Tu cotización sigue vigente",preheader:"Activa el seguro de tu equipo en una tarde, sin papeleo.",headline:"Seguro médico para tu equipo,",headlineAccent:"activo esta semana.",body:"Tu cotización sigue vigente hasta fin de mes. Firmas en línea, das de alta a tu equipo desde la app y los reclamos se hacen con una foto.",points:[{t:"Desde 5 personas",d:"Ideal para pymes."},{t:"Altas desde la app",d:"En minutos, sin formularios."},{t:"Reembolso en 48 horas",d:"Con foto de la factura."}],cta:"Activar mi cotización",ps:""}},
-    {seg:"Renuevan auto en 30 días",segDesc:"Clientes con póliza de auto que vence en los próximos 30 días.",size:410,stage:"fidelizacion",when:"Lunes 8:00",goal:"Renovar el 85 % de las pólizas.",
-     m:{subject:"Tu seguro de auto vence pronto",preheader:"Renueva en 2 minutos con el mismo precio.",headline:"Renueva en 2 minutos,",headlineAccent:"mismo precio.",body:"Tu póliza de auto vence en 30 días. Renueva hoy desde la app y mantén tu precio actual.",points:[{t:"Mismo precio",d:"Si renuevas antes del vencimiento."},{t:"Sin papeleo",d:"Todo desde la app."},{t:"Asistencia 24/7",d:"Grúa y ayuda en carretera."}],cta:"Renovar ahora",ps:""}},
-    {seg:"RRHH de clientes pyme",segDesc:"Encargados de RRHH de pymes que ya son clientes.",size:76,stage:"interaccion",when:"Jueves 11:00",goal:"Que usen la app para dar altas y bajas.",
-     m:{subject:"Da de alta a tu equipo en 1 minuto",preheader:"Nueva función en la app para RRHH.",headline:"Altas y bajas",headlineAccent:"en un minuto.",body:"Ahora puedes dar de alta o de baja a tus colaboradores desde la app, sin correos ni formularios.",points:[{t:"Alta en 1 minuto",d:"Nombre, DPI y listo."},{t:"Historial del equipo",d:"Quién está cubierto y desde cuándo."},{t:"Facturación al día",d:"Se ajusta sola cada mes."}],cta:"Abrir la app",ps:""}},
-    {seg:"Boletín · Costa Rica y Panamá",segDesc:"Suscriptores del boletín con empresa en Costa Rica o Panamá.",size:980,stage:"atraccion",when:"Miércoles 10:00",goal:"Inscribir 120 personas en la masterclass.",
-     m:{subject:"Beneficios que retienen talento",preheader:"Masterclass gratis para dueños de pymes y RRHH.",headline:"Beneficios que",headlineAccent:"retienen talento.",body:"En 40 minutos te mostramos qué beneficios valoran más los colaboradores en Centroamérica y cuánto cuestan de verdad.",points:[{t:"Qué beneficios valoran",d:"Datos de encuestas a colaboradores."},{t:"Cuánto cuestan",d:"Ejemplos con números."},{t:"Cómo comunicarlos",d:"Para que tu equipo los use."}],cta:"Reservar mi lugar",ps:""}}]
+   "zero-risk":[
+    {seg:"Cotizaron y no compraron",segDesc:"Personas que cotizaron con el asistente en los últimos 15 días y no compraron.",size:640,stage:"conversion",when:"Martes 19:00",goal:"Que 60 personas terminen su compra.",
+     m:{subject:"Tu cotización te espera",preheader:"Retomala donde la dejaste, en un minuto.",headline:"Tu cotización",headlineAccent:"sigue lista.",body:"Guardamos tu conversación con el asistente. Retomala, revisá coberturas, deducible y exclusiones, y comprá en línea con tu póliza digital en minutos.",points:[{t:"Retomás donde quedaste",d:"Sin volver a contar todo."},{t:"Todo explicado simple",d:"Coberturas, deducible y exclusiones."},{t:"Póliza digital",d:"En minutos, en tu correo."}],cta:"Retomar mi cotización",ps:""}},
+    {seg:"Clientes de auto",segDesc:"Personas con póliza de auto o moto vigente y sin seguro de vida.",size:1180,stage:"fidelizacion",when:"Jueves 12:00",goal:"Que 40 clientes coticen un seguro de vida.",
+     m:{subject:"Tu carro está protegido. ¿Y tu familia?",preheader:"Cuatro seguros de vida, explicados en una tabla.",headline:"Protegé a los tuyos",headlineAccent:"sin vueltas.",body:"Ya conocés cómo es comprar en línea con Zero Risk. Ahora podés cotizar conversando Funerario Plus, Vida Todo Riesgo, Sueldo Asegurado o Vida 360.",points:[{t:"Vida 360",d:"La protección de vida más completa."},{t:"Sueldo Asegurado",d:"Protege tus ingresos si no podés trabajar."},{t:"Funerario Plus",d:"Gastos funerarios para toda la familia."}],cta:"Cotizar mi seguro de vida",ps:""}},
+    {seg:"Clientes con reclamo abierto",segDesc:"Personas con un reclamo en curso.",size:85,stage:"interaccion",when:"Lunes 9:00",goal:"Que sigan su reclamo en línea, sin llamadas.",
+     m:{subject:"Seguí tu reclamo en línea",preheader:"El estatus de tu caso, 24/7.",headline:"Tu reclamo,",headlineAccent:"paso a paso.",body:"Podés subir documentos y ver el estatus de tu reclamo en cualquier momento, sin llamadas. Te acompañamos en cada paso.",points:[{t:"Subí documentos",d:"Desde el celular."},{t:"Mirá el estatus",d:"Las 24 horas."},{t:"Te acompañamos",d:"Con un proceso guiado."}],cta:"Ver mi reclamo",ps:""}},
+    {seg:"Intermediarios y entidades financieras",segDesc:"Contactos de corredurías, cooperativas y financieras.",size:210,stage:"atraccion",when:"Miércoles 10:00",goal:"Agendar 12 demostraciones.",
+     m:{subject:"Llevá a tus clientes un proceso 100 % digital",preheader:"Integración y Bancaseguros, en una demo de 20 minutos.",headline:"Tu socio digital",headlineAccent:"en seguros.",body:"Con Integración, los intermediarios se conectan a Zero Risk. Con Bancaseguros, las entidades financieras ofrecen protección personal y continuidad financiera a sus clientes.",points:[{t:"Integración",d:"Interconexión para intermediarios."},{t:"Bancaseguros",d:"Protección para tus clientes."},{t:"Datos cuidados",d:"Seguridad y privacidad."}],cta:"Agendar una demo",ps:""}}]
   };
   Object.keys(EM).forEach(function(id){D["clients/"+id+"/docs/emailideas"]={month:M1,source:"ai",items:EM[id].map(function(x,k){return {id:"em"+k,segment:x.seg,segDesc:x.segDesc,size:x.size,stage:x.stage,when:x.when,goal:x.goal,mock:x.m}}),updatedAt:ago(1)}});
 
@@ -175,7 +175,7 @@ window.BL_DEMO_SEED=async function(){
    "brandloop":{title:"Marketing con IA que sí se mide",speaker:"Directora de Brandloop",role:"Fundadora de Brandloop",mode:"En línea · gratis · en vivo",goal:300,regs:184,points:["Armar el plan anual en una tarde","Las 5 cifras que sí importan","Dejar que la IA haga el trabajo pesado"]},
    "cafe-volcan":{title:"Café de especialidad en casa",speaker:"Diego Castañeda",role:"Jefe de tostaduría",mode:"En línea · gratis · en vivo",goal:250,regs:212,points:["Elegir el café según tu método","La receta exacta de una V60","Guardar el café para que dure"]},
    "clinica-aurora":{title:"Salud preventiva para tu equipo",speaker:"Dra. Lucía Herrera",role:"Directora médica",mode:"En línea · gratis · para RRHH",goal:200,regs:96,points:["Qué chequeos pedir según la edad","Cómo organizar un día de salud","Medir el ausentismo"]},
-   "nube-seguros":{title:"Beneficios que retienen talento",speaker:"Paola Rivas",role:"Gerente de producto",mode:"En línea · gratis · para pymes",goal:220,regs:141,points:["Qué beneficios valoran los equipos","Cuánto cuesta un seguro médico pyme","Cómo comunicarlo a tu equipo"]}
+   "zero-risk":{title:"Seguros en palabras simples",speaker:"Equipo de Zero Risk",role:"Corredora de seguros digital",mode:"En línea · gratis · en vivo",goal:200,regs:118,points:["Qué es un deducible","Cómo leer las exclusiones","Cómo seguir un reclamo en línea"]}
   };
   Object.keys(MC).forEach(function(id){var C="clients/"+id,m=MC[id];var ev=addD(20);m.date=ev;m.time="19:00";
     var P=[
@@ -198,5 +198,5 @@ window.BL_DEMO_SEED=async function(){
 
   return D;
 };
-window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-campanas2";
+window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-campanas3";
 })();

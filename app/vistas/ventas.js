@@ -729,7 +729,7 @@ function fnModel(d){
   const deals=S.deals||[];const P=(d&&d.pipe)||{};
   const flow=L3(d&&d.flow);const top=flow.filter(x=>x.k==="visitantes"||x.k==="interesados");
   const steps=top.map(x=>({k:x.k,label:x.label,n:+x.n||0,desc:x.desc||"",drop:x.drop||"",action:x.action||"",bench:+x.bench||0,src:x.channel||"Pauta y web",grp:"mkt"}));
-  if(deals.length){
+  if(deals.length&&!(d&&d.flowOnly)){
     const reached=i=>deals.filter(x=>reachIx(x)>=i).length;
     [...OPEN,"won"].forEach((k,i)=>{const F={...FN_STAGE[k],...(P[k]||{})};const cur=deals.filter(x=>x.stage===k);
       steps.push({k,label:F.label,n:k==="won"?deals.filter(x=>x.stage==="won").length:reached(i),desc:F.desc,drop:F.drop,action:F.action,bench:+F.bench||0,grp:"pipe",now:cur.length,nowV:sumV(cur)})});
@@ -744,8 +744,8 @@ viewFunnel=function(c){
   css();css3();tip(null);const an=anim3("funnel");
   const d=S.funnel;const M=fnModel(d);const steps=M.steps;const W=M.worst;const first=steps[0],last=steps[steps.length-1];
   const rate=first&&last&&first.n?last.n/first.n:0;const base=rate>=.01?100:rate>=.001?1000:10000;const perB=rate*base;
-  const head=`<section class="greet vs-greet"><div class="hello"><h1>Embudo de ventas</h1><p class="sub">De cuántas personas que ven a ${esc(c.name)} salen los clientes y en qué paso se pierden. Las etapas de abajo son las mismas del Pipeline, con los mismos números.</p></div>
-   ${steps.length>1?`<div class="vs-mini"><span class="lbl">Ganados</span><span class="num">${fmtN(last.n)}</span></div><div class="vs-mini"><span class="lbl">De cada ${fmtN(base)} que nos ven</span><span class="num">${perB>=10?fmtN(Math.round(perB)):perB.toFixed(1).replace(".0","")} ${Math.abs(perB-1)<.05?"compra":"compran"}</span></div>`:""}
+  const head=`<section class="greet vs-greet"><div class="hello"><h1>Embudo de ventas</h1><p class="sub">De cuántas personas que ven a ${esc(c.name)} salen los clientes y en qué paso se pierden.${d&&d.flowOnly?" Las personas compran directo en línea; las alianzas van en el Pipeline.":" Las etapas de abajo son las mismas del Pipeline, con los mismos números."}</p></div>
+   ${steps.length>1?`<div class="vs-mini"><span class="lbl">${d&&d.flowOnly?"Compraron":"Ganados"}</span><span class="num">${fmtN(last.n)}</span></div><div class="vs-mini"><span class="lbl">De cada ${fmtN(base)} que nos ven</span><span class="num">${perB>=10?fmtN(Math.round(perB)):perB.toFixed(1).replace(".0","")} ${Math.abs(perB-1)<.05?"compra":"compran"}</span></div>`:""}
    <button class="btn" data-act="view" data-v="pipe">Abrir el Pipeline ${I.next}</button></section>`;
   if(steps.length<2)return head+`<div class="v3${an}">${d||S.funnelSeen||(S.deals||[]).length?emptyBox("Aún no hay embudo para esta marca","Cuando haya prospectos en el Pipeline o datos de pauta, el embudo se arma solo."):`<div class="bx"><div class="thinkrow thinking">${loopSvg()} Cargando…</div></div>`}</div>`;
   const wa=steps[W.i],wb=steps[W.i+1];
@@ -766,7 +766,7 @@ viewFunnel=function(c){
   const tone=i=>{const t=steps.length>1?i/(steps.length-1):0;return `color-mix(in srgb,var(--c1) ${Math.round(28+t*72)}%,var(--inner))`};
   const rows=[];let lastG="";
   steps.forEach((x,i)=>{
-    if(x.grp!==lastG){lastG=x.grp;rows.push(`<div class="fn3-grp"><span>${x.grp==="mkt"?"Antes del Pipeline":"En el Pipeline"}</span><em>${x.grp==="mkt"?esc((d&&d.period)||"Últimos 30 días")+" · pauta y web":"Los mismos prospectos del tablero"}</em></div>`)}
+    if(x.grp!==lastG){lastG=x.grp;rows.push(`<div class="fn3-grp"><span>${x.grp==="mkt"?(d&&d.flowOnly?"Antes de cotizar":"Antes del Pipeline"):(d&&d.flowOnly?"Hasta la compra":"En el Pipeline")}</span><em>${x.grp==="mkt"?esc((d&&d.period)||"Últimos 30 días")+" · pauta y web":(d&&d.flowOnly?"Cotización y compra en línea":"Los mismos prospectos del tablero")}</em></div>`)}
     const t=i/(steps.length-1||1);
     rows.push(`<button class="fn3-row" data-act="fnSel" data-v="${i}" aria-pressed="${i===sel}" data-tip-v3="${esc(`<b>${esc(x.label)}</b>${fmtN(x.n)} ${x.grp==="pipe"?plural(x.n,"prospecto"):"personas"}${x.desc?" · "+esc(x.desc):""}`)}"><span class="nm"><b>${esc(x.label)}</b><span>${esc(x.grp==="pipe"?(x.k==="won"?"Ganados en el Pipeline":"Llegaron a esta etapa"):(x.src||""))}</span></span><span class="fn3-bar"><i style="width:${LW(x.n).toFixed(1)}%;--bg:${tone(i)};--on:${t>.35?"#fff":"var(--fg)"}">${fmtN(x.n)}</i></span></button>`);
     const cv=M.conv[i];if(cv)rows.push(`<div class="fn3-gap ${W.i===i?"worst":""}" style="--pc:${stc(cv)}"><span>${SV('<path d="M12 5v14M6 13l6 6 6-6"/>')}<i></i><b>${pf3(cv.r)}</b> pasa${cv.b?` · lo esperado es ${pf3(cv.b)}`:""}</span></div>`);
@@ -968,4 +968,6 @@ propPage=function(c,d,q){const B=brandOf(c);const msg=S.drafts["vx-prop-msg"]||p
 PAGE_CSS+=PAGE_CSS3;
 /* la capa sobria también entra al abrir el Pipeline o los Documentos */
 {const vp=viewPipe,ve=viewExport;viewPipe=function(c){css3();return vp(c)};viewExport=function(c){css3();return ve(c)}}
+/* estrategia por producto: selector de línea o producto (ver plan.js) */
+if(window.BLP){viewFunnel=BLP.wrap("funnel",viewFunnel);viewTrack=BLP.wrap("track",viewTrack)}
 })();
