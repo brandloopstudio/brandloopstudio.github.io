@@ -2993,7 +2993,7 @@ function postToolbar(c,counts){
   const mk=postMonths(),mfv=curMF();
   const art=S.posts.length?`<button class="ptb-art" data-act="dzGal" title="Ver estilos de diseño">${ic("spark")}<span>Dirección de arte: <b>${esc((c.dzStyle&&DZ_STYLES[c.dzStyle])?DZ_STYLES[c.dzStyle].name:"Automático")}</b> · ${Number(c.dzH)===1440?"3:4":"4:5"}</span></button>`:"";
   return `<section class="ptb">
-   <div class="ptb-top"><div class="seg" role="group" aria-label="Vista"><button data-act="postView" data-v="cards" aria-pressed="${S.postView!=="grid"}">Tarjetas</button><button data-act="postView" data-v="grid" aria-pressed="${S.postView==="grid"}">Parrilla (tabla)</button></div>
+   <div class="ptb-top"><div class="seg" role="group" aria-label="Vista"><button data-act="postView" data-v="cards" aria-pressed="${S.postView!=="grid"&&S.postView!=="feed"}">Tarjetas</button><button data-act="postView" data-v="grid" aria-pressed="${S.postView==="grid"}">Parrilla (tabla)</button>${window.feedView?`<button data-act="postView" data-v="feed" aria-pressed="${S.postView==="feed"}">Feed</button>`:""}</div>
     <span class="spacer"></span>${art}
     <details class="ptb-more"><summary class="btn sm" aria-label="Importar o descargar">CSV ${ic("chev")}</summary><div class="ptb-menu">${S.canWrite?`<label for="csv-in" style="cursor:pointer">Importar parrilla (.csv)</label><input type="file" id="csv-in" accept=".csv,text/csv" hidden>`:""}<button data-act="exportCSV" ${S.dl&&S.posts.length?"":"disabled"}>Descargar parrilla (.csv)</button></div></details></div>
    <div class="ptb-row"><span class="ptb-l">Mes</span><div class="chips" role="group" aria-label="Mes">${mk.keys.map(k=>`<button data-act="mf" data-v="${k}" aria-pressed="${mfv===k}">${esc(monthLabel(k))} <em>${mk.n[k]}</em></button>`).join("")}${mk.nod?`<button data-act="mf" data-v="none" aria-pressed="${mfv==="none"}">Sin fecha <em>${mk.nod}</em></button>`:""}<button data-act="mf" data-v="all" aria-pressed="${mfv==="all"}">Todos <em>${mk.all}</em></button></div></div>
@@ -3019,7 +3019,7 @@ function viewPosts(c){
    ${postToolbar(c,counts)}
    ${S.posts.length&&S.dzGalOpen?styleGallery(c):""}
    ${S.importMsg?`<p class="hint">${esc(S.importMsg)}</p>`:""}
-   ${ps.length?(S.postView==="grid"?parrillaTable(ps):groupedCards(ps,c)):emptyBox(S.posts.length?"Ningún post con estos filtros":"Aún no hay posts",S.posts.length?"Cambia el mes, el canal o el estado para ver más.":"Crea el primero con el botón Crear con IA o Nuevo post.")}`;
+   ${S.postView==="feed"&&window.feedView&&S.posts.length?feedView(ps,c):ps.length?(S.postView==="grid"?parrillaTable(ps):groupedCards(ps,c)):emptyBox(S.posts.length?"Ningún post con estos filtros":"Aún no hay posts",S.posts.length?"Cambia el mes, el canal o el estado para ver más.":"Crea el primero con el botón Crear con IA o Nuevo post.")}`;
 }
 
 /* ---------- parrilla: piece formats & renderer ---------- */
@@ -7873,3 +7873,4 @@ function startData(){
   },e=>{dbErr(e);S.clientsLoaded=true;render()});
 }
 </script>
+<script src="feed.js?v=1"></script>
