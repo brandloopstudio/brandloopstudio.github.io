@@ -6,7 +6,7 @@
 //    datos.js (datos de ejemplo) + shim.js (almacén en el navegador). El resto del código es idéntico a la app.
 //  - demo/ no tiene llaves ni datos reales y no llama a Supabase.
 // Volver a correrlo después de cada cambio en app/ deja la demo al día.
-import {readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync} from "node:fs";
+import {readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync, readdirSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -41,7 +41,8 @@ if (existsSync(OUT)) rmSync(OUT, {recursive: true, force: true});
 mkdirSync(OUT, {recursive: true});
 writeFileSync(join(OUT, "index.html"), demo);
 cpSync(join(APP, "oficina.html"), join(OUT, "oficina.html"));
-if (existsSync(join(APP, "composicion.json"))) cpSync(join(APP, "composicion.json"), join(OUT, "composicion.json"));
+// Otros archivos que carga la app (módulos .js y datos .json de app/), tal cual
+for (const f of readdirSync(APP)) if (/\.(js|json)$/.test(f)) cpSync(join(APP, f), join(OUT, f));
 // m/: imágenes de agentes y maquetas; las mascotas de marcas reales (masc*) no se copian
 cpSync(join(APP, "m"), join(OUT, "m"), {recursive: true, filter: (src) => !/[\\/]masc[^\\/]*$/.test(src)});
 cpSync(join(AQUI, "shim.js"), join(OUT, "shim.js"));

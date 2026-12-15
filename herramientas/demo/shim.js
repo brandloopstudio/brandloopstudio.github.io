@@ -94,16 +94,31 @@
     "bl-alta":function(b){return b&&b.mode==="estado"?{ok:true,altas:[]}:{ok:true,demo:true}},
     "bl-documento":function(b){if(b&&b.mode==="html")return {html:"<!doctype html><meta charset=utf-8><body style='font:16px system-ui;padding:40px'><h1>Documento de ejemplo</h1><p>En la app real, aquí se abre el documento generado con la marca.</p></body>"};return {ok:true,demo:true}},
     "bl-office":function(){return {ok:true,demo:true,text:"Respuesta de ejemplo de un agente."}},
-    "bl-research":function(){return {ok:true,demo:true}}
+    "bl-research":function(){return {ok:true,demo:true}},
+    /* Conexiones: estado de ejemplo por marca (Facebook e Instagram conectados, Meta Ads por elegir cuenta, el resto «Muy pronto») */
+    "bl-conexiones":function(b,url){var mode="";try{mode=new URL(url).searchParams.get("mode")||""}catch(e){}
+      var admin=!!(session&&session.id==="demo-directora");
+      var P=[["facebook","Facebook","meta","Publicar en tu página y leer comentarios y resultados"],["instagram","Instagram","meta","Publicar posts, carruseles y reels; leer comentarios y resultados"],["metaads","Meta Ads","meta","Leer tus campañas y pausarlas al llegar al tope"],["linkedin","LinkedIn","oauth","Publicar en tu página de empresa y leer sus resultados"],["tiktok","TikTok","oauth","Subir videos y leer sus resultados"],["youtube","YouTube","oauth","Subir Shorts y videos y leer sus resultados"],["googleads","Google Ads","oauth","Leer tus campañas de Google y su inversión"],["analytics","Google Analytics","oauth","Medir visitas y conversiones de tu página web"],["searchconsole","Search Console","oauth","Ver cómo te encuentran en Google"],["business","Perfil de Negocio de Google","oauth","Leer y responder reseñas de Google Maps"],["whatsapp","WhatsApp Business","soon","Avisos, resumen semanal y aprobaciones por WhatsApp"]];
+      var items=function(cid){var nm=(D["clients/"+cid]||{}).name||cid;return P.map(function(p,k){var st=k<2?"conectada":k===2?"falta_elegir":"pronto";return {key:p[0],name:p[1],what:p[3],via:p[2],state:st,
+        account:k===0?{id:"pg1",name:nm+" (página de ejemplo)"}:k===1?{id:"ig1",name:"@"+cid.replace("-","")}:null,
+        options:k===2&&admin?[{id:"act1",name:"Cuenta de anuncios de ejemplo",sub:"GTQ"},{id:"act2",name:"Cuenta de anuncios 2 (ejemplo)",sub:"USD"}]:[],
+        at:k<3?Date.now()-20*864e5:null,by:k<3?"directora":null,exp:k<3?Date.now()+50*864e5:null,with:k===1?"facebook":undefined,note:k===1?"Se conecta junto con Facebook":null,
+        setup:st==="pronto"?(admin?"En la versión de prueba no hay apps registradas en esta plataforma":"Muy pronto"):null}})};
+      if(mode==="overview")return {brands:Object.keys(D).filter(function(p){return /^clients\/[^/]+$/.test(p)}).map(function(p){var cid=p.split("/")[1];return {cid:cid,items:items(cid).map(function(x){return {key:x.key,state:x.state,account:x.account&&x.account.name||null}})}})};
+      if(mode==="status")return {cid:b.cid,items:items(b.cid),admin:admin};
+      return {error:DEMO_MSG,code:"not_ready"}}
   };
   window.BL_FN=async function(name,body){await wait(400);var f=FN[name];if(!f){note(DEMO_MSG);throw {code:"demo"}}var r=f(body||{});if(r&&r.demo)note(DEMO_MSG);return r};
   window.BL_TOOL=async function(){await wait(300);note(DEMO_MSG);throw {code:"demo",message:DEMO_MSG}};
   var realFetch=window.fetch.bind(window);
-  window.fetch=function(u,o){var s=String(u&&u.url||u);if(s.indexOf(window.BL_SB_URL+"/functions/")===0||/supabase\.co/.test(s)){var name=(s.split("/functions/v1/")[1]||"").split(/[?/]/)[0];var body={};try{body=JSON.parse(o&&o.body||"{}")}catch(e){}var r=FN[name]?FN[name](body):{error:{code:"demo",message:DEMO_MSG}};if(!FN[name])note(DEMO_MSG);return wait(400).then(function(){return new Response(JSON.stringify(r),{status:FN[name]?200:503,headers:{"content-type":"application/json"}})})}return realFetch(u,o)};
+  window.fetch=function(u,o){var s=String(u&&u.url||u);if(s.indexOf(window.BL_SB_URL+"/functions/")===0||/supabase\.co/.test(s)){var name=(s.split("/functions/v1/")[1]||"").split(/[?/]/)[0];var body={};try{body=JSON.parse(o&&o.body||"{}")}catch(e){}var r=FN[name]?FN[name](body,s):{error:{code:"demo",message:DEMO_MSG}};if(!FN[name])note(DEMO_MSG);return wait(400).then(function(){return new Response(JSON.stringify(r),{status:FN[name]?200:503,headers:{"content-type":"application/json"}})})}return realFetch(u,o)};
 
   var API={use:async function(name){return {sample:sample,social:social,mcp:mcp,db:db,user:user,downloads:downloads,assets:assets}[name]||null}};
   /* window.BL_CLAUDE es el que usa el arranque de la demo; window.claude se intenta también (en la vista previa de claude.ai el visor puede ocuparlo) */
   window.BL_CLAUDE=API;try{window.claude=API}catch(e){}
+
+  /* Algunos módulos (Conexiones) piden la sesión directo al cliente de Supabase: aquí se simula */
+  window.BLSB={auth:{getSession:async function(){return {data:{session:session?{access_token:"demo",user:{id:session.id}}:null}}},onAuthStateChange:function(){return {data:{subscription:{unsubscribe:function(){}}}}}}};
 
   /* Inicio de sesión de prueba: mismo cifrado que la app real, con usuarios de ejemplo */
   window.BL_EMAIL=function(u){return u+"@demo.brandloop"};
