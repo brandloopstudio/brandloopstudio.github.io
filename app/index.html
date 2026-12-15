@@ -2007,7 +2007,7 @@ function bellBtn(pend){const adm=ofAdm();let n=0;if(adm){const seen=Number(lsGet
 function topbar(){
   const c=client();const pend=S.posts.filter(p=>p.status==="pending").length;
   const opts=navG().flatMap(g=>g[3].map(([k,l])=>l));const first=(V.user?.name||S.me?.name||"").split(" ")[0];
-  return `<div class="top"><div class="hi">${V.user?(()=>{const bl=V.user.role!=="admin"&&c?logoFor(c,false):null;return bl?`<span class="hiav hilogo"><img src="${esc(bl.url)}" alt="${esc(c.name)}" style="${bl.f?"filter:"+bl.f:""}"></span>`:`<span class="mono hiav" style="--c:#f2620a;--c-on:#fff">${esc((V.user.name||V.user.uname).slice(0,2).toUpperCase())}</span>`})():S.me?`<img class="avatar" src="${esc(S.me.avatarUrl)}" alt="">`:""}<span><b>${greetWord()}${first?", "+esc(first):""} 👋</b><span>Qué bueno verte de nuevo en Brandloop</span></span></div>
+  return `<div class="top"><div class="hi">${V.user?(()=>{const bl=V.user.role!=="admin"&&c?logoFor(c,false):null;return bl?`<span class="hiav hilogo"><img src="${esc(bl.url)}" alt="${esc(c.name)}" style="${bl.f?"filter:"+bl.f:""}"></span>`:`<span class="mono hiav" style="--c:#f2620a;--c-on:#fff">${esc((V.user.name||V.user.uname).slice(0,2).toUpperCase())}</span>`})():S.me?`<img class="avatar" src="${esc(S.me.avatarUrl)}" alt="">`:""}<span><b>${greetWord()}${first?", "+esc(first):""}</b><span>Qué bueno verte de nuevo en Brandloop</span></span></div>
    <span class="spacer"></span>
    <form class="search" data-form="search" role="search"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="text" id="q" data-draft="q" list="q-opts" placeholder="Buscar en Brandloop" aria-label="Buscar en Brandloop" title="Escribe a dónde quieres ir: pauta, competencia, calendario…" autocomplete="off"><datalist id="q-opts">${opts.map(o=>`<option value="${esc(o)}">`).join("")}</datalist></form>
    ${c?bellBtn(pend):actBell()}${c?`
@@ -7972,3 +7972,4 @@ function startData(){
 <script src="vistas/marca.js"></script>
 <script src="vistas/presentaciones.js"></script>
 <script src="vistas/ventas.js"></script>
+<script src="vistas/social.js"></script>

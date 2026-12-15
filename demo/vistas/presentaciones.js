@@ -111,106 +111,103 @@ const Im=(src,x,y,w,h,o)=>Object.assign({t:"img",src,x,y,w,h},o);
 const A_=a=>Array.isArray(a)?a:[];
 
 function scenes(c,C,T){
-  const cur=curOf(c,C);const out=[];
-  const hd=(k,txt,dk,w)=>Tx(k,txt,72,56,w||1040,132,46,{c:dk?T.L:T.D,acc:dk?T.A:T.P,b:1,f:"d",lh:1.12,ls:-1.2});
-  const logoL=()=>Im("logo",1068,656,140,34,{al:"r"});
-  const logoD=()=>Im("logoDark",1068,652,140,38,{al:"r"});
+  /* ronda 3: lenguaje de consultora. Fondos lisos, reglas finas, esquinas casi rectas, una sola cifra de acento por bloque. */
+  const cur=curOf(c,C);const out=[];const W_=T.W,rule=mix(T.D,W_,.86),mu=T.mu,deck=`${C.title||"Presentación"} ${C.year||""}`.trim();
+  const tag=(n,dk)=>Tx(null,"*"+String(n+1).padStart(2,"0")+"*   "+SLIDE_N[n],72,46,700,24,15,{c:dk?T.muD:mu,acc:dk?T.A:T.P,b:1,ls:.6});
+  const hd=(k,txt,dk,w)=>Tx(k,txt,72,86,w||1000,120,40,{c:dk?T.L:T.D,acc:dk?T.A:T.P,b:1,f:"d",lh:1.14,ls:-.9});
+  const foot=(n,dk)=>[Ln(72,662,1208,662,{c:dk?T.lnD:rule,lw:1}),Tx(null,String(n+1).padStart(2,"0")+"     "+deck,72,676,640,22,14,{c:dk?T.muD:mu}),Im(dk?"logoDark":"logo",1068,672,140,26,{al:"r"})];
   // 1 · portada
-  {const k=C.cover||{},els=[Im("logoDark",72,58,200,46,{al:"l"}),
-    Tx("cover.h",k.h,72,176,600,270,82,{c:T.L,acc:T.A,b:1,f:"d",lh:1.02,ls:-2.6,va:"b"}),
-    Tx("cover.sub",k.sub,72,470,560,100,22,{c:T.muD,lh:1.42}),
-    Tx("cover.date",k.date,72,612,420,30,18,{c:T.A,b:1,ls:.4})];
-   const wx=706,wy=128,ww=520,wh=392;
-   els.push(Rr(wx,wy,ww,wh,{fill:T.W,r:20,sh:1}),Ov(wx+20,wy+19,11,11,{fill:"#FF5F57"}),Ov(wx+37,wy+19,11,11,{fill:"#FEBC2E"}),Ov(wx+54,wy+19,11,11,{fill:"#28C840"}),
-     Tx(null,c.name,wx+80,wy+13,300,24,14,{c:T.mu,b:1}),Rr(wx,wy+48,ww,1.5,{fill:T.ln}));
-   A_(k.kpi).slice(0,3).forEach((q,i)=>{const x=wx+20+i*164;els.push(Rr(x,wy+66,152,86,{fill:mix(T.L,T.W,.35),r:12}),Tx("cover.kpi."+i+".v",q.v,x+14,wy+76,126,38,30,{c:T.D,b:1,f:"d",ls:-.6}),Tx("cover.kpi."+i+".l",q.l,x+14,wy+116,126,24,14,{c:T.mu}))});
-   els.push(Tx("cover.chartT",k.chartT,wx+20,wy+170,320,24,15,{c:T.D,b:1}));
-   const ch=A_(k.chart).slice(0,12),mx=Math.max(1,...ch.map(Number));ch.forEach((v,i)=>{const h=Math.max(8,Math.round((Number(v)||0)/mx*150));els.push(Rr(wx+22+i*40,wy+wh-24-h,26,h,{fill:i>=9?T.P:mix(T.P,T.W,.58),r:6,g:"y"}))});
-   const ch2=k.chip||{};els.push(Rr(632,452,262,100,{fill:T.W,r:18,sh:1}),Rr(652,474,6,56,{fill:T.P,r:3}),Tx("cover.chip.v",ch2.v,672,466,204,48,42,{c:T.P,b:1,f:"d",ls:-1.4}),Tx("cover.chip.l",ch2.l,672,514,214,26,15,{c:T.mu}));
+  {const k=C.cover||{},els=[Im("logoDark",72,62,200,44,{al:"l"}),Rr(72,186,56,4,{fill:T.A}),
+    Tx("cover.h",k.h,72,212,660,250,78,{c:T.L,acc:T.A,b:1,f:"d",lh:1.02,ls:-2.4}),
+    Tx("cover.sub",k.sub,72,476,600,96,21,{c:T.muD,lh:1.45}),
+    Ln(72,606,720,606,{c:T.lnD,lw:1}),Tx("cover.date",k.date,72,620,420,26,16,{c:T.muD,b:1,ls:.3}),
+    Ln(800,186,800,636,{c:T.lnD,lw:1}),Tx("cover.chartT",k.chartT,848,184,360,24,15,{c:T.muD,b:1})];
+   const ch=A_(k.chart).slice(0,12),mx=Math.max(1,...ch.map(Number));ch.forEach((v,i)=>{const h=Math.max(6,Math.round((Number(v)||0)/mx*120));els.push(Rr(848+i*30,350-h,22,h,{fill:i>=9?T.P:mix(T.P,T.D,.62),g:"y"}))});
+   els.push(Ln(848,351,1208,351,{c:T.lnD,lw:1}));
+   const ch2=k.chip||{};els.push(Tx("cover.chip.v",ch2.v,848,364,130,40,30,{c:T.A,b:1,f:"d",ls:-.8,va:"m"}),Tx("cover.chip.l",ch2.l,986,364,222,40,15,{c:T.muD,va:"m",lh:1.25}));
+   A_(k.kpi).slice(0,3).forEach((q,i)=>{const y=436+i*68;els.push(Ln(848,y,1208,y,{c:T.lnD,lw:1}),Tx("cover.kpi."+i+".v",q.v,848,y+12,150,44,32,{c:T.L,b:1,f:"d",ls:-.8,va:"m"}),Tx("cover.kpi."+i+".l",q.l,1004,y+12,204,44,15,{c:T.muD,va:"m",lh:1.3}))});
    out.push({id:"cover",dark:1,els})}
   // 2 · dónde estamos
-  {const k=C.diag||{},els=[hd("diag.h",k.h),logoL()];
-   A_(k.stats).slice(0,3).forEach((q,i)=>{const x=72+i*384;els.push(Rr(x,212,368,152,{fill:T.W,r:18,line:T.ln,lw:1}),Tx("diag.stats."+i+".v",q.v,x+28,230,312,66,58,{c:T.P,b:1,f:"d",ls:-1.8}),Tx("diag.stats."+i+".l",q.l,x+28,300,312,50,17,{c:T.mu,lh:1.32}))});
-   [["pro","proT",T.W,T.P],["con","conT",mix(T.L,T.D,.04),T.D]].forEach(([a,t,bg,dot],j)=>{const x=72+j*576,y=386;els.push(Rr(x,y,560,248,{fill:bg,r:18,line:T.ln,lw:1}),Ov(x+28,y+33,13,13,{fill:dot}),Tx("diag."+t,k[t],x+52,y+24,480,32,21,{c:T.D,b:1,f:"d"}));
-     A_(k[a]).slice(0,3).forEach((s,i)=>{els.push(Rr(x+28,y+84+i*54,18,2,{fill:dot}),Tx("diag."+a+"."+i,s,x+58,y+70+i*54,474,50,18,{c:T.D,lh:1.3,va:"m"}))})});
+  {const k=C.diag||{},els=[tag(1),hd("diag.h",k.h),...foot(1)];
+   A_(k.stats).slice(0,3).forEach((q,i)=>{const x=72+i*384;els.push(Rr(x,236,352,2,{fill:T.D}),Tx("diag.stats."+i+".v",q.v,x,254,352,70,58,{c:T.P,b:1,f:"d",ls:-1.6}),Tx("diag.stats."+i+".l",q.l,x,330,330,52,17,{c:mu,lh:1.35}))});
+   [["pro","proT",T.P],["con","conT",T.D]].forEach(([a,t,dot],j)=>{const x=72+j*584,y=416;els.push(Tx("diag."+t,k[t],x,y,552,30,20,{c:T.D,b:1,f:"d"}),Rr(x,y+40,552,1,{fill:T.D}));
+     A_(k[a]).slice(0,3).forEach((s,i)=>{const yy=y+41+i*60;els.push(Rr(x,yy+29,12,2,{fill:dot}),Tx("diag."+a+"."+i,s,x+28,yy+6,524,48,17,{c:T.D,lh:1.3,va:"m"}),Rr(x,yy+59,552,1,{fill:rule}))})});
    out.push({id:"diag",els})}
   // 3 · mercado (el centro es donde ya estamos; cada anillo es un paso más lejos)
-  {const k=C.market||{},els=[hd("market.h",k.h,0,600),logoL()];const R=A_(k.rings).slice(0,4),n=R.length;const cx=930,cy=402,rad=[68,132,198,268];
-   const fills=[T.P,mix(T.P,T.L,.55),mix(T.P,T.L,.78),mix(T.P,T.L,.9)];
-   for(let i=n-1;i>=0;i--)els.push(Ov(cx-rad[i],cy-rad[i],rad[i]*2,rad[i]*2,{fill:fills[i],line:i?T.W:null,lw:3,g:"p"}));
-   R.forEach((q,i)=>{if(i)els.push(Tx("market.rings."+i+".n",q.n,cx-130,cy-rad[i]+14,260,28,18,{c:i===1?on(fills[1]):T.D,b:1,f:"d",al:"c"}));else els.push(Tx("market.rings.0.n",q.n,cx-64,cy-18,128,36,16,{c:T.onP,b:1,f:"d",al:"c",va:"m"}))});
-   R.forEach((q,i)=>{const y=250+i*96;els.push(Ov(72,y+7,18,18,{fill:fills[i],line:i?T.P:null,lw:1.5}),Tx("market.rings."+i+".n",q.n,104,y,440,32,22,{c:T.D,b:1,f:"d"}),Tx("market.rings."+i+".d",q.d,104,y+34,440,50,17,{c:T.mu,lh:1.32}))});
+  {const k=C.market||{},els=[tag(2),hd("market.h",k.h,0,620),...foot(2)];const R=A_(k.rings).slice(0,4),n=R.length;const cx=940,cy=418,rad=[62,120,180,236];
+   const fills=[T.P,mix(T.P,W_,.7),mix(T.P,W_,.84),mix(T.P,W_,.93)];
+   for(let i=n-1;i>=0;i--)els.push(Ov(cx-rad[i],cy-rad[i],rad[i]*2,rad[i]*2,{fill:fills[i],line:W_,lw:2,g:"p"}));
+   R.forEach((q,i)=>{if(i)els.push(Tx(null,q.n,cx-130,cy-rad[i]+12,260,26,16,{c:T.D,b:1,f:"d",al:"c"}));else els.push(Tx(null,q.n,cx-58,cy-18,116,36,15,{c:T.onP,b:1,f:"d",al:"c",va:"m"}))});
+   R.forEach((q,i)=>{const y=236+i*102;els.push(Rr(72,y,560,1,{fill:i?rule:T.D}),Tx(null,"0"+(i+1),72,y+16,40,26,15,{c:T.P,b:1}),Tx("market.rings."+i+".n",q.n,120,y+12,512,30,21,{c:T.D,b:1,f:"d"}),Tx("market.rings."+i+".d",q.d,120,y+46,512,48,16,{c:mu,lh:1.35}))});
    out.push({id:"market",els})}
   // 4 · metas
-  {const k=C.goals||{},els=[hd("goals.h",k.h),logoL()];
-   A_(k.items).slice(0,4).forEach((q,i)=>{const x=72+i*289,y=214,w=269;const p=Math.max(.04,Math.min(1,Number(q.p)||0));
-     els.push(Rr(x,y,w,414,{fill:T.W,r:18,line:T.ln,lw:1}),Tx("goals.items."+i+".v",q.v,x+26,y+26,w-52,72,62,{c:T.P,b:1,f:"d",ls:-2.2}),
-       Tx("goals.items."+i+".l",q.l,x+26,y+110,w-52,64,22,{c:T.D,b:1,f:"d",lh:1.22}),Tx("goals.items."+i+".d",q.d,x+26,y+184,w-52,110,16,{c:T.mu,lh:1.45}),
-       Rr(x+26,y+334,w-52,10,{fill:T.ln,r:5}),Rr(x+26,y+334,Math.round((w-52)*p),10,{fill:T.P,r:5,g:"x"}),
-       Tx("goals.items."+i+".from",q.from,x+26,y+356,(w-52)/2,26,15,{c:T.mu}),Tx("goals.items."+i+".to",q.to,x+26+(w-52)/2,y+356,(w-52)/2,26,15,{c:T.D,b:1,al:"r"}))});
+  {const k=C.goals||{},els=[tag(3),hd("goals.h",k.h),...foot(3)];
+   A_(k.items).slice(0,4).forEach((q,i)=>{const x=72+i*289,y=236,w=265;const p=Math.max(.04,Math.min(1,Number(q.p)||0));
+     els.push(Rr(x,y,w,2,{fill:T.D}),Tx("goals.items."+i+".v",q.v,x,y+20,w,70,60,{c:T.P,b:1,f:"d",ls:-2}),
+       Tx("goals.items."+i+".l",q.l,x,y+98,w,60,21,{c:T.D,b:1,f:"d",lh:1.22}),Tx("goals.items."+i+".d",q.d,x,y+162,w-12,110,16,{c:mu,lh:1.45}),
+       Rr(x,y+312,w,4,{fill:rule}),Rr(x,y+312,Math.round(w*p),4,{fill:T.P,g:"x"}),
+       Tx("goals.items."+i+".from",q.from,x,y+328,w/2,24,15,{c:mu}),Tx("goals.items."+i+".to",q.to,x+w/2,y+328,w/2,24,15,{c:T.D,b:1,al:"r"}))});
    out.push({id:"goals",els})}
   // 5 · estrategia
-  {const k=C.strat||{},els=[hd("strat.h",k.h,1),logoD()];const cx=640,cy=436,r=116;
-   const box=[[72,236],[848,236],[72,476],[848,476]],bw=360,bh=156;
-   box.forEach(([x,y],i)=>{const ex=i%2?x:x+bw,ey=y+bh/2,ang=Math.atan2(ey-cy,ex-cx);els.push(Ln(cx+Math.cos(ang)*(r+22),cy+Math.sin(ang)*(r+22),ex,ey,{c:T.P,lw:2,dash:1}))});
-   els.push(Ov(cx-r-22,cy-r-22,(r+22)*2,(r+22)*2,{line:mix(T.P,T.D,.45),lw:2,g:"p"}),Ov(cx-r,cy-r,r*2,r*2,{fill:T.P,g:"p"}),Tx("strat.core",k.core,cx-r+18,cy-r+18,(r-18)*2,(r-18)*2,24,{c:T.onP,b:1,f:"d",al:"c",va:"m",lh:1.18}));
-   A_(k.pillars).slice(0,4).forEach((q,i)=>{const [x,y]=box[i];els.push(Rr(x,y,bw,bh,{fill:T.cardD,line:T.lnD,lw:1,r:18}),Tx(null,"0"+(i+1),x+26,y+22,60,28,20,{c:T.A,b:1,f:"d"}),
-     Tx("strat.pillars."+i+".t",q.t,x+26,y+52,bw-52,34,23,{c:T.L,b:1,f:"d"}),Tx("strat.pillars."+i+".d",q.d,x+26,y+90,bw-52,54,16,{c:T.muD,lh:1.38}))});
-   out.push({id:"strat",dark:1,els})}
+  {const k=C.strat||{},els=[tag(4),hd("strat.h",k.h),...foot(4)];
+   els.push(Rr(72,226,1136,128,{fill:T.D,r:4}),Rr(72,226,6,128,{fill:T.P}),Tx(null,"La idea central",108,248,400,22,15,{c:T.muD,b:1}),Tx("strat.core",k.core,108,276,1060,52,36,{c:T.L,b:1,f:"d",ls:-.8,va:"m"}));
+   A_(k.pillars).slice(0,4).forEach((q,i)=>{const x=72+i*289,y=400,w=265;els.push(Rr(x,y,w,2,{fill:T.D}),Tx(null,"0"+(i+1),x,y+20,60,24,16,{c:T.P,b:1}),
+     Tx("strat.pillars."+i+".t",q.t,x,y+56,w,62,25,{c:T.D,b:1,f:"d",lh:1.18}),Tx("strat.pillars."+i+".d",q.d,x,y+128,w-8,110,17,{c:mu,lh:1.45}))});
+   out.push({id:"strat",els})}
   // 6 · recorrido del cliente
-  {const k=C.funnel||{},els=[hd("funnel.h",k.h),logoL()];const st=A_(k.steps).slice(0,5),n=st.length||1,gap=20,w=(1136-gap*(n-1))/n;const hs=[236,190,146,108,76];
-   st.forEach((q,i)=>{const x=72+i*(w+gap),h=hs[Math.round(i*4/Math.max(1,n-1))]||76,base=478;
-     els.push(Rr(x,base-h,w,h,{fill:mix(T.P,T.L,i*.15),r:16,g:"y"}),Tx("funnel.steps."+i+".v",q.v,x,base-h-54,w,48,38,{c:T.D,b:1,f:"d",ls:-1.2}),
-       Tx("funnel.steps."+i+".t",q.t,x,500,w,32,22,{c:T.D,b:1,f:"d"}),Tx("funnel.steps."+i+".d",q.d,x,536,w,76,16,{c:T.mu,lh:1.4}));
-});
+  {const k=C.funnel||{},els=[tag(5),hd("funnel.h",k.h),...foot(5)];const st=A_(k.steps).slice(0,5),n=st.length||1,gap=16,w=(1136-gap*(n-1))/n;const hs=[220,176,136,100,70];
+   st.forEach((q,i)=>{const x=72+i*(w+gap),h=hs[Math.round(i*4/Math.max(1,n-1))]||70,base=478;
+     els.push(Rr(x,base-h,w,h,{fill:i===0?T.D:mix(T.P,W_,Math.min(.8,(i-1)*.2)),g:"y"}),Tx("funnel.steps."+i+".v",q.v,x,base-h-52,w,46,36,{c:T.D,b:1,f:"d",ls:-1}),
+       Tx("funnel.steps."+i+".t",q.t,x,498,w,30,21,{c:T.D,b:1,f:"d"}),Tx("funnel.steps."+i+".d",q.d,x,532,w-8,90,16,{c:mu,lh:1.4}))});
+   els.push(Rr(72,478,1136,1,{fill:T.D}));
    out.push({id:"funnel",els})}
   // 7 · calendario
-  {const k=C.cal||{},els=[hd("cal.h",k.h),logoL()];const x0=344,gw=864,mw=gw/12,top=204;
-   for(let q=0;q<4;q++)els.push(Rr(x0+q*3*mw,top-6,3*mw-6,444,{fill:q%2?T.W:mix(T.L,T.W,.45),r:14,op:q%2?.72:1}));
-   MC.forEach((m,i)=>els.push(Tx(null,m,x0+i*mw,top+6,mw,24,15,{c:T.mu,b:1,al:"c"})));
-   A_(k.rows).slice(0,6).forEach((q,i)=>{const y=top+44+i*64,s=Math.max(1,Math.min(12,Number(q.s)||1)),e=Math.max(s,Math.min(12,Number(q.e)||s)),col=T.ser[(Number(q.p)||i)%6];const bx=x0+(s-1)*mw+4,bw=(e-s+1)*mw-14;
-     els.push(Tx("cal.rows."+i+".t",q.t,72,y+4,256,48,18,{c:T.D,b:1,f:"d",lh:1.18,va:"m"}),Rr(bx,y+6,bw,44,{fill:col,r:22,g:"x"}),Tx("cal.rows."+i+".d",q.d,bx+16,y+6,Math.max(40,bw-26),44,bw<200?13:15,{c:on(col),b:1,va:"m",lh:1.08}))});
+  {const k=C.cal||{},els=[tag(6),hd("cal.h",k.h),...foot(6)];const x0=344,gw=864,mw=gw/12,top=212;
+   for(let q=0;q<4;q++)if(q%2===0)els.push(Rr(x0+q*3*mw,top,3*mw,428,{fill:mix(T.D,W_,.965)}));
+   MC.forEach((m,i)=>els.push(Tx(null,m,x0+i*mw,top+8,mw,22,14,{c:mu,b:1,al:"c"})));
+   els.push(Rr(72,top+38,1136,1,{fill:T.D}));
+   A_(k.rows).slice(0,6).forEach((q,i)=>{const y=top+48+i*62,s=Math.max(1,Math.min(12,Number(q.s)||1)),e=Math.max(s,Math.min(12,Number(q.e)||s)),col=T.ser[(Number(q.p)||i)%6];const bx=x0+(s-1)*mw+4,bw=(e-s+1)*mw-8;
+     els.push(Tx("cal.rows."+i+".t",q.t,72,y+4,256,46,17,{c:T.D,b:1,f:"d",lh:1.18,va:"m"}),Rr(bx,y+10,bw,34,{fill:col,r:3,g:"x"}),Tx("cal.rows."+i+".d",q.d,bx+12,y+10,Math.max(40,bw-20),34,bw<200?12.5:14,{c:on(col),b:1,va:"m",lh:1.08}),Rr(72,y+56,1136,1,{fill:rule}))});
    out.push({id:"cal",els})}
   // 8 · presupuesto
-  {const k=C.budget||{},els=[hd("budget.h",k.h),logoL()];const ps=A_(k.parts).slice(0,6);const tot=ps.reduce((a,p)=>a+(Number(p.v)||0),0)||1,mx=Math.max(1,...ps.map(p=>Number(p.v)||0));
-   els.push({t:"donut",x:92,y:206,w:404,h:404,hole:.64,data:ps.map((p,i)=>({l:p.l,v:Number(p.v)||0,c:T.ser[i]}))},
-     Tx(null,mon(tot,cur),134,358,320,58,46,{c:T.D,b:1,f:"d",al:"c",ls:-1.4}),Tx("budget.per",k.per,134,418,320,28,18,{c:T.mu,al:"c"}));
-   ps.forEach((p,i)=>{const y=222+i*66;els.push(Ov(580,y+12,15,15,{fill:T.ser[i]}),Tx("budget.parts."+i+".l",p.l,608,y+2,330,34,19,{c:T.D,b:1}),
-     Tx(null,mon(p.v,cur),940,y+2,170,34,19,{c:T.D,b:1,al:"r"}),Tx(null,Math.round((Number(p.v)||0)/tot*100)+"%",1120,y+2,88,34,18,{c:T.mu,al:"r"}),
-     Rr(608,y+44,600,6,{fill:T.ln,r:3}),Rr(608,y+44,Math.round(600*(Number(p.v)||0)/mx),6,{fill:T.ser[i],r:3,g:"x"}))});
+  {const k=C.budget||{},els=[tag(7),hd("budget.h",k.h),...foot(7)];const ps=A_(k.parts).slice(0,6);const tot=ps.reduce((a,p)=>a+(Number(p.v)||0),0)||1,mx=Math.max(1,...ps.map(p=>Number(p.v)||0));
+   els.push({t:"donut",x:92,y:222,w:392,h:392,hole:.7,data:ps.map((p,i)=>({l:p.l,v:Number(p.v)||0,c:T.ser[i]}))},
+     Tx(null,mon(tot,cur),128,372,320,54,42,{c:T.D,b:1,f:"d",al:"c",ls:-1.2}),Tx("budget.per",k.per,128,428,320,26,17,{c:mu,al:"c"}));
+   els.push(Tx(null,"Destino",580,224,330,22,14,{c:mu,b:1}),Tx(null,"Monto",940,224,170,22,14,{c:mu,b:1,al:"r"}),Tx(null,"Parte",1120,224,88,22,14,{c:mu,b:1,al:"r"}),Rr(580,254,628,1,{fill:T.D}));
+   ps.forEach((p,i)=>{const y=262+i*62;els.push(Rr(580,y+14,12,12,{fill:T.ser[i]}),Tx("budget.parts."+i+".l",p.l,604,y+4,330,32,18,{c:T.D,b:1}),
+     Tx(null,mon(p.v,cur),940,y+4,170,32,18,{c:T.D,b:1,al:"r"}),Tx(null,Math.round((Number(p.v)||0)/tot*100)+"%",1120,y+4,88,32,17,{c:mu,al:"r"}),
+     Rr(604,y+42,604,3,{fill:mix(T.D,W_,.93)}),Rr(604,y+42,Math.round(604*(Number(p.v)||0)/mx),3,{fill:T.ser[i],g:"x"}),Rr(580,y+61,628,1,{fill:rule}))});
    out.push({id:"budget",els})}
   // 9 · cómo medimos
-  {const k=C.kpis||{},els=[hd("kpis.h",k.h,1),logoD()];
-   A_(k.items).slice(0,4).forEach((q,i)=>{const x=72+i*289,y=218,w=269;const qs=A_(q.q).slice(0,4),bw=(w-52-36)/4;
-     els.push(Rr(x,y,w,410,{fill:T.cardD,line:T.lnD,lw:1,r:18}),Tx("kpis.items."+i+".v",q.v,x+26,y+26,w-52,66,56,{c:T.A,b:1,f:"d",ls:-1.8}),
-       Tx("kpis.items."+i+".l",q.l,x+26,y+102,w-52,58,21,{c:T.L,b:1,f:"d",lh:1.22}));
-     qs.forEach((v,j)=>{const h=Math.max(10,Math.round(110*Math.max(0,Math.min(1,Number(v)||0))));els.push(Rr(x+26+j*(bw+12),y+292-h,bw,h,{fill:j===qs.length-1?T.P:mix(T.P,T.D,.55),r:6,g:"y"}))});
-     els.push(Rr(x+26,y+296,w-52,1.5,{fill:T.lnD}),Tx("kpis.items."+i+".how",q.how,x+26,y+312,w-52,80,15,{c:T.muD,lh:1.4}))});
-   out.push({id:"kpis",dark:1,els})}
+  {const k=C.kpis||{},els=[tag(8),hd("kpis.h",k.h),...foot(8)];
+   A_(k.items).slice(0,4).forEach((q,i)=>{const x=72+i*289,y=236,w=265;const qs=A_(q.q).slice(0,4),bw=(w-36)/4;
+     els.push(Rr(x,y,w,2,{fill:T.D}),Tx("kpis.items."+i+".v",q.v,x,y+20,w,64,54,{c:T.P,b:1,f:"d",ls:-1.6}),
+       Tx("kpis.items."+i+".l",q.l,x,y+92,w,56,21,{c:T.D,b:1,f:"d",lh:1.22}));
+     qs.forEach((v,j)=>{const h=Math.max(8,Math.round(96*Math.max(0,Math.min(1,Number(v)||0))));els.push(Rr(x+j*(bw+12),y+262-h,bw,h,{fill:j===qs.length-1?T.P:mix(T.P,W_,.66),g:"y"}))});
+     els.push(Rr(x,y+263,w,1,{fill:T.D}),...[0,1,2,3].map(j=>Tx(null,"T"+(j+1),x+j*(bw+12),y+270,bw,20,13,{c:mu,al:"c"})),Tx("kpis.items."+i+".how",q.how,x,y+300,w-6,80,15,{c:mu,lh:1.42}))});
+   out.push({id:"kpis",els})}
   // 10 · próximos 90 días
-  {const k=C.next||{},els=[hd("next.h",k.h),logoL()];
-   A_(k.steps).slice(0,3).forEach((q,i)=>{const x=72+i*384,y=226;
-     els.push(Tx(null,String(i+1),x,y,120,112,104,{c:T.P,b:1,f:"d",ls:-4,lh:1}));
-     if(i<2)els.push(Ln(x+116,y+58,x+372,y+58,{c:mix(T.P,T.L,.5),lw:2,dash:1}));
-     els.push(Rr(x,y+136,160,38,{fill:mix(T.P,T.L,.84),r:19}),Tx("next.steps."+i+".w",q.w,x,y+136,160,38,15,{c:mix(T.P,T.D,.35),b:1,al:"c",va:"m"}),
-       Tx("next.steps."+i+".t",q.t,x,y+196,340,64,25,{c:T.D,b:1,f:"d",lh:1.18}),Tx("next.steps."+i+".d",q.d,x,y+266,340,110,17,{c:T.mu,lh:1.48}))});
+  {const k=C.next||{},els=[tag(9),hd("next.h",k.h),...foot(9)];const L0=372;
+   els.push(Rr(72,L0,1136,2,{fill:rule}));
+   A_(k.steps).slice(0,3).forEach((q,i)=>{const x=72+i*384;
+     els.push(Rr(x,L0,360,2,{fill:i===0?T.P:T.D,g:"x"}),Rr(x,L0-7,16,16,{fill:i===0?T.P:T.D}),Tx("next.steps."+i+".w",q.w,x,L0-56,320,30,20,{c:i===0?T.P:T.D,b:1}),
+       Tx("next.steps."+i+".t",q.t,x,L0+38,340,70,28,{c:T.D,b:1,f:"d",lh:1.18}),Tx("next.steps."+i+".d",q.d,x,L0+112,330,120,18,{c:mu,lh:1.5}))});
    out.push({id:"next",els})}
   // 11 · cierre
-  {const k=C.close||{},els=[Ov(900,250,560,560,{line:mix(T.P,T.D,.5),lw:2,g:"p"}),Ov(990,170,360,360,{line:T.P,lw:2.5,op:.8,g:"p"}),Ov(1150,470,120,120,{fill:T.A,op:.9,g:"p"}),
-    Im("logoDark",72,62,200,46,{al:"l"}),
-    Tx("close.h",k.h,72,182,920,260,70,{c:T.L,acc:T.A,b:1,f:"d",lh:1.06,ls:-2.2,va:"b"}),
-    Tx("close.sub",k.sub,72,470,720,70,22,{c:T.muD,lh:1.42}),
-    Tx("close.contact",k.contact,72,606,860,34,21,{c:T.A,b:1})];
+  {const k=C.close||{},els=[Im("logoDark",72,62,200,44,{al:"l"}),Rr(72,186,56,4,{fill:T.A}),
+    Tx("close.h",k.h,72,212,940,250,68,{c:T.L,acc:T.A,b:1,f:"d",lh:1.06,ls:-2}),
+    Tx("close.sub",k.sub,72,470,720,70,22,{c:T.muD,lh:1.45}),
+    Ln(72,590,1208,590,{c:T.lnD,lw:1}),Tx("close.contact",k.contact,72,608,860,32,21,{c:T.L,b:1})];
    out.push({id:"close",dark:1,els})}
   return out;
 }
 
 /* ---------- HTML de una lámina ---------- */
 const runs=(t,acc)=>{const parts=String(t).split(/\*([^*]+)\*/);return parts.map((p,i)=>i%2?`<span style="color:${acc}">${E(p)}</span>`:E(p)).join("")};
-function slideBg(T,dark){return dark?`background:radial-gradient(58% 85% at 86% 16%,${rgba(T.P,.5)},transparent 62%),radial-gradient(45% 60% at 4% 104%,${rgba(T.A,.2)},transparent 70%),${T.D}`:`background:${T.L}`}
+function slideBg(T,dark){return dark?`background:${T.D}`:`background:${T.W}`}
 function elHTML(el,T,ctx,i,dark){
   const pos=`left:${P_(el.x,W)};top:${P_(el.y,H)};width:${P_(el.w,W)};height:${P_(el.h,H)}`;
-  const an=ctx.anim?` prx-a${el.g?" prx-g"+el.g:""}`:"";const d=ctx.anim?`;--d:${Math.min(i,20)*55}ms`:"";
+  const an=ctx.anim?` prx-a${el.g?" prx-g"+el.g:""}`:"";const d=ctx.anim?`;--d:${Math.min(i,18)*30}ms`:"";
   if(el.t==="rect"||el.t==="ell"){
     const st=`${pos};${el.fill?`background:${el.fill};`:""}${el.line?`border:${CQ(el.lw||1)} solid ${el.line};`:""}border-radius:${el.t==="ell"?"50%":CQ(el.r||0)};${el.op!=null?`opacity:${el.op};`:""}${el.sh?`box-shadow:0 ${CQ(18)} ${CQ(40)} ${rgba("#000000",dark?.35:.13)},0 ${CQ(2)} ${CQ(6)} ${rgba("#000000",.08)};`:""}`;
     return `<i class="prx-s${an}" style="${st}${d}"></i>`}
@@ -231,7 +228,7 @@ function slideHTML(sc,T,ctx){
   const lines=sc.els.filter(e=>e.t==="line");
   const svg=lines.length?`<svg class="prx-ln${ctx.anim?" prx-a":""}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${lines.map(l=>`<line x1="${l.x1.toFixed(1)}" y1="${l.y1.toFixed(1)}" x2="${l.x2.toFixed(1)}" y2="${l.y2.toFixed(1)}" stroke="${l.c}" stroke-width="${l.lw||1}"${l.dash?' stroke-dasharray="6 7"':""} stroke-linecap="round"/>`).join("")}</svg>`:"";
   let i=0;const body=sc.els.filter(e=>e.t!=="line").map(e=>elHTML(e,T,ctx,i++,sc.dark)).join("");
-  return `<section class="prx-slide${sc.dark?" dk":""}" data-id="${sc.id}" style="${slideBg(T,sc.dark)}">${sc.dark?'<i class="prx-grain"></i>':""}${svg}${body}</section>`;
+  return `<section class="prx-slide${sc.dark?" dk":""}" data-id="${sc.id}" style="${slideBg(T,sc.dark)}">${svg}${body}</section>`;
 }
 /* CSS de las láminas: el mismo en el visor, el HTML y el PDF */
 const DECK_CSS=`.prx-slide{position:relative;display:block;width:100%;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;isolation:isolate;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -242,17 +239,17 @@ const DECK_CSS=`.prx-slide{position:relative;display:block;width:100%;aspect-rat
 .prx-i{object-fit:contain}.prx-wh{filter:brightness(0) invert(1)}
 .prx-ln{inset:0;width:100%;height:100%;pointer-events:none}
 .prx-grain{position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-.prx-seg{transition:stroke-width .25s ease;cursor:default}.prx-seg:hover{stroke-width:21}
-.prx-slide.play .prx-a{animation:prxIn .8s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--d,0ms)}
-.prx-slide.play .prx-gy{animation:prxGy .9s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--d,0ms) + 120ms);transform-origin:50% 100%}
-.prx-slide.play .prx-gx{animation:prxGx 1s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--d,0ms) + 120ms);transform-origin:0 50%}
-.prx-slide.play .prx-gp{animation:prxGp 1s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--d,0ms)}
-.prx-slide.play .prx-dn .prx-seg{animation:prxSeg 1.1s cubic-bezier(.3,.7,.2,1) both;animation-delay:calc(200ms + var(--j)*110ms)}
+.prx-seg{transition:opacity .2s ease;cursor:default}.prx-dn:hover .prx-seg{opacity:.45}.prx-dn .prx-seg:hover{opacity:1}
+.prx-slide.play .prx-a{animation:prxIn .55s cubic-bezier(.4,0,.2,1) both;animation-delay:var(--d,0ms)}
+.prx-slide.play .prx-gy{animation:prxGy .7s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(var(--d,0ms) + 120ms);transform-origin:50% 100%}
+.prx-slide.play .prx-gx{animation:prxGx .8s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(var(--d,0ms) + 120ms);transform-origin:0 50%}
+.prx-slide.play .prx-gp{animation:prxGp .7s cubic-bezier(.4,0,.2,1) both;animation-delay:var(--d,0ms)}
+.prx-slide.play .prx-dn .prx-seg{animation:prxSeg .9s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(150ms + var(--j)*80ms)}
 .prx-slide.play .prx-ln line{animation:prxLn 1.2s ease-out both .35s}
-@keyframes prxIn{from{opacity:0;transform:translateY(2.2cqw);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes prxIn{from{opacity:0;transform:translateY(.8cqw)}to{opacity:1;transform:none}}
 @keyframes prxGy{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
 @keyframes prxGx{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
-@keyframes prxGp{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes prxGp{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes prxSeg{from{stroke-dasharray:0 300}}
 @keyframes prxLn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.prx-slide.play *{animation:none!important}}`;
@@ -312,6 +309,27 @@ const APP_CSS=`
 .prx-more[open]>summary{margin-bottom:14px}
 .prx-more[open]>summary .prx-chev{transform:rotate(180deg)}
 .prx-chev{transition:transform .2s ease;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);flex:none}
+/* ronda 3: visor sobrio */
+.prx-wrap{border-radius:14px}
+.prx-head h2{font-weight:600}
+.prx-stagebox{border-radius:8px;background:#0c0a09;box-shadow:0 1px 2px rgba(0,0,0,.06),0 0 0 1px var(--line),0 20px 44px -30px rgba(0,0,0,.45)}
+.prx-nav{border-radius:8px;width:40px;height:40px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.prx-nav:hover{transform:translateY(-50%)}
+.prx-prog{height:3px}
+.prx-card{border-radius:10px;background:var(--panel);padding:18px}
+.prx-card h3{font-size:13px;font-family:var(--body);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.prx-dl{gap:0}
+.prx-dlb{border-radius:0;border:0;border-top:1px solid var(--line);background:none;padding:12px 2px}
+.prx-dlb:first-child{border-top:0;padding-top:2px}
+.prx-dlb:hover{transform:none;box-shadow:none;border-color:var(--line)}.prx-dlb:hover b{text-decoration:underline;text-underline-offset:3px}
+.prx-dlb .fx{width:44px;height:30px;border-radius:5px;border:1px solid var(--line);background:var(--inner);color:var(--fg);font-size:11.5px;letter-spacing:.04em}
+.prx-sw i{border-radius:6px;height:36px}
+.prx-logo div{border-radius:6px}
+.prx-th .prx-slide{border-radius:4px}
+.prx-th:hover .prx-slide{transform:none;box-shadow:0 0 0 1px var(--fg)}
+.prx-th[aria-current="true"] .prx-slide{box-shadow:0 0 0 2px var(--fg)}
+.prx-edhint{border-radius:8px;background:var(--inner);border:1px solid var(--line)}
+.prx-chev{border-radius:8px}
 @media (max-width:1100px){.prx-body{grid-template-columns:1fr}}
 `;
 function injectCSS(){if(document.getElementById("prx-css"))return;const s=document.createElement("style");s.id="prx-css";s.textContent=DECK_CSS+APP_CSS;document.head.appendChild(s)}
@@ -345,18 +363,18 @@ viewDocs=function(c){
   const ai=S.sample&&!S.sampleOff&&S.canWrite;const busy=P.busy;
   const thumbs=scs.map((sc,j)=>`<button class="prx-th" data-act="prxTo" data-i="${j}" aria-current="${j===i}" aria-label="Ver lámina ${j+1}: ${E(SLIDE_N[j]||"")}">${slideHTML(sc,T,ctxOf(c))}<span>${E(SLIDE_N[j]||"")}</span></button>`).join("");
   const sw=[[T.P,"Principal"],[T.D,"Fondo"],[T.L,"Claro"],[T.A,"Acento"]];
-  const dlb=(v,fx,col,t,s)=>`<button class="prx-dlb" data-act="prxDl" data-v="${v}" ${busy?"disabled":""}><span class="fx" style="background:${col}">${fx}</span><span><b>${busy===v?"Preparando…":t}</b><small>${s}</small></span></button>`;
+  const dlb=(v,fx,col,t,s)=>`<button class="prx-dlb" data-act="prxDl" data-v="${v}" ${busy?"disabled":""}><span class="fx">${fx}</span><span><b>${busy===v?"Preparando…":t}</b><small>${s}</small></span></button>`;
   const orig=_origDocs?_origDocs(c).replace(/^\s*<section class="greet">[\s\S]*?<\/section>/,""):"";
   return `<section class="greet"><div class="hello"><h1>Documentos con la marca</h1><p class="sub">Presentaciones con el logo, los colores y las letras de ${esc(c.name)}. Se cambian los textos y el diseño se queda; se bajan en PDF, HTML y PowerPoint.</p></div>
 </section>
    <article class="panel prx-wrap" style="--bc:${T.P}">
     <div class="prx-head"><div><h2>${esc(C.title||"Presentación")} ${esc(C.year||"")}</h2><p>${P.saved?"Textos ya trabajados para "+esc(c.name)+".":"Armada sola con los datos de "+esc(c.name)+": números, competencia, recorrido del cliente y contacto."}</p></div>
-     <div class="prx-tools">${S.canWrite?`<button class="btn sm${P.edit?" ink":""}" data-act="prxEdit" aria-pressed="${P.edit}">${P.edit?"Listo, ver diseño":"Editar textos"}</button>`:""}${ai?`<button class="btn sm" data-act="prxAI" ${busy?"disabled":""}>${ic("spark")} ${busy==="ai"?"Reescribiendo…":"Reescribir con IA"}</button>`:""}${P.saved&&S.canWrite&&c.id!=="brandloop"?`<button class="btn sm" data-act="prxReset">Volver a los datos de la marca</button>`:""}<button class="btn sm accent" data-act="prxShow">Presentar</button></div></div>
+     <div class="prx-tools">${S.canWrite?`<button class="btn sm${P.edit?" ink":""}" data-act="prxEdit" aria-pressed="${P.edit}">${P.edit?"Listo, ver diseño":"Editar textos"}</button>`:""}${ai?`<button class="btn sm" data-act="prxAI" ${busy?"disabled":""}>${ic("spark")} ${busy==="ai"?"Reescribiendo…":"Reescribir con IA"}</button>`:""}${P.saved&&S.canWrite&&c.id!=="brandloop"?`<button class="btn sm" data-act="prxReset">Volver a los datos de la marca</button>`:""}<button class="btn sm ink" data-act="prxShow">Presentar</button></div></div>
     ${P.edit?`<p class="prx-edhint">Escriba directo sobre la lámina. Para pintar una palabra con el color de la marca, póngala entre asteriscos: *así*. Se guarda solo.</p>`:""}
     ${P.err?`<div style="margin:0 24px 14px">${errLine(P.err)}</div>`:""}
     <div class="prx-body"><div><div class="prx-stagebox" id="prx-stage">${stageInner(c,C,T,scs)}</div></div>
      <aside class="prx-side">
-      <div class="prx-card"><h3>Descargar</h3><div class="prx-dl">${dlb("pdf","PDF","#D93A2B","PDF","Una lámina por hoja, para enviar")}${dlb("html","HTML","#1F6FEB","HTML","Se abre en cualquier navegador")}${dlb("pptx","PPT","#C4462B","PowerPoint","Editable, con los mismos textos")}</div></div>
+      <div class="prx-card"><h3>Descargar</h3><div class="prx-dl">${dlb("pdf","PDF","","PDF","Una lámina por hoja, para enviar")}${dlb("html","HTML","","HTML","Se abre en cualquier navegador")}${dlb("pptx","PPTX","","PowerPoint","Editable, con los mismos textos")}</div></div>
       <div class="prx-card"><h3>Lo que pone la marca</h3><div class="prx-sw">${sw.map(([h,l])=>`<span><i style="background:${h}"></i>${l}</span>`).join("")}</div>
        <div class="prx-fonts"><b style="font-family:'${T.fd}',var(--display)">Aa</b><span>${esc(T.fd)} en títulos<br>${esc(T.fb)} en textos</span></div>
        ${c.logoUrl?`<div class="prx-logo"><div style="background:${T.L}"><img src="${esc(c.logoUrl)}" alt="Logo de ${esc(c.name)}"></div><div style="background:${T.D}"><img src="${esc(c.logoOnDark||c.logoUrl)}" alt="" ${!c.logoOnDark?'style="filter:brightness(0) invert(1)"':""}></div></div>`:""}</div>
@@ -402,10 +420,6 @@ async function rasterLogo(src,white){if(!src)return null;const im=await new Prom
     if(white){const d=x.getImageData(0,0,Ww,Hh);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=255}x.putImageData(d,0,0)}
     return {data:cv.toDataURL("image/png"),ratio:Ww/Hh}}catch(e){return null}}
 async function assets(c){const darkSrc=c.logoOnDark||c.logoUrl;const [lo,ld]=await Promise.all([rasterLogo(c.logoUrl),rasterLogo(darkSrc,!c.logoOnDark)]);return {lo,ld}}
-function glowJpg(T){const cv=document.createElement("canvas");cv.width=1600;cv.height=900;const x=cv.getContext("2d");x.fillStyle=T.D;x.fillRect(0,0,1600,900);
-  const g1=x.createRadialGradient(1376,144,0,1376,144,900);g1.addColorStop(0,rgba(T.P,.5));g1.addColorStop(.62,rgba(T.P,0));x.fillStyle=g1;x.fillRect(0,0,1600,900);
-  const g2=x.createRadialGradient(64,936,0,64,936,620);g2.addColorStop(0,rgba(T.A,.2));g2.addColorStop(.7,rgba(T.A,0));x.fillStyle=g2;x.fillRect(0,0,1600,900);
-  const d=x.getImageData(0,0,1600,900);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*6;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}x.putImageData(d,0,0);return cv.toDataURL("image/jpeg",.82)}
 const fname=(c,C,ext)=>`${c.name} - ${C.title||"Presentación"} ${C.year||""}`.replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g," ").trim()+"."+ext;
 
 function htmlDoc(c,C,T,scs,lg,mode){
@@ -439,8 +453,7 @@ async function buildPptx(c,C,T,scs,lg){
   if(!window.PptxGenJS)await loadScript(PPTX_SRC);
   const p=new window.PptxGenJS();p.layout="LAYOUT_WIDE";p.title=`${C.title||"Presentación"} ${C.year||""} · ${c.name}`;p.company=c.name;p.author="Brandloop";p.subject=p.title;
   const I=v=>+(v/96).toFixed(4),pt=v=>+(v*.75).toFixed(2),col=h=>String(h||"#000000").replace("#","").toUpperCase();
-  const glow=glowJpg(T);
-  scs.forEach(sc=>{const s=p.addSlide();s.background=sc.dark?{data:glow}:{color:col(T.L)};
+    scs.forEach(sc=>{const s=p.addSlide();s.background={color:col(sc.dark?T.D:T.W)};
     sc.els.forEach(el=>{
       if(el.t==="rect"||el.t==="ell"){const o={x:I(el.x),y:I(el.y),w:I(Math.max(el.w,.5)),h:I(Math.max(el.h,.5))};
         if(el.fill)o.fill={color:col(el.fill),transparency:el.op!=null?Math.round((1-el.op)*100):0};

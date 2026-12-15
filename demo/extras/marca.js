@@ -151,6 +151,13 @@ var WEB={
  issues:[{area:"Confianza",problem:"No hay casos con números",fix:"Publicar 3 casos con resultados medidos (con permiso de cada marca).",priority:"Alta",impact:5,effort:2,gain:"+30 % demos"},{area:"Visibilidad en IA",problem:"No dice en qué países opera ni qué hace cada agente",fix:"Agregar preguntas frecuentes: países, precios desde, qué hace cada agente.",priority:"Alta",impact:5,effort:1,gain:"Aparecer en ChatGPT y Gemini"},{area:"Mensaje",problem:"El titular es poético, pero no dice qué vende",fix:"Dejar el loop como subtítulo y poner «Tu agencia de marketing con IA» arriba.",priority:"Alta",impact:4,effort:1,gain:"Se entiende en 5 segundos"},{area:"Conversión",problem:"Agendar una demo toma 4 pasos",fix:"Un calendario directo en la portada con 3 campos.",priority:"Media",impact:4,effort:2,gain:"Más demos agendadas"},{area:"SEO",problem:"No hay páginas por país",fix:"Crear páginas para Guatemala, El Salvador, México y EE. UU.",priority:"Media",impact:3,effort:3,gain:"Búsquedas locales"},{area:"Accesibilidad",problem:"La animación de la portada no se puede pausar",fix:"Agregar botón de pausa y respetar «reducir movimiento».",priority:"Baja",impact:2,effort:1,gain:"Mejor para todos"}],
  strengths:["Concepto del loop fácil de recordar","Carga rápida","Diseño propio, sin plantilla"]}};
 
+/* métricas de cada perfil de audiencia (ronda 3: fichas de persona con datos) */
+var PSTATS={
+ "cafe-volcan":[[{v:"62 %",l:"de las ventas en línea"},{v:"$38",l:"compra promedio"},{v:"2 días",l:"para decidir"}],[{v:"24 %",l:"de los ingresos"},{v:"$410",l:"pedido mensual"},{v:"3 semanas",l:"para decidir"}]],
+ "clinica-aurora":[[{v:"58 %",l:"de las citas"},{v:"3.4",l:"visitas al año"},{v:"1 semana",l:"para elegir clínica"}],[{v:"22 %",l:"de los ingresos"},{v:"45",l:"empleados por empresa"},{v:"2 meses",l:"para decidir"}]],
+ "nube-seguros":[[{v:"64 %",l:"de las pólizas nuevas"},{v:"25",l:"colaboradores en promedio"},{v:"5 semanas",l:"para decidir"}],[{v:"36 %",l:"de las pólizas nuevas"},{v:"9 de 10",l:"cotizan desde el celular"},{v:"3 días",l:"para decidir"}]],
+ "brandloop":[[{v:"55 %",l:"de las cuentas"},{v:"$830",l:"ticket mensual"},{v:"4 semanas",l:"para decidir"}],[{v:"45 %",l:"de las cuentas"},{v:"3 países",l:"en promedio"},{v:"6 semanas",l:"para decidir"}]]};
+Object.keys(PSTATS).forEach(function(id){var a=COMPASS[id]&&COMPASS[id].audience;if(a)a.forEach(function(p,i){if(PSTATS[id][i])p.stats=PSTATS[id][i]})});
 window.BL_DEMO_SEED=async function(){
  var D=await s();
  Object.keys(COMPASS).forEach(function(id){
@@ -167,5 +174,5 @@ window.BL_DEMO_SEED=async function(){
  });
  return D;
 };
-window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-marca1";
+window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-marca2";
 })();

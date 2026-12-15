@@ -572,6 +572,37 @@ dialog[open]{animation:pop .3s var(--ease)}
 @keyframes scanLn{to{top:100%}}
 .scanfx .gz{position:absolute;left:var(--x);top:var(--y);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#7b5cf6;box-shadow:0 0 0 0 rgba(123,92,246,.5);opacity:0;animation:scanGz .9s var(--d) cubic-bezier(.2,.9,.3,1.3) forwards}
 @keyframes scanGz{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.2);box-shadow:0 0 0 14px rgba(123,92,246,0)}100%{opacity:.9;transform:scale(1)}}
+
+#t-of .stage{min-height:0!important;aspect-ratio:1672/941;background:#e8e6e3!important;cursor:pointer}
+#t-of .luwrap{position:absolute;inset:0}
+#t-of .luwrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#t-of .grid3,#zones,#t-of .route,#apins,#t-of .of3d-hint,#t-of .radial,#t-of .tb{display:none!important}
+#t-of .stage::after{display:none!important}
+.lufig{position:absolute;width:3.14%;height:7.1%;transform:translate(-50%,-88%);background-size:400% 100%;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.lufig.work{animation:luBob 2.4s ease-in-out infinite}
+@keyframes luBob{50%{transform:translate(-50%,-90.5%)}}
+.lufig .dot{position:absolute;left:50%;top:-18%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lufig .nm{position:absolute;left:50%;bottom:118%;transform:translateX(-50%);white-space:nowrap;font:600 11.5px/1 var(--body,system-ui);color:#1d120c;background:rgba(255,255,255,.95);padding:6px 9px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;transition:opacity .2s;pointer-events:none}
+.lufig.on .nm,.lufig:hover .nm{opacity:1}
+.lufig.on{filter:drop-shadow(0 0 5px rgba(242,98,10,.85))}
+.luhint{position:absolute;right:14px;bottom:14px;font:600 13px var(--body,system-ui);color:#1d120c;background:rgba(255,255,255,.94);padding:9px 14px;border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.12);pointer-events:none}
+#t-of{grid-template-columns:minmax(0,1fr) 290px!important;border-radius:16px!important;background:#17181b!important;box-shadow:0 1px 2px rgba(0,0,0,.2),0 16px 40px rgba(0,0,0,.22)!important}
+#t-of::before{display:none!important}
+#t-of .stage{border-radius:12px!important}
+#t-of .clock .wx{background:#1d120c!important}
+#t-of .list button[aria-pressed=true]{background:rgba(242,98,10,.14)!important;box-shadow:inset 0 0 0 1px rgba(242,98,10,.35)!important}
+#t-of .live{background:rgba(31,154,98,.16)!important;color:#5fd39a!important}#t-of .live i{background:currentColor!important}
+#t-of .list .tm.ready{background:rgba(31,154,98,.16)!important;color:#5fd39a!important}
+[data-theme=light] #t-of{background:#fff!important;color:#1d120c!important;border:1px solid #ece6df;box-shadow:0 1px 2px rgba(40,25,12,.04),0 14px 34px rgba(40,25,12,.07)!important}
+[data-theme=light] #t-of .glass{background:rgba(255,255,255,.92);border-color:#ece6df;color:#1d120c}
+[data-theme=light] #t-of .clock small{color:#7b7168}
+[data-theme=light] #t-of .find{background:#f6f3ef;color:#7b7168}[data-theme=light] #t-of .find input{color:#1d120c}
+[data-theme=light] #t-of .list button:hover{background:#f6f3ef}
+[data-theme=light] #t-of .list button[aria-pressed=true]{background:#fff4ec!important}
+[data-theme=light] #t-of .list .x small,[data-theme=light] #t-of .hint{color:#7b7168}
+[data-theme=light] #t-of .list .tm{background:#f3efe9;color:#4a3f37}
+[data-theme=light] #t-of .list .tm.ready,[data-theme=light] #t-of .live{background:#e7f6ee!important;color:#1f7a4d!important}
+@media(max-width:1180px){#t-of{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 </head>
 <body>
@@ -664,7 +695,7 @@ dialog[open]{animation:pop .3s var(--ease)}
     <button type="button" aria-pressed="false" aria-label="Horario"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
    </div>
    <div class="stage">
-    <img src="img/oficina.webp" alt="Plano 3D de la oficina de agentes de la marca">
+    <div class="luwrap"><img src="m/fc2bdd18bad3.webp" alt="Oficina de agentes de la marca"><div id="lufigs"></div></div>
     <div class="grid3"></div>
     <div id="zones"></div>
     <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="rpath" d="" vector-effect="non-scaling-stroke"/></svg>
@@ -1035,7 +1066,11 @@ function kpis(){const b=B[S.b];if(H&&H.kpis)for(const k of KP){const x=H.kpis[k.
 
 /* oficina tecnológica */
 const AG=[{a:'lia',t:'Diseñando un carrusel',st:'Listo',c:'#e8467c',x:24,y:34,z:[17,26,16,16]},{a:'nico',t:'Editando un reel',st:'12 min',c:'#8b6cf0',x:58,y:70,z:[51,63,15,14]},{a:'maya',t:'Escribiendo textos',st:'Listo',c:'#f2a33a',x:15,y:74,z:[6,62,20,18]},{a:'elena',t:'Revisando la pauta',st:'31 min',c:'#2fb6a8',x:70,y:32,z:[62,22,18,18]},{a:'iris',t:'Midiendo la visibilidad en IA',st:'58 min',c:'#3c8ee8',x:85,y:58,z:[78,51,14,16]},{a:'dani',t:'Buscando eventos del plan',st:'1 h',c:'#5bd16f',x:42,y:24,z:[35,14,14,16]}];
-function office(){
+const LUFIG={"maya": ["m/b9c68d60fb23.webp", 775, 326, 3], "dani": ["m/ddba4184d054.webp", 832, 332, 3], "nico": ["m/13a7765bf134.webp", 938, 264, 3], "lia": ["m/05a2c976429a.webp", 992, 270, 3], "elena": ["m/3439a3afc42f.webp", 1290, 255, 3], "iris": ["m/1ed021da1ee9.webp", 455, 192, 0], "mateo": ["m/60fd551d2473.webp", 585, 228, 0], "bruno": ["m/1240851269f1.webp", 672, 470, 0], "tomas": ["m/044aef09fd8a.webp", 1340, 566, 0], "victoria": ["m/a6d1ec838f06.webp", 1172, 250, 1], "renata": ["m/ab6ab37f26f7.webp", 1050, 302, 3], "loop": ["m/eda192ba49b4.webp", 400, 442, 0]};
+function luOffice(){const box=document.getElementById('lufigs');if(!box)return;const W=1672,H=941,ST={};AG.forEach(g=>{ST[g.a]=g});
+ box.innerHTML=Object.entries(LUFIG).map(([id,f])=>{const g=ST[id];const done=g&&/listo/i.test(g.st);return `<span class="lufig ${g&&!done?'work':''} ${S.ag===id?'on':''}" style="left:${f[1]/W*100}%;top:${f[2]/H*100}%;background-image:url(${f[0]});background-position:${f[3]*100/3}% 0">${g?`<i class="dot" style="background:${done?'#F2620A':'#1F9A62'}"></i><span class="nm">${AN[id]} · ${esc(g.t)}</span>`:''}</span>`}).join('')+'<span class="luhint">Entrar a la oficina →</span>';
+ if(!box.dataset.k){box.dataset.k=1;document.querySelector('#t-of .stage').addEventListener('click',()=>{try{if(window.parent!==window&&window.parent.blOfficeOpen){window.parent.blOfficeOpen();return}}catch(e){}toast('En la app esto abre la oficina de agentes.')})}}
+function office(){setTimeout(luOffice,0);setTimeout(luOffice,0);
  if(H&&H.tasks&&H.tasks.length){const C=['#e8467c','#8b6cf0','#f2a33a','#2fb6a8','#3c8ee8','#5bd16f'],P=[[24,34,[17,26,16,16]],[58,70,[51,63,15,14]],[15,74,[6,62,20,18]],[70,32,[62,22,18,18]],[85,58,[78,51,14,16]],[42,24,[35,14,14,16]]],K=Object.keys(AV);AG.length=0;H.tasks.slice(0,6).forEach((t,i)=>{const a=K[i%K.length];AN[a]=t.name||AN[a];AG.push({a,t:t.brief||'',st:t.st==='revisar'?'Listo':t.st==='aprobado'?'Aprobado':t.st==='cambios'?'Con cambios':'Trabajando',c:C[i%C.length],x:P[i][0],y:P[i][1],z:P[i][2],id:t.id})});if(!AG.find(g=>g.a===S.ag))S.ag=AG[0].a}
  $('#ckN').textContent=pending().length;const d=new Date();$('#ckD').textContent=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()];$('#ckT').textContent=d.toLocaleTimeString('es-GT',{hour:'numeric',minute:'2-digit'});
  const q=($('#agQ').value||'').toLowerCase();
@@ -1215,7 +1250,7 @@ function mountDz(){if(BL&&!document.documentElement.dataset.fonts){document.docu
   sr.querySelectorAll('img[data-logo-filter]').forEach(im=>{im.style.filter=im.getAttribute('data-logo-filter')});fitDz(h);DZRO.observe(h)})}
 new MutationObserver(()=>mountDz()).observe(document.documentElement,{childList:true,subtree:true});
 let O3M=null;
-if(EMBED)import('./oficina3d.js').then(m=>{window.O3=m;document.documentElement.classList.add('of3d');office()}).catch(e=>console.warn('oficina 3D',e));
+if(false)import('./oficina3d.js').then(m=>{window.O3=m;document.documentElement.classList.add('of3d');office()}).catch(e=>console.warn('oficina 3D',e));
 fromApp();
 if(EMBED)document.documentElement.classList.add('embed');if(SOLO)document.documentElement.classList.add('solo-'+SOLO);
 document.documentElement.dataset.theme=S.theme;

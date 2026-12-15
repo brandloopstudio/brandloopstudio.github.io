@@ -332,7 +332,7 @@ viewPipe=function(c){
    ${S.canWrite?`<button class="btn ink" data-act="toggleDeal">${ic("plus")} Prospecto</button>`:""}</section>
    ${S.showNewDeal?dealForm():""}
    <div class="vs-lead" style="--lc:${slow.length?"var(--warn)":"var(--ok)"}"><span class="vs-li">${slow.length?I.alert:I.check}</span><p>${lead}</p>${slow.length?`<div class="vs-la"><button class="btn sm" data-act="vpOpen" data-id="${esc(slow[0].id)}">Ver a ${esc(firstName(slow[0].name))}</button></div>`:""}</div>
-   <article class="panel"><div class="vs-h2"><div class="t"><h2>Cómo funciona</h2><span class="s">Cada interesado avanza de izquierda a derecha hasta que se gana o se pierde. El círculo dice cuántos de cada 100 pasan a la siguiente etapa. Toca una etapa para verla en el tablero.</span></div>${fk||fs?`<button class="btn sm" data-act="vpClear">Quitar filtro</button>`:""}</div>
+   <article class="panel"><div class="vs-h2"><div class="t"><h2>Cómo funciona</h2><span class="s">Cada interesado avanza de izquierda a derecha hasta que se gana o se pierde. El círculo dice cuántos de cada 100 pasan a la siguiente etapa. Toca una etapa para verla en el tablero.</span></div>${fk||fs?`<button class="btn sm" data-act="vpClear">Quitar filtro</button>`:""}<button class="btn sm" data-act="view" data-v="funnel">Ver el embudo completo ${I.next}</button></div>
     <div class="vp-how">${steps}<div class="vp-end">${ends}</div></div></article>
    <article class="panel"><div class="vs-h2"><div class="t"><h2>De dónde vienen y dónde están</h2><span class="s">Cada franja es un grupo de prospectos: sale del canal por donde llegó y termina en su etapa de hoy.</span></div><div class="filters"><button data-act="sankeyBy" data-v="count" aria-pressed="${by==="count"}">Por número</button><button data-act="sankeyBy" data-v="value" aria-pressed="${by==="value"}">Por dinero</button></div></div>
     ${All.length?`<div class="vp-flow"><div><div class="vp-flowwrap">${sankey(All,by,fs,fk)}</div><div class="vp-cap" id="vp-cap">${I.hand}<span>Pasa el cursor por un canal, una franja o una etapa para seguir su camino. Tócalo para filtrar el tablero.</span></div></div>
@@ -395,75 +395,7 @@ function mInfo(m){
   const what=m.what||"Un número que se anota cada mes para ver si la marca avanza.";
   return {pts,last,prev,lv,pv,inv,tg,pct,st,dl,better,why,todo,what};
 }
-function spark(pts,pc){if(pts.length<2)return `<svg class="sp" viewBox="0 0 92 38"></svg>`;const vs=pts.map(p=>+p.v||0),mn=Math.min(...vs),mx=Math.max(...vs),rg=mx-mn||1;
-  const X=i=>3+i*86/(pts.length-1),Y=v=>34-(v-mn)/rg*28;const d=vs.map((v,i)=>`${i?"L":"M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
-  return `<svg class="sp" viewBox="0 0 92 38" aria-hidden="true"><path d="${d}" fill="none" stroke="${pc}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(vs.length-1).toFixed(1)}" cy="${Y(vs[vs.length-1]).toFixed(1)}" r="3.2" fill="${pc}"/></svg>`}
-function bigChart(m,x){
-  const pts=x.pts;if(!pts.length)return `<div class="vt-chart"><p class="hint" style="padding:30px;text-align:center">Todavía no hay datos. Anota el primero abajo.</p></div>`;
-  const W=640,H=230,pl=48,pr=50,pt=24,pb=30;const vs=pts.map(p=>+p.v||0);const all=x.tg?[...vs,x.tg]:vs;let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*.18||Math.abs(mx)*.2||1;mn=Math.max(0,mn-pad);mx=mx+pad;
-  const X=i=>pts.length===1?(pl+W-pr)/2:pl+i*(W-pl-pr)/(pts.length-1),Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
-  const grid=[0,1,2,3].map(i=>{const v=mn+(mx-mn)*i/3;return `<line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${pl-8}" y="${Y(v).toFixed(1)}" text-anchor="end" dominant-baseline="middle">${esc(unitFmt(Math.round(v),m.unit))}</text>`}).join("");
-  const line=vs.map((v,i)=>`${i?"L":"M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");const area=line+`L${X(vs.length-1).toFixed(1)} ${H-pb}L${X(0).toFixed(1)} ${H-pb}Z`;
-  const tgl=x.tg?`<line class="tg" x1="${pl}" x2="${W-pr}" y1="${Y(x.tg).toFixed(1)}" y2="${Y(x.tg).toFixed(1)}"/><text class="tgl" x="${W-pr+6}" y="${Y(x.tg).toFixed(1)}" dominant-baseline="middle">Meta</text>`:"";
-  const pts2=pts.map((p,i)=>{const v=vs[i],pc=x.tg?Math.round((x.inv?x.tg/(v||1):v/x.tg)*100):null;const tipT=`<b>${esc(mLabel(p.m))}: ${esc(unitFmt(v,m.unit))}</b>${pc!=null?esc(pc+"% de la meta"):""}${i?` · ${esc((v-vs[i-1]>=0?"+":"−")+unitFmt(Math.abs(Math.round((v-vs[i-1])*10)/10),m.unit))} vs mes anterior`:""}`;
-    return `<g class="pt ${i===pts.length-1?"last":""}" data-tip="${esc(tipT)}"><rect class="hit" x="${(X(i)-24).toFixed(1)}" y="${pt}" width="48" height="${H-pt-pb}"/><line class="gd" x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${pt}" y2="${H-pb}"/><circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="5"/><text class="ax" x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(mLabel(p.m))}</text></g>`}).join("");
-  const li=vs.length-1;
-  return `<div class="vt-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)}: evolución de los últimos meses contra la meta">${grid}<path class="ar" d="${area}"/>${tgl}<path class="ln" d="${line}"/>${pts2}<text class="vl" x="${X(li).toFixed(1)}" y="${(Y(vs[li])-14).toFixed(1)}" text-anchor="middle">${esc(unitFmt(vs[li],m.unit))}</text></svg></div>`;
-}
-viewTrack=function(c){
-  css();tip(null);
-  const Ms=(S.metrics||[]).map(m=>({m,x:mInfo(m)}));
-  const rank={bad:0,warn:1,ok:2,none:3};
-  const cnt={ok:0,warn:0,bad:0,none:0};Ms.forEach(o=>cnt[o.x.st]++);
-  const flt=S.vtFlt||"all";const shown=Ms.filter(o=>flt==="all"||o.x.st===flt);
-  const worst=Ms.slice().sort((a,b)=>rank[a.x.st]-rank[b.x.st]||(a.x.pct||0)-(b.x.pct||0))[0];
-  const selO=Ms.find(o=>o.m.id===S.vtSel)||worst;
-  const okN=Ms.filter(o=>o.x.st==="ok").map(o=>o.m.name.toLowerCase());
-  let lead;
-  if(!Ms.length)lead=`Todavía no hay indicadores. Crea el primero, por ejemplo <b>prospectos nuevos</b> o <b>reuniones del mes</b>, con su meta.`;
-  else lead=(okN.length?`Vas bien en <b>${esc(listY(okN))}</b>. `:"")+(worst&&worst.x.st!=="ok"&&worst.x.st!=="none"?`Lo que más preocupa es <b>${esc(worst.m.name.toLowerCase())}</b>: va en ${worst.x.pct}% de la meta${worst.x.better===false?" y bajó este mes":""}. ${esc(worst.x.todo)}`:`Todo está en meta este mes.`);
-  const O=S.organic||[];const sm=k=>O.find(x=>x.id==="sum_"+k)?.m||{};const ig=sm("ig"),fb=sm("fb"),li=sm("li");
-  const inM=t=>{const d=new Date(Number(t)||0);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===S.month};
-  const leadsM=(S.deals||[]).filter(d=>inM(d.registeredAt||d.createdAt)).length;
-  const adM=(S.ads||[]).filter(a=>a.status==="active"||String(a.start||"").startsWith(S.month));const adSp=adM.reduce((t,a)=>t+(Number(a.spent)||0),0),adLd=adM.reduce((t,a)=>t+(Number(a.leads)||0)+(Number(a.messages)||0),0);
-  const em=(S.emailcamps||[])[0];let pb={any:false};try{pb=pubOf(S.month)}catch(e){}
-  const openV=sumV((S.deals||[]).filter(isOpen));
-  const at=(l,v,s,ch,act)=>`<button class="vt-at" data-act="view" data-v="${act}" style="${ch?chVar(ch):""}"><span class="l"><i></i>${esc(l)}</span><b>${v}</b><span class="s">${esc(s||"")}</span></button>`;
-  const autos=[at("Prospectos nuevos este mes",fmtN(leadsM),"Del Pipeline","Web","pipe"),at("Dinero en juego",esc(M$(openV)),"Prospectos abiertos en el Pipeline","Web","pipe"),
-    ig.followers!=null?at("Seguidores en Instagram",fmtN(ig.followers),ig.newF30!=null?"+"+fmtN(ig.newF30)+" en 30 días":"","Instagram","organic"):"",
-    fb.followers!=null?at("Seguidores en Facebook",fmtN(fb.followers),fb.newF30!=null?"+"+fmtN(fb.newF30)+" en 30 días":"","Facebook","organic"):"",
-    li.followers!=null?at("Seguidores en LinkedIn",fmtN(li.followers),li.newF30!=null?"+"+fmtN(li.newF30)+" en 30 días":"","LinkedIn","organic"):"",
-    adM.length?at("Pauta del mes",esc(M$(adSp)),adLd+" mensajes y formularios","Facebook","ads"):"",
-    em?at("Email",fmtN(em.registrations)+" inscritos",fmtN(em.totalSent)+" correos enviados","Email","email"):"",
-    pb&&pb.any?at("Publicado este mes",String(pb.total),"Piezas en redes y otros canales","Instagram","cal"):""].join("");
-  let det="";
-  if(selO){const m=selO.m,x=selO.x,s=ST[x.st];
-    det=`<article class="panel vt-det" style="--pc:${s[1]}">
-     <div class="vt-dtop"><div class="t"><h2>${esc(m.name)}</h2><p>${esc(x.what)}</p></div><span class="vs-pill" style="--pc:${s[1]};font-size:14px;padding:7px 14px">${s[2]} ${s[0]}</span>${S.canWrite?(S.confirm===m.id?`<button class="btn sm" style="color:var(--bad)" data-act="delMetric" data-id="${esc(m.id)}">Sí, quitar</button><button class="btn ghost sm" data-act="cancelDel">No</button>`:`<button class="x" data-act="askDel" data-id="${esc(m.id)}" aria-label="Quitar indicador">${ic("x")}</button>`):""}</div>
-     <div class="vt-big"><span class="val">${x.lv!=null?esc(unitFmt(x.lv,m.unit)):"—"}</span><div class="meta">${x.dl!=null?`<span class="vs-pill" style="--pc:${x.better==null?"var(--muted)":x.better?"var(--ok)":"var(--bad)"}">${x.dl>=0?I.up:I.down} ${x.dl>0?"+":""}${x.dl}% vs mes anterior</span>`:""}<span>${x.last?esc(monthLabel(String(x.last.m))):""}${m.unit&&!/^[%$Q]$/.test(m.unit)?" · "+esc(m.unit):""}</span></div>
-      ${x.tg?`<div class="vt-gauge"><div class="lg"><span><b>${x.pct}%</b> de la meta${x.inv?" · aquí, menos es mejor":""}</span><span>Meta: <b>${esc(unitFmt(x.tg,m.unit))}</b></span></div><div class="tr" style="--tg:${x.pct>100?Math.round(10000/x.pct):100}%"><i style="width:${Math.min(100,x.pct)}%"></i><u></u></div></div>`:`<div class="vt-gauge"><span class="hint">Sin meta. Ponle una para saber si va bien.</span></div>`}</div>
-     ${bigChart(m,x)}
-     <div class="vt-why"><div class="vt-card"><h3>${I.why} Por qué cambió</h3><p>${esc(x.why)}</p></div><div class="vt-card do"><h3>${I.todo} Qué hacer</h3><p>${esc(x.todo)}</p></div></div>
-     ${S.canWrite?`<form class="vt-log" data-form="point" data-id="${esc(m.id)}"><div class="field"><label for="mp-m-${esc(m.id)}">Mes</label><input type="month" id="mp-m-${esc(m.id)}" data-draft="mp-m-${esc(m.id)}" value="${esc(S.month)}"></div><div class="field"><label for="mp-v-${esc(m.id)}">Dato${m.unit?" ("+esc(m.unit)+")":""}</label><input type="number" step="any" id="mp-v-${esc(m.id)}" data-draft="mp-v-${esc(m.id)}"></div><button class="btn ink sm">Anotar dato</button><span class="hint">Brandloop no puede leer este número solo: anótalo a fin de mes y la gráfica se actualiza.</span></form>`:""}
-    </article>`}
-  return `<section class="greet vs-greet"><div class="hello"><h1>Indicadores</h1><p class="sub">Los números que dicen si ${esc(c.name)} va bien: cada uno con su meta, por qué cambió y qué hacer.</p></div>
-   ${Ms.length?`<div class="vt-sum">${["ok","warn","bad"].map(k=>`<button class="vt-cnt" data-act="vtFlt" data-v="${k}" aria-pressed="${flt===k}" title="Ver solo los que ${ST[k][0].toLowerCase()}" style="--pc:${ST[k][1]}"><b>${cnt[k]}</b><span>${ST[k][2]}${ST[k][0]}</span></button>`).join("")}</div>`:""}
-   ${S.canWrite?`<button class="btn ink" data-act="toggleMetric">${ic("plus")} Indicador</button>`:""}</section>
-   ${S.showNewMetric?metricForm():""}
-   ${S.canWrite&&S.showNewMetric?(()=>{const have=new Set((S.metrics||[]).map(m=>m.name));const sg=SUGGESTED_METRICS.filter(([n])=>!have.has(n));return sg.length?`<div class="filters"><span class="hint" style="align-self:center;margin-right:4px">Agregar rápido:</span>${sg.map(([n,ch,u])=>`<button data-act="quickMetric" data-n="${esc(n)}" data-c="${esc(ch)}" data-u="${esc(u==="Q"&&cur()==="USD"?"$":u)}" style="${chVar(ch)}"><i class="dot"></i>${esc(n)}</button>`).join("")}</div>`:""})():""}
-   <div class="vs-lead" style="--lc:${worst?ST[worst.x.st][1]:"var(--accent)"}"><span class="vs-li">${worst?ST[worst.x.st][2]:I.why}</span><p>${lead}</p>${worst&&worst.x.st!=="ok"&&worst.m.id!==(selO&&selO.m.id)?`<div class="vs-la"><button class="btn sm" data-act="vtSel" data-id="${esc(worst.m.id)}">Ver detalle</button></div>`:""}</div>
-   ${Ms.length?`<div class="vt-main"><article class="panel"><div class="vs-h2"><div class="t"><h2>Tus indicadores</h2><span class="s">La barra muestra cuánto llevas de la meta. Toca uno para ver el detalle. Los cuadros de arriba filtran por estado.</span></div></div>
-     ${flt!=="all"?`<div class="filters"><button data-act="vtFlt" data-v="all" aria-pressed="false">Ver todos (${Ms.length})</button><button aria-pressed="true" style="--chc:${ST[flt][1]}" data-act="vtFlt" data-v="all"><i class="dot"></i>${ST[flt][0]}</button></div>`:""}
-     <div class="vt-list">${shown.map(({m,x})=>`<button class="vt-row" data-act="vtSel" data-id="${esc(m.id)}" aria-pressed="${!!(selO&&selO.m.id===m.id)}" style="--pc:${ST[x.st][1]}"><span class="n"><span>${esc(m.name)}</span></span><span class="v"><b>${x.lv!=null?esc(unitFmt(x.lv,m.unit)):"—"}</b>${x.tg?`meta ${esc(unitFmt(x.tg,m.unit))}`:"sin meta"}</span>${spark(x.pts,ST[x.st][1])}<span class="b">${x.pct!=null?`<i style="width:${Math.min(100,x.pct)}%"></i>`:""}</span></button>`).join("")||`<p class="hint">Ninguno en este grupo.</p>`}</div></article>
-     ${det}</div>`:""}
-   <article class="panel"><div class="vs-h2"><div class="t"><h2>Se leen solos</h2><span class="s">Brandloop los trae del Pipeline, las redes, la pauta y el email. No hay que anotar nada. Toca uno para ir a su detalle.</span></div></div><div class="vt-auto">${autos}</div></article>`;
-};
-Object.assign(A,{
-  vtSel:b=>{S.vtSel=b.dataset.id;S.confirm=null;render();if(innerWidth<1180)setTimeout(()=>document.querySelector(".vt-det")?.scrollIntoView({behavior:"smooth"}),30)},
-  vtFlt:b=>{const v=b.dataset.v;S.vtFlt=v!=="all"&&S.vtFlt===v?"all":v;const f=(S.metrics||[]).map(m=>({m,x:mInfo(m)})).filter(o=>S.vtFlt==="all"||o.x.st===S.vtFlt);if(f.length&&!f.some(o=>o.m.id===S.vtSel))S.vtSel=f[0].m.id;render()}
-});
-document.addEventListener("mouseover",e=>{const g=e.target.closest&&e.target.closest(".vt-chart [data-tip]");if(g)tip(g.querySelector("circle")||g,g.dataset.tip)});
-document.addEventListener("mouseout",e=>{const g=e.target.closest&&e.target.closest(".vt-chart [data-tip]");if(g&&!(e.relatedTarget&&g.contains(e.relatedTarget)))tip(null)});
+/* viewTrack nuevo: más abajo (ronda 3) */
 
 /* =====================================================================
    DOCUMENTOS DE VENTAS
@@ -629,4 +561,411 @@ Object.assign(A,{
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="vx-for"){S.vxFor=e.target.value;resetFor();render()}});
 document.addEventListener("input",e=>{const el=e.target;if(!el||S.view!=="export"||!el.closest)return;const pv=document.getElementById("vx-pv");if(!pv)return;
   if(el.closest("#vx-quote-ed")||el.closest("#vx-prop-ed")){const c=client();pv.innerHTML=S.vxTab==="quote"?scaled(quotePage(c,S.quote),612,792,.78):scaled(propPage(c,forDeal(),S.quote),612,792,.78)}});
+
+/* =====================================================================
+   RONDA 3 · capa profesional del grupo Ventas (embudo, indicadores, documentos y ajustes del pipeline)
+   ===================================================================== */
+function css3(){css();if(document.getElementById("vt3-css"))return;const st=document.createElement("style");st.id="vt3-css";st.textContent=`
+.v3{display:flex;flex-direction:column;gap:16px;min-width:0;--c1:#1f4e8c;--c2:#5b8fd6;--c3:#2e9c8a}
+:root[data-theme="dark"] .v3{--c1:#6f9be6;--c2:#a6c2ee;--c3:#3cbfa8}
+.v3 .bx{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 30px;min-width:0;box-shadow:0 1px 2px rgba(20,25,40,.04)}
+.v3 .bh{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.v3 .bh>div:first-child{flex:1 1 480px;min-width:0}.v3 .bh>:not(:first-child){flex:none}
+.v3 .bh h2{font:600 24px/1.2 var(--display);letter-spacing:-.02em;margin-top:8px}
+.v3 .bh p{color:var(--muted);font-size:14.5px;margin-top:6px;max-width:76ch;line-height:1.55}
+.v3 .ey{display:inline-flex;align-items:center;gap:10px;font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.v3 .ey b{color:var(--bc);letter-spacing:.04em}
+.v3 .btn{border-radius:8px}
+.v3 .st{display:inline-flex;align-items:center;gap:7px;font:600 13px/1 var(--body);white-space:nowrap}.v3 .st i{width:8px;height:8px;border-radius:50%;background:var(--pc)}
+.v3 .lead3{font:500 clamp(21px,2vw,26px)/1.35 var(--display);letter-spacing:-.02em;text-wrap:balance;max-width:58ch}
+.v3 .lead3 b{font-weight:600}
+.v3 .sub3{color:var(--muted);font-size:14.5px;line-height:1.55;margin-top:12px;max-width:72ch}.v3 .sub3 b{color:var(--fg)}
+.v3 .concl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:34px;align-items:center}
+@media(max-width:1000px){.v3 .concl{grid-template-columns:1fr}}
+.v3 .nums3{display:grid;grid-template-columns:1fr 1fr;border-left:1px solid var(--line)}
+.v3 .nums3 div{padding:6px 0 6px 24px;display:flex;flex-direction:column;gap:6px}
+.v3 .nums3 span{font-size:12.5px;color:var(--muted);font-weight:600}.v3 .nums3 b{font:600 38px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.v3 .acts3{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.v3 .lgd{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted)}.v3 .lgd span{display:inline-flex;gap:7px;align-items:center}.v3 .lgd i{width:10px;height:10px;border-radius:2px}
+.v3 .note3{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:8px;background:var(--inner);border-left:2px solid var(--vc,var(--fg));font-size:14px;line-height:1.5}
+.v3 table{font-variant-numeric:tabular-nums}
+.v3.anim .bx{animation:v3in .4s ease-out both}.v3.anim .bx:nth-child(2){animation-delay:.04s}.v3.anim .bx:nth-child(3){animation-delay:.08s}
+@keyframes v3in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.v3.anim .bx{animation:none}}
+
+/* embudo */
+.fn3{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+@media(max-width:1100px){.fn3{grid-template-columns:1fr}}
+.fn3-rows{display:flex;flex-direction:column;padding:6px 0}
+.fn3-grp{font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:16px 22px 8px;display:flex;justify-content:space-between;gap:10px}
+.fn3-grp em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
+.fn3-row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center;padding:7px 22px;transition:background .15s}
+.fn3-row:hover{background:color-mix(in srgb,var(--fg) 2.5%,transparent)}
+.fn3-row[aria-pressed="true"]{background:color-mix(in srgb,var(--bc) 6%,transparent)}
+.fn3-row:focus-visible{outline:2px solid var(--bc);outline-offset:-2px}
+.fn3-row .nm b{display:block;font:600 14.5px/1.25 var(--display)}.fn3-row .nm span{font-size:12.5px;color:var(--muted)}
+.fn3-bar{position:relative;height:38px;display:flex;justify-content:center}
+.fn3-bar i{display:flex;align-items:center;justify-content:center;height:100%;border-radius:3px;background:var(--bg);color:var(--on);font:600 14px/1 var(--display);font-style:normal;font-variant-numeric:tabular-nums;min-width:54px;transition:width .4s ease}
+.fn3-row[aria-pressed="true"] .fn3-bar i{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--fg)}
+.fn3-gap{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;padding:0 22px;align-items:center}
+.fn3-gap span{grid-column:2;justify-self:center;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);padding:3px 0}
+.fn3-gap span b{font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
+.fn3-gap span i{width:7px;height:7px;border-radius:50%;background:var(--pc)}
+.fn3-gap.worst span{color:var(--fg)}.fn3-gap.worst span b{color:var(--bad)}
+.fn3-gap svg{width:12px;height:12px;color:var(--faint)}
+.fn3-det{background:var(--inner);border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:16px}
+@media(max-width:1100px){.fn3-det{border-left:0;border-top:1px solid var(--line)}}
+.fn3-det h3{font:600 22px/1.2 var(--display);letter-spacing:-.02em;margin-top:6px}
+.fn3-det .kv{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.fn3-det .kv div{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.fn3-det .kv div:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}
+.fn3-det .kv span{font-size:12.5px;color:var(--muted)}.fn3-det .kv b{font:600 20px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.fn3-det .blk b{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.fn3-det .blk p{font-size:14px;line-height:1.5}
+.fn3-det .blk.do{padding:14px 16px;background:var(--panel);border-radius:8px;border-left:2px solid var(--bc)}
+.fn3-sim{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:34px;align-items:center}
+@media(max-width:900px){.fn3-sim{grid-template-columns:1fr}}
+.fn3-sim input[type=range]{width:100%;accent-color:var(--fg);margin:14px 0 6px}
+.fn3-sim .sc{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.fn3-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--line)}
+.fn3-res div{padding:4px 0 4px 20px;display:flex;flex-direction:column;gap:6px}
+.fn3-res span{font-size:12.5px;color:var(--muted);font-weight:600}.fn3-res b{font:600 clamp(22px,2.1vw,30px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.fn3-res .up b{color:var(--ok)}
+.fn3-tmb{width:100%;border-collapse:collapse}
+.fn3-tmb th{text-align:left;padding:0 18px 12px 0;vertical-align:bottom;width:33%}
+.fn3-tmb th span{display:block;font:600 12px/1 var(--body);color:var(--bc);letter-spacing:.06em;margin-bottom:6px}
+.fn3-tmb th b{font:600 16px/1.3 var(--display)}
+.fn3-tmb td{padding:14px 18px 14px 0;border-top:1px solid var(--line);vertical-align:top;font-size:13.5px;line-height:1.5}
+.fn3-tmb td b{display:block;font-weight:600}.fn3-tmb td p{color:var(--muted)}
+.fn3-tmb td ul{margin:0;padding-left:16px}
+
+/* indicadores */
+.kp3-sum{display:flex;gap:26px;align-items:flex-end}
+.kp3-sum button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:2px 0;border-bottom:2px solid transparent}
+.kp3-sum button[aria-pressed="true"]{border-color:var(--fg)}
+.kp3-sum b{font:600 28px/1 var(--display);font-variant-numeric:tabular-nums}
+.kp3-sum span{display:inline-flex;gap:7px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}.kp3-sum span i{width:8px;height:8px;border-radius:50%;background:var(--pc)}
+.kp3-sum button:focus-visible{outline:2px solid var(--bc);outline-offset:3px}
+.kp3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){.kp3-grid{grid-template-columns:1fr}}
+.kp3{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px 22px;display:flex;flex-direction:column;gap:16px;min-width:0;box-shadow:0 1px 2px rgba(20,25,40,.04)}
+.kp3.dim{opacity:.45}
+.kp3 .hd{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.kp3 h3{font:600 19px/1.25 var(--display);letter-spacing:-.01em}
+.kp3 .what{font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:4px}
+.kp3 .val{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.kp3 .val>b{font:600 46px/.95 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.kp3 .val .of{display:flex;flex-direction:column;gap:7px;flex:1;min-width:180px;padding-bottom:3px}
+.kp3 .val .of span{font-size:13px;color:var(--muted)}.kp3 .val .of span b{color:var(--fg)}
+.kp3 .bul{height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg) 8%,transparent);position:relative}
+.kp3 .bul i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--pc)}
+.kp3 .bul u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg)}
+.kp3 .ch svg{width:100%;height:auto;display:block;overflow:visible}
+.kp3 .ch .ax{font:500 11.5px var(--body);fill:var(--muted)}.kp3 .ch .gl{stroke:var(--line)}
+.kp3 .ch .tl{font:600 11.5px var(--body);fill:var(--bc)}
+.kp3 .ch .vl{font:600 12px var(--body);fill:var(--fg)}
+.kp3 .ch g.b rect.h{fill:transparent;cursor:default}.kp3 .ch g.b:hover rect.v{opacity:.8}
+.kp3 .tx{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.kp3 .tx div{padding:14px 16px 2px 0;font-size:13.5px;line-height:1.5}
+.kp3 .tx div+div{padding-left:16px;border-left:1px solid var(--line)}
+.kp3 .tx b{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.kp3 .ft{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding-top:12px;border-top:1px solid var(--line)}
+.kp3 .ft a,.kp3 .ft button.lnk{all:unset;cursor:pointer;color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.kp3 .ft .sp{margin-left:auto}
+.kp3 details>summary{cursor:pointer;list-style:none;font-weight:600;color:var(--fg)}.kp3 details>summary::-webkit-details-marker{display:none}
+.kp3 .vt-log{border-top:0;padding-top:10px;width:100%}
+.ot3{width:100%;border-collapse:collapse}
+.ot3 th{text-align:left;font:600 12px/1.2 var(--body);color:var(--muted);padding:0 14px 10px 0}
+.ot3 th.r,.ot3 td.r{text-align:right}
+.ot3 td{padding:13px 14px 13px 0;border-top:1px solid var(--line);font-size:14px;vertical-align:middle}
+.ot3 td.n b{font:600 14.5px/1.3 var(--display)}.ot3 td.n span{display:block;font-size:12.5px;color:var(--muted)}
+.ot3 td.v{font:600 17px/1 var(--display);white-space:nowrap}
+.ot3 td.c{color:var(--muted);font-size:13px}
+.ot3 tr.go{cursor:pointer}.ot3 tr.go:hover td{background:color-mix(in srgb,var(--fg) 2.5%,transparent)}
+
+/* pipeline y documentos: mismo lenguaje sobrio */
+.vs-lead{border-radius:14px;box-shadow:none;border:1px solid var(--line)}
+.vs-lead::before{width:2px}
+.vs-lead .vs-li{border-radius:8px;width:38px;height:38px;background:var(--inner);color:var(--lc,var(--fg))}
+.vs-lead p{font-size:16.5px}
+.vp-av{border-radius:50%!important;background:var(--inner)!important;color:var(--fg)!important;border:1px solid var(--line);font-weight:700!important}
+.vp-board .kcol{border-radius:10px}.vp-board .deal{border-radius:8px;box-shadow:0 1px 2px rgba(20,25,40,.06)}
+.vp-step{border-radius:10px}.vp-end button{border-radius:8px}.vp-flowwrap{border-radius:10px}.vp-srow{border-radius:8px}
+.vp-cn{border-radius:6px}.vp-cn svg{color:var(--muted)}.vp-best{border-radius:8px;background:var(--inner);border-left:2px solid var(--bc)}
+.vp-dr{border-radius:14px}.vp-drh{background:var(--panel);border-bottom:1px solid var(--line)}.vp-fact{border-radius:8px}.vp-nextbox{border-radius:8px;background:var(--inner);border-left:2px solid var(--bc)}
+main.v-pipe .panel,main.v-export .panel{border-radius:14px}
+main.v-pipe .panel .btn,main.v-export .panel .btn,main.v-export .vs-lead .btn,main.v-pipe .vs-lead .btn{border-radius:8px}
+.kp3 .vt-log[hidden]{display:none}
+.fn3-res b{white-space:nowrap}
+.vx-doc{border-radius:12px;box-shadow:none;border:1px solid var(--line);padding:10px 10px 16px}
+.vx-doc:hover{transform:none;box-shadow:0 8px 24px -14px rgba(20,25,40,.35)}
+.vx-doc[aria-pressed="true"]{box-shadow:none;border-color:var(--fg);outline:1px solid var(--fg)}
+.vx-thumb{border-radius:8px;background:var(--inner);height:196px}
+.vx-thumb .vq-sc{box-shadow:0 6px 18px rgba(20,20,30,.14);border-radius:2px}
+.vx-doc:hover .vx-thumb .vq-sc{transform:translateY(-3px)}
+.vx-fmt{border-radius:4px;font-weight:700;font-size:11px;box-shadow:none;border:1px solid var(--line)}
+.vx-doc .go{color:var(--fg)}.vx-doc .go svg{color:var(--bc)}
+.vx-pvw{border-radius:10px}.vx-pvw .vq-sc{border-radius:2px;box-shadow:0 12px 36px rgba(20,20,30,.14)}
+.vx-note{border-radius:8px}.vx-tot{border-radius:8px}.vx-mailer{border-radius:10px}.vx-it input{border-radius:6px}
+.vx-for select{border-radius:8px}
+`;document.head.appendChild(st)}
+const sh3=(num,ey,h2,p,extra)=>`<div class="bh"><div><span class="ey">${num?`<b>${num}</b>`:""}${ey}</span><h2>${h2}</h2>${p?`<p>${p}</p>`:""}</div>${extra||""}</div>`;
+const pf3=x=>{const v=Math.round(x*10)/10;return (v>=10?Math.round(v):v).toLocaleString("es-419")+" %"};
+function anim3(k){const key=k+"|"+(S.cid||"");if(window.__v3Last===key)return "";window.__v3Last=key;return " anim"}
+const STC={ok:["En meta","var(--ok)"],warn:["Cerca de la meta","var(--warn)"],bad:["Lejos de la meta","var(--bad)"],none:["Sin meta","var(--faint)"]};
+
+/* =====================================================================
+   EMBUDO DE VENTAS (ahora en Ventas, al lado del Pipeline)
+   Arriba: lo que pasa antes del Pipeline (pauta y web). Abajo: las mismas etapas y números del Pipeline.
+   ===================================================================== */
+const FN_STAGE={
+  lead:{label:stLabel("lead"),desc:"Personas que dejaron sus datos o escribieron.",bench:80,drop:"Tardamos en responder o no les damos un siguiente paso.",action:"Responder en menos de 1 hora y proponer la reunión en el mismo mensaje."},
+  contact:{label:stLabel("contact"),desc:"Ya les escribimos o llamamos.",bench:85,drop:"Nadie les propone un horario concreto y se enfrían.",action:"Proponer dos horarios a cada prospecto en Contactado esta semana."},
+  meeting:{label:stLabel("meeting"),desc:"Se reunieron con nosotros o vieron la demo.",bench:70,drop:"La propuesta tarda en llegar después de la reunión.",action:"Mandar la propuesta en 48 horas, con su caso."},
+  proposal:{label:stLabel("proposal"),desc:"Tienen precio en la mano.",bench:35,drop:"Quedan dudas de precio sin resolver.",action:"Llamar para resolver dudas e incluir un caso de éxito parecido."},
+  won:{label:stLabel("won"),desc:"Firmaron o compraron.",bench:0,drop:"",action:"Pedir un caso y un referido a cada cliente nuevo."}
+};
+function fnModel(d){
+  const deals=S.deals||[];const P=(d&&d.pipe)||{};
+  const flow=L3(d&&d.flow);const top=flow.filter(x=>x.k==="visitantes"||x.k==="interesados");
+  const steps=top.map(x=>({k:x.k,label:x.label,n:+x.n||0,desc:x.desc||"",drop:x.drop||"",action:x.action||"",bench:+x.bench||0,src:x.channel||"Pauta y web",grp:"mkt"}));
+  if(deals.length){
+    const reached=i=>deals.filter(x=>reachIx(x)>=i).length;
+    [...OPEN,"won"].forEach((k,i)=>{const F={...FN_STAGE[k],...(P[k]||{})};const cur=deals.filter(x=>x.stage===k);
+      steps.push({k,label:F.label,n:k==="won"?deals.filter(x=>x.stage==="won").length:reached(i),desc:F.desc,drop:F.drop,action:F.action,bench:+F.bench||0,grp:"pipe",now:cur.length,nowV:sumV(cur)})});
+  }else flow.filter(x=>!top.includes(x)).forEach(x=>steps.push({k:x.k,label:x.label,n:+x.n||0,desc:x.desc||"",drop:x.drop||"",action:x.action||"",bench:+x.bench||0,src:x.channel||"",grp:"pipe"}));
+  /* la tasa del último paso de arriba al primero del Pipeline usa la referencia de la etapa «interesados» */
+  const conv=steps.slice(0,-1).map((x,i)=>{const nx=steps[i+1];const r=x.n?nx.n/x.n*100:0;const b=x.bench||0;return {i,r,b,lost:Math.max(0,x.n-nx.n),ratio:b?r/b:null}});
+  const cand=conv.filter(c=>c.ratio!=null);const worst=(cand.length?cand:conv).slice().sort((a,b)=>(a.ratio??a.r)-(b.ratio??b.r))[0]||null;
+  return {steps,conv,worst,hasPipe:!!deals.length};
+}
+const L3=x=>Array.isArray(x)?x:[];
+viewFunnel=function(c){
+  css();css3();tip(null);const an=anim3("funnel");
+  const d=S.funnel;const M=fnModel(d);const steps=M.steps;const W=M.worst;const first=steps[0],last=steps[steps.length-1];
+  const rate=first&&last&&first.n?last.n/first.n:0;const base=rate>=.01?100:rate>=.001?1000:10000;const perB=rate*base;
+  const head=`<section class="greet vs-greet"><div class="hello"><h1>Embudo de ventas</h1><p class="sub">De cuántas personas que ven a ${esc(c.name)} salen los clientes y en qué paso se pierden. Las etapas de abajo son las mismas del Pipeline, con los mismos números.</p></div>
+   ${steps.length>1?`<div class="vs-mini"><span class="lbl">Ganados</span><span class="num">${fmtN(last.n)}</span></div><div class="vs-mini"><span class="lbl">De cada ${fmtN(base)} que nos ven</span><span class="num">${perB>=10?fmtN(Math.round(perB)):perB.toFixed(1).replace(".0","")} ${Math.abs(perB-1)<.05?"compra":"compran"}</span></div>`:""}
+   <button class="btn" data-act="view" data-v="pipe">Abrir el Pipeline ${I.next}</button></section>`;
+  if(steps.length<2)return head+`<div class="v3${an}">${d||S.funnelSeen||(S.deals||[]).length?emptyBox("Aún no hay embudo para esta marca","Cuando haya prospectos en el Pipeline o datos de pauta, el embudo se arma solo."):`<div class="bx"><div class="thinkrow thinking">${loopSvg()} Cargando…</div></div>`}</div>`;
+  const wa=steps[W.i],wb=steps[W.i+1];
+  const sel=Math.min(S.fnSel==null?W.i:+S.fnSel,steps.length-1);const s=steps[sel];
+  const inn=sel?M.conv[sel-1]:null,out=M.conv[sel];
+  const stc=cv=>cv.ratio==null?"var(--faint)":cv.ratio>=1?"var(--ok)":cv.ratio>=.85?"var(--warn)":"var(--bad)";
+  /* conclusión */
+  const tail=M.conv.slice(W.i+1).map(x=>x.r/100);const tailP=tail.reduce((a,b)=>a*b,1);
+  const tgt=W.b&&W.b>W.r?W.b:Math.min(100,W.r*1.25);
+  const per100=r=>100*(r/100)*tailP;const avgWon=(()=>{const w=(S.deals||[]).filter(x=>x.stage==="won");return w.length?sumV(w)/w.length:0})();
+  const pipeHere=wa.grp==="pipe"&&OPEN.includes(wa.k);const stuck=pipeHere?(S.deals||[]).filter(x=>x.stage===wa.k):[];
+  const concl=`<section class="bx"><div class="concl"><div><span class="ey">La conclusión</span><p class="lead3" style="margin-top:14px">La mayor fuga está entre <b>${esc(wa.label)}</b> y <b>${esc(wb.label)}</b>: pasa el ${pf3(W.r)}${W.b?`, cuando lo esperado es ${pf3(W.b)}`:""}.</p>
+     <p class="sub3"><b>Qué hacer:</b> ${esc(wa.action||"Revisar ese paso con el equipo esta semana.")}${stuck.length?` Hoy ${stuck.length===1?"hay 1 prospecto":"hay "+stuck.length+" prospectos"} en ${esc(stLabel(wa.k))}: ${esc(listY(stuck.slice(0,3).map(x=>firstName(x.name))))}.`:""}</p>
+     <div class="acts3">${pipeHere?`<button class="btn ink sm" data-act="fnPipe" data-v="${wa.k}">Ver a quién escribirle en el Pipeline</button>`:""}<button class="btn sm" data-act="fnSel" data-v="${W.i}">Ver el detalle del paso</button></div></div>
+   <div class="nums3"><div><span>Hoy pasa</span><b style="color:var(--bad)">${pf3(W.r)}</b></div><div><span>Lo esperado</span><b>${W.b?pf3(W.b):"—"}</b></div></div></div></section>`;
+  /* embudo: barras en escala logarítmica (de miles a unos pocos) */
+  const nmin=Math.max(1,Math.min(...steps.map(x=>x.n||1))),n0=Math.max(nmin+1,first.n||1);const LW=n=>18+82*(Math.log(Math.max(n,1))-Math.log(nmin))/(Math.log(n0)-Math.log(nmin)||1);
+  const tone=i=>{const t=steps.length>1?i/(steps.length-1):0;return `color-mix(in srgb,var(--c1) ${Math.round(28+t*72)}%,var(--inner))`};
+  const rows=[];let lastG="";
+  steps.forEach((x,i)=>{
+    if(x.grp!==lastG){lastG=x.grp;rows.push(`<div class="fn3-grp"><span>${x.grp==="mkt"?"Antes del Pipeline":"En el Pipeline"}</span><em>${x.grp==="mkt"?esc((d&&d.period)||"Últimos 30 días")+" · pauta y web":"Los mismos prospectos del tablero"}</em></div>`)}
+    const t=i/(steps.length-1||1);
+    rows.push(`<button class="fn3-row" data-act="fnSel" data-v="${i}" aria-pressed="${i===sel}" data-tip-v3="${esc(`<b>${esc(x.label)}</b>${fmtN(x.n)} ${x.grp==="pipe"?plural(x.n,"prospecto"):"personas"}${x.desc?" · "+esc(x.desc):""}`)}"><span class="nm"><b>${esc(x.label)}</b><span>${esc(x.grp==="pipe"?(x.k==="won"?"Ganados en el Pipeline":"Llegaron a esta etapa"):(x.src||""))}</span></span><span class="fn3-bar"><i style="width:${LW(x.n).toFixed(1)}%;--bg:${tone(i)};--on:${t>.35?"#fff":"var(--fg)"}">${fmtN(x.n)}</i></span></button>`);
+    const cv=M.conv[i];if(cv)rows.push(`<div class="fn3-gap ${W.i===i?"worst":""}" style="--pc:${stc(cv)}"><span>${SV('<path d="M12 5v14M6 13l6 6 6-6"/>')}<i></i><b>${pf3(cv.r)}</b> pasa${cv.b?` · lo esperado es ${pf3(cv.b)}`:""}</span></div>`);
+  });
+  const det=`<aside class="fn3-det" aria-live="polite"><div><span class="ey"><b>Paso ${sel+1} de ${steps.length}</b>${s.grp==="pipe"?"Pipeline":"Pauta y web"}</span><h3>${esc(s.label)}</h3>${s.desc?`<p class="muted" style="font-size:13.5px;margin-top:4px">${esc(s.desc)}</p>`:""}</div>
+    <div class="kv"><div><span>${s.grp==="pipe"?"Llegaron a esta etapa":"Personas"}</span><b>${fmtN(s.n)}</b></div><div><span>Pasan al siguiente paso</span><b style="color:${out?stc(out):"inherit"}">${out?pf3(out.r):"—"}</b></div>
+     ${s.grp==="pipe"&&s.k!=="won"?`<div><span>Están hoy en esta etapa</span><b>${fmtN(s.now)}</b></div><div><span>Dinero en esta etapa</span><b>${esc(M$(s.nowV))}</b></div>`:`<div><span>Llegan del paso anterior</span><b>${inn?pf3(inn.r):"—"}</b></div><div><span>Lo esperado para pasar</span><b>${out&&out.b?pf3(out.b):"—"}</b></div>`}</div>
+    ${s.drop?`<div class="blk"><b>Por qué se van</b><p>${esc(s.drop)}</p></div>`:""}
+    ${s.action?`<div class="blk do"><b>Qué hacer</b><p>${esc(s.action)}</p></div>`:""}
+    ${s.grp==="pipe"?`<div><button class="btn sm" data-act="fnPipe" data-v="${s.k}">Ver ${s.k==="won"?"los ganados":"esta etapa"} en el Pipeline ${I.next}</button></div>`:""}</aside>`;
+  const main=`<section class="bx">${sh3("01","El embudo","De vernos a comprarnos",`Cada barra es cuánta gente llega a ese paso (la escala se achica para que quepan miles y unos pocos). Entre barras, cuántos pasan al siguiente: verde si va como se espera, amarillo si va un poco abajo y rojo si ahí se pierde gente. Toca un paso para ver qué hacer.`)}
+   <div class="fn3"><div class="fn3-rows">${rows.join("")}</div>${det}</div>
+   <div class="lgd" style="margin-top:14px"><span><i style="background:var(--ok);border-radius:50%"></i>Va como se espera</span><span><i style="background:var(--warn);border-radius:50%"></i>Un poco abajo</span><span><i style="background:var(--bad);border-radius:50%"></i>Aquí se pierde gente</span></div></section>`;
+  /* simulador por cada 100 que llegan al paso débil */
+  const lo=W.r,hi=Math.max(W.r*1.6,(W.b||W.r)*1.25,W.r+5);
+  const sim=`<section class="bx">${sh3("02","El sistema proyecta","¿Y si mejoramos el paso más débil?",`Mueve la barra: cambia cuántos pasan de «${esc(wa.label)}» a «${esc(wb.label)}» y mira cuántos clientes salen de cada 100 que llegan a ese paso, con todo lo demás igual.`)}
+   <div class="fn3-sim"><div><label for="fn3-sim" style="font-weight:600;font-size:14.5px">Pasa el <b id="fn3-simv">${pf3(tgt)}</b> de los que llegan a «${esc(wa.label)}»</label>
+     <input class="fn3-sim-r" id="fn3-sim" type="range" min="${lo.toFixed(2)}" max="${Math.min(100,hi).toFixed(2)}" step="0.5" value="${tgt.toFixed(2)}" data-tail="${tailP}" data-r="${W.r}" data-avg="${avgWon}">
+     <div class="sc"><span>Hoy ${pf3(W.r)}</span>${W.b?`<span>Esperado ${pf3(W.b)}</span>`:""}<span>${pf3(Math.min(100,hi))}</span></div></div>
+    <div class="fn3-res"><div><span>Clientes hoy</span><b>${fnFmt(per100(W.r))}</b></div><div class="up"><span>Con la mejora</span><b id="fn3-simr">${fnFmt(per100(tgt))}</b></div><div class="up"><span>${avgWon?"Ventas de más":"Clientes de más"}</span><b id="fn3-simd">${avgWon?"+"+esc(M$k((per100(tgt)-per100(W.r))*avgWon)):"+"+fnFmt(per100(tgt)-per100(W.r))}</b></div></div></div>
+   <p class="muted" style="font-size:13px;margin-top:14px">Por cada 100 personas que llegan a «${esc(wa.label)}».${avgWon?` Las ventas de más usan el valor promedio de lo ganado en el Pipeline (${esc(M$(avgWon))}).`:""}</p></section>`;
+  const tmb=d&&d.tmb||{};const TMB=[["tofu","Arriba del embudo","Que nos conozcan"],["mofu","En medio","Mostrar cómo ayudamos"],["bofu","Abajo","Convencer para que compren"]];
+  const hasT=TMB.some(([k])=>tmb[k]);
+  const msg=hasT?`<section class="bx">${sh3("03","Qué decir en cada paso","El mensaje cambia según qué tan cerca está de comprar","Arriba se da a conocer la marca; en medio se muestra cómo ayudamos; abajo se convence para comprar.")}
+   <div style="overflow-x:auto"><table class="fn3-tmb"><thead><tr>${TMB.map(([k,a,b])=>`<th><span>${a}</span><b>${b}</b></th>`).join("")}</tr></thead><tbody>
+    <tr>${TMB.map(([k])=>{const T=tmb[k]||{};return `<td>${L3(T.qa).map(x=>`<b>${esc(x.q)}</b><p>${esc(x.a||"")}</p>`).join("")||"—"}</td>`}).join("")}</tr>
+    <tr>${TMB.map(([k])=>{const T=tmb[k]||{};return `<td>${L3(T.content).length?`<ul>${T.content.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"—"}</td>`}).join("")}</tr></tbody></table></div></section>`:"";
+  return head+`<div class="v3${an}">${concl}${main}${sim}${msg}${d&&d.updatedAt?`<p class="muted" style="font-size:13px;padding:0 4px">Datos de pauta y web actualizados ${esc(fmtTs(d.updatedAt))}. Las etapas del Pipeline se leen en vivo.</p>`:""}</div>`;
+};
+function fnFmt(n){n=Math.max(0,n);return n>=10?fmtN(Math.round(n)):(Math.round(n*10)/10).toLocaleString("es-419")}
+document.addEventListener("input",e=>{const el=e.target;if(!el||!el.classList||!el.classList.contains("fn3-sim-r"))return;
+  const r=+el.value,t=+el.dataset.tail,r0=+el.dataset.r,avg=+el.dataset.avg;const v=document.getElementById("fn3-simv"),R=document.getElementById("fn3-simr"),D=document.getElementById("fn3-simd");
+  const p=x=>100*(x/100)*t;if(v)v.textContent=pf3(r);if(R)R.textContent=fnFmt(p(r));if(D)D.textContent=avg?"+"+M$k(Math.max(0,(p(r)-p(r0))*avg)):"+"+fnFmt(p(r)-p(r0))});
+document.addEventListener("mouseover",e=>{const g=e.target.closest&&e.target.closest("[data-tip-v3]");if(g)tip(g.querySelector("i")||g,g.dataset.tipV3)});
+document.addEventListener("mouseout",e=>{const g=e.target.closest&&e.target.closest("[data-tip-v3]");if(g&&!(e.relatedTarget&&g.contains(e.relatedTarget)))tip(null)});
+Object.assign(A,{
+  fnSel:b=>{S.fnSel=+b.dataset.v;render();if(innerWidth<1100)setTimeout(()=>document.querySelector(".fn3-det")?.scrollIntoView({behavior:"smooth",block:"nearest"}),30)},
+  fnPipe:b=>{S.vpCid=S.cid;S.vpOpen=null;S.vpStage=b.dataset.v||"";S.vpSrc="";S.view="pipe";try{history.pushState({bl:"pipe"},"","#pipe")}catch(e){}render();setTimeout(()=>document.querySelector(`.vp-board .kcol[data-stage="${b.dataset.v}"]`)?.scrollIntoView({behavior:"smooth",block:"center"}),60)}
+});
+
+/* el Embudo pasa del grupo «Plan y estrategia» a «Ventas», justo después del Pipeline */
+try{
+  const G=GROUPS_ALL,mk=G.find(g=>g[0]==="mkt"),sl=G.find(g=>g[0]==="sales");
+  if(mk&&sl){const it=mk[3].find(x=>x[0]==="funnel")||["funnel","Embudo de ventas"];mk[3]=mk[3].filter(x=>x[0]!=="funnel");
+    if(!sl[3].some(x=>x[0]==="funnel")){const i=sl[3].findIndex(x=>x[0]==="pipe");sl[3].splice(i<0?0:i+1,0,it)}}
+  if(typeof MODULES!=="undefined"){const ms=MODULES.find(m=>m[0]==="strategy"),mv=MODULES.find(m=>m[0]==="sales");if(ms)ms[4]=ms[4].filter(v=>v!=="funnel");if(mv&&!mv[4].includes("funnel"))mv[4].splice(1,0,"funnel")}
+  if(typeof MOD_VIEWS!=="undefined")MOD_VIEWS.funnel="sales";
+}catch(e){console.warn("menú embudo",e)}
+
+/* =====================================================================
+   INDICADORES · pocos, bien explicados: qué mide, cómo va contra la meta y qué hacer
+   ===================================================================== */
+const inMonth=(t,m)=>{if(!t)return false;const d=new Date(Number(t)||0);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===m};
+/* indicadores que se calculan solos con el Pipeline (así coinciden con el tablero) */
+function liveVal(src){const D=S.deals||[];
+  if(src==="pipe:new")return D.filter(d=>inMonth(d.registeredAt||d.createdAt,S.month)).length;
+  if(src==="pipe:meet")return D.filter(d=>(Array.isArray(d.history)?d.history:[]).some(h=>h.stage==="meeting"&&inMonth(h.at,S.month))).length;
+  if(src==="pipe:close"){const w=D.filter(d=>d.stage==="won").length,l=D.filter(d=>d.stage==="lost").length;return w+l?Math.round(w/(w+l)*100):null}
+  return null}
+function mInfo3(m){
+  let pts=[...(m.points||[])].sort((a,b)=>String(a.m).localeCompare(String(b.m)));
+  const live=m.src?liveVal(m.src):null;
+  if(live!=null){pts=pts.filter(p=>String(p.m)<S.month);pts.push({m:S.month,v:live,live:true})}
+  const x=mInfo({...m,points:pts});x.live=live!=null;
+  /* la explicación guardada solo se muestra si va en la misma dirección que los números de hoy */
+  const said=String(m.why||"");const dir=/^\s*(sub|crec|mejor)/i.test(said)?1:/^\s*(baj|cay|empeor)/i.test(said)?-1:0;
+  x.saidOk=said&&(dir===0||(x.dl!=null&&Math.sign(x.dl)===dir));
+  return x}
+function howGoes(m,x){
+  if(x.lv==null)return "Todavía no hay datos.";
+  const v=unitFmt(x.lv,m.unit),t=x.tg?unitFmt(x.tg,m.unit):"";
+  let s=x.tg?(x.inv?`Va en ${v}; la meta es no pasar de ${t}.`:m.unit==="%"?`Va en ${v}; la meta es ${t}.`:`Va en ${v} de ${t}: ${x.pct} % de la meta.`):`Va en ${v}.`;
+  if(x.pv!=null)s+=` El mes pasado ${x.inv?"fue":"fueron"} ${unitFmt(x.pv,m.unit)}${x.better==null?"":x.better?", así que mejoró":", así que empeoró"}.`;
+  if(x.saidOk)s+=" "+String(m.why);
+  if(x.live&&m.src!=="pipe:close")s="En lo que va del mes: "+s.charAt(0).toLowerCase()+s.slice(1);
+  return s}
+function shortGoes(m,x){const v=unitFmt(x.lv,m.unit),t=unitFmt(x.tg,m.unit),pre=x.live&&m.src!=="pipe:close"?"en lo que va del mes ":"";
+  return x.inv?`${pre}está en ${v} y la meta es no pasar de ${t}.`:m.unit==="%"?`${pre}va en ${v} y la meta es ${t}.`:`${pre}va en ${v} de ${t} (${x.pct} % de la meta).`}
+function kChart(m,x){
+  const pts=x.pts;if(!pts.length)return "";
+  const W=520,H=150,pl=40,pr=46,pt=18,pb=26;const vs=pts.map(p=>+p.v||0);const mx=Math.max(...vs,x.tg||0)*1.15||1;
+  const n=pts.length,cw=(W-pl-pr)/n,bw=Math.min(34,cw*.5);const Y=v=>H-pb-(v/mx)*(H-pb-pt);
+  const ticks=[0,.5,1].map(f=>mx/1.15*f);
+  const bars=pts.map((p,i)=>{const v=vs[i],X=pl+i*cw+(cw-bw)/2,last=i===n-1,pc=x.tg?Math.round((x.inv?x.tg/(v||1):v/x.tg)*100):null;
+    return `<g class="b" data-tip="${esc(`<b>${mLabel(p.m)}: ${unitFmt(v,m.unit)}</b>${pc!=null?pc+" % de la meta":""}${p.live?" · se calcula con el Pipeline":""}`)}"><rect class="h" x="${pl+i*cw}" y="${pt}" width="${cw}" height="${H-pb-pt}"/><rect class="v" x="${X.toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,H-pb-Y(v)).toFixed(1)}" rx="2" style="fill:${last?"var(--fg)":"color-mix(in srgb,var(--fg) 16%,transparent)"}"/>${last?`<text class="vl" x="${(X+bw/2).toFixed(1)}" y="${(Y(v)-7).toFixed(1)}" text-anchor="middle">${esc(unitFmt(v,m.unit))}</text>`:""}<text class="ax" x="${(pl+i*cw+cw/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(mLabel(p.m))}</text></g>`}).join("");
+  const tg=x.tg?`<line x1="${pl}" x2="${W-pr}" y1="${Y(x.tg).toFixed(1)}" y2="${Y(x.tg).toFixed(1)}" style="stroke:var(--bc)" stroke-width="1.5" stroke-dasharray="5 4"/><text class="tl" x="${W-pr+6}" y="${(Y(x.tg)+4).toFixed(1)}">Meta</text>`:"";
+  return `<div class="ch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)}: últimos ${n} meses contra la meta">${ticks.map(v=>`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${pl-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${esc(unitFmt(Math.round(v),m.unit))}</text>`).join("")}${bars}${tg}</svg></div>`}
+viewTrack=function(c){
+  css();css3();tip(null);const an=anim3("track");
+  const all=(S.metrics||[]).slice().sort((a,b)=>(+a.order||99)-(+b.order||99)).map(m=>({m,x:mInfo3(m)}));
+  const main=all.slice(0,4),rest=all.slice(4);
+  const cnt={ok:0,warn:0,bad:0,none:0};main.forEach(o=>cnt[o.x.st]++);
+  const flt=S.vtFlt||"all";
+  const rank={bad:0,warn:1,ok:2,none:3};const worst=main.slice().sort((a,b)=>rank[a.x.st]-rank[b.x.st]||(a.x.pct||0)-(b.x.pct||0))[0];
+  const okN=main.filter(o=>o.x.st==="ok").map(o=>o.m.name.toLowerCase());
+  let lead;
+  if(!all.length)lead=`Todavía no hay indicadores. Crea el primero, por ejemplo <b>prospectos nuevos</b> o <b>reuniones del mes</b>, con su meta.`;
+  else lead=`Este mes vas en meta en <b>${cnt.ok} de ${main.length}</b> indicadores${okN.length?` (${esc(listY(okN))})`:""}.`+(worst&&worst.x.st!=="ok"&&worst.x.st!=="none"?` El que más preocupa es <b>${esc(worst.m.name.toLowerCase())}</b>: ${esc(shortGoes(worst.m,worst.x))} Qué hacer: ${esc(String(worst.x.todo).charAt(0).toLowerCase()+String(worst.x.todo).slice(1))}`:` Todo va en meta.`);
+  const card=({m,x})=>{const s=STC[x.st];const dim=flt!=="all"&&x.st!==flt;
+    const tgPos=x.tg?(x.inv?Math.min(100,Math.max(0,100)):100):0;const fill=x.pct!=null?Math.min(100,x.pct):0;
+    return `<article class="kp3 ${dim?"dim":""}" style="--pc:${s[1]}"><div class="hd"><div><h3>${esc(m.name)}</h3><p class="what">${esc(x.what)}</p></div><span class="st" style="--pc:${s[1]}"><i></i>${s[0]}</span></div>
+     <div class="val"><b>${x.lv!=null?esc(unitFmt(x.lv,m.unit)):"—"}</b><div class="of">${x.tg?`<span>${x.inv?`Meta: no pasar de <b>${esc(unitFmt(x.tg,m.unit))}</b> · aquí, menos es mejor`:(m.unit==="%"?`Meta: <b>${esc(unitFmt(x.tg,m.unit))}</b>${x.pct>=100?" · ya la pasó":""}`:`de <b>${esc(unitFmt(x.tg,m.unit))}</b> de meta · ${x.pct} %`)}</span><span class="bul"><i style="width:${fill}%"></i><u style="left:calc(${x.pct>100?Math.round(10000/x.pct):tgPos}% - 1px)"></u></span>`:`<span>Sin meta: ponle una para saber si va bien.</span>`}</div></div>
+     ${kChart(m,x)}
+     <div class="tx"><div><b>Cómo va</b>${esc(howGoes(m,x))}</div><div><b>Qué hacer</b>${esc(x.todo)}</div></div>
+     <div class="ft">${x.live?`<span>Se calcula solo con el Pipeline.</span><button class="lnk" data-act="view" data-v="pipe">Ver el Pipeline</button>`:`<span>${x.last?"Último dato: "+esc(monthLabel(String(x.last.m))):"Sin datos"}</span>`}
+      ${S.canWrite&&!x.live?`<details class="sp"><summary>Anotar el dato del mes</summary></details>`:""}
+      ${S.canWrite?(S.confirm===m.id?`<button class="lnk" style="color:var(--bad)" data-act="delMetric" data-id="${esc(m.id)}">Sí, quitar</button><button class="lnk" data-act="cancelDel">No</button>`:`<button class="lnk ${x.live?"sp":""}" data-act="askDel" data-id="${esc(m.id)}">Quitar</button>`):""}
+      ${S.canWrite&&!x.live?`<form class="vt-log" data-form="point" data-id="${esc(m.id)}" hidden><div class="field"><label for="mp-m-${esc(m.id)}">Mes</label><input type="month" id="mp-m-${esc(m.id)}" data-draft="mp-m-${esc(m.id)}" value="${esc(S.month)}"></div><div class="field"><label for="mp-v-${esc(m.id)}">Dato${m.unit?" ("+esc(m.unit)+")":""}</label><input type="number" step="any" id="mp-v-${esc(m.id)}" data-draft="mp-v-${esc(m.id)}"></div><button class="btn ink sm">Anotar dato</button></form>`:""}</div></article>`};
+  /* otros números: indicadores extra y los que Brandloop lee solo */
+  const O=S.organic||[];const sm=k=>O.find(x=>x.id==="sum_"+k)?.m||{};const ig=sm("ig"),fb=sm("fb"),li=sm("li");
+  const adM=(S.ads||[]).filter(a=>a.status==="active"||String(a.start||"").startsWith(S.month));const adSp=adM.reduce((t,a)=>t+(Number(a.spent)||0),0),adLd=adM.reduce((t,a)=>t+(Number(a.leads)||0)+(Number(a.messages)||0),0);
+  const em=(S.emailcamps||[])[0];let pb={any:false};try{pb=pubOf(S.month)}catch(e){}
+  const dup=n=>(/instagram/i.test(n)&&ig.followers!=null)||(/facebook/i.test(n)&&fb.followers!=null)||(/linkedin/i.test(n)&&li.followers!=null);
+  const oRows=[
+    ...rest.filter(o=>!dup(o.m.name)).map(({m,x})=>[m.name,x.what,x.lv!=null?unitFmt(x.lv,m.unit):"—",x.tg?`${x.pct} % de la meta (${unitFmt(x.tg,m.unit)})`:"Sin meta",STC[x.st],"Se anota cada mes",""]),
+    ig.followers!=null?["Seguidores en Instagram","Se lee de la cuenta conectada",fmtN(ig.followers),ig.newF30!=null?"+"+fmtN(ig.newF30)+" en 30 días":"",null,"Redes","organic"]:null,
+    fb.followers!=null?["Seguidores en Facebook","Se lee de la cuenta conectada",fmtN(fb.followers),fb.newF30!=null?"+"+fmtN(fb.newF30)+" en 30 días":"",null,"Redes","organic"]:null,
+    li.followers!=null?["Seguidores en LinkedIn","Se lee de la cuenta conectada",fmtN(li.followers),li.newF30!=null?"+"+fmtN(li.newF30)+" en 30 días":"",null,"Redes","organic"]:null,
+    adM.length?["Pauta del mes","Lo invertido en anuncios activos",M$(adSp),fmtN(adLd)+" mensajes y formularios",null,"Pauta","ads"]:null,
+    em?["Email","Inscritos de la última campaña",fmtN(em.registrations)+" inscritos",fmtN(em.totalSent)+" correos enviados",null,"Email","email"]:null,
+    pb&&pb.any?["Publicado este mes","Piezas en redes y otros canales",String(pb.total),"",null,"Calendario","cal"]:null
+  ].filter(Boolean);
+  const others=oRows.length?`<section class="bx">${sh3("","Otros números","Lo demás que se mide","Sirven de contexto. No tienen la misma prioridad que los cuatro de arriba. Toca uno para ir a su detalle.")}
+   <div style="overflow-x:auto"><table class="ot3"><thead><tr><th>Número</th><th class="r">Hoy</th><th>Contexto</th><th>De dónde sale</th></tr></thead><tbody>${oRows.map(r=>`<tr class="${r[6]?"go":""}" ${r[6]?`data-act="view" data-v="${r[6]}"`:""}><td class="n"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></td><td class="v r">${esc(r[2])}</td><td class="c">${r[4]?`<span class="st" style="--pc:${r[4][1]};margin-right:10px"><i></i></span>`:""}${esc(r[3])}</td><td class="c">${esc(r[5])}</td></tr>`).join("")}</tbody></table></div></section>`:"";
+  return `<section class="greet vs-greet"><div class="hello"><h1>Indicadores</h1><p class="sub">Los ${main.length||4} números que dicen si las ventas de ${esc(c.name)} van bien. Cada uno explica qué mide, cómo va contra la meta y qué hacer.</p></div>
+   ${main.length?`<div class="kp3-sum" role="group" aria-label="Filtrar por estado">${["ok","warn","bad"].map(k=>`<button data-act="vtFlt" data-v="${k}" aria-pressed="${flt===k}" style="--pc:${STC[k][1]}"><b>${cnt[k]}</b><span><i></i>${STC[k][0]}</span></button>`).join("")}</div>`:""}
+   ${S.canWrite?`<button class="btn ink" data-act="toggleMetric">${ic("plus")} Indicador</button>`:""}</section>
+   ${S.showNewMetric?metricForm():""}
+   ${S.canWrite&&S.showNewMetric?(()=>{const have=new Set((S.metrics||[]).map(m=>m.name));const sg=SUGGESTED_METRICS.filter(([n])=>!have.has(n));return sg.length?`<div class="filters"><span class="hint" style="align-self:center;margin-right:4px">Agregar rápido:</span>${sg.map(([n,ch,u])=>`<button data-act="quickMetric" data-n="${esc(n)}" data-c="${esc(ch)}" data-u="${esc(u==="Q"&&cur()==="USD"?"$":u)}" style="${chVar(ch)}"><i class="dot"></i>${esc(n)}</button>`).join("")}</div>`:""})():""}
+   <div class="v3${an}"><section class="bx"><span class="ey">La conclusión</span><p class="lead3" style="margin-top:14px;max-width:70ch">${lead}</p></section>
+   ${main.length?`<div class="kp3-grid">${main.map(card).join("")}</div>`:""}${others}</div>`;
+};
+Object.assign(A,{
+  vtFlt:b=>{const v=b.dataset.v;S.vtFlt=v!=="all"&&S.vtFlt===v?"all":v;render()}
+});
+document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.closest||!d.closest(".kp3 .ft"))return;const f=d.parentElement.querySelector("form.vt-log");if(f)f.hidden=!d.open},true);
+document.addEventListener("mouseover",e=>{const g=e.target.closest&&e.target.closest(".kp3 .ch [data-tip]");if(g)tip(g.querySelector("rect.v")||g,g.dataset.tip)});
+document.addEventListener("mouseout",e=>{const g=e.target.closest&&e.target.closest(".kp3 .ch [data-tip]");if(g&&!(e.relatedTarget&&g.contains(e.relatedTarget)))tip(null)});
+
+/* =====================================================================
+   DOCUMENTOS · páginas con formato de consultora (sobrias, con filetes finos y el color de la marca solo en acentos)
+   ===================================================================== */
+const PAGE_CSS3=`
+.vxp.p3{font:12.5px/1.55 "Plus Jakarta Sans",Figtree,system-ui,sans-serif;color:#1c1b19}
+.vxp.p3 .q3-h3d{padding:38px 44px 0;display:flex;align-items:center;gap:14px}
+.vxp.p3 .q3-h3d .vq-r{margin-left:auto;text-align:right;font-size:10.5px;color:#7d756d;line-height:1.5}.vxp.p3 .q3-h3d .vq-r b{display:block;color:#1c1b19;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.vxp.p3 .q3-rule{margin:22px 44px 0;height:1px;background:#e4ded7;position:relative}.vxp.p3 .q3-rule:before{content:"";position:absolute;left:0;top:-1px;width:56px;height:3px;background:var(--bm)}
+.vxp.p3 .q3-b3{padding:22px 44px 20px;display:flex;flex-direction:column;gap:16px;flex:1}
+.vxp.p3 th{background:none}
+.vxp.p3 .q3-ey3{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#8a8077}
+.vxp.p3 .q3-t3{font-size:27px;line-height:1.12;font-weight:700;letter-spacing:-.02em;margin-top:8px;max-width:440px}
+.vxp.p3 .q3-in3{font-size:13px;line-height:1.6;color:#3b3732;max-width:480px}
+.vxp.p3 .q3-cols3{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e4ded7}
+.vxp.p3 .q3-cols3>div{padding:14px 18px 0 0}.vxp.p3 .q3-cols3>div+div{padding-left:18px;border-left:1px solid #e4ded7}
+.vxp.p3 .q3-n3{font-size:10px;font-weight:700;color:var(--bm);letter-spacing:.08em}
+.vxp.p3 .q3-cols3 b{display:block;font-size:13px;margin:4px 0 4px}
+.vxp.p3 .q3-cols3 p{color:#55504a;font-size:12px}
+.vxp.p3 .q3-sec3{display:flex;gap:10px;align-items:baseline;border-top:1px solid #e4ded7;padding-top:14px}.vxp.p3 .q3-sec3 b{font-size:13px}
+.vxp.p3 table.t3t{width:100%;border-collapse:collapse;font-size:12px;margin-top:-8px}
+.vxp.p3 .q3-t3t th{text-align:left;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a8077;font-weight:700;padding:0 0 7px;border-bottom:1px solid #1c1b19}
+.vxp.p3 .q3-t3t td{padding:8px 0;border-bottom:1px solid #ece7e1}
+.vxp.p3 .q3-t3t .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vxp.p3 .q3-t3t tfoot td{border-bottom:0;border-top:1px solid #1c1b19;font-weight:700;font-size:13px;padding-top:10px}
+.vxp.p3 .q3-t3t tfoot td.q3-tt{color:var(--bm);font-size:17px}
+.vxp.p3 .q3-steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:-6px}
+.vxp.p3 .q3-steps3 div{padding:0 14px 0 0;font-size:11.5px;color:#55504a}.vxp.p3 .q3-steps3 div+div{padding-left:14px;border-left:1px solid #e4ded7}
+.vxp.p3 .q3-steps3 b{display:block;color:#1c1b19;font-size:12px;margin-bottom:2px}
+.vxp.p3 .q3-meta3{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e4ded7;border-bottom:1px solid #e4ded7}
+.vxp.p3 .q3-meta3 div{padding:10px 12px 10px 0}.vxp.p3 .q3-meta3 div+div{padding-left:12px;border-left:1px solid #e4ded7}
+.vxp.p3 .q3-meta3 span{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a8077;font-weight:700;margin-bottom:3px}.vxp.p3 .q3-meta3 b{font-size:11.5px;white-space:nowrap}
+.vxp.p3 .q3-tot3{align-self:flex-end;min-width:240px;display:flex;flex-direction:column;font-size:12px}
+.vxp.p3 .q3-tot3 div{display:flex;justify-content:space-between;gap:24px;padding:5px 0}
+.vxp.p3 .q3-tot3 .g{border-top:1px solid #1c1b19;margin-top:4px;padding-top:9px;font-weight:700;font-size:15px}.vxp.p3 .q3-tot3 .g b{color:var(--bm)}
+.vxp.p3 .q3-cond3{font-size:11.5px;color:#55504a;border-left:2px solid var(--bm);padding:2px 0 2px 12px}
+.vxp.p3 .q3-cond3 b{display:block;color:#1c1b19;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.vxp.p3 .q3-f3{padding:14px 44px 26px;font-size:9.5px;color:#9a9089;display:flex;justify-content:space-between;border-top:1px solid #ece7e1;margin:0 0 0}
+`;
+quotePage=function(c,q){const B=brandOf(c);q=q||{items:[]};const sub=qSub(q);
+  const valid=q.date?fmtDay(new Date(q.date+"T12:00:00").getTime()+(Number(q.validity)||0)*DAY):"";const its=(q.items||[]).filter(i=>i.d||Number(i.p));
+  return `<div class="vxp p3" style="--pf:${esc(B.pf)}inherit;--bm:${B.main}"><div class="q3-h3d">${markH(c,B,false)}<div class="vq-r"><b>Cotización</b>${esc(q.number||"")}</div></div><div class="q3-rule"></div>
+   <div class="q3-b3"><div><span class="q3-ey3">Cotización para</span><h1 class="q3-t3" style="font-size:24px">${esc(q.to||"Nombre del cliente")}</h1></div>
+    <div class="q3-meta3"><div><span>Atención</span><b>${esc(q.contact||"—")}</b></div><div><span>Número</span><b>${esc(q.number||"—")}</b></div><div><span>Fecha</span><b>${esc(q.date?fmtDay(q.date):"—")}</b></div><div><span>Válida hasta</span><b>${esc(valid||"—")}</b></div></div>
+    <table class="q3-t3t" style="margin-top:4px"><thead><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Total</th></tr></thead><tbody>${its.map(it=>`<tr><td>${esc(it.d||"")}</td><td class="r">${esc(String(Number(it.q)||0))}</td><td class="r">${esc(qM(it.p,q))}</td><td class="r">${esc(qM((Number(it.q)||0)*(Number(it.p)||0),q))}</td></tr>`).join("")||`<tr><td colspan="4" style="color:#9a8f86">Agrega las líneas de la cotización</td></tr>`}</tbody></table>
+    <div class="q3-tot3"><div><span>Subtotal</span><span>${esc(qM(sub,q))}</span></div>${q.iva?`<div><span>IVA 12 %</span><span>${esc(qM(sub*.12,q))}</span></div>`:""}<div class="g"><span>Total</span><b>${esc(qM(qTot(q),q))}</b></div></div>
+    ${q.notes?`<div class="q3-cond3"><b>Condiciones</b>${esc(q.notes)}</div>`:""}</div>
+   <div class="q3-f3"><span>${esc(c.name)}${c.website?" · "+esc(String(c.website).replace(/^https?:\/\//,"")):""}</span><span>${esc(q.number||"")}</span></div></div>`};
+propPage=function(c,d,q){const B=brandOf(c);const msg=S.drafts["vx-prop-msg"]||propDefault(c,d);const start=S.drafts["vx-prop-start"]||"5 días hábiles después de aceptar";
+  const items=(q&&q.items||[]).filter(i=>i.d);const co=d&&d.company?d.company:(q&&q.to)||"su empresa";
+  const need=d&&d.question?String(d.question).replace(/^Me interesa /i,"Quiere ").replace(/\.$/,"")+".":"Resultados medibles cada mes, sin complicarse.";
+  return `<div class="vxp p3" style="--pf:${esc(B.pf)}inherit;--bm:${B.main}"><div class="q3-h3d">${markH(c,B,false)}<div class="vq-r"><b>Propuesta comercial</b>${esc(fmtDay(Date.now()))}</div></div><div class="q3-rule"></div>
+   <div class="q3-b3"><div><span class="q3-ey3">Para ${esc(co)}</span><h1 class="q3-t3">${esc(c.tagline||("Una propuesta de "+c.name))}</h1></div><p class="q3-in3">${esc(msg)}</p>
+    <div class="q3-cols3"><div><span class="q3-n3">01</span><b>Lo que necesita</b><p>${esc(need)}</p></div><div><span class="q3-n3">02</span><b>Cómo lo resolvemos</b><p>${esc((c.dos||[])[0]||"Un plan claro, con responsables y fechas, y un reporte cada mes.")}</p></div></div>
+    <div class="q3-sec3"><span class="q3-n3">03</span><b>Alcance e inversión</b></div>
+    <table class="q3-t3t"><thead><tr><th>Qué incluye</th><th class="r">Cant.</th><th class="r">Total</th></tr></thead><tbody>${(items.length?items:(c.products||[]).slice(0,3).map(x=>({d:x,q:"",p:""}))).map(i=>`<tr><td>${esc(i.d)}</td><td class="r">${esc(String(i.q||""))}</td><td class="r">${i.p!==""?esc(qM((Number(i.q)||0)*(Number(i.p)||0),q)):""}</td></tr>`).join("")}</tbody>
+     <tfoot><tr><td colspan="2">Inversión total${q&&q.iva?" (IVA incluido)":""}</td><td class="r q3-tt">${esc(qM(qTot(q),q))}</td></tr></tfoot></table>
+    <div class="q3-sec3"><span class="q3-n3">04</span><b>Próximos pasos</b></div>
+    <div class="q3-steps3"><div><b>1. Aceptar la propuesta</b>Con su visto bueno enviamos el contrato.</div><div><b>2. Arranque</b>${esc(start)}.</div><div><b>3. Primer reporte</b>A los 30 días, con resultados en números.</div></div></div>
+   <div class="q3-f3"><span>${esc(c.name)}${c.website?" · "+esc(String(c.website).replace(/^https?:\/\//,"")):""}</span><span>Detalle de precios en la cotización ${esc((q&&q.number)||"")}</span></div></div>`};
+PAGE_CSS+=PAGE_CSS3;
+/* la capa sobria también entra al abrir el Pipeline o los Documentos */
+{const vp=viewPipe,ve=viewExport;viewPipe=function(c){css3();return vp(c)};viewExport=function(c){css3();return ve(c)}}
 })();

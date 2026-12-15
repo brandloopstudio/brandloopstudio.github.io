@@ -66,12 +66,12 @@
   .bs-ov{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;background:color-mix(in srgb,var(--canvas) 86%,transparent);animation:bsIn .35s ease}
   .bs-ov.out{animation:bsOut .35s ease both}
   @keyframes bsIn{from{opacity:0}to{opacity:1}}@keyframes bsOut{to{opacity:0}}
-  .bs-card{width:min(560px,92vw);padding:18px 18px 24px;border-radius:28px;background:var(--panel);box-shadow:0 30px 80px rgba(20,16,40,.25);text-align:center;animation:bsUp .5s cubic-bezier(.2,.9,.3,1.2)}
+  .bs-card{width:min(560px,92vw);padding:10px 10px 22px;border-radius:18px;border:1px solid var(--line);background:var(--panel);box-shadow:0 24px 60px rgba(20,16,40,.18);text-align:center;animation:bsUp .5s cubic-bezier(.2,.9,.3,1.2)}
   @keyframes bsUp{from{transform:translateY(24px) scale(.97);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
-  .bs-stage{position:relative;height:310px;width:100%;margin:0 auto 14px;border-radius:20px;overflow:hidden}
-  .bs-t{font:600 20px/1.3 var(--display);color:var(--fg);margin:4px 0 6px}
-  .bs-s{color:var(--muted);font-size:14px;min-height:20px;transition:opacity .3s}
-  .bs-bar{height:6px;border-radius:9px;background:var(--inner);margin:16px auto 0;width:70%;overflow:hidden}.bs-bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--accent),#b18cff);transition:width .3s linear}
+  .bs-stage{position:relative;height:310px;width:100%;margin:0 auto 18px;border-radius:12px;overflow:hidden}
+  .bs-t{font:600 17px/1.3 var(--display);letter-spacing:-.01em;color:var(--fg);margin:2px 0 4px}
+  .bs-s{color:var(--muted);font-size:13px;min-height:20px;transition:opacity .3s}
+  .bs-bar{height:2px;border-radius:2px;background:var(--line);margin:16px auto 0;width:56%;overflow:hidden}.bs-bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--fg);transition:width .3s linear}
   /* ojo (pin 1) */
   .bs-stage.eye{background:#f6f7fa}
   .bs-stage.eye svg.bs-eyesvg{position:absolute;left:50%;top:50%;width:min(470px,96%);transform:translate(-50%,-52%)}
@@ -94,7 +94,8 @@
   .bs-ic .so,.bs-ic .ln{position:absolute;inset:0}
   .bs-ic .so svg{width:100%;height:100%;border-radius:15px;box-shadow:0 0 22px rgba(255,255,255,.35)}
   .bs-ic .ln{color:#fff;opacity:0;filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
-  .bs-ic .ln svg{width:100%;height:100%}
+  .bs-ic .ln svg{width:100%;height:100%}.bs-ic .ln svg *{stroke-dasharray:130;stroke-dashoffset:calc(130px*(1 - var(--d,1)))}
+  .bs-stage.glass::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
   .bs-ic.in .ln{color:#c4b5ff;filter:drop-shadow(0 0 8px rgba(170,150,255,.9))}
   .bs-cnt{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font:700 13px var(--body,system-ui);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);padding:6px 13px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .4s}
   @media (prefers-reduced-motion:reduce){.bs-ov *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
@@ -113,29 +114,29 @@
     return `<svg class="bs-eyesvg" viewBox="0 0 400 270" aria-hidden="true"><defs>
       <clipPath id="${u}a"><path d="${A}"/></clipPath><clipPath id="${u}i"><circle r="60"/></clipPath>
       <radialGradient id="${u}g" cx="35%" cy="30%" r="85%"><stop offset="0" stop-color="#132a44"/><stop offset=".55" stop-color="#1c3a58"/><stop offset="1" stop-color="#4d6b86"/></radialGradient>
-      <filter id="${u}b" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+      <radialGradient id="${u}e"><stop offset=".72" stop-color="#0b1a2b" stop-opacity="0"/><stop offset="1" stop-color="#0b1a2b" stop-opacity=".75"/></radialGradient><filter id="${u}b" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7"/></filter></defs>
       <ellipse class="sh" cx="200" cy="236" rx="150" ry="11" fill="#b9c0cc" opacity=".55" filter="url(#${u}b)"/>
       <g class="lid" style="transform-origin:200px 120px">
         <path d="${A}" fill="#f3f3f4"/>
         <g clip-path="url(#${u}a)"><g class="iris" transform="translate(200 120)">
-          <circle r="60" fill="url(#${u}g)"/>
+          <circle r="60" fill="url(#${u}g)"/><circle r="60" fill="url(#${u}e)"/>
           <g clip-path="url(#${u}i)"><g class="rows">${r}</g><line x1="-6" x2="-6" y1="-70" y2="70" stroke="#5f8fd6" stroke-opacity=".5"/><line x1="58" x2="58" y1="-70" y2="70" stroke="#5f8fd6" stroke-opacity=".5"/></g>
           <circle class="pu" r="24" fill="#000"/>
           <circle class="hl" cx="-17" cy="-15" r="5.5" fill="#fff"/>
           <path d="M6 -16 Q36 -26 60 -22 L60 -8 Q34 -12 10 -6 Z" fill="#fff" opacity=".26"/><path d="M14 0 Q38 -4 60 -1 L60 6 Q36 5 15 6 Z" fill="#fff" opacity=".2"/>
           <circle r="60" fill="none" stroke="#f3bd4a" stroke-width="4"/>
         </g></g>
-        <path class="o0" d="${A}" pathLength="100" fill="none" stroke="#f3bd4a" stroke-width="5" stroke-linejoin="round"/>
-        <path class="o1" d="${A}" pathLength="100" fill="none" stroke="#1d2c3c" stroke-width="5" stroke-dasharray="0 6 9 17 7 27 8 26"/>
-        <path class="o2" d="${A}" pathLength="100" fill="none" stroke="#4aa5ef" stroke-width="5" stroke-dasharray="0 15 3 21 8 9 4 18 6 16"/>
+        <path class="o0" d="${A}" pathLength="100" fill="none" stroke="#f3bd4a" stroke-width="3.6" stroke-linejoin="round"/>
+        <path class="o1" d="${A}" pathLength="100" fill="none" stroke="#1d2c3c" stroke-width="3.6" stroke-dasharray="0 6 9 17 7 27 8 26"/>
+        <path class="o2" d="${A}" pathLength="100" fill="none" stroke="#4aa5ef" stroke-width="3.6" stroke-dasharray="0 15 3 21 8 9 4 18 6 16"/>
       </g></svg>`;
   }
   function eyeRun(ov,ms,t0){
     const iris=ov.querySelector(".iris"), rowsG=ov.querySelector(".rows"), pu=ov.querySelector(".pu"), hl=ov.querySelector(".hl"), lid=ov.querySelector(".lid"), o1=ov.querySelector(".o1"), o2=ov.querySelector(".o2"), sh=ov.querySelector(".sh");
     const T=[[0,0],[-78,6],[-34,-40],[74,10],[18,-30],[-60,24],[0,0]]; const seg=(ms-500)/T.length;
     const loop=now=>{ if(!ov.isConnected)return; const e=now-t0;
-      const i=Math.min(T.length-1,Math.floor(e/seg)), p=e/seg-i, a=T[Math.max(0,i)], b=T[Math.min(T.length-1,i+1)], m=ease(cl(p/.45));
-      const x=lerp(a[0],b[0],m), y=lerp(a[1],b[1],m), z=1+.06*Math.sin(e/900);
+      const i=Math.min(T.length-1,Math.floor(e/seg)), p=e/seg-i, a=T[Math.max(0,i)], b=T[Math.min(T.length-1,i+1)], m=1-Math.pow(1-cl(p*seg/240),3);
+      const jx=Math.sin(e/97)*.6+Math.sin(e/211)*.5, jy=Math.cos(e/131)*.5, x=lerp(a[0],b[0],m)+jx, y=lerp(a[1],b[1],m)+jy, z=1+.06*Math.sin(e/900);
       iris.setAttribute("transform",`translate(${200+x} ${120+y}) scale(${z})`);
       pu.setAttribute("cx",x*.08); pu.setAttribute("cy",y*.08); pu.setAttribute("r",24+3*Math.sin(e/500)); hl.setAttribute("cx",-17+x*.06);
       rowsG.setAttribute("transform",`translate(0 ${-130-(e*.045)%(14*19)})`);
@@ -176,10 +177,10 @@
       ics.forEach((el,i)=>{
         if(i!==k||e<P2){ el.style.opacity=0; return }
         const side=i%2?-1:1, sx=w/2+side*(w/2+40), sy=h*.34, mx=w/2+side*Math.min(150,w*.3), my=h*.34, ex=w/2+sway, ey=h*.1+96+64;
-        const a=ease(cl(q/.38)), b=cl((q-.38)/.22), c=ease(cl((q-.6)/.32));
+        const a=ease(cl(q/.4)), b=ease(cl((q-.36)/.26)), c=ease(cl((q-.62)/.3));
         const x=c?lerp(mx,ex,c):lerp(sx,mx,a), y=c?lerp(my,ey,c):lerp(sy,my,a), sc=c?lerp(1,.55,c):1;
         el.style.opacity=(q>.92?1-(q-.92)/.08:1).toFixed(3); el.style.transform=`translate(${x}px,${y}px) scale(${sc}) rotate(${(1-a)*side*-14}deg)`;
-        el.querySelector(".so").style.opacity=(1-b).toFixed(3); el.querySelector(".ln").style.opacity=b.toFixed(3); el.classList.toggle("in",c>.15);
+        el.querySelector(".so").style.opacity=(1-b).toFixed(3); el.querySelector(".ln").style.opacity=b.toFixed(3); el.style.setProperty("--d",b.toFixed(3)); el.classList.toggle("in",c>.15);
         look=(x-ex)/w;
         if(c>.9&&last!==i){ last=i; n+=kind==="ai"?3+Math.floor(Math.random()*4):18+Math.floor(Math.random()*40); cnt.textContent=n+(kind==="ai"?" respuestas leídas":" menciones") }
         glow.style.top=(ey-60)+"px"; glow.style.left=ex+"px"; glow.style.opacity=(c>.4?Math.sin(cl((q-.75)/.25)*Math.PI)*.95:0).toFixed(3);
@@ -210,4 +211,15 @@
     f.__bs=true; A[name]=f; };
   const all=()=>{wrap("miradaRun","eye"); wrap("escRun","listen"); wrap("geoClaude","ai")}; all(); setTimeout(all,0); addEventListener("load",all);
   window.BLHomeScan=kind=>blScan(kind,kind==="eye"?3600:4600);
+})();
+
+/* Oficina: la de Lu (oficina.html, su plano isométrico y sus muñecos), no una hecha por nosotros.
+   El menú «Oficina de agentes» abre esa oficina a pantalla completa; al cerrarla vuelve a donde estabas. */
+(function(){
+  let lastV="home";
+  if(typeof render==="function"){ const r0=render; render=function(){ try{ if(S.view&&S.view!=="office"&&S.view!=="agents")lastV=S.view }catch(e){} return r0.apply(this,arguments) } }
+  window.blOfficeOpen=function(){ try{ if(typeof A==="object"&&A.officeOpen)A.officeOpen() }catch(e){} };
+  if(typeof viewOffice==="function"){ const v0=viewOffice; viewOffice=function(c){
+    if(typeof officeOn==="function"&&officeOn(c)) setTimeout(()=>{ if((S.view==="office"||S.view==="agents")&&!document.documentElement.classList.contains("of-open")){ S.view=lastV||"home"; try{history.replaceState({bl:S.view},"","#"+S.view)}catch(e){} openOffice() } },0);
+    return v0(c) } }
 })();

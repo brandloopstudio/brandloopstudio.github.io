@@ -66,17 +66,17 @@ function pts(arr){var off=arr.length-1;return arr.map(function(v,j){return {m:mo
 function metrics(D,id,b){
   var C="clients/"+id,cu=b.cur==="USD"?"$":"Q",p0=b.products[0];
   var M={
-   m1:{name:"Prospectos nuevos",channel:"Web",unit:"prospectos",target:"30",order:1,points:pts([18,21,24,22,27,31]),
+   m1:{name:"Prospectos nuevos",channel:"Web",unit:"prospectos",target:"10",order:1,src:"pipe:new",points:pts([5,6,8,7,9,9]),
      what:"Personas o empresas que mostraron interés este mes: mensajes, formularios y referidos.",
-     why:"Subió porque la pauta de mensajes en Instagram trajo 9 interesados más que el mes pasado.",
-     todo:"Mantén la pauta como está y responde cada mensaje en menos de una hora."},
-   m2:{name:"Reuniones o demos",channel:"LinkedIn",unit:"reuniones",target:"12",order:2,points:pts([9,11,12,10,9,7]),
+     why:"Subió porque la pauta de mensajes en Instagram trae más interesados.",
+     todo:"Responde cada mensaje en menos de una hora y sube la pauta de mensajes en Instagram, que es la que más prospectos trae."},
+   m2:{name:"Reuniones o demos",channel:"LinkedIn",unit:"reuniones",target:"6",order:2,src:"pipe:meet",points:pts([4,5,6,5,4,3]),
      what:"Reuniones o demostraciones que se hicieron con prospectos este mes.",
      why:"Bajó porque varios prospectos se quedaron en Contactado: nadie les propuso un horario concreto.",
      todo:"Esta semana, propón dos horarios a cada prospecto que está en Contactado."},
-   m3:{name:"Tasa de cierre",channel:"Web",unit:"%",target:"25",order:3,points:pts([18,20,22,21,23,24]),
-     what:"De cada 100 propuestas que se deciden, cuántas se ganan.",
-     why:"Subió un punto: las propuestas que incluyen un caso de éxito se cierran más.",
+   m3:{name:"Tasa de cierre",channel:"Web",unit:"%",target:"50",order:3,src:"pipe:close",points:pts([38,42,45,50,55,60]),
+     what:"De cada 100 prospectos que ya decidieron, cuántos compraron. Es la misma tasa que muestra el Pipeline.",
+     why:"Subió porque las propuestas que incluyen un caso de éxito se cierran más.",
      todo:"Incluye un caso de éxito parecido al prospecto en cada propuesta."},
    m4:{name:"Costo por prospecto",channel:"Facebook",unit:cu,target:String(b.costT),order:4,inverse:true,points:pts(b.costS),
      what:"Lo que cuesta en pauta conseguir a cada persona interesada. Aquí, entre más bajo, mejor.",
@@ -102,5 +102,5 @@ window.BL_DEMO_SEED=async function(){
   }
   return D;
 };
-window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-ventas1";
+window.BL_DEMO_V=(window.BL_DEMO_V||"0")+"-ventas4";
 })();
