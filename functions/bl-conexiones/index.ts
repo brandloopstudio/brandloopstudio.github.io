@@ -18,7 +18,7 @@
 //    ve cuentas mezcladas). La ficha pública de la marca guarda solo la cuenta elegida.
 //  - Los permisos nuevos se guardan cifrados (AES-GCM) y nunca salen en una respuesta.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { PLATFORMS, PROV, SOON, armarEstado, pick } from "./nucleo.ts";
+import { PLATFORMS, PROV, SOON, PERSONA_SCOPE, armarEstado, armarPersonas, pick } from "./nucleo.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -75,11 +75,12 @@ async function unseal(s: string, cid: string, key: string) {
 }
 async function hmac(s: string) { return b64u(await crypto.subtle.sign("HMAC", await hkdf("bl-conexiones/state", "sign"), enc.encode(s))); }
 async function makeState(o: unknown) { const body = b64u(enc.encode(JSON.stringify(o))); return `${body}.${await hmac(body)}`; }
-async function readState(st: string) {
+async function readState(st: string, maxAge = 30 * 60e3) {
   const [body, sig] = String(st || "").split("."); if (!body || !sig || sig !== await hmac(body)) return null;
   const o = JSON.parse(dec.decode(unb64u(body)));
-  return Date.now() - (o.t || 0) > 30 * 60e3 ? null : o; // la ventana vale 30 minutos
+  return Date.now() - (o.t || 0) > maxAge ? null : o; // la ventana vale 30 minutos; un enlace para una persona, 7 días
 }
+const INVITE_AGE = 7 * 86400e3;
 async function pkce() { const v = b64u(crypto.getRandomValues(new Uint8Array(48))); return { v, c: b64u(await crypto.subtle.digest("SHA-256", enc.encode(v))) }; }
 
 /* ---------- estado de cada plataforma (reglas en nucleo.ts) ---------- */
@@ -96,6 +97,12 @@ async function authUrl(cid: string, uname: string, key: string) {
   if (P.prov === "google") return `${pv.auth}?client_id=${id}&redirect_uri=${red}&response_type=code&scope=${encodeURIComponent(P.scope!)}&access_type=offline&prompt=consent&include_granted_scopes=true&state=${encodeURIComponent(state)}&code_challenge=${k.c}&code_challenge_method=S256`;
   if (P.prov === "tiktok") return `${pv.auth}?client_key=${id}&redirect_uri=${red}&response_type=code&scope=${encodeURIComponent(P.scope!)}&state=${encodeURIComponent(state)}&code_challenge=${k.c}&code_challenge_method=S256`;
   return `${pv.auth}?response_type=code&client_id=${id}&redirect_uri=${red}&scope=${encodeURIComponent(P.scope!)}&state=${encodeURIComponent(state)}`;
+}
+
+async function authUrlPersona(cid: string, uname: string, pid: string, label: string) {
+  const pv = PROV.linkedin_personal;
+  const state = await makeState({ cid, u: uname, k: "li_persona", pid, label, t: Date.now() });
+  return `${pv.auth}?response_type=code&client_id=${env(pv.env[0])}&redirect_uri=${encodeURIComponent(SELF + "?mode=cb")}&scope=${encodeURIComponent(PERSONA_SCOPE)}&state=${encodeURIComponent(state)}`;
 }
 
 async function exchange(prov: string, body: Record<string, string>) {
@@ -161,6 +168,7 @@ async function callback(u: URL) {
   if (u.searchParams.get("error")) return page("No se dio el permiso", "La plataforma no autorizó la conexión. Puedes intentarlo de nuevo desde Brandloop.", false, 400);
   if (!st) return page("El enlace venció", "Vuelve a tocar «Conectar» en Brandloop.", false, 400);
   const code = u.searchParams.get("code"); if (!code) return page("Faltan datos", "La plataforma no envió el código. Vuelve a intentarlo.", false, 400);
+  if (st.k === "li_persona") return await callbackPersona(st, code);
   const { cid, u: uname, k: key, v } = st; const P = PLATFORMS[key]; if (!P || P.via !== "oauth") return page("Plataforma desconocida", "", false, 400);
   const body: Record<string, string> = { grant_type: "authorization_code", code, redirect_uri: SELF + "?mode=cb" };
   if (P.prov !== "linkedin") body.code_verifier = v;
@@ -186,6 +194,21 @@ async function callback(u: URL) {
   return page(`Listo: ${P.name} quedó conectado`, account ? "Ya está enlazado a tu marca. Puedes cerrar esta ventana." : accounts.length ? "Vuelve a Brandloop para elegir cuál es la cuenta de tu marca." : (note || "La plataforma no mostró cuentas para administrar."), true);
 }
 
+async function callbackPersona(st: any, code: string) {
+  const { cid, u: uname, pid, label } = st;
+  const t = await exchange("linkedin_personal", { grant_type: "authorization_code", code, redirect_uri: SELF + "?mode=cb" });
+  if (!t?.access_token) return page("No se pudo terminar", "LinkedIn no entregó el permiso. " + String(t?.error_description || "").slice(0, 120), false, 400);
+  let ui: any = {}; try { ui = await (await fetch("https://api.linkedin.com/v2/userinfo", { headers: { authorization: "Bearer " + t.access_token } })).json(); } catch (_) { /* */ }
+  const now = Date.now(); const conn = (await getDoc(`secrets/conn/${cid}`)) || {};
+  conn.personas = conn.personas || {};
+  const prev = conn.personas[pid] || {};
+  conn.personas[pid] = { tok: await seal({ access: t.access_token, sub: ui.sub || null }, cid, "li_persona/" + pid), label: prev.label || label || null, name: ui.name || [ui.given_name, ui.family_name].filter(Boolean).join(" ") || null, sub: ui.sub || null, at: now, by: uname, exp: t.expires_in ? now + Number(t.expires_in) * 1000 : now + 60 * 86400e3, bad: false };
+  await put(`secrets/conn/${cid}`, conn); await publicSync(cid, conn);
+  const who = conn.personas[pid].name || label || "la persona";
+  await logAct(cid, String(uname).startsWith("enlace:") ? "brandloop" : uname, "conexion", `Conectó el LinkedIn personal de ${label || who}${ui.name && label && ui.name !== label ? ` (entró como ${ui.name})` : ""}`);
+  return page("Listo: tu LinkedIn quedó conectado", `Brandloop solo publicará en tu perfil lo que se apruebe. Entraste como ${who}. Puedes cerrar esta ventana.`, true);
+}
+
 // Ficha pública de la marca: solo la cuenta elegida, sin permisos (la app y los agentes la leen)
 async function publicSync(cid: string, conn: any) {
   const pub: any = { ua: Date.now() };
@@ -194,6 +217,8 @@ async function publicSync(cid: string, conn: any) {
     const a = c.account ? (c.accounts || []).find((x: any) => x.id === c.account) : null;
     pub[key] = { on: true, account: a ? { id: a.id, name: a.name } : null, at: c.at, by: c.by, exp: c.rexp || c.exp || null };
   }
+  const ps = conn.personas || {};
+  pub.personas = Object.fromEntries(Object.keys(ps).map((pid) => [pid, { on: true, name: ps[pid].name || null, at: ps[pid].at, exp: ps[pid].exp || null }]));
   await put(`clients/${cid}/docs/conexiones`, pub);
 }
 
@@ -233,7 +258,12 @@ async function choose(cid: string, m: any, key: string, id: string) {
   return { ok: true };
 }
 
-async function disconnect(cid: string, m: any, key: string) {
+async function disconnect(cid: string, m: any, key: string, pid = "") {
+  if (key === "li_persona") {
+    const conn = (await getDoc(`secrets/conn/${cid}`)) || {}; const p = conn.personas?.[pid]; if (!p) return { ok: true };
+    delete conn.personas[pid]; await put(`secrets/conn/${cid}`, conn); await publicSync(cid, conn);
+    await logAct(cid, m.uname, "conexion", `Desconectó el LinkedIn personal de ${p.label || p.name || "una persona"}`); return { ok: true };
+  }
   if (key === "facebook" || key === "instagram") {
     const sec = (await getDoc(`secrets/social/${cid}`)) || {}; if (!sec.meta) return { ok: true };
     delete sec.meta; await put(`secrets/social/${cid}`, sec);
@@ -298,6 +328,11 @@ async function sweep(only?: string | null) {
       seen[x.key] = x.state; changed = true;
       if (x.state === "por_vencer" || x.state === "reconectar") { await logAct(cid, "rafa", "conexion", `La conexión de ${x.name} ${LABEL[x.state]}`); out.push({ cid, key: x.key, state: x.state }); }
     }
+    const cur = (await getDoc(`secrets/conn/${cid}`)) || {};
+    for (const p of armarPersonas(cur, { role: "admin", uname: "rafa" }, provReady("linkedin_personal"))) {
+      const k = "li:" + p.pid; if (seen[k] === p.state) continue; seen[k] = p.state; changed = true;
+      if (p.state === "por_vencer" || p.state === "reconectar") { await logAct(cid, "rafa", "conexion", `El LinkedIn personal de ${p.label || p.account?.name || "una persona"} ${p.state === "por_vencer" ? "vence pronto: mándale de nuevo su enlace" : "venció: mándale de nuevo su enlace"}`); out.push({ cid, key: k, state: p.state }); }
+    }
     if (changed) { const fresh = (await getDoc(`secrets/conn/${cid}`)) || {}; fresh.seen = seen; await put(`secrets/conn/${cid}`, fresh); }
   }
   return { avisos: out };
@@ -308,6 +343,14 @@ Deno.serve(async (req) => {
   const u = new URL(req.url), mode = u.searchParams.get("mode");
   try {
     if (mode === "cb") return await callback(u);
+    // Enlace para que una persona (CEO, CTO…) conecte su propio LinkedIn sin entrar a Brandloop. Vale 7 días.
+    if (mode === "go") {
+      const inv = await readState(u.searchParams.get("s") || "", INVITE_AGE);
+      if (!inv || inv.k !== "invite") return page("El enlace venció", "Pide uno nuevo a tu agencia.", false, 400);
+      if (await enPausa(inv.cid)) return page("Por ahora no disponible", "Intenta más tarde.", false, 423);
+      if (!provReady("linkedin_personal")) return page("Todavía no está listo", "La conexión de LinkedIn personal estará disponible muy pronto.", false, 400);
+      return Response.redirect(await authUrlPersona(inv.cid, "enlace:" + inv.u, inv.pid, inv.label || ""), 302);
+    }
     if (mode === "sweep") { if (!AGENT_KEY || req.headers.get("x-agent-key") !== AGENT_KEY) return json({ error: "no autorizado" }, 401); return json(await sweep(u.searchParams.get("cid"))); }
     const m = await member(req); if (!m) return json({ error: "no autorizado" }, 401);
     const body = await req.json().catch(() => ({}));
@@ -321,16 +364,28 @@ Deno.serve(async (req) => {
     const cid = String(body.cid || "");
     if (!validCid(cid) || !canBrand(m, cid)) return json({ error: "sin acceso a esta marca" }, 403);
     if (!(await brandExists(cid))) return json({ error: "marca desconocida" }, 404);
-    if (mode === "status") return json({ cid, items: await brandStatus(cid, m), admin: m.role === "admin" });
+    if (mode === "status") {
+      const conn = (await getDoc(`secrets/conn/${cid}`)) || {};
+      const ready = provReady("linkedin_personal");
+      return json({ cid, items: await brandStatus(cid, m), admin: m.role === "admin", personas: armarPersonas(conn, m, ready), personasSetup: ready ? null : (m.role === "admin" ? PROV.linkedin_personal.missing : "Próximamente") });
+    }
+    if (mode === "persona" || mode === "invite") {
+      const pid = String(body.pid || ""), label = String(body.label || "").slice(0, 80);
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(pid)) return json({ error: "persona no válida" }, 400);
+      if (await enPausa(cid)) return json({ error: m.role === "admin" ? "Marca en pausa: reanúdala para conectar" : "Esta función no está disponible por ahora.", code: "paused" }, 423);
+      if (!provReady("linkedin_personal")) return json({ error: m.role === "admin" ? PROV.linkedin_personal.missing : "Próximamente podrás conectar LinkedIn personal", code: "not_ready" });
+      if (mode === "persona") return json({ url: await authUrlPersona(cid, m.uname, pid, label) });
+      return json({ url: `${SELF}?mode=go&s=${encodeURIComponent(await makeState({ k: "invite", cid, pid, label, u: m.uname, t: Date.now() }))}`, days: 7 });
+    }
     const key = String(body.key || "");
     if (mode === "auth") {
       const P = PLATFORMS[key]; if (!P || P.via !== "oauth") return json({ error: "Esta plataforma se conecta de otra forma" }, 400);
       if (await enPausa(cid)) return json({ error: m.role === "admin" ? "Marca en pausa: reanúdala para conectar" : "Esta función no está disponible por ahora.", code: "paused" }, 423);
-      if (!provReady(P.prov!)) return json({ error: m.role === "admin" ? PROV[P.prov!].missing : "Muy pronto podrás conectar " + P.name, code: "not_ready" });
+      if (!provReady(P.prov!)) return json({ error: m.role === "admin" ? PROV[P.prov!].missing : "Próximamente podrás conectar " + P.name, code: "not_ready" });
       return json({ url: await authUrl(cid, m.uname, key) });
     }
     if (mode === "choose") return json(await choose(cid, m, key, String(body.account || "")));
-    if (mode === "disconnect") return json(await disconnect(cid, m, key));
+    if (mode === "disconnect") return json(await disconnect(cid, m, key, String(body.pid || "")));
     return json({ error: "modo desconocido" }, 400);
   } catch (e: any) { return json({ error: String(e?.message || e).slice(0, 300) }, 500); }
 });

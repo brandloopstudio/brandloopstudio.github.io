@@ -13,7 +13,7 @@ const CX_GROUPS=[
 ];
 const CX_ST={
   conectada:["Conectada","ok"],falta_elegir:["Falta elegir la cuenta","warn"],por_vencer:["Vence pronto","warn"],
-  reconectar:["Hay que volver a conectar","bad"],sin_conectar:["Sin conectar","off"],pronto:["Muy pronto","soon"]
+  reconectar:["Hay que volver a conectar","bad"],sin_conectar:["Sin conectar","off"],pronto:["Próximamente","soon"]
 };
 const CX_ACC={facebook:"Página",instagram:"Cuenta",metaads:"Cuenta de anuncios",linkedin:"Página de empresa",tiktok:"Cuenta",youtube:"Canal",googleads:"Cuenta",analytics:"Propiedad",searchconsole:"Sitio",business:"Perfil",whatsapp:"Número"};
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
@@ -34,7 +34,7 @@ async function call(mode,body){
 }
 async function load(cid,force){const x=X();const cur=x.byCid[cid];if(!force&&cur&&(cur.loading||Date.now()-cur.at<60e3))return;
   x.byCid[cid]={...(cur||{}),loading:true,err:null};
-  try{const r=await call("status",{cid});x.byCid[cid]={items:r.items,admin:!!r.admin,at:Date.now(),loading:false}}
+  try{const r=await call("status",{cid});x.byCid[cid]={items:r.items,admin:!!r.admin,personas:r.personas||[],personasSetup:r.personasSetup||null,at:Date.now(),loading:false}}
   catch(e){x.byCid[cid]={...(cur||{}),loading:false,err:e.message||"No se pudo leer",at:Date.now()}}
   if(S.cid===cid)render()}
 async function loadAll(){const x=X();x.allBusy=true;render();try{x.all=(await call("overview",{})).brands}catch(e){x.allErr=e.message}x.allBusy=false;render()}
@@ -52,7 +52,7 @@ function pill(st){const [t,k]=CX_ST[st]||[st,"off"];return `<span class="cx-pill
 function card(it,c){
   const x=X(),busy=x.busy[it.key];const st=it.state;const acc=it.account;
   let main="";
-  if(st==="pronto")main=`<span class="cx-soon">${E(it.setup||"Muy pronto")}</span>`;
+  if(st==="pronto")main=`<span class="cx-soon">${E(it.setup||"Próximamente")}</span>`;
   else if(it.with&&st!=="conectada"&&st!=="por_vencer"&&st!=="reconectar")main=`<span class="cx-soon">${E(it.note||"Se conecta junto con Facebook")}</span>`;
   else if(st==="falta_elegir")main=it.options.length?`<button class="btn accent sm" data-act="cxPick" data-k="${it.key}">Elegir ${E((CX_ACC[it.key]||"cuenta").toLowerCase())}</button>`:`<span class="cx-soon">${E(it.note||"Falta elegir la cuenta: quien la conectó o tu agencia la elige")}</span>`;
   else if(st==="sin_conectar")main=`<button class="btn ink sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Conectar"}</button>`;
@@ -77,8 +77,8 @@ function picker(it,c){const sel=X().pickSel||(it.account&&it.account.id)||"";
   </div></div>`}
 function confirmOff(it,c){
   return `<div class="cx-sheet" role="alertdialog" aria-modal="true" aria-labelledby="cx-off-t" data-act="cxPickBg"><div class="cx-sheet-in" role="document">
-   <header class="cx-h"><span class="cx-logo">${CX_LOGO[it.key]||""}</span><span class="cx-nm"><b id="cx-off-t">¿Desconectar ${E(it.key==="facebook"?"Facebook e Instagram":it.name)} de ${E(c.name)}?</b><span class="hint">${it.key==="facebook"?"Se quitan juntos: la publicación automática en Facebook e Instagram se detiene.":it.key==="metaads"?"Brandloop deja de leer y de pausar tus campañas.":"Brandloop deja de usar esta cuenta."} Lo ya publicado no se borra. Puedes volver a conectar cuando quieras.</span></span></header>
-   <footer class="cx-f"><button class="btn" data-act="cxPickClose">Cancelar</button><span class="cx-sp"></span><button class="btn cx-danger" data-act="cxOffYes" data-k="${it.key}">Desconectar</button></footer>
+   <header class="cx-h"><span class="cx-logo">${CX_LOGO[it.key]||""}</span><span class="cx-nm"><b id="cx-off-t">¿Desconectar ${E(it.key==="facebook"?"Facebook e Instagram":it.name)} de ${E(c.name)}?</b><span class="hint">${it.key==="li_persona"?"Brandloop deja de publicar en su perfil.":it.key==="facebook"?"Se quitan juntos: la publicación automática en Facebook e Instagram se detiene.":it.key==="metaads"?"Brandloop deja de leer y de pausar tus campañas.":"Brandloop deja de usar esta cuenta."} Lo ya publicado no se borra. Puedes volver a conectar cuando quieras.</span></span></header>
+   <footer class="cx-f"><button class="btn" data-act="cxPickClose">Cancelar</button><span class="cx-sp"></span><button class="btn cx-danger" data-act="cxOffYes" data-k="${it.key}" data-pid="${E(it.pid||"")}">Desconectar</button></footer>
   </div></div>`}
 function overview(){const x=X();if(!x.all&&!x.allBusy&&!x.allErr)setTimeout(loadAll,0);
   if(x.allErr)return `<div class="cx-empty">${E(x.allErr)} <button class="btn sm" data-act="cxAllReload">Reintentar</button></div>`;
@@ -90,6 +90,30 @@ function overview(){const x=X();if(!x.all&&!x.allBusy&&!x.allErr)setTimeout(load
    <div class="cx-tbl-w"><table class="cx-tbl"><thead><tr><th scope="col">Marca</th>${keys.map(k=>`<th scope="col" title="${E(k)}"><span class="cx-logo sm" role="img" aria-label="${E(k)}">${CX_LOGO[k]||""}</span></th>`).join("")}</tr></thead>
    <tbody>${rows.map(b=>{const k0=S.clients.find(k=>k.id===b.cid);return `<tr><th scope="row"><button class="cx-brand" data-act="cxGoBrand" data-id="${E(b.cid)}">${k0&&typeof monoHTML==="function"?monoHTML(k0,""):""}<span>${E(nm(b.cid))}</span></button></th>${keys.map(k=>{const i=b.items.find(z=>z.key===k)||{state:"pronto"};const [t,cl]=CX_ST[i.state]||[i.state,"off"];return `<td><span class="cx-dot ${cl}" title="${E(t)}${i.account?" · "+E(i.account):""}" aria-label="${E(k)}: ${E(t)}"></span></td>`}).join("")}</tr>`}).join("")}</tbody></table></div>
    <div class="cx-leg">${["conectada","falta_elegir","reconectar","sin_conectar","pronto"].map(s=>{const [t,cl]=CX_ST[s];return `<span><i class="cx-dot ${cl}"></i>${E(s==="falta_elegir"?"Falta elegir o vence pronto":t)}</span>`}).join("")}</div></article>`}
+
+const ini=n=>String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+function personas(c,d){
+  const people=(S.people||[]).filter(p=>p&&p.name);const con=d.personas||[];const setup=d.personasSetup;
+  const rows=[...people.map(p=>({p,k:con.find(x=>x.pid===p.id)})),...con.filter(k=>!people.some(p=>p.id===k.pid)).map(k=>({p:{id:k.pid,name:k.label||(k.account&&k.account.name)||"Persona"},k}))];
+  const me=V.user&&V.user.uname;
+  const cardP=({p,k})=>{const st=k?k.state:(setup?"pronto":"sin_conectar");const mine=p.uname&&p.uname===me;const first=String(p.name).split(/\s+/)[0];
+    let main="";
+    if(setup&&!k)main=`<span class="cx-soon">${E(setup)}</span>`;
+    else if(st==="sin_conectar"||st==="reconectar"||st==="por_vencer")main=mine?`<button class="btn ${st==="sin_conectar"?"ink":"accent"} sm" data-act="cxPersona" data-pid="${E(p.id)}" data-n="${E(p.name)}">${st==="sin_conectar"?"Conectar mi LinkedIn":"Volver a entrar"}</button>`:`<button class="btn ${st==="sin_conectar"?"ink":"accent"} sm" data-act="cxInvite" data-pid="${E(p.id)}" data-n="${E(p.name)}">${st==="sin_conectar"?"Enlace para "+E(first):"Mandar enlace de nuevo"}</button>`;
+    const exp=k&&k.exp?(()=>{const dd=daysTo(k.exp);return dd<0?`<span class="cx-m bad">Venció el ${fd(k.exp)}</span>`:`<span class="cx-m ${dd<=10?"warn":""}">Vence el ${fd(k.exp)}${dd<=30?` · en ${dd} día${dd===1?"":"s"}`:""}</span>`})():"";
+    return `<article class="cx-card cx-person st-${st}" aria-label="LinkedIn de ${E(p.name)}: ${E((CX_ST[st]||[st])[0])}">
+     <header class="cx-h"><span class="cx-av">${p.photo?`<img src="${E(p.photo)}" alt="">`:`<b>${E(ini(p.name))}</b>`}<span class="cx-av-li">${CX_LOGO.linkedin}</span></span><span class="cx-nm"><b>${E(p.name)}</b>${p.role?`<span class="hint">${E(p.role)}</span>`:""}${pill(st)}</span></header>
+     ${k&&k.account?`<div class="cx-acc"><span>Entró como</span><b>${E(k.account.name)}</b></div>`:`<p class="cx-what">${mine?"Entra con tu LinkedIn y Brandloop publica en tu perfil solo lo que apruebes.":`${E(first)} entra con su propio LinkedIn desde un enlace. Tú no necesitas su contraseña.`}</p>`}
+     ${k?`<div class="cx-meta"><span class="cx-m">Conectado el ${fd(k.at)}</span>${exp}</div>`:""}
+     <footer class="cx-f">${main}<span class="cx-sp"></span>${k?`<button class="btn ghost sm cx-off" data-act="cxOff" data-k="li_persona" data-pid="${E(p.id)}" data-n="${E(p.name)}">Desconectar</button>`:""}</footer></article>`};
+  return `<section class="cx-sec" aria-labelledby="cx-personas"><div class="cx-sec-h"><h2 id="cx-personas">Perfiles personales de LinkedIn</h2><span class="hint">CEO, CTO y voceros publican desde su propio perfil. Cada persona entra una vez y LinkedIn pide volver a entrar cada 60 días; te avisamos antes.</span></div>
+   ${rows.length?`<div class="cx-grid">${rows.map(cardP).join("")}</div>`:`<div class="cx-empty cx-empty-p"><b>Todavía no hay voceros de ${E(c.name)}</b><span>Agrégalos en Marca, Perfiles profesionales, y aquí aparece su botón para conectar su LinkedIn.</span><button class="btn sm" data-act="view" data-v="people">Ir a Perfiles profesionales</button></div>`}</section>`}
+function inviteSheet(iv){
+  return `<div class="cx-sheet" role="dialog" aria-modal="true" aria-labelledby="cx-iv-t" data-act="cxPickBg"><div class="cx-sheet-in" role="document">
+   <header class="cx-h"><span class="cx-logo">${CX_LOGO.linkedin}</span><span class="cx-nm"><b id="cx-iv-t">Enlace para ${E(iv.name)}</b><span class="hint">Mándaselo por WhatsApp o correo. Al abrirlo entra con su propio LinkedIn y su perfil queda conectado a esta marca. Vale ${iv.days||7} días.</span></span></header>
+   ${iv.url?`<div class="cx-link"><code>${E(iv.url)}</code></div>`:`<div class="thinkrow thinking">Preparando el enlace…</div>`}
+   <footer class="cx-f"><button class="btn" data-act="cxPickClose">Cerrar</button><span class="cx-sp"></span><button class="btn ink" data-act="cxCopy" ${iv.url?"":"disabled"}>${iv.copied?"Copiado":"Copiar enlace"}</button></footer>
+  </div></div>`}
 
 window.viewConexiones=function(c){
   cssOnce();const x=X();const d=x.byCid[c.id];if(!d)load(c.id);
@@ -109,9 +133,11 @@ window.viewConexiones=function(c){
   else if(!d.items)bodyH=`<div class="cx-empty" role="alert">No pude revisar las conexiones: ${E(d.err||"")} <button class="btn sm" data-act="cxReload">Reintentar</button></div>`;
   else bodyH=(att.length?`<div class="cx-alert" role="status"><b>${att.length===1?"Una conexión necesita":att.length+" conexiones necesitan"} tu atención</b><span>${att.map(i=>`${E(i.name)}: ${E((CX_ST[i.state]||[""])[0].toLowerCase())}`).join(" · ")}</span></div>`:"")
     +CX_GROUPS.map(([g,s,keys])=>{const its=keys.map(k=>items.find(i=>i.key===k)).filter(Boolean);if(!its.length)return"";return `<section class="cx-sec" aria-labelledby="cx-${E(g)}"><div class="cx-sec-h"><h2 id="cx-${E(g)}">${E(g)}</h2><span class="hint">${E(s)}</span></div><div class="cx-grid">${its.map(i=>card(i,c)).join("")}</div></section>`}).join("")
+    +personas(c,d)
     +`<p class="cx-trust">${LOCK}<span>Nunca vemos tu contraseña: entras directo con cada plataforma y le das permiso a Brandloop. El permiso queda guardado y cifrado solo para ${E(c.name)}, y puedes quitarlo cuando quieras desde aquí o desde la plataforma.</span></p>`;
   const pk=x.pick&&items.find(i=>i.key===x.pick);const off=x.off&&items.find(i=>i.key===x.off);
-  return head+tabs+bodyH+(pk?picker(pk,c):"")+(off?confirmOff(off,c):"");
+  const offP=x.off==="li_persona"&&x.offP?{key:"li_persona",name:"LinkedIn de "+x.offP.n,pid:x.offP.pid}:null;
+  return head+tabs+bodyH+(pk?picker(pk,c):"")+(off?confirmOff(off,c):"")+(offP?confirmOff(offP,c):"")+(x.invite?inviteSheet(x.invite):"");
 };
 
 /* aviso en Inicio cuando la marca no tiene nada conectado */
@@ -145,15 +171,21 @@ Object.assign(A,{
     delete x.busy[key];render()},
   cxPick:b=>{const x=X();x.pick=b.dataset.k;x.pickSel=null;render();setTimeout(()=>{const f=document.querySelector(".cx-sheet input:checked,.cx-sheet input");f&&f.focus()},30)},
   cxPickSel:b=>{X().pickSel=b.dataset.id;render();setTimeout(()=>{const f=document.querySelector(`.cx-sheet input[value="${CSS.escape(b.dataset.id)}"]`);f&&f.focus()},10)},
-  cxPickClose:()=>{const x=X();x.pick=null;x.off=null;render()},
+  cxPickClose:()=>{const x=X();x.pick=null;x.off=null;x.offP=null;x.invite=null;render()},
   cxPickBg:(b,e)=>{if(e&&e.target===b)A.cxPickClose()},
   cxPickSave:async b=>{const x=X(),key=b.dataset.k,id=x.pickSel||"";if(!id)return;const cid=S.cid;b.disabled=true;
     try{await call("choose",{cid,key,account:id});x.pick=null;say("Listo: quedó enlazada a tu marca");await load(cid,true)}catch(e){say(e.message||"No se pudo guardar");render()}},
-  cxOff:b=>{X().off=b.dataset.k;render();setTimeout(()=>{const f=document.querySelector(".cx-sheet .btn");f&&f.focus()},30)},
+  cxPersona:async b=>{const cid=S.cid,x=X();const w=window.CX_MOCK?null:window.open("about:blank","_blank");
+    try{const r=await call("persona",{cid,pid:b.dataset.pid,label:b.dataset.n});if(r&&r.url){x.waiting=true;if(w)w.location.href=r.url;else window.CX_MOCK&&window.CX_MOCK("openPersona",{cid,pid:b.dataset.pid,label:b.dataset.n});say("Se abrió LinkedIn. Al terminar, vuelve aquí.")}else{if(w)w.close();say(r&&r.error||"No se pudo abrir LinkedIn")}}
+    catch(e){if(w)w.close();say(e.message||"No se pudo abrir LinkedIn")}},
+  cxInvite:async b=>{const x=X(),cid=S.cid;x.invite={pid:b.dataset.pid,name:b.dataset.n,url:null};render();
+    try{const r=await call("invite",{cid,pid:b.dataset.pid,label:b.dataset.n});if(!r.url)throw new Error(r.error||"No se pudo crear el enlace");x.invite={...x.invite,url:r.url,days:r.days}}catch(e){x.invite=null;say(e.message||"No se pudo crear el enlace")}render()},
+  cxCopy:async()=>{const x=X();if(!x.invite||!x.invite.url)return;try{await navigator.clipboard.writeText(x.invite.url);x.invite.copied=true;say("Enlace copiado")}catch(e){say("Selecciona el enlace y cópialo")}render()},
+  cxOff:b=>{const x=X();x.off=b.dataset.k;x.offP=b.dataset.k==="li_persona"?{pid:b.dataset.pid,n:b.dataset.n}:null;render();setTimeout(()=>{const f=document.querySelector(".cx-sheet .btn");f&&f.focus()},30)},
   cxOffYes:async b=>{const x=X(),key=b.dataset.k,cid=S.cid;b.disabled=true;
-    try{await call("disconnect",{cid,key});x.off=null;say("Listo: se desconectó");await load(cid,true)}catch(e){say(e.message||"No se pudo desconectar");render()}}
+    try{await call("disconnect",{cid,key,pid:b.dataset.pid||""});x.off=null;x.offP=null;say("Listo: se desconectó");await load(cid,true)}catch(e){say(e.message||"No se pudo desconectar");render()}}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.cx&&(S.cx.pick||S.cx.off)){A.cxPickClose()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.cx&&(S.cx.pick||S.cx.off||S.cx.invite)){A.cxPickClose()}});
 
 /* ---------- estilos ---------- */
 function cssOnce(){if(document.getElementById("cx-css"))return;const s=document.createElement("style");s.id="cx-css";s.textContent=`
@@ -229,6 +261,12 @@ function cssOnce(){if(document.getElementById("cx-css"))return;const s=document.
 .cx-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
 .cx-dot.off{background:transparent;border:2px solid var(--faint);box-shadow:none}.cx-dot.soon{opacity:.45}
 .cx-leg{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--muted)}.cx-leg span{display:inline-flex;align-items:center;gap:8px}
+.cx-av{position:relative;width:44px;height:44px;flex:none;border-radius:50%;background:var(--inner);display:grid;place-items:center;font:600 14px var(--display)}
+.cx-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.cx-av-li{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:6px;box-shadow:0 0 0 2px var(--panel)}.cx-av-li svg{width:100%;height:100%;display:block}
+.cx-person .cx-nm .hint{font-size:12.5px}
+.cx-empty-p{display:grid;gap:6px;justify-items:center;text-align:center}.cx-empty-p b{color:var(--fg)}
+.cx-link{padding:12px 14px;border-radius:14px;background:var(--inner);overflow-wrap:anywhere;font-size:12.5px;max-height:120px;overflow:auto}
 @media (max-width:640px){.cx-hero-n{width:100%}.cx-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cx-card,.cx-sheet,.cx-sheet-in,.cx-skel{animation:none}.cx-card:hover{transform:none}.cx-ring-f{transition:none}}
 `;document.head.appendChild(s)}

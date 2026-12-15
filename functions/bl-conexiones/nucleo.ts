@@ -20,6 +20,9 @@ export const PLATFORMS: Record<string, { name: string; via: "meta" | "oauth" | "
 export const PROV: Record<string, { env: [string, string]; auth: string; token: string; sep: string; idParam: string; missing: string }> = {
   linkedin: { env: ["LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"], auth: "https://www.linkedin.com/oauth/v2/authorization", token: "https://www.linkedin.com/oauth/v2/accessToken", sep: " ", idParam: "client_id", missing: "Falta registrar Brandloop en LinkedIn (app y permiso de páginas de empresa)" },
   tiktok: { env: ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"], auth: "https://www.tiktok.com/v2/auth/authorize/", token: "https://open.tiktokapis.com/v2/oauth/token/", sep: ",", idParam: "client_key", missing: "Falta registrar Brandloop en TikTok (app y auditoría para publicar)" },
+  // Perfiles personales (CEO, CTO…): otra app de LinkedIn con «Sign In with LinkedIn» + «Share on LinkedIn» (sin revisión).
+  // LinkedIn no deja juntar estos productos con Community Management en la misma app, por eso va aparte.
+  linkedin_personal: { env: ["LINKEDIN_PERSONAL_CLIENT_ID", "LINKEDIN_PERSONAL_CLIENT_SECRET"], auth: "https://www.linkedin.com/oauth/v2/authorization", token: "https://www.linkedin.com/oauth/v2/accessToken", sep: " ", idParam: "client_id", missing: "Falta registrar la app de LinkedIn para perfiles personales (no necesita revisión)" },
   google: { env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"], auth: "https://accounts.google.com/o/oauth2/v2/auth", token: "https://oauth2.googleapis.com/token", sep: " ", idParam: "client_id", missing: "Falta registrar Brandloop en Google Cloud (app y verificación)" },
 };
 
@@ -69,8 +72,19 @@ export function armarEstado(social: any, conn: any, m: { role: string; uname: st
   out.push({ key: "whatsapp", ...base("whatsapp"), state: "pronto", account: null, options: [], at: null, by: null, exp: null, setup: "Falta la cuenta de WhatsApp Business de Brandloop" });
 
   // quien no es admin no necesita saber qué trámite falta: solo ve «Muy pronto»
-  if (!admin) for (const x of out) x.setup = x.setup ? "Muy pronto" : null;
+  if (!admin) for (const x of out) x.setup = x.setup ? "Próximamente" : null;
   return out;
 }
 export function base(key: string) { const P = PLATFORMS[key]; return { name: P.name, what: P.what, via: P.via }; }
 
+
+/* ---------- perfiles personales de LinkedIn (una conexión por persona de la marca) ---------- */
+export const PERSONA_SCOPE = "openid profile w_member_social";
+// Sin renovación (LinkedIn solo la da a socios aprobados): cada 60 días la persona vuelve a entrar; se avisa 10 días antes.
+export function armarPersonas(conn: any, _m: { role: string; uname: string }, ready: boolean, now = Date.now()) {
+  const ps = (conn && conn.personas) || {};
+  return Object.keys(ps).map((pid) => {
+    const p = ps[pid] || {};
+    return { pid, label: p.label || null, state: stateOf(true, true, p.exp || null, !!p.bad, now), account: p.name ? { id: "li", name: p.name } : null, at: p.at || null, by: p.by || null, exp: p.exp || null, ready };
+  });
+}

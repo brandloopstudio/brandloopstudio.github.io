@@ -2,7 +2,7 @@
 // Marca de prueba: «Ferretería Prueba» (cid prueba-conex), que no es cliente. Correr: node --test pruebas/conexiones.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { armarEstado, stateOf, SOON } from "../functions/bl-conexiones/nucleo.ts";
+import { armarEstado, armarPersonas, stateOf, SOON } from "../functions/bl-conexiones/nucleo.ts";
 
 const NOW = Date.UTC(2026, 11, 14, 18, 0, 0);
 const DAY = 86400e3;
@@ -62,7 +62,7 @@ test("sin app registrada: «pronto»; el motivo solo lo ve la directora", () => 
   const xs = armarEstado({}, {}, duena, nada, nada, NOW);
   for (const k of ["linkedin", "tiktok", "youtube", "analytics", "whatsapp"]) {
     assert.equal(item(xs, k).state, "pronto", k);
-    assert.equal(item(xs, k).setup, "Muy pronto", k);
+    assert.equal(item(xs, k).setup, "Próximamente", k);
   }
   const xa = armarEstado({}, {}, admin, nada, nada, NOW);
   assert.match(item(xa, "linkedin").setup, /LinkedIn/);
@@ -86,4 +86,16 @@ test("ningún permiso de Meta sale en el estado", () => {
   const txt = JSON.stringify(xa);
   assert.equal(txt.includes('"token"'), false);
   assert.equal(txt.includes('"user"'), false);
+});
+
+test("LinkedIn personal: una conexión por persona, aviso a los 10 días y nada de permisos", () => {
+  const conn = { personas: { ceo1: { tok: "sellado", label: "Directora general", name: "Ana Prueba", at: NOW - 50 * DAY, by: "enlace:luisa", exp: NOW + 5 * DAY }, cto1: { tok: "sellado2", label: "CTO", name: "Beto Prueba", at: NOW, exp: NOW + 60 * DAY } } };
+  const ps = armarPersonas(conn, duena, true, NOW);
+  assert.equal(ps.length, 2);
+  assert.equal(ps.find((p) => p.pid === "ceo1")!.state, "por_vencer");
+  assert.equal(ps.find((p) => p.pid === "cto1")!.state, "conectada");
+  assert.equal(ps.find((p) => p.pid === "cto1")!.account!.name, "Beto Prueba");
+  assert.equal(JSON.stringify(ps).includes("sellado"), false);
+  const vencido = armarPersonas({ personas: { x: { exp: NOW - 1 } } }, duena, true, NOW);
+  assert.equal(vencido[0].state, "reconectar");
 });
