@@ -513,6 +513,27 @@ dialog[open]{animation:pop .3s var(--ease)}
 .solo-oficina .of{min-height:calc(100vh - 170px)}
 .solo-oficina .of .stage{min-height:calc(100vh - 210px)}
 .embed .sample{display:none}
+
+.post.real{position:relative;overflow:hidden;background:#111;padding:0}
+.post.real .dzh{position:absolute;inset:0}
+.post.real .slides{z-index:2}
+.post.real.nod{display:flex;flex-direction:column;justify-content:space-between;padding:8%;background:var(--pb);color:var(--pf)}
+.post.real.nod .t{font-size:clamp(14px,2.4vw,26px);font-weight:600;line-height:1.15}
+.rv-full .rv{z-index:9999}
+@media(min-width:900px){.rv-full .rvg{grid-template-columns:minmax(0,1fr) 400px!important}.rv-full .rp{position:sticky;top:12px}}
+.rv-full .rstage{min-height:min(560px,calc(100vh - 230px))}
+.rstage{background-repeat:no-repeat!important;background-size:100% 100%!important}
+/* oficina sola: plano a la izquierda, agentes a la derecha y un botón claro para encargar */
+.solo-oficina .of{grid-template-columns:minmax(0,1fr) 300px!important;min-height:calc(100vh - 24px)}
+.solo-oficina .of .tb{display:none}
+.solo-oficina .of .stage{min-height:0!important;height:calc(100vh - 54px)}
+.solo-oficina .of .stage>img{width:100%;height:100%;object-fit:cover}
+.solo-oficina .of .side{max-height:calc(100vh - 54px)!important}
+.of .radial{left:auto!important;right:16px;bottom:16px!important;transform:none!important;width:auto!important;height:auto!important}
+.of .radial svg,.of .radial .ctr{display:none!important}
+.of .radial button{position:static!important;transform:none!important;width:auto!important;height:46px!important;border-radius:999px!important;padding:0 18px 0 14px!important;display:inline-flex!important;align-items:center;gap:8px;font:600 14px var(--sans);box-shadow:0 10px 24px rgba(232,70,124,.35)!important}
+.of .radial button:after{content:"Encargar un trabajo"}
+@media(max-width:760px){.solo-oficina .of{grid-template-columns:minmax(0,1fr)!important}.solo-oficina .of .stage{height:52vh;order:0}.solo-oficina .of .side{order:1;max-height:none!important}}
 </style>
 </head>
 <body>
@@ -799,7 +820,7 @@ function fromApp(){
 function lum(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return .5;const n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,bb=(n&255)/255;return .2126*r+.7152*g+.0722*bb}
 const GO=[[/oportunidad/i,'innovation'],[/escucha|social listening|pulso|menciones/i,'escucha'],[/mercado|competencia/i,'comp'],[/plan 2027|plan del año|plan/i,'plan'],[/estrategia/i,'strategy'],[/oficina/i,'office'],[/calendario|semana|7 días/i,'cal'],[/parrilla|pieza|aprobaci/i,'posts'],[/pauta/i,'ads'],[/campañ|evento/i,'campaigns'],[/marca|perfil/i,'brand'],[/ventas|pipeline|prospect/i,'pipe'],[/métric|indicador/i,'track'],[/configuraci|conexi/i,'conexiones'],[/administraci|usuarios/i,'access'],[/equipo de ia|agentes/i,'agents']];
 function goApp(label){if(!BL)return false;const g=GO.find(([r])=>r.test(label||''));if(g){BL.go(g[1]);return true}return false}
-window.BLHomeRefresh=()=>{if(fromApp()){document.documentElement.dataset.theme=S.theme;render(true)}};
+window.BLHomeRefresh=()=>{for(const k in SLC)delete SLC[k];if(fromApp()){document.documentElement.dataset.theme=S.theme;render(true)}};
 
 
 /* mapa en relieve */
@@ -1098,6 +1119,27 @@ $('#tourBtn').addEventListener('click',()=>tour(0));
 $('#tbF').addEventListener('click',()=>tour(ts+1));$('#tbB').addEventListener('click',()=>tour(ts-1));$('#tbX').addEventListener('click',()=>tour(-1));
 document.addEventListener('keydown',e=>{if(ts<0)return;if(e.key==='Escape')tour(-1);if(e.key==='ArrowRight')tour(ts+1);if(e.key==='ArrowLeft'&&ts>0)tour(ts-1)});
 let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{placePins();trend(false);placeOrbit();if(ts>=0)tour(ts)},60)});ro.observe($('#t-res'));ro.observe($('#map'));ro.observe(orb);
+
+/* ---------- dentro de Brandloop: el diseño real de cada pieza, su copy por red y su fecha ---------- */
+const NETN={ig:'Instagram',fb:'Facebook',li:'LinkedIn'},SLC={};
+function slideOf(pid){if(!BL||!pid)return null;if(pid in SLC)return SLC[pid];let r=null;try{r=BL.slide(pid)}catch(e){}return SLC[pid]=r}
+function pmOf(i){const b=B[S.b];return H&&b&&b.pmeta?b.pmeta[i%b.pmeta.length]:null}
+const _post=post,_copyFor=copyFor,_pubDate=pubDate,_openReview=openReview,_closeReview=closeReview;
+post=function(i,a,extra){const pm=pmOf(i);if(!pm)return _post(i,a,extra);const sl=slideOf(pm.id),b=B[S.b];
+ if(!sl)return `<div class="post real nod" style="--pb:${b.bg};--pf:${b.fg};--pa:${b.ac};aspect-ratio:4/5"><span class="t">${esc(pm.title)}</span><span class="lg">${esc(b.name)}</span>${extra||''}</div>`;
+ const ex=(extra||'').replace('1/5','1/'+sl.n);
+ return `<div class="post real" style="aspect-ratio:${sl.w}/${sl.h}"><div class="dzh" data-pid="${esc(pm.id)}"></div>${sl.n>1?ex:''}</div>`};
+copyFor=function(it,n,v){const pm=pmOf(it.p);if(!pm||!(pm.variants||[]).length)return _copyFor(it,n,v);const vv=pm.variants.find(x=>x.network===NETN[n])||pm.variants[0];const txt=(v==='b'&&vv.copyB)||vv.copy||'';return [txt,(vv.hashtags||[]).map(h=>'#'+String(h).replace(/^#/,'')).join(' ')]};
+pubDate=function(p){const pm=pmOf(p);if(!pm||!pm.date)return _pubDate(p);const d=new Date(pm.date+'T12:00:00');return `${DN[d.getDay()]} ${d.getDate()} ${MN[d.getMonth()]}${pm.time?', '+pm.time:''}`};
+openReview=function(idx){if(BL)try{BL.full(true)}catch(e){}document.documentElement.classList.add('rv-full');_openReview(idx)};
+closeReview=function(){_closeReview();document.documentElement.classList.remove('rv-full');if(BL)try{BL.full(false)}catch(e){}};
+function fitDz(h){const sr=h.shadowRoot;if(!sr)return;const st=sr.querySelector('.st');if(!st)return;const W=+h.dataset.w||1080;st.style.transform=`scale(${(h.clientWidth||300)/W})`}
+const DZRO=new ResizeObserver(es=>es.forEach(e=>fitDz(e.target)));
+function mountDz(){if(BL&&!document.documentElement.dataset.fonts){document.documentElement.dataset.fonts=1;try{window.parent.document.querySelectorAll('link[href*="fonts.googleapis"]').forEach(l=>document.head.appendChild(l.cloneNode()))}catch(e){}}
+ document.querySelectorAll('.dzh:not([data-m])').forEach(h=>{const sl=slideOf(h.dataset.pid);if(!sl)return;h.dataset.m=1;h.dataset.w=sl.w;const sr=h.attachShadow({mode:'open'});
+  sr.innerHTML=`<style>:host{position:absolute;inset:0;overflow:hidden;display:block}.st{position:absolute;left:0;top:0;width:${sl.w}px;height:${sl.h}px;transform-origin:0 0;overflow:hidden}.st>*{max-width:none}img{max-width:none}</style><div class="st">${sl.html}</div>`;
+  sr.querySelectorAll('img[data-logo-filter]').forEach(im=>{im.style.filter=im.getAttribute('data-logo-filter')});fitDz(h);DZRO.observe(h)})}
+new MutationObserver(()=>mountDz()).observe(document.documentElement,{childList:true,subtree:true});
 fromApp();
 if(EMBED)document.documentElement.classList.add('embed');if(SOLO)document.documentElement.classList.add('solo-'+SOLO);
 document.documentElement.dataset.theme=S.theme;

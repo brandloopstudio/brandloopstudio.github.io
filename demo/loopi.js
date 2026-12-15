@@ -575,7 +575,7 @@ function showMenu(){const r=document.getElementById("loopi");if(!r||L.open||L.dr
   m.innerHTML=`<span class="lp-mt">${st?"Estás en "+E(st.t):"¿En qué te ayudo?"}</span>${st?`<button type="button" role="menuitem" data-m="topic" data-v="${E(st.id)}"><span>¿Para qué sirve esta pantalla?</span>${ar}</button>`:""}${rel.map(t=>`<button type="button" role="menuitem" data-m="topic" data-v="${E(t.id)}"><span>${E(t.t)}</span>${ar}</button>`).join("")}<button type="button" role="menuitem" class="lp-mq" data-m="ask"><span>Pregúntame otra cosa</span>${ar}</button>`;
   L.menuOn=true;r.querySelector(".lp-say2").classList.remove("on");m.hidden=false;requestAnimationFrame(()=>m.classList.add("in"));setFab("rig");const fr=r.querySelector(".lp-fab .lp-rig");face(fr,"happy");wave(fr,"cheer")}
 function hideMenu(now){const r=document.getElementById("loopi");if(!r)return;const fr=r.querySelector(".lp-fab .lp-rig");if(L.menuOn&&fr)face(fr,"open");const m=r.querySelector(".lp-menu");L.menuOn=false;m.classList.remove("in");if(now)m.hidden=true;else setTimeout(()=>{if(!L.menuOn)m.hidden=true},250)}
-function onView(){const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;if(L.view===v)return;const first=L.view==null;L.view=v;if(first||L.open||L.seen.has(v)||L.seen.size>=6)return;
+function onView(){const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;if(L.view===v)return;const first=L.view==null;L.view=v;if(first||L.open||L.seen.has(v)||L.seen.size>=2)return;
   L.seen.add(v);const t=screenTopic();if(!t)return;const r=document.getElementById("loopi");setFab("eureka");land(r);setTimeout(()=>say2(`Estás en «${t.t}». ¿Te cuento?`,t.id,4600),280)}
 
 /* ---------- se llama al final de cada render() ---------- */
@@ -586,7 +586,7 @@ function sync(){
   r.hidden=!show;if(!show){if(L.open)toggle(false);return}
   if(L.cid!==S.cid){L.cid=S.cid;L.msgs=[];if(L.ctl)L.ctl.abort()}
   onView();
-  if(!L.shown){L.shown=true;idleStart();if(!lg("bl-loopi-hello"))setTimeout(()=>{const h=r.querySelector(".lp-hello");if(h&&!L.open)h.hidden=false},1800)}
+  if(!L.shown){L.shown=true;idleStart();if(!lg("bl-loopi-hello"))setTimeout(()=>{const h=r.querySelector(".lp-hello");if(h&&!L.open){h.hidden=false;setTimeout(hideHello,7000)}},1800)}
 }
 window.loopiSync=sync;
 window.loopiGuide=()=>T.filter(t=>t.v&&avail(t)&&!/^¿/.test(t.t)).map(t=>{const w=where(t.v);return w&&w.ok?`- ${t.t} (${crumb(w)})`:null}).filter(Boolean).join("\n");

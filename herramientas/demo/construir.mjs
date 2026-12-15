@@ -33,6 +33,9 @@ const ARRANQUE = "const C=window.claude;";
 if (!demo.includes(ARRANQUE)) throw new Error("No encontré el arranque (const C=window.claude;) en app/index.html.");
 demo = demo.replace(ARRANQUE, "const C=window.BL_CLAUDE||window.claude;");
 
+// En la demo los datos de ejemplo se cifran al entrar: ese aviso solo confunde
+demo = demo.replace('if(n)toast(n+" documentos nuevos cifrados")', "if(n&&0)toast('')");
+
 // Comprobaciones: nada del servidor real en la capa de datos de la demo
 if (/BL_SB_KEY='eyJ/.test(demo)) throw new Error("Quedó la llave pública de Supabase en la demo.");
 if (demo.includes("supabase-js@")) throw new Error("Quedó supabase-js en la demo.");
