@@ -4,7 +4,7 @@
    window.BL_DEMO_SEED() devuelve {path: data} con la misma forma que la tabla "docs" de la app real. */
 (function(){
 "use strict";
-var DEMO_V="2026-12-15c";
+var DEMO_V="2026-12-15d";
 var PASS="brandloop-demo";
 var ITERS=120000;
 
@@ -88,7 +88,7 @@ var BRANDS=[
   products:["Agencia virtual con IA","Escucha social","Eye tracking predictivo","Visibilidad en IA"],
   comps:[["Metricool","directa"],["Hootsuite","directa"],["Sprout Social","directa"],["HubSpot Marketing Hub","indirecta"],["Neurons","indirecta"],["Agencias de marketing locales","indirecta"]],
   hashtags:["#MarketingConIA","#Brandloop","#MarketingDigital"],
-  people:[["Directora de Brandloop","Directora"]],
+  people:[["Directora de Brandloop","Directora general (CEO)"],["Director de tecnología","Director de tecnología (CTO)"]],
   events:[["InsurTech Roadshow Guatemala","Congreso","Ciudad de Guatemala"],["Foro de Marketing Digital Centroamérica (ejemplo)","Foro","San Salvador"],["Expo Pyme México (ejemplo)","Feria","Ciudad de México"],["Conferencia de marketing latino en EE. UU. (ejemplo)","Congreso","Miami"]],
   assocs:[["Cámara de Comercio (ejemplo)","Red de empresas"],["Asociación de Marketing (ejemplo)","Gremial de mercadólogos"],["Cámara de Tecnología (ejemplo)","Gremial tecnológica"]]}
 ];

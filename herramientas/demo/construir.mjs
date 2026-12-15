@@ -13,9 +13,11 @@ import {fileURLToPath} from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..");
 const APP = join(RAIZ, "app");
-const OUT = join(RAIZ, "demo");
+const OUT = join(RAIZ, process.env.DEMO_OUT || "demo"); // DEMO_OUT=demo-x arma otra copia para probar sin pisar demo/
 
 const html = readFileSync(join(APP, "index.html"), "utf8");
+// datos de ejemplo extra por módulo (herramientas/demo/extras/*.js): amplían BL_DEMO_SEED antes del shim
+const EXTRAS = existsSync(join(AQUI, "extras")) ? readdirSync(join(AQUI, "extras")).filter(f => f.endsWith(".js")).sort() : [];
 const ini = html.indexOf('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js');
 const finMarca = 'console.error("BL shim",e)}</script>';
 const fin = html.indexOf(finMarca);
@@ -24,7 +26,7 @@ const capa = html.slice(ini, fin + finMarca.length);
 if (!/window\.claude=\{use:/.test(capa)) throw new Error("La capa encontrada no define window.claude; revisa los marcadores.");
 
 let demo = html.slice(0, ini) +
-  '<script src="datos.js"></script>\n<script src="shim.js"></script>' +
+  '<script src="datos.js"></script>\n' + EXTRAS.map(f=>'<script src="extras/'+f+'"></script>\n').join('') + '<script src="shim.js"></script>' +
   html.slice(fin + finMarca.length);
 demo = demo.replace("<title>Brandloop</title>", '<title>Brandloop · versión de prueba</title>\n<meta name="claude:search" content="Versión de prueba de Brandloop, una plataforma de marketing para agencias con varias marcas. Se entra como directora o como cliente y se recorren el plan, la parrilla de contenidos, la pauta, la competencia, la escucha social y la oficina de agentes con datos de ejemplo.">\n<meta name="robots" content="noindex,nofollow">');
 
@@ -46,6 +48,8 @@ writeFileSync(join(OUT, "index.html"), demo);
 cpSync(join(APP, "oficina.html"), join(OUT, "oficina.html"));
 if (existsSync(join(APP, "inicio.html"))) cpSync(join(APP, "inicio.html"), join(OUT, "inicio.html"));
 if (existsSync(join(APP, "vendor"))) cpSync(join(APP, "vendor"), join(OUT, "vendor"), {recursive: true});
+if (existsSync(join(APP, "vistas"))) cpSync(join(APP, "vistas"), join(OUT, "vistas"), {recursive: true});
+if (EXTRAS.length) cpSync(join(AQUI, "extras"), join(OUT, "extras"), {recursive: true});
 if (existsSync(join(APP, "img"))) cpSync(join(APP, "img"), join(OUT, "img"), {recursive: true});
 // los .js y .json que la app carga a su lado (Loopi, Conexiones, Feed, reglas de composición)
 for (const f of readdirSync(APP)) if (/\.(js|json)$/.test(f)) cpSync(join(APP, f), join(OUT, f));
@@ -55,4 +59,4 @@ cpSync(join(AQUI, "shim.js"), join(OUT, "shim.js"));
 cpSync(join(AQUI, "datos.js"), join(OUT, "datos.js"));
 writeFileSync(join(OUT, "robots.txt"), "User-agent: *\nDisallow: /\n");
 writeFileSync(join(OUT, "LEEME.md"), readFileSync(join(AQUI, "LEEME.md"), "utf8"));
-console.log("Demo armada en demo/ (" + Math.round(demo.length / 1024) + " KB de index.html).");
+console.log("Demo armada en " + (process.env.DEMO_OUT || "demo") + "/ (" + Math.round(demo.length / 1024) + " KB de index.html).");

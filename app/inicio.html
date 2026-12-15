@@ -566,6 +566,12 @@ dialog[open]{animation:pop .3s var(--ease)}
 .track .in{min-width:820px;width:calc(100% - 70px)!important;margin:0 35px}
 .track .line{top:96px!important}.ms.up{top:18px!important}.ms.dn{top:136px!important}
 .track .month{top:104px!important}
+.rstage.scanning .heat{opacity:0!important}
+.scanfx{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit}
+.scanfx .ln{position:absolute;left:0;right:0;height:22%;top:-22%;background:linear-gradient(180deg,transparent,rgba(160,120,255,.45),transparent);animation:scanLn 1.1s ease-in-out infinite}
+@keyframes scanLn{to{top:100%}}
+.scanfx .gz{position:absolute;left:var(--x);top:var(--y);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#7b5cf6;box-shadow:0 0 0 0 rgba(123,92,246,.5);opacity:0;animation:scanGz .9s var(--d) cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes scanGz{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.2);box-shadow:0 0 0 14px rgba(123,92,246,0)}100%{opacity:.9;transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -1124,7 +1130,11 @@ $('#rvNext').addEventListener('click',()=>{if(RV.i<pending().length-1){RV.i++;RV
 $('#thumbs').addEventListener('click',e=>{const t=e.target.closest('[data-j]');if(t){RV.i=+t.dataset.j;RV.v='a';review(true)}});
 $('#ntabs').addEventListener('click',e=>{const t=e.target.closest('[data-n]');if(t){RV.net=t.dataset.n;review(false)}});
 $('#cvars').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t){RV.v=t.dataset.v;review(false)}});
-$('#hmSeg').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;RV.hm=t.dataset.v==='h';$$('#hmSeg button').forEach(b=>b.setAttribute('aria-pressed',b===t));review(false)});
+$('#hmSeg').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;RV.hm=t.dataset.v==='h';$$('#hmSeg button').forEach(b=>b.setAttribute('aria-pressed',b===t));review(false);
+ RV.sc=RV.sc||{};const k=RV.i;if(RV.hm&&!RV.sc[k]){RV.sc[k]=1;const st=$('#rstage');st.classList.add('scanning');const post=st.querySelector('.post');
+  if(post&&!post.querySelector('.scanfx'))post.insertAdjacentHTML('beforeend','<div class="scanfx"><i class="ln"></i><i class="gz" style="--x:38%;--y:14%;--d:.2s"></i><i class="gz" style="--x:55%;--y:48%;--d:.6s"></i><i class="gz" style="--x:86%;--y:8%;--d:1s"></i><i class="gz" style="--x:24%;--y:90%;--d:1.3s"></i></div>');
+  $('#rvAtt').innerHTML='<b>Midiendo…</b> Calculando dónde mira la gente primero';
+  setTimeout(()=>{st.classList.remove('scanning');const f=st.querySelector('.scanfx');f&&f.remove();review(false)},1900)}});
 $('#cpy').addEventListener('click',()=>{const t=$('#copy').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copy copiado.'),()=>toast('No se pudo copiar desde aquí.'))});
 $('#bOk').addEventListener('click',()=>decide('ok'));
 $('#bChg').addEventListener('click',()=>{$('#chg').classList.add('on');$('#rvActs').style.display='none';$('#tx').focus()});
