@@ -1913,7 +1913,7 @@ function rail(){
    ${S.menu?`<div class="menu" role="menu">${S.clients.filter(k=>!S.meet||k.id===S.meet).map(k=>`<button role="menuitem" data-act="client" data-id="${esc(k.id)}" aria-current="${k.id===S.cid}">${monoHTML(k,"")}<span>${esc(k.name)}${pausaDe(k.id)?` <span class="pill st-draft pzpill">En pausa</span>`:""}<br><span class="hint">${esc(k.industry||"")}</span></span></button>`).join("")}
      ${S.clients.length>1?`<button data-act="meet">${S.meet?"Salir del modo reunión":"Modo reunión: mostrar solo esta marca"}</button>`:""}${S.meet?"":S.canWrite&&V.user?.role!=="admin"&&V.enabled?"":S.canWrite?`<button data-act="view" data-v="newclient">${ic("plus")} Agregar cliente</button>`:""}</div>`:""}</div>`:`<a class="logo" href="${SITE_URL}" target="_blank" rel="noopener" title="Ir a la página de Brandloop">${loopSvg()}</a>`}
   <nav class="nav" aria-label="Áreas">${(()=>{const G=navG(),A=["home","mkt","market","social","ads"],M=["escucha","mirada"],a=G.filter(g=>A.includes(g[0])),m=G.filter(g=>M.includes(g[0])),b=G.filter(g=>!A.includes(g[0])&&!M.includes(g[0]));return `<span class="sec">Estrategia y contenido</span><ul>${a.map(item).join("")}</ul>${m.length?`<span class="sec">Escucha y atención</span><ul>${m.map(item).join("")}</ul>`:""}${b.length?`<span class="sec">Marca, ventas y equipo</span><ul>${b.map(item).join("")}</ul>`:""}`})()}${MODULES.some(m=>!modOn(m[0]))?`<button class="nv modsall" data-act="showAll" aria-pressed="${!!S.showAll}" title="Módulos apagados"><span class="ic">${ic("plus")}</span><span class="nl">${S.showAll?"Ocultar módulos apagados":"Ver módulos apagados"}</span></button>`:""}</nav>
-  <div class="side-foot"><button class="nv" data-act="uiTourOpen" title="Recorrido por la plataforma"><span class="ic">${ic("bulb")}</span><span class="nl">¿Cómo se usa?</span></button><div class="themes" role="group" aria-label="Tema"><button class="ic2" data-act="theme" data-t="light" aria-pressed="${th==="light"}" aria-label="Tema claro" title="Tema claro">${ic("sun")}</button><button class="ic2" data-act="theme" data-t="dark" aria-pressed="${th==="dark"}" aria-label="Tema oscuro" title="Tema oscuro">${ic("moon")}</button></div>
+  <div class="side-foot">${window.cxNavBtn?cxNavBtn():""}<button class="nv" data-act="uiTourOpen" title="Recorrido por la plataforma"><span class="ic">${ic("bulb")}</span><span class="nl">¿Cómo se usa?</span></button><div class="themes" role="group" aria-label="Tema"><button class="ic2" data-act="theme" data-t="light" aria-pressed="${th==="light"}" aria-label="Tema claro" title="Tema claro">${ic("sun")}</button><button class="ic2" data-act="theme" data-t="dark" aria-pressed="${th==="dark"}" aria-label="Tema oscuro" title="Tema oscuro">${ic("moon")}</button></div>
    ${V.user?.role==="admin"?(()=>{if(S.intake==null&&!S.intakeBusy&&S.rawdb)loadIntake();const n=(S.intake||[]).filter(x=>x.st==="nuevo").length;return `<button class="nv" data-act="view" data-v="intake" ${S.view==="intake"?'aria-current="page"':""}><span class="ic">${ic("plus")}</span><span class="nl">Clientes nuevos${n?` <span class="pill st-draft" style="margin-left:6px">${n}</span>`:""}</span></button>`})():""}
    ${V.user?.role==="admin"?`<button class="nv" data-act="view" data-v="access" ${S.view==="access"?'aria-current="page"':""}><span class="ic">${ic("brand")}</span><span class="nl">Usuarios y accesos</span></button>`:""}
    <div class="me">${(()=>{const bl=V.user&&V.user.role!=="admin"&&c?logoFor(c,false):null;return bl?`<span class="mono hilogo"><img src="${esc(bl.url)}" alt="${esc(c.name)}" style="${bl.f?"filter:"+bl.f:""}"></span>`:`<span class="mono" style="--c:#f2620a;--c-on:#fff">${esc((V.user?.name||S.me?.name||"BL").slice(0,2).toUpperCase())}</span>`})()}<span class="who"><b>${esc(V.user?.name||S.me?.name||"Tu equipo")}</b><span class="brandrow">${V.user?esc("@"+V.user.uname):`${loopSvg(3)} Brandloop`}</span></span></div>${V.user?`<button class="logoutbtn" data-act="logout">${ic("logout")} Cerrar sesión</button>`:""}</div>${siteLink("sitelink")}</aside>`;
@@ -1944,7 +1944,7 @@ function body(){
   if(S.view==="newclient"||!S.clients.length) return viewNewClient();
   const c=client(); if(!c) return "";
   const rb=["home","comp","geo","escucha","escMen","escComp","escAlert","escCom","events","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
-  return rb+bodyView(c);
+  return rb+(S.view==="home"&&window.cxNudge?cxNudge(c):"")+bodyView(c);
 }
 function bodyView(c){
   switch(S.view){
@@ -1990,6 +1990,7 @@ function bodyView(c){
     case "events": return viewEvents(c);
     case "web": return viewWeb(c);
     case "intake": return viewIntake();
+    case "conexiones": return window.viewConexiones?viewConexiones(c):"";
     case "access": if(!S.vusers)loadVaultUsers();if(!S.drafts["nu-pass"])S.drafts["nu-pass"]=genPass();return viewAccess(c);
     case "innovation": return viewInnovation(c);
     case "pipe": return viewPipe(c);
@@ -2575,6 +2576,7 @@ function tourHTML(c){
    <div class="tour-s" style="background:var(--loop);color:var(--on-loop)"><b>Nivel: ${esc(AL[1])}</b><span>${esc(AL[2])}</span></div>
    <div class="tour-sum">${on.map(([k,l,,does])=>`<div class="tour-s"><b>${esc(l)}</b><span>${esc(does)}</span></div>`).join("")}</div>
    ${off.length?`<p class="s" style="margin-top:12px"><b>Apagados por ahora:</b> ${off.map(m=>esc(m[1])).join(", ")}. Siguen trabajando en segundo plano y los puedes encender desde tu inicio.</p>`:""}
+   ${window.viewConexiones?`<div class="tour-s"><b>Siguiente: conecta tus cuentas</b><span>Al empezar te llevamos a Conexiones para enlazar tus redes y tu cuenta de pauta con ${esc(c.name)}. Toma unos minutos y se hace una sola vez.</span></div>`:""}
    <div class="row" style="justify-content:space-between;gap:8px"><button class="btn" data-act="tourBack">Atrás</button><button class="btn ink" data-act="tourDone">Empezar ${ic("arrow")}</button></div></div></div>`;
 }
 /* bitácora: cada aprobación, cambio pedido o cambio de pauta queda con fecha y quién lo hizo; la directora lo ve en su inicio */
@@ -4917,7 +4919,7 @@ function socialCard(c){const k=(S.socialCfg&&S.socialCfg.meta)||{},on=!!k.on,pg=
   const q=Object.values(S.queue||{}),ready=q.filter(x=>x.state==="ready").length,done=q.filter(x=>x.state==="done").length,failed=q.filter(x=>x.state==="failed");
   return `<article class="panel sc"><div class="ph"><div class="t"><h2>Publicación automática</h2><span class="s">Brandloop publica sola a la hora del calendario. Tú solo frenas lo que no quieras.</span></div></div>
    <div class="sc-grid">${row("Facebook",on?"ok":"off",on?`Conectado · ${pg?pg.name:""}`:"Sin conectar")}${row("Instagram",on&&pg&&pg.ig?"ok":"off",on&&pg&&pg.ig?`Conectado · @${pg.igUser||""}`:on?"La página no tiene Instagram vinculado":"Sin conectar")}${row("LinkedIn","soon","Pronto")}${row("TikTok","soon","Pronto")}</div>
-   <div class="row" style="gap:8px;flex-wrap:wrap;padding:0 20px 16px"><button class="btn ink sm" data-act="socialConnect">${on?"Volver a conectar":"Conectar Facebook e Instagram"}</button><span class="hint">${on?`${ready} en cola · ${done} publicadas solas${failed.length?` · <b style="color:var(--bad)">${failed.length} con error</b>`:""}`:"Se abre la ventana de Meta para dar permiso. Sin conectar, nada se publica solo."}</span></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap;padding:0 20px 16px"><button class="btn ink sm" data-act="socialConnect">${on?"Volver a conectar":"Conectar Facebook e Instagram"}</button><button class="btn sm" data-act="view" data-v="conexiones">Todas las conexiones</button><span class="hint">${on?`${ready} en cola · ${done} publicadas solas${failed.length?` · <b style="color:var(--bad)">${failed.length} con error</b>`:""}`:"Se abre la ventana de Meta para dar permiso. Sin conectar, nada se publica solo."}</span></div>
    ${failed.length?`<ul class="dist-l" style="margin:0 20px 16px">${failed.slice(0,3).map(x=>`<li><b>${esc(x.title)}</b><span class="hint">${esc(x.err||"")}</span> <button class="btn sm" data-act="qRetry" data-id="${esc(x.post||"")}">Reintentar</button></li>`).join("")}</ul>`:""}</article>`}
 function viewCal(c){
   const [y,m]=S.month.split("-").map(Number);
@@ -7509,7 +7511,7 @@ const A={
   tourBack:()=>{S.tour=Math.max(1,(S.tour||1)-1);render()},
   tourPick:b=>{const k=b.dataset.k,cur=S.tourSel||MODULES.filter(m=>m[5]).map(m=>m[0]);S.tourSel=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];render()},
   tourSkip:async()=>{S.tour=null;const m={};MODULES.forEach(x=>m[x[0]]={on:true});S.modCfg={...(S.modCfg||{}),m,done:true};render();try{await S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,done:true,ua:Date.now(),by:V.user.uname})}catch(e){toast("No se pudo guardar")}},
-  tourDone:async()=>{const sel=S.tourSel||[];const cur=(S.modCfg&&S.modCfg.m)||{};const m={};MODULES.forEach(x=>m[x[0]]={...(cur[x[0]]||{}),on:sel.includes(x[0])});const auto=S.tourAuto||((S.modCfg&&S.modCfg.auto)||"avisar");S.tour=null;S.modCfg={...(S.modCfg||{}),m,auto,done:true};render();try{await S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,auto,done:true,ua:Date.now(),by:V.user.uname});toast("Listo: Brandloop quedó a tu medida");logAct("modulos",MODULES.filter(x=>sel.includes(x[0])).map(x=>x[1]).join(", "))}catch(e){toast("No se pudo guardar")}},
+  tourDone:async()=>{const sel=S.tourSel||[];const cur=(S.modCfg&&S.modCfg.m)||{};const m={};MODULES.forEach(x=>m[x[0]]={...(cur[x[0]]||{}),on:sel.includes(x[0])});const auto=S.tourAuto||((S.modCfg&&S.modCfg.auto)||"avisar");S.tour=null;S.modCfg={...(S.modCfg||{}),m,auto,done:true};render();try{await S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,auto,done:true,ua:Date.now(),by:V.user.uname});toast("Listo: Brandloop quedó a tu medida");if(window.cxAfterTour)cxAfterTour();logAct("modulos",MODULES.filter(x=>sel.includes(x[0])).map(x=>x[1]).join(", "))}catch(e){toast("No se pudo guardar")}},
   evPast:()=>{S.evPast=!S.evPast;render()},
   modOn:b=>{const k=b.dataset.k,cur=(S.modCfg&&S.modCfg.m)||{},x={...(cur[k]||{})};x.on=!(x.on!==false);const m={...cur,[k]:x};S.modCfg={...(S.modCfg||{}),m};render();S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,ua:Date.now(),by:V.user.uname}).catch(()=>toast("No se pudo guardar"))},
   modNote:b=>{const k=b.dataset.k,cur=(S.modCfg&&S.modCfg.m)||{},v=String(S.drafts["mn-"+k]||"").slice(0,160),m={...cur,[k]:{...(cur[k]||{}),note:v}};S.modCfg={...(S.modCfg||{}),m};S.modEdit=null;render();S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,ua:Date.now(),by:V.user.uname}).catch(()=>toast("No se pudo guardar"))},
@@ -7873,3 +7875,4 @@ function startData(){
   },e=>{dbErr(e);S.clientsLoaded=true;render()});
 }
 </script>
+<script src="conexiones.js?v=1"></script>
