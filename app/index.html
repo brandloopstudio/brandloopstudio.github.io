@@ -1878,7 +1878,7 @@ function planCheck(){
 function render(){
   if(V.user)blSessTouch();
   planCheck();
-  if(S.gate){closeOffice(true);const fid=document.activeElement&&document.activeElement.id;root.innerHTML=gateScreen();root.querySelectorAll("[data-draft]").forEach(el=>{const k=el.dataset.draft;if(k in S.drafts)el.value=S.drafts[k]});const f=(fid&&document.getElementById(fid))||root.querySelector(".wl-form input:not([value]),.wl-form input");if(f&&!S.gateBusy)f.focus({preventScroll:true});return}
+  if(S.gate){closeOffice(true);const fid=document.activeElement&&document.activeElement.id;root.innerHTML=gateScreen();root.querySelectorAll("[data-draft]").forEach(el=>{const k=el.dataset.draft;if(k in S.drafts)el.value=S.drafts[k]});const f=(fid&&document.getElementById(fid))||root.querySelector(".wl-form input:not([value]),.wl-form input");if(f&&!S.gateBusy)f.focus({preventScroll:true});if(window.loopiSync)loopiSync();return}
   const LIM=PORTAL||(V.enabled&&V.user&&V.user.role!=="admin");if(S.cwBase==null)S.cwBase=S.canWrite;S.canWrite=!!S.cwBase&&(!LIM||!["newclient","access","intake"].includes(S.view));if(LIM&&(S.view==="newclient"||S.view==="access"||S.view==="intake"))S.view="home";if(PORTAL)S.menu=false;
   try{const sel=window.getSelection&&window.getSelection();if(sel&&!sel.isCollapsed&&sel.rangeCount&&root.contains(sel.anchorNode)&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"")){S._selWait=(S._selWait||0)+1;if(S._selWait<40){clearTimeout(S._selT);S._selT=setTimeout(render,700);return}}}catch(e){}S._selWait=0;
   const _sy=window.scrollY;const _ms=(document.querySelector("main.main")||{}).scrollTop||0;const _mi=(document.querySelector(".mir-in")||{}).scrollTop||0;
@@ -1900,6 +1900,7 @@ function render(){
   mountSitePreview();
   dxMount();
   {const sn=document.querySelector('.subnav [aria-current="page"]');if(sn&&sn.parentElement.scrollWidth>sn.parentElement.clientWidth){const P=sn.parentElement;P.scrollLeft=sn.offsetLeft-P.clientWidth/2+sn.clientWidth/2}}
+  if(window.loopiSync)loopiSync();
 }
 function scrollChat(){const l=document.getElementById("chat-log");if(l)l.scrollTop=l.scrollHeight}
 
@@ -7298,7 +7299,7 @@ async function sendChat(text){
   ch.turns.push({role:"user",content:text});ch.busy=true;ch.err=null;ch.live="";ch.ctl=new AbortController();
   S.drafts["chat-"+c.id]="";render();scrollChat();
   const canAct=S.tools&&S.canWrite;
-  const rules=`Eres ${botName()}, ${S.mascot?"la mascota y asistente":"el asistente de marketing con IA"} de la marca ${c.name} dentro de Brandloop. Hablas en primera persona como ${botName()}, con calidez y sin tecnicismos innecesarios; cuando uses un término de marketing, explícalo en una frase. Hoy es ${todayStr()}.\n\n${brandCtx(c)}\n\n${workCtx()}\n\nReglas: responde en español, claro y accionable, sin rodeos (máximo unas 160 palabras salvo que pidan un texto largo como un post o un correo). Usa la voz de la marca cuando escribas contenido. No inventes cifras, precios, fechas, clientes ni resultados que no estén en el contexto; si falta un dato, dilo. Texto plano, sin markdown con asteriscos ni almohadillas de encabezado.${canAct?" Si la persona te pide crear, guardar o dejar listo un post, usa la herramienta crear_post (queda como Por aprobar) y luego confirma en una línea qué guardaste. Para recordatorios o pendientes usa agregar_tarea. No crees nada que no te hayan pedido.":""}`;
+  const rules=`Eres ${botName()}, ${S.mascot?"la mascota y asistente":"el asistente de marketing con IA"} de la marca ${c.name} dentro de Brandloop. Hablas en primera persona como ${botName()}, con calidez y sin tecnicismos innecesarios; cuando uses un término de marketing, explícalo en una frase. Hoy es ${todayStr()}.\n\n${brandCtx(c)}\n\n${workCtx()}${window.loopiGuide?"\n\nSecciones de Brandloop (si preguntan dónde está algo, di la ruta del menú):\n"+loopiGuide():""}\n\nReglas: responde en español, claro y accionable, sin rodeos (máximo unas 160 palabras salvo que pidan un texto largo como un post o un correo). Usa la voz de la marca cuando escribas contenido. No inventes cifras, precios, fechas, clientes ni resultados que no estén en el contexto; si falta un dato, dilo. Texto plano, sin markdown con asteriscos ni almohadillas de encabezado.${canAct?" Si la persona te pide crear, guardar o dejar listo un post, usa la herramienta crear_post (queda como Por aprobar) y luego confirma en una línea qué guardaste. Para recordatorios o pendientes usa agregar_tarea. No crees nada que no te hayan pedido.":""}`;
   const turns=ch.turns.slice(-12);
   const input=[{role:"user",content:rules},...turns];
   const opts={signal:ch.ctl.signal,cache:false,modelTier:"quick",onText:({text})=>{ch.live=text;const el=document.getElementById("live");if(el){el.classList.remove("thinkrow","thinking");el.textContent=text;scrollChat()}else render()}};
@@ -7873,3 +7874,4 @@ function startData(){
   },e=>{dbErr(e);S.clientsLoaded=true;render()});
 }
 </script>
+<script src="loopi.js?v=1"></script>
