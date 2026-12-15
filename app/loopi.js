@@ -314,6 +314,16 @@ body:has(#apbar) #loopi{right:330px}
 #loopi .lp-say2{right:12px;bottom:148px}#loopi.lp-left .lp-say2{left:12px;right:auto}
 #loopi .lp-panel{bottom:160px}#loopi .lp-hello{bottom:158px}
 #loopi.lp-down .lp-panel,#loopi.lp-down .lp-hello{top:160px}
+#loopi .lp-menu{right:calc(100% + 12px);left:auto;bottom:4px;width:250px;padding:8px;gap:2px;border-radius:18px 18px 6px 18px;transform-origin:100% 100%}
+#loopi.lp-left .lp-menu{left:calc(100% + 12px);right:auto;border-radius:18px 18px 18px 6px;transform-origin:0 100%}
+#loopi.lp-down .lp-menu{bottom:auto;top:auto;bottom:4px}
+#loopi .lp-mt{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);padding:6px 10px 4px}
+#loopi .lp-menu button{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;font-size:13.5px;line-height:1.3;padding:9px 10px;border-radius:12px}
+#loopi .lp-menu button svg{flex:none;opacity:.45;transition:transform .25s var(--lp-ease),opacity .2s}
+#loopi .lp-menu button:hover{background:var(--inner,#f4f5f8);transform:none}#loopi .lp-menu button:hover svg{opacity:1;transform:translateX(2px);color:var(--lp-o)}
+#loopi .lp-menu .lp-mq{background:transparent;color:var(--lp-o);font-weight:600;margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:11px}
+#loopi .lp-menu .lp-mq:hover{background:var(--accent-soft,#fff0e4)}#loopi .lp-menu .lp-mq svg{opacity:1}
+#loopi .lp-say2{right:calc(100% + 10px);left:auto;bottom:56px}#loopi.lp-left .lp-say2{left:calc(100% + 10px);right:auto}
 @keyframes lpLive{0%{box-shadow:0 0 0 0 rgba(242,98,10,.6)}70%{box-shadow:0 0 0 8px rgba(242,98,10,0)}100%{box-shadow:0 0 0 0 rgba(242,98,10,0)}}
 @media (max-width:720px){#loopi .lp-fab{width:170px;height:122px}#loopi .lp-peek{height:108px}#loopi .lp-dock{height:42px}#loopi .lp-dock b{font-size:13px}}
 @media (max-width:720px){#loopi{right:14px;bottom:14px}body:has(#apbar) #loopi{right:14px;bottom:200px}#loopi .lp-fabbot{height:66px}#loopi[data-idle="work"] .lp-fabbot{height:60px}#loopi[data-idle="think"] .lp-fabbot{height:72px}#loopi[data-idle="eureka"] .lp-fabbot{height:78px}#loopi .lp-fab .lp-halo{width:34px}#loopi .lp-say2{display:none}
@@ -325,7 +335,7 @@ function build(){
   if(L.built)return;L.built=true;
   const st=document.createElement("style");st.id="loopi-css";st.textContent=CSS;document.head.appendChild(st);
   const r=document.createElement("div");r.id="loopi";r.className="lp-root";r.dataset.mood="joy";r.hidden=true;
-  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi"><span class="lp-peek"><span class="lp-fabin"><span class="lp-look">${HALO}<img class="lp-fabbot" src="${IMG.jump}" alt=""><span class="lp-fabcloud" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-fabburst" aria-hidden="true">${"<i></i>".repeat(6)}</span></span></span></span><span class="lp-dock"><i class="lp-live" aria-hidden="true"></i><b>¿Dudas? Pregúntame</b></span></button>
+  r.innerHTML=`<button class="lp-fab" type="button" aria-expanded="false" aria-controls="lp-panel" aria-label="Abrir la ayuda de Loopi" title="Clic para preguntar · arrastra para moverlo"><span class="lp-peek"><span class="lp-fabin"><span class="lp-look">${HALO}<img class="lp-fabbot" src="${IMG.jump}" alt=""><span class="lp-fabcloud" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-fabburst" aria-hidden="true">${"<i></i>".repeat(6)}</span></span></span></span><span class="lp-dock"><i class="lp-live" aria-hidden="true"></i><b>¿Dudas? Pregúntame</b></span></button>
    <button type="button" class="lp-say2" tabindex="-1"></button><div class="lp-menu" role="menu" hidden></div>
    <div class="lp-hello" hidden><button type="button" class="lp-hx" aria-label="Cerrar">×</button><b>Hola, soy Loopi.</b><span>Si no encuentras algo o no sabes para qué sirve una sección, pregúntame.</span></div>
    <section class="lp-panel" id="lp-panel" role="dialog" aria-label="Loopi, tu guía en Brandloop" hidden>
@@ -507,7 +517,8 @@ function interact(r){
 function land(r){r.classList.remove("lp-land");void r.offsetWidth;r.classList.add("lp-land");clearTimeout(L.landT);L.landT=setTimeout(()=>r.classList.remove("lp-land"),650)}
 function showMenu(){const r=document.getElementById("loopi");if(!r||L.open||L.drag)return;const m=r.querySelector(".lp-menu"),st=screenTopic();
   const rel=((st&&REL[st.v])||DEF_CHIPS).map(id=>T.find(t=>t.id===id)).filter(t=>t&&avail(t)).slice(0,2);
-  m.innerHTML=`<b>${st?"Estás en «"+E(st.t)+"»":"¿En qué te ayudo?"}</b>${st?`<button type="button" role="menuitem" data-m="topic" data-v="${E(st.id)}">¿Para qué sirve esta pantalla?</button>`:""}${rel.map(t=>`<button type="button" role="menuitem" data-m="topic" data-v="${E(t.id)}">${E(t.t)}</button>`).join("")}<button type="button" role="menuitem" class="lp-mq" data-m="ask">Pregúntame otra cosa</button><span class="lp-mh">Arrástrame para moverme</span>`;
+  const ar='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  m.innerHTML=`<span class="lp-mt">${st?"Estás en "+E(st.t):"¿En qué te ayudo?"}</span>${st?`<button type="button" role="menuitem" data-m="topic" data-v="${E(st.id)}"><span>¿Para qué sirve esta pantalla?</span>${ar}</button>`:""}${rel.map(t=>`<button type="button" role="menuitem" data-m="topic" data-v="${E(t.id)}"><span>${E(t.t)}</span>${ar}</button>`).join("")}<button type="button" role="menuitem" class="lp-mq" data-m="ask"><span>Pregúntame otra cosa</span>${ar}</button>`;
   L.menuOn=true;r.querySelector(".lp-say2").classList.remove("on");m.hidden=false;requestAnimationFrame(()=>m.classList.add("in"));setFab("jump")}
 function hideMenu(now){const r=document.getElementById("loopi");if(!r)return;const m=r.querySelector(".lp-menu");L.menuOn=false;m.classList.remove("in");if(now)m.hidden=true;else setTimeout(()=>{if(!L.menuOn)m.hidden=true},250)}
 function onView(){const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;if(L.view===v)return;const first=L.view==null;L.view=v;if(first||L.open||L.seen.has(v)||L.seen.size>=6)return;
