@@ -1773,7 +1773,7 @@ const GROUPS_ALL=[
   ["ads","Campañas","ads",[["campaigns","Campañas y eventos"],["mc","Masterclass"],["events","Eventos y gremiales"],["email","Email marketing"]]],
   ["brandg","Marca","brand",[["compass","Brújula de marca"],["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["docs","Documentos con la marca"],["prodstory","Historias por producto"],["web","Página web"],["people","Perfiles profesionales"]]],
   ["sales","Ventas","pipe",[["pipe","Pipeline"],["track","Indicadores"],["export","Documentos"]]],
-  ["ai","Equipo de IA","spark",[["office","Oficina de agentes"],["agents","Agentes"],["loop","Pregúntale"]]]
+  ["ai","Equipo de IA","spark",[["office","Oficina de agentes"],["loop","Pregúntale"]]]
 ];
 /* Social listening y Eye tracking tienen sus propias páginas: van en pestañas dentro de la página, no en el menú */
 const FAMS={escucha:[["escucha","Resumen"],["escMen","Menciones"],["escComp","Competencia"],["escAlert","Alertas"],["escCom","Comentarios"],["escInf","Informes"]],mirada:[["mirada","Resumen"],["mirPz","Piezas medidas"],["mirAB","Pruebas A/B"],["mirHist","Historial"],["mirRec","Recomendaciones"]]};
@@ -2047,7 +2047,7 @@ function bodyView(c){
     case "mirRec": return viewMirRec(c);
     case "geo": return (geoCtry(c)&&normC(geoCtry(c))===normC(geoMain(c))?iaBlock(c):"")+viewGeo(c);
     case "office": return viewOffice(c);
-    case "agents": return viewAgents(c);
+    case "agents": return viewOffice(c);
     case "loop": return viewLoop(c);
     case "cal": return viewCal(c);
     case "wish": return viewWish(c);
@@ -2937,7 +2937,7 @@ const inlineMd=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[dato p
 function agentsStrip(c){
   const up=Math.max(0,...S.trends.map(t=>t.updatedAt||0),...S.comps.map(t=>t.updatedAt||0),...S.events.map(t=>t.updatedAt||0));
   const av=[["trends","Tendencias"],["comp","Competencia"],["pipe","Eventos"],["posts","Contenido"]];
-  return `<button class="card strip d6" data-act="view" data-v="agents"><div style="text-align:left"><b>Agentes de IA trabajando</b><span class="s" style="display:block">4 agentes activos${up?" · última actualización "+esc(fmtTs(up)):""}</span></div>
+  return `<button class="card strip d6" data-act="view" data-v="office"><div style="text-align:left"><b>Agentes de IA trabajando</b><span class="s" style="display:block">4 agentes activos${up?" · última actualización "+esc(fmtTs(up)):""}</span></div>
    <span class="avs">${av.map(([i,l])=>`<span class="av" title="${l}">${ic(i)}</span>`).join("")}</span><span class="more" aria-hidden="true">•••</span></button>`;
 }
 function activityCard(c,k){
