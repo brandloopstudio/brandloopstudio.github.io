@@ -156,7 +156,7 @@ function mirList(c){const mf=curMF();
    .sort((x,y)=>(x.a?0:1)-(y.a?0:1)||String(y.p.date||"").localeCompare(String(x.p.date||"")))}
 function heatData(it,lado){const R=(it.a&&it.a[lado])||(it.a&&it.a.a)||{};const L=it.L||{};const sh={};(L.reparto||[]).forEach(r=>sh[r.rol]=(lado==="b"&&r.despues!=null?r.despues:r.antes)||0);
   const box=Object.assign({},R.box||{});(R.el||[]).forEach(e=>{if(!box[e.rol])box[e.rol]=e.caja});
-  return {w:R.w||1080,h:R.h||1350,fx:R.fx||[],box,sh,ord:(L.orden||[]).map(o=>o.rol)}}
+  return {w:R.w||1080,h:R.h||1350,fx:R.fx||[],box,sh,ord:(L.orden||[]).map(o=>o.rol),m:R.mapa&&R.mapa.d?R.mapa:null}}
 function heatCanvas(it,lado){if(!it.a)return "";return `<canvas class="so-heat" data-heat="${E(JSON.stringify(heatData(it,lado)))}" aria-hidden="true"></canvas>`}
 function orderSvg(it,lado){const H=heatData(it,lado);const P0=H.ord.map(r=>{const b=H.box[r];return b?[b[0]+b[2]/2,b[1]+b[3]/2]:null}).filter(Boolean);
   const P=P0.length>=2?P0:H.fx.slice(0,5);if(!P.length)return "";const r=34;
@@ -164,8 +164,8 @@ function orderSvg(it,lado){const H=heatData(it,lado);const P0=H.ord.map(r=>{cons
 function paintHeat(cv){if(cv.dataset.done===cv.dataset.heat)return;let H;try{H=JSON.parse(cv.dataset.heat)}catch(e){return}
   const k=10,w=Math.round(H.w/k),h=Math.round(H.h/k);const o=document.createElement("canvas");o.width=w;o.height=h;const x=o.getContext("2d");x.globalCompositeOperation="lighter";
   const blob=(cx,cy,rad,a)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,rad);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.beginPath();x.arc(cx,cy,rad,0,7);x.fill()};
-  Object.keys(H.box).forEach(r=>{const b=H.box[r],s=(H.sh[r]||8)/100;const n=Math.max(2,Math.round(b[2]*b[3]/60000));for(let i=0;i<n;i++){const t=(i+.5)/n;blob((b[0]+b[2]*(.15+.7*((t*7.3)%1)))/k,(b[1]+b[3]*(.3+.4*((t*3.1)%1)))/k,Math.max(5,Math.min(b[2],b[3])/k*.42),Math.min(.4,s*1.3)/Math.sqrt(n))}});
-  H.fx.forEach((f,i)=>blob(f[0]/k,f[1]/k,9,Math.max(.1,.38-i*.025)));
+  if(H.m){/* mapa real del modelo de atención (UNISAL): se pinta tal cual sobre la pieza */const sm=document.createElement("canvas");sm.width=H.m.w;sm.height=H.m.h;const sx=sm.getContext("2d");const id=sx.createImageData(H.m.w,H.m.h);const raw=atob(H.m.d);for(let i=0;i<raw.length;i++){id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=255;id.data[i*4+3]=Math.round(Math.sqrt(raw.charCodeAt(i)/255)*255)}/* raíz: deja ver también las zonas que reciben pocas miradas */sx.putImageData(id,0,0);x.globalCompositeOperation="source-over";x.imageSmoothingEnabled=true;x.drawImage(sm,0,0,w,h)}else{Object.keys(H.box).forEach(r=>{const b=H.box[r],s=(H.sh[r]||8)/100;const n=Math.max(2,Math.round(b[2]*b[3]/60000));for(let i=0;i<n;i++){const t=(i+.5)/n;blob((b[0]+b[2]*(.15+.7*((t*7.3)%1)))/k,(b[1]+b[3]*(.3+.4*((t*3.1)%1)))/k,Math.max(5,Math.min(b[2],b[3])/k*.42),Math.min(.4,s*1.3)/Math.sqrt(n))}});
+  H.fx.forEach((f,i)=>blob(f[0]/k,f[1]/k,9,Math.max(.1,.38-i*.025)));}
   const d=x.getImageData(0,0,w,h),D=d.data;let mx=1;for(let i=0;i<D.length;i+=4)mx=Math.max(mx,D[i+3]);
   const ramp=t=>t<.4?[40+t/.4*210,170+t/.4*40,90-t/.4*50]:t<.75?[250,210-(t-.4)/.35*110,40-(t-.4)/.35*20]:[250-(t-.75)/.25*40,100-(t-.75)/.25*65,20+(t-.75)/.25*10];
   for(let i=0;i<D.length;i+=4){const t=D[i+3]/mx;if(t<.12){D[i+3]=0;continue}const c2=ramp(t);D[i]=c2[0];D[i+1]=c2[1];D[i+2]=c2[2];D[i+3]=Math.round(Math.min(.78,Math.pow(t,.75)*.85)*255)}

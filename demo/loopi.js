@@ -118,6 +118,11 @@ function find(text){const q=toks(text),qn=nrm(text);if(!q.length)return [];retur
 /* ---------- dónde está cada cosa (según el menú que ve esta persona) ---------- */
 function where(v){if(!v||typeof navG!=="function")return null;const G=navG();for(const g of G)for(const [k,l] of g[3]){if(k===v)return {g:g[1],l,ok:true}}
   if(typeof GROUPS_ALL!=="undefined")for(const g of GROUPS_ALL)for(const [k,l] of g[3]){if(k===v)return {g:g[1],l,ok:false}}
+  /* pestañas dentro de una página (Social listening, Eye tracking): la ruta es la página del menú › la pestaña */
+  if(typeof FAM!=="undefined"&&typeof FAMS!=="undefined"&&FAM[v]&&FAM[v]!==v){const p=where(FAM[v]),tab=(FAMS[FAM[v]].find(([k])=>k===v)||[])[1];
+    if(p){const off=(typeof viewOn==="function"&&!viewOn(v))||(typeof OFF!=="undefined"&&OFF.has&&OFF.has(v));return {g:p.g,l:p.l+(tab?" › "+tab:""),ok:p.ok&&!off}}}
+  /* tendencias en redes: misma página de Tendencias, pestaña de redes */
+  if(/^trends:/.test(v)&&v!=="trends:sector"){const p=where("trends:sector");if(p)return {g:p.g,l:p.l+" › "+(v==="trends:social"?"En redes":v.split(":")[1]),ok:p.ok}}
   if(v==="access")return {g:"Menú",l:"Usuarios y accesos",ok:true};if(v==="intake")return {g:"Menú",l:"Clientes nuevos",ok:true};return null}
 const crumb=w=>w.g===w.l||w.g==="Menú"?`Menú › ${w.l}`:`Menú › ${w.g} › ${w.l}`;
 function screenTopic(){const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;return T.find(t=>t.v===v&&avail(t)&&!/^¿/.test(t.t))||null}

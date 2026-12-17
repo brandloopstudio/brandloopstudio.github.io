@@ -4,7 +4,7 @@
    window.BL_DEMO_SEED() devuelve {path: data} con la misma forma que la tabla "docs" de la app real. */
 (function(){
 "use strict";
-var DEMO_V="2026-12-15zr3";
+var DEMO_V="2026-12-17gh1";
 var PASS="brandloop-demo";
 var ITERS=120000;
 
@@ -246,6 +246,7 @@ function mirada(k){
 function addCol(D,base,obj){for(var id in obj)D[base+"/"+id]=obj[id]}
 
 /* ---------- ajustes de marcas reales (Zero Risk): sin precios ni correos inventados en su dominio ---------- */
+
 var OVER={"zero-risk":function(D,C,b){
   D[C+"/docs/contact"]={email:"correo@ejemplo.com",whatsapp:"502 5555 0000",note:"Datos de contacto de ejemplo"};
   D[C+"/docs/quote"]={to:"Correduría de ejemplo",contact:"Héctor Gálvez",number:"COT-"+M0.replace("-","")+"-001",date:ymd(now),validity:15,currency:"GTQ",iva:true,
@@ -421,10 +422,11 @@ async function vault(D,cids){
 
 window.BL_DEMO_SEED=async function(){
   var D={};
-  BRANDS.forEach(function(b,i){brandData(D,b,i)});
-  D["config/office"]={on:BRANDS.map(function(b){return b.id}),ua:ago(30)};
+  var BB=BRANDS.concat(window.BL_EXTRA_BRANDS||[]);
+  BB.forEach(function(b,i){if(b.seed)b.seed(D,b,i,{clientDoc:clientDoc});else brandData(D,b,i)});
+  D["config/office"]={on:BB.map(function(b){return b.id}),ua:ago(30)};
   D["config/besttimes"]={Instagram:{days:["Martes","Miércoles","Jueves"],slots:["11-13","19-21"],b2b:"Martes 10:00",avoid:"Domingo temprano",source:"Datos de ejemplo"},Facebook:{days:["Miércoles","Viernes"],slots:["12-14","18-20"],source:"Datos de ejemplo"},LinkedIn:{days:["Martes","Miércoles"],slots:["8-10","12-13"],source:"Datos de ejemplo"},TikTok:{days:["Jueves","Sábado"],slots:["19-22"],source:"Datos de ejemplo"},general:"Horarios de ejemplo para Centroamérica."};
-  await vault(D,BRANDS.map(function(b){return b.id}));
+  await vault(D,BB.map(function(b){return b.id}));
   return D;
 };
 window.BL_DEMO_V=DEMO_V;

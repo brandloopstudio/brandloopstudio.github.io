@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const a=readFileSync(new URL("../app/index.html",import.meta.url),"utf8");
-const s=a.indexOf("/* ---------- Escucha social (función bl-escucha"),e=a.indexOf("/* lo que lee Sofía cuando se le encarga algo");
+const s=[a.indexOf("/* ---------- Social listening (función bl-escucha"),a.indexOf("/* ---------- Escucha social (función bl-escucha")].find(i=>i>=0)??-1,e=a.indexOf("/* lo que lee Sofía cuando se le encarga algo");
 const block=a.slice(s,e);
 const soc=a.slice(a.indexOf("const SOC_ICO="),a.indexOf("\n",a.indexOf("const SOC_ICO=")));
 const pre=`const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
