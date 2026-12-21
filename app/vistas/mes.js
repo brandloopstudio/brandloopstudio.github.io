@@ -18,7 +18,7 @@ const TYPEL={stand:"Evento con stand",networking:"Networking",premio:"Premiació
 function css(){if(document.getElementById("blm-css"))return;const st=document.createElement("style");st.id="blm-css";st.textContent=`
 .blm{position:fixed;inset:0;z-index:420;color:#f6f2ee;background:#0b0a0a;font-family:"Plus Jakarta Sans","Figtree",system-ui,sans-serif;overflow:hidden auto;isolation:isolate;opacity:0;transition:opacity .45s cubic-bezier(.22,1,.36,1)}
 .blm.on{opacity:1}.blm.off{opacity:0;transition-duration:.3s}
-.blm *{box-sizing:border-box}
+.blm *{box-sizing:border-box}.blm-res{text-align:left}
 .blm-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(60% 55% at 50% 38%,rgba(255,122,26,.20),transparent 70%),radial-gradient(40% 40% at 85% 0%,rgba(255,176,87,.10),transparent 70%),#0b0a0a}
 .blm-bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;
@@ -206,7 +206,7 @@ function showRes(st,data){
  const objs=has?plan.objectives.slice(0,4):[];
  const prevCard=prev?`<div class="blm-card blm-r" style="--dl:.18s"><p class="blm-k">${I.check} Así cerró ${E(pn)}</p>
    <div class="blm-big"><strong>${prev.ok} de ${prev.n}</strong><span>objetivos cumplidos</span></div>
-   <div class="blm-bar"><i style="--v:${(prev.avg/100).toFixed(2)}"></i></div>
+   <div class="blm-bar"><i style="--v:${(prev.ok/prev.n).toFixed(2)}"></i></div>
    <p class="blm-p">${prev.avg?`Avance promedio de ${prev.avg} %. Lo que funcionó se repite este mes y lo que no, se ajusta.`:`Nadie anotó el avance de los objetivos. Este mes, medirlo es lo que permite saber qué funcionó.`}</p></div>`
   :`<div class="blm-card blm-r" style="--dl:.18s"><p class="blm-k">${I.check} Así cerró ${E(pn)}</p><p class="blm-p">${E(cap(pn))} no tuvo plan con objetivos, así que no hay con qué comparar. Desde ${E(mn)}, cada mes se mide contra su meta.</p></div>`;
  const roadCard=road.length?`<div class="blm-card blm-r" style="--dl:.26s"><p class="blm-k">${I.map} Del plan del año, en ${E(mn)}</p><ul class="blm-road">${road.slice(0,3).map(r=>`<li><span>${E(r.title)}${r.type?`<small>${E(TYPEL[r.type]||r.type)}</small>`:""}</span></li>`).join("")}</ul></div>`:"";
