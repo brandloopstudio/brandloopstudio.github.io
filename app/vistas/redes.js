@@ -17,7 +17,7 @@ const LOGO={
 };
 /* colores reales de cada red; "hi" es el tono que brilla sobre fondo oscuro */
 const NET={
-  ig:{name:"Instagram",col:"#d62976",hi:"#ff4f9a",gr:"linear-gradient(120deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#d62976,#fa7e1e)"},
+  ig:{name:"Instagram",col:"#d62976",hi:"#ff4f9a",gr:"linear-gradient(120deg,#fcaf45,#fa7e1e,#f05a4f,#e1306c,#d62976,#e1306c,#f05a4f,#fa7e1e)"},
   fb:{name:"Facebook",col:"#1877f2",hi:"#4d9bff",gr:"linear-gradient(120deg,#0a4fd6,#1877f2,#42a5ff,#1877f2,#0a4fd6)"},
   li:{name:"LinkedIn",col:"#0a66c2",hi:"#3d97e8",gr:"linear-gradient(120deg,#004182,#0a66c2,#3d97e8,#0a66c2,#004182)"},
   tt:{name:"TikTok",col:"#fe2c55",hi:"#25f4ee",gr:"linear-gradient(120deg,#25f4ee,#0b0b0f 30%,#0b0b0f 70%,#fe2c55,#0b0b0f,#25f4ee)"}
