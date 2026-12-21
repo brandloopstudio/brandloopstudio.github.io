@@ -1600,7 +1600,13 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 .bl-dial:focus-visible{outline:2px solid var(--accent)}
 .bl-dial.drag{cursor:grabbing}
 .bl-dial .disc{position:absolute;border-radius:50%;background-color:var(--dl-disc);background-image:radial-gradient(circle at 28% 50%,transparent 42%,rgba(0,0,0,.12));box-shadow:0 24px 70px rgba(0,0,0,.16);transition:background-color 640ms cubic-bezier(.77,0,.175,1),box-shadow 640ms cubic-bezier(.77,0,.175,1)}
-.bl-dial .disc.tinted{box-shadow:0 24px 80px color-mix(in srgb,var(--dcol,#000) 45%,transparent)}
+.bl-dial .disc{overflow:hidden;isolation:isolate}
+.bl-dial .disc.tinted{box-shadow:0 24px 90px color-mix(in srgb,var(--dcol,#000) 50%,transparent)}
+.bl-dial .disc .gl{position:absolute;inset:0;border-radius:50%;background-size:280% 280%;opacity:0;transition:opacity 700ms cubic-bezier(.77,0,.175,1);z-index:-1}
+.bl-dial .disc .gl.on{opacity:1}
+.bl-dial .disc .gl::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 26% 40%,rgba(255,255,255,.22),transparent 45%),radial-gradient(circle at 30% 50%,transparent 50%,rgba(0,0,0,.18))}
+@media (prefers-reduced-motion:no-preference){.bl-dial .disc .gl{animation:blgflow 6s ease-in-out infinite alternate}}
+@keyframes blgflow{0%{background-position:0% 30%}50%{background-position:70% 60%}100%{background-position:100% 40%}}
 .bl-dial .dic{position:absolute;display:grid;place-items:center;pointer-events:none;z-index:1}
 .bl-dial .dic>span{display:grid;place-items:center;width:100%;height:100%;animation:blic 560ms cubic-bezier(.23,1,.32,1) both}
 .bl-dial .dic img{max-width:62%;max-height:48%;object-fit:contain}
@@ -2097,8 +2103,9 @@ function blTgAnim(t,to,D){
 const DIAL_STEP=21;
 const DIALS={
   auto:{label:"Loop trabaja en",opts:()=>AUTO_LEVELS.map(([k,l,d],i)=>({k,l,d,hue:["var(--ok)","var(--warn)","var(--accent)"][i]})),set:o=>{S.tourAuto=o.k}},
-  marca:{label:"Estás trabajando en",opts:()=>dialClients().map(k=>{const col=brandPal(k)[0].hex,dark=onColor(col)!=="#160d07",lf=logoFor(k,dark);
-      return {k:k.id,l:k.name,d:k.industry||"",hue:col,col,ic:lf?`<img src="${esc(lf.url)}" alt="" style="${lf.f?"filter:"+lf.f:""}">`:`<span class="ini" style="color:${dark?"#fff":"#160d07"}">${esc(initials(k))}</span>`}}),
+  marca:{label:"Estás trabajando en",opts:()=>dialClients().map(k=>{const hx=brandPal(k).map(x=>x.hex).filter(h=>/^#[0-9a-f]{6}$/i.test(h)),col=hx[0]||"#ff7a1a",dark=onColor(col)!=="#160d07",lf=logoFor(k,dark);
+      const gr=hx.length>1?`linear-gradient(120deg,${hx.slice(0,4).join(",")},${col})`:`linear-gradient(120deg,color-mix(in srgb,${col} 72%,#000),${col},color-mix(in srgb,${col} 62%,#fff),${col},color-mix(in srgb,${col} 72%,#000))`;
+      return {k:k.id,l:k.name,d:k.industry||"",hue:col,col,gr,ic:lf?`<img src="${esc(lf.url)}" alt="" style="${lf.f?"filter:"+lf.f:""}">`:`<span class="ini" style="color:${dark?"#fff":"#160d07"}">${esc(initials(k))}</span>`}}),
     set:o=>{if(S.dialSheet)S.dialSheet.pick=o.k;const g=document.getElementById("bl-dial-go");if(g)g.textContent="Abrir "+o.l},commit:()=>A.dialCommit()},
   fmt:{label:"La pieza se arma como",opts:()=>Object.entries(LAYOUTS).map(([k,l])=>({k,l,d:""})),
     set:o=>{const d=S.dialSheet;if(!d)return;d.pick=o.k;const p=S.posts.find(x=>x.id===d.id);if(p){p.layout=o.k;drawPreviews()}},commit:()=>A.dialCommit()}
@@ -2157,7 +2164,8 @@ function dialLayout(el){
 }
 function dialPaint(el,cur,first){
   const ring=el.querySelector(".ring"),o=(DIALS[el.dataset.dial].opts()||[])[cur]||{},disc=el.querySelector(".disc"),dic=el.querySelector(".dic");
-  disc.style.backgroundColor=o.col||"";disc.classList.toggle("tinted",!!o.col);if(o.col)disc.style.setProperty("--dcol",o.col);
+  disc.classList.toggle("tinted",!!o.col);if(o.col)disc.style.setProperty("--dcol",o.col);
+  {const gr=o.gr||"",olds=[...disc.querySelectorAll(".gl")];if(disc.dataset.gr!==gr){if(gr){const gl=document.createElement("i");gl.className="gl";gl.style.backgroundImage=gr;disc.append(gl);gl.offsetWidth;gl.classList.add("on")}olds.forEach(x=>{x.classList.remove("on");setTimeout(()=>x.remove(),760)});disc.dataset.gr=gr}}
   if(dic&&dic.dataset.k!==String(o.k)){dic.dataset.k=String(o.k);dic.innerHTML=o.ic?`<span>${o.ic}</span>`:""}ring.style.transform=`rotate(${cur*DIAL_STEP}deg)`;
   if(!first&&!matchMedia("(prefers-reduced-motion: reduce)").matches){ring.classList.add("moving");clearTimeout(el._mv);el._mv=setTimeout(()=>ring.classList.remove("moving"),520)}
   el.querySelectorAll(".it").forEach((it,i)=>{const d=Math.abs(i-cur),hid=d*DIAL_STEP>100,b=it.firstElementChild;it.classList.toggle("on",i===cur);b.setAttribute("aria-selected",i===cur);b.style.opacity=hid?0:Math.max(.35,1-d*.16);b.style.pointerEvents=hid?"none":""});
