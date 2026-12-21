@@ -83,7 +83,7 @@ function delta(cur,prev,kind){if(cur==null||prev==null||!isFinite(cur)||!isFinit
   const d=(cur-prev)/prev;if(Math.abs(d)<0.005)return `<span class="rd-d eq">igual que los 30 días anteriores</span>`;
   return `<span class="rd-d ${d>0?"up":"dn"}">${d>0?"▲":"▼"} ${Math.round(Math.abs(d)*100)} % <em>vs. 30 días anteriores</em></span>`}
 const tile=(t,i)=>`<article class="rd-k${t.big?" big":""}" style="animation-delay:${60+i*35}ms"><span class="rd-kl">${E(t.l)}</span><b class="rd-kv">${t.v}</b>${t.sub?`<span class="rd-ks">${t.sub}</span>`:""}${t.d||""}${t.sp||""}<p class="rd-kw">${E(t.w)}</p></article>`;
-function group(title,tiles,i0){tiles=tiles.filter(Boolean);if(!tiles.length)return "";return `<section class="rd-g"><h3>${E(title)}</h3><div class="rd-kg">${tiles.map((t,i)=>tile(t,i0+i)).join("")}</div></section>`}
+function group(title,tiles,i0,lead){tiles=tiles.filter(Boolean);if(!tiles.length&&!lead)return "";return `<section class="rd-g"><h3>${E(title)}</h3>${lead||""}<div class="rd-kg">${tiles.map((t,i)=>tile(t,i0+i)).join("")}</div></section>`}
 function kpis(n,s){
   const C=agg(n,win(n,0,30)),P=agg(n,win(n,30,60)),W=weekly(n);
   const seenL=n==="ig"?"alcanzados":"impresiones";
@@ -154,6 +154,33 @@ function topTable(n){const L=win(n,0,30).slice().sort((a,b)=>interOf(n,b)-interO
   return `<ol class="rd-top">${L.map((x,i)=>{const s=seenOf(n,x),e=s?interOf(n,x)/s:null;const t=String(x.text||"Sin texto").slice(0,140);
     return `<li><button type="button" class="rd-trow" aria-expanded="false"><span class="rk">${i+1}</span><div class="tx"><b>${E(t)}</b><span>${E(fd(x.date))}${typeName(x.type)?" · "+E(typeName(x.type)):""}</span></div><div class="nm"><b>${nf(s)}</b><span>${n==="ig"?"alcanzados":"impresiones"}</span></div><div class="nm"><b>${nf(interOf(n,x))}</b><span>interacciones</span></div><div class="nm hi"><b>${p1(e)}</b><span>tasa</span></div></button>
       <div class="rd-tb">${br(x).map(([l,v])=>`<div><b>${nf(v)}</b><span>${E(l)}</span></div>`).join("")}${x.url?`<a href="${E(x.url)}" target="_blank" rel="noopener">Ver publicación</a>`:""}</div></li>`}).join("")}</ol>`}
+/* ---------- tasa de interacción: medidor, de qué está hecha y cómo va ---------- */
+function erCard(n,W){const C=agg(n,win(n,0,30)),P=agg(n,win(n,30,60));if(C.er==null)return "";
+  const ws=W.map(x=>x.er).filter(x=>x!=null),top=Math.max(C.er,P.er||0,...ws,0.0001)*1.25;
+  const step=top>.2?.05:top>.08?.02:.01,mx=Math.ceil(top/step)*step,f=Math.min(1,C.er/mx),fp=P.er!=null?Math.min(1,P.er/mx):null;
+  const R=78,cx=100,cy=100,a0=135,sw=270,pt=t=>{const a=(a0+sw*t)*Math.PI/180;return [(cx+R*Math.cos(a)).toFixed(1),(cy+R*Math.sin(a)).toFixed(1)]};
+  const arc=t=>{const [x0,y0]=pt(0),[x1,y1]=pt(t);return `M${x0} ${y0}A${R} ${R} 0 ${sw*t>180?1:0} 1 ${x1} ${y1}`};
+  const d=P.er!=null?(C.er-P.er)*100:null;
+  const parts=(n==="ig"?[["Me gusta",C.likes,"#ff7aa8"],["Comentarios",C.comments,"#ffb347"],["Guardados",C.saves,"#7ee0c3"],["Compartidos",C.shares,"#8fb6ff"]]
+    :[[n==="fb"?"Reacciones":"Me gusta",C.likes,"#8fb6ff"],["Comentarios",C.comments,"#ffb347"],["Compartidos",C.shares,"#7ee0c3"],["Clics",C.clicks,"#ff7aa8"]]).filter(p=>p[1]>0);
+  const tot=parts.reduce((a,p)=>a+p[1],0)||1,lead=parts.slice().sort((a,b)=>b[1]-a[1])[0];
+  const per100=Math.round(C.er*100),who=n==="ig"?"personas que vieron las publicaciones":"veces que aparecieron las publicaciones";
+  const best=win(n,0,30).filter(x=>seenOf(n,x)>0).sort((a,b)=>interOf(n,b)/seenOf(n,b)-interOf(n,a)/seenOf(n,a))[0];
+  const wl=W.map(x=>x.er);
+  return `<article class="rd-er" style="--f:${f.toFixed(3)}">
+    <div class="rd-erg"><svg viewBox="0 0 200 170" role="img" aria-label="${E("Tasa de interacción "+p1(C.er)+(P.er!=null?", antes "+p1(P.er):""))}">
+      <defs><linearGradient id="rdeg-${n}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--nc);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--nc)"/></linearGradient></defs>
+      <path d="${arc(1)}" class="bg"/>${[0,.25,.5,.75,1].map(t=>{const a=(a0+sw*t)*Math.PI/180;return `<line x1="${(cx+(R-14)*Math.cos(a)).toFixed(1)}" y1="${(cy+(R-14)*Math.sin(a)).toFixed(1)}" x2="${(cx+(R-9)*Math.cos(a)).toFixed(1)}" y2="${(cy+(R-9)*Math.sin(a)).toFixed(1)}" class="tk"/>`}).join("")}
+      <path d="${arc(1)}" class="val" stroke="url(#rdeg-${n})" pathLength="1" style="stroke-dasharray:${f.toFixed(3)} 1"/>
+      ${fp!=null?(()=>{const [x,y]=pt(fp);return `<circle cx="${x}" cy="${y}" r="4.5" class="prev"><title>${E("30 días anteriores: "+p1(P.er))}</title></circle>`})():""}
+      <text x="${pt(0)[0]}" y="${+pt(0)[1]+18}" class="sc" text-anchor="middle">0 %</text><text x="${pt(1)[0]}" y="${+pt(1)[1]+18}" class="sc" text-anchor="middle">${(mx*100).toFixed(0)} %</text></svg>
+      <div class="rd-erv"><b>${p1(C.er)}</b>${d==null?`<span class="eq">sin mes anterior</span>`:`<span class="${Math.abs(d)<.05?"eq":d>0?"up":"dn"}">${Math.abs(d)<.05?"igual":(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(1)+" pts"}</span><em>antes ${p1(P.er)}</em>`}</div></div>
+    <div class="rd-erb"><h4>Tasa de interacción</h4><p class="rd-erl">De cada 100 ${who}, ${n==="ig"?`<b>${per100}</b> ${per100===1?"interactuó":"interactuaron"}`:`hubo <b>${per100}</b> ${per100===1?"interacción":"interacciones"}`}${lead?`, la mayoría ${n==="ig"?"con":"fueron"} <b>${E(lead[0].toLowerCase())}</b> (${Math.round(lead[1]/tot*100)} %)`:""}.</p>
+      ${parts.length?`<div class="rd-ers" role="img" aria-label="${E(parts.map(p=>p[0]+" "+Math.round(p[1]/tot*100)+" %").join(", "))}">${parts.map(p=>`<i style="flex:${p[1]};background:${p[2]}" data-tip="${E(`<b>${p[0]}</b>${nf(p[1])} en 30 días<br>${Math.round(p[1]/tot*100)} % de las interacciones<br>${(p[1]/(C.seen||1)*100).toFixed(2)} por cada 100 ${n==="ig"?"alcanzados":"impresiones"}`)}"></i>`).join("")}</div>
+      <ul class="rd-erk">${parts.map(p=>`<li><i style="background:${p[2]}"></i><span>${E(p[0])}</span><b>${nf(p[1])}</b><em>${Math.round(p[1]/tot*100)} %</em></li>`).join("")}</ul>`:""}
+      ${best?`<p class="rd-erx">La publicación con mejor tasa del mes: <b>${E(String(best.text||"Sin texto").slice(0,70))}</b> · ${p1(interOf(n,best)/seenOf(n,best))}</p>`:""}</div>
+    <div class="rd-ert"><span class="rd-kl">Semana a semana</span>${spark(wl,"p").replace('class="rd-spw"','class="rd-spw big"')}<div class="rd-trx"><span>${E(wkLab(0,W.length))}</span><span>${E(wkLab(W.length-1,W.length))}</span></div></div>
+    <p class="rd-kw">Se calcula como interacciones ÷ ${n==="ig"?"personas alcanzadas":"impresiones"} de las publicaciones de los últimos 30 días. Las interacciones son ${n==="ig"?"me gusta, comentarios, guardados y compartidos":"reacciones, comentarios, compartidos y clics"}.</p></article>`}
 const NOSHARE={ig:"Instagram no comparte clics por publicación.",fb:"Facebook no comparte cuántas veces guardan una publicación.",li:"LinkedIn no comparte las apariciones en búsquedas ni los guardados.",tt:""};
 function emptyHTML(c,n){const N=NET[n];
   return `<div class="rd-empty"><span class="rd-chip"><i class="gl" style="background-image:${N.gr}"></i>${LOGO[n]}</span>
@@ -198,7 +225,7 @@ function outHTML(c,n){if(!hasData(n))return "";
   const s=sumOf(n)||{},K=kpis(n,s);
   const wc=weekChart(n,K.W),ds=dayStrip(n),mx=mixBars(n),tt=topTable(n);
   return `<div class="rd-dh"><h2>Detalle de ${E(NET[n].name)}</h2><button type="button" class="rd-exp" data-act="rdExplain" aria-pressed="${expOn()}"><span class="sw"><i></i></span>Explicar cada dato</button></div>
-   ${group("Audiencia",K.aud,0)}${group("Alcance",K.alc,4)}${group("Interacción",K.int,8)}${group("Publicación",K.pub,14)}
+   ${group("Audiencia",K.aud,0)}${group("Alcance",K.alc,4)}${group("Interacción",K.int.filter(t=>t.l!=="Tasa de interacción"),8,erCard(n,K.W))}${group("Publicación",K.pub,14)}
    ${wc?`<section class="rd-cock rd-pn"><div class="rd-ph"><h3>Semana a semana</h3><p>Últimas 12 semanas. Pasa el cursor o toca una semana para ver el detalle.</p></div>${wc}</section>`:""}
    ${ds||mx?`<div class="rd-two">${ds?`<section class="rd-cock rd-pn"><div class="rd-ph"><h3>Interacción por día</h3><p>Últimos 90 días. Más brillo, mejor respuesta.</p></div>${ds}</section>`:""}${mx?`<section class="rd-cock rd-pn"><div class="rd-ph"><h3>Mezcla de formatos</h3><p>Últimos 90 días.</p></div>${mx}</section>`:""}</div>`:""}
    ${tt?`<section class="rd-cock rd-pn"><div class="rd-ph"><h3>Las 5 publicaciones con más interacción</h3><p>Últimos 30 días.</p></div>${tt}</section>`:""}
@@ -296,6 +323,34 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-pick::before,.rd-sumw::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 55% at 100% 40%,color-mix(in srgb,var(--hue) 34%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%;transition:background 600ms}
 .rd-sumw::before{background:radial-gradient(50% 70% at 0% 0%,color-mix(in srgb,var(--nc) 22%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%}
 .rd-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.rd-er{display:grid;grid-template-columns:220px minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;padding:20px;border-radius:24px;background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--nc) 20%,var(--ck)),var(--ck) 65%);color:var(--ckt);position:relative;overflow:hidden;isolation:isolate;box-shadow:0 14px 40px rgba(0,0,0,.16);border:1px solid color-mix(in srgb,var(--nc) 30%,var(--ckl))}
+.rd-out[data-st="ok"] .rd-er{animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
+.rd-erg{position:relative}
+.rd-erg svg{width:100%;height:auto;display:block;overflow:visible}
+.rd-erg .bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:14;stroke-linecap:round}
+.rd-erg .val{fill:none;stroke-width:14;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--nc));animation:rderg 1200ms 150ms cubic-bezier(.23,1,.32,1) both}
+@keyframes rderg{from{stroke-dasharray:0 1}}
+.rd-erg .tk{stroke:rgba(255,255,255,.25);stroke-width:1.5}
+.rd-erg .prev{fill:var(--ck);stroke:#fff;stroke-width:2}
+.rd-erg .sc{fill:var(--ckm);font:11px var(--body)}
+.rd-erv{position:absolute;left:0;right:0;top:36%;display:grid;justify-items:center;gap:2px;text-align:center}
+.rd-erv b{font:700 34px/1 var(--display);letter-spacing:-.02em;color:#fff;text-shadow:0 0 24px color-mix(in srgb,var(--nc) 50%,transparent);font-variant-numeric:tabular-nums}
+.rd-erv span{font-size:12.5px;font-weight:700}.rd-erv span.up{color:#3ddc84}.rd-erv span.dn{color:#ff6b6b}.rd-erv span.eq{color:var(--ckm)}
+.rd-erv em{font-style:normal;font-size:11.5px;color:var(--ckm)}
+.rd-erb{display:grid;gap:10px;min-width:0}
+.rd-erb h4{margin:0;font-size:17px;color:#fff}
+.rd-erl{margin:0;font-size:14.5px;line-height:1.5;color:#d8dce3}.rd-erl b{color:#fff}
+.rd-ers{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;background:rgba(255,255,255,.05)}
+.rd-ers i{min-width:4px;cursor:pointer;transform-origin:left;animation:rdbar 900ms cubic-bezier(.23,1,.32,1) both;transition:filter 200ms}.rd-ers i:hover{filter:brightness(1.3)}
+.rd-erk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.rd-erk li{display:flex;align-items:center;gap:8px;font-size:13px;color:#c3c8d1}.rd-erk li i{width:9px;height:9px;border-radius:3px;flex:none}.rd-erk li b{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}.rd-erk li em{font-style:normal;color:var(--ckm);width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.rd-erx{margin:0;font-size:12.5px;color:var(--ckm);line-height:1.45}.rd-erx b{color:#e3e6ec;font-weight:600}
+.rd-ert{display:grid;gap:6px;min-width:0}
+.rd-spw.big .rd-sp{height:90px}
+.rd-trx{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ckm)}
+.rd-er .rd-kw{grid-column:1/-1;margin:0}
+@media (max-width:1180px){.rd-er{grid-template-columns:200px minmax(0,1fr)}.rd-ert{grid-column:1/-1}}
+@media (max-width:640px){.rd-er{grid-template-columns:minmax(0,1fr)}.rd-erg{max-width:240px;justify-self:center;width:100%}}
 .rd-dwrap{position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .rd-dwrap.drag{cursor:grabbing}.rd-dwrap.drag .rd-ri{transition:none}
 .rd-tip{position:fixed;z-index:200;pointer-events:none;min-width:170px;max-width:280px;padding:10px 12px;border-radius:14px;background:rgba(14,16,22,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.45);color:#e8ebf0;font:13px/1.45 var(--body);opacity:0;transform:translateY(4px);transition:opacity 160ms ease-out,transform 160ms ease-out;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -515,6 +570,6 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 @media (max-width:1080px){.rd-lay{grid-template-columns:minmax(0,1fr)}.rd-pick{position:static}.rd-wrap .rd-pick .bl-dial[data-dial="red"]{height:380px}.rd-two{grid-template-columns:minmax(0,1fr)}.rd-ag{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1320px){.rd-big{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.rd-big{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-ag{grid-template-columns:minmax(0,1fr)}.rd-trow{grid-template-columns:28px minmax(0,1fr) 74px}.rd-tb{padding-left:12px!important}.rd-top .nm:not(.hi){display:none}.rd-ld-orb{transform:scale(.85)}.rd-mr,.rd-mh{grid-template-columns:minmax(70px,1fr) minmax(0,1.4fr) 40px 58px}}
-@media (prefers-reduced-motion:reduce){.rd-wc .bars rect,.rd-mr .b i,.rd-day{animation:none!important}.rd-wc .ln,.rd-sp .l{animation:none!important;stroke-dashoffset:0}.rd-hand,.rd-hand .tr{animation:none!important;opacity:0}.rd-ld-ring,.rd-ld-disc,.rd-ld-disc .gl,.rd-chip .gl,.rd-out>*,.rd-k,.rd-ld-s li,.rd-bg,.rd-imp li{animation:none!important;opacity:1}}
+@media (prefers-reduced-motion:reduce){.rd-erg .val,.rd-ers i{animation:none!important}.rd-wc .bars rect,.rd-mr .b i,.rd-day{animation:none!important}.rd-wc .ln,.rd-sp .l{animation:none!important;stroke-dashoffset:0}.rd-hand,.rd-hand .tr{animation:none!important;opacity:0}.rd-ld-ring,.rd-ld-disc,.rd-ld-disc .gl,.rd-chip .gl,.rd-out>*,.rd-k,.rd-ld-s li,.rd-bg,.rd-imp li{animation:none!important;opacity:1}}
 </style>`);
 })();
