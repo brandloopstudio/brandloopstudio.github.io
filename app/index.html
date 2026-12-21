@@ -7291,7 +7291,7 @@ function pmMid(p){let h="";const a=p.audience,m=p.message,st=p.story;
   if(aud||msg)h+=`<section class="pm-grid">${aud}${msg}</section>`;
   const T=p.tactics||[];
   if(T.length)h+=pmPanel("Estrategia por canal","Qué se hace en cada canal y para qué",`<div class="inner pm-rows"><div class="pm-row hd"><span>Canal</span><span>Qué se hace</span><span>Frecuencia</span><span>Para qué</span></div>${T.map(t=>`<div class="pm-row"><b>${esc(t.channel)}</b><span>${esc(t.what)}</span><span class="mu">${esc(t.frequency)}</span><span class="mu">${esc(t.goal)}</span></div>`).join("")}</div>`);
-  if(st&&(st.hero||st.problem||st.success)){const k=/client/i.test(st.kind)?"por cliente":"por producto";
+  if(st&&(st.hero||st.problem||st.success)){const k=/client/i.test(st.kind)?"Por cliente":"Por producto";
     h+=pmPanel("Storytelling del mes",esc((k+(st.subject?": "+st.subject:""))),`<div class="inner"><div class="pm-story">${[["El héroe",st.hero],["El problema",st.problem],["Cómo lo guiamos",st.guide],["El éxito",st.success]].filter(x=>x[1]).map(([l,v])=>`<div><span>${l}</span><p>${esc(v)}</p></div>`).join("")}</div>${(st.formats||[]).length?`<div class="pm-chips">${st.formats.map(f=>`<span>${esc(f)}</span>`).join("")}</div>`:""}</div>`)}
   const O=p.opportunities||[];
   if(O.length)h+=pmPanel("Oportunidades del mes","Lo nuevo que se puede hacer este mes",`<div class="inner pm-grid">${O.map(o=>`<div class="pm-opp"><b>${esc(o.title)}</b>${o.why?`<p>${esc(o.why)}</p>`:""}${o.action?`<p class="go">${esc(o.action)}</p>`:""}</div>`).join("")}</div>`);
