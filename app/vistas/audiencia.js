@@ -319,6 +319,11 @@ button.au-rb:hover{background:var(--inner);transform:translateY(-1px)}
  .au-ctx{border-radius:18px;flex-wrap:wrap;padding:10px 12px}.au-ctx label{width:100%}
  .au-head{align-items:flex-start}
  .au-fi{grid-template-columns:44px minmax(0,1fr)}
+ .au-sc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+ .au-sc::-webkit-scrollbar{display:none}
+ .au-scard{flex:0 0 78%;scroll-snap-align:start}
+ .au-ch-head .au-pill{display:none}
+ .au-ph{min-height:96px}
 }
 </style>`);
 })();
