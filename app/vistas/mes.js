@@ -58,9 +58,6 @@ function css(){if(document.getElementById("blm-css"))return;const st=document.cr
 .blm-burst{opacity:0}
 .blm.p-burst .blm-burst,.blm.done .blm-burst{opacity:1}
 .blm-burst line{stroke-linecap:round;stroke-dasharray:var(--l) 400;stroke-dashoffset:var(--l)}
-.blm.p-burst .blm-burst line{animation:blmRay 1.1s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d)}
-@keyframes blmRay{0%{stroke-dashoffset:var(--l);opacity:1}55%{opacity:1}100%{stroke-dashoffset:calc(var(--l) * -1 - 120);opacity:0}}
-.blm.done .blm-burst line{animation:none;opacity:0}
 /* al terminar, el disco vuelve pequeño como sello */
 .blm.done .blm-disc{opacity:1;transform:scale(.62);filter:blur(0);transition:opacity .5s ease-out,transform .8s cubic-bezier(.34,1.4,.64,1)}
 .blm.done .blm-ring .pr{stroke-dashoffset:0!important}
@@ -154,6 +151,10 @@ function discHtml(){return `<div class="blm-disc" aria-hidden="true"><span class
   <circle class="tr" cx="118" cy="118" r="${R}"/><circle class="pr" cx="118" cy="118" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/><circle class="hd" cx="${118+R}" cy="118" r="3.4"/></svg>
  <div class="blm-core"><svg viewBox="0 0 48 24"><path class="lb" d="${LOOP}" fill="none" stroke-width="3.4" stroke-linecap="round"/><path class="lr" d="${LOOP}" pathLength="100" fill="none" stroke-width="3.4" stroke-linecap="round"/></svg></div></div>`}
 
+/* los rayos salen del centro y se apagan mientras aparece el resumen */
+function burst(el){el.querySelectorAll(".blm-burst line").forEach((ln,i)=>{if(!ln.animate)return;let L=84;try{L=ln.getTotalLength()}catch(e){}const l=+ln.style.getPropertyValue("--l")||20;
+ ln.getAnimations().forEach(a=>a.cancel());ln.style.strokeDasharray=l+" "+(L+80);
+ ln.animate([{strokeDashoffset:l,opacity:1},{strokeDashoffset:-(L*.6),opacity:1,offset:.6},{strokeDashoffset:-(L+6),opacity:0}],{duration:1150,delay:((i*13)%9)*22,easing:"cubic-bezier(.22,.9,.3,1)",fill:"both"})})}
 /* ---------- datos ---------- */
 function objDone(o){return Math.max(0,Math.min(100,Number(o&&o.progress)||0))}
 function sumPrev(p){const o=(p&&p.objectives)||[];if(!o.length)return null;const v=o.map(objDone);return {n:o.length,ok:v.filter(x=>x>=100).length,avg:Math.round(v.reduce((a,b)=>a+b,0)/v.length)}}
@@ -190,7 +191,7 @@ async function open(ctx){
   while(!done){if(st.closed)return;await wait(200)}
   setP(1);bars.forEach(b=>b.className="ok");await wait(fast?10:650);if(st.closed)return;
   el.classList.remove("p-load");el.classList.add("p-out");await wait(fast?10:360);
-  el.classList.remove("p-out");el.classList.add("p-burst");await wait(fast?10:760);
+  el.classList.remove("p-out");el.classList.add("p-burst");if(!fast)burst(el);await wait(fast?10:520);
   return data};
  const data=await st.load(ctx.fetch);if(st.closed)return;
  showRes(st,data);
