@@ -148,8 +148,11 @@ function mapDraw(d){
  /* encuadre: los países de la marca quedan en la mitad derecha, como en el pin */
  const g=svg.querySelector("#dz-mg");const foc=[...d.ops,...d.exp,...CAK].filter(k=>P[k]);let bb=null;
  foc.forEach(k=>{const el=g.querySelector(`path.c[data-k="${k}"]`);if(!el)return;try{const b=el.getBBox();bb=bb?{x1:Math.min(bb.x1,b.x),y1:Math.min(bb.y1,b.y),x2:Math.max(bb.x2,b.x+b.width),y2:Math.max(bb.y2,b.y+b.height)}:{x1:b.x,y1:b.y,x2:b.x+b.width,y2:b.y+b.height}}catch(e){}});
- const r=svg.getBoundingClientRect(),asp=r.width&&r.height?r.width/r.height:1.5,narrow=r.width<640;
- if(bb){const bw=bb.x2-bb.x1,bh=bb.y2-bb.y1;let vh=Math.max(bh*1.5,bw*(narrow?1.25:2.2)/asp),vw=vh*asp;const cxF=narrow?.5:.7;const x=bb.x1+bw/2-vw*cxF,y=bb.y1+bh/2-vh*.5;svg.setAttribute("viewBox",`${x.toFixed(1)} ${y.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`)}
+ const r=svg.getBoundingClientRect(),Wd=r.width||900,Hd=r.height||600,cv=document.getElementById("dz-canvas"),wl=cv&&cv.querySelector(".dz-wl"),lg=cv&&cv.querySelector(".dz-leg");
+ /* zona libre del lienzo: a la derecha de los widgets (en pantallas angostas el mapa va solo y usa todo) */
+ const side=wl&&getComputedStyle(svg).position==="absolute",x0=side?wl.getBoundingClientRect().right-r.left+24:16,x1=Wd-16,y0=16,y1=Hd-(side&&lg?Math.min(lg.offsetHeight+24,Hd*.42):16);
+ if(bb){const bw=Math.max(1,bb.x2-bb.x1),bh=Math.max(1,bb.y2-bb.y1),aw=Math.max(80,x1-x0),ah=Math.max(80,y1-y0),sc=Math.min(aw/bw,ah/bh)*.86,vw=Wd/sc,vh=Hd/sc,x=(bb.x1+bw/2)-(x0+aw/2)/sc,y=(bb.y1+bh/2)-(y0+ah/2)/sc;
+  svg.setAttribute("viewBox",`${x.toFixed(1)} ${y.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`)}
  else svg.setAttribute("viewBox",`0 0 ${M.W||1000} ${M.H||620}`);
  svg.setAttribute("preserveAspectRatio","xMidYMid slice");
  /* marcas en forma de aguja sobre cada país de la marca (el pin pone una por estado) */
