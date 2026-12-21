@@ -1592,28 +1592,67 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 .bl-tgw span{font-size:13.5px;color:var(--muted)}
 .bl-tg-m{display:none}
 @media (max-width:900px){.side .ws{flex:1 1 0}.bl-tg-m{display:flex;align-items:center;padding:0 4px}}
-.bl-dial{position:relative;height:300px;border-radius:20px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;outline-offset:3px;
-  background:radial-gradient(120% 90% at 100% 50%,color-mix(in srgb,var(--accent) 14%,var(--shell)),var(--shell) 60%);border:1px solid var(--line)}
-.bl-dial:focus-visible{outline:2px solid var(--accent)}
+@property --bl-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.bl-dial{position:relative;height:300px;border-radius:20px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;outline-offset:3px;color-scheme:dark;
+  --on:#fff;--off:#70757f;
+  background:radial-gradient(70% 80% at 100% 50%,rgba(255,46,136,.20),transparent 60%),radial-gradient(90% 70% at 92% 50%,rgba(255,154,31,.14),transparent 62%),#07070a;border:1px solid rgba(255,255,255,.07)}
+.bl-dial:focus-visible{outline:2px solid #ff2e88}
 .bl-dial.drag{cursor:grabbing}
-.bl-dial .disc{position:absolute;border-radius:50%;background:var(--ink);box-shadow:0 0 50px color-mix(in srgb,var(--hue,#ff7a1a) 45%,transparent),0 0 120px color-mix(in srgb,#ff2e88 20%,transparent);transition:box-shadow 600ms cubic-bezier(.77,0,.175,1)}
-.bl-dial .orbit{position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--muted) 35%,transparent);pointer-events:none}
+.bl-dial .disc{position:absolute;border-radius:50%;border:3px solid transparent;
+  background:radial-gradient(circle at 32% 50%,#1c1d24,#09090c 72%) padding-box,conic-gradient(from var(--bl-a),#ffd84d,#ff9a1f,#ff5a3c,#ff2e88,#a855f7,#ffd84d) border-box;
+  box-shadow:0 0 38px rgba(255,46,136,.45),0 0 90px rgba(255,122,26,.25),inset 0 0 50px rgba(255,46,136,.16)}
+@media (prefers-reduced-motion:no-preference){.bl-dial .disc{animation:blspin 9s linear infinite}}
+@keyframes blspin{to{--bl-a:360deg}}
+.bl-dial .orbit{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.10);pointer-events:none}
 .bl-dial .ring{position:absolute;width:0;height:0;transition:transform 760ms cubic-bezier(.77,0,.175,1),filter 760ms cubic-bezier(.77,0,.175,1)}
 .bl-dial .ring.moving{filter:blur(1.1px)}
 .bl-dial .dot,.bl-dial .it{position:absolute;left:0;top:0;width:0;height:0}
-.bl-dial .dot i{position:absolute;right:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:var(--muted);opacity:.5}
-.bl-dial .it button{position:absolute;right:0;top:0;transform:translateY(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;border:0;background:none;padding:6px 0;cursor:pointer;font:600 13px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);transition:color 420ms cubic-bezier(.77,0,.175,1),opacity 420ms cubic-bezier(.77,0,.175,1),font-size 420ms cubic-bezier(.77,0,.175,1)}
+.bl-dial .dot i{position:absolute;right:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#ff9a1f;opacity:.45;box-shadow:0 0 6px #ff9a1f}
+.bl-dial .it button{position:absolute;right:0;top:0;transform:translateY(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;border:0;background:none;padding:6px 0;cursor:pointer;font:600 13px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--off);transition:color 420ms cubic-bezier(.77,0,.175,1),opacity 420ms cubic-bezier(.77,0,.175,1),font-size 420ms cubic-bezier(.77,0,.175,1),text-shadow 420ms cubic-bezier(.77,0,.175,1)}
 .bl-dial .it button::after{content:"";width:0;height:0;border-block:4px solid transparent;border-right:6px solid currentColor;flex:none}
-.bl-dial .it.on button{color:var(--fg);font-size:15px}
-.bl-dial .it.on button::after{border-right-color:var(--hue,var(--accent));filter:drop-shadow(0 0 4px var(--hue,var(--accent)))}
-.bl-dial .lbl{position:absolute;left:24px;transform:translateY(-50%);font-weight:700;font-size:22px;line-height:1.1;color:var(--fg);pointer-events:none}
+.bl-dial .it.on button{color:var(--on);font-size:15px;text-shadow:0 0 14px rgba(255,46,136,.7),0 0 2px rgba(255,255,255,.6)}
+.bl-dial .it.on button::after{border-right-color:var(--hue,#ff2e88);filter:drop-shadow(0 0 5px var(--hue,#ff2e88))}
+.bl-dial .lbl{position:absolute;left:24px;transform:translateY(-50%);font-weight:700;font-size:22px;line-height:1.1;pointer-events:none;
+  background:linear-gradient(100deg,#fff 30%,#ffd84d 70%,#ff9a1f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bl-dial.narrow .lbl{top:22px!important;transform:none;font-size:18px}
-.bl-dial-res{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--accent-soft)}
+.bl-dial-res{display:grid;gap:4px;padding:12px 14px 12px 16px;border-radius:14px;background:var(--accent-soft);border-left:3px solid transparent;border-image:linear-gradient(#ffd84d,#ff9a1f,#ff2e88) 1}
 .bl-dial-res b{display:flex;align-items:center;gap:8px}.bl-dial-res b i{width:9px;height:9px;border-radius:50%;background:var(--hue,var(--accent));box-shadow:0 0 10px var(--hue,var(--accent))}
 .bl-dial-res .s{font-size:13.5px}
 .bl-dial-res .swap{animation:blup 460ms cubic-bezier(.23,1,.32,1) both}
 @keyframes blup{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.bl-dial .ring{transition:none}.bl-dial .ring.moving{filter:none}.bl-dial-res .swap{animation:none}}
+
+.bl-sheet{position:fixed;inset:0;z-index:90;background:rgba(5,5,8,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;animation:blfade 220ms ease-out both}
+@keyframes blfade{from{opacity:0}}
+.bl-sheet-in{width:min(880px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:22px;display:grid;gap:16px;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:blup 320ms cubic-bezier(.23,1,.32,1) both}
+.bl-sheet-h{display:flex;justify-content:space-between;align-items:center;gap:12px}.bl-sheet-h h2{margin:0;font-size:22px}
+.bl-sheet-b{display:grid;gap:12px}.bl-sheet-b .bl-dial{height:360px}
+.bl-sheet-b.fmt{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:16px}
+@media (max-width:760px){.bl-sheet-b.fmt{grid-template-columns:minmax(0,1fr)}.bl-sheet-b .bl-dial{height:320px}}
+.bl-sh-dial{display:grid;gap:10px}
+.bl-sh-pv .vis{max-width:340px;margin:0 auto;border-radius:18px;overflow:hidden}.bl-sh-pv canvas{width:100%;height:auto;display:block}
+.bl-sheet-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bl-sheet-f .spacer{flex:1}
+.bl-fmtbtn{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px!important;padding:6px 10px!important}
+.bl-fmtbtn svg{width:14px;height:14px}
+.bl-lupa{position:relative;height:440px;border-radius:20px;overflow:hidden;color-scheme:dark;touch-action:pan-y;cursor:none;
+  background:radial-gradient(60% 60% at 70% 30%,rgba(255,46,136,.12),transparent 65%),radial-gradient(60% 60% at 25% 80%,rgba(255,154,31,.10),transparent 65%),#050507}
+.bl-lupa-q{position:absolute;left:22px;right:22px;top:18px;margin:0;font-weight:600;font-size:17px;line-height:1.35;color:#fff;z-index:4;min-height:24px}
+.bl-lupa-q b{background:linear-gradient(100deg,#ffd84d,#ff9a1f 50%,#ff2e88);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bl-lupa-base,.bl-lupa-zoom{position:absolute;inset:0}
+.bl-lupa-base{filter:blur(1.8px);opacity:.6}
+.bl-lupa .bb{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;text-align:center;padding:6px;color:rgba(255,255,255,.55);font-weight:600;line-height:1.15;transition:box-shadow 420ms cubic-bezier(.77,0,.175,1),background 420ms cubic-bezier(.77,0,.175,1),color 420ms cubic-bezier(.77,0,.175,1)}
+.bl-lupa .bb span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.bl-lupa .bb.pos{border-color:rgba(67,207,140,.45)}.bl-lupa .bb.neg{border-color:rgba(255,107,107,.5)}
+.bl-lupa-zoom{background:#050507}
+.bl-lupa-zoom .bb{color:rgba(255,255,255,.85);border-color:rgba(255,255,255,.55)}
+.bl-lupa-zoom .bb.on{color:#fff;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,.06) 45%,transparent 70%);box-shadow:0 0 30px rgba(255,46,136,.35),inset 0 0 20px rgba(255,255,255,.08);text-shadow:0 0 10px rgba(255,255,255,.9)}
+.bl-lupa-lens{position:absolute;left:0;top:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 24px rgba(255,46,136,.45),0 0 60px rgba(255,154,31,.2);z-index:3;pointer-events:none}
+.bl-lupa-lens i{position:absolute;width:16px;height:62%;left:calc(14.6% - 8px);top:85.4%;border:3px solid #fff;border-radius:10px;transform-origin:50% 0;transform:rotate(45deg);box-shadow:0 0 14px rgba(255,46,136,.35)}
+.bl-lupa-card{position:absolute;right:16px;bottom:16px;z-index:4;max-width:280px;padding:12px 14px;border-radius:16px;background:rgba(18,18,24,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:13px;display:grid;gap:4px}
+.bl-lupa-card:empty{display:none}
+.bl-lupa-card b{font-size:15px}.bl-lupa-card .s{color:rgba(255,255,255,.7)}
+.bl-lupa-card .swap{animation:blup 460ms cubic-bezier(.23,1,.32,1) both}
+@media (hover:none){.bl-lupa{cursor:auto}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9a3a0a"/><stop offset=".55" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs></svg>
@@ -1972,10 +2011,10 @@ function render(){
   try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}
   const logScroll=document.getElementById("chat-log");
   const atBottom=!logScroll||logScroll.scrollHeight-logScroll.scrollTop-logScroll.clientHeight<40;
-  const _g=S.clients.length?groupOf(S.view)[0]:"";const _c=client();if(_c&&S.modLoaded&&!(S.modCfg&&S.modCfg.done)&&!S.tour&&!S.tourSeen){S.tour=1;S.tourSeen=true;S.tourSel=MODULES.filter(m=>m[5]).map(m=>m[0])}if(_c&&S.modLoaded&&S.modCfg&&S.modCfg.done&&!S.modCfg.uiTour&&!S.tour&&!S.uiTour&&!S.uiTourSeen){S.uiTour=1;S.uiTourSeen=true}root.innerHTML=(S.tour&&_c?tourHTML(_c):"")+uiTourHTML()+rail()+`<main class="main g-${_g} v-${S.view}" style="--bc:${_c?brandPal(_c)[0].hex:"var(--accent)"};--bc2:${_c?(brandPal(_c)[1]||brandPal(_c)[0]).hex:"var(--accent-hi)"}">${S.view==="home"&&_c?"":topbar()}${S.clients.length&&S.view!=="newclient"&&S.view!=="home"?subnav():""}${famTabs()}${pauseBanner(_c)}${body()}</main>${miradaSheet()}`;
+  const _g=S.clients.length?groupOf(S.view)[0]:"";const _c=client();if(_c&&S.modLoaded&&!(S.modCfg&&S.modCfg.done)&&!S.tour&&!S.tourSeen){S.tour=1;S.tourSeen=true;S.tourSel=MODULES.filter(m=>m[5]).map(m=>m[0])}if(_c&&S.modLoaded&&S.modCfg&&S.modCfg.done&&!S.modCfg.uiTour&&!S.tour&&!S.uiTour&&!S.uiTourSeen){S.uiTour=1;S.uiTourSeen=true}root.innerHTML=(S.tour&&_c?tourHTML(_c):"")+uiTourHTML()+rail()+`<main class="main g-${_g} v-${S.view}" style="--bc:${_c?brandPal(_c)[0].hex:"var(--accent)"};--bc2:${_c?(brandPal(_c)[1]||brandPal(_c)[0]).hex:"var(--accent-hi)"}">${S.view==="home"&&_c?"":topbar()}${S.clients.length&&S.view!=="newclient"&&S.view!=="home"?subnav():""}${famTabs()}${pauseBanner(_c)}${body()}</main>${miradaSheet()}${dialSheet()}`;
   if(_c&&pausaDe(_c.id))root.querySelectorAll("main [data-act]").forEach(el=>{if(SPEND_ACTS.has(el.dataset.act)){el.disabled=true;el.title="Marca en pausa"}});
   if(S.uiTour)requestAnimationFrame(uiTourPlace);
-  requestAnimationFrame(()=>document.querySelectorAll(".bl-dial").forEach(dialLayout));
+  requestAnimationFrame(()=>{document.querySelectorAll(".bl-dial").forEach(dialLayout);document.querySelectorAll(".bl-lupa").forEach(lupaMount)});
   root.querySelectorAll("[data-draft]").forEach(el=>{const k=el.dataset.draft;if(k in S.drafts)el.value=S.drafts[k]});
   if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});try{if(ss!=null)el.setSelectionRange(ss,se)}catch(e){}}}
   if(atBottom) scrollChat();
@@ -2046,8 +2085,50 @@ function blTgAnim(t,to,D){
 /* ---------- rueda de parámetros ---------- */
 const DIAL_STEP=21;
 const DIALS={
-  auto:{label:"Loop trabaja en",opts:()=>AUTO_LEVELS.map(([k,l,d],i)=>({k,l,d,hue:["var(--ok)","var(--warn)","var(--accent)"][i]})),set:o=>{S.tourAuto=o.k}}
+  auto:{label:"Loop trabaja en",opts:()=>AUTO_LEVELS.map(([k,l,d],i)=>({k,l,d,hue:["#43cf8c","#f2b841","#ff2e88"][i]})),set:o=>{S.tourAuto=o.k}},
+  marca:{label:"Estás trabajando en",opts:()=>dialClients().map(k=>({k:k.id,l:k.name,d:k.industry||"",hue:brandPal(k)[0].hex})),
+    set:o=>{if(S.dialSheet)S.dialSheet.pick=o.k;const g=document.getElementById("bl-dial-go");if(g)g.textContent="Abrir "+o.l},commit:()=>A.dialCommit()},
+  fmt:{label:"La pieza se arma como",opts:()=>Object.entries(LAYOUTS).map(([k,l])=>({k,l,d:""})),
+    set:o=>{const d=S.dialSheet;if(!d)return;d.pick=o.k;const p=S.posts.find(x=>x.id===d.id);if(p){p.layout=o.k;drawPreviews()}},commit:()=>A.dialCommit()}
 };
+const dialClients=()=>S.clients.filter(k=>!S.meet||k.id===S.meet);
+function dialSheet(){const d=S.dialSheet;if(!d)return "";let h,body,foot,cls=d.kind;
+  if(d.kind==="marca"){const L=dialClients();if(!L.length)return "";const cur=Math.max(0,L.findIndex(k=>k.id===(d.pick||S.cid)));h="Cambiar de marca";
+    body=`<div class="bl-sh-dial">${dialHTML("marca",cur)}</div>`;
+    foot=`${S.clients.length>1?`<button class="btn ghost" data-act="meet">${S.meet?"Salir del modo reunión":"Modo reunión: solo esta marca"}</button>`:""}${S.canWrite&&!S.meet?`<button class="btn ghost" data-act="dialNewClient">${ic("plus")} Agregar cliente</button>`:""}<span class="spacer"></span><button class="btn ink" id="bl-dial-go" data-act="dialCommit">Abrir ${esc((L[cur]||{}).name||"")}</button>`}
+  else{const p=S.posts.find(x=>x.id===d.id);if(!p)return "";const O=Object.keys(LAYOUTS),cur=Math.max(0,O.indexOf(p.layout||"headline"));h="Formato de la pieza";
+    body=`<div class="bl-sh-dial">${dialHTML("fmt",cur)}</div><div class="bl-sh-pv"><div class="vis canvas"><canvas class="pv" data-pid="${esc(p.id)}" role="img" aria-label="Vista previa con el formato elegido"></canvas></div></div>`;
+    foot=`<span class="spacer"></span><button class="btn ghost" data-act="dialClose">Cancelar</button><button class="btn ink" data-act="dialCommit">Usar este formato</button>`}
+  return `<div class="bl-sheet" role="dialog" aria-modal="true" aria-label="${esc(h)}" data-act="dialBackdrop"><div class="bl-sheet-in"><div class="bl-sheet-h"><h2>${esc(h)}</h2><button class="x" data-act="dialClose" aria-label="Cerrar">${ic("x")}</button></div><div class="bl-sheet-b ${cls}">${body}</div><div class="bl-sheet-f">${foot}</div></div></div>`}
+/* ---------- lupa de temas (Social listening) ---------- */
+function lupaHTML(x,c){const m=new Map();for(const t of x.r30){const k=String(t.c.asunto||"").trim();if(!k)continue;const o=m.get(k)||{n:0,p:0,g:0};o.n++;if(t.c.sentimiento==="positivo")o.p++;else if(t.c.sentimiento==="negativo")o.g++;m.set(k,o)}
+  const L=[...m.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,16).map(([k,o])=>({t:k,n:o.n,p:o.p,g:o.g}));if(L.length<3)return "";
+  return `<article class="panel"><div class="ph"><div class="t"><h2>De qué se habla</h2><span class="s">Temas de las menciones de los últimos 30 días. Pasa el cursor para mirar con la lupa.</span></div></div><div class="bl-lupa" data-temas="${esc(JSON.stringify(L))}" data-marca="${esc(c.name)}"><p class="bl-lupa-q"></p><div class="bl-lupa-base"></div><div class="bl-lupa-zoom"></div><div class="bl-lupa-lens"><i></i></div><div class="bl-lupa-card" aria-live="polite"></div></div></article>`}
+function lupaMount(el){if(el._on)return;el._on=1;let L;try{L=JSON.parse(el.dataset.temas)}catch(e){return}
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;const mx=Math.max(...L.map(t=>t.n)),B=[],cx=W/2,cy=H*.58,k=Math.min(1,W/760+.3);
+  L.forEach((t,i)=>{const r=(26+Math.sqrt(t.n/mx)*44)*k;let a=i*2.39996,d=0,x=cx,y=cy;for(let n=0;n<900;n++){x=cx+Math.cos(a)*d*1.45;y=cy+Math.sin(a)*d*.8;if(B.every(b=>Math.hypot(b.x-x,b.y-y)>b.r+r+8)&&x-r>6&&x+r<W-6&&y-r>58&&y+r<H-6)break;d+=1.6;a+=.17}B.push({...t,x,y,r})});
+  const base=el.querySelector(".bl-lupa-base"),zoom=el.querySelector(".bl-lupa-zoom"),lens=el.querySelector(".bl-lupa-lens"),q=el.querySelector(".bl-lupa-q"),card=el.querySelector(".bl-lupa-card");
+  const mk=()=>B.map(b=>`<div class="bb ${b.g>b.p?"neg":b.p>b.g?"pos":""}" style="left:${b.x-b.r}px;top:${b.y-b.r}px;width:${2*b.r}px;height:${2*b.r}px"><span></span></div>`).join("");
+  base.innerHTML=mk();zoom.innerHTML=mk();
+  [base,zoom].forEach(ly=>ly.querySelectorAll(".bb span").forEach((sp,i)=>{sp.textContent=B[i].t;sp.style.fontSize=Math.max(11,Math.min(15,B[i].r/3.6))+"px"}));
+  const zb=[...zoom.querySelectorAll(".bb")],R=Math.max(54,Math.min(86,W*.11)),Z=1.25,rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  Object.assign(lens.style,{width:2*R+"px",height:2*R+"px"});zoom.style.transform=`scale(${Z})`;
+  const order=B.map((b,i)=>i).slice(0,Math.min(7,B.length));let lx=B[0].x,ly=B[0].y,tx=lx,ty=ly,auto=true,step=0,last=-1,seen=[],t0=0,idle;
+  const marca=el.dataset.marca||"";q.textContent="Lo que más se dice de "+marca;
+  el.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const r=el.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;auto=false;clearTimeout(idle);idle=setTimeout(()=>{auto=true;t0=0},2500)});
+  el.addEventListener("pointerleave",()=>{clearTimeout(idle);auto=true;t0=0});
+  const show=i=>{zb.forEach((b,j)=>b.classList.toggle("on",j===i));if(i<0||i===last)return;last=i;const b=B[i];
+    if(!seen.includes(b.t)){seen.push(b.t);if(seen.length>4)seen.shift()}
+    q.innerHTML="";q.append("Lo que más se dice de "+marca+": ");seen.forEach((w,j)=>{const e2=document.createElement("b");e2.textContent=w;q.append(e2);if(j<seen.length-1)q.append(" · ")});
+    card.innerHTML="";const h2=document.createElement("b"),p2=document.createElement("span");h2.className=p2.className="swap";p2.className="s swap";
+    h2.textContent="«"+b.t+"»";p2.textContent=`${b.n} ${b.n===1?"mención":"menciones"} · ${b.p} ${b.p===1?"positiva":"positivas"} · ${b.g} ${b.g===1?"negativa":"negativas"}`;card.append(h2,p2)};
+  const frame=ts=>{if(!el.isConnected)return;
+    if(auto){if(!t0||ts-t0>2600){t0=ts;const b=B[order[step++%order.length]];tx=b.x;ty=b.y}}
+    const f=rm?1:.075;lx+=(tx-lx)*f;ly+=(ty-ly)*f;
+    lens.style.transform=`translate(${lx-R}px,${ly-R}px)`;zoom.style.transformOrigin=`${lx}px ${ly}px`;zoom.style.clipPath=`circle(${R/Z-1.5}px at ${lx}px ${ly}px)`;
+    let bi=-1,bd=1e9;B.forEach((b,i)=>{const d=Math.hypot(b.x-lx,b.y-ly);if(d<bd){bd=d;bi=i}});show(bd<Math.max(R*.55,B[bi].r*.6)?bi:-1);
+    requestAnimationFrame(frame)};
+  requestAnimationFrame(frame)}
 function dialHTML(id,cur){const D=DIALS[id],O=D.opts();let dots="";for(let j=-6;j<O.length+6;j++)dots+=`<div class="dot" data-a="${j+.5}"><i></i></div>`;const o=O[cur]||O[0];
   return `<div class="bl-dial" data-dial="${id}" data-cur="${cur}" tabindex="0" role="listbox" aria-label="${esc(D.label)}" style="--hue:${o.hue||"var(--accent)"}"><div class="orbit"></div><div class="disc"></div><div class="ring">${dots}${O.map((x,i)=>`<div class="it ${i===cur?"on":""}" data-i="${i}"><button type="button" role="option" tabindex="-1" aria-selected="${i===cur}" data-act="dialGo" data-i="${i}">${esc(x.l)}</button></div>`).join("")}</div><div class="lbl">${esc(D.label)}</div></div>
   <div class="bl-dial-res" data-dial-res="${id}" style="--hue:${o.hue||"var(--accent)"}" aria-live="polite"><b><i></i>${esc(o.l)}</b><span class="s">${esc(o.d||"")}</span></div>`}
@@ -2073,7 +2154,7 @@ function dialSet(el,i){
   const r=document.querySelector(`[data-dial-res="${id}"]`);if(r){r.style.setProperty("--hue",o.hue||"var(--accent)");r.innerHTML=`<b class="swap"><i></i>${esc(o.l)}</b><span class="s swap">${esc(o.d||"")}</span>`}
   D.set(o);
 }
-document.addEventListener("keydown",e=>{const el=e.target.closest&&e.target.closest(".bl-dial");if(!el)return;const c=+el.dataset.cur;if(["ArrowDown","ArrowRight"].includes(e.key)){e.preventDefault();dialSet(el,c+1)}if(["ArrowUp","ArrowLeft"].includes(e.key)){e.preventDefault();dialSet(el,c-1)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.dialSheet){A.dialClose();return}const el=e.target.closest&&e.target.closest(".bl-dial");if(!el)return;const c=+el.dataset.cur;if(["ArrowDown","ArrowRight"].includes(e.key)){e.preventDefault();dialSet(el,c+1)}if(["ArrowUp","ArrowLeft"].includes(e.key)){e.preventDefault();dialSet(el,c-1)}});
 document.addEventListener("wheel",e=>{const el=e.target.closest&&e.target.closest(".bl-dial");if(!el)return;e.preventDefault();const n=Date.now();if(n-(el._wl||0)<380)return;el._wl=n;dialSet(el,+el.dataset.cur+(e.deltaY>0?1:-1))},{passive:false});
 let _dg=null;
 document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.closest(".bl-dial");if(!el||e.target.closest("button"))return;_dg={el,y:e.clientY,c:+el.dataset.cur};el.setPointerCapture(e.pointerId);el.classList.add("drag")});
@@ -2086,7 +2167,7 @@ function rail(){
   const item=([g,l,i,subs])=>{const on=cur===g;return `<li><button class="nv" data-act="view" data-v="${subs[0][0]}" ${on?'aria-current="page"':""} title="${esc(l)}"><span class="ic">${ic(i)}</span><span class="nl">${esc(l)}</span>${g==="social"&&pend?`<span class="badge">${pend}</span>`:on&&subs.length>1?`<span class="chv">${ic("chev")}</span>`:`<span class="chv r">${ic("right")}</span>`}</button>
     ${on&&subs.length>1?`<ul class="subs">${subs.filter(([k])=>k!=="mc"||hasMC()).map(([k,sl])=>{const son=isOn(k);return `<li><button data-act="view" data-v="${k}" ${son?'aria-current="page"':""}>${esc(sl)}</button></li>`}).join("")}</ul>`:""}</li>`};
   return `<aside class="rail side">
-  ${c?`<div class="switch ws"><button class="ws-btn" ${PORTAL?"disabled":`data-act="menu" aria-expanded="${S.menu}"`} id="sw-btn">${lf?`<span class="swlogo"><img src="${esc(lf.url)}" alt="" style="${lf.f?"filter:"+lf.f:""}"></span>`:`${monoHTML(c,"")}`}<span class="who"><b>${esc(c.name)}</b><span>${pausaDe(c.id)?"En pausa":esc(c.industry||"Cliente")}</span></span>${PORTAL?"":`<span class="updown" aria-hidden="true">${ic("chev")}</span>`}</button>
+  ${c?`<div class="switch ws"><button class="ws-btn" ${PORTAL?"disabled":(ofAdm()?`data-act="brandDial" aria-haspopup="dialog"`:`data-act="menu" aria-expanded="${S.menu}"`)} id="sw-btn">${lf?`<span class="swlogo"><img src="${esc(lf.url)}" alt="" style="${lf.f?"filter:"+lf.f:""}"></span>`:`${monoHTML(c,"")}`}<span class="who"><b>${esc(c.name)}</b><span>${pausaDe(c.id)?"En pausa":esc(c.industry||"Cliente")}</span></span>${PORTAL?"":`<span class="updown" aria-hidden="true">${ic("chev")}</span>`}</button>
    ${S.menu?`<div class="menu" role="menu">${S.clients.filter(k=>!S.meet||k.id===S.meet).map(k=>`<button role="menuitem" data-act="client" data-id="${esc(k.id)}" aria-current="${k.id===S.cid}">${monoHTML(k,"")}<span>${esc(k.name)}${pausaDe(k.id)?` <span class="pill st-draft pzpill">En pausa</span>`:""}<br><span class="hint">${esc(k.industry||"")}</span></span></button>`).join("")}
      ${S.clients.length>1?`<button data-act="meet">${S.meet?"Salir del modo reunión":"Modo reunión: mostrar solo esta marca"}</button>`:""}${S.meet?"":S.canWrite&&V.user?.role!=="admin"&&V.enabled?"":S.canWrite?`<button data-act="view" data-v="newclient">${ic("plus")} Agregar cliente</button>`:""}</div>`:""}</div><div class="bl-tg-m">${tglHTML()}</div>`:`<a class="logo" href="${SITE_URL}" target="_blank" rel="noopener" title="Ir a la página de Brandloop">${loopSvg()}</a>`}
   <nav class="nav" aria-label="Áreas">${(()=>{const G=navG(),A=["home","mkt","market","social","ads"],M=["escucha","mirada"],a=G.filter(g=>A.includes(g[0])),m=G.filter(g=>M.includes(g[0])),b=G.filter(g=>!A.includes(g[0])&&!M.includes(g[0]));return `<span class="sec">Estrategia y contenido</span><ul>${a.map(item).join("")}</ul>${m.length?`<span class="sec">Escucha y atención</span><ul>${m.map(item).join("")}</ul>`:""}${b.length?`<span class="sec">Marca, ventas y equipo</span><ul>${b.map(item).join("")}</ul>`:""}`})()}${MODULES.some(m=>!modOn(m[0]))?`<button class="nv modsall" data-act="showAll" aria-pressed="${!!S.showAll}" title="Módulos apagados"><span class="ic">${ic("plus")}</span><span class="nl">${S.showAll?"Ocultar módulos apagados":"Ver módulos apagados"}</span></button>`:""}</nav>
@@ -3267,7 +3348,7 @@ function postCard(p,c){
   const visual=k==="carousel"&&scenes.length>1?carouselStrip(p,p.id)+(w?`<div class="row" style="gap:6px;padding:10px 14px 0"><select id="pth-${esc(p.id)}" data-act-change="postTheme" data-id="${esc(p.id)}" aria-label="Fondo de portada" style="flex:1;padding:6px 8px;font-size:12.5px">${Object.entries(THEMES).map(([a,b])=>`<option value="${a}" ${(p.theme||"brand")===a?"selected":""}>Portada: ${b}</option>`).join("")}</select></div>`:""):`<div class="vis canvas"><canvas class="pv" data-pid="${esc(p.id)}" role="img" aria-label="Vista previa: ${esc(head)}"></canvas>
     ${k==="carousel"&&scenes.length>1?`<div class="slnav"><button data-act="slide" data-id="${esc(p.id)}" data-n="-1" aria-label="Diapositiva anterior">${ic("left")}</button><span>${six+1}/${scenes.length}</span><button data-act="slide" data-id="${esc(p.id)}" data-n="1" aria-label="Diapositiva siguiente">${ic("right")}</button></div>`:""}
     ${k==="motion"||k==="video"?`<button class="playbtn" data-act="play" data-id="${esc(p.id)}" aria-label="Ver animación">▶</button>`:""}</div>
-    ${w?`<div class="row" style="gap:6px;padding:10px 14px 0"><select id="pl-${esc(p.id)}" data-act-change="postLayout" data-id="${esc(p.id)}" aria-label="Diseño" style="flex:1;padding:6px 8px;font-size:12.5px">${Object.entries(LAYOUTS).map(([a,b])=>`<option value="${a}" ${(p.layout||"headline")===a?"selected":""}>${b}</option>`).join("")}</select><select id="pth-${esc(p.id)}" data-act-change="postTheme" data-id="${esc(p.id)}" aria-label="Fondo" style="flex:1;padding:6px 8px;font-size:12.5px">${Object.entries(THEMES).map(([a,b])=>`<option value="${a}" ${(p.theme||"brand")===a?"selected":""}>${b}</option>`).join("")}</select></div>`:""}`;
+    ${w?`<div class="row" style="gap:6px;padding:10px 14px 0"><button type="button" class="btn sm bl-fmtbtn" data-act="fmtDial" data-id="${esc(p.id)}" aria-haspopup="dialog" title="Elegir el formato con la rueda"><span>Formato: ${esc(LAYOUTS[p.layout||"headline"]||LAYOUTS.headline)}</span>${ic("chev")}</button><select id="pth-${esc(p.id)}" data-act-change="postTheme" data-id="${esc(p.id)}" aria-label="Fondo" style="flex:1;padding:6px 8px;font-size:12.5px">${Object.entries(THEMES).map(([a,b])=>`<option value="${a}" ${(p.theme||"brand")===a?"selected":""}>${b}</option>`).join("")}</select></div>`:""}`;
   const D=dzOf(p,c);const dz=!!D;const saved=hasDesign(p);const aiOk=S.sample&&!S.sampleOff&&w;const run=S.dzRun&&S.dzRun[p.id];
   const dzo=dzOpt(p,c);const hasPhoto=dz&&(D.auto||D.slides.some(x=>x.includes("{{PHOTO}}")));
   const label=!dz?"":saved?(p.design.by==="mano"?"Diseño a mano":p.design.by==="atencion"?"Ajustado para que se vea el mensaje":p.design.by==="parrilla"?"Diseño de la parrilla":"Diseño con IA · "+esc(DZ_STYLES[p.design.style]?.name||"")):esc((LAY_FAMS[D.style]||"")+(D.layout&&LAY[D.layout]?" · "+LAY[D.layout].name:""));
@@ -4691,7 +4772,7 @@ function viewEscucha(c){const g=escGate(c,"Social listening","listen");if(g)retu
     <article class="panel"><div class="ph"><div class="t"><h2>Qué te recomendamos</h2></div></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">${(x.d.recomendaciones||[]).map(r=>`<li><b>${esc(r.texto)}</b>${r.estrategia?`<div class="hint">${esc(r.estrategia)}</div>`:""}<div>${ev(r.evidencia)}</div></li>`).join("")||`<li class="hint">Sin recomendaciones todavía.</li>`}</ul></article></section>`:"";
   const lastInf=inf?(()=>{const t=escInfTxt(inf);return `<article class="panel"><div class="ph"><div class="t"><h2>Lo más importante de la semana</h2><span class="s">Del informe del ${esc(fmtTs(inf.ua))}</span></div></div><div class="dx-sof"><span class="dx-av">${ic("listen")}</span><div><b>${esc(t.h)}</b><p class="hint" style="margin-top:4px">${esc(t.p)}</p></div></div><button class="btn sm" data-act="ofOpen" data-id="${esc(inf.id)}" style="align-self:flex-start">Leer el informe</button></article>`})():"";
   return dxHero("Social listening · corte "+dxDay(x.hasta,{day:"numeric",month:"long"}),"listen",title+(tem&&!crisis?`; el tema que más se repite es «${tem[0]}»`:""),`Qué se dice de ${c.name} en prensa, sitios, redes y en sus propias cuentas, y cómo se compara con su competencia.`,escActs(c),`<div class="dx-ag"><span class="dx-av">S</span><span><b>Sofía</b> revisa las alertas cada día y deja el informe completo cada domingo.</span></div>`)
-   +escMsg(c)+escAlertCards(x)+kpis
+   +escMsg(c)+escAlertCards(x)+kpis+lupaHTML(x,c)
    +`<section class="dx-g2"><article class="panel"><div class="ph"><div class="t"><h2>Menciones por semana</h2><span class="s">Por sentimiento. Pasa el cursor por cada semana.</span></div><div class="seg2" role="group" aria-label="Periodo"><button data-act="escR" data-v="6" aria-pressed="${(S.escR||12)===6}">6 semanas</button><button data-act="escR" data-v="12" aria-pressed="${(S.escR||12)===12}">12 semanas</button></div></div><div class="inner">${dxWeekChart(wk)}</div></article>
     <div class="stack"><article class="panel"><div class="ph"><div class="t"><h2>Share of voice</h2><span class="s">Qué parte de la conversación del sector es tuya · 30 días</span></div>${x.riv.length?`<button class="btn sm ghost" data-act="view" data-v="escComp">Ver más</button>`:""}</div>${x.riv.length?dxSovBar(sh):`<p class="hint">Agrega competidores en Mercado → Competencia para compararte.</p>`}</article></div></section>
    <details class="dx-more"><summary>Ver todo el detalle: temas, fuentes, hallazgos y cobertura</summary><article class="panel"><div class="ph"><div class="t"><h2>Dónde se habla</h2><span class="s">Últimos 30 días, por red y medio</span></div></div>${dxNetTiles(x.r30)}</article><section class="dx-g2e"><article class="panel"><div class="ph"><div class="t"><h2>Temas más mencionados</h2><span class="s">Últimos 30 días. El color muestra el sentimiento de cada tema.</span></div></div>${escTemas(x.r30)}</article>${lastInf||`<article class="panel"><div class="ph"><div class="t"><h2>Fuentes que más hablan de la marca</h2><span class="s">Últimos 30 días, sin tus cuentas</span></div></div>${(()=>{const l=escCount(x.r30.filter(m=>m.origen!=="propio").map(m=>m.medio));return l.length?`<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${l.map(([k,n])=>`<li>${esc(k)} <span class="hint">· ${n}</span></li>`).join("")}</ol>`:`<p class="hint">Sin datos en este periodo.</p>`})()}</article>`}</section>
@@ -7720,7 +7801,15 @@ const A={
     if(!rm)document.querySelectorAll(".bl-tg").forEach(t=>blTgAnim(t,to,D));R.classList.add("theming");
     setTimeout(()=>{R.dataset.theme=to;document.querySelectorAll(".bl-tg").forEach(t=>{t.classList.toggle("on",to==="dark");t.setAttribute("aria-checked",to==="dark")})},D*.32);
     setTimeout(()=>{S.theme=to;lsSet("bl-theme",to);window._blTgBusy=false;render()},D+20);setTimeout(()=>R.classList.remove("theming"),D+480)},
-  dialGo:b=>{const el=b.closest(".bl-dial");if(el)dialSet(el,+b.dataset.i)},
+  dialGo:b=>{const el=b.closest(".bl-dial");if(!el)return;const i=+b.dataset.i,D=DIALS[el.dataset.dial];if(i===+el.dataset.cur&&D&&D.commit)D.commit();else dialSet(el,i)},
+  brandDial:()=>{S.menu=false;S.dialSheet={kind:"marca",pick:S.cid};render()},
+  fmtDial:b=>{const p=S.posts.find(x=>x.id===b.dataset.id);if(!p)return;S.dialSheet={kind:"fmt",id:p.id,orig:p.layout||"headline",pick:p.layout||"headline"};render()},
+  dialBackdrop:(b,e)=>{if(e&&e.target===b)A.dialClose()},
+  dialClose:()=>{const d=S.dialSheet;if(!d)return;if(d.kind==="fmt"){const p=S.posts.find(x=>x.id===d.id);if(p)p.layout=d.orig}S.dialSheet=null;render()},
+  dialCommit:()=>{const d=S.dialSheet;if(!d)return;S.dialSheet=null;
+    if(d.kind==="marca"){const id=d.pick||S.cid;if(id!==S.cid)A.client({dataset:{id}});else render();return}
+    const p=S.posts.find(x=>x.id===d.id);if(p&&d.pick&&d.pick!==d.orig){p.layout=d.pick;write(()=>col("posts").doc(d.id).update({layout:d.pick}),"Formato guardado")}render()},
+  dialNewClient:()=>{S.dialSheet=null;A.view({dataset:{v:"newclient"}})},
   theme:b=>{const t=b.dataset.t;S.theme=S.theme===t?null:t;if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;lsSet("bl-theme",S.theme||"");render()},
   week:b=>{S.week=addDays(S.week,Number(b.dataset.n));render()},
   month:b=>{S.month=shiftMonth(S.month,Number(b.dataset.n));subPlan();render()},
