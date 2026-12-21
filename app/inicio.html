@@ -631,6 +631,7 @@ dialog[open]{animation:pop .3s var(--ease)}
 .of .list .x small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .of .list .x{min-width:0}
 </style>
+<link rel="stylesheet" href="inicio-tablero.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1282,9 +1283,13 @@ if(false)import('./oficina3d.js').then(m=>{window.O3=m;document.documentElement.
 fromApp();
 if(EMBED)document.documentElement.classList.add('embed');if(SOLO)document.documentElement.classList.add('solo-'+SOLO);
 document.documentElement.dataset.theme=S.theme;
+/* puente para el tablero nuevo (inicio-tablero.js): este bloque no deja sus nombres a la vista */
+{const _rDz=render;render=function(f){_rDz(f);if(window.dzRender)window.dzRender()};const _tDz=setTheme;setTheme=function(t){_tDz(t);if(window.dzRender)window.dzRender()};}
+window.DZB={get H(){return H},get S(){return S},B,MP,ORDER,CN,CAK,$,$$,esc,RM,store,toast,regDlg,BL,TOUR,LQ};
 render(true);
 if(!EMBED&&!store.get('bl-tour3',0))setTimeout(()=>{$('#lp').classList.add('on');$('#loopiBtn').setAttribute('aria-expanded','true');$('#lpMsg').textContent='Hola, soy Loopi. ¿Te muestro en 30 segundos cómo leer tu inicio?';$('#lpGo').hidden=true},1600);
 }
 </script>
+<script src="inicio-tablero.js"></script>
 </body>
 </html>
