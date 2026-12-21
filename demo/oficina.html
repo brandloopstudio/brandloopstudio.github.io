@@ -118,9 +118,9 @@ html[data-theme="dark"] .ag[aria-current="true"]{background:rgba(255,255,255,.09
 
 /* ---------- mapa de encargos (arriba al centro) ---------- */
 .graph{position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:4;width:min(720px,calc(100% - 640px));pointer-events:none}
-.graph svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.graph svg path{fill:none;stroke:color-mix(in srgb,var(--a1) 55%,#fff);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--a1) 60%,transparent))}
-html[data-theme="dark"] .graph svg path{stroke:color-mix(in srgb,var(--a1) 75%,#000)}
+.graph>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.graph>svg path{fill:none;stroke:color-mix(in srgb,var(--a1) 55%,#fff);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--a1) 60%,transparent))}
+html[data-theme="dark"] .graph>svg path{stroke:color-mix(in srgb,var(--a1) 75%,#000)}
 .gnode{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border-radius:14px;pointer-events:auto;border:1px solid var(--gline);text-align:left;white-space:nowrap;transition:transform .25s var(--ease),box-shadow .25s}
 .gnode:hover{transform:translateX(-50%) translateY(-2px)}
 .gnode .gi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--rowh);color:var(--ink)}
@@ -1176,7 +1176,7 @@ document.addEventListener('keydown', function(e){
 function makeWorld3D(){
   var T = window.THREE; if(!T) return null;
   var cv = $('#cv'), stage = $('#v-oficina'), labels = $('#labels'), renderer;
-  try{ renderer = new T.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); }catch(e){ return null; }
+  try{ renderer = new T.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); }catch(e){ window.__of3dErr = 'sin WebGL'; return null; }
   if(!renderer || !renderer.getContext()) return null;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -1531,7 +1531,7 @@ function makeWorld2D(){
   if(window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
   return {sync:sync, focus:focus, resize:resize, brand:setBrand, fit:fit};
 }
-try{ world = makeWorld3D(); }catch(e){ console.warn('oficina 3D', e); world = null; }
+try{ world = makeWorld3D(); }catch(e){ console.warn('oficina 3D', e); window.__of3dErr = String(e && e.stack || e); world = null; }
 if(!world && SITE && W2){ try{ world = makeWorld2D(); }catch(e){ world = null; } }
 /* claro u oscuro: sigue a Brandloop */
 function pTheme(){ var t = null; try{ t = window.parent !== window ? window.parent.document.documentElement.dataset.theme : null; }catch(e){} if(!t) t = /[?&]tema=oscuro/.test(location.search) ? 'dark' : /[?&]tema=claro/.test(location.search) ? 'light' : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); return t === 'dark' ? 'dark' : 'light'; }
