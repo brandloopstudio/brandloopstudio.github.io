@@ -12,7 +12,7 @@ const DAY=864e5;
 const LOGO={
   ig:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".9" fill="#fff" stroke="none"/></svg>',
   fb:'<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13.3 21v-7.4h2.5l.4-2.9h-2.9V8.9c0-.8.2-1.4 1.4-1.4h1.6V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.6v2.9h2.5V21z"/></svg>',
-  li:'<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 9h3v10H5zM6.5 4.5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4zM10 9h2.9v1.4h.1c.[REDACTED-PAN]V19h-3v-4.9c0-1.2 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v5H10z"/></svg>',
+  li:'<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="5" y="9.4" width="3" height="9.6" rx=".3"/><circle cx="6.5" cy="5.9" r="1.8"/><rect x="10.3" y="9.4" width="2.9" height="9.6" rx=".3"/><path d="M12.9 12.6c.6-2 1.8-3.2 3.6-3.2s3.1 1.3 3.1 4.4V19h-3v-5.2c0-1.4-.5-2.2-1.6-2.2s-2 1-2 2.4z"/></svg>',
   tt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.8a4.4 4.4 0 0 1-1-2.8h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z" fill="#25f4ee" transform="translate(-.6 -.4)"/><path d="M16.6 5.8a4.4 4.4 0 0 1-1-2.8h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z" fill="#fe2c55" transform="translate(.6 .4)"/><path d="M16.6 5.8a4.4 4.4 0 0 1-1-2.8h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z" fill="#fff"/></svg>'
 };
 /* colores reales de cada red; "hi" es el tono que brilla sobre fondo oscuro */
