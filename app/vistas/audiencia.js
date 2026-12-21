@@ -138,6 +138,9 @@ viewAudience=function(c){
   const d=S.audience;const g=S.audRun||{};const ai=S.sample&&!S.sampleOff&&S.canWrite;
   const ps=d?L(d.personas):[];const st=d?L(d.stories).filter(s=>s&&(s.niche||s.hook)):[];const ph=photos();
   const n=ps.length;const pi=clamp(S.auP||0,n);
+  /* la entrada animada solo al abrir la página o al cambiar de historia, no en cada clic */
+  const first=S.auSeen!==c.id;S.auSeen=c.id;const sk=c.id+":"+clamp(S.auS||0,st.length);const anim=first||S.auSk!==sk;S.auSk=sk;
+  const cls="au"+(first?" au-first":"")+(anim?" au-anim":"");
   const head=`<section class="au-head au-in">
     <div class="au-hl"><h1>Audiencia</h1><p class="au-sub">Mercado, buyer personas y la historia que le contamos a cada cliente de ${E(c.name)}.</p></div>
     <div class="au-hr">
@@ -146,8 +149,8 @@ viewAudience=function(c){
     </div></section>
    ${S.canWrite?`<form class="au-ctx au-in" data-form="audCtx"><label for="au-ctx">Lo que sabes de tus clientes</label><input type="text" id="au-ctx" data-draft="au-ctx-${E(c.id)}" value="${E(c.audCtx||"")}" placeholder="Ej. hoy nos compran desarrolladoras medianas; queremos llegar a inmobiliarias del interior"><button class="au-save">Guardar</button></form>`:""}
    ${g.running?`<div class="thinkrow thinking">${loopSvg()} Analizando el mercado y armando las personas… <button class="btn sm" data-act="stopAud">${ic("stop")} Detener</button></div>`:""}${g.error?errLine(g.error):""}`;
-  if(!d)return `<div class="au">${head}${emptyBox("Aún no hay análisis de audiencia","Genéralo con IA a partir del perfil de marca, las tendencias y la competencia.")}</div>`;
-  return `<div class="au">${head}
+  if(!d)return `<div class="${cls}">${head}${emptyBox("Aún no hay análisis de audiencia","Genéralo con IA a partir del perfil de marca, las tendencias y la competencia.")}</div>`;
+  return `<div class="${cls}">${head}
    <div class="au-grid">
     <div class="au-main">${personaCard(c,d,ps)}${summary(d)}${storyCards(c,d,st,ph)}</div>
     ${st.length?feed(c,d,st,ph):`<aside class="au-card au-feed">${emptyBox("Sin historias todavía","Al actualizar con IA se arma la historia de cada cliente.")}</aside>`}
@@ -267,7 +270,8 @@ button.au-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .au-fscroll{flex:1;min-height:0;overflow-y:auto;margin:0 -8px;padding:0 8px 6px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
 .au-fsub{margin:-8px 0 14px}
 .au-fl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.au-fi{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;animation:auUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.au-fi{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px}
+.au-anim .au-fi{animation:auUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
 .au-fl{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px;font-size:11px;font-weight:600;color:var(--muted);text-align:center}
 .au-fic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--inner);color:var(--fg)}
 .au-fic .au-i{width:16px;height:16px}
@@ -292,10 +296,11 @@ button.au-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .au-note{font-size:12.5px;color:var(--muted);padding:0 4px}
 .au-logo{display:block}
 /* entradas: fade in + slide up con ease */
-.au-in{animation:auUp .55s cubic-bezier(.2,.8,.2,1) both}
-.au-main>.au-in:nth-child(2){animation-delay:.06s}.au-main>.au-in:nth-child(3){animation-delay:.12s}
+.au-first .au-in{animation:auUp .55s cubic-bezier(.2,.8,.2,1) both}
+.au-first .au-main>.au-in:nth-child(2){animation-delay:.06s}.au-first .au-main>.au-in:nth-child(3){animation-delay:.12s}
+.au-open.au-in{animation:auUp .4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes auUp{from{opacity:0;transform:translateY(14px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-@media (prefers-reduced-motion:reduce){.au-in,.au-fi{animation:none}.au-tile,.au-scard,.au-img img{transition:none}}
+@media (prefers-reduced-motion:reduce){.au-in,.au-fi,.au-open{animation:none!important}.au-tile,.au-scard,.au-img img{transition:none}}
 /* oscuro: las fichas pastel bajan un poco su brillo */
 :root[data-theme="dark"] .au-tile{background:color-mix(in srgb,var(--t) 82%,#000)}
 :root[data-theme="dark"] .au-scard:hover,:root[data-theme="dark"] .au-tile:hover{box-shadow:0 14px 28px rgba(0,0,0,.45)}
