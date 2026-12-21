@@ -7820,8 +7820,8 @@ const A={
   client:b=>{if(S.meet&&b.dataset.id!==S.meet)return;S.menu=false;S.view=S.view==="newclient"?"home":S.view;selectClient(b.dataset.id);render()},
   copyIdea:b=>blCopy(b.dataset.t||"").then(()=>toast("Texto del correo copiado")).catch(()=>{}),
   meet:()=>{S.meet=S.meet?null:S.cid;lsSet("bl-meet",S.meet||"");S.menu=false;toast(S.meet?"Modo reunión activado: solo se ve esta marca":"Modo reunión desactivado");render()},
-  themeFlip:()=>{if(window._blTgBusy)return;const to=effTheme()==="dark"?"light":"dark",rm=matchMedia("(prefers-reduced-motion: reduce)").matches,D=rm?0:640,R=document.documentElement;window._blTgBusy=true;
-    if(!rm)document.querySelectorAll(".bl-tg").forEach(t=>blTgAnim(t,to,D));R.classList.add("theming");
+  themeFlip:()=>{if(window._blTgBusy&&Date.now()-(window._blTgT||0)<1500)return;window._blTgT=Date.now();const to=effTheme()==="dark"?"light":"dark",rm=matchMedia("(prefers-reduced-motion: reduce)").matches,D=rm?0:640,R=document.documentElement;window._blTgBusy=true;
+    if(!rm)document.querySelectorAll(".bl-tg").forEach(t=>{try{blTgAnim(t,to,D)}catch(e){}});R.classList.add("theming");
     setTimeout(()=>{R.dataset.theme=to;document.querySelectorAll(".bl-tg").forEach(t=>{t.classList.toggle("on",to==="dark");t.setAttribute("aria-checked",to==="dark")})},D*.32);
     setTimeout(()=>{S.theme=to;lsSet("bl-theme",to);window._blTgBusy=false;render()},D+20);setTimeout(()=>R.classList.remove("theming"),D+480)},
   dialGo:b=>{const el=b.closest(".bl-dial");if(!el)return;const i=+b.dataset.i,D=DIALS[el.dataset.dial];if(i===+el.dataset.cur&&D&&D.commit)D.commit();else dialSet(el,i)},
