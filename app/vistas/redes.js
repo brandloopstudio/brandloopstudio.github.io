@@ -202,7 +202,13 @@ function outHTML(c,n){if(!hasData(n))return "";
 function navHTML(cur){const P=ORDER[cur-1],N=ORDER[cur+1];
   const btn=(k,dir)=>`<button type="button" class="rd-nb" data-act="rdStep" data-v="${dir}" ${k?"":"disabled"} aria-label="${k?(dir<0?"Red de arriba: ":"Red de abajo: ")+NET[k].name:(dir<0?"No hay más redes arriba":"No hay más redes abajo")}"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dir<0?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg></span>${k?`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>${E(NET[k].name)}</span>`:`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>No hay más</span>`}</button>`;
   return `${btn(P,-1)}<div class="rd-dots" aria-hidden="true">${ORDER.map((k,i)=>`<i class="${i===cur?"on":""}" style="--c:${NET[k].hi}"></i>`).join("")}</div>${btn(N,1)}`}
-function paintNav(){const el=document.querySelector(".rd-pick .bl-dial"),nv=document.getElementById("rd-dnav"),pk=document.querySelector(".rd-lay");if(!el)return;const i=+el.dataset.cur;if(nv)nv.innerHTML=navHTML(i);if(pk&&ORDER[i])pk.style.setProperty("--hue",NET[ORDER[i]].col)}
+/* lista de redes junto al círculo: siempre a la vista, la activa con su rayo hacia el círculo */
+function railHTML(cur){return `<div class="rd-rail" id="rd-rail"><span class="rd-rl">Métricas de</span>${ORDER.map((k,i)=>{const s=sumOf(k),ok=hasData(k);
+  return `<button type="button" class="rd-ri${i===cur?" on":""}" data-act="rdNet" data-v="${k}" aria-pressed="${i===cur}" style="--c:${NET[k].hi}"><span class="rd-chip xs"><i class="gl" style="background-image:${NET[k].gr}"></i>${LOGO[k]}</span><span class="tx"><b>${E(NET[k].name)}</b><em>${ok?(s&&has(s.followers)?nf(s.followers)+" seguidores":"Con datos"):k==="tt"?"No conectado":"Sin datos"}</em></span><span class="ray" aria-hidden="true"></span></button>`}).join("")}</div>`}
+function railPos(){const el=document.querySelector(".rd-pick .bl-dial"),rl=document.getElementById("rd-rail");if(!el||!rl)return;if(!el.dataset.ready)return setTimeout(railPos,120);
+  const d=el.querySelector(".disc");rl.style.top=(d.offsetTop+d.offsetHeight/2)+"px";rl.style.width=Math.max(150,d.offsetLeft-22)+"px";rl.classList.add("ok")}
+addEventListener("resize",()=>setTimeout(railPos,60));
+function paintNav(){const rl=document.getElementById("rd-rail"),dl=document.querySelector(".rd-pick .bl-dial");if(rl&&dl){const i=+dl.dataset.cur;rl.querySelectorAll(".rd-ri").forEach((b,j)=>{b.classList.toggle("on",j===i);b.setAttribute("aria-pressed",j===i)})}const el=document.querySelector(".rd-pick .bl-dial"),nv=document.getElementById("rd-dnav"),pk=document.querySelector(".rd-lay");if(!el)return;const i=+el.dataset.cur;if(nv)nv.innerHTML=navHTML(i);if(pk&&ORDER[i])pk.style.setProperty("--hue",NET[ORDER[i]].col)}
 const coachOn=()=>+(ls("bl-rd-coach")||0)<3;
 function coachHTML(){if(!coachOn())return "";
   return `<div class="rd-coach" id="rd-coach" role="note"><div class="rd-hand" aria-hidden="true"><i class="tr"></i><svg viewBox="0 0 32 32"><path d="M12.5 15V6.5a2 2 0 0 1 4 0V14l1-.2a2 2 0 0 1 2.3 1.6l.1.6 1.1-.2a2 2 0 0 1 2.3 1.6l.1.5.6-.1a2 2 0 0 1 2.3 1.7l.4 3.2a8 8 0 0 1-2 6.3l-.7.8H14.2l-4.6-5.4a2.2 2.2 0 0 1 3-3.1l-.1-2.3z" fill="#fff" stroke="#0b0d12" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
@@ -218,13 +224,12 @@ function coachOff(){const co=document.getElementById("rd-coach");clearInterval(S
 /* ---------- vista ---------- */
 window.viewRedes=function(c){
   const fresh=!document.querySelector(".rd-wrap");if(fresh||S.rdCid!==S.cid){S.rdCid=S.cid;S.rdT0=Date.now();S.rdUntil=Date.now()+(RM()?150:1500);tick()}
-  if(fresh)setTimeout(coachRun,500);
+  if(fresh)setTimeout(coachRun,500);setTimeout(railPos,40);
   const n=curNet(),cur=ORDER.indexOf(n),ld=loading();if(!ld)setTimeout(()=>{S.rdShown=S.cid+":"+n},0);
   const st=ld?"load":S.rdShown===S.cid+":"+n?"done":"ok";
   return `<div class="rd-wrap"><section class="greet"><div class="hello"><h1>Métricas por red</h1><p class="sub">Lo más importante de ${E(c.name)} en cada red, y el detalle de cada número.</p></div></section>
    <div class="rd-lay" style="--hue:${NET[n].col};--nc:${NET[n].hi}">
-     <div class="rd-pick"><div class="rd-dwrap">${dialHTML("red",cur)}${coachHTML()}</div>
-       <div class="rd-dnav" id="rd-dnav">${navHTML(cur)}</div>
+     <div class="rd-pick"><div class="rd-dwrap">${dialHTML("red",cur)}${railHTML(cur)}${coachHTML()}</div>
        <p class="rd-howto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg>Arrastra la rueda, usa las flechas, la rueda del mouse o toca el nombre de una red.</p></div>
      <div class="rd-main"><div id="rd-sum" class="rd-sumw" data-st="${st}">${ld?loaderHTML(n):sumHTML(c,n)}</div>
        <div id="rd-out" class="rd-out${expOn()?" exp":""}" style="--nc:${NET[n].hi}" data-st="${st}">${ld?"":outHTML(c,n)}</div>
@@ -245,6 +250,25 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-sumw::before{background:radial-gradient(50% 70% at 0% 0%,color-mix(in srgb,var(--nc) 22%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%}
 .rd-main{display:flex;flex-direction:column;gap:16px;min-width:0}
 .rd-dwrap{position:relative}
+.rd-wrap .rd-pick .bl-dial[data-dial="red"] .it,.rd-wrap .rd-pick .bl-dial[data-dial="red"] .lbl{visibility:hidden}
+.rd-wrap .bl-dial[data-dial="red"] .disc .gl,.rd-ld-disc .gl,.rd-chip .gl{background-size:140% 140%!important}
+.rd-rail{position:absolute;left:14px;top:50%;width:200px;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:2;pointer-events:none;opacity:0;transition:opacity 300ms}
+.rd-rail.ok{opacity:1}
+.rd-rl{font-size:13px;font-weight:600;color:#8d94a1;padding:0 4px 4px}
+.rd-ri{pointer-events:auto;position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px 6px 6px;border:0;border-radius:16px;background:transparent;color:#8d94a1;font:inherit;text-align:left;cursor:pointer;transition:background 320ms cubic-bezier(.23,1,.32,1),color 320ms,transform 320ms cubic-bezier(.23,1,.32,1)}
+.rd-ri:hover{background:rgba(255,255,255,.05);color:#d8dce3}
+.rd-ri:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rd-ri .rd-chip.xs{width:36px;height:36px;box-shadow:none;opacity:.55;transition:opacity 320ms,box-shadow 320ms,transform 320ms cubic-bezier(.23,1,.32,1)}
+.rd-ri .rd-chip.xs svg{width:18px;height:18px}
+.rd-ri .tx{display:grid;line-height:1.2;min-width:0}.rd-ri .tx b{font-size:15px;white-space:nowrap}.rd-ri .tx em{font-style:normal;font-size:12px;opacity:.8;white-space:nowrap}
+.rd-ri .ray{flex:1;min-width:12px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c));opacity:0;transform:scaleX(.2);transform-origin:left;transition:opacity 420ms,transform 520ms cubic-bezier(.23,1,.32,1)}
+.rd-ri .ray::after{content:"";position:absolute;right:-2px;top:50%;width:0;height:0;margin-top:-5px;border-block:5px solid transparent;border-left:7px solid var(--accent)}
+.rd-ri .ray{position:relative}
+.rd-ri.on{color:#fff;background:rgba(255,255,255,.06);transform:translateX(4px)}
+.rd-ri.on .tx b{font-size:18px}
+.rd-ri.on .rd-chip.xs{opacity:1;transform:scale(1.08);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 22px var(--c)}
+.rd-ri.on .ray{opacity:1;transform:none}
+.rd-ri:not(.on) .ray::after{display:none}
 .rd-sumw{position:relative;min-width:0;min-height:460px;display:flex;flex-direction:column;padding:20px;border-radius:30px;background:var(--ck);color:var(--ckt);overflow:hidden;isolation:isolate;box-shadow:0 24px 60px rgba(0,0,0,.22)}
 .rd-sum{display:flex;flex-direction:column;gap:16px;height:100%}
 .rd-sumw[data-st="ok"] .rd-sum>*{animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
