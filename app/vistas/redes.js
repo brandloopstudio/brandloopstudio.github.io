@@ -66,7 +66,7 @@ function loading(){return Date.now()<(S.rdUntil||0)||!ready()}
 function startLoad(ms){S.rdT0=Date.now();S.rdUntil=Date.now()+(RM()?150:ms);clearTimeout(S.rdTm);paintOut();tick()}
 function tick(){clearTimeout(S.rdTm);S.rdTm=setTimeout(()=>{if(S.view!=="redes")return;if(loading())return tick();paintOut()},120)}
 function paintOut(){const sm=document.getElementById("rd-sum"),el=document.getElementById("rd-out");if(!sm||!el)return;const c=client();if(!c)return;const ld=loading(),n=curNet();
-  const hero=document.querySelector(".rd-hero2");if(hero){hero.style.setProperty("--hue",NET[n].col);hero.style.setProperty("--nc",NET[n].hi)}
+  const hero=document.querySelector(".rd-lay");if(hero){hero.style.setProperty("--hue",NET[n].col);hero.style.setProperty("--nc",NET[n].hi)}
   sm.dataset.st=el.dataset.st=ld?"load":"ok";el.style.setProperty("--nc",NET[n].hi);sm.innerHTML=ld?loaderHTML(n):sumHTML(c,n);el.innerHTML=ld?"":outHTML(c,n);if(!ld)S.rdShown=S.cid+":"+n;
   const al=document.getElementById("rd-all");if(al&&!ld)al.innerHTML=allHTML(n);else document.querySelectorAll(".rd-ac").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===n))}
 function curNet(){return ORDER.includes(S.rdNet)?S.rdNet:(ORDER.find(hasData)||"ig")}
@@ -202,7 +202,7 @@ function outHTML(c,n){if(!hasData(n))return "";
 function navHTML(cur){const P=ORDER[cur-1],N=ORDER[cur+1];
   const btn=(k,dir)=>`<button type="button" class="rd-nb" data-act="rdStep" data-v="${dir}" ${k?"":"disabled"} aria-label="${k?(dir<0?"Red de arriba: ":"Red de abajo: ")+NET[k].name:(dir<0?"No hay más redes arriba":"No hay más redes abajo")}"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dir<0?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg></span>${k?`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>${E(NET[k].name)}</span>`:`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>No hay más</span>`}</button>`;
   return `${btn(P,-1)}<div class="rd-dots" aria-hidden="true">${ORDER.map((k,i)=>`<i class="${i===cur?"on":""}" style="--c:${NET[k].hi}"></i>`).join("")}</div>${btn(N,1)}`}
-function paintNav(){const el=document.querySelector(".rd-pick .bl-dial"),nv=document.getElementById("rd-dnav"),pk=document.querySelector(".rd-hero2");if(!el)return;const i=+el.dataset.cur;if(nv)nv.innerHTML=navHTML(i);if(pk&&ORDER[i])pk.style.setProperty("--hue",NET[ORDER[i]].col)}
+function paintNav(){const el=document.querySelector(".rd-pick .bl-dial"),nv=document.getElementById("rd-dnav"),pk=document.querySelector(".rd-lay");if(!el)return;const i=+el.dataset.cur;if(nv)nv.innerHTML=navHTML(i);if(pk&&ORDER[i])pk.style.setProperty("--hue",NET[ORDER[i]].col)}
 const coachOn=()=>+(ls("bl-rd-coach")||0)<3;
 function coachHTML(){if(!coachOn())return "";
   return `<div class="rd-coach" id="rd-coach" role="note"><div class="rd-hand" aria-hidden="true"><i class="tr"></i><svg viewBox="0 0 32 32"><path d="M12.5 15V6.5a2 2 0 0 1 4 0V14l1-.2a2 2 0 0 1 2.3 1.6l.1.6 1.1-.2a2 2 0 0 1 2.3 1.6l.1.5.6-.1a2 2 0 0 1 2.3 1.7l.4 3.2a8 8 0 0 1-2 6.3l-.7.8H14.2l-4.6-5.4a2.2 2.2 0 0 1 3-3.1l-.1-2.3z" fill="#fff" stroke="#0b0d12" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
@@ -222,13 +222,13 @@ window.viewRedes=function(c){
   const n=curNet(),cur=ORDER.indexOf(n),ld=loading();if(!ld)setTimeout(()=>{S.rdShown=S.cid+":"+n},0);
   const st=ld?"load":S.rdShown===S.cid+":"+n?"done":"ok";
   return `<div class="rd-wrap"><section class="greet"><div class="hello"><h1>Métricas por red</h1><p class="sub">Lo más importante de ${E(c.name)} en cada red, y el detalle de cada número.</p></div></section>
-   <section class="rd-hero2" style="--hue:${NET[n].col};--nc:${NET[n].hi}">
+   <div class="rd-lay" style="--hue:${NET[n].col};--nc:${NET[n].hi}">
      <div class="rd-pick"><div class="rd-dwrap">${dialHTML("red",cur)}${coachHTML()}</div>
        <div class="rd-dnav" id="rd-dnav">${navHTML(cur)}</div>
        <p class="rd-howto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg>Arrastra la rueda, usa las flechas, la rueda del mouse o toca el nombre de una red.</p></div>
-     <div id="rd-sum" class="rd-sumw" data-st="${st}">${ld?loaderHTML(n):sumHTML(c,n)}</div></section>
-   <div id="rd-all">${allHTML(n)}</div>
-   <div id="rd-out" class="rd-out${expOn()?" exp":""}" style="--nc:${NET[n].hi}" data-st="${st}">${ld?"":outHTML(c,n)}</div></div>`};
+     <div class="rd-main"><div id="rd-sum" class="rd-sumw" data-st="${st}">${ld?loaderHTML(n):sumHTML(c,n)}</div>
+       <div id="rd-out" class="rd-out${expOn()?" exp":""}" style="--nc:${NET[n].hi}" data-st="${st}">${ld?"":outHTML(c,n)}</div>
+       <div id="rd-all">${allHTML(n)}</div></div></div></div></div>`};
 /* ---------- menú: Social Media → Métricas por red, antes de Resultados en redes ---------- */
 try{[...(typeof GROUPS_ALL!=="undefined"?GROUPS_ALL:[]),...(typeof CLIENT_GROUPS!=="undefined"?CLIENT_GROUPS:[])].forEach(g=>{if(g[0]!=="social"||g[3].some(x=>x[0]==="redes"))return;const i=g[3].findIndex(x=>x[0]==="organic");g[3].splice(i<0?g[3].length:i,0,["redes","Métricas por red"])})}catch(e){console.warn("menú redes",e)}
 document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
@@ -239,16 +239,18 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-exp .sw i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform 260ms cubic-bezier(.4,0,.2,1)}
 .rd-exp[aria-pressed="true"] .sw{background:var(--accent)}.rd-exp[aria-pressed="true"] .sw i{transform:translateX(16px)}
 .rd-exp:focus-visible,.rd-ac:focus-visible,.rd-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.rd-hero2{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px;padding:12px;border-radius:34px;background:var(--ck);color:var(--ckt);overflow:hidden;isolation:isolate;box-shadow:0 30px 80px rgba(0,0,0,.28)}
-.rd-hero2::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(45% 60% at 46% 45%,color-mix(in srgb,var(--hue) 34%,transparent),transparent 72%),radial-gradient(40% 50% at 100% 0%,color-mix(in srgb,var(--nc) 14%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%;transition:background 600ms}
-.rd-pick{display:grid;gap:10px;align-content:start;min-width:0}
+.rd-lay{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:20px;align-items:start}
+.rd-pick{position:sticky;top:16px;display:grid;gap:10px;align-content:start;min-width:0;padding:10px 10px 14px;border-radius:30px;background:var(--ck);color:var(--ckt);overflow:hidden;isolation:isolate;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.rd-pick::before,.rd-sumw::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 55% at 100% 40%,color-mix(in srgb,var(--hue) 34%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%;transition:background 600ms}
+.rd-sumw::before{background:radial-gradient(50% 70% at 0% 0%,color-mix(in srgb,var(--nc) 22%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%}
+.rd-main{display:flex;flex-direction:column;gap:16px;min-width:0}
 .rd-dwrap{position:relative}
-.rd-sumw{min-width:0;display:flex;flex-direction:column;padding:10px 12px 12px}
+.rd-sumw{position:relative;min-width:0;min-height:460px;display:flex;flex-direction:column;padding:20px;border-radius:30px;background:var(--ck);color:var(--ckt);overflow:hidden;isolation:isolate;box-shadow:0 24px 60px rgba(0,0,0,.22)}
 .rd-sum{display:flex;flex-direction:column;gap:16px;height:100%}
 .rd-sumw[data-st="ok"] .rd-sum>*{animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
 .rd-sh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .rd-sh .rd-hid{flex:1 1 140px}
-.rd-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rd-big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .rd-bg{display:grid;gap:3px;padding:16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--ckl)}
 .rd-bg span{font-size:12.5px;font-weight:600;color:var(--ckm)}
 .rd-bg b{font:700 34px/1.05 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--nc) 40%,transparent)}
@@ -260,11 +262,11 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-sumw[data-st="ok"] .rd-imp li{animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
 .rd-imp li i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;background:rgba(255,255,255,.08);color:#c3c8d1}
 .rd-imp li.up i{background:rgba(61,220,132,.16);color:#3ddc84}.rd-imp li.dn i{background:rgba(255,107,107,.16);color:#ff6b6b}.rd-imp li.star i{background:color-mix(in srgb,var(--nc) 28%,transparent);color:#fff}
-.rd-sumw .rd-empty{padding:18px 8px}
+.rd-sumw .rd-empty{padding:8px}
 .rd-chip.sm{width:34px;height:34px;box-shadow:none}.rd-chip.sm svg{width:17px;height:17px}
 .rd-all{display:grid;gap:10px}
 .rd-ah h3{margin:0;font-size:17px}.rd-ah p{margin:2px 0 0;font-size:13px;color:var(--muted)}
-.rd-ag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rd-ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .rd-ac{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-content:start;padding:14px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:background 260ms,border-color 260ms,transform 180ms cubic-bezier(.23,1,.32,1)}
 .rd-ac:hover{transform:translateY(-2px)}
 .rd-ac .t{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rd-ac .t b{font-size:15px}
@@ -394,7 +396,8 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:600 14px var(--body);cursor:pointer}
 .rd-foot{margin:0;font-size:13px;color:var(--muted)}
 .rd-foot .lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:1080px){.rd-hero2{grid-template-columns:minmax(0,1fr)}.rd-wrap .rd-pick .bl-dial[data-dial="red"]{height:380px}.rd-two{grid-template-columns:minmax(0,1fr)}.rd-ag{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1080px){.rd-lay{grid-template-columns:minmax(0,1fr)}.rd-pick{position:static}.rd-wrap .rd-pick .bl-dial[data-dial="red"]{height:380px}.rd-two{grid-template-columns:minmax(0,1fr)}.rd-ag{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1320px){.rd-big{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.rd-big{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-ag{grid-template-columns:minmax(0,1fr)}.rd-top li{grid-template-columns:28px minmax(0,1fr) 74px}.rd-top .nm:not(.hi){display:none}.rd-ld-orb{transform:scale(.85)}.rd-mr,.rd-mh{grid-template-columns:minmax(70px,1fr) minmax(0,1.4fr) 40px 58px}}
 @media (prefers-reduced-motion:reduce){.rd-hand,.rd-hand .tr{animation:none!important;opacity:0}.rd-ld-ring,.rd-ld-disc,.rd-ld-disc .gl,.rd-chip .gl,.rd-out>*,.rd-k,.rd-ld-s li,.rd-bg,.rd-imp li{animation:none!important;opacity:1}}
 </style>`);
