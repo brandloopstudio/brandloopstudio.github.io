@@ -2134,7 +2134,7 @@ function lupaMount(el){if(el._on)return;el._on=1;let qs,src,dec;try{qs=JSON.pars
   const base=el.querySelector(".bl-lupa-base"),zoom=el.querySelector(".bl-lupa-zoom"),lens=el.querySelector(".bl-lupa-lens"),q=el.querySelector(".bl-lupa-q"),now=el.querySelector(".bl-lupa-now");
   const mk=()=>B.map(b=>`<div class="bb" style="left:${b.x-b.r}px;top:${b.y-b.r}px;width:${2*b.r}px;height:${2*b.r}px"><div>${b.k?dxLogo(b.k,Math.round(b.r*.62)):""}<span></span></div></div>`).join("");
   base.innerHTML=mk();zoom.innerHTML=mk();
-  [base,zoom].forEach(ly=>ly.querySelectorAll(".bb span").forEach((sp,i)=>{sp.textContent=B[i].t;sp.style.fontSize=Math.max(10.5,Math.min(14,B[i].r/(B[i].t.length>9?4.8:3.6)))+"px";sp.style.display="block"}));
+  [base,zoom].forEach(ly=>ly.querySelectorAll(".bb>div>span:not(.dx-logo)").forEach((sp,i)=>{sp.textContent=B[i].t;sp.style.fontSize=Math.max(10.5,Math.min(14,B[i].r/(B[i].t.length>9?4.8:3.6)))+"px";sp.style.display="block"}));
   const zb=[...zoom.querySelectorAll(".bb")],R=Math.max(50,Math.min(78,W*.1)),Z=1.3,rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   Object.assign(lens.style,{width:2*R+"px",height:2*R+"px"});zoom.style.transform=`scale(${Z})`;
   q.innerHTML="";["Buscando"].forEach(t=>{const sp=document.createElement("span");sp.textContent=t;q.append(sp)});
