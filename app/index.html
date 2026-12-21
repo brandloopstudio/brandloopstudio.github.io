@@ -2148,10 +2148,11 @@ function dialSheet(){const d=S.dialSheet;if(!d)return "";let h,body,foot,cls=d.k
     foot=`<span class="spacer"></span><button class="btn ghost" data-act="dialClose">Cancelar</button><button class="btn ink" data-act="dialCommit">Usar este formato</button>`}
   return `<div class="bl-sheet" role="dialog" aria-modal="true" aria-label="${esc(h)}" data-act="dialBackdrop"><div class="bl-sheet-in"><div class="bl-sheet-h"><h2>${esc(h)}</h2><button class="x" data-act="dialClose" aria-label="Cerrar">${ic("x")}</button></div><div class="bl-sheet-b ${cls}">${body}</div><div class="bl-sheet-f">${foot}</div></div></div>`}
 /* ---------- lupa: animación de carga de Social listening ---------- */
-function lupaLoader(c,cap){const q=[c.name];
-  const src=["instagram","facebook","prensa","tiktok","blog","linkedin","youtube","x"].map(k=>({k,t:dxNetOf(k)}));
-  const dec=["Artículos","Reseñas","Foros","Comentarios","Noticias","Opiniones","Menciones","Videos","Podcasts","Hilos"];
-  return `<div class="bl-lupa" role="img" aria-label="${esc(cap)}" data-q="${esc(JSON.stringify(q))}" data-src="${esc(JSON.stringify(src))}" data-dec="${esc(JSON.stringify(dec))}"><p class="bl-lupa-q" aria-hidden="true"></p><p class="bl-lupa-now" aria-hidden="true"></p><div class="bl-lupa-base"></div><div class="bl-lupa-zoom"></div><div class="bl-lupa-lens"><i></i></div></div><p class="bl-lupa-cap" role="status"><span class="spin"></span>${esc(cap)}</p>`}
+/* o (opcional): {src:[{t,h}] fuentes con su logo en HTML, dec:[...] burbujas de relleno, verb:"Preguntando a"} — así la misma lupa sirve para buscar en las IA */
+function lupaLoader(c,cap,o){o=o||{};const q=[c.name];
+  const src=o.src||["instagram","facebook","prensa","tiktok","blog","linkedin","youtube","x"].map(k=>({k,t:dxNetOf(k)}));
+  const dec=o.dec||["Artículos","Reseñas","Foros","Comentarios","Noticias","Opiniones","Menciones","Videos","Podcasts","Hilos"];
+  return `<div class="bl-lupa" role="img" aria-label="${esc(cap)}" data-q="${esc(JSON.stringify(q))}" data-src="${esc(JSON.stringify(src))}" data-dec="${esc(JSON.stringify(dec))}" data-verb="${esc(o.verb||"Revisando")}"><p class="bl-lupa-q" aria-hidden="true"></p><p class="bl-lupa-now" aria-hidden="true"></p><div class="bl-lupa-base"></div><div class="bl-lupa-zoom"></div><div class="bl-lupa-lens"><i></i></div></div><p class="bl-lupa-cap" role="status"><span class="spin"></span>${esc(cap)}</p>`}
 /* lupa como ventana de carga (como la que salía antes): al abrir Social listening y al tocar «Buscar ahora» */
 function blLupaOv(c,title,ms){if(!c||document.querySelector(".bl-lupa-ov"))return;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ov=document.createElement("div");ov.className="bl-lupa-ov";ov.setAttribute("role","status");
@@ -2167,7 +2168,7 @@ function lupaMount(el){if(el._on)return;el._on=1;let qs,src,dec;try{qs=JSON.pars
   const B=[],cx=W/2,cy=H*.62,k=Math.min(1,W/800+.3);
   words.forEach((w,i)=>{const r=(w.s>=0?42:28+((i*37)%14))*k;let a=i*2.39996,d=0,x=cx,y=cy;for(let n=0;n<900;n++){x=cx+Math.cos(a)*d*1.6;y=cy+Math.sin(a)*d*.78;const m=w.s>=0?8:-r*.4;if(B.every(b=>Math.hypot(b.x-x,b.y-y)>b.r+r+6)&&x-r>m&&x+r<W-m&&y-r>88&&y+r<H-(w.s>=0?8:-r*.3))break;d+=1.5;a+=.17}B.push({...w,x,y,r})});
   const base=el.querySelector(".bl-lupa-base"),zoom=el.querySelector(".bl-lupa-zoom"),lens=el.querySelector(".bl-lupa-lens"),q=el.querySelector(".bl-lupa-q"),now=el.querySelector(".bl-lupa-now");
-  const mk=()=>B.map(b=>`<div class="bb" style="left:${b.x-b.r}px;top:${b.y-b.r}px;width:${2*b.r}px;height:${2*b.r}px"><div>${b.k?dxLogo(b.k,Math.round(b.r*.62)):""}<span></span></div></div>`).join("");
+  const mk=()=>B.map(b=>`<div class="bb" style="left:${b.x-b.r}px;top:${b.y-b.r}px;width:${2*b.r}px;height:${2*b.r}px"><div>${b.h?`<span class="dx-logo" style="width:${Math.round(b.r*.62)}px;height:${Math.round(b.r*.62)}px;border-radius:${Math.round(b.r*.17)}px;overflow:hidden">${b.h}</span>`:b.k?dxLogo(b.k,Math.round(b.r*.62)):""}<span></span></div></div>`).join("");
   base.innerHTML=mk();zoom.innerHTML=mk();
   [base,zoom].forEach(ly=>ly.querySelectorAll(".bb>div>span:not(.dx-logo)").forEach((sp,i)=>{sp.textContent=B[i].t;sp.style.fontSize=Math.max(10.5,Math.min(14,B[i].r/(B[i].t.length>9?4.8:3.6)))+"px";sp.style.display="block"}));
   const zb=[...zoom.querySelectorAll(".bb")],R=Math.max(50,Math.min(78,W*.1)),Z=1.3,rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2175,7 +2176,7 @@ function lupaMount(el){if(el._on)return;el._on=1;let qs,src,dec;try{qs=JSON.pars
   q.innerHTML="";["Buscando"].forEach(t=>{const sp=document.createElement("span");sp.textContent=t;q.append(sp)});
   qs.forEach((t,i)=>setTimeout(()=>{const sp=document.createElement("span");const e2=document.createElement("em");e2.textContent="«"+t+"»";sp.append(e2);q.append(sp)},rm?0:120*(i+1)));
   const path=src.map((x,i)=>B.findIndex(b=>b.s===i));let step=0,lx=W*.5,ly=H*.62,arrived=false,hold=0;
-  const setNow=t=>{now.innerHTML="";const a=document.createElement("span");a.textContent="Revisando";const b=document.createElement("b");b.textContent=t;now.append(a,b)};
+  const setNow=t=>{now.innerHTML="";const a=document.createElement("span");a.textContent=el.dataset.verb||"Revisando";const b=document.createElement("b");b.textContent=t;now.append(a,b)};
   if(rm)setNow(src.map(x=>x.t).join(", "));
   const frame=ts=>{if(!el.isConnected)return;
     if(!rm){const b=B[path[step]];const tx=b.x+R*.06,ty=b.y-R*.03;lx+=(tx-lx)*.34;ly+=(ty-ly)*.34;
