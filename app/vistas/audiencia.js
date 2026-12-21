@@ -129,7 +129,7 @@ function feed(c,d,st,ph){const n=st.length;if(!n)return "";const si=clamp(S.auS|
   return `<aside class="au-card au-feed au-in" aria-label="Historia de ${E(s.niche)}">
    <div class="au-ch-head"><h2>Historia</h2><div class="au-acts">${n>1?`<button class="au-rb" data-act="auS" data-v="${clamp(si-1,n)}" title="Historia anterior" aria-label="Historia anterior">${I.prev}</button><button class="au-rb" data-act="auS" data-v="${clamp(si+1,n)}" title="Siguiente historia" aria-label="Siguiente historia">${I.next}</button>`:""}</div></div>
    <p class="au-muted au-fsub">${si+1} de ${n} · ${E(s.niche)}</p>
-   <ol class="au-fl-list" data-k="${si}">${items.join("")}</ol>
+   <div class="au-fscroll"><ol class="au-fl-list" data-k="${si}">${items.join("")}</ol></div>
    ${s.message?`<div class="au-msg"><span class="au-ri">${I.quote}</span><div><span class="au-rl">Mensaje clave</span><span class="au-rv">${E(s.message)}</span></div><button class="au-rb au-rb-s" data-act="auCopy" data-t="${E(s.message)}" title="Copiar mensaje" aria-label="Copiar mensaje clave">${I.copy}</button></div>`:""}
    <button class="au-cta" data-act="storyPost" data-q="${E(s.hook+". "+(s.message||""))}" ${ai?"":"disabled"}>${I.spark} Convertir en carrusel</button>
   </aside>`}
@@ -191,7 +191,7 @@ button.au-av.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--fg)}
 .au-ctx label{font-size:13px;font-weight:600;white-space:nowrap;color:var(--muted)}
 .au-ctx input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:14px;padding:8px 4px}
 .au-save{min-height:38px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--on-ink);font-weight:600;cursor:pointer}
-.au-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);gap:18px;align-items:start}
+.au-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);gap:18px;align-items:stretch}
 .au-main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .au-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--au-r);padding:22px;box-shadow:var(--shadow);min-width:0}
 .au-ch-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -206,9 +206,9 @@ button.au-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .au-rb-w{background:rgba(255,255,255,.92);border-color:transparent;color:#14171f}
 /* persona */
 .au-pc-top{display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px}
-.au-ph{border-radius:18px;min-height:178px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;background:radial-gradient(120% 90% at 30% 15%,color-mix(in srgb,var(--av) 55%,#fff) 0%,var(--av) 60%,color-mix(in srgb,var(--av) 70%,#000) 100%)}
+.au-ph{border-radius:18px;min-height:168px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--av);background:linear-gradient(160deg,color-mix(in srgb,var(--av) 16%,var(--panel)),color-mix(in srgb,var(--av) 7%,var(--panel)));border:1px solid color-mix(in srgb,var(--av) 18%,var(--line))}
 .au-ph span{font:600 54px/1 var(--display);letter-spacing:-.02em}
-.au-ph small{font-size:11.5px;font-weight:600;opacity:.85;background:rgba(0,0,0,.18);padding:4px 10px;border-radius:999px}
+.au-ph small{font-size:11.5px;font-weight:600;color:var(--fg);background:var(--panel);padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(20,25,40,.08)}
 .au-pc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .au-pc-head h2{font-size:22px;font-weight:600}
 .au-pc-head .au-sub{margin-top:4px}
@@ -263,7 +263,8 @@ button.au-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .au-sct b{font-size:15px;font-weight:600}
 .au-sct span{font-size:13px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* historia (feed) */
-.au-feed{position:sticky;top:12px;background:color-mix(in srgb,var(--panel) 92%,var(--inner))}
+.au-feed{background:color-mix(in srgb,var(--panel) 92%,var(--inner));contain:size;min-height:680px;display:flex;flex-direction:column}
+.au-fscroll{flex:1;min-height:0;overflow-y:auto;margin:0 -8px;padding:0 8px 6px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
 .au-fsub{margin:-8px 0 14px}
 .au-fl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .au-fi{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;animation:auUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
@@ -300,7 +301,7 @@ button.au-rb:hover{background:var(--inner);transform:translateY(-1px)}
 :root[data-theme="dark"] .au-scard:hover,:root[data-theme="dark"] .au-tile:hover{box-shadow:0 14px 28px rgba(0,0,0,.45)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .au-tile{background:color-mix(in srgb,var(--t) 82%,#000)}}
 /* tablet y celular */
-@media (max-width:1100px){.au-grid{grid-template-columns:minmax(0,1fr)}.au-feed{position:static}}
+@media (max-width:1100px){.au-grid{grid-template-columns:minmax(0,1fr)}.au-feed{contain:none;min-height:0}.au-fscroll{overflow:visible;-webkit-mask-image:none;mask-image:none}}
 @media (max-width:700px){
  .au-card{padding:16px;border-radius:18px}
  .au-pc-top{grid-template-columns:1fr;gap:14px}
