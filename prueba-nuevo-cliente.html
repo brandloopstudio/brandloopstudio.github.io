@@ -1748,7 +1748,7 @@ const IC={
 };
 const ic=(n,cls="i")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ENGINES=["Claude","ChatGPT","Gemini","Perplexity","Google AI Overviews","Copilot"];
+function onColor(hex){const h=String(hex||"#888888").replace("#","");const f=h.length===3?h.split("").map(x=>x+x).join(""):h.padEnd(6,"8");const n=parseInt(f,16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)/255>0.6?"#160d07":"#fff8f2"}
 const CA=[["Guatemala","🇬🇹","GT"],["El Salvador","🇸🇻","SV"],["Honduras","🇭🇳","HN"],["Nicaragua","🇳🇮","NI"],["Costa Rica","🇨🇷","CR"],["Panamá","🇵🇦","PA"],["México","🇲🇽","MX"],["Estados Unidos","🇺🇸","US"]];
 const caOf=n=>CA.find(x=>normC(x[0])===normC(n));
 function normC(x){return String(x||"").split(/[(,;]/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase()}
