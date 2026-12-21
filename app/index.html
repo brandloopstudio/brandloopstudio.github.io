@@ -2044,6 +2044,7 @@ function render(){
   dxMount();
   {const sn=document.querySelector('.subnav [aria-current="page"]');if(sn&&sn.parentElement.scrollWidth>sn.parentElement.clientWidth){const P=sn.parentElement;P.scrollLeft=sn.offsetLeft-P.clientWidth/2+sn.clientWidth/2}}
   if(window.loopiSync)loopiSync();
+  if(window.blMesSync)blMesSync();
   hmSync();
 }
 
@@ -8190,3 +8191,4 @@ function startData(){
 <script src="vistas/ventas.js"></script>
 <script src="vistas/social.js"></script>
 <script src="vistas/redes.js"></script>
+<script src="vistas/mes.js"></script>
