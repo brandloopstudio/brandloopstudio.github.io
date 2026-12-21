@@ -912,7 +912,8 @@ function mapDraw(){
  placePins();
  $('#leg').innerHTML=[[t.op,'Dónde vendes hoy'],[t.hi,'Oportunidad alta'],[t.mid,'Oportunidad media'],[t.lo,'Por validar']].map(([c,l])=>`<div><i style="background:${c}"></i>${l}</div>`).join('')+`<button class="btn sm" type="button" id="regEdit" style="margin-top:6px;align-self:flex-start">${ic('pin')}Países que investigamos</button>`;
 }
-function placePins(){const r=$('#map').getBoundingClientRect();$$('#pins .pin').forEach(p=>{const C=p.dataset.zoom==='ca'?(()=>{const L=CAK.map(k=>MAP_NA.cent[k]).filter(Boolean);return [L.reduce((a,c)=>a+c[0],0)/L.length,L.reduce((a,c)=>a+c[1],0)/L.length]})():MP().cent[p.dataset.k];if(!C){p.style.display='none';return}const [x,y]=C;p.style.left=(x/1000*r.width)+'px';p.style.top=(y/620*r.height)+'px'})}
+/* los puntos se ponen con la misma transformación que el SVG del mapa, medida contra la caja de los puntos (el mapa no siempre empieza arriba a la izquierda de su sección) */
+function placePins(){const svg=$('#map'),box=$('#pins'),host=box.offsetParent||svg.parentElement,hr=host.getBoundingClientRect(),m=svg.getScreenCTM(),r=svg.getBoundingClientRect(),at=(x,y)=>{if(m){const t=svg.createSVGPoint();t.x=x;t.y=y;const q=t.matrixTransform(m);return [q.x-hr.left-host.clientLeft,q.y-hr.top-host.clientTop]}return [r.left-hr.left+x/1000*r.width,r.top-hr.top+y/620*r.height]};$$('#pins .pin').forEach(p=>{const C=p.dataset.zoom==='ca'?(()=>{const L=CAK.map(k=>MAP_NA.cent[k]).filter(Boolean);return [L.reduce((a,c)=>a+c[0],0)/L.length,L.reduce((a,c)=>a+c[1],0)/L.length]})():MP().cent[p.dataset.k];if(!C){p.style.display='none';return}p.style.display='';const q=at(C[0],C[1]);p.style.left=q[0]+'px';p.style.top=q[1]+'px'})}
 function card(){
  if(B[S.b]&&B[S.b].wide&&S.sel&&CAK.includes(S.sel)&&!S.zoomCA){S.zoomCA=true;mapDraw()}
  const b=B[S.b],k=S.sel||b.exp[0]||b.ops[0],d=CD[k],isOp=b.ops.includes(k),P=MP().paths,t=TH();
