@@ -209,7 +209,7 @@
   const wrap=(name,kind)=>{ if(typeof A!=="object"||typeof A[name]!=="function"||A[name].__bs)return; const orig=A[name];
     const f=async(b,e)=>{ const anim=blScan(kind); let r; try{ r=orig(b,e) }catch(err){} await Promise.allSettled([anim,Promise.resolve(r)]) };
     f.__bs=true; A[name]=f; };
-  const all=()=>{wrap("miradaRun","eye"); wrap("escRun","listen"); wrap("geoClaude","ai")}; all(); setTimeout(all,0); addEventListener("load",all);
+  const all=()=>{wrap("miradaRun","eye"); /* Social listening ya tiene su lupa como carga (aprobada por Lu): no se suma la ventana de figuras, que además mostraba un conteo inventado */ wrap("geoClaude","ai")}; all(); setTimeout(all,0); addEventListener("load",all);
   window.BLHomeScan=kind=>blScan(kind,kind==="eye"?3600:4600);
 })();
 
