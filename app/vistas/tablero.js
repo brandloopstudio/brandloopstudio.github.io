@@ -36,7 +36,7 @@ if(!document.getElementById("tb-css"))document.head.insertAdjacentHTML("beforeen
 .tb{--ck:#07090d;--ckt:#eef0f4;--ckm:#8d94a1;--ckl:rgba(255,255,255,.08);--ck2:rgba(255,255,255,.045)}
 /* tarjetas del tablero: oscuras con cuadrícula fina y brillo naranja, en modo claro y oscuro */
 .tb.tb .box,.tb.tb .panel,.tb-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--ck);color:var(--ckt);border:1px solid rgba(255,255,255,.06);border-radius:26px;box-shadow:0 20px 50px -24px rgba(0,0,0,.55);
- --fg:#eef0f4;--muted:#8d94a1;--faint:#5d6470;--line:rgba(255,255,255,.08);--inner:rgba(255,255,255,.045);--panel:rgba(255,255,255,.035);--card:rgba(255,255,255,.04);--ink:#eef0f4;--on-ink:#0b0c10;--hair:rgba(255,255,255,.08);color-scheme:dark}
+ --fg:#eef0f4;--muted:#8d94a1;--faint:#5d6470;--line:rgba(255,255,255,.08);--inner:rgba(255,255,255,.045);--panel:rgba(255,255,255,.035);--card:rgba(255,255,255,.04);--ink:#eef0f4;--on-ink:#0b0c10;--accent-soft:rgba(255,122,26,.14);--hair:rgba(255,255,255,.08);color-scheme:dark}
 .tb.tb .box::before,.tb.tb .panel::before,.tb-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(55% 80% at 100% 0%,rgba(255,122,26,.16),transparent 70%),linear-gradient(rgba(255,255,255,.026) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.026) 1px,transparent 1px) 0 0/26px 100%}
 .tb.tb .box{padding:26px 28px}
 .tb.tb .panel{padding:22px 24px}

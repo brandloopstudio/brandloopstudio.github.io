@@ -559,7 +559,7 @@ viewStrategy=function(c){
   const Q=st?.quarter?{label:st.quarter,months:st.months||quarterOf().months,range:st.range||""}:quarterOf();
   const list=L(st?.strategies);const T=qElapsed(st);
   const avg=list.length?Math.round(list.reduce((a,x)=>a+(Number(x.progress)||0),0)/list.length):0;
-  const right=`${list.length?kpi("Avance promedio",avg+"<small>%</small>")+kpi("Quedan",T.left+`<small>días</small>`):""}<button class="btn ${st?"":"ink"} lg" data-act="genStrat" ${ai&&!g.running?"":"disabled"}>${ic("spark")} ${st?"Rehacer con datos de hoy":"Generar estrategia"}</button>`;
+  const right=`${list.length&&!window.TB?kpi("Avance promedio",avg+"<small>%</small>")+kpi("Quedan",T.left+`<small>días</small>`):""}<button class="btn ${st?"":"ink"} lg" data-act="genStrat" ${ai&&!g.running?"":"disabled"}>${ic("spark")} ${st?"Rehacer con datos de hoy":"Generar estrategia"}</button>`;
   const head=greet("Estrategia del trimestre",`${esc(Q.label)}${Q.range?" · "+esc(Q.range):""} · Qué queremos lograr en ${esc(c.name)} este trimestre, por qué lo elegimos, cómo lo vamos a hacer y cómo lo medimos.`,right);
   const run=`${g.running?`<div class="thinkrow thinking">${loopSvg()} Cruzando ${S.trends.length} tendencias, ${S.comps.length} competidores, pipeline y campañas… <button class="btn sm" data-act="stopStrat">${ic("stop")} Detener</button></div>`:""}${g.error?errLine(g.error):""}`;
   const geo=`<details class="box st2-geo"><summary>${si("eye")} Jugada extra: que la IA nos recomiende cuando el cliente pregunta</summary>${geoPlayPanel(c)}</details>`;
