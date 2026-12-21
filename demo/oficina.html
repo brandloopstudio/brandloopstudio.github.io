@@ -370,6 +370,7 @@ html:not([data-theme="dark"]) .sheet{background:rgba(255,255,255,.94)}
 body.ro .give,body.ro .cmd,body.ro:not(.rev) [data-act="approve"],body.ro:not(.rev) [data-act="openFb"],body.ro [data-act="delAsk"],body.ro [data-act="routine"]{display:none!important}
 
 /* ---------- pantallas medianas ---------- */
+@media (max-width:1500px){.live span{display:none}}
 @media (max-width:1240px){
   .graph{display:none}
   .now{left:auto;right:322px}
@@ -416,15 +417,17 @@ body.ro .give,body.ro .cmd,body.ro:not(.rev) [data-act="approve"],body.ro:not(.r
   .modal{padding:0;place-items:end center}
   .sheet{border-radius:24px 24px 0 0;max-height:92dvh}
   .lb{font-size:12px;padding:5px 9px 6px 8px}.lb small{font-size:11px;max-width:120px}
-  .show .card1{left:12px;right:12px;top:12px;width:auto;padding:14px 16px}.show .card1 .mini-av{display:flex}.show .card1 .mini-av .av{width:22px;height:22px;border-radius:7px}
+  .show .card1{left:12px;right:74px;top:12px;width:auto;padding:14px 16px}.show .card1 .mini-av{display:flex}.show .card1 .mini-av .av{width:22px;height:22px;border-radius:7px}
 .show .card1 h2{font-size:18px;-webkit-line-clamp:2}.show .card1 p{display:none}
   .show .tp,.show .tr{display:none}
-  .show .vt{right:12px;top:auto;bottom:86px;transform:none;flex-direction:row}
+  .show .vt{right:12px;top:12px;bottom:auto;transform:none;padding:4px}
+  .show .vt button{width:42px;height:42px}
   .helix{top:22%;height:30%;transform:scale(.7);transform-origin:50% 0}
   .reader{left:10px;right:10px;width:auto;min-width:0;bottom:84px;max-height:46%;transform:none}
   @keyframes rise{from{opacity:0;transform:translateY(30px)}}
   .pres{display:none}
-  .show .bl{left:10px;right:10px;bottom:12px;justify-content:space-between}
+  .show .bl{left:10px;right:10px;bottom:12px;justify-content:flex-end;flex-wrap:nowrap;padding:6px}
+  .show .bl .st{margin-right:auto}.show .bl .st span{display:none}
   .show .fbw{left:10px;right:10px;bottom:76px;width:auto;z-index:2}
   .show .audio{left:10px;right:10px;width:auto;bottom:140px;z-index:2}
 }
@@ -1364,8 +1367,8 @@ function makeWorld3D(){
   var needs = true, v3 = new T.Vector3();
   function resize(){ var w = stage.clientWidth, h = stage.clientHeight; if(!w || !h) return; view.w = w; view.h = h; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if(!view.user) fit(); needs = true; }
   function fitDist(){ var a = view.w / Math.max(1, view.h); return a < 0.8 ? 54 : a < 1.2 ? 46 : a < 1.6 ? 41 : 38.5; }
-  function fit(anim){ view.gaz = -0.3; view.gel = 0.8; view.gdist = fitDist(); view.gtx = view.w > 1240 ? 0 : view.w > 760 ? -1.4 : 0; view.gtz = view.w > 760 ? -1.9 : -0.2; view.user = false; if(!anim){ view.az = view.gaz; view.el = view.gel; view.dist = view.gdist; view.tx = view.gtx; view.tz = view.gtz; } needs = true; }
-  function focus(id){ var ac = actors[id], s = SPOTS[id]; if(!s) return; var p = ac ? [ac.x, ac.z] : [s[0], s[1]]; view.gtx = p[0] + (view.w > 1000 ? 1.4 : 0); view.gtz = p[1] + 0.6; view.gdist = Math.min(fitDist(), view.w > 760 ? 17 : 24); view.user = true; needs = true; }
+  function fit(anim){ view.gaz = view.w > 760 ? -0.3 : -0.08; view.gel = 0.8; view.gdist = fitDist(); view.gtx = view.w > 1240 ? 0 : view.w > 760 ? -1.4 : 0; view.gtz = view.w > 760 ? -1.9 : -0.2; view.user = false; if(!anim){ view.az = view.gaz; view.el = view.gel; view.dist = view.gdist; view.tx = view.gtx; view.tz = view.gtz; } needs = true; }
+  function focus(id){ var ac = actors[id], s = SPOTS[id]; if(!s) return; var p = ac ? [ac.x, ac.z] : [s[0], s[1]]; view.gtx = p[0] + (view.w > 1000 ? 1.4 : 0); view.gtz = p[1] + 0.6; view.gdist = Math.min(fitDist(), view.w > 760 ? 25 : 30); view.user = true; needs = true; }
   function clamp(){ view.gaz = Math.max(-1.05, Math.min(1.05, view.gaz)); view.gel = Math.max(0.55, Math.min(1.25, view.gel)); view.gdist = Math.max(11, Math.min(58, view.gdist)); view.gtx = Math.max(-10, Math.min(10, view.gtx)); view.gtz = Math.max(-6, Math.min(6, view.gtz)); }
   function applyCam(){ var cx = view.tx + Math.sin(view.az) * Math.cos(view.el) * view.dist, cy = Math.sin(view.el) * view.dist, cz = view.tz + Math.cos(view.az) * Math.cos(view.el) * view.dist; cam.position.set(cx, cy, cz); cam.lookAt(view.tx, 0.6, view.tz); }
   $('#zIn').addEventListener('click', function(){ view.gdist *= 0.8; view.user = true; clamp(); needs = true; });
