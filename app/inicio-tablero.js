@@ -157,7 +157,7 @@ function mapDraw(d){
  svg.setAttribute("preserveAspectRatio","xMidYMid slice");
  /* marcas en forma de aguja sobre cada país de la marca (el pin pone una por estado) */
  const sp=svg.querySelector("#dz-sp"),vb=svg.viewBox.baseVal,u=vb.width/100;
- sp.innerHTML=[...d.ops,...d.exp].filter(k=>M.cent&&M.cent[k]&&P[k]).map((k,i)=>{const [x,y]=M.cent[k],h=(d.ops.includes(k)?7:5)*u,w=1.1*u;return `<path class="sp ${cls(k)}${dim(k)?" dim":""}" style="--d:${i*80}ms" d="M${(x-w).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y-h).toFixed(1)} L${(x+w).toFixed(1)},${y.toFixed(1)} Z"/>`}).join("");
+ sp.innerHTML=[...d.ops,...d.exp].filter(k=>M.cent&&M.cent[k]&&P[k]).map((k,i)=>{const [x,y]=M.cent[k],h=(d.ops.includes(k)?4.2:3)*u,w=.55*u;return `<path class="sp ${cls(k)}${dim(k)?" dim":""}" style="--d:${i*80}ms" d="M${(x-w).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y-h).toFixed(1)} L${(x+w).toFixed(1)},${y.toFixed(1)} Z"/>`}).join("");
 }
 function tipAt(k,ev,d){
  const t=document.getElementById("dz-tip"),cv=document.getElementById("dz-canvas");if(!t||!cv)return;
@@ -218,7 +218,7 @@ function bandHTML(d,c){
    <span class="dz-sub">${d.sync?`Según lo que Brandloop leyó de tus redes.`:"Según lo que Brandloop leyó de tus redes."}</span>`:`<p class="dz-empty">Brandloop todavía no tiene métricas guardadas de tus redes para estos meses.</p><button type="button" class="dz-lnk" data-dz-go="conexiones">Revisar conexiones ${ic("chev",2)}</button>`}</article>`:"";
  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1),off=(first.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
  const per={};c.days.forEach(p=>{per[p.date]=(per[p.date]||0)+1});
- let cells="";for(let i=0;i<off;i++)cells+=`<span></span>`;for(let dd=1;dd<=nd;dd++){const k=`${y}-${pad(m+1)}-${pad(dd)}`,n=per[k]||0,wd=new Date(y,m,dd).getDay();cells+=`<button type="button" class="dz-day${n?" has":""}${k===c.today?" now":""}${wd===0||wd===6?" we":""}" data-dz-go="cal" aria-label="${dd} de ${MESL[m]}: ${n} ${n===1?"pieza":"piezas"}" title="${n} ${n===1?"pieza":"piezas"}">${dd}</button>`}
+ let cells="";for(let i=0;i<off;i++)cells+=`<span></span>`;for(let dd=1;dd<=nd;dd++){const k=`${y}-${pad(m+1)}-${pad(dd)}`,n=per[k]||0,wd=new Date(y,m,dd).getDay();cells+=`<button type="button" class="dz-day${n?" dz-has":""}${k===c.today?" dz-now":""}${wd===0||wd===6?" dz-we":""}" data-dz-go="cal" aria-label="${dd} de ${MESL[m]}: ${n} ${n===1?"pieza":"piezas"}" title="${n} ${n===1?"pieza":"piezas"}">${dd}</button>`}
  const cal=on("cal")?`<article class="dz-w dz-g dz-cal" data-w="cal">${head(MESL[m][0].toUpperCase()+MESL[m].slice(1)+" "+y,"Días con piezas en la parrilla","cal","Abrir el calendario")}<div class="dz-cg"><span class="h">L</span><span class="h">M</span><span class="h">M</span><span class="h">J</span><span class="h">V</span><span class="h">S</span><span class="h">D</span>${cells}</div></article>`:"";
  const any=pubs||nets||inter||cal;
  return any?`<section class="dz-band" id="dz-band" aria-label="Contenido y redes">${pubs}${nets}${inter}${cal}</section>`:"";
