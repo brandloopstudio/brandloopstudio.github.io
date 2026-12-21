@@ -273,14 +273,22 @@ if(!window.__rdInter){window.__rdInter=1;
   /* deslizar: hacia abajo pasa a la siguiente red, hacia arriba vuelve; sobre la lista o sobre el círculo */
   let G=null;const STEP=44;
   const dialEl=()=>document.querySelector(".rd-pick .bl-dial");
+  /* sin capturar el puntero al tocar: así un toque en una red de la lista sigue siendo un clic sobre esa red */
   document.addEventListener("pointerdown",e=>{const w=e.target.closest&&e.target.closest(".rd-dwrap");if(!w||e.button>0||e.target.closest(".rd-ct"))return;const el=dialEl();if(!el)return;
-    e.stopPropagation();G={y:e.clientY,c:+el.dataset.cur,moved:false,id:e.pointerId,w};try{w.setPointerCapture(e.pointerId)}catch(_){}},true);
-  document.addEventListener("pointermove",e=>{if(!G||e.pointerId!==G.id)return;const dy=e.clientY-G.y;if(Math.abs(dy)>6){G.moved=true;G.w.classList.add("drag")}
-    if(!G.moved)return;e.stopPropagation();const el=dialEl();if(!el)return;const t=Math.max(0,Math.min(ORDER.length-1,G.c+Math.round(dy/STEP)));if(t!==+el.dataset.cur)dialSet(el,t)},true);
-  const end=e=>{if(!G)return;G.w.classList.remove("drag");if(G.moved){const w=G.w;w.dataset.noclick="1";setTimeout(()=>delete w.dataset.noclick,60)}G=null};
+    e.stopPropagation();G={y:e.clientY,c:+el.dataset.cur,moved:false,id:e.pointerId,w}},true);
+  document.addEventListener("pointermove",e=>{if(!G||e.pointerId!==G.id)return;const dy=e.clientY-G.y;
+    if(!G.moved&&Math.abs(dy)>8){G.moved=true;G.w.classList.add("drag");try{G.w.setPointerCapture(e.pointerId)}catch(_){}}
+    if(!G.moved)return;e.stopPropagation();e.preventDefault();const el=dialEl();if(!el)return;const t=Math.max(0,Math.min(ORDER.length-1,G.c+Math.round(dy/STEP)));if(t!==+el.dataset.cur)dialSet(el,t)},true);
+  const end=e=>{if(!G)return;G.w.classList.remove("drag");if(G.moved){const w=G.w;w.dataset.noclick="1";setTimeout(()=>delete w.dataset.noclick,80)}G=null};
   document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
   document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".rd-dwrap");if(w&&w.dataset.noclick){e.stopPropagation();e.preventDefault()}},true);
-  document.addEventListener("wheel",e=>{const w=e.target.closest&&e.target.closest(".rd-dwrap");if(!w)return;e.preventDefault();e.stopPropagation();const el=dialEl();if(!el)return;const n=Date.now();if(n-(w._wl||0)<380)return;w._wl=n;dialSet(el,+el.dataset.cur+(e.deltaY>0?1:-1))},{capture:true,passive:false});
+  /* rueda del mouse o dos dedos en el trackpad: un gesto = una red */
+  let W={acc:0,done:false,t:0};
+  document.addEventListener("wheel",e=>{const w=e.target.closest&&e.target.closest(".rd-dwrap");if(!w)return;e.preventDefault();e.stopPropagation();const el=dialEl();if(!el)return;
+    const n=Date.now();if(n-W.t>220){W.acc=0;W.done=false}W.t=n;if(W.done)return;
+    const dy=e.deltaMode===1?e.deltaY*16:e.deltaY;W.acc+=dy;if(Math.abs(W.acc)<40)return;W.done=true;dialSet(el,+el.dataset.cur+(W.acc>0?1:-1))},{capture:true,passive:false});
+  /* teclado: flechas sobre la lista */
+  document.addEventListener("keydown",e=>{const w=e.target.closest&&e.target.closest(".rd-dwrap");if(!w||e.target.closest(".bl-dial"))return;const d=e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;if(!d)return;e.preventDefault();const el=dialEl();if(!el)return;dialSet(el,+el.dataset.cur+d);const b=w.querySelectorAll(".rd-ri")[+el.dataset.cur];if(b)b.focus()});
   /* globo de detalle */
   let tip=null;const tipEl=()=>{if(!tip||!tip.isConnected){tip=document.createElement("div");tip.className="rd-tip";tip.setAttribute("role","tooltip");document.body.append(tip)}return tip};
   const showTip=(html,x,y)=>{const t=tipEl();t.innerHTML=html;t.classList.add("on");const r=t.getBoundingClientRect();let L=x+16,T=y-r.height-12;if(L+r.width>innerWidth-8)L=x-r.width-16;if(T<8)T=y+18;t.style.left=Math.max(8,L)+"px";t.style.top=T+"px"};
