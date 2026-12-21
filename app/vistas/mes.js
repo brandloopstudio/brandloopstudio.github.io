@@ -191,7 +191,7 @@ async function open(ctx){
   while(!done){if(st.closed)return;await wait(200)}
   setP(1);bars.forEach(b=>b.className="ok");await wait(fast?10:650);if(st.closed)return;
   el.classList.remove("p-load");el.classList.add("p-out");await wait(fast?10:360);
-  el.classList.remove("p-out");el.classList.add("p-burst");if(!fast)burst(el);await wait(fast?10:520);
+  el.classList.remove("p-out");el.classList.add("p-burst");if(!fast)burst(el);await wait(fast?10:820);
   return data};
  const data=await st.load(ctx.fetch);if(st.closed)return;
  showRes(st,data);
