@@ -1703,7 +1703,7 @@ body{font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1b19;max
 svg .lin{fill:none;stroke:#fff;stroke-linecap:round;opacity:.9}svg circle{fill:#ff7a1a;stroke:#fff}svg text{fill:#fff;font-weight:800;text-anchor:middle;dominant-baseline:central}
 table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:1px solid #e7e2dc;text-align:left}th{font-size:12px;color:#6b6560;text-transform:uppercase;letter-spacing:.04em}.bien{color:#1f8a4c}.regular{color:#b7791f}.mal{color:#c53030}ul{padding-left:20px}.av{margin-top:28px;font-size:12.5px;color:#6b6560;border-top:1px dashed #d8d2ca;padding-top:12px}
 @media(max-width:760px){.g{grid-template-columns:1fr}}@media print{body{background:#fff}}</style>
-<style>body{margin:0}.hz{max-width:980px;margin:0 auto;padding:28px;display:flex;flex-direction:column;gap:18px}</style></head>
+<style>body{margin:0;background:var(--canvas)!important;color:var(--fg)!important;font:15px/1.5 var(--body)!important;max-width:none!important;padding:0!important}.hz{max-width:980px;margin:0 auto;padding:28px;display:flex;flex-direction:column;gap:18px}</style></head>
 <body><div id="toast" class="toast" hidden></div><div style="position:fixed;right:12px;bottom:12px;display:flex;gap:6px;z-index:99"><button id="t1" onclick="__pick(0)">Prueba: subir logo</button><button id="t2" onclick="__pick(1)">Prueba: logo blanco</button><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">Prueba: tema</button></div><main class="main hz" id="m"></main>
 <script>
 const th=new URLSearchParams(location.search).get("theme");if(th)document.documentElement.dataset.theme=th;
