@@ -95,7 +95,7 @@
 .dz-num small{font-family:var(--sans);font-size:14px;color:var(--dz-mut);margin-left:3px}
 .dz-sub{font-size:12px;color:var(--dz-mut);line-height:1.35}
 .dz-two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px}
-.dz-dn svg,.dz-ra svg{width:100%;height:auto;display:block;margin-top:4px;max-height:200px}
+.dz-dn svg,.dz-ra svg{width:100%;height:auto;display:block;margin:4px auto 0;max-height:200px;max-width:280px}
 .dz-dnw{display:flex;flex-direction:column}
 .dz-ring{fill:none;stroke:var(--dz-line2);stroke-width:1}
 .dz-ax{stroke:var(--dz-line2);stroke-dasharray:2 4}
