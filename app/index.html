@@ -1819,7 +1819,7 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 <script>
 "use strict";
 const PORTAL=null; /*portal-id*/
-const TEAM_VIEWS=new Set(["plan","invest","adcalc","pauta","prodstory","track","home","posts","people","cal","pipe","campaigns","ads","organic","email","loop","reply","agents","trends"]);
+const TEAM_VIEWS=new Set(["plan","invest","adcalc","pauta","prodstory","track","home","posts","people","cal","pipe","campaigns","ads","organic","redes","email","loop","reply","agents","trends"]);
 /* ---------- constants ---------- */
 const LOOP_D="M24 12C20 6.5 16.5 4 12.5 4a8 8 0 0 0 0 16c4 0 7.5-2.5 11.5-8s7.5-8 11.5-8a8 8 0 0 1 0 16c-4 0-7.5-2.5-11.5-8z";
 const SITE_URL="../";
@@ -1918,7 +1918,7 @@ const modOn=k=>{const m=(S.modCfg&&S.modCfg.m)||{};return !(m[k]&&m[k].on===fals
 const viewOn=v=>{if(S.showAll)return true;const k=modOf(v);return !k||modOn(k)};
 
 const navG=()=>GROUPS_ALL.map(g=>[g[0],g[1],g[2],g[3].filter(([k])=>viewOn(k)&&(k!=="escInf"||ofAdm()))]).filter(g=>g[3].length);
-const CLIENT_VIEWS=new Set(["home","plan","strategy","campaigns","ads","email","cal","wish","posts","mc","organic","geo","brand"]);
+const CLIENT_VIEWS=new Set(["home","plan","strategy","campaigns","ads","email","cal","wish","posts","mc","organic","redes","geo","brand"]);
 
 function moveDeal(id,stage,msg){const d=S.deals.find(x=>x.id===id);if(!d||d.stage===stage)return;write(()=>col("deals").doc(id).update({stage,updatedAt:Date.now()}),msg||"Etapa actualizada")}
 (function(){let dragId=null;
@@ -2257,6 +2257,7 @@ function bodyView(c){
     case "reply": return viewReply(c);
     case "ads": return viewAds(c);
     case "organic": return viewOrganic(c);
+    case "redes": return window.viewRedes?viewRedes(c):"";
     case "email": {const e0=(S.emailcamps||[]).find(x=>x.sheetId);if(e0&&S.mcp&&S.canWrite&&!S.sheetAuto&&Date.now()-(Number(e0.sheetAt)||0)>20*60e3){S.sheetAuto=1;setTimeout(()=>syncSheet(e0.id,true),0)}}
       return `<section class="greet"><div class="hello"><h1>Email marketing</h1><p class="sub">Campañas de correo de ${esc(c.name)}: cuántos se enviaron, cuántos respondieron y quiénes son.</p></div></section>${(S.emailcamps||[]).length?S.emailcamps.map(emailCampPanel).join(""):""}${emailIdeasPanel(c)}`;
     case "identity": return viewIdentity(c);
@@ -7488,7 +7489,7 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   S.wishes={};S.wishMonth=null;S.wishImgs=[];S.wishCtry=null;S.wishKind=null;
   unsubs.push(S.db.collection(`clients/${id}/wishes`).onSnapshot(s=>{if(S.cid!==id)return;S.wishes=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(S.wishAll)S.wishAll={...S.wishAll,[id]:{...(S.wishAll[id]||{}),...S.wishes}};if(S.view==="wish"||S.view==="home")render()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/emailcamps`).onSnapshot(s=>{S.emailcamps=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.name);render()},dbErr));
-  unsubs.push(S.db.collection(`clients/${id}/organic`).onSnapshot(s=>{S.organic=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.net);if(S.view==="organic")render()},dbErr));
+  unsubs.push(S.db.collection(`clients/${id}/organic`).onSnapshot(s=>{S.organic=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.net);S.organicCid=id;if(S.view==="organic"||S.view==="redes")render()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/ads`).onSnapshot(s=>{S.ads=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.doc(`clients/${id}/docs/strategy`).onSnapshot(d=>{S.strategy=d.exists?d.data():null;render()},dbErr));S.quote=null;S.gen={running:false,results:null,error:null,ctl:null};S.mail={running:false,error:null,ctl:null};S.changeFor=null;S.confirm=null;
   const base=`clients/${id}`;
@@ -8188,3 +8189,4 @@ function startData(){
 <script src="vistas/presentaciones.js"></script>
 <script src="vistas/ventas.js"></script>
 <script src="vistas/social.js"></script>
+<script src="vistas/redes.js"></script>
