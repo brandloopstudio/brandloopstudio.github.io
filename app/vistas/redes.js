@@ -56,8 +56,10 @@ const typeName=t=>{t=String(t||"").toUpperCase();return /CAROUSEL|DOCUMENT/.test
 DIALS.red={label:"Métricas de",
   opts:()=>ORDER.map(k=>{const s=sumOf(k),ok=hasData(k);
     return {k,l:NET[k].name,d:ok?(s&&has(s.followers)?nf(s.followers)+" seguidores":"Con datos de publicaciones"):"Sin datos de esta red",hue:NET[k].col,col:NET[k].col,gr:NET[k].gr,ic:LOGO[k]}}),
-  set:o=>{S.rdNet=o.k;ls("bl-rd-nudge","9");startLoad(900)}};
+  set:o=>{S.rdNet=o.k;coachOff();paintNav();startLoad(900)}};
 A.rdNet=b=>{const i=ORDER.indexOf(b.dataset.v);if(i<0)return;const el=document.querySelector(".rd-pick .bl-dial");if(el)dialSet(el,i);else{S.rdNet=b.dataset.v;startLoad(900)}};
+A.rdStep=b=>{const el=document.querySelector(".rd-pick .bl-dial");if(el)dialSet(el,+el.dataset.cur+(+b.dataset.v))};
+A.rdCoach=()=>coachOff();
 A.rdExplain=()=>{S.rdExp=!expOn();ls("bl-rd-exp",S.rdExp?"1":"0");const o=document.getElementById("rd-out");if(o)o.classList.toggle("exp",S.rdExp);document.querySelectorAll('[data-act="rdExplain"]').forEach(b=>b.setAttribute("aria-pressed",S.rdExp))};
 const expOn=()=>S.rdExp!=null?S.rdExp:ls("bl-rd-exp")!=="0";
 
@@ -170,24 +172,37 @@ function outHTML(c,n){const N=NET[n];if(!hasData(n))return emptyHTML(c,n);
    ${tt?`<section class="rd-cock rd-pn"><div class="rd-ph"><h3>Las 5 publicaciones con más interacción</h3><p>Últimos 30 días.</p></div>${tt}</section>`:""}
    <p class="rd-foot">${E(NOSHARE[n]||"")} Contenido sin pauta; para ver qué temas y textos funcionan, abre <button class="lnk" data-act="view" data-v="organic">Resultados en redes</button>.</p>`}
 
-/* ---------- guía para cambiar de red: la rueda se asoma sola las primeras veces ---------- */
-function nudge(){const el=document.querySelector(".rd-pick .bl-dial");if(!el)return;if(!el.dataset.ready)return setTimeout(nudge,200);
-  const seen=+(ls("bl-rd-nudge")||0);if(seen>=3||RM())return;ls("bl-rd-nudge",String(seen+1));
-  const ring=el.querySelector(".ring"),cur=+el.dataset.cur,step=cur<ORDER.length-1?1:-1,hint=document.querySelector(".rd-hint");
-  if(hint)hint.classList.add("on");
-  const go=(k,t)=>setTimeout(()=>{if(+el.dataset.cur!==cur)return;ring.style.transform=`rotate(${(cur+k)*21}deg)`},t);
-  go(step*.55,200);go(0,900);go(step*.55,1500);go(0,2200);setTimeout(()=>hint&&hint.classList.remove("on"),3200)}
+/* ---------- guía para cambiar de red ----------
+   · debajo de la rueda: flechas con el nombre de la red de arriba y de abajo, y puntos que muestran en cuál vas
+   · las primeras veces: una mano que arrastra la rueda, y la rueda gira con ella */
+function navHTML(cur){const P=ORDER[cur-1],N=ORDER[cur+1];
+  const btn=(k,dir)=>`<button type="button" class="rd-nb" data-act="rdStep" data-v="${dir}" ${k?"":"disabled"} aria-label="${k?(dir<0?"Red de arriba: ":"Red de abajo: ")+NET[k].name:(dir<0?"No hay más redes arriba":"No hay más redes abajo")}"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dir<0?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg></span>${k?`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>${E(NET[k].name)}</span>`:`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>No hay más</span>`}</button>`;
+  return `${btn(P,-1)}<div class="rd-dots" aria-hidden="true">${ORDER.map((k,i)=>`<i class="${i===cur?"on":""}" style="--c:${NET[k].hi}"></i>`).join("")}</div>${btn(N,1)}`}
+function paintNav(){const el=document.querySelector(".rd-pick .bl-dial"),nv=document.getElementById("rd-dnav"),pk=document.querySelector(".rd-pick");if(!el)return;const i=+el.dataset.cur;if(nv)nv.innerHTML=navHTML(i);if(pk&&ORDER[i])pk.style.setProperty("--hue",NET[ORDER[i]].col)}
+const coachOn=()=>+(ls("bl-rd-coach")||0)<3;
+function coachHTML(){if(!coachOn())return "";
+  return `<div class="rd-coach" id="rd-coach" role="note"><div class="rd-hand" aria-hidden="true"><i class="tr"></i><svg viewBox="0 0 32 32"><path d="M12.5 15V6.5a2 2 0 0 1 4 0V14l1-.2a2 2 0 0 1 2.3 1.6l.1.6 1.1-.2a2 2 0 0 1 2.3 1.6l.1.5.6-.1a2 2 0 0 1 2.3 1.7l.4 3.2a8 8 0 0 1-2 6.3l-.7.8H14.2l-4.6-5.4a2.2 2.2 0 0 1 3-3.1l-.1-2.3z" fill="#fff" stroke="#0b0d12" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+    <div class="rd-ct"><b>Arrastra la rueda hacia arriba o hacia abajo</b><span>La rueda gira y la red que queda frente a la flecha naranja es la que ves en el tablero.</span><button type="button" class="rd-ok" data-act="rdCoach">Entendido</button></div></div>`}
+function coachRun(){const co=document.getElementById("rd-coach"),el=document.querySelector(".rd-pick .bl-dial");if(!co||!el)return;if(!el.dataset.ready)return setTimeout(coachRun,200);
+  ls("bl-rd-coach",String(+(ls("bl-rd-coach")||0)+1));if(RM())return;
+  const ring=el.querySelector(".ring"),cur=+el.dataset.cur,dir=cur<ORDER.length-1?1:-1;co.classList.toggle("down",dir<0);
+  const loop=()=>{if(!co.isConnected||co.classList.contains("off")||+el.dataset.cur!==cur){clearInterval(S.rdCo);return}
+    setTimeout(()=>{if(co.isConnected&&!co.classList.contains("off"))ring.style.transform=`rotate(${(cur+dir*.75)*21}deg)`},450);
+    setTimeout(()=>{if(+el.dataset.cur===cur)ring.style.transform=`rotate(${cur*21}deg)`},1650)};
+  clearInterval(S.rdCo);loop();S.rdCo=setInterval(loop,3000)}
+function coachOff(){const co=document.getElementById("rd-coach");clearInterval(S.rdCo);if(co){co.classList.add("off");setTimeout(()=>co.remove(),400)}ls("bl-rd-coach","9")}
 
 /* ---------- vista ---------- */
 window.viewRedes=function(c){
   const fresh=!document.querySelector(".rd-wrap");if(fresh||S.rdCid!==S.cid){S.rdCid=S.cid;S.rdT0=Date.now();S.rdUntil=Date.now()+(RM()?150:1500);tick()}
-  if(fresh)setTimeout(nudge,700);
+  if(fresh)setTimeout(coachRun,500);
   const n=curNet(),cur=ORDER.indexOf(n),ld=loading();if(!ld)setTimeout(()=>{S.rdShown=S.cid+":"+n},0);
   const chips=`<div class="rd-chips" role="group" aria-label="Elegir red">${ORDER.map(k=>`<button type="button" data-act="rdNet" data-v="${k}" aria-pressed="${k===n}" style="--gr:${NET[k].gr}"><span class="cl">${LOGO[k]}</span>${E(NET[k].name)}${hasData(k)?"":`<em>sin datos</em>`}</button>`).join("")}</div>`;
   return `<div class="rd-wrap"><section class="greet"><div class="hello"><h1>Métricas por red</h1><p class="sub">Los números de ${E(c.name)} en cada red, con lo que significa cada uno.</p></div>
      <button type="button" class="rd-exp" data-act="rdExplain" aria-pressed="${expOn()}"><span class="sw"><i></i></span>Explicar cada dato</button></section>
-   <div class="rd-lay"><div class="rd-pick">${dialHTML("red",cur)}
-       <p class="rd-hint"><span class="hd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg></span><span><b>Arrastra la rueda hacia arriba o abajo</b> para cambiar de red. También puedes tocar el nombre de una red, usar la rueda del mouse o las flechas del teclado.</span></p></div>
+   <div class="rd-lay"><div class="rd-pick" style="--hue:${NET[n].col}"><div class="rd-dwrap">${dialHTML("red",cur)}${coachHTML()}</div>
+       <div class="rd-dnav" id="rd-dnav">${navHTML(cur)}</div>
+       <p class="rd-howto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg>Arrastra la rueda, usa las flechas, la rueda del mouse o toca el nombre de una red.</p></div>
      <div class="rd-main">${chips}<div id="rd-out" class="rd-out${expOn()?" exp":""}" style="--nc:${NET[n].hi}" data-st="${ld?"load":S.rdShown===S.cid+":"+n?"done":"ok"}">${ld?loaderHTML(n):outHTML(c,n)}</div></div></div></div>`};
 
 /* ---------- menú: Social Media → Métricas por red, antes de Resultados en redes ---------- */
@@ -201,16 +216,48 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-exp .sw i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform 260ms cubic-bezier(.4,0,.2,1)}
 .rd-exp[aria-pressed="true"] .sw{background:var(--accent)}.rd-exp[aria-pressed="true"] .sw i{transform:translateX(16px)}
 .rd-exp:focus-visible,.rd-chips button:focus-visible,.rd-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.rd-lay{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px;align-items:start}
-.rd-pick{position:sticky;top:16px;display:grid;gap:12px}
-.rd-pick .bl-dial{height:400px}
-.rd-hint{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--muted);transition:border-color 300ms,box-shadow 300ms}
-.rd-hint b{color:var(--fg)}
-.rd-hint .hd{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
-.rd-hint .hd svg{width:18px;height:18px}
-.rd-hint.on{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-.rd-hint.on .hd svg{animation:rdupdn 700ms cubic-bezier(.45,0,.55,1) 3}
-@keyframes rdupdn{0%,100%{transform:none}30%{transform:translateY(-3px)}70%{transform:translateY(3px)}}
+.rd-lay{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:20px;align-items:start}
+.rd-pick{padding:10px 10px 14px;border-radius:30px;background:#07090d;color:#eef0f4;position:sticky;top:16px;display:grid;gap:10px;overflow:hidden;isolation:isolate;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.rd-pick::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 55% at 100% 40%,color-mix(in srgb,var(--hue) 34%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/100% 26px;transition:background 600ms}
+.rd-dwrap{position:relative}
+.rd-wrap .rd-pick .bl-dial[data-dial="red"]{--dl-bg:transparent;--dl-disc:#15171c;--dl-disc2:#23262d;--dl-on:#fff;--dl-off:#7d8491;--dl-line:rgba(255,255,255,.1);height:460px;border:0;border-radius:22px;background:transparent}
+.rd-wrap .rd-pick .bl-dial[data-dial="red"]::after{background:linear-gradient(#07090d,transparent 14%,transparent 86%,#07090d)}
+.rd-wrap .rd-pick .bl-dial .it button{font-size:14px}
+.rd-wrap .rd-pick .bl-dial .it.on button{font-size:20px;letter-spacing:.03em;text-shadow:0 0 18px color-mix(in srgb,var(--hue) 60%,transparent)}
+.rd-wrap .rd-pick .bl-dial .lbl{font-size:15px;font-weight:600;color:#8d94a1}
+.rd-wrap .rd-pick .bl-dial .orbit{border-color:rgba(255,255,255,.12);box-shadow:0 0 0 14px rgba(255,255,255,.015)}
+.rd-wrap .rd-pick .bl-dial .disc.tinted{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 110px color-mix(in srgb,var(--dcol,#000) 60%,transparent)}
+.rd-wrap .rd-pick .bl-dial-res{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#eef0f4;margin:0 4px}
+.rd-wrap .rd-pick .bl-dial-res .s{color:#a9afba}
+.rd-dnav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:0 4px}
+.rd-nb{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px 6px 6px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#fff;font:600 14px var(--body);cursor:pointer;text-align:left;transition:background 220ms,border-color 220ms,transform 180ms cubic-bezier(.23,1,.32,1)}
+.rd-nb:last-child{flex-direction:row-reverse;text-align:right;padding:6px 6px 6px 12px}
+.rd-nb:hover:not(:disabled){background:rgba(255,255,255,.09);border-color:color-mix(in srgb,var(--hue) 60%,transparent)}
+.rd-nb:active:not(:disabled){transform:scale(.97)}
+.rd-nb:disabled{opacity:.35;cursor:default}
+.rd-nb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rd-nb .ar{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.rd-nb .ar svg{width:20px;height:20px}
+.rd-nb .nm{display:grid;min-width:0;line-height:1.2}.rd-nb .nm em{font-style:normal;font-weight:500;font-size:12px;color:#8d94a1}
+.rd-dots{display:flex;flex-direction:column;gap:5px;align-items:center}
+.rd-dots i{width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.22);transition:height 300ms cubic-bezier(.23,1,.32,1),background 300ms}
+.rd-dots i.on{height:18px;background:var(--c);box-shadow:0 0 10px var(--c)}
+.rd-howto{display:flex;align-items:center;gap:8px;margin:0;padding:0 8px;font-size:13px;line-height:1.4;color:#a9afba}
+.rd-howto svg{flex:none;width:16px;height:16px;color:var(--accent)}
+.rd-coach{position:absolute;inset:0;z-index:5;border-radius:22px;background:linear-gradient(90deg,rgba(7,9,13,.92),rgba(7,9,13,.55) 55%,rgba(7,9,13,0));display:flex;align-items:flex-end;padding:18px;pointer-events:none;transition:opacity 380ms cubic-bezier(.4,0,.2,1)}
+.rd-coach.off{opacity:0}
+.rd-ct{pointer-events:auto;display:grid;gap:6px;max-width:250px;padding:14px;border-radius:18px;background:rgba(18,20,26,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px rgba(0,0,0,.4);animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
+.rd-ct b{font-size:15px;line-height:1.3;color:#fff}.rd-ct span{font-size:13px;line-height:1.45;color:#b5bbc6}
+.rd-ok{justify-self:start;margin-top:4px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:700 14px var(--body);cursor:pointer}
+.rd-ok:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rd-hand{position:absolute;left:46%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;animation:rdhand 3s cubic-bezier(.45,0,.55,1) infinite}
+.rd-coach.down .rd-hand{animation-name:rdhand2}
+.rd-hand svg{width:100%;height:100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.rd-hand .tr{position:absolute;left:12px;top:-70px;width:4px;height:84px;border-radius:999px;background:linear-gradient(transparent,color-mix(in srgb,var(--hue) 80%,#fff));opacity:0;animation:rdtrail 3s cubic-bezier(.45,0,.55,1) infinite}
+.rd-coach.down .rd-hand .tr{top:auto;bottom:-50px;background:linear-gradient(color-mix(in srgb,var(--hue) 80%,#fff),transparent)}
+@keyframes rdhand{0%,8%{transform:translateY(60px) scale(1);opacity:0}14%{opacity:1;transform:translateY(60px) scale(.9)}50%{transform:translateY(-60px) scale(.9)}62%{transform:translateY(-60px) scale(1);opacity:1}72%,100%{transform:translateY(-60px);opacity:0}}
+@keyframes rdhand2{0%,8%{transform:translateY(-60px) scale(1);opacity:0}14%{opacity:1;transform:translateY(-60px) scale(.9)}50%{transform:translateY(60px) scale(.9)}62%{transform:translateY(60px) scale(1);opacity:1}72%,100%{transform:translateY(60px);opacity:0}}
+@keyframes rdtrail{0%,16%{opacity:0}30%,50%{opacity:.9}64%,100%{opacity:0}}
 .rd-main{display:flex;flex-direction:column;gap:14px;min-width:0}
 .rd-chips{display:flex;gap:8px;flex-wrap:wrap}
 .rd-chips button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 6px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 14px var(--body);cursor:pointer;transition:background 240ms,border-color 240ms,color 240ms}
@@ -303,8 +350,8 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:600 14px var(--body);cursor:pointer}
 .rd-foot{margin:0;font-size:13px;color:var(--muted)}
 .rd-foot .lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:1080px){.rd-lay{grid-template-columns:minmax(0,1fr)}.rd-pick{position:static;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.rd-pick .bl-dial{height:300px}.rd-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1080px){.rd-lay{grid-template-columns:minmax(0,1fr)}.rd-pick{position:static}.rd-wrap .rd-pick .bl-dial[data-dial="red"]{height:380px}.rd-two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.rd-pick{grid-template-columns:minmax(0,1fr)}.rd-top li{grid-template-columns:28px minmax(0,1fr) 74px}.rd-top .nm:not(.hi){display:none}.rd-ld-orb{transform:scale(.85)}.rd-mr,.rd-mh{grid-template-columns:minmax(70px,1fr) minmax(0,1.4fr) 40px 58px}}
-@media (prefers-reduced-motion:reduce){.rd-ld-ring,.rd-ld-disc,.rd-ld-disc .gl,.rd-chip .gl,.rd-chips .cl::before{animation:none!important}.rd-out>*,.rd-k,.rd-ld-s li{animation:none!important;opacity:1}}
+@media (prefers-reduced-motion:reduce){.rd-hand,.rd-hand .tr{animation:none!important;opacity:0}.rd-ld-ring,.rd-ld-disc,.rd-ld-disc .gl,.rd-chip .gl,.rd-chips .cl::before{animation:none!important}.rd-out>*,.rd-k,.rd-ld-s li{animation:none!important;opacity:1}}
 </style>`);
 })();
