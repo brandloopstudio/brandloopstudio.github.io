@@ -133,7 +133,8 @@ async function noticias(q: string, gl: string) {
       return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => {
         const it = m[1], src = it.match(/<source url="([^"]*)">([\s\S]*?)<\/source>/);
         const titulo = tag(it, "title"), medio = src ? unx(src[2]) : "";
-        return { url: tag(it, "link"), titulo: medio && titulo.endsWith(" - " + medio) ? titulo.slice(0, -(medio.length + 3)) : titulo, medio, url_fuente: src ? src[1] : "", fecha: dkey(new Date(tag(it, "pubDate") || 0)), consulta: q };
+        const resumen = tag(it, "description"); // Google Noticias trae un resumen corto; el nombre de la marca puede estar ahí y no en el título
+        return { url: tag(it, "link"), titulo: medio && titulo.endsWith(" - " + medio) ? titulo.slice(0, -(medio.length + 3)) : titulo, texto: resumen && resumen !== titulo ? resumen.slice(0, 600) : "", medio, url_fuente: src ? src[1] : "", fecha: dkey(new Date(tag(it, "pubDate") || 0)), consulta: q };
       });
     }
     ultimo = r ? "código " + r.status : "sin respuesta";
@@ -274,7 +275,7 @@ async function rivales(b: any, desde: string, hasta: string, prev: any[]) {
       const P = p ? PAIS[normC(p)] : null;
       for (const m of await noticias(`"${r.nombre}"${P ? ` "${P.nombre}"` : ""} after:${desde} before:${dkey(new Date(Date.parse(hasta) + 864e5))}`, P?.iso || "US")) {
         const tk = norm(m.titulo).slice(0, 90);
-        if (!m.url || m.fecha < desde || m.fecha > hasta || vistos.has(m.url) || titulos.has(tk) || !nombreEn(m.titulo, [r.nombre])) continue;
+        if (!m.url || m.fecha < desde || m.fecha > hasta || vistos.has(m.url) || titulos.has(tk) || !nombreEn(`${m.titulo} ${m.texto || ""}`, [r.nombre])) continue;
         vistos.add(m.url); titulos.add(tk); cand.push(m);
       }
       await sleep(1200);
@@ -323,7 +324,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
     vistos.add(uk); if (tk) titulos.add(tk);
     const txt = `${m.titulo} ${m.texto || ""}`;
     if (m.origen !== "propio") {
-      if (!nombreEn(txt, b.claves)) { no("no nombra a la marca"); continue; }
+      if (!nombreEn(txt, b.claves) && m.canal !== "prensa") { no("no nombra a la marca"); continue; } // prensa: Google ya encontró el nombre dentro de la nota; Claude descarta homónimos
       if (b.excluir.some((x: string) => norm(txt).includes(x))) { no("excluido"); continue; }
       if (b.propias.some((x: string) => norm(m.url).includes(x))) { no("publicación de la propia marca"); continue; }
     }
