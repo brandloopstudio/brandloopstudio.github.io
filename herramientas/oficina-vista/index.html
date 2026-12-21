@@ -24,4 +24,5 @@ var T=[
 T.forEach(function(x,i){db.collection('tasks').doc('t'+i).set({brand:'ejemplo',agent:x[0],st:x[1],brief:x[2],ua:now-x[3]*H,ca:now-x[3]*H-H,out:x[4],ver:x[1]==='cambios'?2:1,src:'encargo',files:[],fb:x[1]==='cambios'?'Más corto y con el logo al final.':null})});
 window.BLOffice={attach:function(){return{db:db,sample:null,admin:true,review:true,roster:function(){},context:function(){return ''},close:function(){}}}};
 document.getElementById('f').src='../../app/oficina.html?embed=1'+(/abrir=(\w+)/.test(q)?'&x=1':'');
+setTimeout(function(){var w=document.getElementById('f').contentWindow;document.title='diag: '+(w.__of3dErr||'3D ok')+' | webgl:'+(!!document.createElement('canvas').getContext('webgl'));},4000);
 </script></body></html>
