@@ -1599,37 +1599,39 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 .bl-dial::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--dl-bg),transparent 16%,transparent 84%,var(--dl-bg))}
 .bl-dial:focus-visible{outline:2px solid var(--accent)}
 .bl-dial.drag{cursor:grabbing}
-.bl-dial .disc{position:absolute;border-radius:50%;background-color:var(--dl-disc);background-image:radial-gradient(circle at 28% 50%,transparent 42%,rgba(0,0,0,.12));box-shadow:0 24px 70px rgba(0,0,0,.16);transition:background-color 640ms cubic-bezier(.77,0,.175,1),box-shadow 640ms cubic-bezier(.77,0,.175,1)}
-.bl-dial .disc{overflow:hidden;isolation:isolate}
-.bl-dial .disc.tinted{box-shadow:0 24px 90px color-mix(in srgb,var(--dcol,#000) 50%,transparent)}
-.bl-dial .disc .gl{position:absolute;inset:0;border-radius:50%;background-size:280% 280%;opacity:0;transition:opacity 700ms cubic-bezier(.77,0,.175,1);z-index:-1}
-.bl-dial .disc .gl.on{opacity:1}
-.bl-dial .disc .gl::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 26% 40%,rgba(255,255,255,.22),transparent 45%),radial-gradient(circle at 30% 50%,transparent 50%,rgba(0,0,0,.18))}
-@media (prefers-reduced-motion:no-preference){.bl-dial .disc .gl{animation:blgflow 6s ease-in-out infinite alternate}}
+.bl-dial .dl-disc{position:absolute;border-radius:50%;background-color:var(--dl-disc);background-image:radial-gradient(circle at 28% 50%,transparent 42%,rgba(0,0,0,.12));box-shadow:0 24px 70px rgba(0,0,0,.16);transition:background-color 640ms cubic-bezier(.77,0,.175,1),box-shadow 640ms cubic-bezier(.77,0,.175,1)}
+.bl-dial .dl-disc{overflow:hidden;isolation:isolate}
+.bl-dial .dl-disc.tinted{box-shadow:0 24px 90px color-mix(in srgb,var(--dcol,#000) 50%,transparent)}
+.bl-dial .dl-disc .dl-gl{position:absolute;inset:0;border-radius:50%;background-size:280% 280%;opacity:0;transition:opacity 700ms cubic-bezier(.77,0,.175,1);z-index:-1}
+.bl-dial .dl-disc .dl-gl.on{opacity:1}
+.bl-dial .dl-disc .dl-gl::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 26% 40%,rgba(255,255,255,.22),transparent 45%),radial-gradient(circle at 30% 50%,transparent 50%,rgba(0,0,0,.18))}
+@media (prefers-reduced-motion:no-preference){.bl-dial .dl-disc .dl-gl{animation:blgflow 6s ease-in-out infinite alternate}}
 @keyframes blgflow{0%{background-position:0% 30%}50%{background-position:70% 60%}100%{background-position:100% 40%}}
-.bl-dial .dic{position:absolute;display:grid;place-items:center;pointer-events:none;z-index:1}
-.bl-dial .dic>span{display:grid;place-items:center;width:100%;height:100%;animation:blic 560ms cubic-bezier(.23,1,.32,1) both}
-.bl-dial .dic img{max-width:62%;max-height:48%;object-fit:contain}
-.bl-dial .dic svg{width:min(64px,42%);height:auto}
-.bl-dial .dic .ini{font:800 26px/1 var(--body);letter-spacing:.02em}
+.bl-dial .dl-dic{position:absolute;display:grid;place-items:center;pointer-events:none;z-index:1}
+.bl-dial .dl-dic>span{display:grid;place-items:center;width:100%;height:100%;animation:blic 560ms cubic-bezier(.23,1,.32,1) both}
+.bl-dial .dl-dic img{max-width:62%;max-height:48%;object-fit:contain}
+.bl-dial .dl-dic svg{width:min(64px,42%);height:auto}
+.bl-dial .dl-dic .ini{font:800 26px/1 var(--body);letter-spacing:.02em}
 @keyframes blic{from{opacity:0;transform:scale(.82);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
-.bl-dial .orbit{position:absolute;border-radius:50%;border:1px solid var(--dl-line);pointer-events:none}
-.bl-dial .ring{position:absolute;width:0;height:0;transition:transform 760ms cubic-bezier(.77,0,.175,1),filter 760ms cubic-bezier(.77,0,.175,1)}
-.bl-dial .ring.moving{filter:blur(1.1px)}
-.bl-dial .dot,.bl-dial .it{position:absolute;left:0;top:0;width:0;height:0}
-.bl-dial .dot i{position:absolute;right:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%;background:var(--dl-off);opacity:.45}
-.bl-dial .it button{position:absolute;right:0;top:0;transform:translateY(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;border:0;background:none;padding:6px 0;cursor:pointer;font:600 13px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--dl-off);transition:color 420ms cubic-bezier(.77,0,.175,1),opacity 420ms cubic-bezier(.77,0,.175,1),font-size 420ms cubic-bezier(.77,0,.175,1)}
-.bl-dial .it button::after{content:"";width:0;height:0;border-block:3.5px solid transparent;border-right:5px solid currentColor;flex:none}
-.bl-dial .it.on button{color:var(--dl-on);font-size:15px;font-weight:700}
-.bl-dial .it.on button::after{border-right-color:var(--accent)}
-.bl-dial .lbl{position:absolute;left:24px;transform:translateY(-50%);font-weight:700;font-size:24px;line-height:1.1;letter-spacing:-.01em;color:var(--dl-on);pointer-events:none;z-index:1}
-.bl-dial.narrow .lbl{top:22px!important;transform:none;font-size:19px}
-.bl-dial-res{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--accent-soft)}
-.bl-dial-res b{display:flex;align-items:center;gap:8px}.bl-dial-res b i{width:9px;height:9px;border-radius:50%;background:var(--hue,var(--accent));box-shadow:0 0 10px var(--hue,var(--accent))}
-.bl-dial-res .s{font-size:13.5px}
-.bl-dial-res .swap{animation:blup 460ms cubic-bezier(.23,1,.32,1) both}
+.bl-dial .dl-orbit{position:absolute;border-radius:50%;border:1px solid var(--dl-line);pointer-events:none}
+.bl-dial .dl-ring{position:absolute;width:0;height:0;transition:transform 760ms cubic-bezier(.77,0,.175,1),filter 760ms cubic-bezier(.77,0,.175,1)}
+.bl-dial .dl-ring.moving{filter:blur(1.1px)}
+.bl-dial .dl-dot,.bl-dial .dl-it{position:absolute;left:0;top:0;width:0;height:0}
+.bl-dial .dl-dot i{position:absolute;right:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%;background:var(--dl-off);opacity:.45}
+.bl-dial .dl-it button{position:absolute;right:0;top:0;transform:translateY(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;border:0;background:none;padding:6px 0;cursor:pointer;font:600 13px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--dl-off);transition:color 420ms cubic-bezier(.77,0,.175,1),opacity 420ms cubic-bezier(.77,0,.175,1),font-size 420ms cubic-bezier(.77,0,.175,1)}
+.bl-dial .dl-it button::after{content:"";width:0;height:0;border-block:3.5px solid transparent;border-right:5px solid currentColor;flex:none}
+.bl-dial .dl-it.on button{color:var(--dl-on);font-size:15px;font-weight:700}
+.bl-dial .dl-it.on button::after{border-right-color:var(--hue,var(--accent))}
+.bl-dial::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 80% at 100% 50%,color-mix(in srgb,var(--hue,var(--accent)) 22%,transparent),transparent 70%);transition:background 640ms cubic-bezier(.77,0,.175,1)}
+.bl-dial .dl-orbit{border-color:color-mix(in srgb,var(--hue,var(--accent)) 35%,var(--dl-line));transition:border-color 640ms cubic-bezier(.77,0,.175,1)}
+.bl-dial .dl-txt{position:absolute;left:24px;pointer-events:none;z-index:1;display:grid;gap:8px}
+.bl-dial .dl-sub{margin:0;font-size:13.5px;line-height:1.45;color:color-mix(in srgb,var(--dl-on) 58%,transparent);max-width:34ch}
+.bl-dial .dl-sub:empty{display:none}
+.bl-dial .dl-sub.swap{animation:blup 460ms cubic-bezier(.23,1,.32,1) both}
+.bl-dial .dl-lbl{font-weight:700;font-size:24px;line-height:1.1;letter-spacing:-.01em;color:var(--dl-on)}
+.bl-dial.narrow .dl-txt{right:20px;gap:4px}.bl-dial.narrow .dl-lbl{font-size:19px}.bl-dial.narrow .dl-sub{font-size:12.5px;max-width:none}
 @keyframes blup{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-@media (prefers-reduced-motion:reduce){.bl-dial .ring{transition:none}.bl-dial .ring.moving{filter:none}.bl-dial-res .swap{animation:none}}
+@media (prefers-reduced-motion:reduce){.bl-dial .dl-ring{transition:none}.bl-dial .dl-ring.moving{filter:none}.bl-dial .dl-sub.swap{animation:none}}
 
 .bl-sheet{position:fixed;inset:0;z-index:90;background:rgba(5,5,8,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;animation:blfade 220ms ease-out both}
 @keyframes blfade{from{opacity:0}}
@@ -2113,15 +2115,29 @@ function blTgAnim(t,to,D){
 }
 /* ---------- rueda de parámetros ---------- */
 const DIAL_STEP=21;
+const _dlIc=(p,c="#fff")=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const DIAL_AUTO=[
+  {hue:"#ff4d6d",col:"#ff4d6d",gr:"linear-gradient(120deg,#ff2e88,#ff4d6d,#ff5a3c,#ff8a3d,#ff5a3c,#ff2e88)",ic:_dlIc('<path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/>')},
+  {hue:"#ff9a1f",col:"#ff9a1f",gr:"linear-gradient(120deg,#ff7a1a,#ffb02e,#ffd84d,#ff9a1f,#ff7a1a)",ic:_dlIc('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')},
+  {hue:"#14b88a",col:"#14b88a",gr:"linear-gradient(120deg,#0e9f8e,#14b88a,#5fd39b,#2ec5b6,#0e9f8e)",ic:_dlIc('<circle cx="12" cy="12" r="9.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>')}];
 const DIALS={
-  auto:{label:"Loop trabaja en",opts:()=>AUTO_LEVELS.map(([k,l,d],i)=>({k,l,d,hue:["var(--ok)","var(--warn)","var(--accent)"][i]})),set:o=>{S.tourAuto=o.k}},
-  marca:{label:"Estás trabajando en",opts:()=>dialClients().map(k=>{const hx=brandPal(k).map(x=>x.hex).filter(h=>/^#[0-9a-f]{6}$/i.test(h)),col=hx[0]||"#ff7a1a",dark=onColor(col)!=="#160d07",lf=logoFor(k,dark);
-      const gr=hx.length>1?`linear-gradient(120deg,${hx.slice(0,4).join(",")},${col})`:`linear-gradient(120deg,color-mix(in srgb,${col} 72%,#000),${col},color-mix(in srgb,${col} 62%,#fff),${col},color-mix(in srgb,${col} 72%,#000))`;
+  auto:{label:"Loop trabaja en",opts:()=>AUTO_LEVELS.map(([k,l,d],i)=>({k,l,d,...DIAL_AUTO[i]})),set:o=>{S.tourAuto=o.k}},
+  marca:{label:"Estás trabajando en",opts:()=>dialClients().map(k=>{const {col,gr,dark}=dialBrandGr(k),lf=logoFor(k,dark);
       return {k:k.id,l:k.name,d:k.industry||"",hue:col,col,gr,ic:lf?`<img src="${esc(lf.url)}" alt="" style="${lf.f?"filter:"+lf.f:""}">`:`<span class="ini" style="color:${dark?"#fff":"#160d07"}">${esc(initials(k))}</span>`}}),
     set:o=>{if(S.dialSheet)S.dialSheet.pick=o.k;const g=document.getElementById("bl-dial-go");if(g)g.textContent="Abrir "+o.l},commit:()=>A.dialCommit()},
-  fmt:{label:"La pieza se arma como",opts:()=>Object.entries(LAYOUTS).map(([k,l])=>({k,l,d:""})),
+  fmt:{label:"La pieza se arma como",opts:()=>{const c=client(),b=c?dialBrandGr(c):{col:"#ff7a1a",gr:DIAL_AUTO[1].gr,dark:true};
+      return Object.entries(LAYOUTS).map(([k,l])=>({k,l,d:DIAL_FMT[k]?DIAL_FMT[k][1]:"",hue:b.col,col:b.col,gr:b.gr,ic:DIAL_FMT[k]?_dlIc(DIAL_FMT[k][0],b.dark?"#fff":"#160d07"):""}))},
     set:o=>{const d=S.dialSheet;if(!d)return;d.pick=o.k;const p=S.posts.find(x=>x.id===d.id);if(p){p.layout=o.k;drawPreviews()}},commit:()=>A.dialCommit()}
 };
+function dialBrandGr(k){const hx=brandPal(k).map(x=>x.hex).filter(h=>/^#[0-9a-f]{6}$/i.test(h)),col=hx[0]||"#ff7a1a",dark=onColor(col)!=="#160d07";
+  const gr=hx.length>1?`linear-gradient(120deg,${hx.slice(0,4).join(",")},${col})`:`linear-gradient(120deg,color-mix(in srgb,${col} 72%,#000),${col},color-mix(in srgb,${col} 62%,#fff),${col},color-mix(in srgb,${col} 72%,#000))`;
+  return {col,gr,dark}}
+const DIAL_FMT={headline:['<path d="M5 6h14M12 6v13M8 19h8"/>',"Un titular grande que se lee primero."],
+  stat:['<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',"Un número protagonista con su contexto."],
+  pills:['<rect x="3" y="5" width="11" height="5" rx="2.5"/><rect x="8" y="14" width="13" height="5" rx="2.5"/>',"Ideas clave en etiquetas cortas."],
+  chat:['<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>',"Pregunta y respuesta, como un chat."],
+  steps:['<path d="M4 18h5v-5h5V8h6"/>',"Un proceso explicado paso a paso."],
+  split:['<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',"Dos mitades: antes y después, o idea y foto."]};
 const dialClients=()=>S.clients.filter(k=>!S.meet||k.id===S.meet);
 function dialSheet(){const d=S.dialSheet;if(!d)return "";let h,body,foot,cls=d.kind;
   if(d.kind==="marca"){const L=dialClients();if(!L.length)return "";const cur=Math.max(0,L.findIndex(k=>k.id===(d.pick||S.cid)));h="Cambiar de marca";
@@ -2168,33 +2184,32 @@ function lupaMount(el){if(el._on)return;el._on=1;let qs,src,dec;try{qs=JSON.pars
     lens.style.transform=`translate(${lx-R}px,${ly-R}px)`;zoom.style.transformOrigin=`${lx}px ${ly}px`;zoom.style.clipPath=`circle(${R/Z-1.2}px at ${lx}px ${ly}px)`;
     requestAnimationFrame(frame)};
   requestAnimationFrame(frame)}
-function dialHTML(id,cur){const D=DIALS[id],O=D.opts();let dots="";for(let j=-6;j<O.length+6;j++)dots+=`<div class="dot" data-a="${j+.5}"><i></i></div>`;const o=O[cur]||O[0];
-  return `<div class="bl-dial" data-dial="${id}" data-cur="${cur}" tabindex="0" role="listbox" aria-label="${esc(D.label)}" style="--hue:${o.hue||"var(--accent)"}"><div class="orbit"></div><div class="disc"></div><div class="dic"></div><div class="ring">${dots}${O.map((x,i)=>`<div class="it ${i===cur?"on":""}" data-i="${i}"><button type="button" role="option" tabindex="-1" aria-selected="${i===cur}" data-act="dialGo" data-i="${i}">${esc(x.l)}</button></div>`).join("")}</div><div class="lbl">${esc(D.label)}</div></div>
-  <div class="bl-dial-res" data-dial-res="${id}" style="--hue:${o.hue||"var(--accent)"}" aria-live="polite"><b><i></i>${esc(o.l)}</b><span class="s">${esc(o.d||"")}</span></div>`}
+function dialHTML(id,cur){const D=DIALS[id],O=D.opts();let dots="";for(let j=-6;j<O.length+6;j++)dots+=`<div class="dl-dot" data-a="${j+.5}"><i></i></div>`;const o=O[cur]||O[0];
+  return `<div class="bl-dial" data-dial="${id}" data-cur="${cur}" tabindex="0" role="listbox" aria-label="${esc(D.label)}" style="--hue:${o.hue||"var(--accent)"}"><div class="dl-orbit"></div><div class="dl-disc"></div><div class="dl-dic"></div><div class="dl-ring">${dots}${O.map((x,i)=>`<div class="dl-it ${i===cur?"on":""}" data-i="${i}"><button type="button" role="option" tabindex="-1" aria-selected="${i===cur}" data-act="dialGo" data-i="${i}">${esc(x.l)}</button></div>`).join("")}</div><div class="dl-txt"><div class="dl-lbl">${esc(D.label)}</div><p class="dl-sub" aria-live="polite">${esc(o.d||"")}</p></div></div>`}
 function dialLayout(el){
   const w=el.clientWidth,h=el.clientHeight;if(!w)return;const R=Math.max(80,Math.min(170,w*.3)),cx=w+R*.25,edge=cx-R-18;
-  const longest=Math.max(...[...el.querySelectorAll(".it button")].map(b=>b.scrollWidth))*1.16,room=edge-longest-48,nar=room<130;
-  el.classList.toggle("narrow",nar);const cy=nar?h*.58:h*.5,lbl=el.querySelector(".lbl");lbl.style.maxWidth=nar?"":room+"px";lbl.style.top=cy+"px";
-  const disc=el.querySelector(".disc"),ob=el.querySelector(".orbit"),ring=el.querySelector(".ring"),oR=R+10;
+  const longest=Math.max(...[...el.querySelectorAll(".dl-it button")].map(b=>b.scrollWidth))*1.16,room=edge-longest-48,nar=room<130;
+  el.classList.toggle("narrow",nar);const cy=nar?h*.6:h*.5,tx=el.querySelector(".dl-txt");tx.style.maxWidth=nar?"":room+"px";tx.style.top=(nar?20:cy-el.querySelector(".dl-lbl").offsetHeight/2)+"px";
+  const disc=el.querySelector(".dl-disc"),ob=el.querySelector(".dl-orbit"),ring=el.querySelector(".dl-ring"),oR=R+10;
   Object.assign(disc.style,{width:2*R+"px",height:2*R+"px",left:cx-R+"px",top:cy-R+"px"});Object.assign(ob.style,{width:2*oR+"px",height:2*oR+"px",left:cx-oR+"px",top:cy-oR+"px"});
   ring.style.left=cx+"px";ring.style.top=cy+"px";
-  {const vis=w-(cx-R),dic=el.querySelector(".dic");Object.assign(dic.style,{left:cx-R+"px",width:Math.max(40,vis-6)+"px",top:cy-R*.55+"px",height:R*1.1+"px"})}
-  el.querySelectorAll(".it").forEach((it,i)=>{it.style.transform=`rotate(${-i*DIAL_STEP}deg) translateX(${-(R+18)}px)`});
-  el.querySelectorAll(".dot").forEach(d=>{d.style.transform=`rotate(${-d.dataset.a*DIAL_STEP}deg) translateX(${-(R+10)}px)`});
+  {const vis=w-(cx-R),dic=el.querySelector(".dl-dic");Object.assign(dic.style,{left:cx-R+"px",width:Math.max(40,vis-6)+"px",top:cy-R*.55+"px",height:R*1.1+"px"})}
+  el.querySelectorAll(".dl-it").forEach((it,i)=>{it.style.transform=`rotate(${-i*DIAL_STEP}deg) translateX(${-(R+18)}px)`});
+  el.querySelectorAll(".dl-dot").forEach(d=>{d.style.transform=`rotate(${-d.dataset.a*DIAL_STEP}deg) translateX(${-(R+10)}px)`});
   if(!el.dataset.ready){ring.style.transition="none";dialPaint(el,+el.dataset.cur,true);ring.offsetWidth;ring.style.transition="";el.dataset.ready="1"}
 }
 function dialPaint(el,cur,first){
-  const ring=el.querySelector(".ring"),o=(DIALS[el.dataset.dial].opts()||[])[cur]||{},disc=el.querySelector(".disc"),dic=el.querySelector(".dic");
+  const ring=el.querySelector(".dl-ring"),o=(DIALS[el.dataset.dial].opts()||[])[cur]||{},disc=el.querySelector(".dl-disc"),dic=el.querySelector(".dl-dic");
   disc.classList.toggle("tinted",!!o.col);if(o.col)disc.style.setProperty("--dcol",o.col);
-  {const gr=o.gr||"",olds=[...disc.querySelectorAll(".gl")];if(disc.dataset.gr!==gr){if(gr){const gl=document.createElement("i");gl.className="gl";gl.style.backgroundImage=gr;disc.append(gl);gl.offsetWidth;gl.classList.add("on")}olds.forEach(x=>{x.classList.remove("on");setTimeout(()=>x.remove(),760)});disc.dataset.gr=gr}}
+  {const gr=o.gr||"",olds=[...disc.querySelectorAll(".dl-gl")];if(disc.dataset.gr!==gr){if(gr){const gl=document.createElement("i");gl.className="dl-gl";gl.style.backgroundImage=gr;disc.append(gl);gl.offsetWidth;gl.classList.add("on")}olds.forEach(x=>{x.classList.remove("on");setTimeout(()=>x.remove(),760)});disc.dataset.gr=gr}}
   if(dic&&dic.dataset.k!==String(o.k)){dic.dataset.k=String(o.k);dic.innerHTML=o.ic?`<span>${o.ic}</span>`:""}ring.style.transform=`rotate(${cur*DIAL_STEP}deg)`;
   if(!first&&!matchMedia("(prefers-reduced-motion: reduce)").matches){ring.classList.add("moving");clearTimeout(el._mv);el._mv=setTimeout(()=>ring.classList.remove("moving"),520)}
-  el.querySelectorAll(".it").forEach((it,i)=>{const d=Math.abs(i-cur),hid=d*DIAL_STEP>100,b=it.firstElementChild;it.classList.toggle("on",i===cur);b.setAttribute("aria-selected",i===cur);b.style.opacity=hid?0:Math.max(.35,1-d*.16);b.style.pointerEvents=hid?"none":""});
+  el.querySelectorAll(".dl-it").forEach((it,i)=>{const d=Math.abs(i-cur),hid=d*DIAL_STEP>100,b=it.firstElementChild;it.classList.toggle("on",i===cur);b.setAttribute("aria-selected",i===cur);b.style.opacity=hid?0:Math.max(.35,1-d*.16);b.style.pointerEvents=hid?"none":""});
 }
 function dialSet(el,i){
   const id=el.dataset.dial,D=DIALS[id],O=D.opts();i=Math.max(0,Math.min(O.length-1,i));if(i===+el.dataset.cur)return;
   el.dataset.cur=i;const o=O[i];el.style.setProperty("--hue",o.hue||"var(--accent)");dialPaint(el,i);
-  const r=document.querySelector(`[data-dial-res="${id}"]`);if(r){r.style.setProperty("--hue",o.hue||"var(--accent)");r.innerHTML=`<b class="swap"><i></i>${esc(o.l)}</b><span class="s swap">${esc(o.d||"")}</span>`}
+  const sb=el.querySelector(".dl-sub");if(sb){sb.textContent=o.d||"";sb.classList.remove("swap");sb.offsetWidth;sb.classList.add("swap")}
   D.set(o);
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.dialSheet){A.dialClose();return}const el=e.target.closest&&e.target.closest(".bl-dial");if(!el)return;const c=+el.dataset.cur;if(["ArrowDown","ArrowRight"].includes(e.key)){e.preventDefault();dialSet(el,c+1)}if(["ArrowUp","ArrowLeft"].includes(e.key)){e.preventDefault();dialSet(el,c-1)}});
