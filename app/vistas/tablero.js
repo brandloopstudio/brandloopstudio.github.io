@@ -37,7 +37,7 @@ function timeline(o){const id=E(o.id||"tbl"),L=o.lanes||[],P=o.periods||[];const
  const sel=Math.max(0,L.findIndex(x=>x.s&&x.s[2]==="late"));
  return `<section class="tb-tl rise" data-tbl="${id}"><div class="tb-tlh"><div><span class="tb-ey">${E(o.ey||"")}</span><h2>${E(o.title||"")}</h2>${o.sub?`<p>${E(o.sub)}</p>`:""}</div></div>
   <div class="tb-tlb"><div class="tb-tlm">
-   <div class="tb-tlp" style="--n:${P.length}">${P.map((x,i)=>`<span class="${i===o.cur?"on":""}">${E(x)}${i===o.cur?"<em>en curso</em>":""}</span>`).join("")}</div>
+   <div class="tb-tlp" style="--n:${P.length}">${P.map((x,i)=>`<span class="${i===o.cur?"on":""}">${E(x)}</span>`).join("")}</div>
    <div class="tb-tlr" style="--nowf:${(now/100).toFixed(3)}"><span class="tb-now" aria-hidden="true"><b>Hoy</b></span>
     ${L.map((x,i)=>{const p=clamp(x.p);return `<button class="tb-ln${i===sel?" sel":""}" type="button" data-tbi="${i}" style="--lc:${x.c||"#ff7a1a"};--p:${p}%" aria-pressed="${i===sel}" aria-label="${E(x.t)}: ${p} %">
      <span class="nm"><i></i>${E(x.t)}</span><span class="tr"><span class="fl"></span><span class="pt">${p}%</span></span></button>`}).join("")}
@@ -138,7 +138,7 @@ details.tb-edit summary{cursor:pointer;font:600 13.5px var(--body);color:#ffa65a
 .tb-tlp{display:grid;grid-template-columns:200px repeat(var(--n),minmax(0,1fr));gap:0;font:600 12.5px var(--body);color:#8d94a1;text-transform:capitalize}
 .tb-tlp::before{content:""}
 .tb-tlp span{padding:0 10px 8px;border-left:1px solid rgba(255,255,255,.08);display:flex;gap:8px;align-items:center}
-.tb-tlp span.on{color:#fff}.tb-tlp em{font-style:normal;font-size:11px;text-transform:none;color:#1b0d04;background:#ff7a1a;border-radius:999px;padding:2px 8px}
+.tb-tlp span.on{color:#fff;box-shadow:inset 0 -2px #ff7a1a}.tb-tlp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-tlr{position:relative;display:flex;flex-direction:column;gap:8px}
 .tb-tlg{position:absolute;left:200px;right:0;top:0;bottom:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));pointer-events:none;z-index:0}
 .tb-tlg i{border-left:1px solid rgba(255,255,255,.07)}
@@ -158,7 +158,7 @@ details.tb-edit summary{cursor:pointer;font:600 13.5px var(--body);color:#ffa65a
 @keyframes tbFill{from{transform:scaleX(0)}}
 .tb-ln .pt{position:absolute;left:calc(var(--p) + 12px);top:50%;transform:translateY(-50%);font:700 13px var(--display);color:#fff;font-variant-numeric:tabular-nums}
 .tb-tln{margin:4px 0 0;font-size:12.5px;color:#8d94a1}
-@media (max-width:640px){.tb-tlp,.tb-ln{grid-template-columns:110px minmax(0,1fr)}.tb-tlg{left:110px}.tb-now{left:calc(110px + (100% - 110px) * var(--nowf))}.tb-ln .nm{font-size:12.5px}}
+@media (max-width:640px){.tb-ln{grid-template-columns:110px minmax(0,1fr)}.tb-tlp{grid-template-columns:110px repeat(var(--n),minmax(0,1fr));font-size:11px}.tb-tlp span{padding:0 4px 8px}.tb-tlg{left:110px}.tb-now{left:calc(110px + (100% - 110px) * var(--nowf))}.tb-ln .nm{font-size:12.5px}}
 .tb-tld{position:relative;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:20px;min-height:220px}
 .tb-dd{display:none;flex-direction:column;gap:10px}.tb-dd.on{display:flex;animation:tbUp .4s cubic-bezier(.22,1,.36,1) both}
 .tb-dd h3{margin:0;font:600 18px/1.3 var(--display);color:#fff}
