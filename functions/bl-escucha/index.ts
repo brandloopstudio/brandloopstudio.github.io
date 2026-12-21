@@ -117,21 +117,30 @@ function tramos(desde: Date, hasta: Date) {
 }
 const unx = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const tag = (it: string, t: string) => { const m = it.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? unx(m[1]) : ""; };
+// conteos de la corrida (sin textos ni autores): se guardan en escucha/<cid> para saber dónde se pierden las menciones
+let DX: any = null;
+const dxNuevo = () => ({ google: { consultas: 0, ok: 0, items: 0, fallos: {} as Record<string, number> }, redes: { items: 0, error: "" }, propios: 0, recogidas: 0, candidatas: 0, nuevas: 0, motivos: {} as Record<string, number> });
 async function noticias(q: string, gl: string) {
+  if (DX) DX.google.consultas++;
+  let ultimo = "sin respuesta";
   const url = "https://news.google.com/rss/search?" + new URLSearchParams({ q, hl: "es-419", gl, ceid: gl + ":es-419" });
   for (let i = 0; i < 3; i++) {
     const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" }, signal: AbortSignal.timeout(20000) }).catch(() => null);
     if (r && r.ok) {
       const xml = await r.text();
+      if (!/<rss[\s>]/.test(xml)) { ultimo = "respuesta que no es de noticias"; break; } // p. ej. una página de consentimiento o de bloqueo
+      const its = [...xml.matchAll(/<item>/g)].length; if (DX) { DX.google.ok++; DX.google.items += its; }
       return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => {
         const it = m[1], src = it.match(/<source url="([^"]*)">([\s\S]*?)<\/source>/);
         const titulo = tag(it, "title"), medio = src ? unx(src[2]) : "";
         return { url: tag(it, "link"), titulo: medio && titulo.endsWith(" - " + medio) ? titulo.slice(0, -(medio.length + 3)) : titulo, medio, url_fuente: src ? src[1] : "", fecha: dkey(new Date(tag(it, "pubDate") || 0)), consulta: q };
       });
     }
-    if (r && r.status !== 429 && r.status !== 503) return [];
+    ultimo = r ? "código " + r.status : "sin respuesta";
+    if (r && r.status !== 429 && r.status !== 503) break;
     await sleep(8000 * (i + 1)); // Google pide bajar el ritmo
   }
+  if (DX) DX.google.fallos[ultimo] = (DX.google.fallos[ultimo] || 0) + 1;
   return [];
 }
 
@@ -288,7 +297,7 @@ async function rivales(b: any, desde: string, hasta: string, prev: any[]) {
 async function correr(cid: string, b: any, prev: any, pulso = false) {
   const hoy = gtNow(), hasta = dkey(hoy);
   const desde = pulso ? dkey(new Date(hoy.getTime() - 3 * 864e5)) : prev?.hasta ? dkey(new Date(Math.min(Date.parse(prev.hasta) - 3 * 864e5, hoy.getTime() - 14 * 864e5))) : dkey(new Date(hoy.getTime() - PRIMERA_DIAS * 864e5));
-  let cost = 0; const crudo: any[] = [];
+  let cost = 0; const crudo: any[] = []; DX = dxNuevo();
   // prensa y sitios: la marca sola y con el nombre de cada país; un tramo por mes la primera vez
   const tr = tramos(new Date(desde + "T00:00:00Z"), new Date(hasta + "T00:00:00Z"));
   for (const [t0, t1] of tr) for (const clave of b.claves.slice(0, 3)) for (const p of [null, ...b.countries]) {
@@ -298,10 +307,10 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
     await sleep(1200);
   }
   let redesOk = false, redesErr = "";
-  if (!pulso && REDES && A_KEY) { try { const r = await redes(b, desde, hasta); crudo.push(...r.items); cost += r.cost; redesOk = true; } catch (e) { redesErr = String((e as Error).message).slice(0, 140); } }
+  if (!pulso && REDES && A_KEY) { try { const r = await redes(b, desde, hasta); crudo.push(...r.items); cost += r.cost; redesOk = true; DX.redes.items = r.items.length; } catch (e) { redesErr = String((e as Error).message).slice(0, 140); DX.redes.error = redesErr; } }
   // comentarios en las cuentas de la marca: desde la última corrida (la primera vez, 60 días)
   const pr = await propios(cid, pulso ? desde : prev?.hasta ? desde : dkey(new Date(hoy.getTime() - 60 * 864e5)));
-  crudo.push(...pr.items);
+  crudo.push(...pr.items); DX.propios = pr.items.length;
   // filtro
   const motivos: Record<string, number> = {}, vistos = new Set((prev?.menciones || []).map((m: any) => m.url + "|" + (m.cid_meta || ""))), titulos = new Set<string>(), cand: any[] = [];
   const no = (k: string) => { motivos[k] = (motivos[k] || 0) + 1; };
@@ -320,6 +329,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
     }
     cand.push(m);
   }
+  DX.recogidas = crudo.length; DX.candidatas = cand.length;
   // clasificar en lotes de 40; Claude también descarta homónimos y otros países
   const nuevas: any[] = [], isos = new Set(b.countries.map((p: string) => PAIS[normC(p)]?.iso).filter(Boolean)), principal = PAIS[normC(b.countries[0])]?.iso || "";
   for (let i = 0; i < cand.length; i += 40) {
@@ -339,6 +349,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
     }
   }
   // respuesta automática: solo comentarios nuevos de Instagram, de los últimos 3 días, que esperan respuesta y no son de riesgo alto
+  DX.nuevas = nuevas.length; DX.motivos = { ...motivos };
   const auto = await responderSolo(cid, nuevas, hoy); 
   const corte = dkey(new Date(hoy.getTime() - 366 * 864e5));
   let menciones = [...nuevas, ...(prev?.menciones || []).map((m: any) => { const { calidad, ...r } = m; return r; })].filter((m) => m.fecha >= corte).sort((a, z) => z.fecha.localeCompare(a.fecha));
@@ -350,7 +361,10 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   const sv = sov(menciones, competencia, hasta, 30, b.name);
   const s = pulso ? { hallazgos: prev?.hallazgos || [], recomendaciones: prev?.recomendaciones || [], cost: 0 } : await sintesis(b, menciones, sv); cost += s.cost;
   const n = "Búsqueda pública: solo lo que los buscadores muestran con fecha.";
-  const cobertura: Record<string, any> = { prensa: { estado: "revisado", nota: "Google Noticias por mes y por país" }, blog: { estado: "revisado", nota: "Google Noticias" } };
+  const gFallo = DX.google.consultas > 0 && DX.google.ok === 0, gParcial = DX.google.ok > 0 && DX.google.ok < DX.google.consultas;
+  const gNota = gFallo ? "Google Noticias no respondió esta vez (" + Object.keys(DX.google.fallos).join(", ") + "). No se revisó prensa ni sitios." : gParcial ? `Google Noticias respondió ${DX.google.ok} de ${DX.google.consultas} búsquedas.` : "";
+  const cobertura: Record<string, any> = gFallo ? { prensa: { estado: "no_incluido", nota: gNota }, blog: { estado: "no_incluido", nota: gNota } }
+    : { prensa: { estado: gParcial ? "parcial" : "revisado", nota: "Google Noticias por mes y por país" + (gParcial ? ". " + gNota : "") }, blog: { estado: gParcial ? "parcial" : "revisado", nota: "Google Noticias" + (gParcial ? ". " + gNota : "") } };
   const prevCob = prev?.cobertura || {};
   for (const r of ["facebook", "instagram", "tiktok", "x", "linkedin", "youtube"]) {
     const pub = pulso ? (prevCob[r]?.publica || prevCob[r] || { estado: "no_incluido", nota: "" }) : redesOk ? { estado: "parcial", nota: n } : { estado: "no_incluido", nota: redesErr ? "La búsqueda en redes falló esta vez: " + redesErr : "" };
@@ -367,7 +381,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
     formatos: { publicacion: "Publicación", comentario: "Comentario", articulo: "Artículo" },
     cobertura, menciones, competencia, sov: sv, hallazgos: s.hallazgos, recomendaciones: s.recomendaciones, alertas: al,
     pulso_at: pulso ? Date.now() : prev?.pulso_at || 0, semana_at: pulso ? prev?.semana_at || prev?.at || 0 : Date.now(),
-    usd: Math.round(((prev?.usd || 0) + cost) * 10000) / 10000, ultima: { tipo: pulso ? "pulso" : "semana", nuevas: nuevas.length, recogidas: crudo.length, usd: Math.round(cost * 10000) / 10000, redes_error: redesErr || null } };
+    usd: Math.round(((prev?.usd || 0) + cost) * 10000) / 10000, ultima: { tipo: pulso ? "pulso" : "semana", nuevas: nuevas.length, recogidas: crudo.length, usd: Math.round(cost * 10000) / 10000, redes_error: redesErr || null, diag: DX } };
 }
 
 // alerta nueva de crisis o que pide atención: la agente de escucha la deja en la oficina para la directora (solo dirección la ve)
@@ -427,7 +441,7 @@ Deno.serve(async (req) => {
       try {
         const out = await correr(cid, b, prev, pulso);
         await REVISION.put(path, { e: await enc(b.key, out, AAD(cid)) });
-        await put(`escucha/${cid}`, pulso ? { ...est, corriendo: 0, pulso: Date.now(), nuevas_pulso: out.ultima.nuevas } : { at: Date.now(), pulso: est.pulso || 0, nuevas: out.ultima.nuevas, usd: out.ultima.usd, corriendo: 0, redes_error: out.ultima.redes_error });
+        await put(`escucha/${cid}`, pulso ? { ...est, corriendo: 0, pulso: Date.now(), nuevas_pulso: out.ultima.nuevas, diag_pulso: out.ultima.diag } : { at: Date.now(), pulso: est.pulso || 0, nuevas: out.ultima.nuevas, usd: out.ultima.usd, corriendo: 0, redes_error: out.ultima.redes_error, diag: out.ultima.diag });
         if (!(await REVISION.enRevision(path))) await avisarOficina(cid, b.name, alertasNuevas(out.alertas, prev?.alertas || []).slice(0, 1), out.menciones) /* una entrega por corrida: la alerta más general */.catch(() => {});
       } catch (e) { await put(`escucha/${cid}`, { ...est, corriendo: 0, error: String((e as Error).message).slice(0, 200), errAt: Date.now() }); }
     })();
