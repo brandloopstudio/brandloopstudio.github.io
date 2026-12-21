@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista previa · Oficina de agentes (datos de ejemplo)</title>
+<style>html,body{margin:0;height:100%;background:#111}iframe{border:0;width:100%;height:100%;display:block}</style></head>
+<body><iframe id="f" title="Oficina de agentes"></iframe>
+<script>
+/* Solo para ver el diseño: marca y tareas de EJEMPLO, sin base de datos ni IA. No es parte de la app. */
+var q=location.search;document.documentElement.dataset.theme=/tema=oscuro/.test(q)?'dark':'light';
+function memDB(){var data={},subs=[];function fire(){subs.slice().forEach(function(s){s()})}
+function snap(col,w){return{docs:Object.keys(data).filter(function(p){return p.indexOf(col+'/')===0&&(!w||data[p][w[0]]===w[2])}).map(function(p){var d=data[p];return{id:p.slice(col.length+1),data:function(){return JSON.parse(JSON.stringify(d))}}})}}
+function qq(col,w){return{where:function(f,op,v){return qq(col,[f,op,v])},onSnapshot:function(cb){var f=function(){cb(snap(col,w))};subs.push(f);setTimeout(f,0);return function(){var i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
+doc:function(id){var p=col+'/'+id;return{id:id,get:function(){return Promise.resolve({exists:!!data[p],data:function(){return data[p]}})},set:function(d){data[p]=JSON.parse(JSON.stringify(d));fire();return Promise.resolve()},update:function(d){for(var k in d)data[p][k]=d[k];fire();return Promise.resolve()},delete:function(){delete data[p];fire();return Promise.resolve()}}}}}
+return{collection:function(c){return qq(c)},_d:data}}
+var db=memDB(),now=Date.now(),H=36e5;
+db.collection('brands').doc('ejemplo').set({name:'Café Volcán (ejemplo)',c1:'#C2410C',c2:'#F59E0B',order:1,off:[]});
+var T=[
+['maya','revisar','Parrilla de contenido de la semana del 28 de diciembre',3,'## La semana en una mirada\nCinco piezas: dos reels, dos carruseles y una historia con encuesta. El hilo es el café de altura y la cosecha nueva.\n## Lunes · Carrusel\n- Objetivo: alcance\n- Idea: de la finca a tu taza en 5 pasos\n- Copy Instagram: Cada taza empieza a 1,600 metros…\n## Miércoles · Reel\n- Objetivo: interacción\n- Idea: el sonido del tueste\n## Viernes · Carrusel\n- Objetivo: guardados\n- Idea: tres métodos de preparación en casa\n## Para tu revisión\n- Confirma la fecha de la cosecha nueva.\n- ¿Usamos la encuesta del sábado?'],
+['dani','trabajando','Guiones de los 2 reels de la parrilla aprobada',0.4,''],
+['elena','revisar','Radar de tendencias de la semana',6,'## Tendencias\n- Café de especialidad en casa: crece la búsqueda de métodos manuales. Idea: tutorial de 30 segundos.\n- Regalos de fin de año: cajas con origen. Idea: carrusel de regalo.\n## Para tu revisión\n- ¿Hacemos la caja de regalo?'],
+['nico','cambios','Plan de producción del reel del tueste',1.2,'## Variante A\nToma macro del grano.\n## Variante B\nCámara cenital.'],
+['iris','trabajando','Informe de visibilidad en IA',2,''],
+['bruno','aprobado','Revisión de pauta de la semana',26,'## Lectura\nLa pauta va bien.'],
+['lia','trabajando','Carruseles de la semana',0.8,'']];
+T.forEach(function(x,i){db.collection('tasks').doc('t'+i).set({brand:'ejemplo',agent:x[0],st:x[1],brief:x[2],ua:now-x[3]*H,ca:now-x[3]*H-H,out:x[4],ver:x[1]==='cambios'?2:1,src:'encargo',files:[],fb:x[1]==='cambios'?'Más corto y con el logo al final.':null})});
+window.BLOffice={attach:function(){return{db:db,sample:null,admin:true,review:true,roster:function(){},context:function(){return ''},close:function(){}}}};
+document.getElementById('f').src='../../app/oficina.html?embed=1'+(/abrir=(\w+)/.test(q)?'&x=1':'');
+</script></body></html>
