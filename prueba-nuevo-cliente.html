@@ -1707,7 +1707,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:1
 body{margin:0}${siteCSS(c)}
 ${siteCSS(c)}.bl-site a{pointer-events:none}</style>
 <style>body{margin:0}.hz{max-width:980px;margin:0 auto;padding:28px;display:flex;flex-direction:column;gap:18px}</style></head>
-<body><div id="toast" class="toast" hidden></div><main class="main hz" id="m"></main>
+<body><div id="toast" class="toast" hidden></div><div style="position:fixed;right:12px;bottom:12px;display:flex;gap:6px;z-index:99"><button id="t1" onclick="__pick(0)">Prueba: subir logo</button><button id="t2" onclick="__pick(1)">Prueba: logo blanco</button><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">Prueba: tema</button></div><main class="main hz" id="m"></main>
 <script>
 const th=new URLSearchParams(location.search).get("theme");if(th)document.documentElement.dataset.theme=th;
 const S={drafts:{},clients:[{id:"x"}],canWrite:true,busyX:null,assets:{upload:f=>new Promise(r=>{setTimeout(()=>{const fr=new FileReader();fr.onload=()=>r({id:"t",url:fr.result});fr.readAsDataURL(f)},900)})}};
@@ -1814,6 +1814,7 @@ document.addEventListener("input",e=>{const el=e.target;const k=el.dataset?.draf
 document.addEventListener("change",e=>{const el=e.target;if((el.id==="nc-logo-in"||el.id==="nc-logo-dark-in")&&el.files?.[0]){const f=el.files[0];el.value="";ncLogoPick(f,el.id==="nc-logo-dark-in");return}});
 document.addEventListener("submit",e=>{e.preventDefault();const d=S.drafts;if(S.assets&&!d["nc-logo"]){S.ncLogoErr=true;render();requestAnimationFrame(()=>{const b=document.getElementById("nc-logo-box");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})});toast("Sube el logo de la marca para crear el cliente.");return}toast("Se crearía el cliente con logoUrl")});
 window.__logo="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 120\" width=\"320\" height=\"120\"><g fill=\"#2b6e4f\"><path d=\"M40 92c-14-6-22-20-18-36 4-17 20-30 38-30 5 0 9 1 13 3-12 3-21 14-21 27 0 14 9 25 22 29-9 6-22 9-34 7z\"/><circle cx=\"74\" cy=\"58\" r=\"20\" fill=\"#c8742b\"/></g><text x=\"112\" y=\"70\" font-family=\"Georgia,serif\" font-size=\"40\" font-weight=\"700\" fill=\"#2b6e4f\">Volcán</text><text x=\"114\" y=\"94\" font-family=\"Arial,sans-serif\" font-size=\"14\" letter-spacing=\"4\" fill=\"#c8742b\">CAFÉ DE ALTURA</text></svg>\n";
-window.__pick=(dark)=>{const f=new File([window.__logo],"logo-cafe-volcan.svg",{type:"image/svg+xml"});ncLogoPick(f,!!dark)};
+window.__logoW="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 120\" width=\"320\" height=\"120\"><g fill=\"#ffffff\"><path d=\"M40 92c-14-6-22-20-18-36 4-17 20-30 38-30 5 0 9 1 13 3-12 3-21 14-21 27 0 14 9 25 22 29-9 6-22 9-34 7z\"/><circle cx=\"74\" cy=\"58\" r=\"20\"/></g><text x=\"112\" y=\"70\" font-family=\"Georgia,serif\" font-size=\"40\" font-weight=\"700\" fill=\"#fff\">Volcán</text><text x=\"114\" y=\"94\" font-family=\"Arial,sans-serif\" font-size=\"14\" letter-spacing=\"4\" fill=\"#fff\">CAFÉ DE ALTURA</text></svg>\n";
+window.__pick=(dark)=>{const f=new File([dark?window.__logoW:window.__logo],dark?"logo-blanco.svg":"logo-cafe-volcan.svg",{type:"image/svg+xml"});ncLogoPick(f,!!dark)};
 render();
 </script></body></html>
