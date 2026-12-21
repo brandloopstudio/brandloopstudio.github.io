@@ -1625,11 +1625,14 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 .bl-dial[data-dial="auto"]::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 80% at 100% 50%,color-mix(in srgb,var(--hue,var(--accent)) 22%,transparent),transparent 70%);transition:background 640ms cubic-bezier(.77,0,.175,1)}
 .bl-dial[data-dial="auto"] .dl-orbit{border-color:color-mix(in srgb,var(--hue,var(--accent)) 35%,var(--dl-line));transition:border-color 640ms cubic-bezier(.77,0,.175,1)}
 .bl-dial .dl-txt{position:absolute;left:24px;pointer-events:none;z-index:1;display:grid;gap:8px}
+.bl-dial .dl-pick{display:inline-block;background-image:var(--dgr);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+@media (prefers-reduced-motion:no-preference){.bl-dial .dl-pick{animation:blgflow 6s ease-in-out infinite alternate}.bl-dial .dl-pick.swap{animation:blup 460ms cubic-bezier(.23,1,.32,1) both,blgflow 6s ease-in-out 460ms infinite alternate}}
 .bl-dial .dl-sub{margin:0;font-size:13.5px;line-height:1.45;color:color-mix(in srgb,var(--dl-on) 58%,transparent);max-width:34ch}
 .bl-dial .dl-sub:empty{display:none}
 .bl-dial .dl-sub.swap{animation:blup 460ms cubic-bezier(.23,1,.32,1) both}
 .bl-dial .dl-lbl{font-weight:700;font-size:24px;line-height:1.1;letter-spacing:-.01em;color:var(--dl-on)}
-.bl-dial.narrow .dl-txt{right:20px;gap:4px}.bl-dial.narrow .dl-lbl{font-size:19px}.bl-dial.narrow .dl-sub{font-size:12.5px;max-width:none}
+.bl-dial.narrow .dl-txt{right:20px;gap:4px}
+@media (max-width:600px){.tour .bl-dial{height:350px}}.bl-dial.narrow .dl-lbl{font-size:19px}.bl-dial.narrow .dl-sub{font-size:12.5px;max-width:none}
 @keyframes blup{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 .bl-dial-res{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--accent-soft)}
 .bl-dial-res b{display:flex;align-items:center;gap:8px}.bl-dial-res b i{width:9px;height:9px;border-radius:50%;background:var(--hue,var(--accent));box-shadow:0 0 10px var(--hue,var(--accent))}
@@ -2182,12 +2185,12 @@ function lupaMount(el){if(el._on)return;el._on=1;let qs,src,dec;try{qs=JSON.pars
     requestAnimationFrame(frame)};
   requestAnimationFrame(frame)}
 function dialHTML(id,cur){const D=DIALS[id],O=D.opts();let dots="";for(let j=-6;j<O.length+6;j++)dots+=`<div class="dl-dot" data-a="${j+.5}"><i></i></div>`;const o=O[cur]||O[0];
-  return `<div class="bl-dial" data-dial="${id}" data-cur="${cur}" tabindex="0" role="listbox" aria-label="${esc(D.label)}" style="--hue:${o.hue||"var(--accent)"}"><div class="dl-orbit"></div><div class="dl-disc"></div><div class="dl-dic"></div><div class="dl-ring">${dots}${O.map((x,i)=>`<div class="dl-it ${i===cur?"on":""}" data-i="${i}"><button type="button" role="option" tabindex="-1" aria-selected="${i===cur}" data-act="dialGo" data-i="${i}">${esc(x.l)}</button></div>`).join("")}</div><div class="dl-txt"><div class="dl-lbl">${esc(D.label)}</div>${id==="auto"?`<p class="dl-sub" aria-live="polite">${esc(o.d||"")}</p>`:""}</div></div>${id==="auto"?"":`
+  return `<div class="bl-dial" data-dial="${id}" data-cur="${cur}" tabindex="0" role="listbox" aria-label="${esc(D.label)}" style="--hue:${o.hue||"var(--accent)"}"><div class="dl-orbit"></div><div class="dl-disc"></div><div class="dl-dic"></div><div class="dl-ring">${dots}${O.map((x,i)=>`<div class="dl-it ${i===cur?"on":""}" data-i="${i}"><button type="button" role="option" tabindex="-1" aria-selected="${i===cur}" data-act="dialGo" data-i="${i}">${esc(x.l)}</button></div>`).join("")}</div><div class="dl-txt"><div class="dl-lbl">${esc(D.label)}${id==="auto"?` <span class="dl-pick" style="--dgr:${o.gr||"none"}">${esc(o.l)}</span>`:""}</div>${id==="auto"?`<p class="dl-sub" aria-live="polite">${esc(o.d||"")}</p>`:""}</div></div>${id==="auto"?"":`
   <div class="bl-dial-res" data-dial-res="${id}" style="--hue:${o.hue||"var(--accent)"}" aria-live="polite"><b><i></i>${esc(o.l)}</b><span class="s">${esc(o.d||"")}</span></div>`}`}
 function dialLayout(el){
   const w=el.clientWidth,h=el.clientHeight;if(!w)return;const R=Math.max(80,Math.min(170,w*.3)),cx=w+R*.25,edge=cx-R-18;
   const longest=Math.max(...[...el.querySelectorAll(".dl-it button")].map(b=>b.scrollWidth))*1.16,room=edge-longest-48,nar=room<130;
-  el.classList.toggle("narrow",nar);const cy=nar?h*.6:h*.5,tx=el.querySelector(".dl-txt");tx.style.maxWidth=nar?"":room+"px";tx.style.top=(nar?20:cy-el.querySelector(".dl-lbl").offsetHeight/2)+"px";
+  el.classList.toggle("narrow",nar);const cy=nar?h*.64:h*.5,tx=el.querySelector(".dl-txt");tx.style.maxWidth=nar?"":room+"px";tx.style.top=(nar?20:cy-el.querySelector(".dl-lbl").offsetHeight/2)+"px";
   const disc=el.querySelector(".dl-disc"),ob=el.querySelector(".dl-orbit"),ring=el.querySelector(".dl-ring"),oR=R+10;
   Object.assign(disc.style,{width:2*R+"px",height:2*R+"px",left:cx-R+"px",top:cy-R+"px"});Object.assign(ob.style,{width:2*oR+"px",height:2*oR+"px",left:cx-oR+"px",top:cy-oR+"px"});
   ring.style.left=cx+"px";ring.style.top=cy+"px";
@@ -2207,6 +2210,7 @@ function dialPaint(el,cur,first){
 function dialSet(el,i){
   const id=el.dataset.dial,D=DIALS[id],O=D.opts();i=Math.max(0,Math.min(O.length-1,i));if(i===+el.dataset.cur)return;
   el.dataset.cur=i;const o=O[i];el.style.setProperty("--hue",o.hue||"var(--accent)");dialPaint(el,i);
+  const pk=el.querySelector(".dl-pick");if(pk){pk.textContent=o.l;pk.style.setProperty("--dgr",o.gr||"none");pk.classList.remove("swap");pk.offsetWidth;pk.classList.add("swap")}
   const sb=el.querySelector(".dl-sub");if(sb){sb.textContent=o.d||"";sb.classList.remove("swap");sb.offsetWidth;sb.classList.add("swap")}
   const r=document.querySelector(`[data-dial-res="${id}"]`);if(r){r.style.setProperty("--hue",o.hue||"var(--accent)");r.innerHTML=`<b class="swap"><i></i>${esc(o.l)}</b><span class="s swap">${esc(o.d||"")}</span>`}
   D.set(o);
@@ -2239,8 +2243,8 @@ function subnav(){
 }
 
 function actBell(){if(!ofAdm())return "";const seen=Number(lsGet("bl-act-seen-"+(V.user.uname||""))||0);let n=0;for(const v of Object.values(S.actAll||{}))for(const x of (v||[]))if(x.role!=="admin"&&x.at>seen)n++;return `<button class="icbtn actbell" data-act="actGo" aria-label="${n} novedades de las marcas" title="Novedades de las marcas">${bellIc()}${n?`<span class="ping"></span>`:""}</button>`}
-function bellBtn(pend){const adm=ofAdm();let n=0;if(adm){const seen=Number(lsGet("bl-act-seen-"+(V.user.uname||""))||0);for(const v of Object.values(S.actAll||{}))for(const x of (v||[]))if(x.role!=="admin"&&x.at>seen)n++}const tot=pend+n;
-  return `<div class="bellwrap"><button class="icbtn" data-act="bellMenu" aria-expanded="${!!S.bellOpen}" aria-label="Avisos: ${tot}" title="Avisos">${bellIc()}${tot?`<span class="bellnum">${tot>9?"9+":tot}</span>`:""}</button>${S.bellOpen?`<div class="bellpop" role="menu"><b>Avisos</b><button role="menuitem" data-act="bellGo" data-to="posts"><span class="bn">${pend}</span><span>${pend===1?"pieza espera tu aprobación":"piezas esperan tu aprobación"}</span></button>${adm?`<button role="menuitem" data-act="bellGo" data-to="act"><span class="bn">${n}</span><span>${n===1?"novedad de tus marcas":"novedades de tus marcas"}</span></button>`:""}</div>`:""}</div>`}
+function bellBtn(pend){const adm=ofAdm();let n=0;const ap=[];if(adm){const seen=Number(lsGet("bl-act-seen-"+(V.user.uname||""))||0);for(const [cid,v] of Object.entries(S.actAll||{}))for(const x of (v||[]))if(x.role!=="admin"&&x.at>seen){n++;if(x.type==="autonomia"&&x.auto==="auto"){const nm=(S.clients.find(k=>k.id===cid)||{}).name||cid;if(!ap.includes(nm))ap.push(nm)}}}const tot=pend+n;
+  return `<div class="bellwrap"><button class="icbtn" data-act="bellMenu" aria-expanded="${!!S.bellOpen}" aria-label="Avisos: ${tot}" title="Avisos">${bellIc()}${tot?`<span class="bellnum">${tot>9?"9+":tot}</span>`:""}</button>${S.bellOpen?`<div class="bellpop" role="menu"><b>Avisos</b><button role="menuitem" data-act="bellGo" data-to="posts"><span class="bn">${pend}</span><span>${pend===1?"pieza espera tu aprobación":"piezas esperan tu aprobación"}</span></button>${ap.length?`<button role="menuitem" data-act="bellGo" data-to="act"><span class="bn">!</span><span>${esc(ap.join(", "))} ${ap.length>1?"eligieron":"eligió"} Autopiloto: sus piezas salen sin aprobación</span></button>`:""}${adm?`<button role="menuitem" data-act="bellGo" data-to="act"><span class="bn">${n}</span><span>${n===1?"novedad de tus marcas":"novedades de tus marcas"}</span></button>`:""}</div>`:""}</div>`}
 function topbar(){
   const c=client();const pend=S.posts.filter(p=>p.status==="pending").length;
   const opts=navG().flatMap(g=>g[3].map(([k,l])=>l));const first=(V.user?.name||S.me?.name||"").split(" ")[0];
@@ -2904,7 +2908,7 @@ async function logAct(type,text,extra){
     const items=[{at:Date.now(),by:(V.user&&V.user.uname)||"",role:(V.user&&V.user.role)||"",type,text:String(text||"").slice(0,200),...(extra||{})},...cur].slice(0,200);
     await ref.set({items,ua:Date.now()});}catch(e){}
 }
-const ACT_LBL={aprobado:"Aprobó",cambios:"Pidió cambios",pauta:"Cambió la pauta",post:"Aprobó un post",postcambios:"Pidió cambios en un post",publicado:"Marcó publicado",modulos:"Configuró módulos",ficha:"Ficha de contenidos"};
+const ACT_LBL={aprobado:"Aprobó",cambios:"Pidió cambios",pauta:"Cambió la pauta",post:"Aprobó un post",postcambios:"Pidió cambios en un post",publicado:"Marcó publicado",modulos:"Configuró módulos",autonomia:"Eligió nivel",aviso:"Aviso de salida",ficha:"Ficha de contenidos"};
 function actRow(x,withBrand){const who=x.role==="admin"?"Directora":"@"+esc(x.by||"");return `<div class="hitem act"><span><b>${withBrand?esc(x.brand||"")+" · ":""}${esc(ACT_LBL[x.type]||x.type)}: ${esc(x.text)}</b><span class="s">${who} · ${esc(new Date(x.at).toLocaleString("es",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span></span></div>`}
 function activityCard(c){
   const adm=ofAdm();
@@ -5219,15 +5223,25 @@ async function applyDistribute(start,dows){const plan=planDistribute(start,dows)
 const SOCIAL_NETS=["Instagram","Facebook","LinkedIn","TikTok"];
 function qNets(p){const v=(p.variants||[]).map(x=>x.network).filter(Boolean);const n=v.length?v:[p.channel];return n.filter(x=>SOCIAL_NETS.includes(x))}
 function qMedia(p){const ok=u=>typeof u==="string"&&u.startsWith(window.BL_SB_URL+"/storage/v1/object/public/assets/");let img=null,vid=null;if(ok(p.video))vid=p.video;const ph=hasDesign&&hasDesign(p)&&p.design&&p.design.photo;if(ok(p.photo))img=p.photo;else if(ok(ph))img=ph;for(const d of (p.downloads||[])){const u=d&&d.url;if(!ok(u))continue;if(!vid&&/\.mp4(\?|$)/i.test(u))vid=u;if(!img&&/\.(jpe?g|png)(\?|$)/i.test(u))img=u}return {img,vid}}
+/* Niveles de autonomía: «aprobar» solo saca lo aprobado; «avisar» saca lo pendiente solo si la marca tuvo el aviso
+   24 horas antes; «auto» saca lo pendiente. En los dos últimos, un tema sensible espera aprobación. */
+const BL_SENSIBLE=/\b(salud|enfermedad|c[aá]ncer|diagn[oó]stic|muerte|fallec|luto|duelo|tragedia|accidente|v[ií]ctima|violencia|pol[ií]tic|elecci[oó]n|elecciones|religi[oó]n|demanda|juicio|denuncia|crisis|despido|desastre|terremoto|hurac[aá]n|emergencia|suicid)/i;
+const blSensible=p=>BL_SENSIBLE.test([p.title,p.caption,...(p.variants||[]).map(v=>v&&v.copy)].filter(Boolean).join(" "));
+const blDue=p=>new Date(`${p.date}T${p.time||"09:00"}:00-06:00`).getTime();
+function lvlLets(p,lvl){if(lvl==="aprobar"||blSensible(p))return false;if(lvl==="avisar")return !!p.avisoAt&&blDue(p)-p.avisoAt>=24*3600e3;return true}
 function qPayload(p,L){const lvl=(S.modCfg&&S.modCfg.auto)||"avisar";const c=client();const main=p.lang||"es";const lang=L||main;const multi=pLangs(p).length>1;if(L&&L!==main&&!(p.alt||{})[L])return null;
   let nets=qNets(p);if(multi&&c)nets=nets.filter(n=>netsForLang(c,p,lang).includes(n));if(!p.date||!nets.length)return null;const pv=lang===main?p:{...p,downloads:[],video:null,...p.alt[lang]};
-  const go=p.status==="approved"||(lvl!=="aprobar"&&p.status==="pending");if(!go)return null;
+  const go=p.status==="approved"||(p.status==="pending"&&lvlLets(p,lvl));if(!go)return null;
   const {img,vid}=qMedia(pv);if(!img&&!vid&&nets.some(n=>n==="Instagram"||n==="TikTok")&&nets.every(n=>n!=="Facebook"))return null;
   const vOf=n=>(p.variants||[]).find(v=>v.network===n);const captions=Object.fromEntries(nets.map(n=>[n,(vOf(n)||{}).copy||p.caption||""]));const hashtagsBy=Object.fromEntries(nets.map(n=>[n,(vOf(n)||{}).hashtags||p.hashtags||[]]));
   return {state:"ready",post:p.id,lang,title:pv.title||"",caption:captions[nets[0]]||p.caption||"",hashtags:hashtagsBy[nets[0]]||p.hashtags||[],captions,hashtagsBy,nets,date:p.date,time:p.time||"09:00",img,vid}}
 let qBusy=false;
 async function queueSync(){if(qBusy||!S.queue||!S.canWrite||!S.posts.length||!S.cid)return;qBusy=true;const cid=S.cid;try{
-  for(const p of S.posts){if(p.status==="published")continue;const main=p.lang||"es";for(const L of pLangs(p)){const qid=L===main?p.id:p.id+"~"+L;const cur=S.queue[qid];if(cur&&(cur.state==="done"||cur.state==="failed"))continue;const want=qPayload(p,L===main?undefined:L);
+  const lvl=(S.modCfg&&S.modCfg.auto)||"avisar";
+  for(const p of S.posts){if(p.status==="published")continue;
+    if(lvl==="avisar"&&p.status==="pending"&&p.date&&!p.avisoAt&&!blSensible(p)){const left=blDue(p)-Date.now();if(left>0&&left<=72*3600e3){p.avisoAt=Date.now();try{await col("posts").doc(p.id).update({avisoAt:p.avisoAt});
+      await logAct("aviso",`«${p.title||"Pieza"}» sale sola el ${dShort(p.date)} a las ${p.time||"09:00"}${left<24*3600e3?" (llegó tarde al aviso: espera tu aprobación)":""}. Si no quieres que salga, pide cambios.`,{post:p.id})}catch(e){}}}
+    const main=p.lang||"es";for(const L of pLangs(p)){const qid=L===main?p.id:p.id+"~"+L;const cur=S.queue[qid];if(cur&&(cur.state==="done"||cur.state==="failed"))continue;const want=qPayload(p,L===main?undefined:L);
     if(!want){if(cur&&cur.state==="ready")await S.rawdb.doc(`office/${cid}/queue/${qid}`).set({...cur,state:"hold"});continue}
     const same=cur&&cur.state==="ready"&&["caption","date","time","img","vid","title","lang"].every(k=>(cur[k]||null)===(want[k]||null))&&JSON.stringify(cur.nets||[])===JSON.stringify(want.nets)&&JSON.stringify(cur.hashtags||[])===JSON.stringify(want.hashtags)&&JSON.stringify(cur.captions||{})===JSON.stringify(want.captions);
     if(!same)await S.rawdb.doc(`office/${cid}/queue/${qid}`).set({...want,by:V.user.uname,ua:Date.now()})}}
@@ -7837,7 +7851,8 @@ const A={
   tourBack:()=>{S.tour=Math.max(1,(S.tour||1)-1);render()},
   tourPick:b=>{const k=b.dataset.k,cur=S.tourSel||MODULES.filter(m=>m[5]).map(m=>m[0]);S.tourSel=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];render()},
   tourSkip:async()=>{S.tour=null;const m={};MODULES.forEach(x=>m[x[0]]={on:true});S.modCfg={...(S.modCfg||{}),m,done:true};render();try{await S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,done:true,ua:Date.now(),by:V.user.uname})}catch(e){toast("No se pudo guardar")}},
-  tourDone:async()=>{const sel=S.tourSel||[];const cur=(S.modCfg&&S.modCfg.m)||{};const m={};MODULES.forEach(x=>m[x[0]]={...(cur[x[0]]||{}),on:sel.includes(x[0])});const auto=S.tourAuto||((S.modCfg&&S.modCfg.auto)||"avisar");S.tour=null;S.modCfg={...(S.modCfg||{}),m,auto,done:true};render();try{await S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,auto,done:true,ua:Date.now(),by:V.user.uname});toast("Listo: Brandloop quedó a tu medida");if(window.cxAfterTour)cxAfterTour();logAct("modulos",MODULES.filter(x=>sel.includes(x[0])).map(x=>x[1]).join(", "))}catch(e){toast("No se pudo guardar")}},
+  tourDone:async()=>{const sel=S.tourSel||[];const cur=(S.modCfg&&S.modCfg.m)||{};const m={};MODULES.forEach(x=>m[x[0]]={...(cur[x[0]]||{}),on:sel.includes(x[0])});const auto=S.tourAuto||((S.modCfg&&S.modCfg.auto)||"avisar");S.tour=null;S.modCfg={...(S.modCfg||{}),m,auto,done:true};render();try{await S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,auto,done:true,ua:Date.now(),by:V.user.uname});toast("Listo: Brandloop quedó a tu medida");if(window.cxAfterTour)cxAfterTour();await logAct("modulos",MODULES.filter(x=>sel.includes(x[0])).map(x=>x[1]).join(", "));
+    const AL=AUTO_LEVELS.find(x=>x[0]===auto)||[];await logAct("autonomia",`Loop trabaja en ${AL[1]||auto}`+(auto==="auto"?": las piezas salen sin aprobación":""),{auto})}catch(e){toast("No se pudo guardar")}},
   evPast:()=>{S.evPast=!S.evPast;render()},
   modOn:b=>{const k=b.dataset.k,cur=(S.modCfg&&S.modCfg.m)||{},x={...(cur[k]||{})};x.on=!(x.on!==false);const m={...cur,[k]:x};S.modCfg={...(S.modCfg||{}),m};render();S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,ua:Date.now(),by:V.user.uname}).catch(()=>toast("No se pudo guardar"))},
   modNote:b=>{const k=b.dataset.k,cur=(S.modCfg&&S.modCfg.m)||{},v=String(S.drafts["mn-"+k]||"").slice(0,160),m={...cur,[k]:{...(cur[k]||{}),note:v}};S.modCfg={...(S.modCfg||{}),m};S.modEdit=null;render();S.rawdb.doc(`clients/${S.cid}/docs/modules`).set({m,ua:Date.now(),by:V.user.uname}).catch(()=>toast("No se pudo guardar"))},
