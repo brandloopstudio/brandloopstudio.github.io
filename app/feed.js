@@ -64,13 +64,13 @@ function pieces(ps,c){
 /* ---------- revisión del feed ---------- */
 function review(list,c){
   const out=[];const sig=list.map(p=>coverSig(p,c));
-  const pairs=[];for(let i=0;i<list.length;i++){if(i%3<2&&i+1<list.length&&sig[i]===sig[i+1])pairs.push([i,i+1]);if(i+3<list.length&&sig[i]===sig[i+3])pairs.push([i,i+3])}
+  const done=i=>list[i]&&list[i].status==="published";const pairs=[];for(let i=0;i<list.length;i++){if(i%3<2&&i+1<list.length&&sig[i]===sig[i+1]&&!(done(i)&&done(i+1)))pairs.push([i,i+1]);if(i+3<list.length&&sig[i]===sig[i+3]&&!(done(i)&&done(i+3)))pairs.push([i,i+3])}
   if(pairs.length){const ids=[...new Set(pairs.flat())].map(i=>list[i].id);out.push({k:"same",tone:"warn",t:pairs.length===1?"Dos portadas seguidas con el mismo diseño":`${pairs.length} pares de portadas seguidas con el mismo diseño`,s:"Juntas en la grilla se ven repetidas. Cambia el estilo de una o muévelas.",ids})}
   const dated=list.filter(p=>p.date).map(p=>pd(p.date)).sort((a,b)=>a-b);let gap=0,ga=null,gb=null;for(let i=1;i<dated.length;i++){const d=Math.round((dated[i]-dated[i-1])/864e5);if(d>gap){gap=d;ga=dated[i-1];gb=dated[i]}}
   if(gap>5)out.push({k:"gap",tone:"info",t:`${gap} días sin publicar`,s:`Entre el ${ga.getDate()} de ${MES[ga.getMonth()]} y el ${gb.getDate()} de ${MES[gb.getMonth()]}. El perfil se ve quieto en esos días.`,ids:[]});
   const pend=list.filter(p=>p.status==="pending"||p.status==="changes"||p.status==="draft");
   if(pend.length)out.push({k:"pend",tone:"warn",t:`${pend.length} ${pend.length===1?"pieza espera":"piezas esperan"} aprobación`,s:"Se ven en el feed, pero no salen hasta que alguien las apruebe.",ids:pend.map(p=>p.id)});
-  const nod=list.filter(p=>!design(p,c)&&!p.video);
+  const nod=list.filter(p=>!p.real&&!design(p,c)&&!p.video);
   if(nod.length)out.push({k:"nod",tone:"info",t:`${nod.length} ${nod.length===1?"pieza aún no tiene":"piezas aún no tienen"} diseño final`,s:"Se muestran con su boceto. Al diseñarlas aparecen aquí como quedarán.",ids:nod.map(p=>p.id)});
   if(!out.length&&list.length)out.push({k:"ok",tone:"ok",t:"El feed se ve variado",s:"No hay portadas iguales juntas ni huecos largos entre publicaciones.",ids:[]});
   return out;

@@ -11,7 +11,7 @@ const ORDER=[
   ["brandg","Marca","brand",[["book","Brand book"],["compass","Brújula de marca"],["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["prodstory","Historias por producto"],["web","Página web"]]],
   ["mkt","Plan y estrategia","plan",[["plan","Plan 2027"],["mes","Plan del mes"],["strategy","Estrategia del trimestre"],["audience","Audiencia"]]],
   ["market","Mercado","trends",[["comp","Competencia"],["mystery","Mystery Shopper"],["trends:sector","Tendencias"],["escucha","Social listening"],["geo","Visibilidad en IA"],["innovation","Oportunidades de negocio"]]],
-  ["social","Contenido","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["people","Perfiles de LinkedIn"],["email","Email marketing"]]],
+  ["social","Contenido","posts",[["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["people","Perfiles de LinkedIn"],["email","Email marketing"]]],
   ["res","Resultados","track",[["redes","Métricas por red"],["organic","Resultados en redes"]]],
   ["sales","Pauta y ventas","pipe",[["pauta","Estrategia de pauta"],["ads","Resultados de pauta"],["pipe","Pipeline de ventas"],["funnel","Embudo de ventas"],["track","Indicadores"]]],
   ["ads","Gremios y actividades","people",[["events","Gremios y eventos"],["campaigns","Actividades"],["mc","Masterclass"]]],
@@ -20,7 +20,8 @@ const ORDER=[
 ];
 /* lo que el menú anterior ya había quitado a propósito sigue fuera */
 /* «Actividades» (campañas) fuera del menú por pedido de Lu (22 dic); los datos se quedan */
-const HIDE=new Set(["mockups","email","campaigns"]);
+/* «Calendario del mes» fuera: el calendario vive junto a la parrilla (Lu, 22 dic) */
+const HIDE=new Set(["mockups","email","campaigns","cal"]);
 const CLIENT=new Set(["home","plan","mes","strategy","escucha","geo","cal","wish","posts","feed","mirada","redes","organic","ads","campaigns","events","mc","email"]);
 function rebuild(G,only){
   const had=new Map(),where=new Map();

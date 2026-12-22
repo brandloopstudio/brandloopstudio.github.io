@@ -36,11 +36,21 @@ function art(p,i,ratio,cls){const [W,H]=sizeOf(p);const D=designOf(p);
   return `<div class="pl-box ${cls||""}" style="aspect-ratio:1/${ratio||1.25}">${inner}</div>`}
 
 /* ============ elementos del mes ============ */
+/* lo publicado de verdad en las redes de la marca (app/data/redes/{marca}.json, lo lee social.js): con su portada real */
+function realGroups(month,net){const R=window.BL_REAL;const c=typeof client==="function"?client():null;if(!R||!c)return [];
+  return R.posts(c).filter(p=>String(p.date).startsWith(month)).map(p=>{const n=p.rnets||{};const nets=[n.ig?"Instagram":null,n.fb?"Facebook":null,n.li?"LinkedIn":null].filter(Boolean);const m={};
+    nets.forEach(x=>{const v=R.byNet(p,x);const o={};["likes","comments","shares"].forEach(k=>{if(v[k]!=null)o[k]=v[k]});m[x]=o});
+    return {k:"r:"+p.id,d:p.date,text:(p.variants[0]||{}).copy||p.title,title:p.title,url:(n.ig||{}).url||"",nets,m,img:p.rimg,time:p.time||"",real:true}}).filter(g=>g.nets.length&&(net==="all"||g.nets.includes(net)))}
+const realDays=()=>{const R=window.BL_REAL;const c=typeof client==="function"?client():null;return new Set(R&&c?R.posts(c).map(p=>p.date):[])};
+/* una pieza de Brandloop ya publicada el mismo día que una publicación real es la misma: queda la real, con su portada */
+const notDupe=(p,rd)=>!(p.status==="published"&&rd.has(p.date));
+const fakeOrg=x=>/not your real|real numbers/i.test(String(x.id||"")+" "+String(x.text||""));
 function orgGroups(month,net){const NKl={Instagram:"ig",Facebook:"fb",LinkedIn:"li"};
   const ps=(S.posts||[]).filter(p=>p.date&&p.date.startsWith(month));
-  const og={};(S.organic||[]).filter(x=>x.kind==="post"&&String(x.date||"").startsWith(month)&&KN[x.net]&&(net==="all"||NKl[net]===x.net)).forEach(x=>{const d=String(x.date).slice(0,10);const key=d+"|"+String(x.text||"").slice(0,60).toLowerCase().replace(/\s+/g," ");
+  const og={};(S.organic||[]).filter(x=>x.kind==="post"&&!fakeOrg(x)&&String(x.date||"").startsWith(month)&&KN[x.net]&&(net==="all"||NKl[net]===x.net)).forEach(x=>{const d=String(x.date).slice(0,10);const key=d+"|"+String(x.text||"").slice(0,60).toLowerCase().replace(/\s+/g," ");
     const g=og[key]||(og[key]={k:"o:"+key,d,text:x.text||"",url:x.url||"",nets:[],m:{},postId:x.postId||null,time:String(x.date).slice(11,16)});g.nets.push(KN[x.net]);if(x.url&&!g.url)g.url=x.url;if(x.m)g.m[KN[x.net]]=x.m});
-  return Object.values(og).filter(g=>!ps.some(p=>p.status==="published"&&p.date===g.d&&g.nets.includes(p.channel)))}
+  const rg=realGroups(month,net);const rd=new Set(rg.map(g=>g.d));
+  return [...rg,...Object.values(og).filter(g=>!rd.has(g.d)&&!ps.some(p=>p.status==="published"&&p.date===g.d&&g.nets.includes(p.channel)))]}
 let LIST=[];/* lo que el visor puede recorrer con las flechas */
 const itemOf=k=>LIST.find(x=>x.k===k);
 function setList(arr){LIST=arr}
@@ -66,12 +76,12 @@ function viewer(){const V=S.plV;if(!V)return "";const it=itemOf(V.k);if(!it){S.p
         <button class="pl-b ghost" data-act="plCard" data-id="${E(p.id)}">${I.grid} Ver en la parrilla</button>
         ${url?`<a class="pl-b ghost" href="${E(url)}" target="_blank" rel="noopener">Ver publicación ${I.ext}</a>`:""}</div>`;
   }else{const g=it.g;const net=g.nets.includes(V.net)?V.net:g.nets[0];const url=realUrl(g.url);
-    left=`<div class="pl-vtxt" style="${typeof chVar==="function"?chVar(net):""}"><span class="pl-vtn">${icoNet(net)} ${E(c?c.name:"")}</span><p>${E(String(g.text||"Publicación sin texto").slice(0,600))}</p><span class="pl-vtf">Ya salió en ${E(g.nets.join(" y "))}</span></div>`;
-    right=`<span class="pl-eb">${E(fLong(g.d))}${g.time&&g.time!=="00:00"?" · "+E(g.time):""}</span><h2>${E(String(g.text||"Publicación").replace(/\s+/g," ").slice(0,80))}${String(g.text||"").length>80?"…":""}</h2>
+    left=g.img?`<div class="pl-vart" style="--ar:.8"><div class="pl-box" style="aspect-ratio:1/1.25"><img class="pl-cv" src="${E(g.img)}" alt="${E(g.title||"Publicación")}"></div></div>`:`<div class="pl-vtxt" style="${typeof chVar==="function"?chVar(net):""}"><span class="pl-vtn">${icoNet(net)} ${E(c?c.name:"")}</span><p>${E(String(g.text||"Publicación sin texto").slice(0,600))}</p><span class="pl-vtf">Ya salió en ${E(g.nets.join(" y "))}</span></div>`;
+    right=`<span class="pl-eb">${E(fLong(g.d))}${g.time&&g.time!=="00:00"?" · "+E(g.time):""}</span><h2>${g.title?E(g.title):E(String(g.text||"Publicación").replace(/\s+/g," ").slice(0,80))+(String(g.text||"").length>80?"…":"")}</h2>
       <div class="pl-meta"><span class="pl-st st-published"><i></i>Publicado</span><span>Leído de ${E(g.nets.join(" y "))}</span></div>
       ${g.nets.length>1?`<div class="pl-nets" role="tablist" aria-label="Red">${g.nets.map(x=>`<button type="button" role="tab" aria-selected="${x===net}" data-act="plNet" data-v="${E(x)}" style="${typeof chVar==="function"?chVar(x):""}">${icoNet(x)}<span>${E(x)}</span></button>`).join("")}</div>`:""}
       ${metricsHTML(g.m[net])}
-      <p class="pl-note">Esta publicación salió directo en la red; Brandloop no guarda su diseño, solo el texto y los números.</p>
+      ${g.img?`<div class="pl-copy"><span class="pl-lbl">Texto publicado</span><p>${E(g.text||"").replace(/\n/g,"<br>")}</p></div>`:`<p class="pl-note">Esta publicación salió directo en la red; Brandloop no guarda su diseño, solo el texto y los números.</p>`}
       <div class="pl-acts">${url?`<a class="pl-b pri" href="${E(url)}" target="_blank" rel="noopener">Ver en ${E(net)} ${I.ext}</a>`:""}</div>`}
   return `<div class="pl-v" role="dialog" aria-modal="true" aria-label="Pieza del calendario" data-plv>
     <div class="pl-vin"><div class="pl-vtop"><span class="pl-cnt">${idx+1} de ${n}</span><button type="button" class="pl-x" data-act="plClose" aria-label="Cerrar">${I.x}</button></div>
@@ -81,14 +91,14 @@ function viewer(){const V=S.plV;if(!V)return "";const it=itemOf(V.k);if(!it){S.p
 function calCell(p){const nets=netsOf(p);const st=p.status||"draft";
   return `<button type="button" class="pl-ce st-${E(st)}" data-act="plOpen" data-k="p:${E(p.id)}" style="${typeof chVar==="function"?chVar(nets[0]):""}" title="${E(p.title||"")}">
    <span class="pl-th">${art(p,0,1.25,"mini")}</span><span class="pl-ct">${p.time?`<b>${E(p.time)}</b>`:""}<span>${E(p.title||"Pieza")}</span><span class="pl-cn">${nets.map(n=>`<i class="dot" style="${typeof chVar==="function"?chVar(n):""}"></i>`).join("")}<em>${E((typeof STATUS==="object"&&STATUS[st])||"")}</em></span></span></button>`}
-function orgCell(g){return `<button type="button" class="pl-ce pub" data-act="plOpen" data-k="${E(g.k)}" style="${typeof chVar==="function"?chVar(g.nets[0]):""}" title="${E(g.text)}">
-   <span class="pl-th pl-thx">${icoNet(g.nets[0])}</span><span class="pl-ct"><span>${E(String(g.text||"Publicación").replace(/\s+/g," ").slice(0,70))}</span><span class="pl-cn">${g.nets.map(n=>`<i class="dot" style="${typeof chVar==="function"?chVar(n):""}"></i>`).join("")}<em>Publicado</em></span></span></button>`}
+function orgCell(g){return `<button type="button" class="pl-ce pub" data-act="plOpen" data-k="${E(g.k)}" style="${typeof chVar==="function"?chVar(g.nets[0]):""}" title="${E(g.title||g.text)}">
+   ${g.img?`<span class="pl-th"><span class="pl-box" style="aspect-ratio:1/1.25"><img class="pl-cv" src="${E(g.img)}" alt="" loading="lazy"></span></span>`:`<span class="pl-th pl-thx">${icoNet(g.nets[0])}</span>`}<span class="pl-ct"><span>${E(String(g.title||g.text||"Publicación").replace(/\s+/g," ").slice(0,70))}</span><span class="pl-cn">${g.nets.map(n=>`<i class="dot" style="${typeof chVar==="function"?chVar(n):""}"></i>`).join("")}<em>Publicado</em></span></span></button>`}
 const _viewCal=typeof viewCal==="function"?viewCal:null;
 window.viewCal=viewCal=function(c){try{
   const [y,m]=S.month.split("-").map(Number);const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=(first.getDay()+6)%7;
   const t=todayStr();const net=S.calNet||"all";
   const onN=p=>net==="all"||p.channel===net||(p.variants||[]).some(v=>v.network===net);
-  const ps=S.posts.filter(p=>p.date&&p.date.startsWith(S.month)&&onN(p));
+  const rdC=realDays();const ps=S.posts.filter(p=>p.date&&p.date.startsWith(S.month)&&onN(p)&&notDupe(p,rdC));
   const pubGroups=orgGroups(S.month,net);
   const byDay=d=>{const ds=`${S.month}-${pad(d)}`;return [...pubGroups.filter(g=>g.d===ds).map(g=>({k:g.k,g,d:ds,t:g.time||"00:00"})),...ps.filter(p=>p.date===ds).map(p=>({k:"p:"+p.id,p,d:ds,t:p.time||"99"}))].sort((a,b)=>String(a.t).localeCompare(String(b.t)))};
   const all=[];const cells=[];for(let i=0;i<lead;i++)cells.push(`<div class="pl-mc out"></div>`);
@@ -118,36 +128,48 @@ window.viewCal=viewCal=function(c){try{
 /* ============ 2. PARRILLA DIARIA: carga y órbita ============ */
 let orb={t:0,run:false,last:0,drag:null,v:0,pause:false};
 function stagePieces(){const mf=typeof curMF==="function"?curMF():S.month;
-  const ps=(S.posts||[]).filter(p=>!p.campaign&&(mf==="all"||(mf==="none"?!p.date:String(p.date||"").slice(0,7)===mf)));
+  const rdS=realDays();const ps=(S.posts||[]).filter(p=>!p.campaign&&notDupe(p,rdS)&&(mf==="all"||(mf==="none"?!p.date:String(p.date||"").slice(0,7)===mf)));
   const rank={pending:0,changes:1,draft:2,approved:3,published:4};
   return ps.sort((a,b)=>(rank[a.status]??5)-(rank[b.status]??5)||String(a.date||"9").localeCompare(String(b.date||"9")))}
 /* Lu (22 dic): giran TODAS las piezas del mes, también las publicaciones reales que trajo la red; de cada carrusel solo la portada */
-function orgCard(g){const t=String(g.text||"Publicación").replace(/\s+/g," ");return `<button type="button" class="pl-oc st-pub" data-act="plOpen" data-k="${E(g.k)}" aria-label="Abrir publicación del ${E(fLong(g.d))}"><span class="pl-box pl-orgc" style="${typeof chVar==="function"?chVar(g.nets[0]):""}"><span class="pl-orgi">${icoNet(g.nets[0])}</span><span class="pl-orgt">${E(t.slice(0,90))}${t.length>90?"…":""}</span><span class="pl-orgd">${E(fLong(g.d))}</span></span><span class="pl-ocn">${g.nets.slice(0,3).map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</i>`).join("")}</span></button>`}
+function orgCard(g){const t=String(g.text||"Publicación").replace(/\s+/g," ");if(g.img)return `<button type="button" class="pl-oc st-pub" data-act="plOpen" data-k="${E(g.k)}" aria-label="Abrir ${E(g.title||"publicación")}, ${E(fLong(g.d))}"><span class="pl-box" style="aspect-ratio:1/1.25"><img class="pl-cv" src="${E(g.img)}" alt="" loading="lazy"></span><span class="pl-ocn">${g.nets.slice(0,3).map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</i>`).join("")}</span></button>`;return `<button type="button" class="pl-oc st-pub" data-act="plOpen" data-k="${E(g.k)}" aria-label="Abrir publicación del ${E(fLong(g.d))}"><span class="pl-box pl-orgc" style="${typeof chVar==="function"?chVar(g.nets[0]):""}"><span class="pl-orgi">${icoNet(g.nets[0])}</span><span class="pl-orgt">${E(t.slice(0,90))}${t.length>90?"…":""}</span><span class="pl-orgd">${E(fLong(g.d))}</span></span><span class="pl-ocn">${g.nets.slice(0,3).map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</i>`).join("")}</span></button>`}
 function stage(c){const all=stagePieces();const mf0=typeof curMF==="function"?curMF():S.month;const om=/^\d{4}-\d{2}$/.test(mf0)?mf0:S.month;
   let org=[];try{org=orgGroups(om,"all").sort((a,b)=>String(b.d).localeCompare(String(a.d)))}catch(e){org=[]}
-  if(!all.length&&!org.length)return "";const MAX=16;const show=all.slice(0,MAX),showO=org.slice(0,Math.max(0,MAX-show.length));
+  if(!all.length&&!org.length)return "";const MAX=10;const show=all.slice(0,MAX),showO=org.slice(0,Math.max(0,MAX-show.length));
   setList([...all.map(p=>({k:"p:"+p.id,p})),...org.map(g=>({k:g.k,g}))]);
   const cnt=s=>all.filter(p=>p.status===s).length;const pend=cnt("pending")+cnt("changes");const mf=typeof curMF==="function"?curMF():S.month;
   const mes=/^\d{4}-\d{2}$/.test(mf)?MES[+mf.slice(5)-1]:"todos los meses";
   return `<section class="pl-stage" aria-label="Piezas de ${E(mes)}">
    <div class="pl-sl"><span class="pl-seb">Parrilla de ${E(mes)}</span><h2>${pend?`${pend} ${pend===1?"pieza espera":"piezas esperan"} tu visto bueno`:all.length?"Todo está al día":`${org.length} ${org.length===1?"publicación":"publicaciones"} de ${E(mes)}`}</h2>
-    <ul class="pl-sk"><li><b>${all.length}</b><span>piezas</span></li><li><b>${cnt("approved")}</b><span>aprobadas</span></li><li><b>${cnt("published")}</b><span>publicadas</span></li><li><b>${cnt("draft")}</b><span>borradores</span></li>${org.length?`<li><b>${org.length}</b><span>ya en redes</span></li>`:""}</ul>
+    <ul class="pl-sk">${[[all.length,"piezas"],[cnt("approved"),"aprobadas"],[cnt("published"),"publicadas"],[cnt("draft"),"borradores"],[org.length,"ya en redes"]].filter((x,i)=>x[0]||(i===0&&!org.length)).map(x=>`<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join("")}</ul>
     ${pend&&all[0]?`<button type="button" class="pl-go" data-act="plOpen" data-k="p:${E(all[0].id)}">Revisar ${pend} ${pend===1?"pieza":"piezas"} ${I.r}</button>`:""}
-    <span class="pl-hint">Arrastra para girar · toca una pieza para abrirla</span></div>
-   <div class="pl-orbit" id="pl-orbit"><span class="pl-floor"></span>
+    <span class="pl-hint">Cada pieza pasa por el anillo · arrastra para adelantar · tócala para abrirla</span></div>
+   <div class="pl-orbit pl-flow" id="pl-orbit"><span class="pl-halo"></span><span class="pl-pring" aria-hidden="true"></span>
     ${show.map((p,j)=>`<button type="button" class="pl-oc st-${E(p.status||"draft")}" data-act="plOpen" data-k="p:${E(p.id)}" aria-label="Abrir ${E(p.title||"pieza")}">${art(p,0,1.25,"oc")}<span class="pl-ocn">${netsOf(p).slice(0,3).map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</i>`).join("")}</span></button>`).join("")}${showO.map(orgCard).join("")}</div></section>`}
+/* Lu (22 dic, pin de redes): las piezas bajan en diagonal como en el video y pasan por un anillo de luz al centro;
+   la que está dentro del anillo se ve grande y nítida. Velocidad media (un poco más rápida que el pin), con ease in/out:
+   frenan al cruzar el anillo y aceleran al salir, con un leve desenfoque de movimiento en los extremos. */
+const FLOW_MS=13000,EASE_A=.32;
+function flowAt(t,W,H){const P0=[W*1.02,-H*.18],P2=[W*.04,H*1.18],M=[W*.54,H*.5];const C=[(M[0]-.25*P0[0]-.25*P2[0])/.5,(M[1]-.25*P0[1]-.25*P2[1])/.5];
+  const u=t+EASE_A/(2*Math.PI)*Math.sin(2*Math.PI*t);const a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;
+  return {x:a*P0[0]+b*C[0]+c*P2[0],y:a*P0[1]+b*C[1]+c*P2[1],u,sp:1+EASE_A*Math.cos(2*Math.PI*t)}}
 function placeOrbit(){const el=document.getElementById("pl-orbit");if(!el){orb.run=false;return false}const cs=[...el.querySelectorAll(".pl-oc")],n=cs.length;if(!n)return true;
-  const rx=el.clientWidth*.42,ry=Math.min(84,rx*.3);
-  cs.forEach((c,j)=>{const a=orb.t+j*2*Math.PI/n,z=Math.cos(a),f=(z+1)/2,x=Math.sin(a)*rx,y=z*ry,s=.55+.45*f,rot=(-Math.sin(a)*26).toFixed(1);
-    c.style.transform=`translate(-50%,-58%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)}) rotateY(${rot}deg)`;c.style.zIndex=String(10+Math.round(f*40));
-    c.style.filter=`brightness(${(.55+.45*f).toFixed(2)})${f<.5?` blur(${((.5-f)*2.4).toFixed(2)}px)`:""}`;c.classList.toggle("front",f>.93)});return true}
+  const W=el.clientWidth,H=el.clientHeight;let best=null,bf=0;
+  cs.forEach((c,j)=>{const t=((orb.t+j/n)%1+1)%1;const q=flowAt(t,W,H);const f=Math.exp(-Math.pow((q.u-.5)/.11,2));
+    const r0=((j*73)%50)-25,ry=((j*37)%60)-30;const s=.48+.66*f,rot=(r0*(1-f)).toFixed(1),rY=(ry*(1-f)).toFixed(1),rX=(12*(1-f)).toFixed(1);
+    const edge=Math.min(q.u,1-q.u),op=Math.max(0,Math.min(1,edge*7));
+    c.style.transform=`translate(-50%,-50%) translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) rotateX(${rX}deg) rotateY(${rY}deg) rotateZ(${rot}deg) scale(${s.toFixed(3)})`;
+    c.style.zIndex=String(10+Math.round(f*40));c.style.opacity=op.toFixed(2);
+    const bl=(1-f)*1.1+Math.max(0,q.sp-1)*.9;c.style.filter=`brightness(${(.78+.22*f).toFixed(2)})${bl>.25?` blur(${bl.toFixed(2)}px)`:""}`;
+    c.classList.toggle("front",f>.86);if(f>bf){bf=f;best=c}});
+  el.classList.toggle("lit",bf>.86);return true}
 function tick(ts){if(!orb.run)return;const dt=orb.last?Math.min(50,ts-orb.last):16;orb.last=ts;
-  if(!orb.drag){if(Math.abs(orb.v)>.00002){orb.t+=orb.v*dt;orb.v*=.94}else if(!orb.pause&&!RM())orb.t+=dt*.00018}
+  if(!orb.drag){if(Math.abs(orb.v)>.00002){orb.t+=orb.v*dt;orb.v*=.93}else if(!orb.pause&&!RM())orb.t+=dt/FLOW_MS}
   if(placeOrbit())requestAnimationFrame(tick);else orb.run=false}
 function startOrbit(){const el=document.getElementById("pl-orbit");if(!el)return;placeOrbit();
   if(!el.__w){el.__w=1;el.addEventListener("pointerenter",()=>orb.pause=true);el.addEventListener("pointerleave",()=>{orb.pause=false});
     el.addEventListener("pointerdown",e=>{orb.drag={x:e.clientX,t:orb.t,lx:e.clientX,lt:performance.now(),moved:false}});
-    window.addEventListener("pointermove",e=>{const d=orb.drag;if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>4)d.moved=true;orb.t=d.t+dx*.006;const now=performance.now();orb.v=(e.clientX-d.lx)*.006/Math.max(8,now-d.lt);d.lx=e.clientX;d.lt=now;placeOrbit()});
+    window.addEventListener("pointermove",e=>{const d=orb.drag;if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>4)d.moved=true;orb.t=d.t-dx*.0011;const now=performance.now();orb.v=-(e.clientX-d.lx)*.0011/Math.max(8,now-d.lt);d.lx=e.clientX;d.lt=now;placeOrbit()});
     window.addEventListener("pointerup",()=>{const d=orb.drag;orb.drag=null;if(d&&d.moved){el.__nc=Date.now()}});
     el.addEventListener("click",e=>{if(el.__nc&&Date.now()-el.__nc<250){e.stopPropagation();e.preventDefault()}},true)}
   if(!orb.run){orb.run=true;orb.last=0;requestAnimationFrame(tick)}}
@@ -162,7 +184,8 @@ function loader(list,mes){if(RM())return;const old=document.getElementById("pl-l
 const _viewPosts=viewPosts;
 window.viewPosts=viewPosts=function(c){const html=_viewPosts(c);if(S.postView==="feed")return html;
   try{let st=stage(c);const key=S.cid+"|"+(typeof curMF==="function"?curMF():"");
-    if(st&&S.plLd!==key){S.plLd=key;const all=stagePieces();const mf=typeof curMF==="function"?curMF():S.month;setTimeout(()=>loader(all,/^\d{4}-\d{2}$/.test(mf)?MES[+mf.slice(5)-1]:"todos los meses"),0)}
+    if(st&&S.plLd!==key){S.plLd=key}
+    if(S.plCalGo){S.plCalGo=0;setTimeout(()=>{const el=document.querySelector(".pl-incal");if(el)el.scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"})},420)}
     setTimeout(startOrbit,40);
     /* Lu (21 y 22 dic): arriba giran las piezas; abajo «solo el calendario», y al tocar una pieza abre ese post.
        La lista larga de antes queda guardada al final, cerrada, para editar, aprobar o crear piezas. */
@@ -199,6 +222,11 @@ async function plUpSave(){if(!(typeof ofAdm==="function"&&ofAdm()))return;const 
     const ok=await write(()=>col("posts").add(doc),"Post guardado. Ya está en la parrilla por su fecha.");
     if(ok){["pu-cap","pu-url","pu-time"].forEach(k=>delete S.drafts[k]);S.plUp=false}}catch(e){toast("No se pudo subir el post.")}finally{S.busyX=null;render()}}
 
+/* ============ un solo calendario (Lu, 22 dic): vive junto a la parrilla ============
+   «Calendario del mes» ya no es otra pantalla: el botón «Calendario» de arriba y cualquier enlace al calendario
+   abren la Parrilla diaria y bajan hasta su calendario. */
+if(typeof A.view==="function"){const _view=A.view;A.view=function(b,e){if(b&&b.dataset&&b.dataset.v==="cal"){S.plCalGo=1;S.postView="cards";return _view.call(this,{dataset:{v:"posts"}},e)}return _view.apply(this,arguments)}}
+if(typeof bodyView==="function"){const _bv=bodyView;bodyView=function(c){if(S.view==="cal"){S.view="posts";if(S.postView==="feed")S.postView="cards";S.plCalGo=1;try{history.replaceState({bl:"posts"},"","#posts")}catch(e){}}return _bv(c)}}
 /* ============ acciones ============ */
 function mountLater(){setTimeout(()=>{try{mountDesigns();drawPreviews()}catch(e){}},20)}
 Object.assign(A,{
@@ -218,7 +246,7 @@ document.addEventListener("click",e=>{const v=e.target.closest&&e.target.closest
 
 /* ============ estilos ============ */
 if(!document.getElementById("pl-css")){const st=document.createElement("style");st.id="pl-css";st.textContent=`
-.pl-box{position:relative;overflow:hidden;background:#141110;width:100%}
+.pl-box{display:block;position:relative;overflow:hidden;background:#141110;width:100%}
 .pl-box .pl-dz{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%}
 .pl-box .pl-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* calendario */
@@ -227,7 +255,7 @@ if(!document.getElementById("pl-css")){const st=document.createElement("style");
 .pl-calc{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pl-fil{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--panel,#fff);box-shadow:0 0 0 1px var(--line,rgba(0,0,0,.08))}
 .pl-fil button{height:32px;min-width:32px;padding:0 12px;border-radius:999px;border:0;background:none;color:var(--muted);font:600 13px inherit;cursor:pointer;display:inline-grid;place-items:center}
-.pl-fil button svg{width:16px;height:16px}.pl-fil button[aria-pressed=true]{background:var(--ink,#111);color:#fff}
+.pl-fil button svg{width:16px;height:16px}.pl-fil button[aria-pressed=true]{background:var(--accent,#ff7a1a);color:#fff}
 .pl-mnav{display:inline-flex;align-items:center;gap:8px}.pl-mnav b{font-size:14px;min-width:130px;text-align:center}
 .pl-ib{width:34px;height:34px;border-radius:50%;border:0;background:var(--panel,#fff);box-shadow:0 0 0 1px var(--line,rgba(0,0,0,.08));display:grid;place-items:center;cursor:pointer;color:inherit}
 .pl-dist{margin:0 0 14px}
@@ -258,7 +286,7 @@ if(!document.getElementById("pl-css")){const st=document.createElement("style");
 .pl-sl{position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;align-self:center}
 .pl-seb{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#ffb27a}
 .pl-sl h2{margin:0;font-size:30px;line-height:1.08;letter-spacing:-.02em;color:#fff}
-.pl-sk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}
+.pl-sk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,96px));gap:8px}
 .pl-sk li{padding:10px 10px 9px;border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .pl-sk b{display:block;font-size:22px;font-variant-numeric:tabular-nums;color:#fff}.pl-sk span{font-size:11.5px;color:#a99d93}
 .pl-go{all:unset;cursor:pointer;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:#ff7a1a;color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 30px -8px rgba(255,122,26,.7)}
@@ -276,6 +304,21 @@ if(!document.getElementById("pl-css")){const st=document.createElement("style");
 .pl-ocn{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);display:flex;gap:3px}
 .pl-ocn i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:#fff;color:var(--chc,#333);box-shadow:0 2px 6px rgba(0,0,0,.35)}.pl-ocn svg{width:11px;height:11px}
 .pl-ring,.pl-light{display:none}
+/* escenario con el pin de redes: degradado azul a verde agua, anillo de luz y piezas de vidrio que lo cruzan */
+.pl-stage{background:radial-gradient(60% 70% at 62% 48%,rgba(255,255,255,.16),transparent 70%),linear-gradient(155deg,#0a2fa3 0%,#0b5cc0 34%,#11a1b7 72%,#4f9a86 100%)!important;color:#fff}
+.pl-stage::before{opacity:.35}
+.pl-seb{color:rgba(255,255,255,.82)!important}.pl-sk li{background:rgba(255,255,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important;backdrop-filter:blur(6px)}.pl-sk span,.pl-hint{color:rgba(255,255,255,.78)!important}
+.pl-flow{height:420px;perspective:1100px;overflow:visible}
+.pl-flow .pl-oc{left:0;top:0;width:128px;-webkit-box-reflect:none;transition:opacity .2s linear}
+.pl-flow .pl-oc .pl-box{border-radius:18px;box-shadow:0 18px 36px -14px rgba(0,20,60,.55),inset 0 0 0 1px rgba(255,255,255,.35)}
+.pl-flow .pl-oc .pl-box::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(140deg,rgba(255,255,255,.38),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.18));pointer-events:none}
+.pl-flow .pl-oc.front .pl-box{box-shadow:0 26px 50px -14px rgba(0,20,60,.6),0 0 0 2px rgba(255,255,255,.9),0 0 30px rgba(255,255,255,.55)}
+.pl-pring{position:absolute;left:54%;top:50%;width:min(250px,56%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3.5px solid #fff;box-shadow:0 0 14px rgba(255,255,255,.9),0 0 46px rgba(255,255,255,.45),inset 0 0 18px rgba(255,255,255,.55);pointer-events:none;z-index:30;transition:box-shadow .35s ease,transform .35s cubic-bezier(.22,1,.36,1)}
+.pl-flow.lit .pl-pring{box-shadow:0 0 18px #fff,0 0 70px rgba(255,255,255,.65),inset 0 0 26px rgba(255,255,255,.7);transform:translate(-50%,-50%) scale(1.03)}
+.pl-halo{position:absolute;left:54%;top:50%;width:420px;height:420px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 62%);pointer-events:none}
+.pl-flow .pl-ocn i{box-shadow:0 2px 8px rgba(0,30,80,.35)}
+@media (max-width:860px){.pl-flow{height:340px}.pl-flow .pl-oc{width:104px}.pl-pring{width:200px}}
+@media (prefers-reduced-motion:reduce){.pl-pring{transition:none}}
 .pl-upimg{width:100%;height:100%;object-fit:cover;display:block}
 .pl-upbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;border:1px dashed var(--line);margin:0 0 14px;font-size:13.5px;color:var(--muted)}
 .pl-upbtn{all:unset;cursor:pointer;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:999px;background:var(--fg);color:var(--panel)}

@@ -57,10 +57,10 @@ const isFeedPiece=p=>fdz().isFeedPiece?fdz().isFeedPiece(p):!/histori|story|emai
 const onNet=(p,k)=>p.channel===k||(p.variants||[]).some(v=>v&&v.network===k);
 const kindP=p=>typeof kindOf==="function"?kindOf(p.format):"static";
 function design(p,c){try{return dzOf(p,c)}catch(e){return null}}
-function sizeOf(p,c){const D=design(p,c);if(D)return [D.w||1080,D.h||1350,(D.slides||[]).length||1];const k=kindP(p);if(k==="video")return [1080,1920,1];return [1080,1350,k==="carousel"?Math.max(1,(p.scenes||[]).filter(Boolean).length):1]}
+function sizeOf(p,c){if(p.real)return [1080,1350,1];const D=design(p,c);if(D)return [D.w||1080,D.h||1350,(D.slides||[]).length||1];const k=kindP(p);if(k==="video")return [1080,1920,1];return [1080,1350,k==="carousel"?Math.max(1,(p.scenes||[]).filter(Boolean).length):1]}
 /* lámina dentro de una caja de proporción fija, recortada al centro */
 function piece(p,c,i,ratio,cls){const [W,H]=sizeOf(p,c);const D=design(p,c);
-  const inner=D?`<div class="dz so-dz" data-pid="${E(p.id)}" data-slide="${i||0}" style="--dw:${W};--dh:${H}"></div>`
+  const inner=p.real?`<img class="so-rimg" src="${E(p.rimg)}" alt="${E(p.title||"Publicación")}" loading="lazy">`:D?`<div class="dz so-dz" data-pid="${E(p.id)}" data-slide="${i||0}" style="--dw:${W};--dh:${H}"></div>`
     :p.video?`<video class="so-cv" src="${E(p.video)}" muted playsinline preload="metadata"></video>`
     :`<canvas class="pv so-cv" data-pid="${E(p.id)}" data-slide="${i||0}"></canvas>`;
   return `<div class="so-box ${cls||""}" style="aspect-ratio:1/${ratio}">${inner}</div>`}
@@ -74,15 +74,39 @@ const handle0=c=>String(c.name||"marca").toLowerCase().normalize("NFD").replace(
 let CURNET="ig";
 const metaCfg=()=>(S.socialCfg&&S.socialCfg.meta&&S.socialCfg.meta.on)?S.socialCfg.meta:null;
 const httpsU=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||""))?String(u):"";
-function realProf(net){const m=metaCfg();if(!m)return {pic:"",cover:"",user:""};const pr=m.profile||{};const pg=(m.pages||[])[0]||{};
-  if(net==="fb")return {pic:httpsU(pr.fbPic)||(/^\d+$/.test(String(m.page||""))?`https://graph.facebook.com/${m.page}/picture?type=large`:""),cover:httpsU(pr.fbCover),user:""};
-  if(net==="ig")return {pic:httpsU(pr.igPic),cover:"",user:pr.igUser||pg.igUser||""};
-  return {pic:"",cover:"",user:""}}
-const handle=c=>{const u=realProf("ig").user||((S.organic||[]).find(x=>x.id==="sum_ig")||{}).text;return u?String(u).replace(/^@/,""):handle0(c)};
+/* Lu (22 dic): «tienes que tomar la interfaz de cada marca… BEX tiene Instagram, Facebook, LinkedIn. Tú te inventaste los datos».
+   Lo publicado de verdad y el perfil real (foto, portada, seguidores) de cada marca se leen de app/data/redes/{marca}.json,
+   tomado de sus redes públicas. Si existe la conexión de Meta, su foto y portada mandan. Sin datos, no se inventa nada:
+   se usa el logo de la marca y no se muestra ninguna cifra. */
+const RL={};
+function realOf(c){c=c||(typeof client==="function"?client():null);const id=c&&c.id;if(!id)return null;const r=RL[id];
+  if(r===undefined){RL[id]=null;try{fetch("data/redes/"+encodeURIComponent(id)+".json",{cache:"no-cache"}).then(x=>x.ok?x.json():null).then(j=>{RL[id]=j&&j.profile?{...j,base:"data/redes/"+id+"/"}:false;if(j&&S.cid===id&&(S.view==="posts"||S.view==="cal"))render()}).catch(()=>{RL[id]=false})}catch(e){RL[id]=false}return null}
+  return r||null}
+const RMAP={};
+function realPosts(c){const R=realOf(c);if(!R||!Array.isArray(R.posts))return [];
+  return R.posts.map(x=>{const id="r:"+(c&&c.id)+":"+x.id;if(RMAP[id])return RMAP[id];const v=[];const n=x.nets||{};
+    if(n.ig)v.push({network:"Instagram",copy:x.copy&&x.copy.ig||"",hashtags:x.tags||[]});
+    if(n.fb)v.push({network:"Facebook",copy:x.copy&&(x.copy.fb||x.copy.ig)||"",hashtags:x.tags||[]});
+    if(n.li)v.push({network:"LinkedIn",copy:x.copy&&(x.copy.li||x.copy.ig)||"",hashtags:x.tags||[]});
+    const p={id,real:true,status:"published",date:x.date,time:x.time||"",title:x.title||"",format:x.format||"Post",channel:v[0]?v[0].network:"Instagram",variants:v,
+      rimg:R.base+x.img,rnets:n,pinned:!!x.pinned};return RMAP[id]=p})}
+const realByNet=(p,key)=>{const k={Instagram:"ig",Facebook:"fb",LinkedIn:"li"}[key];return (p.rnets&&p.rnets[k])||{}};
+window.BL_REAL={of:realOf,posts:realPosts,byNet:realByNet};
+const fakeO=x=>/not your real|real numbers/i.test(String(x&&x.id||"")+" "+String(x&&x.text||""));
+function realProf(net){const m=metaCfg();const pr=m?(m.profile||{}):{};const pg=m?((m.pages||[])[0]||{}):{};const R=realOf();const rp=R&&R.profile;const ru=f=>R&&f?R.base+f:"";
+  let pic="",cover="",user="";
+  if(net==="fb"){pic=httpsU(pr.fbPic)||(m&&/^\d+$/.test(String(m.page||""))?`https://graph.facebook.com/${m.page}/picture?type=large`:"");cover=httpsU(pr.fbCover)}
+  if(net==="ig"){pic=httpsU(pr.igPic);user=pr.igUser||pg.igUser||""}
+  if(rp){if(!pic)pic=ru(rp.pic);if(!cover&&rp[net]&&rp[net].cover)cover=ru(rp[net].cover);if(!user&&rp.handle)user=rp.handle}
+  return {pic,cover,user}}
+const handle=c=>{const so=(S.organic||[]).find(x=>x.id==="sum_ig");const u=realProf("ig").user||(so&&!fakeO(so)?so.text:"");return u?String(u).replace(/^@/,""):handle0(c)};
 const isAdm=()=>!!(typeof V!=="undefined"&&V&&V.user&&V.user.role==="admin");
-const avImg=(net,c)=>{const r=realProf(net);return r.pic?`<img src="${E(r.pic)}" alt="Foto de perfil de ${E(c.name)}" loading="lazy" referrerpolicy="no-referrer">`:""};
-const coverBg=net=>{const r=realProf(net);return r.cover?`background:#ddd url('${E(r.cover)}') center/cover no-repeat`:"background:linear-gradient(120deg,#e9e6e1,#d9d5cf)"};
-const orgSum=net=>((S.organic||[]).find(x=>x.id==="sum_"+net)||{}).m||{};
+const avImg=(net,c)=>{const r=realProf(net);if(r.pic)return `<img class="rp" src="${E(r.pic)}" alt="Foto de perfil de ${E(c.name)}" loading="lazy" referrerpolicy="no-referrer">`;let L=null;try{L=logoFor(c,true)}catch(e){}return L?`<img class="lgo" src="${E(L.url)}" alt="${E(c.name)}" style="${L.f?"filter:"+E(L.f):""}">`:""};
+const coverBg=net=>{const r=realProf(net);return r.cover?`background:#111 url('${E(r.cover)}') center/cover no-repeat`:"background:linear-gradient(120deg,var(--bc2,#2a2a2a),color-mix(in srgb,var(--bc2,#2a2a2a) 45%,#000))"};
+const orgSum=net=>{const o=(S.organic||[]).find(x=>x.id==="sum_"+net);const m=o&&!fakeO(o)?{...(o.m||{})}:{};if(!(+m.followers>0)){delete m.followers;delete m.media;delete m.follows}
+  const R=realOf();const rp=R&&R.profile&&R.profile[net];if(rp&&m.followers==null){["followers","media","follows"].forEach(k=>{if(rp[k]!=null)m[k]=rp[k]})}return m};
+/* cuántas publicaciones muestra el perfil: las que ya tiene la red + lo que viene */
+const pubN=(s,list)=>s.media!=null?s.media+list.filter(p=>!p.real&&p.status!=="published").length:list.length;
 const sched=()=>setTimeout(paintAll,30);
 
 /* =====================================================================
@@ -92,6 +116,9 @@ const FS=()=>S.soFeed||(S.soFeed={net:"ig",states:true,crop:true,open:null,slide
 function feedPieces(c,net){const mf=curMF();const key=NETS[net].key;
   let ps=(S.posts||[]).filter(p=>!p.campaign&&isFeedPiece(p)&&p.date&&(mf==="all"||String(p.date).startsWith(mf)));
   const on=ps.filter(p=>onNet(p,key));if(on.length)ps=on;
+  /* lo que ya salió de verdad en la red + lo que se va a subir, en orden */
+  const ym=/^\d{4}-\d{2}$/.test(mf)?mf:null;const rp=realPosts(c).filter(p=>onNet(p,key)&&(!ym||p.date.slice(0,7)<=ym));
+  const rd=new Set(rp.map(p=>p.date));ps=ps.filter(p=>!(p.status==="published"&&rd.has(p.date)));ps=ps.concat(rp);
   return ps.sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.time||"").localeCompare(String(a.time||"")))}
 const stDot=s=>`<i class="so-sd st-${E(s||"draft")}"></i>`;
 function igFrame(c,list,F){const s=orgSum("ig");const r=F.crop?4/3:5/4;
@@ -102,7 +129,7 @@ function igFrame(c,list,F){const s=orgSum("ig");const r=F.crop?4/3:5/4;
   return `<div class="so-ig">
     <header class="so-igh"><span class="so-igav${realProf("ig").pic?"":" none"}">${avImg("ig",c)||`<b>${E(String(c.name||"?").slice(0,1).toUpperCase())}</b>`}</span>
      <div class="so-igi"><div class="so-igr"><b>${E(handle(c))}</b><span class="so-fbtn blue">Seguir</span><span class="so-fbtn">Enviar mensaje</span></div>
-      <div class="so-igs"><span><b>${nf((s.media||0)+list.length)}</b> publicaciones</span><span><b>${nf(s.followers)}</b> seguidores</span>${s.follows!=null?`<span><b>${nf(s.follows)}</b> seguidos</span>`:""}</div>
+      <div class="so-igs"><span><b>${nf(pubN(s,list))}</b> publicaciones</span>${s.followers!=null?`<span><b>${nf(s.followers)}</b> seguidores</span>`:""}${s.follows!=null?`<span><b>${nf(s.follows)}</b> seguidos</span>`:""}</div>
       <div class="so-igb"><b>${E(c.name)}</b><span>${E(c.tagline||"")}</span><a>${E(String(c.website||"").replace(/^https?:\/\//,""))}</a></div></div></header>
     <nav class="so-igtabs"><span class="on">${I.grid} PUBLICACIONES</span><span>${I.reel} REELS</span><span>${I.tag} ETIQUETADAS</span></nav>
     <div class="so-iggrid">${list.map(tile).join("")}</div></div>`}
@@ -115,17 +142,17 @@ function fbFrame(c,list,F){const s=orgSum("fb");const L=avImg("fb",c)||`<b>${E(S
     <p>${E(cut(copy,190))}${copy.length>190?`<span class="so-more">… Ver más</span>`:""}</p>${postMedia(p,c)}
     <footer><span>${I.like} Me gusta</span><span>${I.com} Comentar</span><span>${I.share} Compartir</span></footer></article>`};
   return `<div class="so-fb"><div class="so-fbcover" style="${coverBg("fb")}"></div>
-    <div class="so-fbhead"><span class="so-fbav${realProf("fb").pic?"":" none"}">${L}</span><div><h3>${E(c.name)}</h3><span>${nk(s.followers)} seguidores · ${E(c.industry||"Empresa")}</span></div><div class="so-fbacts"><span class="so-fbtn blue">${I.like} Me gusta</span><span class="so-fbtn">${I.com} Mensaje</span></div></div>
+    <div class="so-fbhead"><span class="so-fbav${realProf("fb").pic?"":" none"}">${L}</span><div><h3>${E(c.name)}</h3><span>${s.followers!=null?nk(s.followers)+" seguidores · ":""}${E(c.industry||"Empresa")}</span></div><div class="so-fbacts"><span class="so-fbtn blue">${I.like} Me gusta</span><span class="so-fbtn">${I.com} Mensaje</span></div></div>
     <nav class="so-fbtabs"><span class="on">Publicaciones</span><span>Información</span><span>Fotos</span><span>Videos</span></nav>
     <div class="so-fbbody"><aside class="so-fbside"><h4>Detalles</h4><p>${E(c.tagline||"")}</p><ul><li>Página · ${E(c.industry||"")}</li><li>${E(c.country||"Guatemala")}</li><li>${E(String(c.website||"").replace(/^https?:\/\//,""))}</li></ul></aside>
      <div class="so-fbfeed">${list.map(post).join("")||`<p class="so-empty">No hay piezas para Facebook en este mes.</p>`}</div></div></div>`}
 function liFrame(c,list,F){const s=orgSum("li");const L=avImg("li",c)||`<b>${E(String(c.name||"?").slice(0,1).toUpperCase())}</b>`;
   const post=p=>{const {copy,tags}=copyFor(p,"LinkedIn");const hl=F.hl&&F.hl.includes(p.id);return `<article class="so-lip${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
-    <header><span class="so-av li${realProf("li").pic?"":" none"}">${L}</span><div><b>${E(c.name)}</b><span>${nf(s.followers)} seguidores</span><span>${E(fd(p.date))} · ${I.globe}</span></div>${F.states?`<em class="so-stl">${stDot(p.status)}${E(STATUS[p.status]||"")}</em>`:""}</header>
+    <header><span class="so-av li${realProf("li").pic?"":" none"}">${L}</span><div><b>${E(c.name)}</b>${s.followers!=null?`<span>${nf(s.followers)} seguidores</span>`:""}<span>${E(fd(p.date))} · ${I.globe}</span></div>${F.states?`<em class="so-stl">${stDot(p.status)}${E(STATUS[p.status]||"")}</em>`:""}</header>
     <p>${E(cut(copy,210))}${copy.length>210?`<span class="so-more">…más</span>`:""}${tags.length?` <span class="so-tags">${E(tags.slice(0,3).join(" "))}</span>`:""}</p>${postMedia(p,c)}
     <footer><span>${I.like} Recomendar</span><span>${I.com} Comentar</span><span>${I.share} Compartir</span><span>${I.send} Enviar</span></footer></article>`};
   return `<div class="so-li"><div class="so-licover"><div class="so-licv" style="${coverBg("li")}"></div>
-     <div class="so-lihead"><span class="so-lilogo${realProf("li").pic?"":" none"}">${L}</span><h3>${E(c.name)}</h3><p>${E(c.tagline||"")}</p><span class="so-lim">${E(c.industry||"")} · ${E(c.country||"Guatemala")} · ${nf(s.followers)} seguidores</span>
+     <div class="so-lihead"><span class="so-lilogo${realProf("li").pic?"":" none"}">${L}</span><h3>${E(c.name)}</h3><p>${E(c.tagline||"")}</p><span class="so-lim">${E(c.industry||"")} · ${E(c.country||"Guatemala")}${s.followers!=null?" · "+nf(s.followers)+" seguidores":""}</span>
       <div class="so-liacts"><span class="so-libtn blue">+ Seguir</span><span class="so-libtn">Visitar sitio web</span></div></div>
      <nav class="so-litabs"><span>Inicio</span><span>Acerca de</span><span class="on">Publicaciones</span><span>Empleos</span><span>Personas</span></nav></div>
     <div class="so-lifeed">${list.map(post).join("")||`<p class="so-empty">No hay piezas para LinkedIn en este mes.</p>`}</div></div>`}
@@ -153,7 +180,7 @@ function igPhone(c,list,F){const s=orgSum("ig");const h=handle(c);const mode=F.i
       ${n>1?`<span class="so-badge">${I.multi}</span>`:k==="video"||k==="motion"?`<span class="so-badge">${I.play}</span>`:""}
       ${F.states?`<span class="so-when">${stDot(p.status)}${E(fd(p.date))}</span>`:""}</button>`};
   const web=String(c.website||"").replace(/^https?:\/\//,"").replace(/\/$/,"");
-  return phone(top+`<div class="ph-igpro">${avatar(c,"xl ring")}<div class="ph-igst"><b>${E(c.name)}</b><div><span><b>${nf((s.media||0)+list.length)}</b>publicaciones</span><span><b>${nk(s.followers)}</b>seguidores</span>${s.follows!=null?`<span><b>${nk(s.follows)}</b>seguidos</span>`:""}</div></div></div>
+  return phone(top+`<div class="ph-igpro">${avatar(c,"xl ring")}<div class="ph-igst"><b>${E(c.name)}</b><div><span><b>${nf(pubN(s,list))}</b>publicaciones</span>${s.followers!=null?`<span><b>${nk(s.followers)}</b>seguidores</span>`:""}${s.follows!=null?`<span><b>${nk(s.follows)}</b>seguidos</span>`:""}</div></div></div>
     <div class="ph-igbio">${c.industry?`<span class="ph-cat">${E(c.industry)}</span>`:""}${c.tagline?`<span>${E(c.tagline)}</span>`:""}${web?`<a>${I.link} ${E(web)}</a>`:""}</div>
     <div class="ph-igbt"><span class="blue">Seguir</span><span>Mensaje</span><span>Contacto</span></div>
     <nav class="ph-igtabs"><span class="on">${I.grid.replace(/width="14" height="14"/,'width="22" height="22"')}</span><span>${I.reel.replace(/width="14" height="14"/,'width="22" height="22"')}</span><span>${I.tag.replace(/width="14" height="14"/,'width="22" height="22"')}</span></nav>
@@ -166,21 +193,22 @@ function fbPhone(c,list,F){const s=orgSum("fb");
   const top=`<div class="ph-fbtop"><b>facebook</b><span class="ph-ic r">${I.plus}</span><span class="ph-ic">${I.search}</span><span class="ph-ic">${I.bubble}</span></div>`;
   const bar=`<nav class="ph-fbbar"><span>${I.home}</span><span>${I.reel.replace(/width="14" height="14"/,'width="24" height="24"')}</span><span>${I.people}</span><span>${I.bag}</span><span>${I.bell}</span><span class="on">${avatar(c,"xs")}</span></nav>`;
   return phone(top+`<div class="ph-fbcv" style="${coverBg("fb")}"></div>
-    <div class="ph-fbhd">${avatar(c,"xl")}<h3>${E(c.name)}</h3><span>${nk(s.followers)} seguidores${c.industry?" · "+E(c.industry):""}</span><div class="ph-fbbt"><span class="blue">${I.like} Me gusta</span><span>${I.com} Mensaje</span></div></div>
+    <div class="ph-fbhd">${avatar(c,"xl")}<h3>${E(c.name)}</h3><span>${s.followers!=null?nk(s.followers)+" seguidores":""}${s.followers!=null&&c.industry?" · ":""}${c.industry?E(c.industry):""}</span><div class="ph-fbbt"><span class="blue">${I.like} Me gusta</span><span>${I.com} Mensaje</span></div></div>
     <nav class="ph-fbtabs"><span class="on">Publicaciones</span><span>Información</span><span>Fotos</span></nav>
     <div class="ph-fbfeed">${list.map(post).join("")||`<p class="ph-empty">No hay piezas para Facebook en este mes.</p>`}</div>`,"fb",bar)}
 function liPhone(c,list,F){const s=orgSum("li");
   const post=p=>{const {copy,tags}=copyFor(p,"LinkedIn");const hl=F.hl&&F.hl.includes(p.id);return `<article class="ph-lip${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
-    <header>${avatar(c,"sm sq")}<div><b>${E(c.name)}</b><span>${nf(s.followers)} seguidores</span><span>${E(fd(p.date))} · ${I.globe}</span></div>${stChip(p,F)}<span class="ph-ic">${I.dots}</span></header>
+    <header>${avatar(c,"sm sq")}<div><b>${E(c.name)}</b>${s.followers!=null?`<span>${nf(s.followers)} seguidores</span>`:""}<span>${E(fd(p.date))} · ${I.globe}</span></div>${stChip(p,F)}<span class="ph-ic">${I.dots}</span></header>
     <p>${E(cut(copy,140))}${copy.length>140?`<span class="ph-more">…más</span>`:tagsTxt(tags)}</p>${phMedia(p,c)}
     <footer><span>${I.like}<em>Recomendar</em></span><span>${I.com}<em>Comentar</em></span><span>${I.share}<em>Compartir</em></span><span>${I.send}<em>Enviar</em></span></footer></article>`};
   const top=`<div class="ph-litop">${avatar(c,"xs")}<span class="ph-lis">${I.search.replace(/width="24" height="24"/,'width="16" height="16"')} Buscar</span><span class="ph-ic">${I.bubble}</span></div>`;
   const bar=`<nav class="ph-libar"><span>${I.home}<em>Inicio</em></span><span>${I.people}<em>Red</em></span><span>${I.plus}<em>Publicar</em></span><span>${I.bell}<em>Avisos</em></span><span>${I.bag}<em>Empleos</em></span></nav>`;
   return phone(top+`<div class="ph-licv" style="${coverBg("li")}"></div>
-    <div class="ph-lihd">${avatar(c,"xl sq")}<h3>${E(c.name)}</h3>${c.tagline?`<p>${E(c.tagline)}</p>`:""}<span>${E(c.industry||"")}${c.industry?" · ":""}${E(c.country||"Guatemala")} · ${nk(s.followers)} seguidores</span><div class="ph-libt"><span class="blue">+ Seguir</span><span>Visitar sitio web</span></div></div>
+    <div class="ph-lihd">${avatar(c,"xl sq")}<h3>${E(c.name)}</h3>${c.tagline?`<p>${E(c.tagline)}</p>`:""}<span>${E(c.industry||"")}${c.industry?" · ":""}${E(c.country||"Guatemala")}${s.followers!=null?" · "+nk(s.followers)+" seguidores":""}</span><div class="ph-libt"><span class="blue">+ Seguir</span><span>Visitar sitio web</span></div></div>
     <nav class="ph-litabs"><span>Inicio</span><span>Acerca de</span><span class="on">Publicaciones</span></nav>
     <div class="ph-lifeed">${list.map(post).join("")||`<p class="ph-empty">No hay piezas para LinkedIn en este mes.</p>`}</div>`,"li",bar)}
-function feedLightbox(c,F){const p=(typeof postV==="function"?postV(F.open):null)||(S.posts||[]).find(x=>x.id===F.open);if(!p)return "";
+function postOf(id){return RMAP[id]||(typeof postV==="function"?postV(id):null)||(S.posts||[]).find(x=>x.id===id)||null}
+function feedLightbox(c,F){const p=postOf(F.open);if(!p)return "";
   const [W,H,n]=sizeOf(p,c);const i=Math.max(0,Math.min(F.slide||0,n-1));const {copy,tags}=copyFor(p,NETS[F.net].key);const w=S.canWrite;
   return `<div class="so-lb" role="dialog" aria-modal="true" aria-label="${E(p.title||"Pieza")}" data-solb>
    <div class="so-lbin"><div class="so-lbm">${piece(p,c,i,H/W,"big")}
@@ -189,9 +217,29 @@ function feedLightbox(c,F){const p=(typeof postV==="function"?postV(F.open):null
      <span class="so-eb">${E(NETS[F.net].name)} · ${E(fd(p.date))}${p.time?" · "+E(p.time):""}</span>
      <h3>${E(p.title||"")}</h3><span class="so-stl big">${stDot(p.status)}${E(STATUS[p.status]||"")} · ${E(p.format||"Post")}${n>1?` · ${n} láminas`:""}</span>
      <div class="so-lbc"><span class="so-lbl">Texto para ${E(NETS[F.net].name)}</span><p>${E(copy).replace(/\n/g,"<br>")}</p>${tags.length?`<p class="so-tags">${E(tags.join(" "))}</p>`:""}</div>
-     <div class="so-lba">${w&&p.status!=="approved"&&p.status!=="published"?`<button class="btn ink sm" data-act="status" data-id="${E(p.id)}" data-s="approved">${I.check} Aprobar</button>`:""}
-      ${w&&p.status!=="published"?`<button class="btn sm" data-act="feedChange" data-id="${E(p.id)}">Pedir cambios</button>`:""}
-      <button class="btn ghost sm" data-act="feedCard" data-id="${E(p.id)}">Ver en la parrilla</button></div></aside></div></div>`}
+     ${p.real?realStats(p,NETS[F.net].key):""}
+     <div class="so-lba">${p.real?realLink(p,NETS[F.net].key,"btn sm"):""}${w&&!p.real&&p.status!=="approved"&&p.status!=="published"?`<button class="btn ink sm" data-act="status" data-id="${E(p.id)}" data-s="approved">${I.check} Aprobar</button>`:""}
+      ${w&&!p.real&&p.status!=="published"?`<button class="btn sm" data-act="feedChange" data-id="${E(p.id)}">Pedir cambios</button>`:""}
+      ${p.real?"":`<button class="btn ghost sm" data-act="feedCard" data-id="${E(p.id)}">Ver en la parrilla</button>`}</div></aside></div></div>`}
+const realStats=(p,key)=>{const m=realByNet(p,key);const R=[["likes",key==="LinkedIn"?"Reacciones":"Me gusta"],["comments","Comentarios"],["shares",key==="LinkedIn"?"Veces compartido":"Compartidos"]].filter(([k])=>m[k]!=null);
+  return R.length?`<div class="so-fig3">${R.map(([k,l])=>`<div><b>${nf(m[k])}</b><span>${l}</span></div>`).join("")}</div>`:""};
+const realLink=(p,key,cls)=>{const u=realByNet(p,key).url||((p.rnets&&p.rnets.ig)||{}).url||"";return /^https:\/\/(www\.)?(instagram|facebook|linkedin)\.com\//.test(u)?`<a class="${cls}" href="${E(u)}" target="_blank" rel="noopener">Ver en ${E(u.includes("instagram")?"Instagram":u.includes("facebook")?"Facebook":"LinkedIn")}</a>`:""};
+/* el post abierto dentro del celular: imagen o carrusel, texto completo, fecha y reacciones, como en la app */
+function phPost(c,p,F,net){const key=NETS[net].key;const [W,H,n]=sizeOf(p,c);const i=Math.max(0,Math.min(F.slide||0,n-1));const r=Math.min(H/W,1.25);const {copy,tags}=copyFor(p,key);const h=handle(c);
+  const m=p.real?realByNet(p,key):{};const likeL=net==="li"?"reacciones":"Me gusta";
+  const media=`<div class="ph-pvm">${piece(p,c,i,r)}${n>1?`<button type="button" class="ph-pvn l" data-act="soSlide" data-n="-1" aria-label="Lámina anterior" ${i?"":"disabled"}>${I.left}</button><button type="button" class="ph-pvn r" data-act="soSlide" data-n="1" aria-label="Lámina siguiente" ${i<n-1?"":"disabled"}>${I.right}</button><span class="ph-cnt">${i+1}/${n}</span>`:""}</div>${n>1?`<div class="ph-dots">${Array.from({length:n},(_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>`:""}`;
+  const st=p.real?"":`<span class="ph-st" style="margin:6px 12px 0">${stDot(p.status)}${E(STATUS[p.status]||"")}${p.time?" · "+E(p.time):""}</span>`;
+  const link=p.real?realLink(p,key,""):"";
+  let body;
+  if(net==="ig")body=`<article class="ph-igp"><header>${avatar(c,"sm ring")}<div><b>${E(h)}</b></div><span class="ph-ic">${I.dots}</span></header>${media}
+    <div class="ph-igact"><span>${I.heart}</span><span>${I.bubble}</span><span>${I.plane}</span><span class="r">${I.mark}</span></div>
+    ${m.likes!=null?`<div class="ph-likes">${nf(m.likes)} Me gusta</div>`:""}<p class="ph-pvtxt"><b>${E(h)}</b> ${E(copy)}${tags.length?" "+E(tags.join(" ")):""}</p>
+    <span class="ph-date">${E(fd(p.date))}</span>${st}${link?`<span class="ph-real">Publicado · ${link}</span>`:""}</article>`;
+  else body=`<article class="${net==="fb"?"ph-fbp":"ph-lip"}"><header>${avatar(c,net==="li"?"sm sq":"sm")}<div><b>${E(c.name)}</b><span>${E(fd(p.date))} · ${I.globe}</span></div></header>
+    <p class="ph-pvtxt">${E(copy)}${tags.length?" "+E(tags.join(" ")):""}</p>${media}
+    ${m.likes!=null?`<div class="ph-likes" style="padding-top:8px">${nf(m.likes)} ${likeL}${m.shares?` · ${nf(m.shares)} veces compartido`:""}</div>`:""}
+    <footer><span>${I.like} ${net==="li"?"Recomendar":"Me gusta"}</span><span>${I.com} Comentar</span><span>${I.share} Compartir</span></footer>${st}${link?`<span class="ph-real">Publicado · ${link}</span>`:""}</article>`;
+  return `<div class="ph-pv" role="dialog" aria-label="${E(p.title||"Publicación")}"><div class="ph-pvtop"><button type="button" data-act="soClose" aria-label="Volver">${I.back}</button><b>${net==="ig"?"Publicaciones":E(c.name)}</b></div><div class="ph-pvb">${body}</div></div>`}
 function profCard(net){const r=realProf(net),m=metaCfg(),nm={ig:"Instagram",fb:"Facebook",li:"LinkedIn"}[net];
   const why=net==="li"?"LinkedIn todavía no deja leer la foto ni la portada de la página desde Brandloop.":!m?"La marca no ha conectado Meta en Conexiones.":"Se llenan en la revisión diaria de conexiones.";
   const row=(l,ok)=>`<li><i class="${ok?"ok":"no"}"></i><span>${l}</span><b>${ok?"Real":"No disponible"}</b></li>`;
@@ -205,7 +253,8 @@ function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.ne
   const lead=!list.length?`No hay piezas de feed en ${E(mesTxt)}.`
     :`${list.length} ${plural(list.length,"pieza")} en el ${E(NETS[net].name)} de ${E(mesTxt)}: ${pub} ${plural(pub,"publicada")}${pend?`, ${pend} ${pend===1?"espera":"esperan"} aprobación`:""}. ${R.some(r=>r.k==="same")?"Hay portadas con el mismo diseño juntas; conviene separarlas.":"Las portadas no se repiten seguidas."}`;
   const tab=k=>`<button type="button" role="tab" aria-selected="${net===k}" data-act="soNet" data-v="${k}"><i style="background:${NETS[k].col}"></i>${NETS[k].name}</button>`;
-  const cel=F.dev!=="pc";const frame=cel?(net==="fb"?fbPhone(c,list,F):net==="li"?liPhone(c,list,F):igPhone(c,list,F)):net==="fb"?fbFrame(c,list,F):net==="li"?liFrame(c,list,F):igFrame(c,list,F);
+  const cel=F.dev!=="pc";let frame=cel?(net==="fb"?fbPhone(c,list,F):net==="li"?liPhone(c,list,F):igPhone(c,list,F)):net==="fb"?fbFrame(c,list,F):net==="li"?liFrame(c,list,F):igFrame(c,list,F);
+  const op=F.open?postOf(F.open):null;if(cel&&op)frame=frame.replace('<span class="ph-home"></span>',phPost(c,op,F,net)+'<span class="ph-home"></span>');
   const url=net==="ig"?"instagram.com/"+handle(c):net==="fb"?"facebook.com/"+handle(c):"linkedin.com/company/"+handle(c);
   const tog=(k,l)=>`<label class="so-tg"><input type="checkbox" data-sotog="${k}" ${F[k]?"checked":""}><span></span>${l}</label>`;
   sched();
@@ -221,7 +270,7 @@ function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.ne
      ${isAdm()?profCard(net):""}
      <div class="so-card"><h3>Revisión del feed</h3><ul class="so-rev">${R.map(r=>`<li><button type="button" data-act="soHl" data-k="${E(r.k)}" ${r.ids.length?"":"disabled"} aria-pressed="${F.hlk===r.k}"><i class="t-${E(r.tone)}"></i><span><b>${E(r.t)}</b><em>${E(r.s)}</em></span></button></li>`).join("")}</ul></div>
      <details class="so-card so-det"><summary><h3>Orden de publicación</h3><span>${list.length}</span></summary><ol class="so-ord">${[...list].reverse().map(p=>`<li><button type="button" data-act="soOpen" data-id="${E(p.id)}"><span class="d">${E(fd(p.date))}</span><span class="t">${E(p.title||"Sin título")}</span>${stDot(p.status)}</button></li>`).join("")}</ol></details>
-    </aside></section>${F.open?feedLightbox(c,{...F,net}):""}`}
+    </aside></section>${F.open&&!cel?feedLightbox(c,{...F,net}):""}`}
 const _viewPosts=viewPosts;
 viewPosts=function(c){return S.postView==="feed"?socFeed(c):_viewPosts(c)};
 
@@ -550,7 +599,7 @@ viewPeople=function(c){const ps=[...(S.people||[])].sort((a,b)=>(a.order||0)-(b.
 
 /* ---------- acciones ---------- */
 Object.assign(A,{
-  soNet:b=>{const F=FS();F.net=b.dataset.v;F.hl=null;F.hlk=null;render()},
+  soNet:b=>{const F=FS();F.net=b.dataset.v;F.hl=null;F.hlk=null;F.open=null;render()},
   soOpen:b=>{const F=FS();F.open=b.dataset.id;F.slide=0;render()},
   soDev:b=>{FS().dev=b.dataset.v;render()},
   soIgm:b=>{FS().igm=b.dataset.v;render()},
@@ -684,7 +733,26 @@ const css=`
 .so-ord button:hover{background:var(--inner)}.so-ord .d{color:var(--muted);font-variant-numeric:tabular-nums}.so-ord .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .so-lb{position:fixed;inset:0;z-index:80;background:rgba(10,11,14,.62);display:grid;place-items:center;padding:24px;animation:soFade .2s ease-out}
 @keyframes soFade{from{opacity:0}to{opacity:1}}
-.ph-av.none,.so-igav.none,.so-av.none,.so-fbav.none,.so-lilogo.none{background:#e4e1dc!important;color:#8a857e!important;display:grid;place-items:center}
+.ph-av.none,.so-igav.none,.so-av.none,.so-fbav.none,.so-lilogo.none{background:#141414!important;color:#fff!important;display:grid;place-items:center}
+.so-lilogo.none{border-radius:8px}
+img.rp{width:100%!important;height:100%!important;object-fit:cover!important;display:block}
+img.lgo{width:68%!important;height:68%!important;object-fit:contain!important}
+.so-rimg{width:100%;height:100%;object-fit:cover;display:block}
+.ph-body{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ph-body .so-igt,.ph-body .ph-igp,.ph-body .ph-fbp,.ph-body .ph-lip{cursor:pointer}
+/* post abierto dentro del celular, como en la app de la red */
+.ph-pv{position:absolute;inset:48px 0 0;z-index:5;background:#fff;display:flex;flex-direction:column;animation:phIn .32s cubic-bezier(.22,1,.36,1)}
+.phn.fb .ph-pv{background:#fff}.phn.li .ph-pv{background:#fff}
+@keyframes phIn{from{transform:translateX(18%);opacity:0}to{transform:none;opacity:1}}
+.ph-pvtop{flex:none;display:flex;align-items:center;gap:12px;padding:6px 12px 10px;border-bottom:1px solid #efefef}.ph-pvtop b{font-size:16px}
+.ph-pvtop button{border:0;background:none;padding:4px;display:grid;place-items:center;color:#0c0c0d;cursor:pointer}
+.ph-pvb{flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding-bottom:40px}.ph-pvb::-webkit-scrollbar{display:none}
+.ph-pvm{position:relative}.ph-pvm .so-box{background:#111}
+.ph-pvn{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.88);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}.ph-pvn.l{left:8px}.ph-pvn.r{right:8px}.ph-pvn:disabled{opacity:0;pointer-events:none}
+.ph-likes{padding:0 12px 4px;font-size:13.5px;font-weight:600}
+.ph-pvtxt{margin:0;padding:4px 12px 8px;font-size:13.5px;white-space:pre-wrap}
+.ph-real{display:inline-flex;align-items:center;gap:5px;margin:2px 12px 0;font-size:11.5px;color:#737373}
+.ph-real a{color:#00376b;font-weight:600}
 .ph-av img,.so-igav img,.so-av img,.so-fbav img,.so-lilogo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;filter:none}
 .so-otabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line);align-self:flex-start;flex-wrap:wrap;margin:8px 0 2px}
 .so-otabs button{border:0;background:none;padding:9px 16px;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}.so-otabs button[aria-selected=true]{background:var(--fg);color:var(--panel)}

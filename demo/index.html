@@ -7402,7 +7402,7 @@ async function docView(id){const c=client();if(!c)return;if(S.docOpen?.id===id){
 async function docGet(id,kind){const c=client();const d=(S.documents||[]).find(x=>x.id===id);if(!c||!d)return;
   try{const r=await window.BL_FN("bl-documento",{cid:c.id,mode:"enlaces",id,title:d.title||"Documento"});const u=r[kind+"_bajar"];if(!u)throw 0;
     const a=document.createElement("a");a.href=u;a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}catch(e){toast("No se pudo descargar. Intente otra vez.")}}
-async function docDel(id){const c=client();const d=(S.documents||[]).find(x=>x.id===id);if(!c||!d)return;if(!confirm(`¿Borrar «${d.title||"este documento"}»? Se borran el HTML y el PDF.`))return;
+async function docDel(id){const c=client();const d=(S.documents||[]).find(x=>x.id===id);if(!c||!d)return;if(!(window.blConfirm?await blConfirm(`¿Borrar «${d.title||"este documento"}»?`,{text:"Se borran el HTML y el PDF.",ok:"Borrar",danger:true}):confirm(`¿Borrar «${d.title||"este documento"}»? Se borran el HTML y el PDF.`)))return;
   try{await window.BL_FN("bl-documento",{cid:c.id,mode:"borrar",id})}catch(e){}
   if(S.docOpen?.id===id)S.docOpen=null;await write(()=>col("documents").doc(id).delete(),"Documento borrado")}
 (function(){const over=e=>{const z=e.target.closest&&e.target.closest("#doc-drop");if(!z)return;e.preventDefault();z.classList.add("over")};
@@ -7981,8 +7981,8 @@ const A={
   intakeSeen:async b=>{const id=b.dataset.id;try{await S.rawdb.doc("intake/"+id).update({st:"visto",va:Date.now()});const x=(S.intake||[]).find(k=>k.id===id);if(x)x.st="visto"}catch(e){toast("No se pudo marcar")}render()},
   altaVer:async b=>{const {cid,paso}=b.dataset;S.altaBorr=S.altaBorr||{};S.altaBorr[cid]=S.altaBorr[cid]||{};if(S.altaBorr[cid][paso]){delete S.altaBorr[cid][paso];render();return}try{const r=await window.BL_FN("bl-alta",{mode:"borradores",cid,paso});S.altaBorr[cid][paso]=r.borradores||[]}catch(e){toast("No se pudo abrir: "+(e.message||e.code))}render()},
   altaAprobar:async b=>{const {cid,paso}=b.dataset;try{const r=await window.BL_FN("bl-alta",{mode:"aprobar",cid,paso});altaPut(r.alta);if(S.altaBorr?.[cid])delete S.altaBorr[cid][paso];toast(paso==="todo"?"Aprobado todo lo que estaba para revisar":"Aprobado: ya lo ve la marca")}catch(e){toast("No se pudo aprobar: "+(e.message||e.code))}render()},
-  altaRechazar:async b=>{const {cid,paso}=b.dataset;const motivo=prompt("¿Por qué lo descartas? (opcional)")||"";try{const r=await window.BL_FN("bl-alta",{mode:"rechazar",cid,paso,repetir:false,motivo});altaPut(r.alta);toast("Descartado")}catch(e){toast("No se pudo: "+(e.message||e.code))}render()},
-  altaRepetir:async b=>{const {cid,paso}=b.dataset;const motivo=prompt("¿Qué hay que corregir? (opcional)")||"";try{const r=await window.BL_FN("bl-alta",{mode:"rechazar",cid,paso,repetir:true,motivo});altaPut(r.alta);toast("Brandloop lo vuelve a hacer")}catch(e){toast("No se pudo: "+(e.message||e.code))}render()},
+  altaRechazar:async b=>{const {cid,paso}=b.dataset;const motivo=window.blPrompt?await blPrompt("¿Por qué lo descartas?",{placeholder:"Opcional",ok:"Descartar"}):(prompt("¿Por qué lo descartas? (opcional)")||"");if(motivo===null)return;try{const r=await window.BL_FN("bl-alta",{mode:"rechazar",cid,paso,repetir:false,motivo});altaPut(r.alta);toast("Descartado")}catch(e){toast("No se pudo: "+(e.message||e.code))}render()},
+  altaRepetir:async b=>{const {cid,paso}=b.dataset;const motivo=window.blPrompt?await blPrompt("¿Qué hay que corregir?",{placeholder:"Opcional",ok:"Volver a hacer"}):(prompt("¿Qué hay que corregir? (opcional)")||"");if(motivo===null)return;try{const r=await window.BL_FN("bl-alta",{mode:"rechazar",cid,paso,repetir:true,motivo});altaPut(r.alta);toast("Brandloop lo vuelve a hacer")}catch(e){toast("No se pudo: "+(e.message||e.code))}render()},
   altaPaises:async b=>{const cid=b.dataset.cid;const l=String(S.drafts["altap-"+cid]||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);if(!l.length){toast("Escribe al menos un país");return}try{const r=await window.BL_FN("bl-alta",{mode:"aprobar",cid,paso:"paises",paises:l});altaPut(r.alta);delete S.drafts["altap-"+cid];toast("Países guardados")}catch(e){toast("No se pudo: "+(e.message||e.code))}render()},
   altaTope:async b=>{const cid=b.dataset.cid;const t=Number(S.drafts["altat-"+cid]);if(!(t>=0)){toast("Escribe un número");return}try{const r=await window.BL_FN("bl-alta",{mode:"tope",cid,tope:t});altaPut(r.alta);toast("Tope cambiado")}catch(e){toast("No se pudo: "+(e.message||e.code))}render()},
   altaNotas:b=>{const cid=b.dataset.cid;S.altaNotasOpen=S.altaNotasOpen===cid?null:cid;render()},
@@ -8420,27 +8420,29 @@ function startData(){
 </script>
 <script src="loopi.js?v=1"></script>
 <script src="conexiones.js?v=20261222cx"></script>
-<script src="feed.js?v=1"></script>
+<script src="feed.js?v=20261222rp"></script>
 <script src="vistas/base.js"></script>
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
-<script src="vistas/mercado.js?v=20261222esc"></script>
+<script src="vistas/mercado.js?v=20261222iao"></script>
 <script src="vistas/campanas.js"></script>
 <script src="vistas/marca.js"></script>
 <script src="vistas/presentaciones.js?v=20261222pv"></script>
 <script src="vistas/ventas.js"></script>
-<script src="vistas/social.js"></script>
+<script src="vistas/social.js?v=20261222rp2"></script>
 <script src="vistas/redes.js"></script>
+<script src="vistas/redespin.js?v=20261222"></script>
 <script src="vistas/mes.js?v=20261222"></script>
 <script src="vistas/audiencia.js?v=20261222c"></script>
 <script src="vistas/archivos.js?v=20261222a"></script>
 <script src="vistas/brandbook.js?v=20261222bp"></script>
-<script src="vistas/cargas.js?v=20261222ms"></script>
+<script src="vistas/cargas.js?v=20261222rp"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
-<script src="vistas/menu.js"></script>
-<script src="vistas/parrilla.js"></script>
+<script src="vistas/menu.js?v=20261222rp"></script>
+<script src="vistas/parrilla.js?v=20261222rp2"></script>
 <script src="vistas/pauta.js"></script>
 <script src="vistas/planclaro.js?v=20261222d"></script>
 <script src="vistas/plananual.js?v=20261222c"></script>
 <script src="vistas/pauta2.js?v=20261222b"></script>
 <script src="vistas/modos.js?v=20261222"></script>
+<script src="vistas/ventanas.js?v=20261222"></script>
