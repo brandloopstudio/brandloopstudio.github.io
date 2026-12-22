@@ -1153,7 +1153,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="iao-css">
 .ipll .ipl-pole{position:absolute;left:calc(50% - 13px);top:24px;bottom:-40vh;width:26px;background:linear-gradient(90deg,#8e939a,#e9ecef 30%,#fff 42%,#b9bdc3 70%,#7d8289)}
 .ipll .ipl-cap{position:absolute;left:calc(50% - 16px);top:6px;width:32px;height:22px;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#8e939a,#eef0f2 35%,#fff 45%,#b5b9bf 75%,#7d8289)}
 .ipll .ipl-s{cursor:inherit;opacity:1;transform:none}
-.ipll-tx{position:absolute;left:0;right:0;bottom:7vh;margin:0;text-align:center;color:#fff;font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.ipll-tx{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);width:max-content;max-width:90vw;margin:0;padding:12px 24px;border-radius:18px;background:rgba(12,32,52,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:center;color:#fff;font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;text-shadow:0 1px 8px rgba(0,0,0,.25)}
 .ipll-tx b{display:block;margin-top:6px;font-size:22px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.ipll-sky::before{animation:none}}
 .ipr{border-radius:28px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.06);padding:18px 22px 22px}
