@@ -2174,6 +2174,8 @@ window.BLHome={
   search(q){S.drafts["q"]=q;F.search()},
   slide(pid){const p=postV(pid),c=client();const D=dzOf(p,c);if(!D)return null;(D.fonts||[]).forEach(ensureFontLink);return {html:designSlideHTML(c,D,0),w:D.w||1080,h:D.h||1350,n:(D.slides||[]).length||1}},
   plan27(){const c=client();if(!c||!S.db)return Promise.resolve(null);return S.db.doc(`clients/${c.id}/docs/plan27data`).get().then(d=>d.exists?d.data():null).catch(()=>null)},
+  spin(){try{return typeof window.blSpin==="function"?window.blSpin():[]}catch(e){return []}},
+  openPost(k){if(HM.full){HM.full=false;document.documentElement.classList.remove("hm-full")}if(typeof window.blSpinOpen==="function")window.blSpinOpen(k)},
   full(on){HM.full=!!on;document.documentElement.classList.toggle("hm-full",HM.full);if(!HM.raf)hmPlace()}
 };
 function hmLayer(k){let L=HM.layers[k];if(L)return L;const d=document.createElement("div");d.className="hm-layer";d.dataset.k=k;const f=document.createElement("iframe");f.setAttribute("aria-label",k==="home"?"Inicio":"Oficina de agentes");f.src="inicio.html?embed=1"+(k==="office"?"&solo=oficina":"")+"&v="+Math.floor(Date.now()/6e5);d.appendChild(f);document.body.appendChild(d);L=HM.layers[k]={d,f,sig:""};return L}
@@ -8574,7 +8576,7 @@ function startData(){
 <script src="vistas/documentos.js?v=20261222dm"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/menu.js?v=20261222rp"></script>
-<script src="vistas/parrilla.js?v=20261222cal2"></script>
+<script src="vistas/parrilla.js?v=20261222gira"></script>
 <script src="vistas/pauta.js"></script>
 <script src="vistas/planclaro.js?v=20261222d"></script>
 <script src="vistas/plananual.js?v=20261222c"></script>
