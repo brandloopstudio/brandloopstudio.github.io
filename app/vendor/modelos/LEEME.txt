@@ -1,0 +1,4 @@
+cabeza.glb: «Lee Perry-Smith» head scan, de Infinite-Realities (www.ir-ltd.net),
+licencia Creative Commons Attribution 3.0 (CC BY 3.0). Copia del ejemplo de three.js
+(examples/models/gltf/LeePerrySmith). Se usa en la escena de Mystery Shopper.
+GLTFLoader.js: three.js r160 (MIT), con la importación apuntando al three.module.min.js local.
