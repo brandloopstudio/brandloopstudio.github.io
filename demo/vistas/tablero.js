@@ -320,6 +320,17 @@ details.tb-edit summary{cursor:pointer;font:600 13.5px var(--body);color:#ffa65a
 .wb-strip .now{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 10px #fff;border-radius:2px}
 .wb-strip .now em{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font:700 11px var(--body);font-style:normal;color:#fff;white-space:nowrap}
 .wb-hero{margin-bottom:6px}
+.tb .wish-mn{align-items:center;gap:10px}.tb .wish-mn .btn{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.wb-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:none}
+@media (max-width:860px){.wb-steps{grid-template-columns:1fr}}
+.wb-steps li{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+.wb-steps .k{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;font:700 14px var(--display);color:#1b0d04;background:linear-gradient(135deg,#ffb057,#ff6a00)}
+.wb-steps b{font:600 15.5px/1.3 var(--body);color:#fff}.wb-steps p{margin:0;font-size:14px;line-height:1.5;color:rgba(238,240,244,.78)}
+.wb-inbox{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-top:14px;padding:14px 16px;border-radius:16px;background:rgba(255,122,26,.08);border:1px solid rgba(255,122,26,.3);color:rgba(238,240,244,.9);font-size:14px;line-height:1.45}.wb-inbox b{color:#ffc89c}
+.wb-more>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}.wb-more>summary::-webkit-details-marker{display:none}
+.wb-more>summary b{font:600 18px/1.3 var(--display);color:#fff}.wb-more>summary b::after{content:" +";color:#ffa65a}.wb-more[open]>summary b::after{content:" –"}
+.wb-more>summary span{font-size:14px;color:#8d94a1}.wb-more[open]>summary{margin-bottom:14px}
+.wb-more .panel{background:transparent;border:0;box-shadow:none;padding:0}.wb-more .panel .ph{display:none}
 .wb-kinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 @media (max-width:980px){.wb-kinds{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:560px){.wb-kinds{grid-template-columns:1fr 1fr}}
 .wb-k{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035);color:#eef0f4;font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .2s cubic-bezier(.22,1,.36,1)}

@@ -82,6 +82,8 @@ function onRender(){try{
   if(OWN.has(v))return;
   if(PLAN[v]){planLoad(v);return}
   if(v==='mystery'){myLoader(typeof client==='function'?client():null);return}
+  /* redes sociales: la escena del pin de Lu (vistas/redespin.js) en lugar del cubo */
+  const v0=v.split(":")[0];if(window.blPin&&window.blPin.views.has(v0)){window.blPin.show(window.blPin.label(v0));return}
   cube(viewLabel(v))}catch(e){}}
 if(typeof render==="function"){const r0=render;render=function(){const out=r0.apply(this,arguments);onRender();return out}}
 window.blCube=cube;

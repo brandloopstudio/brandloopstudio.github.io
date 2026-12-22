@@ -254,7 +254,7 @@ function bhAdmBar(c){
    <span class="bbh-adm-ic">${bhIc.code}</span>
    <div class="bbh-adm-t"><b>${isPdf?"Brand book en PDF":B?"Brand book en HTML":"Tu brand book"} <em>${bhIc.lock} Solo tú ves esto</em></b><span>${esc(txt)}</span></div>
    <div class="bbh-adm-a">${S._bhRm===c.id?`<span class="bbh-ask">¿Volver al libro automático?</span><button class="btn sm" data-act="bhRmNo">No</button><button class="btn sm danger" data-act="bhRmYes">Sí, volver</button>`:
-    `${B?`<button class="btn sm" data-act="bhRm" ${busy?"disabled":""}>Quitar</button>`:""}<label class="btn sm ${B?"":"ink"}" for="bbh-file" ${busy?'aria-disabled="true"':""}>${bhIc.up} ${B?"Cambiar archivo":"Subir HTML o PDF"}</label><input type="file" id="bbh-file" accept=".html,.htm,text/html,.pdf,application/pdf" hidden ${busy?"disabled":""}>`}</div>
+    `${B?`<button class="btn sm" data-act="bhRm" ${busy?"disabled":""}>Quitar</button>`:""}${window.BLUP?BLUP.pill({id:"bbh-file",label:B?"Cambiar archivo":"Subir HTML o PDF",accept:".html,.htm,text/html,.pdf,application/pdf",size:"sm",disabled:busy}):`<label class="btn sm ${B?"":"ink"}" for="bbh-file" ${busy?'aria-disabled="true"':""}>${bhIc.up} ${B?"Cambiar archivo":"Subir HTML o PDF"}</label><input type="file" id="bbh-file" accept=".html,.htm,text/html,.pdf,application/pdf" hidden ${busy?"disabled":""}>`}`}</div>
   </section>`}
 
 /* lo que ve la marca cuando hay HTML */
@@ -310,16 +310,16 @@ async function bhUpload(file){const c=client();if(!c||!bhAdm())return;
   if(!S.assets&&!window.blUpBrand){toast("Vuelve a entrar a Brandloop para subir archivos.");return}
   let text="";if(isHtml){try{text=await file.text()}catch(e){toast("No se pudo leer el archivo.");return}
     if(!/<(html|body|head|!doctype|section|div|main)[\s>]/i.test(text)){toast("Ese archivo no parece una página HTML.");return}}
-  S._bhUp=c.id;render();
+  S._bhUp=c.id;const U=window.BLUP;if(U)U.start("bbh-file",file.name);if(window.blUpBrand)window.blUpBrand.onp=p=>{if(U)U.prog("bbh-file",p)};render();let okUp=false;
   try{const name=String(file.name||(isPdf?"brand-book.pdf":"brand-book.html")).slice(0,80);
     const src=isHtml?new File([text],name.replace(/\.htm$/i,".html"),{type:"text/plain"}):file;
     const up=window.blUpBrand?await window.blUpBrand(src,c.id,"brandbook"):await S.assets.upload(src);
     if(isHtml)BH.text[up.url]=text;
     const rec={url:up.url,name,size:file.size,at:Date.now(),by:(V.user&&V.user.uname)||""};
     const ok=await write(()=>S.db.doc("clients/"+c.id).update({...(isPdf?{bookPdf:rec,bookHtml:null}:{bookHtml:rec,bookPdf:null}),updatedAt:Date.now()}),"Listo: "+c.name+" ya ve este brand book");
-    if(ok){S.bpPage=0;try{await S.db.collection(`clients/${c.id}/archivos`).add({name,url:up.url,path:up.id||"",size:file.size,type:isPdf?"application/pdf":"text/html",cat:"brandbook",kind:"file",at:Date.now(),by:rec.by})}catch(e){}}}
+    okUp=!!ok;if(ok){S.bpPage=0;try{await S.db.collection(`clients/${c.id}/archivos`).add({name,url:up.url,path:up.id||"",size:file.size,type:isPdf?"application/pdf":"text/html",cat:"brandbook",kind:"file",at:Date.now(),by:rec.by})}catch(e){}}}
   catch(e){console.warn("bhUpload",e);toast("No se pudo subir el archivo. Prueba otra vez en un momento.")}
-  finally{S._bhUp=null;render()}}
+  finally{S._bhUp=null;if(window.blUpBrand)window.blUpBrand.onp=null;if(U){if(okUp)U.done("bbh-file");else U.fail("bbh-file")}render()}}
 document.addEventListener("change",e=>{const el=e.target;if(el&&el.id==="bbh-file"&&el.files&&el.files[0]){const f=el.files[0];el.value="";bhUpload(f)}});
 
 /* ---------- descargar el HTML subido: HTML, PDF o PowerPoint ---------- */
