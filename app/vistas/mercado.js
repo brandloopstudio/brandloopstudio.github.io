@@ -317,7 +317,7 @@ function ctryMatrix(c,R,self){const mine=(self&&self.countries)||ctryList(c),exp
   const row=(n,col,list,me,k)=>`<div class="r ${me?"mk-me":""}" style="--rc:${col}"><span class="n">${k?compLogo(k,24,n):`<span class="mk-av" style="--rc:${col};width:24px;height:24px;font-size:12px;border-radius:8px">${ini(n)}</span>`}<span style="overflow:hidden;text-overflow:ellipsis">${esc(n)}</span></span>${cols.map(k=>me?(mine.includes(k)?`<i class="d" ${tip(`<b>${esc(c.name)}</b>Ya está en ${esc(k)}`)}></i>`:exp.includes(k)?`<i class="d x" ${tip(`<b>${esc(c.name)}</b>Explorando ${esc(k)}`)}></i>`:`<i class="d o"></i>`):(list.includes(k)?`<i class="d" ${tip(`<b>${esc(n)}</b>Compite en ${esc(k)}`)}></i>`:`<i class="d o"></i>`)).join("")}</div>`;
   return `<div class="mk-ctry" style="--n:${cols.length}"><div class="r h"><span></span>${cols.map(k=>`<span title="${esc(k)}">${esc(ab[k]||k)}</span>`).join("")}</div>${row(c.name,"var(--bc)",mine,true)}${R.filter(r=>r.mk&&r.mk.countries).map(r=>row(r.n,r.col,r.mk.countries,false,r.k)).join("")}</div>
    <div class="mk-legs"><span><i style="background:var(--muted);border-radius:50%"></i>Tiene presencia</span>${exp.length?`<span><i style="border:2px dashed var(--bc);border-radius:50%;background:none"></i>${esc(c.name)} lo está explorando</span>`:""}</div>`}
-function compSumMk(c){const m=S.compSum||{},R=rivals(c),mp0=(m.maps||[])[0],sp0=mp0&&m.self&&m.self[mp0.key],self=m.mkSelf||(sp0?{pos:[+sp0.x,+sp0.y]}:null),ax=m.mkAxes||(mp0?{x:mp0.x,xl:mp0.xl,y:mp0.y,yl:mp0.yl}:{x:"Precio",xl:["Económico","Premium"],y:"Valor que entrega",yl:["Básico","Completo"]});
+function compSumMk(c,tools){const m=S.compSum||{},R=rivals(c),mp0=(m.maps||[])[0],sp0=mp0&&m.self&&m.self[mp0.key],self=m.mkSelf||(sp0?{pos:[+sp0.x,+sp0.y]}:null),ax=m.mkAxes||(mp0?{x:mp0.x,xl:mp0.xl,y:mp0.y,yl:mp0.yl}:{x:"Precio",xl:["Económico","Premium"],y:"Valor que entrega",yl:["Básico","Completo"]});
   if(!R.length)return emptyBox("Aún no hay competidores mapeados","La investigación semanal los agrega aquí, o puedes sumar uno a mano.");
   const on=R.find(r=>r.k.id===S.mkRiv)||R.slice().sort((a,b)=>b.th[2]-a.th[2])[0];
   const hiL=R.filter(r=>r.k.threat==="alta"),cheap=R.filter(r=>r.mk&&r.mk.priceN>0).sort((a,b)=>a.mk.priceN-b.mk.priceN)[0];
@@ -339,21 +339,45 @@ function compSumMk(c){const m=S.compSum||{},R=rivals(c),mp0=(m.maps||[])[0],sp0=
   const ntOn=nt.find(x=>x[0]===S.mkNum)||nt[0];
   const nums=nt.length?`<article class="panel mk-num"><div class="ph"><div class="t"><h2>${esc(ntOn[1])}</h2><span class="s">${esc(ntOn[2])}</span></div>${nt.length>1?`<div class="mk-tabs sm" role="tablist" aria-label="Números de la competencia">${nt.map(x=>`<button role="tab" ${sel("mkNum",x[0])} aria-selected="${x[0]===ntOn[0]}">${x[0]==="nets"?"Redes":x[0]==="price"?"Precios":"Países"}</button>`).join("")}</div>`:""}</div>${ntOn[3]}</article>`:"";
   const wt=[["Dónde puedes ganar",win,"var(--ok)"],["Cuidado con",thr,"var(--bad)"]].filter(x=>x[1].length);
-  return `<div class="mk mk-sum">${hero}
+  return `<div class="mk mk-sum">${hero}${tools||""}
    <section class="mk-blk"><div class="mk-bh"><h2>Dónde está cada uno</h2><p>Toca una marca o un punto del mapa para ver su ficha.</p></div>
    <div class="mk-riv">${R.map(r=>`<button class="mk-rv ${on&&on.k.id===r.k.id?"on":""}" style="--rc:${r.col};--thc:${r.th[1]}" ${sel("mkRiv",r.k.id)}><span class="hd">${compLogo(r.k,30,r.n)}<b>${esc(r.n)}</b></span><span class="mk-th" aria-label="${r.th[0]}">${[1,2,3].map(i=>`<i class="${i<=r.th[2]?"on":""}"></i>`).join("")}</span><span class="p">${r.th[0]}</span></button>`).join("")}</div>
    <div class="mk-g2">${panel("Mapa de posicionamiento","",compMapMk(c,R,on&&on.k.id,self,ax))}${rivDetail(on,c)}</div></section>
    ${nums?`<section class="mk-blk"><div class="mk-bh"><h2>Los números</h2><p>Redes, precios y países, uno a la vez.</p></div>${nums}</section>`:""}
    ${wt.length?`<section class="mk-blk"><div class="mk-bh"><h2>Oportunidades y riesgos</h2></div><div class="mk-g2 eq">${wt.map(([h,l,col])=>`<article class="panel mk-wt" style="--wc:${col}"><h3>${h}</h3><ul>${l.map(x=>`<li>${esc(cut(x,180))}</li>`).join("")}</ul></article>`).join("")}</div></section>`:""}
    ${extra?`<details class="mk-more"><summary>Más detalle: diagnóstico por frente y marcador de diferenciadores</summary><div class="mk">${typeof ecoPanel==="function"?ecoPanel(m,c):""}${typeof compPointsPanel==="function"?compPointsPanel(m,c):""}</div></details>`:""}</div>`}
+/* Lu, 22 dic 7:12 AM: «tengo que bajar para llegar a eso… que el primero sea resumen y luego los demás ya sean separados,
+   como pauta, benchmarking». Las pestañas van arriba, justo debajo del título; Resumen trae la competencia general
+   y por herramienta; Pauta, Benchmarking, Posicionamiento y Fichas van aparte. */
+const adOn=k=>!!(k&&k.ads)&&typeof adChans==="function"&&adChans(k.ads).some(x=>x.status==="activo");
+const thN=k=>(THR[k.threat]||[])[2]||0;
+const isDir=k=>/^direct/i.test(k.type||"");
+function compTools(c){const R=S.comps.filter(k=>inCtry(c,k));const ord=(c.tools||[]).map(t=>t.name);const m={};
+  R.forEach(k=>(k.apps||[]).forEach(a=>{(m[a]=m[a]||[]).push(k)}));
+  return Object.keys(m).map(a=>({a,L:m[a]})).sort((x,y)=>((((ord.indexOf(x.a)+1)||99)-((ord.indexOf(y.a)+1)||99)))||(y.L.length-x.L.length))}
+function toolSum(c){const T=compTools(c);if(!T.length)return "";
+  const on=T.find(t=>t.a===S.mkTool)||T[0];
+  const cards=T.map(t=>{const d=t.L.filter(isDir).length,ind=t.L.length-d,pa=t.L.filter(adOn).length,top=t.L.slice().sort((a,b)=>thN(b)-thN(a));
+    return `<button class="ct-card ${t===on?"on":""}" ${sel("mkTool",t.a)} aria-pressed="${t===on}"><span class="ct-n">${esc(t.a)}</span><span class="ct-logos">${top.slice(0,5).map(k=>compLogo(k,28)).join("")}${t.L.length>5?`<em>+${t.L.length-5}</em>`:""}</span><span class="ct-st"><span><b>${d}</b> directos</span><span><b>${ind}</b> indirectos</span><span class="${pa?"pa":""}"><i></i><b>${pa}</b> pautando</span></span></button>`}).join("");
+  const L=on.L.slice().sort((a,b)=>(thN(b)-thN(a))||(adOn(b)-adOn(a)));
+  const row=k=>{const a=k.ads||{},msg=(a.messages||[])[0]||a.summary||"",th=THR[k.threat];
+    const doing=adOn(k)&&msg?msg:((k.does||k.strengths||[])[0]||k.tagline||"");
+    return `<div class="ct-row"><span class="ct-who">${compLogo(k,36)}<span><b>${esc(k.short||short(k.name||""))}</b><small>${isDir(k)?"Directa":"Indirecta"}${k.country?" · "+esc(String(k.country).split(/[(,;]/)[0].trim()):""}</small></span></span><span class="ct-doing">${adOn(k)&&msg?`<em>En su pauta:</em> `:""}${esc(cut(doing,160))}</span><span class="ct-tags">${adOn(k)?`<span class="ct-pill pa"><i></i>Pautando</span>`:`<span class="ct-pill">Sin pauta activa</span>`}${th?`<span class="ct-pill" style="--tc:${th[1]}">${th[0]}</span>`:""}</span></div>`};
+  return `<section class="mk-blk"><div class="mk-bh"><h2>Competencia por herramienta</h2><p>Toca una herramienta de ${esc(c.name)} para ver quién compite ahí y qué está haciendo.</p></div>
+   <div class="ct-grid">${cards}</div>
+   <article class="panel ct-det"><div class="ct-dh"><div><h3>${esc(on.a)}</h3><span class="s">${on.L.length} ${on.L.length===1?"competidor":"competidores"} · ${on.L.filter(adOn).length} con pauta activa</span></div><div class="ct-go"><button class="btn sm" data-act="ctGo" data-v="ads" data-a="${esc(on.a)}">Ver su pauta</button><button class="btn sm ghost" data-act="ctGo" data-v="bench" data-a="${esc(on.a)}">Ver benchmarking</button></div></div><div class="ct-list">${L.map(row).join("")}</div></article></section>`}
+function toolBar(c){const T=compTools(c);if(!T.length)return "";const all=S.comps.filter(k=>inCtry(c,k)).length;
+  return `<div class="ct-bar" role="group" aria-label="Herramienta"><span class="ct-bl">Herramienta</span><button data-act="compApp" data-v="" aria-pressed="${!S.compApp}">Todas · ${all}</button>${T.map(t=>`<button data-act="compApp" data-v="${esc(t.a)}" aria-pressed="${S.compApp===t.a}">${esc(t.a)} · ${t.L.length}</button>`).join("")}</div>`}
+A.ctGo=b=>{S.compApp=b.dataset.a||"";S.compTab=b.dataset.v;render();setTimeout(()=>document.querySelector("main .greet")?.scrollIntoView({behavior:"smooth",block:"start"}),40)};
 viewComp=function(c){
   const t=(S.compTab&&S.compTab!=="inv")?S.compTab:"sum";const up=S.comps.length?Math.max(...S.comps.map(k=>k.updatedAt||0)):0;
-  const tabs=`<div class="mk-tabs" role="tablist" aria-label="Secciones de competencia">${[["sum","Resumen"],["map","Posicionamiento"],["bench","Quién ofrece qué"],["ads","Anuncios"],["cards","Fichas"]].map(([k,l])=>`<button role="tab" data-act="compTab" data-v="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>`;
+  const tabs=`<nav class="mk-tabs ct-tabs" role="tablist" aria-label="Secciones de competencia">${[["sum","Resumen"],["ads","Pauta"],["bench","Benchmarking"],["map","Posicionamiento"],["cards","Fichas"]].map(([k,l])=>`<button role="tab" data-act="compTab" data-v="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</nav>`;
   const head=`<section class="greet"><div class="hello"><h1>Competencia</h1><p class="sub">Quién compite con ${esc(c.name)} en ${esc(ctryName(c))}, en qué te gana y dónde está tu oportunidad${up?" · actualizado el "+esc(fmtTs(up)):""}.</p></div>
    ${S.comps.length?`<div class="kpi"><span class="lbl">Competidores</span><span class="num">${S.comps.filter(k=>inCtry(c,k)).length}</span></div>`:""}
    <div class="row">${S.canWrite?`<button class="btn lg" data-act="compRes" aria-expanded="${!!S.compRes}">${ic("spark")} ${S.compRes?"Cerrar investigación":"Actualizar investigación"}</button><button class="btn ink lg" data-act="toggleComp">${ic("plus")} Agregar competidor</button>`:""}</div></section>
-   ${S.showNewComp?compForm():""}${S.compRes?`<div class="cl-res mk-fade">${researchView(c)}</div>`:""}${nightCompPanel(c)}${tabs}`;
-  const body=t==="sum"?compSumMk(c):t==="ads"?compAppBar()+compAdsView(S.compSum||{},c):t==="map"?compMapView(S.compSum||{},c):t==="bench"?compAppBar()+benchPpx(c)+compBenchView(S.compSum||{},c):t==="cards"?compCardsMk(c):"";
+   ${tabs}${S.showNewComp?compForm():""}${S.compRes?`<div class="cl-res mk-fade">${researchView(c)}</div>`:""}`;
+  const tb=toolBar(c);
+  const body=t==="sum"?compSumMk(c,toolSum(c))+nightCompPanel(c):t==="ads"?tb+compAdsView(S.compSum||{},c):t==="map"?compMapView(S.compSum||{},c):t==="bench"?tb+benchPpx(c)+compBenchView(S.compSum||{},c):t==="cards"?compCardsMk(c):"";
   return head+body};
 A.compRes=()=>{S.compRes=!S.compRes;render();if(S.compRes)setTimeout(()=>document.querySelector(".cl-res")?.scrollIntoView({behavior:"smooth",block:"start"}),40)};
 
@@ -382,6 +406,40 @@ function compCardsMk(c){
    <p class="hint"><b>Directa:</b> ofrece lo mismo al mismo cliente. <b>Indirecta:</b> otra forma de resolver la misma necesidad. Ordenadas de mayor a menor amenaza.</p></div>
    ${compAppBar()}<div class="cl-grid">${L.map(card).join("")}</div>`}
 
+
+document.head.insertAdjacentHTML("beforeend",`<style id="ct-css">
+.ct-tabs{position:sticky;top:8px;z-index:5;margin:4px 0 18px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.ct-tabs button{font-size:14px;padding:9px 18px}
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ct-card{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s,box-shadow .25s}
+.ct-card:hover{transform:translateY(-2px)}
+.ct-card.on{border-color:var(--bc);box-shadow:0 0 0 3px color-mix(in srgb,var(--bc) 22%,transparent),var(--shadow)}
+.ct-n{font-weight:700;font-size:15px}
+.ct-logos{display:flex;align-items:center;gap:6px;min-height:28px}
+.ct-logos em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}
+.ct-st{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted)}
+.ct-st b{color:var(--fg);font-size:14px;margin-right:3px}
+.ct-st span{display:inline-flex;align-items:center;gap:4px}
+.ct-st i{width:7px;height:7px;border-radius:50%;background:var(--line);display:inline-block}
+.ct-st .pa i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.ct-det{margin-top:14px;padding:18px 20px}
+.ct-dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ct-dh h3{margin:0 0 2px;font-size:18px}.ct-dh .s{color:var(--muted);font-size:13px}
+.ct-go{display:flex;gap:8px;flex-wrap:wrap}
+.ct-list{display:flex;flex-direction:column}
+.ct-row{display:grid;grid-template-columns:minmax(170px,220px) 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ct-who{display:flex;align-items:center;gap:10px;min-width:0}.ct-who>span{display:flex;flex-direction:column;min-width:0}
+.ct-who b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct-who small{color:var(--muted);font-size:12px}
+.ct-doing{font-size:13.5px;line-height:1.45}.ct-doing em{font-style:normal;font-weight:600;color:var(--muted)}
+.ct-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ct-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--tc,var(--muted));white-space:nowrap}
+.ct-pill i{width:7px;height:7px;border-radius:50%;background:var(--ok)}.ct-pill.pa{color:var(--ok)}
+.ct-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px}
+.ct-bl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:4px}
+.ct-bar button{border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer}
+.ct-bar button[aria-pressed="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+@media(max-width:720px){.ct-row{grid-template-columns:1fr}.ct-tags{justify-content:flex-start}.ct-tabs{overflow-x:auto;flex-wrap:nowrap}}
+</style>`);
 document.head.insertAdjacentHTML("beforeend",`<style id="mk-sum-css">
 .mk-sum{gap:30px}
 .mk-blk{display:flex;flex-direction:column;gap:14px}
