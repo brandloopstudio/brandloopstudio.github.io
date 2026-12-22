@@ -1,0 +1,223 @@
+// Brandloop · Control de la directora (app «Brandloop Control» en el celular de Luisa).
+// Junta en un solo lugar lo que necesita su atención y le manda avisos al teléfono (Web Push):
+//   1) estado de las 4 IA (Claude, ChatGPT, Gemini, Perplexity) que deja el chequeo nocturno en nightly/alerts;
+//   2) emergencias de escucha social: menciones negativas o de riesgo y alertas de crisis (clients/<cid>/docs/escucha, cifrado);
+//   3) posts por subir: la parrilla de cada marca (clients/<cid>/posts, cifrada) y la cola de publicación (office/<cid>/queue);
+//   4) comentarios dentro de la app: cambios que piden en los posts (changeLog del post).
+// Solo la dirección (members.role = admin) la puede leer. Los avisos internos nunca van a pantallas de clientes.
+// Modos: panel · vapid · suscribir · quitar · probar · leer (con sesión de la directora) · revisar (reloj del servidor, x-agent-key).
+// No cambia mediciones ni otros relojes: solo lee y avisa. Guarda su estado en control/* (solo administración puede leerlo).
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { enviar, nuevaVapid, type Sub, type Vapid } from "./webpush.ts";
+
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const AGENT_KEY = Deno.env.get("AGENT_KEY") || "";
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-agent-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+const err = (code: string, message = "", s = 200) => json({ error: { code, message } }, s);
+const parentOf = (p: string) => p.split("/").slice(0, -1).join("/");
+const te = new TextEncoder(), td = new TextDecoder();
+const ub64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const gt = () => new Date(Date.now() - 6 * 3600e3);                     // hora de Guatemala (UTC-6, sin horario de verano)
+const dia = (d: Date) => d.toISOString().slice(0, 10);
+const masDias = (n: number) => dia(new Date(gt().getTime() + n * 864e5));
+const IAS = ["Claude", "ChatGPT", "Gemini", "Perplexity"];
+
+async function getDoc(path: string) { const { data } = await db.from("docs").select("data").eq("path", path).maybeSingle(); return data ? data.data : null; }
+async function put(path: string, data: unknown) { const { error } = await db.from("docs").upsert({ path, parent: parentOf(path), data, updated_at: new Date().toISOString() }); if (error) throw new Error(error.message); }
+async function del(path: string) { await db.from("docs").delete().eq("path", path); }
+async function lista(parent: string) { const out: { path: string; data: any }[] = []; for (let f = 0; ; f += 1000) { const { data } = await db.from("docs").select("path,data").eq("parent", parent).range(f, f + 999); out.push(...(data || [])); if (!data || data.length < 1000) break; } return out; }
+
+// ---------- llaves de las marcas (las mismas que usan los agentes) ----------
+let PRIV: CryptoKey | null = null; const KEYS: Record<string, CryptoKey | null> = {}; let AK: any = null;
+async function brandKey(cid: string) {
+  if (cid in KEYS) return KEYS[cid];
+  if (!PRIV) { const { data } = await db.from("bl_agent_secret").select("data").eq("id", "rsa").maybeSingle(); const jwk = data?.data?.priv; if (!jwk) return (KEYS[cid] = null); PRIV = await crypto.subtle.importKey("jwk", jwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]); }
+  if (!AK) AK = (await getDoc("vault/agentkeys")) || {};
+  const w = AK[cid]?.w; if (!w) return (KEYS[cid] = null);
+  try { const raw = new Uint8Array(await crypto.subtle.decrypt({ name: "RSA-OAEP" }, PRIV!, ub64(w))); return (KEYS[cid] = await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"])); } catch (_) { return (KEYS[cid] = null); }
+}
+async function dec(k: CryptoKey, s: string, aad: string) { const u = ub64(s); return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: te.encode(aad) }, k, u.slice(12)))); }
+async function abrir(cid: string, row: any, aad: string) { if (!row) return null; if (!row.e) return row; const k = await brandKey(cid); if (!k) return null; try { return await dec(k, row.e, aad); } catch (_) { return null; } }
+
+// ---------- quién llama ----------
+async function directora(req: Request) {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); if (!jwt) return null;
+  const { data } = await db.auth.getUser(jwt); if (!data?.user) return null;
+  const { data: m } = await db.from("members").select("uname,name,role,disabled").eq("uid", data.user.id).maybeSingle();
+  return m && !m.disabled && m.role === "admin" ? { ...m, uid: data.user.id } : null;
+}
+
+// ---------- datos ----------
+async function marcas() {
+  const filas = await lista("clients");
+  const pausas = Object.fromEntries((await lista("pauses")).map((r) => [r.path.split("/")[1], r.data?.paused === true]));
+  const altas = new Set((await lista("alta")).filter((r) => r.data?.revision === true).map((r) => r.path.split("/")[1]));
+  return filas.map((r) => { const id = r.path.split("/")[1], d = r.data || {}; return { id, name: String(d.name || id), color: String(d.color || "#ff7a1a"), logo: String(d.logoOnDark || ""), pausa: !!pausas[id], alta: altas.has(id) }; })
+    .sort((a, z) => a.name.localeCompare(z.name, "es"));
+}
+
+async function estadoIA() {
+  const al = (await getDoc("nightly/alerts")) || {};
+  const hoy = gt(), dias: string[] = []; for (let i = 13; i >= 0; i--) dias.push(dia(new Date(hoy.getTime() - i * 864e5)));
+  const hist: Record<string, any> = {};
+  for (const r of ((await db.from("docs").select("path,data").like("path", "nightly/%/saldo-_sistema-web").order("path", { ascending: false }).limit(20)).data || []))
+    hist[r.path.split("/")[1]] = r.data?.out || {};
+  const gasto: Record<string, number> = {};
+  for (const r of ((await db.from("docs").select("path,data").gte("path", `nightly/${dias[7]}`).like("path", "nightly/%/geo-%")).data || [])) { const e = String(r.data?.engine || ""); if (e) gasto[e] = Math.round(((gasto[e] || 0) + (Number(r.data?.est) || 0)) * 100) / 100; }
+  return {
+    revisado: Number(al.checked) || 0,
+    ias: IAS.map((n) => {
+      const p = (al.providers || {})[n] || {}, ok = p.ok !== false && !!p.at;
+      // desde cuándo falla: primer día seguido con error en el chequeo nocturno
+      let desde = ""; for (let i = dias.length - 1; i >= 0; i--) { const o = hist[dias[i]]?.[n]; if (o === undefined) continue; if (o === "ok") break; desde = dias[i]; }
+      const cod = String(p.msg || "").match(/\b(4\d\d|5\d\d)\b/)?.[1] || (typeof hist[dias[dias.length - 1]]?.[n] === "number" ? String(hist[dias[dias.length - 1]][n]) : "");
+      const por = !ok ? (p.why === "saldo" || cod === "402" || cod === "429" ? "saldo" : cod === "401" || cod === "403" ? "llave" : cod === "404" ? "modelo" : "error") : "";
+      return { id: n, ok, por, cod, desde: ok ? "" : desde, at: Number(p.at) || 0, gasto7: gasto[n] || 0, dias: dias.map((d) => { const o = hist[d]?.[n]; return o === undefined ? null : o === "ok"; }) };
+    }),
+    dias,
+  };
+}
+
+const CANAL: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", x: "X", linkedin: "LinkedIn", youtube: "YouTube", prensa: "prensa", blog: "un blog" };
+const canal = (c: unknown) => CANAL[String(c || "").toLowerCase()] || String(c || "");
+const NIVEL: Record<string, string> = { crisis: "Posible crisis", atencion: "Pide atención", pico: "Pico de menciones", seguimiento: "Para seguir de cerca" };
+async function escucha(ms: any[]) {
+  const out: any[] = [], resp: any[] = [], corte = masDias(-30);
+  for (const m of ms) {
+    if (m.pausa || m.alta) continue;
+    const row = await getDoc(`clients/${m.id}/docs/escucha`); const d = await abrir(m.id, row, `clients/${m.id}/docs`); if (!d) continue;
+    const ok = ((await getDoc(`clients/${m.id}/docs/escresp`)) || {}).ok || {};
+    for (const a of (d.alertas || [])) if (a && (a.nivel === "crisis" || a.nivel === "atencion"))
+      out.push({ id: `a-${m.id}-${a.id}-${String(a.ventana || "").slice(-10)}`, tipo: "alerta", cid: m.id, nivel: a.nivel, titulo: `${NIVEL[a.nivel]}${a.pais ? " en " + a.pais : ""}`,
+        texto: `${a.menciones_ventana} menciones en 7 días (${a.por_dia_ventana} al día; antes ${a.por_dia_base}). ${a.pct_negativas} % negativas${a.temas?.length ? ". Temas: " + a.temas.join("; ") : ""}.`, fecha: String(a.ventana || "").slice(-10), riesgo: a.nivel === "crisis" ? "alto" : "medio" });
+    for (const x of (d.menciones || [])) {
+      if (!x || String(x.fecha || "") < corte) continue; const c = x.c || {};
+      const grave = c.riesgo === "alto" || (c.sentimiento === "negativo" && (c.riesgo === "medio" || x.origen === "propio"));
+      if (grave) out.push({ id: `m-${m.id}-${x.id}`, tipo: "mencion", cid: m.id, riesgo: c.riesgo || "medio", sentimiento: c.sentimiento || "", propio: x.origen === "propio",
+        titulo: x.origen === "propio" ? `Comentario ${c.sentimiento === "negativo" ? "negativo" : "delicado"} en ${canal(x.canal) || "redes"}` : `Mención ${c.sentimiento === "negativo" ? "negativa" : "delicada"} en ${x.medio || canal(x.canal) || "la web"}`,
+        texto: String(c.resumen || x.titulo || x.texto || "").slice(0, 300), cita: String(x.texto || "").slice(0, 280), fecha: String(x.fecha || ""), url: /^https:\/\//.test(String(x.url || "")) ? String(x.url) : "", canal: String(x.canal || ""), asunto: String(c.asunto || "") });
+      if (x.origen === "propio" && c.responder && !ok[x.id] && String(x.fecha || "") >= masDias(-7)) resp.push({ cid: m.id });
+    }
+  }
+  out.sort((a, z) => (z.riesgo === "alto" ? 1 : 0) - (a.riesgo === "alto" ? 1 : 0) || z.fecha.localeCompare(a.fecha));
+  return { emergencias: out, porResponder: resp.length };
+}
+
+const PUB = new Set(["published", "publicado"]);
+async function posts(ms: any[], miembros: Record<string, any>) {
+  const hoy = masDias(0), hasta = masDias(14), atras = masDias(-7), corteCom = Date.now() - 30 * 864e5;
+  const subir: any[] = [], coms: any[] = [];
+  for (const m of ms) {
+    if (m.pausa) continue;
+    for (const r of await lista(`clients/${m.id}/posts`)) {
+      const p = await abrir(m.id, r.data, `clients/${m.id}/posts`); if (!p) continue;
+      const id = r.path.split("/").pop()!, f = String(p.date || "").slice(0, 10), st = String(p.status || "draft");
+      const redes = Array.isArray(p.networks) ? p.networks : p.network ? [p.network] : [];
+      if (/^\d{4}-\d\d-\d\d$/.test(f) && f >= atras && f <= hasta && !PUB.has(st))
+        subir.push({ id: `p-${m.id}-${id}`, cid: m.id, titulo: String(p.title || "Post sin título").slice(0, 120), fecha: f, hora: String(p.time || "").slice(0, 5), estado: st, redes: redes.map(String).slice(0, 5), atrasado: f < hoy });
+      for (const h of (Array.isArray(p.changeLog) ? p.changeLog : [])) {
+        if (!h || !(Number(h.at) > corteCom)) continue; const who = miembros[String(h.by || "")];
+        coms.push({ id: `c-${m.id}-${id}-${h.at}`, cid: m.id, post: String(p.title || "Post sin título").slice(0, 120), texto: String(h.txt || "").slice(0, 600), at: Number(h.at), quien: who ? (who.role === "admin" ? "Tú" : who.name || who.uname) : "Alguien del equipo", deCliente: !!who && who.role !== "admin", estado: st });
+      }
+    }
+    // cola de publicación automática (sin cifrar): lo que quedó listo o falló hace poco
+    for (const r of await lista(`office/${m.id}/queue`)) {
+      const q = r.data || {}, f = String(q.date || ""); if (!f || f < atras || f > hasta) continue;
+      if (q.state === "failed" || q.state === "ready" || q.state === "hold")
+        subir.push({ id: `q-${m.id}-${r.path.split("/").pop()}`, cid: m.id, titulo: String(q.title || "Post de la cola").slice(0, 120), fecha: f, hora: String(q.time || "").slice(0, 5), estado: q.state === "failed" ? "fallo" : q.state === "hold" ? "en_pausa" : "programado", redes: (q.nets || []).map(String).slice(0, 5), atrasado: f < hoy, cola: true, nota: q.state === "failed" ? String(q.err || "No se publicó solo.").slice(0, 160) : "" });
+    }
+  }
+  // si un post está en la cola y en la parrilla, queda el de la cola (dice si se publica solo)
+  const enCola = new Set(subir.filter((x) => x.cola).map((x) => x.id.replace(/^q-/, "p-")));
+  const s = subir.filter((x) => x.cola || !enCola.has(x.id)).sort((a, z) => a.fecha.localeCompare(z.fecha) || a.hora.localeCompare(z.hora));
+  coms.sort((a, z) => z.at - a.at);
+  return { subir: s, comentarios: coms.slice(0, 60) };
+}
+
+async function panel() {
+  const ms = await marcas();
+  const miembros = Object.fromEntries(((await db.from("members").select("uid,uname,name,role")).data || []).filter((x: any) => x.uid).map((x: any) => [x.uid, x]));
+  const [ia, esc, ps] = await Promise.all([estadoIA(), escucha(ms), posts(ms, miembros)]);
+  const leidas = (await getDoc("control/leidas")) || {}, est = (await getDoc("control/estado")) || {};
+  return { at: Date.now(), hoy: masDias(0), marcas: ms.map(({ id, name, color, logo }) => ({ id, name, color, logo })), ia, ...esc, ...ps, leidas, avisos: { ultima: est.ultima || 0, telefonos: (await lista("control/push")).length } };
+}
+
+// ---------- avisos al teléfono ----------
+async function vapid(): Promise<Vapid> {
+  const { data } = await db.from("bl_agent_secret").select("data").eq("id", "vapid").maybeSingle();
+  if (data?.data?.jwk && data?.data?.pub) return data.data as Vapid;
+  const v = await nuevaVapid(); await db.from("bl_agent_secret").upsert({ id: "vapid", data: v }); return v;
+}
+const hash = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(s)))].slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
+async function avisar(msgs: { title: string; body: string; tag: string; url?: string; urg?: "high" | "normal" }[]) {
+  if (!msgs.length) return { enviados: 0, subs: 0 };
+  const v = await vapid(), subs = await lista("control/push"); let n = 0;
+  for (const s of subs) for (const m of msgs) {
+    try { const st = await enviar(v, s.data.sub as Sub, { title: m.title, body: m.body, tag: m.tag, url: m.url || "./" }, { urgencia: m.urg || "normal", tema: m.tag, ttl: m.urg === "high" ? 86400 : 43200 });
+      if (st === 404 || st === 410) { await del(s.path); break; } if (st < 300) n++; } catch (_) { /* un teléfono que falla no frena a los demás */ }
+  }
+  return { enviados: n, subs: subs.length };
+}
+
+async function revisar() {
+  const est: any = (await getDoc("control/estado")) || {};
+  const visto: Record<string, number> = est.visto || {}, primera = !est.base, ahora = Date.now(), h = gt().getUTCHours(), hoy = masDias(0);
+  const msgs: any[] = [], ms = await marcas(), nombre = (cid: string) => ms.find((m) => m.id === cid)?.name || cid;
+  // sin teléfonos conectados no se gasta ningún aviso: solo se anota lo que ya existe para no mandarlo todo de golpe después
+  const nSubs = (await lista("control/push")).length;
+  // 1) IA sin saldo o con error: se avisa una vez por caída, de 7 AM a 10 PM (lo que pasa de noche llega a las 7)
+  const ia = await estadoIA();
+  for (const x of ia.ias) {
+    const k = `ia-${x.id}-${x.desde || "hoy"}`;
+    if (!x.ok && !visto[k] && nSubs && h >= 7 && h < 22) { visto[k] = ahora; msgs.push({ title: x.por === "saldo" ? `${x.id} se quedó sin saldo` : `${x.id} no está respondiendo`, body: x.por === "saldo" ? "Recárgala cuando puedas. Mientras, la medición de esa IA se hace a mano." : `Error ${x.cod || ""} en el chequeo de la noche. Revisa la llave o el modelo.`.replace("  ", " "), tag: `ia-${x.id}`, url: "./#ia" }); }
+    if (x.ok) for (const kk of Object.keys(visto)) if (kk.startsWith(`ia-${x.id}-`)) { delete visto[kk]; if (!primera && nSubs) msgs.push({ title: `${x.id} volvió a funcionar`, body: "Ya responde en el chequeo de Brandloop.", tag: `ia-${x.id}`, url: "./#ia" }); }
+  }
+  // 2) emergencias de escucha: cualquier hora
+  const esc = await escucha(ms);
+  for (const e of esc.emergencias) {
+    if (visto[e.id]) continue; visto[e.id] = ahora; if (primera) continue;
+    msgs.push({ title: `${nombre(e.cid)}: ${e.titulo}`, body: (e.texto || "Ábrelo para ver el detalle.").slice(0, 140), tag: e.id.slice(0, 32), url: "./#alertas", urg: e.riesgo === "alto" ? "high" : "normal" });
+  }
+  // 3) comentarios dentro de la app (cambios pedidos en posts)
+  const miembros = Object.fromEntries(((await db.from("members").select("uid,uname,name,role")).data || []).filter((x: any) => x.uid).map((x: any) => [x.uid, x]));
+  const ps = await posts(ms, miembros);
+  for (const c of ps.comentarios) { if (visto[c.id]) continue; visto[c.id] = ahora; if (primera || c.quien === "Tú") continue; msgs.push({ title: `${nombre(c.cid)} pidió cambios en un post`, body: `«${c.post}»: ${c.texto}`.slice(0, 140), tag: c.id.slice(0, 32), url: "./#comentarios" }); }
+  // 4) recordatorio diario de posts a las 8 AM
+  if (nSubs && h >= 8 && est.recordatorio !== hoy) {
+    est.recordatorio = hoy;
+    const deHoy = ps.subir.filter((x) => x.fecha === hoy), atr = ps.subir.filter((x) => x.atrasado);
+    if (deHoy.length || atr.length) {
+      const por = Object.entries(deHoy.reduce((o: any, x) => ((o[nombre(x.cid)] = (o[nombre(x.cid)] || 0) + 1), o), {})).map(([k, v]) => `${k} ${v}`).join(", ");
+      msgs.push({ title: deHoy.length ? `Hoy toca subir ${deHoy.length} ${deHoy.length === 1 ? "post" : "posts"}` : `${atr.length} ${atr.length === 1 ? "post quedó" : "posts quedaron"} sin subir`, body: deHoy.length ? `${por}.${atr.length ? ` Y ${atr.length} ${atr.length === 1 ? "atrasado" : "atrasados"}.` : ""}` : "Son de esta semana. Ábrelos para cambiar la fecha o subirlos.", tag: "posts-hoy", url: "./#posts" });
+    }
+  }
+  // limpieza: lo visto se guarda 60 días
+  for (const [k, t] of Object.entries(visto)) if (ahora - t > 60 * 864e5 && !k.startsWith("ia-")) delete visto[k];
+  const r = await avisar(msgs.slice(0, 8));
+  // resumen sin contenido de clientes, para saber que el reloj ve todo bien
+  const diag = { marcas: ms.length, sinLlave: ms.filter((m) => m.id in KEYS && !KEYS[m.id]).map((m) => m.id), emergencias: esc.emergencias.length, subir: ps.subir.length, comentarios: ps.comentarios.length, ia: Object.fromEntries(ia.ias.map((x) => [x.id, x.ok ? "ok" : x.por])) };
+  await put("control/estado", { ...est, base: true, visto, ultima: ahora, ultimaEnviados: r.enviados, diag });
+  return { ok: true, avisos: msgs.length, ...r, primera };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    const u = new URL(req.url), body = await req.json().catch(() => ({})), mode = String(body.mode || u.searchParams.get("mode") || "panel");
+    const reloj = !!AGENT_KEY && req.headers.get("x-agent-key") === AGENT_KEY; // reloj del servidor (pg_cron)
+    if (mode === "revisar") { if (!reloj) return err("forbidden", "", 403); return json(await revisar()); }
+    const yo = await directora(req); if (!yo) return err("forbidden", "Este panel es solo para la dirección de Brandloop.", 403);
+    if (mode === "panel") return json(await panel());
+    if (mode === "vapid") return json({ pub: (await vapid()).pub });
+    if (mode === "suscribir") {
+      const s = body.sub; if (!s || !/^https:\/\//.test(String(s.endpoint || "")) || !s.keys?.p256dh || !s.keys?.auth) return err("bad_request", "Suscripción no válida.");
+      await put(`control/push/${await hash(s.endpoint)}`, { sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, uid: yo.uid, equipo: String(body.equipo || "").slice(0, 60), at: Date.now() });
+      return json({ ok: true });
+    }
+    if (mode === "quitar") { if (body.endpoint) await del(`control/push/${await hash(String(body.endpoint))}`); return json({ ok: true }); }
+    if (mode === "probar") return json(await avisar([{ title: "Brandloop Control", body: "Listo: así te van a llegar los avisos.", tag: "prueba", url: "./" }]));
+    if (mode === "leer") { const l: Record<string, number> = { ...((await getDoc("control/leidas")) || {}) }; for (const id of (Array.isArray(body.ids) ? body.ids : []).slice(0, 200)) l[String(id).slice(0, 120)] = Date.now(); for (const [k, t] of Object.entries(l)) if (Date.now() - t > 90 * 864e5) delete l[k]; await put("control/leidas", l); return json({ ok: true }); }
+    return err("bad_request", "Modo desconocido.");
+  } catch (e) { return err("error", String((e as Error).message).slice(0, 200), 500); }
+});
