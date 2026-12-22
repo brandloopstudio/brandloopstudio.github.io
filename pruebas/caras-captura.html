@@ -4,7 +4,7 @@ const src=await (await fetch('https://raw.githubusercontent.com/brandloopstudio/
 const a=src.indexOf('const FP='),b=src.indexOf('const RF=');
 const FACES=new Function(src.slice(a,b)+';return FACES')();
 const list=FACES.map((f,i)=>[f,i]).filter(([f])=>mode==="p"?f[3]<1:f[3]>=1);
-const per=mode==="p"?5:3,w=mode==="p"?370:620;const pick=list.slice(+set*per,+set*per+per);
+const per=mode==="p"?3:2,w=mode==="p"?460:700;const pick=list.slice(+set*per,+set*per+per);
 let ok=0;pick.forEach(([f,i],j)=>{const im=new Image();im.onload=()=>{ok++;document.getElementById('n').textContent=ok+"/"+pick.length+" "+pick.map(x=>x[1]).join(",")};im.src=f[2];im.style.left=(10+j*(w+16))+"px";im.style.top="10px";im.style.width=w+"px";document.body.appendChild(im)});
 document.getElementById('n').textContent="0/"+pick.length+" "+pick.map(x=>x[1]).join(",");
 </script></body></html>
