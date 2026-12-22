@@ -274,8 +274,8 @@ function viewMystery(c){myCSS();myLoad();setTimeout(myMount,0);const d=MY.cid===
   const on=K.find(x=>x.id===S.myK)||K[0],n=K.length;
   const cnt=f=>K.filter(f).length;
   const avg=Math.round(K.reduce((a,x)=>a+(x.score||0),0)/n);const best=[...K].sort((a,b)=>(b.score||0)-(a.score||0))[0];
-  const hero=`<section class="my-sc my-hero" aria-hidden="true">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}</section>
-   <section class="my-sum">${ring(avg)}<div><span class="my-k">Mystery Shopper · revisión del ${E(fmtD(d.date))}</span><h1>Entramos como cliente a ${n} ${n===1?"competidor":"competidores"} de ${E(c.name)}</h1>
+  /* Lu, 22 dic 2:46 PM: la escena del busto va solo en la carga al entrar; la página empieza con el resumen */
+  const hero=`<section class="my-sum">${ring(avg)}<div><span class="my-k">Mystery Shopper · revisión del ${E(fmtD(d.date))}</span><h1>Entramos como cliente a ${n} ${n===1?"competidor":"competidores"} de ${E(c.name)}</h1>
     <div class="my-st"><div><span>Muestran precios</span><b>${cnt(x=>x.price&&x.price.shown==="si")} de ${n}</b></div><div><span>Ofrecen demo</span><b>${cnt(x=>x.demo&&x.demo.has==="si")} de ${n}</b></div><div><span>Mejor experiencia</span><b>${E(best.name)}</b></div><div><span>Próxima revisión</span><b>${E(nextRun())}</b></div></div></div></section>`;
   /* cuadro: lo que encuentra un cliente en cada uno, de un vistazo */
   const tbl=`<section class="my-sec"><div class="my-sh"><h2>Lo que encuentra un cliente en cada uno</h2><p>Toca un competidor para ver su revisión completa.</p></div>
