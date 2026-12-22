@@ -102,12 +102,12 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 /* escena del pin: silueta a contraluz, niebla, rayos, polvo que flota y grano */
 .my-sc{position:relative;overflow:hidden;isolation:isolate;background:#151515;perspective:900px}
 .my-sc .fog{position:absolute;inset:-10%;background:radial-gradient(38% 46% at 54% 44%,#fafafa 0%,#cfcfcf 16%,#8d8d8d 38%,#3b3b3b 66%,#141414 100%);animation:myBreath 7s ease-in-out infinite}
-.my-sc .rays{position:absolute;left:54%;top:42%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.10) 0 4deg,transparent 4deg 13deg);-webkit-mask:radial-gradient(closest-side,#000 8%,transparent 70%);mask:radial-gradient(closest-side,#000 8%,transparent 70%);animation:myRays 60s linear infinite;mix-blend-mode:screen}
+.my-sc .rays{position:absolute;left:54%;top:42%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.045) 0 5deg,transparent 5deg 17deg);-webkit-mask:radial-gradient(closest-side,#000 4%,transparent 52%);mask:radial-gradient(closest-side,#000 4%,transparent 52%);filter:blur(6px);animation:myRays 90s linear infinite;mix-blend-mode:screen}
 .my-sc .grain{position:absolute;inset:0;opacity:.28;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:myGrain .5s steps(4) infinite}
 .my-sc .vig{position:absolute;inset:0;background:radial-gradient(80% 90% at 54% 45%,transparent 45%,rgba(0,0,0,.55) 100%);pointer-events:none}
-.my-man{position:absolute;left:54%;bottom:-2%;width:min(46%,360px);transform:translateX(-50%);transform-style:preserve-3d}
+.my-man{position:absolute;left:54%;bottom:-2%;width:min(34%,300px);transform:translateX(-50%);transform-style:preserve-3d}
 .my-man .body{display:block;width:100%;height:auto;filter:drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 14px rgba(255,255,255,.35))}
-.my-head{position:absolute;left:50%;top:-2%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d;animation:myTurn 9s cubic-bezier(.45,0,.55,1) infinite}
+.my-head{position:absolute;left:50%;bottom:91%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d;animation:myTurn 9s cubic-bezier(.45,0,.55,1) infinite}
 .my-head svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 0 12px rgba(255,255,255,.4))}
 .my-head .q{position:absolute;left:30%;top:22%;width:42%;transform:translateZ(18px);font:700 clamp(40px,7vw,86px)/1 Georgia,"Times New Roman",serif;color:#fff;text-align:center;text-shadow:0 0 6px #fff,0 0 18px #fff,0 0 42px rgba(255,255,255,.85),0 0 80px rgba(255,255,255,.55);animation:myQ 3.2s ease-in-out infinite}
 .my-dust{position:absolute;width:5px;height:9px;border-radius:50%;background:#fff;filter:blur(.6px);opacity:0;box-shadow:0 0 8px rgba(255,255,255,.8);animation:myDust 11s linear infinite}
@@ -162,7 +162,7 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 /* carga al entrar a la sección: la misma escena a pantalla completa (en lugar del cubo) */
 .myl{position:fixed;inset:0;z-index:410;opacity:0;transition:opacity .3s ease;cursor:pointer}.myl.on{opacity:1}.myl.off{opacity:0;transition-duration:.35s}
 .myl .tx{position:absolute;left:0;right:0;bottom:9vh;z-index:3;text-align:center;color:rgba(255,255,255,.7);font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif}.myl .tx b{display:block;margin-top:6px;font-size:22px;font-weight:600;color:#fff}
-@media (max-width:900px){.my-hero{min-height:520px}.my-hero .ov{grid-template-columns:1fr;background:linear-gradient(0deg,rgba(12,12,12,.9) 0%,rgba(12,12,12,.6) 55%,transparent 80%)}.my-man{left:50%;width:62%;bottom:auto;top:4%}.my-det,.my-g2{grid-template-columns:1fr}.my-ring{width:120px;height:120px}}
+@media (max-width:900px){.my-hero{min-height:520px}.my-hero .ov{grid-template-columns:1fr;background:linear-gradient(0deg,rgba(12,12,12,.9) 0%,rgba(12,12,12,.6) 55%,transparent 80%)}.my-man{left:50%;width:46%;bottom:auto;top:30%}.my-det,.my-g2{grid-template-columns:1fr}.my-ring{width:120px;height:120px}}
 @media (prefers-reduced-motion:reduce){.my-sc *{animation:none!important}}`;document.head.appendChild(st)}
 /* la escena: cuerpo fijo + cabeza que gira en 3D con el signo encendido en la cara */
 function myScene(cls){const D=[[16,62,0],[24,30,3.1],[72,24,5.6],[80,58,1.8],[38,74,7.4],[62,82,4.2],[88,38,8.8]];
