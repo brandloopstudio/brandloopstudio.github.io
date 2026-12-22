@@ -25,6 +25,10 @@ const WINDSOR_KEY = Deno.env.get("WINDSOR_API_KEY") || "";                  // r
 const PRIMERA_DIAS = Number(Deno.env.get("BL_ESCUCHA_PRIMERA_DIAS") || 183);    // la primera vez: seis meses
 const ESPERA_H = Number(Deno.env.get("BL_ESCUCHA_ESPERA_H") || 6);              // una corrida pedida desde la app cada 6 h
 const REDES = (Deno.env.get("BL_ESCUCHA_REDES") || "1") !== "0";
+// Búsqueda principal con Perplexity (política de Lu, 22 dic): revisión rápida diaria y completa cada 15 días
+const P_KEY = Deno.env.get("PERPLEXITY_API_KEY") || "";
+const P_DIA = Deno.env.get("BL_ESCUCHA_PPLX_DIA") || "low", P_COMPLETA = Deno.env.get("BL_ESCUCHA_PPLX_COMPLETA") || "medium";
+const COMPLETA_DIAS = Number(Deno.env.get("BL_ESCUCHA_COMPLETA_DIAS") || 15);
 const G = "https://graph.facebook.com/v21.0";
 const MAX_RIVALES = 5, MAX_PROPIOS = 300;
 const PRICE: Record<string, number> = { x_in: 0.1, x_out: 0.5, r_in: 2, r_out: 10, search: 0.01, ...JSON.parse(Deno.env.get("BL_PRICES") || "{}") };
@@ -127,7 +131,7 @@ const unx = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g,
 const tag = (it: string, t: string) => { const m = it.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? unx(m[1]) : ""; };
 // conteos de la corrida (sin textos ni autores): se guardan en escucha/<cid> para saber dónde se pierden las menciones
 let DX: any = null;
-const dxNuevo = () => ({ google: { consultas: 0, ok: 0, items: 0, fallos: {} as Record<string, number> }, redes: { items: 0, error: "" }, propios: 0, recogidas: 0, candidatas: 0, nuevas: 0, motivos: {} as Record<string, number> });
+const dxNuevo = () => ({ pplx: { consultas: 0, ok: 0, items: 0, error: "" }, google: { consultas: 0, ok: 0, items: 0, fallos: {} as Record<string, number> }, redes: { items: 0, error: "" }, propios: 0, recogidas: 0, candidatas: 0, nuevas: 0, motivos: {} as Record<string, number> });
 async function noticias(q: string, gl: string) {
   if (DX) DX.google.consultas++;
   let ultimo = "sin respuesta";
@@ -146,8 +150,8 @@ async function noticias(q: string, gl: string) {
       });
     }
     ultimo = r ? "código " + r.status : "sin respuesta";
-    if (r && r.status !== 429 && r.status !== 503) break;
-    await sleep(8000 * (i + 1)); // Google pide bajar el ritmo
+    if ((r && r.status !== 429 && r.status !== 503) || i >= 1) break;
+    await sleep(2500); // Google pide bajar el ritmo: un reintento corto, no más (antes la corrida se pasaba de tiempo)
   }
   if (DX) DX.google.fallos[ultimo] = (DX.google.fallos[ultimo] || 0) + 1;
   return [];
@@ -182,6 +186,59 @@ async function redes(brand: any, desde: string, hasta: string) {
     .map((x: any) => ({ url: String(x.url), fecha: x.fecha, titulo: "", texto: String(x.texto || "").slice(0, 600), medio: String(x.autor || ""), canal: (REDES_DOM.find(([dm]) => norm(x.url).includes(dm)) || [])[1], formato: x.es_comentario ? "comentario" : "publicacion", consulta: "búsqueda pública en redes" }))
     .filter((x: any) => x.canal);
   return { items, cost };
+}
+
+// ---------- 2b) búsqueda web con Perplexity: prensa, premios, gremiales, eventos y redes de terceros ----------
+const P_MEN = { type: "object", additionalProperties: false, required: ["menciones"], properties: { menciones: { type: "array", items: { type: "object", additionalProperties: false,
+  required: ["url", "fecha", "titulo", "medio", "tipo", "texto"],
+  properties: { url: { type: "string" }, fecha: { type: "string" }, titulo: { type: "string" }, medio: { type: "string" }, tipo: { type: "string" }, texto: { type: "string" } } } } } };
+const P_FOCOS: Record<string, string> = {
+  prensa: "Prensa, revistas y medios digitales: noticias, reportajes, entrevistas, columnas, listas y rankings de medios (por ejemplo Forbes, Estrategia & Negocios, Revista Summa, Prensa Libre, República, El Financiero) que nombren a la empresa o a sus directivos hablando de ella.",
+  premios: "Premios, reconocimientos, nominaciones, rankings, eventos, ferias, conferencias, foros y asociaciones gremiales o cámaras del sector en los que la empresa participe, gane o sea nombrada.",
+  redes: "Publicaciones de terceros en redes sociales (LinkedIn de empresas y medios, Facebook, Instagram, X, TikTok, YouTube) que nombren a la empresa. No las cuentas oficiales de la empresa ni perfiles personales.",
+  todo: "Cualquier publicación nueva: prensa, premios, eventos, gremiales, blogs y redes sociales de terceros.",
+};
+function pTexto(d: any) {
+  if (typeof d?.output_text === "string" && d.output_text) return d.output_text;
+  let t = ""; for (const o of d?.output || []) if (o?.type === "message") for (const c of o.content || []) if (c?.text) t += c.text;
+  return t;
+}
+function pFuentes(d: any) {
+  const out: Record<string, string> = {};
+  for (const o of d?.output || []) if (Array.isArray(o?.results)) for (const s of o.results) if (s?.url) out[String(s.url)] = String(s.date || s.last_updated || "");
+  return out;
+}
+const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+async function perplexity(brand: any, foco: string, desde: string, hasta: string, effort: string) {
+  if (DX) DX.pplx.consultas++;
+  const cc = PAIS[normC(brand.countries[0])]?.iso || "";
+  const otros = brand.claves.filter((k: string) => norm(k) !== norm(brand.name));
+  const input = `Empresa: «${brand.name}»${otros.length ? ` (también la llaman ${otros.map((x: string) => `«${x}»`).join(", ")})` : ""}${brand.industry ? `, sector ${brand.industry}` : ""}${brand.website ? `, sitio ${brand.website}` : ""}. Países donde opera: ${brand.countries.join(", ")}.
+Periodo: del ${desde} al ${hasta}.
+Qué buscar: ${P_FOCOS[foco] || P_FOCOS.todo}
+Busca a fondo en la web lo publicado en ese periodo que nombre a esta empresa (no a otra con un nombre parecido). Para cada hallazgo da el enlace exacto de la página, la fecha de publicación que muestra la página (AAAA-MM-DD), el título, el medio o sitio, el tipo (prensa, premio, gremial, evento, red_social, blog u otro) y una o dos frases de la página donde se nombra a la empresa.
+No incluyas páginas del sitio propio de la empresa${brand.website ? ` (${brand.website})` : ""} ni sus perfiles oficiales en redes. Si no ves la fecha, no lo incluyas. Si no encuentras nada, devuelve la lista vacía. No inventes enlaces ni fechas.`;
+  const body = { effort, instructions: "Responde en español. Devuelve solo el objeto JSON con la forma pedida.", input,
+    tools: [{ type: "web_search", ...(cc ? { user_location: { country: cc } } : {}) }],
+    response_format: { type: "json_schema", json_schema: { name: "bl_menciones", schema: P_MEN } } };
+  const r = await fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${P_KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(170000) });
+  const d: any = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Perplexity ${r.status}: ${String(d?.error?.message || d?.detail || "").slice(0, 160)}`);
+  const t = pTexto(d).replace(/<think>[\s\S]*?<\/think>/g, "");
+  let j: any = {}; try { j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch { j = {}; }
+  const fuentes = pFuentes(d), hosts = new Set(Object.keys(fuentes).map(host));
+  const pc = Number(d?.usage?.cost?.total_cost ?? d?.usage?.total_cost);
+  const items = (Array.isArray(j.menciones) ? j.menciones : []).map((x: any) => {
+    const url = String(x?.url || "").trim(), fecha = /^\d{4}-\d{2}-\d{2}/.test(String(x?.fecha || "")) ? String(x.fecha).slice(0, 10) : /^\d{4}-\d{2}-\d{2}/.test(fuentes[url] || "") ? fuentes[url].slice(0, 10) : "";
+    const red = (REDES_DOM.find(([dm]) => norm(url).includes(dm)) || [])[1];
+    const tipo = norm(x?.tipo || "");
+    return { url, fecha, titulo: String(x?.titulo || "").slice(0, 300), texto: String(x?.texto || "").slice(0, 600), medio: String(x?.medio || host(url)),
+      canal: red || (tipo.includes("blog") ? "blog" : "prensa"), formato: red ? "publicacion" : "articulo", tipo, consulta: "búsqueda web (Perplexity)" };
+  })
+    // solo enlaces que Perplexity vio en su búsqueda (o del mismo sitio), para no guardar enlaces inventados
+    .filter((x: any) => /^https?:\/\//.test(x.url) && !/linkedin\.com\/in\//.test(x.url) && (!hosts.size || hosts.has(host(x.url))));
+  if (DX) { DX.pplx.ok++; DX.pplx.items += items.length; }
+  return { items, cost: Number.isFinite(pc) && pc > 0 ? pc : 0.01 };
 }
 
 // ---------- 3) comentarios en las cuentas de la marca (Meta conectado en Brandloop) ----------
@@ -308,15 +365,20 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   const desde = pulso ? dkey(new Date(hoy.getTime() - 3 * 864e5)) : prev?.hasta ? dkey(new Date(Math.min(Date.parse(prev.hasta) - 3 * 864e5, hoy.getTime() - 14 * 864e5))) : dkey(new Date(hoy.getTime() - PRIMERA_DIAS * 864e5));
   let cost = 0; const crudo: any[] = []; DX = dxNuevo();
   // prensa y sitios: la marca sola y con el nombre de cada país; un tramo por mes la primera vez
-  const tr = tramos(new Date(desde + "T00:00:00Z"), new Date(hasta + "T00:00:00Z"));
-  for (const [t0, t1] of tr) for (const clave of b.claves.slice(0, 3)) for (const p of [null, ...b.countries]) {
+  // Google Noticias: una búsqueda por nombre y país para todo el periodo (antes era por mes y la corrida se pasaba de tiempo)
+  const gn = (async () => { for (const clave of b.claves.slice(0, 3)) for (const p of [null, ...b.countries.slice(0, 4)]) {
     const P = p ? PAIS[normC(p)] : null;
-    const q = `"${clave}"${P ? ` "${P.nombre}"` : ""} after:${dkey(t0)} before:${dkey(new Date(t1.getTime() + 864e5))}`;
+    const q = `"${clave}"${P ? ` "${P.nombre}"` : ""} after:${desde} before:${dkey(new Date(Date.parse(hasta) + 864e5))}`;
     crudo.push(...(await noticias(q, P?.iso || "US")).map((x) => ({ ...x, canal: "prensa", formato: "articulo" })));
-    await sleep(1200);
-  }
-  let redesOk = false, redesErr = "";
-  if (!pulso && REDES && A_KEY) { try { const r = await redes(b, desde, hasta); crudo.push(...r.items); cost += r.cost; redesOk = true; DX.redes.items = r.items.length; } catch (e) { redesErr = String((e as Error).message).slice(0, 140); DX.redes.error = redesErr; } }
+    await sleep(700);
+  } })();
+  // Perplexity, en paralelo: la completa busca prensa, premios y gremiales, y redes; la diaria hace una búsqueda corta de todo
+  let pplxErr = "";
+  const px = P_KEY ? Promise.allSettled((pulso ? ["todo"] : ["prensa", "premios", "redes"]).map((f) => perplexity(b, f, desde, hasta, pulso ? P_DIA : P_COMPLETA)))
+    .then((rs) => { for (const r of rs) { if (r.status === "fulfilled") { crudo.push(...r.value.items); cost += r.value.cost; } else pplxErr = String((r.reason as Error)?.message || r.reason).slice(0, 160); } }) : Promise.resolve();
+  await Promise.all([gn, px]); if (DX && pplxErr) DX.pplx.error = pplxErr;
+  let redesOk = !!P_KEY && DX.pplx.ok > 0, redesErr = P_KEY && !DX.pplx.ok ? pplxErr : "";
+  if (!pulso && REDES && A_KEY && !P_KEY) { try { const r = await redes(b, desde, hasta); crudo.push(...r.items); cost += r.cost; redesOk = true; DX.redes.items = r.items.length; } catch (e) { redesErr = String((e as Error).message).slice(0, 140); DX.redes.error = redesErr; } }
   // comentarios en las cuentas de la marca: desde la última corrida (la primera vez, 60 días)
   const pr = await propios(cid, pulso ? desde : prev?.hasta ? desde : dkey(new Date(hoy.getTime() - 60 * 864e5)));
   crudo.push(...pr.items); DX.propios = pr.items.length;
@@ -370,10 +432,10 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   const sv = sov(menciones, competencia, hasta, 30, b.name);
   const s = pulso ? { hallazgos: prev?.hallazgos || [], recomendaciones: prev?.recomendaciones || [], cost: 0 } : await sintesis(b, menciones, sv); cost += s.cost;
   const n = "Búsqueda pública: solo lo que los buscadores muestran con fecha.";
-  const gFallo = DX.google.consultas > 0 && DX.google.ok === 0, gParcial = DX.google.ok > 0 && DX.google.ok < DX.google.consultas;
+  const pOk = DX.pplx.ok > 0, gFallo = DX.google.consultas > 0 && DX.google.ok === 0 && !pOk, gParcial = !pOk && DX.google.ok > 0 && DX.google.ok < DX.google.consultas;
   const gNota = gFallo ? "Google Noticias no respondió esta vez (" + Object.keys(DX.google.fallos).join(", ") + "). No se revisó prensa ni sitios." : gParcial ? `Google Noticias respondió ${DX.google.ok} de ${DX.google.consultas} búsquedas.` : "";
   const cobertura: Record<string, any> = gFallo ? { prensa: { estado: "no_incluido", nota: gNota }, blog: { estado: "no_incluido", nota: gNota } }
-    : { prensa: { estado: gParcial ? "parcial" : "revisado", nota: "Google Noticias por mes y por país" + (gParcial ? ". " + gNota : "") }, blog: { estado: gParcial ? "parcial" : "revisado", nota: "Google Noticias" + (gParcial ? ". " + gNota : "") } };
+    : { prensa: { estado: gParcial ? "parcial" : "revisado", nota: (pOk ? "Búsqueda web en medios, premios y gremiales" + (DX.google.ok ? " y Google Noticias" : "") : "Google Noticias por país") + (gParcial ? ". " + gNota : "") }, blog: { estado: gParcial ? "parcial" : "revisado", nota: pOk ? "Búsqueda web" : "Google Noticias" + (gParcial ? ". " + gNota : "") } };
   const prevCob = prev?.cobertura || {};
   for (const r of ["facebook", "instagram", "tiktok", "x", "linkedin", "youtube"]) {
     const pub = pulso ? (prevCob[r]?.publica || prevCob[r] || { estado: "no_incluido", nota: "" }) : redesOk ? { estado: "parcial", nota: n } : { estado: "no_incluido", nota: redesErr ? "La búsqueda en redes falló esta vez: " + redesErr : "" };
@@ -383,12 +445,25 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   }
   const isosL = b.countries.map((p: string) => PAIS[normC(p)]?.iso).filter(Boolean);
   const al = alertas(menciones, hasta, isosL);
+  // reporte de cada revisión, aunque no haya nada: qué se revisó, cuánto se leyó y qué se encontró (no sonar = todo bien)
+  const own = pr.facebook?.estado === "revisado" || pr.instagram?.estado === "revisado";
+  const reporte = { at: Date.now(), tipo: pulso ? "diaria" : "completa", desde, hasta,
+    fuentes: [
+      { id: "medios", nombre: "Prensa, revistas y medios digitales", ok: pOk || DX.google.ok > 0 },
+      { id: "premios", nombre: "Premios, eventos y gremiales", ok: pOk },
+      { id: "redes", nombre: "Redes sociales de otros (LinkedIn, Facebook, Instagram, X, TikTok, YouTube)", ok: redesOk },
+      { id: "propias", nombre: "Comentarios en tus cuentas de Facebook e Instagram", ok: own, sin_conectar: !own && (pr.facebook?.estado === "no_conectado") },
+    ],
+    leidas: crudo.length, nuevas: nuevas.length,
+    negativas: nuevas.filter((m) => m.c.sentimiento === "negativo" || m.c.riesgo === "alto").length,
+    positivas: nuevas.filter((m) => m.c.sentimiento === "positivo").length,
+    descartes: motivos, ids: nuevas.slice(0, 12).map((m) => m.id) };
   return { v: 2, at: Date.now(), desde: prev?.desde && prev.desde < desde ? prev.desde : desde, hasta: pulso && prev?.hasta && prev.hasta > hasta ? prev.hasta : hasta, paises: isosL.length ? isosL : b.countries,
     marca: b.name, claves: b.claves, recogidas: (prev?.recogidas || 0) + crudo.length, descartadas: (prev?.descartadas || 0) + crudo.length - nuevas.length,
     motivos: Object.fromEntries([...new Set([...Object.keys(motivos), ...Object.keys(prev?.motivos || {})])].map((k) => [k, (motivos[k] || 0) + ((prev?.motivos || {})[k] || 0)])),
     canales: [["facebook", "Facebook", "red"], ["instagram", "Instagram", "red"], ["tiktok", "TikTok", "red"], ["x", "X (Twitter)", "red"], ["linkedin", "LinkedIn", "red"], ["youtube", "YouTube", "red"], ["prensa", "Prensa", "web"], ["blog", "Blogs y sitios", "web"]].map(([id, nombre, grupo]) => ({ id, nombre, grupo })),
     formatos: { publicacion: "Publicación", comentario: "Comentario", articulo: "Artículo" },
-    cobertura, menciones, competencia, sov: sv, hallazgos: s.hallazgos, recomendaciones: s.recomendaciones, alertas: al,
+    cobertura, menciones, competencia, sov: sv, reporte, reportes: [reporte, ...(prev?.reportes || [])].slice(0, 30), hallazgos: s.hallazgos, recomendaciones: s.recomendaciones, alertas: al,
     pulso_at: pulso ? Date.now() : prev?.pulso_at || 0, semana_at: pulso ? prev?.semana_at || prev?.at || 0 : Date.now(),
     usd: Math.round(((prev?.usd || 0) + cost) * 10000) / 10000, ultima: { tipo: pulso ? "pulso" : "semana", nuevas: nuevas.length, recogidas: crudo.length, usd: Math.round(cost * 10000) / 10000, redes_error: redesErr || null, diag: DX } };
 }
@@ -420,7 +495,7 @@ Deno.serve(async (req) => {
       for (const c of cids) {
         const e: any = st[c] || {};
         if (e.off || (e.corriendo && Date.now() - e.corriendo < 400e3) || (e.errAt && Date.now() - e.errAt < (pulso ? 6 * 3600e3 : 864e5))) continue;
-        if (pulso ? (!e.at || Date.now() - Math.max(e.at, e.pulso || 0) < 20 * 3600e3) : (e.at && Date.now() - e.at < 7 * 864e5)) continue;
+        if (pulso ? (!e.at || Date.now() - Math.max(e.at, e.pulso || 0) < 20 * 3600e3) : (e.at && Date.now() - e.at < COMPLETA_DIAS * 864e5)) continue;
         if (demo.has(c)) continue; // marca demo: solo cuando la directora la corre
         if (await marcaEnPausa(c)) continue; if ((await REVISION.altaDe(c))?.revision) continue; /* cliente nuevo: la primera corrida la pide bl-alta */
         due.push([c, pulso ? Math.max(e.at || 0, e.pulso || 0) : e.at || 0]);
