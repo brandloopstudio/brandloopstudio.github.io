@@ -960,16 +960,67 @@ article.panel.esc-rep{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;a
 .esc-rep .ft{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:6px}
 @media (max-width:640px){article.panel.esc-rep{grid-template-columns:1fr}}
 </style>`);
-function escReporte(c){const x=escCtx(c),R=x&&x.d&&x.d.reporte;if(!R)return "";const adm=ofAdm(),n=Number(R.nuevas)||0;
+function escReporte(c){const x=escCtx(c),R=x&&x.d&&x.d.reporte;if(!R){const mb=typeof escManoBox==="function"?escManoBox(c):"";return mb?`<article class="panel esc-rep" aria-label="Menciones registradas a mano">${mb}</article>`:""}const adm=ofAdm(),n=Number(R.nuevas)||0;
+  const falta=(R.fuentes||[]).filter(s=>(s.id==="medios"||s.id==="premios")&&!s.ok);
   const okI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
   const newI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`;
-  const head=n?`Encontramos ${n} ${n===1?"mención nueva":"menciones nuevas"} de ${esc(c.name)}`:`Todo tranquilo: no hay menciones nuevas de ${esc(c.name)}`;
+  const head=n?`Encontramos ${n} ${n===1?"mención nueva":"menciones nuevas"} de ${esc(c.name)}`:falta.length?(adm?`Revisión incompleta: no respondió ${esc(falta.map(s=>s.nombre.toLowerCase()).join(" ni "))}`:`Seguimos revisando prensa y premios de ${esc(c.name)}`):`Todo tranquilo: no hay menciones nuevas de ${esc(c.name)}`;
   const sub=n?([R.positivas?`${R.positivas} ${R.positivas===1?"positiva":"positivas"}`:"",R.negativas?`${R.negativas} ${R.negativas===1?"negativa o con riesgo":"negativas o con riesgo"}`:"Ninguna negativa"].filter(Boolean).join(" · "))
+    :falta.length?(adm?`Lo que sí se revisó no trae menciones nuevas. La próxima revisión lo intenta otra vez.`:`Hasta ahora no hay menciones nuevas. Te avisamos en cuanto terminemos.`)
     :`Revisamos ${Number(R.leidas)||0} publicaciones y ninguna nueva habla de ${esc(c.name)}. Que no suene significa que no hay ruido sobre la marca.`;
   const src=(R.fuentes||[]).filter(s=>s.ok||s.sin_conectar||adm).map(s=>`<span class="${s.ok?"":s.sin_conectar?"off":"err"}"><i></i>${esc(s.nombre)}${s.ok?"":s.sin_conectar?" · sin conectar":" · no respondió"}</span>`).join("");
   const des=adm&&R.descartes&&Object.keys(R.descartes).length?`<span class="hint">Descartadas: ${Object.entries(R.descartes).map(([k,v])=>`${esc(k)} (${v})`).join(", ")}</span>`:"";
   return `<article class="panel esc-rep" aria-label="Reporte de la última revisión"><span class="st ${n?"news":""}">${n?newI:okI}</span><div><span class="hint">Revisión ${R.tipo==="diaria"?"diaria":"completa"} del ${esc(fmtTs(R.at))} · del ${esc(dxDay(R.desde))} al ${esc(dxDay(R.hasta))}</span><h2>${head}</h2><p>${sub}</p></div>
-    <div class="esc-src">${src}</div><div class="ft">${des}${n?`<button class="btn sm" data-act="view" data-v="escMen">Ver menciones</button>`:""}</div></article>`}
+    <div class="esc-src">${src}</div><div class="ft">${des}${n||(S.escMano||[]).length?`<button class="btn sm" data-act="view" data-v="escMen">Ver menciones</button>`:""}</div>${typeof escManoBox==="function"?escManoBox(c):""}</article>`}
 const _oEsc3=viewEscucha;
 viewEscucha=function(c){const h=_oEsc3(c);if(escGate(c,"Social listening","listen"))return h;const r=escReporte(c);if(!r)return h;
   const a=h.indexOf("</section>"),b=a<0?-1:h.indexOf("</section>",a+10),i=b>0?b:a;return i<0?r+h:h.slice(0,i+10)+r+h.slice(i+10)};
+
+/* ===== Menciones registradas a mano (22 dic 2026) =====
+   Lo que ninguna búsqueda web puede ver (una nota en la revista impresa, una premiación en un evento) lo registra la marca o la dirección.
+   Se guarda cifrado en clients/<cid>/escmano y se suma a las menciones, al reporte y a la lista. */
+document.head.insertAdjacentHTML("beforeend",`<style id="esc-mano-css">
+.esc-mano{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.esc-mano .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.esc-mano .hd b{font-size:14px}
+.esc-mano ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.esc-mano li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.esc-mano .tp{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);white-space:nowrap}
+.esc-mano .tt{font-size:14px;color:var(--fg)}.esc-mano .tt a{color:inherit}
+.esc-mano .mt{font-size:12px;color:var(--muted)}
+.esc-mano form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.esc-mano form .full{grid-column:1/-1}.esc-mano form .ac{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+</style>`);
+const ESC_MANO_TIPO={prensa:"Prensa o revista",premio:"Premio o reconocimiento",evento:"Evento o gremial",redes:"Redes sociales"};
+function escManoSub(c){if(!c||!S.db||S.escManoCid===c.id)return;S.escManoCid=c.id;S.escMano=[];
+  try{const id=c.id,u=S.db.collection(`clients/${id}/escmano`).onSnapshot(s=>{if(S.escManoCid!==id)return;S.escMano=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m&&m.fecha&&m.titulo);if(ESC_VIEWS.includes(S.view))render()},()=>{});
+    unsubs.push(()=>{try{u()}catch(e){}if(S.escManoCid===id)S.escManoCid=null})}catch(e){S.escManoCid=null}}
+function escManoMen(c){const isos=[...new Set(ctryList(c).map(p=>GEO_ISO[normC(p)]).filter(Boolean))];
+  return (S.escMano||[]).map(m=>({id:"h"+m.id,mano:m.id,fecha:String(m.fecha).slice(0,10),titulo:m.titulo,texto:m.nota||"",url:m.url||"",medio:m.medio||"",paises:isos,origen:"organico",
+    canal:m.tipo==="redes"?"linkedin":"prensa",formato:m.tipo==="redes"?"publicacion":"articulo",traza:"Registrada a mano",
+    c:{sentimiento:m.tono||"positivo",riesgo:m.tono==="negativo"?"medio":"bajo",asunto:ESC_MANO_TIPO[m.tipo]||"Prensa o revista",emocion:"",resumen:m.nota||""}}))}
+const _oCtxMano=escCtx;
+escCtx=function(c){escManoSub(c);const man=escManoMen(c);if(!man.length)return _oCtxMano(c);
+  const keep=S.escucha,d0=keep&&Array.isArray(keep.menciones)?keep:{...(keep||{}),menciones:[]};
+  S.escucha={...d0,menciones:[...man,...d0.menciones].sort((a,z)=>String(z.fecha).localeCompare(String(a.fecha)))};
+  try{return _oCtxMano(c)}finally{S.escucha=keep}};
+function escManoBox(c){const man=(S.escMano||[]).slice().sort((a,z)=>String(z.fecha).localeCompare(String(a.fecha)));const w=S.canWrite,open=S.escManoOpen===c.id;
+  if(!man.length&&!w)return "";const k=n=>`em-${n}-${c.id}`;
+  const li=man.slice(0,6).map(m=>`<li><span class="tp">${esc(ESC_MANO_TIPO[m.tipo]||"Prensa o revista")}</span><div><div class="tt">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titulo)}</a>`:esc(m.titulo)}</div><div class="mt">${esc(m.medio||"")}${m.medio?" · ":""}${esc(dxDay(String(m.fecha).slice(0,10),{day:"numeric",month:"short",year:"numeric"}))}${m.nota?` · ${esc(String(m.nota).slice(0,120))}`:""}</div></div>${w?`<button class="btn sm ghost" data-act="escManoDel" data-v="${esc(m.id)}" aria-label="Quitar ${esc(m.titulo)}">Quitar</button>`:"<span></span>"}</li>`).join("");
+  const form=open?`<form data-form="escMano"><div class="field"><label for="${k("tipo")}">Qué fue</label><select id="${k("tipo")}" data-draft="${k("tipo")}">${Object.entries(ESC_MANO_TIPO).map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></div>
+    <div class="field"><label for="${k("medio")}">Medio, premio o evento</label><input id="${k("medio")}" data-draft="${k("medio")}" placeholder="Forbes Centroamérica" required></div>
+    <div class="field"><label for="${k("fecha")}">Fecha</label><input type="date" id="${k("fecha")}" data-draft="${k("fecha")}" required></div>
+    <div class="field"><label for="${k("tono")}">Tono</label><select id="${k("tono")}" data-draft="${k("tono")}"><option value="positivo">Positivo</option><option value="neutral">Neutral</option><option value="negativo">Negativo</option></select></div>
+    <div class="field full"><label for="${k("titulo")}">Título o de qué se trató</label><input id="${k("titulo")}" data-draft="${k("titulo")}" placeholder="Nota en la sección Pioneros, págs. 24 y 25" required></div>
+    <div class="field full"><label for="${k("url")}">Enlace (si hay)</label><input type="url" id="${k("url")}" data-draft="${k("url")}" placeholder="https://"></div>
+    <div class="field full"><label for="${k("nota")}">Nota corta (opcional)</label><input id="${k("nota")}" data-draft="${k("nota")}"></div>
+    <div class="ac"><button type="button" class="btn sm ghost" data-act="escManoOpen">Cancelar</button><button class="btn sm ink" type="submit">Guardar mención</button></div></form>`:"";
+  return `<div class="esc-mano"><div class="hd"><div><b>Registradas a mano</b><div class="mt">Notas impresas, premios y eventos que no salen en buscadores.</div></div>${w&&!open?`<button class="btn sm" data-act="escManoOpen">Agregar mención</button>`:""}</div>${li?`<ul>${li}</ul>`:""}${form}</div>`}
+A.escManoOpen=()=>{const c=client();if(!c)return;S.escManoOpen=S.escManoOpen===c.id?null:c.id;render()};
+A.escManoDel=async b=>{const c=client();if(!c||!b.dataset.v)return;if(!confirm("¿Quitar esta mención registrada a mano?"))return;await write(()=>S.db.doc(`clients/${c.id}/escmano/${b.dataset.v}`).delete(),"Mención quitada")};
+F.escMano=async()=>{const c=client();if(!c)return;const k=n=>`em-${n}-${c.id}`,g=n=>String(S.drafts[k(n)]??"").trim();
+  const v={tipo:g("tipo")||"prensa",medio:g("medio"),fecha:g("fecha"),tono:g("tono")||"positivo",titulo:g("titulo"),url:g("url"),nota:g("nota")};
+  if(!v.medio||!v.titulo||!/^\d{4}-\d{2}-\d{2}$/.test(v.fecha)){toast("Falta el medio, el título o la fecha.");return}
+  if(v.url&&!/^https?:\/\/\S+$/.test(v.url)){toast("El enlace debe empezar con https://");return}
+  const ok=await write(()=>S.db.collection(`clients/${c.id}/escmano`).add({...v,createdAt:Date.now(),createdBy:myId()}),"Mención guardada");
+  if(ok){["tipo","medio","fecha","tono","titulo","url","nota"].forEach(n=>delete S.drafts[k(n)]);S.escManoOpen=null;render()}};
