@@ -1,5 +1,5 @@
 /* Brandloop · orden del menú (revisión de Lu, 21 dic 2026).
-   De lo general a lo diario: Marca → Plan → Mercado → Contenido → Resultados → Pauta y ventas → Gremios → Presentaciones → Equipo.
+   De lo general a lo diario: Marca → Plan → Mercado → Contenido → Resultados → Pauta y ventas → Gremios y actividades → Presentaciones → Equipo.
    Carga al final: los otros archivos de vistas pueden haber movido o agregado opciones; aquí se vuelve a armar todo el menú
    con el orden nuevo. Lo que no esté en este orden se queda en el grupo donde estaba, al final, para que nada desaparezca. */
 (function(){
@@ -14,7 +14,7 @@ const ORDER=[
   ["social","Contenido","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["people","Perfiles de LinkedIn"],["email","Email marketing"]]],
   ["res","Resultados","track",[["redes","Métricas por red"],["organic","Resultados en redes"]]],
   ["sales","Pauta y ventas","pipe",[["pauta","Estrategia de pauta"],["ads","Resultados de pauta"],["pipe","Pipeline de ventas"],["funnel","Embudo de ventas"],["track","Indicadores"]]],
-  ["ads","Gremios","people",[["events","Eventos y gremiales"],["campaigns","Actividades"],["mc","Masterclass"]]],
+  ["ads","Gremios y actividades","people",[["events","Gremios y eventos"],["campaigns","Actividades"],["mc","Masterclass"]]],
   ["docs","Presentaciones","deck",[["docs","Presentaciones"],["export","Documentos de ventas"]]],
   ["ai","Equipo de IA","spark",[["office","Oficina de agentes"],["loop","Pregúntale"]]]
 ];
