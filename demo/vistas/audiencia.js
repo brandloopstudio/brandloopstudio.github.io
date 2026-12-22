@@ -62,11 +62,11 @@ const lvOf=x=>{const v=String(x||"").toLowerCase().normalize("NFD").replace(/[\u
 function pairs(d){const ps=L(d.personas),st=L(d.stories).filter(s=>s&&(s.niche||s.hook)),used=new Set();
   const out=ps.map((p,i)=>{let k=st.findIndex((s,j)=>!used.has(j)&&same(p.segment,s.niche));
     if(k<0)k=st.findIndex((s,j)=>!used.has(j)&&(same(p.company,s.niche)||(s.hero&&norm(s.hero).includes(norm(p.name)))));
-    if(k<0)k=st.findIndex(s=>same(p.segment,s.niche)||same(p.company,s.niche));
-    if(k>=0)used.add(k);return {p,i,s:k>=0?st[k]:null}});
+    let shared=false;if(k<0){k=st.findIndex(s=>same(p.segment,s.niche)||same(p.company,s.niche));shared=k>=0}
+    if(k>=0)used.add(k);return {p,i,s:k>=0?st[k]:null,shared}});
   /* si a una persona no le encontramos historia por su segmento, toma una que quedó libre: así nunca sale vacía */
   const free=st.filter((s,j)=>!used.has(j));out.forEach(x=>{if(!x.s&&free.length)x.s=free.shift()});
-  out.forEach(x=>{if(!x.s&&st.length)x.s=st[x.i%st.length]});
+  out.forEach(x=>{if(!x.s&&st.length){x.s=st[x.i%st.length];x.shared=true}});
   free.forEach(s=>out.push({p:null,i:out.length,s}));
   return out}
 
@@ -130,7 +130,9 @@ function feed(c,d,x){const s=x.s,p=x.p;const ai=S.sample&&!S.sampleOff&&S.canWri
   const items=[];let k=0;
   if(s.hook)items.push(step("flag","Gancho",`<div class="aud-fc aud-fc-hook" style="--c:${hex(c.color)}"><span class="aud-badge ${kk}">${kl}</span><div class="aud-fct"><b>${E(s.niche)}</b></div><p class="aud-hook">${E(s.hook)}</p><div class="aud-chips">${chip("Gancho")}${p?avt(c,p,x.i,"xs"):""}</div></div>`,k++));
   if(s.villain)items.push(step("storm","Problema",card(icoAv("storm"),"El problema","Lo que le quita el sueño",s.villain,chip("Villano")+chip(kl,1),s.villain),k++));
-  if(s.hero)items.push(step("user","Héroe",card(p?avt(c,p,x.i,"sp"):icoAv("user"),p?E(p.name):"Tu cliente",p?E(p.role||"Buyer persona"):"El héroe de la historia",s.hero,chip("Héroe")+(p?chip("Buyer persona",1):""),s.hero),k++));
+  /* si la historia es compartida con otra persona del mismo segmento, el héroe se describe con lo de esta persona, no con la otra */
+  const heroTxt=p&&x.shared?(p.quote?`“${p.quote}”`:(p.trigger||p.role||s.hero)):s.hero;
+  if(s.hero||heroTxt)items.push(step("user","Héroe",card(p?avt(c,p,x.i,"sp"):icoAv("user"),p?E(p.name):"Tu cliente",p?E(p.role||"Buyer persona"):"El héroe de la historia",heroTxt,chip("Héroe")+(p?chip("Buyer persona",1):""),heroTxt),k++));
   if(s.guide)items.push(step("compass","Guía",card(`<span class="aud-av aud-av-l">${logoHTML(c,isDark())}</span>`,E(c.name),"La marca guía al héroe",s.guide,chip("Guía"),s.guide),k++));
   if(s.plan)items.push(step("steps","Plan",card(icoAv("steps"),"El plan","Pasos para lograrlo",s.plan,chip("Plan"),s.plan),k++));
   if(s.success)items.push(step("trophy","Final",card(icoAv("trophy"),"El final feliz","Cómo se ve el éxito",s.success,chip("Éxito"),s.success),k++));
