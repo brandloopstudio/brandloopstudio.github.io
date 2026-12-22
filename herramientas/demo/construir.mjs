@@ -52,7 +52,7 @@ if (existsSync(join(APP, "vistas"))) cpSync(join(APP, "vistas"), join(OUT, "vist
 if (EXTRAS.length) cpSync(join(AQUI, "extras"), join(OUT, "extras"), {recursive: true});
 if (existsSync(join(APP, "img"))) cpSync(join(APP, "img"), join(OUT, "img"), {recursive: true});
 // los .js y .json que la app carga a su lado (Loopi, Conexiones, Feed, reglas de composición)
-for (const f of readdirSync(APP)) if (/\.(js|json)$/.test(f)) cpSync(join(APP, f), join(OUT, f));
+for (const f of readdirSync(APP)) if (/\.(js|json|css)$/.test(f)) cpSync(join(APP, f), join(OUT, f));
 // m/: imágenes de agentes y maquetas; las mascotas de marcas reales (masc*) no se copian
 cpSync(join(APP, "m"), join(OUT, "m"), {recursive: true, filter: (src) => !/[\\/]masc[^\\/]*$/.test(src)});
 cpSync(join(AQUI, "shim.js"), join(OUT, "shim.js"));
