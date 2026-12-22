@@ -368,10 +368,10 @@ const bh=(icon,ey,h2,p,extra)=>sh("",ey,h2,p,extra);
 /* ======================================================================
    PLAN 2027 · se lee como un informe: resumen ejecutivo, 01 metas, 02 hoja de ruta, 03 presupuesto, 04 medición
    ====================================================================== */
-const LANES=[["eventos","Eventos y stands","var(--c2)"],["premios","Premiaciones","var(--c2)"],["gremiales","Gremiales","var(--c4)"],["pauta","Pauta","var(--c1)"],["email","Email marketing","var(--c5)"],["contenido","Contenido","var(--c3)"]];
-const laneOf=t=>t==="stand"||t==="networking"?"eventos":t==="premio"?"premios":t==="gremial"?"gremiales":t==="pauta"?"pauta":t==="email"?"email":"contenido";
+const LANES=[["eventos","Eventos y stands","var(--c2)"],["premios","Premiaciones","var(--c2)"],["gremiales","Gremiales","var(--c4)"],["pauta","Pauta","var(--c1)"],["contenido","Contenido","var(--c3)"]];
+const laneOf=t=>t==="stand"||t==="networking"?"eventos":t==="premio"?"premios":t==="gremial"?"gremiales":t==="pauta"?"pauta":"contenido";
 const TYPEL={stand:"Evento con stand",networking:"Networking",premio:"Premiación",gremial:"Gremial",pauta:"Pauta",email:"Email",contenido:"Contenido"};
-const BCH=[["pauta","Pauta digital","var(--c1)"],["eventos","Eventos, stands y premios","var(--c2)"],["contenido","Contenido y producción","var(--c3)"],["gremiales","Gremiales","var(--c4)"],["email","Email marketing","var(--c5)"],["herramientas","Herramientas","var(--c6)"],["reserva","Reserva","var(--c7)"]];
+const BCH=[["pauta","Pauta digital","var(--c1)"],["eventos","Eventos, stands y premios","var(--c2)"],["contenido","Contenido y producción","var(--c3)"],["gremiales","Gremiales","var(--c4)"],["herramientas","Herramientas","var(--c6)"],["reserva","Reserva","var(--c7)"]];
 /* «Marcas activas…» → «marca nueva»; «Suscriptores…» → «suscriptor nuevo» */
 const noun1=l=>{let w=String(l).trim().split(/\s+/)[0].toLowerCase();w=/(or|ón|al|ar)es$/.test(w)?w.slice(0,-2):w.replace(/s$/,"");return w+(/a$/.test(w)?" nueva":" nuevo")};
 const andJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
@@ -401,7 +401,8 @@ const DEF_MEASURES=[{kpi:"Leads calificados",how:"Contactos que pasan a Oportuni
 
 /* números del plan que usan todas las secciones (así cada parte cuenta la misma historia) */
 function p27Calc(P){
-  const items=L(P.items),cur=P.currency||"GTQ";
+  /* la agencia no hace email marketing: esas acciones y su presupuesto no se muestran */
+  const items=L(P.items).filter(i=>i.type!=="email"),cur=P.currency||"GTQ";
   const rows=P.budget?BCH.map(([k,l,col])=>({k,l,col,m:[...Array(12).keys()].map(i=>+L(P.budget[k])[i]||0)})).map(r=>({...r,t:r.m.reduce((a,b)=>a+b,0)})).filter(r=>r.t>0):[];
   const mt=[...Array(12).keys()].map(m=>rows.length?rows.reduce((a,r)=>a+r.m[m],0):items.filter(i=>i.m===m).reduce((a,i)=>a+(+i.cost||0),0));
   const total=mt.reduce((a,b)=>a+b,0);
@@ -519,7 +520,7 @@ function p27Road(c,P,K){
   const detail=`<div class="p7-month" aria-live="polite"><div class="mm"><span class="ey"><b>${cap(MES[sel])} ${P.year||2027}</b>${Q?"T"+(qn+1)+" · "+esc(Q.theme):""}</span><h3>Qué se hace en ${MES[sel]}</h3>
      ${mi.length?`<table class="p7-acts"><thead><tr><th>Acción</th><th>Tipo</th><th>Cómo se mide</th><th class="r">Costo</th></tr></thead><tbody>${mi.map(i=>{const ln=LANES.find(l=>l[0]===laneOf(i.type));return `<tr><td style="--lc:${ln[2]}"><b><i></i>${esc(i.title)}</b><p>${i.mode?`${esc(i.mode)}. `:""}${esc(i.why||"")}</p></td><td class="ty">${esc(TYPEL[i.type]||ln[1])}</td><td>${esc(i.kpi||"—")}</td><td class="r" style="white-space:nowrap;font-weight:600">${i.cost?esc(fm(i.cost,cur)):"—"}</td></tr>`}).join("")}</tbody></table>`:`<p class="muted" style="margin-top:12px;font-size:14px">Este mes no hay acciones especiales; corren la pauta, el contenido y el correo de siempre.</p>`}</div>
      <div class="p7-mb"><span class="ey">Inversión del mes</span><span class="tot">${esc(fm(tot,cur))}</span>${mb.length?`<div class="p7-stack">${mb.map(x=>`<i style="width:${x[2]/tot*100}%;background:${x[1]}" data-tip="${tip(`<b>${esc(x[0])}</b>${esc(fm(x[2],cur))}`)}"></i>`).join("")}</div><div class="p7-leg">${mb.map(x=>`<div><i style="background:${x[1]}"></i>${esc(x[0])}<b>${esc(fm(x[2],cur))}</b></div>`).join("")}</div>`:`<p class="muted" style="font-size:13px">Suma de los costos de las acciones del mes.</p>`}</div></div>`;
-  const ally=L(P.allYear).length?`<div class="p7-ally"><b>Todo el año:</b>${P.allYear.map(i=>{const ln=LANES.find(l=>l[0]===laneOf(i.type));return `<span style="--lc:${ln[2]}" data-tip="${tip(esc(i.why||i.title))}"><i></i>${esc(i.title)}</span>`}).join("")}</div>`:"";
+  const ally=L(P.allYear).length?`<div class="p7-ally"><b>Todo el año:</b>${P.allYear.filter(i=>i.type!=="email").map(i=>{const ln=LANES.find(l=>l[0]===laneOf(i.type));return `<span style="--lc:${ln[2]}" data-tip="${tip(esc(i.why||i.title))}"><i></i>${esc(i.title)}</span>`}).join("")}</div>`:"";
   const seg=`<div class="seg" role="group" aria-label="Trimestre"><button data-act="plQ" data-v="all" aria-pressed="${q==="all"}">Todo el año</button>${[0,1,2,3].map(i=>`<button data-act="plQ" data-v="${i}" aria-pressed="${String(q)===String(i)}">T${i+1}</button>`).join("")}</div>`;
   return `<section class="box rise tb-part" id="pl-ano">${sh2("02","Hoja de ruta",qs.length?"El año en cuatro etapas":"El año, mes a mes",q==="all"?"Cada fila es un tipo de acción y cada columna un trimestre. Arriba, lo que se invierte cada mes. Toca un mes o una acción para ver el detalle.":"Cada fila es un tipo de acción y cada columna un mes. Toca un mes o una acción para ver el detalle.",seg)}
    ${ally}<div style="overflow-x:auto">${grid}</div>${detail}</section>`;
