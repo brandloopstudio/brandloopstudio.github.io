@@ -7562,6 +7562,25 @@ function compForm(){
 }
 
 /* ---------- plan ---------- */
+/* Lu (22 dic): «actualiza manualmente los datos de todas las empresas… tipo Windsor». Windsor está en pausa desde el 29 nov:
+   lo que entrega llega con su aviso («not your real numbers») o en cero, y eso nunca se muestra como dato.
+   Lo leído a mano en las redes públicas de cada marca (app/data/redes/{marca}.json, con su fecha en «checked») entra como
+   resumen real (seguidores, publicaciones) y sus publicaciones posteriores a la última lectura buena de Windsor entran con
+   los me gusta, comentarios y compartidos que se vieron. Lo que no se pudo leer queda vacío: no se inventa. */
+const blOrgFake=x=>/not your real|real numbers|reads are paused|uh-oh/i.test(String(x&&x.id||"")+" "+String(x&&x.text||""))||!!(x&&x.kind==="summary"&&x.m&&Object.values(x.m).every(v=>!(+v)));
+const BL_REDES={};
+function blRedes(id,cb){const r=BL_REDES[id];if(r!==undefined){if(r&&typeof r.then==="function")r.then(cb);else cb(r);return}
+  const pr=fetch("data/redes/"+encodeURIComponent(id)+".json",{cache:"no-cache"}).then(x=>x.ok?x.json():null).catch(()=>null).then(j=>(BL_REDES[id]=j&&j.profile?j:null));BL_REDES[id]=pr;pr.then(cb)}
+function blOrgReal(list,j){const out=(list||[]).filter(x=>!blOrgFake(x));if(!j||!j.profile)return out;const day=String(j.checked||"").slice(0,10);
+  ["ig","fb","li","tt"].forEach(n=>{const p=j.profile[n];if(!p||p.followers==null)return;const i=out.findIndex(x=>x.id==="sum_"+n);const have=i>=0?out[i]:null;
+    if(have&&+((have.m||{}).followers)>0&&String(have.date||"")>day)return;
+    const m={...((have&&have.m)||{}),followers:+p.followers};if(p.media!=null)m.media=+p.media;if(p.follows!=null)m.follows=+p.follows;
+    const row={...(have||{}),id:"sum_"+n,net:n,kind:"summary",date:day,text:(have&&have.text)||(n==="ig"?String(j.profile.handle||""):""),m,manual:true};if(i>=0)out[i]=row;else out.push(row)});
+  const lastW={};out.forEach(x=>{if(x.kind==="post"&&!x.manual){const d=String(x.date||"").slice(0,10);if(!lastW[x.net]||d>lastW[x.net])lastW[x.net]=d}});
+  (j.posts||[]).forEach(p=>{const ns=p.nets||{};["ig","fb","li","tt"].forEach(n=>{const v=ns[n];if(!v||!["likes","comments","shares"].some(k=>v[k]!=null))return;const d=String(p.date||"").slice(0,10);if(lastW[n]&&d<=lastW[n])return;
+    const m={};["likes","comments","shares","views"].forEach(k=>{if(v[k]!=null)m[k]=+v[k]});
+    out.push({id:`man_${n}_${p.id}`,net:n,kind:"post",date:d,type:String(p.format||""),text:String((p.copy&&(p.copy[n]||p.copy.ig))||p.title||"").slice(0,600),url:String(v.url||""),m,manual:true})})});
+  return out}
 function pubOf(month){const O=(S.organic||[]).filter(x=>x.kind==="post"&&String(x.date||"").startsWith(month));const by={ig:0,fb:0,li:0};O.forEach(x=>{if(x.net in by)by[x.net]++});
  const PP=S.posts.filter(p=>p.status==="published"&&String(p.date||"").startsWith(month));const parr=PP.length;
  const isSoc=ch=>["Instagram","Facebook","LinkedIn","TikTok"].includes(ch);const socP=PP.filter(p=>isSoc(p.channel)).length;const other=PP.filter(p=>!isSoc(p.channel));
@@ -7872,7 +7891,8 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   S.wishes={};S.wishMonth=null;S.wishImgs=[];S.wishCtry=null;S.wishKind=null;
   unsubs.push(S.db.collection(`clients/${id}/wishes`).onSnapshot(s=>{if(S.cid!==id)return;S.wishes=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(S.wishAll)S.wishAll={...S.wishAll,[id]:{...(S.wishAll[id]||{}),...S.wishes}};if(S.view==="wish"||S.view==="home")render()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/emailcamps`).onSnapshot(s=>{S.emailcamps=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.name);render()},dbErr));
-  unsubs.push(S.db.collection(`clients/${id}/organic`).onSnapshot(s=>{S.organic=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.net);S.organicCid=id;if(S.view==="organic"||S.view==="redes")render();else if(S.view==="home")hmSync()},dbErr));
+  unsubs.push(S.db.collection(`clients/${id}/organic`).onSnapshot(s=>{S.organicRaw=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.net);S.organic=blOrgReal(S.organicRaw,null);S.organicCid=id;
+    blRedes(id,j=>{if(S.cid!==id||!j)return;S.organic=blOrgReal(S.organicRaw||[],j);if(S.view==="organic"||S.view==="redes"||S.view==="posts")render();else if(S.view==="home")hmSync()});if(S.view==="organic"||S.view==="redes")render();else if(S.view==="home")hmSync()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/ads`).onSnapshot(s=>{S.ads=s.docs.map(d=>({id:d.id,...d.data()})).filter(adReal);render()},dbErr));
   unsubs.push(S.db.doc(`clients/${id}/docs/strategy`).onSnapshot(d=>{S.strategy=d.exists?d.data():null;render()},dbErr));S.quote=null;S.gen={running:false,results:null,error:null,ctl:null};S.mail={running:false,error:null,ctl:null};S.changeFor=null;S.confirm=null;
   const base=`clients/${id}`;
