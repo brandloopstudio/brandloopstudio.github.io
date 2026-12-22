@@ -97,6 +97,30 @@ async function brand(cid: string) {
   return { cid, key: k, name: String(c.name || cid), website, industry: String(c.industry || ""), countries, promptsOf, off: c.nightly === false };
 }
 
+// Lu (22 dic): «ningún dashboard puede estar vacío». Un país de la marca sin preguntas para las IA se queda sin medir;
+// aquí se escriben (Claude, sin nombrar la marca) y se guardan en el perfil cifrado de la marca, como si la directora
+// las hubiera escrito en «Búsquedas a medir». Ella puede cambiarlas en la app.
+async function genPrompts(b: any, pais: string): Promise<string[]> {
+  const K = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim(); if (!K) return [];
+  const ask = `Marca: «${b.name}» (${b.industry || "sin sector"}; sitio ${b.website || "-"}). País: ${pais}.\nEscribe 6 preguntas reales y distintas que un posible cliente en ${pais} le haría a un asistente de IA (ChatGPT, Gemini, etc.) al buscar una solución de la categoría de esta marca. Cada pregunta nombra el país. No nombres la marca ni a ninguna empresa. Devuelve solo un arreglo JSON de 6 textos en español.`;
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "anthropic-version": Deno.env.get("BL_API_VERSION") || "2026-10-21", "content-type": "application/json", "x-api-key": K }, body: JSON.stringify({ model: Deno.env.get("BL_NIGHTLY_PROMPT_MODEL") || "claude-sonnet-5-5", max_tokens: 1200, messages: [{ role: "user", content: ask }] }), signal: AbortSignal.timeout(60000) });
+    const d: any = await r.json(); if (!r.ok) return [];
+    const t = (d.content || []).filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
+    const l = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1));
+    const bn = norm(b.name);
+    return (Array.isArray(l) ? l : []).map((q: unknown) => String(q || "").trim()).filter((q: string) => q.length > 10 && q.length < 300 && !(bn && norm(q).includes(bn))).slice(0, 6);
+  } catch (_) { return []; }
+}
+async function savePrompts(cid: string, pais: string, list: string[]) {
+  const raw: any = await getDoc(`clients/${cid}`); const k = await brandKey(cid); if (!raw?.e || !k) return false;
+  const priv: any = await dec(k, raw.e, `clients/${cid}`);
+  const by = { ...(priv.geoPromptsBy || {}) }; if (Object.keys(by).some((x) => normC(x) === normC(pais))) return false;
+  by[pais] = list; priv.geoPromptsBy = by;
+  await put(`clients/${cid}`, { ...raw, e: await enc(k, priv, `clients/${cid}`), updatedAt: Date.now() });
+  return true;
+}
+
 // ---------- llamadas a las funciones existentes ----------
 async function fn(name: string, body: unknown, ms = 140000) {
   const r = await fetch(`${SB_URL}/functions/v1/${name}`, { method: "POST", headers: { "content-type": "application/json", apikey: ANON, authorization: `Bearer ${ANON}`, "x-agent-key": AGENT_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
@@ -110,7 +134,7 @@ async function fn(name: string, body: unknown, ms = 140000) {
 async function costAvg() { return (await getDoc("nightly/costs")) || {}; }
 function estOf(job: any, avg: any) { const k = job.kind === "geo" ? "geo:" + job.engine : job.kind; const a = avg[k]; const unit = a && a.n >= 2 ? a.usd / a.n : EST[k] ?? 0; return r4(unit * (job.kind === "geo" ? job.prompts.length : 1)); }
 
-async function plan(day: string, onlyCid?: string, dry = false, cap = MAX_USD) {
+async function plan(day: string, onlyCid?: string, dry = false, cap = MAX_USD, fresh: Set<string> = new Set()) {
   const cids = ((await db.from("docs").select("path").eq("parent", "clients")).data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && (!onlyCid || id === onlyCid));
   const last = ((await getDoc("nightly/state")) || {}).last || {};
   const avg = await costAvg();
@@ -132,11 +156,12 @@ async function plan(day: string, onlyCid?: string, dry = false, cap = MAX_USD) {
     const B = b as any;
     if (B.website && ago(last[`${cid}|web`], day) >= EVERY) groups.push({ cid, pais: "", order: "", jobs: [{ kind: "sitio", cid, url: B.website }] });
     for (const pais of B.countries) {
-      const prompts = B.promptsOf(pais), jobs: any[] = [];
+      let prompts = B.promptsOf(pais); const jobs: any[] = [];
+      if (!prompts.length && !dry && ago(last[`${cid}|${normC(pais)}`], day) >= EVERY || !prompts.length && !dry && fresh.has(cid)) { const g = await genPrompts(B, pais); if (g.length && await savePrompts(cid, pais, g).catch(() => false)) prompts = g; }
       for (const e of Object.keys(KEYS)) if ((KEYS as any)[e] && prompts.length && !sinSaldo(e)) { const ch = e === "Perplexity" ? 2 : CHUNK; for (let i = 0; i < prompts.length; i += ch) jobs.push({ kind: "geo", cid, pais, engine: e, part: i / ch, parts: Math.ceil(prompts.length / ch), prompts: prompts.slice(i, i + ch), brand: B.name }); }
       if (KEYS.Perplexity) jobs.push({ kind: "rivales", cid, pais, brand: B.name, industry: B.industry, website: B.website });
       if (META_TOKEN) groups.push({ cid, pais: "", order: "", jobs: [{ kind: "pauta", cid, pais }] }); // sin costo: todas las noches
-      if (jobs.length && ago(last[`${cid}|${normC(pais)}`], day) >= EVERY) groups.push({ cid, pais, order: last[`${cid}|${normC(pais)}`] || "", jobs });
+      if (jobs.length && (fresh.has(cid) || ago(last[`${cid}|${normC(pais)}`], day) >= EVERY)) groups.push({ cid, pais, order: last[`${cid}|${normC(pais)}`] || "", jobs });
     }
   }
   if (!onlyCid) groups.unshift({ cid: "_sistema", pais: "", order: "", jobs: [{ kind: "saldo", cid: "_sistema" }] });
@@ -378,7 +403,7 @@ async function claim(day: string) {
   // Perplexity (cuenta nueva, pocos pedidos por minuto): uno a la vez y un minuto de pausa entre trabajos
   const isP = (d: any) => d.kind === "rivales" || d.engine === "Perplexity";
   const lastP = Math.max(0, ...rows.filter((r) => isP(r.d)).map((r) => Number(r.d.done || r.d.fin || 0)));
-  const pplxBusy = rows.some((r) => r.d.st === "running" && isP(r.d)) || now - lastP < 60e3;
+  const pplxBusy = rows.some((r) => r.d.st === "running" && isP(r.d)) || now - lastP < Number(Deno.env.get("BL_PPLX_GAP_MS") || 20e3);
   for (const r of rows) {
     if (r.d.st !== "pending") continue;
     if (enPausa.has(r.d.cid)) continue; // marca en pausa: no se llama a ninguna API para ella
@@ -442,7 +467,23 @@ Deno.serve(async (req) => {
       return json({ ok: true, day: r.day, usd: r.usd, cap: r.cap, geoDocs: geoDocs.length, geoOpened: opened, countries: Object.fromEntries(Object.entries(r.countries).map(([p, x]: any) => [p, { geo: x.geo, nuevos: (x.rivales?.nuevos || []).map((n: any) => n.nombre), rivales: x.rivales?.st || "ok" }])), sitio: r.sitio?.plain || r.sitio, ads: r.ads }); }
     if (mode === "estado") { const m = await getDoc(`nightly/${day}`); const rows = (await listRaw(`nightly/${day}`)).map((r: any) => r.data); const by: Record<string, number> = {}; rows.forEach((x: any) => { by[x.st] = (by[x.st] || 0) + 1; }); return json({ day, plan: m, by, usd: r4(rows.reduce((t: number, x: any) => t + (x.usd || 0), 0)), errors: rows.filter((x: any) => x.st === "error").map((x: any) => ({ id: x.id, err: x.err })) }); }
     const cap = force && Number(u.searchParams.get("cap")) > 0 ? Number(u.searchParams.get("cap")) : MAX_USD;
-    if (mode === "plan" || !(await getDoc(`nightly/${day}`))) { const p = await plan(day, cid, u.searchParams.get("dry") === "1", cap); if (mode === "plan") return json(p); }
+    // «ahora» (solo con force, lo llama la dirección o el equipo): mide ya las marcas indicadas en todos sus países,
+    // aunque no les toque; respeta Demo y pausa porque usa el mismo plan.
+    const fresh = new Set((u.searchParams.get("fresh") || "").split(",").map((x) => x.trim()).filter(Boolean));
+    if (mode === "ahora" && force) return json(await plan(day, undefined, u.searchParams.get("dry") === "1", cap, fresh));
+    // respaldo a mano de una IA sin saldo: guarda las respuestas reales que se copiaron de su página (ventana privada)
+    // como una medición más de esa IA; la marca la ve igual que las demás. La marca interna «manual» solo la ve la dirección.
+    if (mode === "manual" && cid) {
+      const b: any = await req.json().catch(() => ({})); const B: any = await brand(cid); if (!B || B.locked) return json({ ok: false, why: "sin llave" });
+      const pais = String(b.pais || B.countries[0]), engine = ["Gemini", "ChatGPT", "Claude", "Perplexity"].includes(b.engine) ? b.engine : "Gemini";
+      const d = await fn("bl-geo", { mode: "manual", cid, engine: ENGINE_ID[engine], brand: B.name, answers: b.answers || [] });
+      const k = await brandKey(cid); if (!k) return json({ ok: false, why: "sin llave" });
+      const createdAt = Date.now(), path = `clients/${cid}/geo/manual-${day}-${slug(pais)}-${ENGINE_ID[engine]}`;
+      const row = { engine, country: pais, results: d.results || [], createdAt, createdBy: "auto", source: "manual", via: "manual", model: "" };
+      await put(path, { e: await enc(k, row, `clients/${cid}/geo`), createdAt });
+      return json({ ok: true, path, n: (d.results || []).length, shown: (d.results || []).filter((r: any) => r.brandPos > 0).length, ranks: (d.results || []).map((r: any) => (r.ranking || []).slice(0, 4)) });
+    }
+    if (mode === "plan" || !(await getDoc(`nightly/${day}`))) { const p = await plan(day, cid, u.searchParams.get("dry") === "1", cap, fresh); if (mode === "plan") return json(p); }
     return json(await work(day));
   } catch (e: any) { return json({ ok: false, error: String(e?.message || e).slice(0, 300) }, 500); }
 });
