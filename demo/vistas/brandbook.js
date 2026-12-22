@@ -403,8 +403,59 @@ async function bpOpen(url){if(BP.doc[url])return BP.doc[url];if(BP.q["o"+url])re
 async function bpPage(url,i,w){const k=url+"#"+i+"@"+(w||0);const cache=BP.img[url]||(BP.img[url]={});if(cache[i]&&!w)return cache[i];if(BP.q[k])return BP.q[k];
   BP.q[k]=(async()=>{const d=await bpOpen(url);const pg=await d.getPage(i+1);const v0=pg.getViewport({scale:1});const W=w||Math.min(1500,Math.round(900*Math.min(2,window.devicePixelRatio||1)));
     const v=pg.getViewport({scale:W/v0.width});const cv=document.createElement("canvas");cv.width=Math.round(v.width);cv.height=Math.round(v.height);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);
-    await pg.render({canvasContext:x,viewport:v}).promise;const out={src:cv.toDataURL("image/jpeg",.88),w:cv.width,h:cv.height};if(!w)cache[i]=out;try{pg.cleanup()}catch(e){}return out})();
+    await pg.render({canvasContext:x,viewport:v}).promise;let src;if(w)src=cv.toDataURL("image/jpeg",.88);else{const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.86));src=bl?URL.createObjectURL(bl):cv.toDataURL("image/jpeg",.86)}const out={src,w:cv.width,h:cv.height};if(!w)cache[i]=out;cv.width=cv.height=0;try{pg.cleanup()}catch(e){}return out})();
   try{return await BP.q[k]}finally{delete BP.q[k]}}
+/* ---------- revista (Lu, 22 dic tarde: «que cargue como revista y que suene») ----------
+   Hojas que se pasan con un giro 3D y el sonido de papel. Para que no se trabe: las hojas se dibujan antes de
+   necesitarlas (las de adelante y atrás), se guardan como imágenes livianas y el giro solo empieza cuando la
+   hoja siguiente ya está lista. El giro no vuelve a pintar la página: solo mueve la hoja. */
+const bpMode=()=>{try{return localStorage.getItem("bl-bp-mode")==="scroll"?"scroll":"mag"}catch(e){return "mag"}};
+const BM=window.BLBM={url:"",n:0,s:0,busy:false};
+const bmMob=()=>{try{return matchMedia("(max-width:760px)").matches}catch(e){return false}};
+const bmSpreads=n=>bmMob()?n:1+Math.ceil((n-1)/2);
+const bmPages=(s,n)=>bmMob()?[null,s]:s===0?[null,0]:[2*s-1<n?2*s-1:null,2*s<n?2*s:null];
+function bmImg(i){if(i==null)return "";const im=(BP.img[BM.url]||{})[i];return im?`<img src="${im.src}" alt="Página ${i+1}" draggable="false">`:`<span class="bbh-spin" aria-hidden="true"></span>`}
+async function bmNeed(list){await Promise.all(list.filter(i=>i!=null&&i>=0&&i<BM.n).map(i=>bpPage(BM.url,i).then(im=>{const m=new Image();m.src=im.src;return m.decode?m.decode().catch(()=>{}):0}).catch(()=>{})))}
+function bmAhead(){const s=BM.s,n=BM.n,want=[];for(let k=-2;k<=3;k++){const p=bmPages(s+k,n);want.push(p[0],p[1])}
+  (async()=>{for(const i of want)if(i!=null&&i>=0&&i<n)try{await bpPage(BM.url,i)}catch(e){}bmPaint()})()}
+function bmPaint(){const root=document.getElementById("bpm");if(!root||BM.busy)return;const [l,r]=bmPages(BM.s,BM.n);
+  const L=root.querySelector(".bpm-l"),R=root.querySelector(".bpm-r");
+  const set=(el,i)=>{if(!el)return;const k=i==null?"":String(i);if(el.dataset.i===k&&el.querySelector("img"))return;el.dataset.i=k;el.innerHTML=bmImg(i);el.classList.toggle("empty",i==null)};
+  set(L,l);set(R,r);
+  const N=bmSpreads(BM.n);root.querySelector(".bpm-prev").disabled=BM.s<=0;root.querySelector(".bpm-next").disabled=BM.s>=N-1;
+  const t=root.querySelector(".bpm-cnt");if(t)t.textContent=l!=null&&r!=null?`Páginas ${l+1} y ${r+1} de ${BM.n}`:`Página ${(r??l)+1} de ${BM.n}`;
+  const g=root.querySelector(".bpm-go");if(g){g.max=N;g.value=BM.s+1;g.style.setProperty("--v",(N>1?BM.s/(N-1)*100:0)+"%")}
+  root.classList.toggle("cover",!bmMob()&&BM.s===0)}
+function bmStep(d){if(BM.busy){BM.pd=Math.max(-3,Math.min(3,(BM.pd||0)+d));return}bmGo(BM.s+d)}
+async function bmGo(to){const N=bmSpreads(BM.n);to=Math.max(0,Math.min(N-1,to));if(BM.busy||to===BM.s)return;const root=document.getElementById("bpm");if(!root)return;
+  const dir=to>BM.s?1:-1;const from=bmPages(BM.s,BM.n),next=bmPages(to,BM.n);BM.busy=true;root.classList.add("wait");
+  await bmNeed([from[0],from[1],next[0],next[1]]);root.classList.remove("wait");
+  const reduce=bkReduced();bkSound();
+  if(reduce){BM.s=to;BM.busy=false;bmPaint();bmAhead();return}
+  const book=root.querySelector(".bpm-book");const mob=bmMob();const leaf=document.createElement("div");
+  leaf.className="bpm-leaf "+(dir>0?"fwd":"bwd")+(mob?" mob":"");
+  const front=mob?from[1]:dir>0?from[1]:from[0],back=dir>0?next[0]:next[1];
+  leaf.innerHTML=`<div class="bpm-face f">${bmImg(front)}</div><div class="bpm-face b">${mob?"":bmImg(back)}</div>`;
+  const L=root.querySelector(".bpm-l"),R=root.querySelector(".bpm-r");
+  if(mob){R.dataset.i=String(next[1]);R.innerHTML=bmImg(next[1])}
+  else if(dir>0){R.dataset.i=next[1]==null?"":String(next[1]);R.innerHTML=bmImg(next[1]);R.classList.toggle("empty",next[1]==null)}
+  else{L.dataset.i=next[0]==null?"":String(next[0]);L.innerHTML=bmImg(next[0]);L.classList.toggle("empty",next[0]==null)}
+  book.appendChild(leaf);void leaf.offsetWidth;leaf.classList.add("go");
+  const done=()=>{if(!leaf.parentNode)return;leaf.remove();BM.s=to;BM.busy=false;bmPaint();bmAhead();const pd=BM.pd||0;if(pd){const d=Math.sign(pd);BM.pd=pd-d;bmGo(BM.s+d)}};
+  leaf.addEventListener("transitionend",e=>{if(e.target===leaf)done()},{once:true});setTimeout(done,1100)}
+function bpMagHTML(c,url,n){if(BM.url!==url){BM.url=url;BM.s=0}BM.n=n;BM.busy=false;BM.s=Math.min(BM.s,bmSpreads(n)-1);
+  const ar=BP.ar[url]||.7071;const N=bmSpreads(n);setTimeout(()=>{bmPaint();bmAhead()},0);
+  return `<div class="bpm" id="bpm" role="region" aria-roledescription="revista" aria-label="Brand book de ${esc(c.name)}" style="--ar:${ar}">
+   <div class="bpm-stage"><button class="bkm-arr prev bpm-prev" data-act="bpmGo" data-n="-1" aria-label="Hoja anterior">${mbI("arrow",20)}</button>
+    <div class="bpm-book"><div class="bpm-p bpm-l" data-act="bpmGo" data-n="-1"></div><div class="bpm-p bpm-r" data-act="bpmGo" data-n="1"></div><i class="bpm-gut" aria-hidden="true"></i></div>
+    <button class="bkm-arr next bpm-next" data-act="bpmGo" data-n="1" aria-label="Hoja siguiente">${mbI("arrow",20)}</button></div>
+   <div class="bpm-bar"><span class="bpm-cnt" aria-live="polite"></span><label class="sr" for="bpm-go">Ir a la hoja</label><input type="range" id="bpm-go" class="bpm-go bpf-go" min="1" max="${N}" value="${BM.s+1}"></div></div>`}
+document.addEventListener("keydown",e=>{if(S.view!=="book"||!document.getElementById("bpm"))return;const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.id!=="bpm-go"||t.isContentEditable))return;
+  if(e.key==="ArrowRight"){e.preventDefault();bmStep(1)}else if(e.key==="ArrowLeft"){e.preventDefault();bmStep(-1)}});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="bpm-go")bmGo((+e.target.value||1)-1)});
+let bmTx=null;document.addEventListener("touchstart",e=>{bmTx=e.target.closest&&e.target.closest(".bpm-book")?e.touches[0].clientX:null},{passive:true});
+document.addEventListener("touchend",e=>{if(bmTx==null)return;const dx=e.changedTouches[0].clientX-bmTx;bmTx=null;if(Math.abs(dx)>50)bmStep(dx<0?1:-1)},{passive:true});
+window.addEventListener("resize",()=>{if(document.getElementById("bpm")){BM.s=Math.min(BM.s,bmSpreads(BM.n)-1);bmPaint()}});
 /* visor limpio: las hojas una debajo de otra; cada hoja se dibuja cuando se acerca a la pantalla */
 BP.ar={};
 async function bpAr(url){if(BP.ar[url])return BP.ar[url];const d=await bpOpen(url);const pg=await d.getPage(1);const v=pg.getViewport({scale:1});BP.ar[url]=v.width/v.height;return BP.ar[url]}
@@ -421,10 +472,13 @@ function bpWatch(url){const root=document.querySelector(".bpv");if(!root)return;
   root.querySelectorAll(".bpv-pg").forEach(f=>bpCur.observe(f))}
 function viewBookPdf(c){const B=c.bookPdf;const url=B.url;const n=BP.n[url];const er=BP.err[url];
   if((n==null||!BP.ar[url])&&!er)bpAr(url).then(()=>{if(S.view==="book")render()}).catch(()=>{BP.err[url]=1;if(S.view==="book")render()});
-  const head=`<section class="greet"><div class="hello" style="flex:1 1 0;min-width:260px"><h1>Brand book</h1><p class="sub">El manual de ${esc(c.name)}${n?` · ${n} ${n===1?"página":"páginas"}`:""}.</p></div>
-   <div class="row">${bhDlMenu([["bpExp","pdf","PDF","El archivo original"],["bpExp","pptx","PowerPoint","Una hoja por diapositiva"]],S._bkPdf||!n,S.bkPdfMsg)}</div></section>${bhAdmBar(c)}`;
+  const head=`<section class="greet"><div class="hello" style="flex:1 1 0;min-width:260px"><h1>Brand book</h1><p class="sub">El manual de ${esc(c.name)}${n?` · ${n} ${n===1?"página":"páginas"}`:""}${bpMode()==="mag"?". Pasa las hojas con las flechas, el teclado o deslizando":""}.</p></div>
+   <div class="row"><div class="bpm-seg" role="group" aria-label="Cómo ver el brand book"><button data-act="bpMode" data-v="mag" aria-pressed="${bpMode()==="mag"}">Revista</button><button data-act="bpMode" data-v="scroll" aria-pressed="${bpMode()==="scroll"}">Hojas</button></div>
+   ${bpMode()==="mag"?`<button class="btn bkm-snd" data-act="bkSnd" aria-pressed="${bkSndOn()}" title="Sonido al pasar la hoja">${bkSndIc(bkSndOn())}<span>${bkSndOn()?"Sonido":"Sin sonido"}</span></button>`:""}
+   ${bhDlMenu([["bpExp","pdf","PDF","El archivo original"],["bpExp","pptx","PowerPoint","Una hoja por diapositiva"]],S._bkPdf||!n,S.bkPdfMsg)}</div></section>${bhAdmBar(c)}`;
   if(er)return head+`<div class="bbh-msg"><p>No se pudo abrir el brand book. Prueba otra vez en un momento.</p><button class="btn sm" data-act="bpRetry">Intentar de nuevo</button></div>`;
   if(!n||!BP.ar[url])return head+`<div class="bbh-msg"><span class="bbh-spin" aria-hidden="true"></span><p>Abriendo el brand book…</p></div>`;
+  if(bpMode()==="mag")return head+bpMagHTML(c,url,n);
   setTimeout(()=>bpWatch(url),0);
   const cur=Math.max(0,Math.min(n-1,+S.bpPage||0));
   return head+`<div class="bpv" role="region" aria-label="Brand book de ${esc(c.name)}">${Array.from({length:n},(_,i)=>bpFig(url,i,n)).join("")}
@@ -453,6 +507,8 @@ Object.assign(A,{
   bhExp:b=>{document.querySelectorAll(".bbh-dl").forEach(x=>x.open=false);bhExport(b.dataset.v)},
   bhFull:()=>bhSetFull(!BH.full),
   bpExp:b=>{document.querySelectorAll(".bbh-dl").forEach(x=>x.open=false);bpExport(b.dataset.v)},
+  bpMode:b=>{try{localStorage.setItem("bl-bp-mode",b.dataset.v)}catch(e){}render()},
+  bpmGo:b=>{if(b.classList&&b.classList.contains("empty"))return;bmStep(+b.dataset.n||0)},
   bpRetry:()=>{const c=client();if(c&&c.bookPdf){delete BP.err[c.bookPdf.url];render()}},
   bhRetry:()=>{const c=client();if(c&&c.bookHtml){delete BH.err[c.bookHtml.url];render()}},
   bhRm:()=>{const c=client();if(c){S._bhRm=c.id;render()}},
@@ -600,6 +656,36 @@ Object.assign(A,{
 @media (prefers-reduced-motion:reduce){.bbh-dlm{animation:none}.bbh-spin{animation-duration:2s}}
 .bbh-wait{margin-top:18px;border-radius:24px;padding:56px 24px;text-align:center;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:12px}.bbh-wait-lg img{height:46px;width:auto}.bbh-wait-lg b{font:700 26px var(--display)}.bbh-wait h2{margin:10px 0 0;font:700 22px var(--display);letter-spacing:-.01em}.bbh-wait p{margin:0;max-width:52ch;color:var(--muted);font-size:14.5px;line-height:1.5}
 .bbh-adm .btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.bpm-seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--inner);border:1px solid var(--line)}
+.bpm-seg button{all:unset;cursor:pointer;font:600 13px var(--body);padding:8px 14px;border-radius:9px;color:var(--muted)}.bpm-seg button[aria-pressed=true]{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.18)}.bpm-seg button:focus-visible{outline:2px solid var(--accent)}
+.bpm{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+.bpm-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:14px;align-items:center}
+.bpm-book{--h:clamp(380px,calc(100vh - 300px),820px);position:relative;justify-self:center;height:var(--h);width:min(100%,calc(var(--h) * var(--ar) * 2));aspect-ratio:calc(var(--ar) * 2);height:auto;max-height:var(--h);display:grid;grid-template-columns:1fr 1fr;perspective:2600px;filter:drop-shadow(0 26px 40px rgba(15,12,8,.38))}
+.bpm-p{position:relative;overflow:hidden;background:#fff;display:grid;place-items:center;cursor:pointer;user-select:none}
+.bpm-p img{display:block;width:100%;height:100%;object-fit:contain}
+.bpm-l{border-radius:12px 2px 2px 12px}.bpm-r{border-radius:2px 12px 12px 2px}
+.bpm-l::after{content:"";position:absolute;inset:0 0 0 auto;width:14%;background:linear-gradient(90deg,transparent,rgba(0,0,0,.16));pointer-events:none}
+.bpm-r::after{content:"";position:absolute;inset:0 auto 0 0;width:14%;background:linear-gradient(270deg,transparent,rgba(0,0,0,.14));pointer-events:none}
+.bpm-p.empty{background:transparent;cursor:default}.bpm-p.empty::after{display:none}
+.bpm.cover .bpm-r{border-radius:12px}.bpm.cover .bpm-r::after{display:none}
+.bpm-gut{position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-1px);background:rgba(0,0,0,.12);pointer-events:none}.bpm.cover .bpm-gut{display:none}
+.bpm.wait .bpm-book{cursor:progress}
+.bpm-leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;z-index:3;transition:transform .78s cubic-bezier(.45,.05,.25,1);will-change:transform}
+.bpm-leaf.fwd{left:50%;transform-origin:left center}.bpm-leaf.fwd.go{transform:rotateY(-180deg)}
+.bpm-leaf.bwd{left:0;transform-origin:right center}.bpm-leaf.bwd.go{transform:rotateY(180deg)}
+.bpm-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;overflow:hidden}
+.bpm-face img{display:block;width:100%;height:100%;object-fit:contain}
+.bpm-face.b{transform:rotateY(180deg)}
+.bpm-leaf.fwd .bpm-face.f{border-radius:2px 12px 12px 2px}.bpm-leaf.fwd .bpm-face.b{border-radius:12px 2px 2px 12px}
+.bpm-leaf.bwd .bpm-face.f{border-radius:12px 2px 2px 12px}.bpm-leaf.bwd .bpm-face.b{border-radius:2px 12px 12px 2px}
+.bpm-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 30%,transparent 70%,rgba(0,0,0,.12));opacity:0;transition:opacity .78s}
+.bpm-leaf.go .bpm-face::after{opacity:1}
+.bpm-bar{display:flex;flex-direction:column;align-items:center;gap:10px}.bpm-cnt{font:600 13px var(--body);color:var(--muted)}
+@media (max-width:760px){.bpm-stage{grid-template-columns:1fr;position:relative}.bpm-stage .bkm-arr{position:absolute;bottom:-56px;z-index:4}.bpm-stage .bkm-arr.prev{left:0}.bpm-stage .bkm-arr.next{right:0}
+ .bpm-book{grid-template-columns:1fr;aspect-ratio:var(--ar);width:100%;max-height:none}.bpm-l{display:none}.bpm-r{border-radius:10px}.bpm-r::after,.bpm-gut{display:none}
+ .bpm-leaf.mob{left:0;width:100%;transform-origin:left center;transition:transform .6s cubic-bezier(.45,.05,.25,1),opacity .6s}.bpm-leaf.mob.go{transform:rotateY(-100deg);opacity:.2}.bpm-leaf.mob.bwd{transform-origin:left center}
+ .bpm-leaf.mob .bpm-face{border-radius:10px}.bpm-bar{padding:0 54px}}
+@media (prefers-reduced-motion:reduce){.bpm-leaf{transition:none}}
 .bpv{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:6px 0 70px}
 .bpv-pg{margin:0;width:min(100%,1080px,calc((100vh - 130px) * var(--ar,.7071)));aspect-ratio:var(--ar,.7071);background:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(15,12,8,.08),0 18px 40px -22px rgba(15,12,8,.35);overflow:hidden;display:grid;place-items:center;content-visibility:auto;contain-intrinsic-size:auto 700px}
 .bpv-pg img{display:block;width:100%;height:100%;object-fit:contain;animation:bpvIn .35s ease both}
