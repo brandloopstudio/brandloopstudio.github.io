@@ -774,7 +774,7 @@ viewInnovation=function(c){const d=S.innovation,L=d?oppsOf(d):[],T=mkTrAll(c).fi
   const nope=L.filter(o=>o.q===3);
   const TI=S.mkTiAll?T:T.slice(0,3);
   const ideas=T.length?`<section class="mk-blk"><div class="mk-bh"><h2>Ideas a partir de las tendencias</h2><p>Para convertir en piezas de la parrilla.</p></div><div class="op-ideas">${TI.map(t=>`<article class="op-idea"><span class="dsh-tag" style="--ic:${(TK[t.kind]||TK.sector)[1]}">${(TK[t.kind]||TK.sector)[0]}</span><p>${esc(cut(t.idea,170))}</p><div class="mk-row">${/^https:\/\//.test(String(t.url||""))?`<a class="cl-link" href="${esc(t.url)}" target="_blank" rel="noopener">Ver fuente${mkArrow}</a>`:""}<button class="btn sm" data-act="ask" data-q="${esc("Arma esta idea para "+c.name+" como pieza de la parrilla, con texto y diseño: "+t.idea)}">${ic("spark")} Armarla</button></div></article>`).join("")}</div>${T.length>3?`<button class="btn sm" style="align-self:center" data-act="mkTiAll">${S.mkTiAll?"Ver menos":"Ver las "+T.length+" ideas"}</button>`:""}</section>`:"";
-  return head+run+`<div class="mk dshk op-wrap">${hero}${blocks}
+  return head+run+`<div class="mk op-wrap"><div class="mk dshk">${hero}</div>${blocks}
    ${nope.length?`<p class="hint" style="margin:0">${nope.length} ${nope.length===1?"idea no vale":"ideas no valen"} la pena por ahora y no se muestran.</p>`:""}
    ${(d&&(d.quickWins||[]).length)?`<section class="mk-blk"><div class="mk-bh"><h2>Victorias rápidas</h2><p>Se pueden probar esta semana, sin presupuesto.</p></div><div class="mk-qw">${d.quickWins.map(x=>`<span>${esc(x)}</span>`).join("")}</div></section>`:""}
    ${ideas}
