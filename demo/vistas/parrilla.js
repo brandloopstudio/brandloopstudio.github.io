@@ -261,6 +261,7 @@ window.viewPosts=viewPosts=function(c){const html=_viewPosts(c);if(S.postView===
     if(st&&S.plLd!==key){S.plLd=key}
     if(S.plCalGo){S.plCalGo=0;setTimeout(()=>{const el=document.querySelector(".pl-incal");if(el)el.scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"})},420)}
     setTimeout(startOrbit,40);
+    if(S.plUpGo){S.plUpGo=0;setTimeout(()=>{const el=document.querySelector(".pl-upbar");if(el)el.scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"})},420)}
     /* Lu (21 y 22 dic): arriba giran las piezas; abajo «solo el calendario», y al tocar una pieza abre ese post.
        La lista larga de antes queda guardada al final, cerrada, para editar, aprobar o crear piezas. */
     const V0=S.plV;S.plV=null;let cal="";try{cal=window.viewCal(c)}catch(e){cal=""}S.plV=V0;const calL=LIST.slice();
@@ -272,7 +273,7 @@ window.viewPosts=viewPosts=function(c){const html=_viewPosts(c);if(S.postView===
 /* ============ subir posts a mano (Lu, 22 dic): solo la administradora; se ordenan solos por fecha ============ */
 const UPNETS=["Instagram","Facebook","LinkedIn","TikTok"];
 function upPanel(){if(!(typeof ofAdm==="function"&&ofAdm()))return "";const o=S.plUp;
-  const bar=`<div class="pl-upbar"><span>¿Un post no llegó solo? Súbelo aquí y se acomoda por su fecha en la parrilla y el calendario.</span><button type="button" class="pl-upbtn" data-act="plUp" aria-expanded="${!!o}">${o?"Cerrar":"Subir post a mano"}</button></div>`;
+  const bar=`<div class="pl-upbar"><span>¿Un post no llegó solo? Súbelo aquí y se acomoda por su fecha en la parrilla y el calendario.</span><button type="button" class="pl-upbtn" data-act="plUp" aria-expanded="${!!o}">${o?"Cerrar":"Subir post"}</button></div>`;
   if(!o)return bar;const busy=S.busyX==="plup";const t=new Date();const d0=S.drafts["pu-date"]||`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
   return bar+`<section class="pl-up" aria-label="Subir post a mano"><div class="pl-upg">
    <label class="pl-upf"><span>Imágenes o video del post</span><input type="file" id="pu-files" accept="image/*,video/mp4,video/quicktime,video/webm" multiple><small>Si es carrusel, elige las láminas en orden. La primera es la portada.</small></label>
@@ -299,6 +300,10 @@ async function plUpSave(){if(!(typeof ofAdm==="function"&&ofAdm()))return;const 
 /* ============ un solo calendario (Lu, 22 dic): vive junto a la parrilla ============
    «Calendario del mes» ya no es otra pantalla: el botón «Calendario» de arriba y cualquier enlace al calendario
    abren la Parrilla diaria y bajan hasta su calendario. */
+/* Lu, 22 dic 3:50 PM: «¿dónde está para yo subir manualmente los post?». «Subir post» en el menú de Contenido
+   abre la Parrilla diaria con el formulario de subir ya abierto (solo la administradora). */
+if(typeof A.view==="function"){const _v0=A.view;A.view=function(b,e){if(b&&b.dataset&&b.dataset.v==="subir"){S.plUp=true;S.plUpGo=1;S.postView="cards";return _v0.call(this,{dataset:{v:"posts"}},e)}return _v0.apply(this,arguments)}}
+if(typeof bodyView==="function"){const _b0=bodyView;bodyView=function(c){if(S.view==="subir"){S.view="posts";if(S.postView==="feed")S.postView="cards";S.plUp=true;S.plUpGo=1;try{history.replaceState({bl:"posts"},"","#posts")}catch(e){}}return _b0(c)}}
 if(typeof A.view==="function"){const _view=A.view;A.view=function(b,e){if(b&&b.dataset&&b.dataset.v==="cal"){S.plCalGo=1;S.postView="cards";return _view.call(this,{dataset:{v:"posts"}},e)}return _view.apply(this,arguments)}}
 if(typeof bodyView==="function"){const _bv=bodyView;bodyView=function(c){if(S.view==="cal"){S.view="posts";if(S.postView==="feed")S.postView="cards";S.plCalGo=1;try{history.replaceState({bl:"posts"},"","#posts")}catch(e){}}return _bv(c)}}
 /* ============ acciones ============ */
@@ -466,8 +471,8 @@ if(!document.getElementById("pl-css")){const st=document.createElement("style");
 @media (max-width:860px){.pl-flow{height:340px}.pl-flow .pl-oc{width:104px}.pl-pring{width:200px}}
 @media (prefers-reduced-motion:reduce){.pl-pring{transition:none}}
 .pl-upimg{width:100%;height:100%;object-fit:cover;display:block}
-.pl-upbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;border:1px dashed var(--line);margin:0 0 14px;font-size:13.5px;color:var(--muted)}
-.pl-upbtn{all:unset;cursor:pointer;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:999px;background:var(--fg);color:var(--panel)}
+.pl-upbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--panel));margin:0 0 14px;font-size:14px;color:var(--fg)}
+.pl-upbtn{all:unset;cursor:pointer;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--accent) 60%,transparent)}.pl-upbtn:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .pl-up{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin:0 0 16px}
 .pl-upg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
 .pl-upf{display:flex;flex-direction:column;gap:8px;justify-content:center;align-items:flex-start;padding:22px;border-radius:16px;border:2px dashed color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 5%,transparent);font-weight:600}

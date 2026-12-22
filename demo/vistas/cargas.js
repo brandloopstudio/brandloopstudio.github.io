@@ -24,7 +24,7 @@ if(typeof bodyView==="function"){const _bv=bodyView;bodyView=function(c){if(S.vi
 /* =====================================================================
    1) PANTALLAS DE CARGA
    ===================================================================== */
-const OWN=new Set(["home","office","agents","geo","escucha","escMen","escComp","escAlert","escCom","escInf","mirada","mirPz","mirAB","mirHist","mirRec","loop","intake","access","newclient"]);
+const OWN=new Set(["home","office","agents","geo","escucha","escMen","escComp","escAlert","escCom","escInf","mirada","mirPz","mirAB","mirHist","mirRec","loop","intake","access","newclient","book","compass","comp","trends","trends:sector","trends:social","innovation"]);/* estas cinco tienen su propia carga (vistas/cargamarca.js) */
 const PLAN={plan:["Preparando tu plan 2027",["Leyendo tus metas del año","Cruzando tendencias y competencia","Ordenando los meses"]],
   mes:[null,["Revisando cómo cerró el mes pasado","Cruzando tendencias y competencia","Ajustando las metas con tus números","Ordenando las semanas"]],
   strategy:["Preparando tu estrategia del trimestre",["Revisando el avance","Cruzando tendencias y competencia","Ordenando las prioridades"]]};
