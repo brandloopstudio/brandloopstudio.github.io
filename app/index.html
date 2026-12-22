@@ -1639,6 +1639,13 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 .bl-tgw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 4px 12px}
 .bl-tgw span{font-size:13.5px;color:var(--muted)}
 .bl-tg-m{display:none}
+.top .tb-mini{width:40px;height:40px}
+.top .tb-mini .ic{display:grid;place-items:center;width:20px;height:20px}.top .tb-mini .ic svg{width:20px;height:20px;display:block}
+.top .tb-theme .sun{color:#ff9d2e}.top .tb-theme .moon{color:var(--fg)}
+.top .tb-help .q{font-weight:700;font-size:17px;line-height:1}
+.top .tb-mini:hover{color:var(--accent)}
+@media (max-width:900px){.top .tb-theme{display:none}}/* en celular el interruptor ya está arriba a la derecha del menú */
+@media (max-width:560px){.top .hi{flex:1 1 100%}.top .hi>span{min-width:0}.top .hi b,.top .hi>span>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-width:900px){.side .ws{flex:1 1 0}.bl-tg-m{display:flex;align-items:center;padding:0 4px}}
 .bl-dial{--dl-bg:#ffffff;--dl-disc:#16171a;--dl-disc2:#2b2d33;--dl-on:#111214;--dl-off:#a3a7af;--dl-line:rgba(0,0,0,.07);
   position:relative;height:300px;border-radius:20px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;outline-offset:3px;background:var(--dl-bg);border:1px solid var(--line)}
@@ -2313,7 +2320,7 @@ function rail(){
    ${S.menu?`<div class="menu" role="menu">${S.clients.filter(k=>!S.meet||k.id===S.meet).map(k=>`<button role="menuitem" data-act="client" data-id="${esc(k.id)}" aria-current="${k.id===S.cid}">${monoHTML(k,"")}<span>${esc(k.name)}${pausaDe(k.id)?` <span class="pill st-draft pzpill">En pausa</span>`:""}<br><span class="hint">${esc(k.industry||"")}</span></span></button>`).join("")}
      ${S.clients.length>1?`<button data-act="meet">${S.meet?"Salir del modo reunión":"Modo reunión: mostrar solo esta marca"}</button>`:""}${S.meet?"":S.canWrite&&V.user?.role!=="admin"&&V.enabled?"":S.canWrite?`<button data-act="view" data-v="newclient">${ic("plus")} Agregar cliente</button>`:""}</div>`:""}</div><div class="bl-tg-m">${tglHTML()}</div>`:`<a class="logo" href="${SITE_URL}" target="_blank" rel="noopener" title="Ir a la página de Brandloop">${loopSvg()}</a>`}
   <nav class="nav" aria-label="Áreas">${(()=>{const G=navG();if(window.NAV_SECS){const put=new Set();const parts=window.NAV_SECS.map(([t,ids])=>{const L=G.filter(g=>ids.includes(g[0]));L.forEach(g=>put.add(g[0]));return L.length?`<span class="sec">${esc(t)}</span><ul>${L.map(item).join("")}</ul>`:""});const rest=G.filter(g=>!put.has(g[0]));return parts.join("")+(rest.length?`<ul>${rest.map(item).join("")}</ul>`:"")}const A=["home","mkt","market","social","ads"],M=["escucha","mirada"],a=G.filter(g=>A.includes(g[0])),m=G.filter(g=>M.includes(g[0])),b=G.filter(g=>!A.includes(g[0])&&!M.includes(g[0]));return `<span class="sec">Estrategia y contenido</span><ul>${a.map(item).join("")}</ul>${m.length?`<span class="sec">Escucha y atención</span><ul>${m.map(item).join("")}</ul>`:""}${b.length?`<span class="sec">Marca, ventas y equipo</span><ul>${b.map(item).join("")}</ul>`:""}`})()}${MODULES.some(m=>!modOn(m[0]))?`<button class="nv modsall" data-act="showAll" aria-pressed="${!!S.showAll}" title="Módulos apagados"><span class="ic">${ic("plus")}</span><span class="nl">${S.showAll?"Ocultar módulos apagados":"Ver módulos apagados"}</span></button>`:""}</nav>
-  <div class="side-foot">${window.cxNavBtn?cxNavBtn():""}<button class="nv" data-act="uiTourOpen" title="Recorrido por la plataforma"><span class="ic">${ic("bulb")}</span><span class="nl">¿Cómo se usa?</span></button><div class="themes bl-tgw" role="group" aria-label="Tema"><span>Claro u oscuro</span>${tglHTML()}</div>
+  <div class="side-foot">${window.cxNavBtn?cxNavBtn():""}
    ${V.user?.role==="admin"?(()=>{if(S.intake==null&&!S.intakeBusy&&S.rawdb)loadIntake();const n=(S.intake||[]).filter(x=>x.st==="nuevo").length;return `<button class="nv" data-act="view" data-v="intake" ${S.view==="intake"?'aria-current="page"':""}><span class="ic">${ic("plus")}</span><span class="nl">Clientes nuevos${n?` <span class="pill st-draft" style="margin-left:6px">${n}</span>`:""}</span></button>`})():""}
    ${V.user?.role==="admin"?`<button class="nv" data-act="view" data-v="access" ${S.view==="access"?'aria-current="page"':""}><span class="ic">${ic("brand")}</span><span class="nl">Usuarios y accesos</span></button>`:""}
    <div class="me">${(()=>{const bl=V.user&&V.user.role!=="admin"&&c?logoFor(c,false):null;return bl?`<span class="mono hilogo"><img src="${esc(bl.url)}" alt="${esc(c.name)}" style="${bl.f?"filter:"+bl.f:""}"></span>`:`<span class="mono" style="--c:#f2620a;--c-on:#fff">${esc((V.user?.name||S.me?.name||"BL").slice(0,2).toUpperCase())}</span>`})()}<span class="who"><b>${esc(V.user?.name||S.me?.name||"Tu equipo")}</b><span class="brandrow">${V.user?esc("@"+V.user.uname):`${loopSvg(3)} Brandloop`}</span></span></div>${V.user?`<button class="logoutbtn" data-act="logout">${ic("logout")} Cerrar sesión</button>`:""}</div>${siteLink("sitelink")}</aside>`;
@@ -2335,6 +2342,8 @@ function topbar(){
    ${c?bellBtn(pend):actBell()}${c?`
    <button class="btn tb" data-act="view" data-v="cal" aria-label="Calendario">${calIc()}<span class="tbl"> Calendario</span></button>
    <button class="btn accent tb" data-act="newpost" ${ro()}>${ic("plus")} Nuevo post</button>`:""}
+   ${(()=>{const d=effTheme()==="dark";/* Lu, 22 dic 10:12 AM: tema y ayuda arriba a la derecha, no en el menú lateral */
+     return `<button class="icbtn tb-mini tb-theme" data-act="themeFlip" aria-label="${d?"Cambiar a tema claro":"Cambiar a tema oscuro"}" title="${d?"Tema claro":"Tema oscuro"}">${d?TG_SUN:TG_MOON}</button><button class="icbtn tb-mini tb-help" data-act="uiTourOpen" aria-label="¿Cómo se usa? Recorrido por la plataforma" title="¿Cómo se usa?"><span class="q" aria-hidden="true">?</span></button>`})()}
    ${V.user?`<button class="icbtn" data-act="logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ic("logout")}</button>`:""}
   </div>`;
 }
@@ -2947,7 +2956,7 @@ const UI_TOUR=[
   ['aside.side .modsall',"Módulos apagados","Lo que no elegiste en la configuración sigue existiendo. Desde aquí lo enciendes cuando lo necesites."],
   ['.top .tb[data-v="cal"]',"Atajo al calendario","Desde cualquier pantalla, un clic te lleva al calendario del mes."],
   ['.top .btn.accent',"Nuevo post","¿Se te ocurrió algo? Escríbelo aquí en dos líneas. El equipo lo convierte en una pieza completa y te la deja para aprobar."],
-  ['aside.side .themes',"Claro u oscuro","Elige el tema que te sea más cómodo. Y si quieres repetir este recorrido, está en el botón «¿Cómo se usa?»."]];
+  ['.top .tb-theme',"Claro u oscuro","Elige el tema que te sea más cómodo. Y si quieres repetir este recorrido, está en el botón «?» de arriba a la derecha."]];
 function uiTourHTML(){
   if(!S.uiTour)return "";const steps=UI_TOUR.filter(([sel])=>document.querySelector(sel));if(!steps.length)return "";
   const i=Math.min(S.uiTour-1,steps.length-1),[sel,t,txt]=steps[i];
@@ -5081,14 +5090,14 @@ function viewEscComp(c){const g=escGate(c,"Competencia","comp");if(g)return g;co
   if(!x.riv.length)return dxHero("Competencia","comp","Todavía no hay competidores para comparar",`Agrega competidores en Mercado → Competencia o en los ajustes de la búsqueda, y la próxima búsqueda los mide junto a ${c.name}.`,escActs(c))+escMsg(c);
   const sh=escShares(x,c),wk=escWeekShares(x,c),names=[c.name,...x.riv.map(r=>r.nombre)],cols=["var(--bc,var(--accent))",...x.riv.map((_,i)=>DX_RIV[i%DX_RIV.length])];
   const lead=sh[0],yo=sh.find(r=>r.propia);
-  const title=lead&&lead.propia?`${c.name} lidera la conversación del sector con ${yo.pct} %`:yo?`${c.name} tiene ${yo.pct} % de la conversación; ${lead.nombre} lidera con ${lead.pct} %`:"Share of voice";
+  const tie=lead&&lead.propia&&sh[1]&&sh[1].pct===yo.pct;const title=tie?`${c.name} comparte el primer lugar con ${sh[1].nombre}: ${yo.pct} % cada una`:lead&&lead.propia?`${c.name} lidera la conversación del sector con ${yo.pct} %`:yo?`${c.name} tiene ${yo.pct} % de la conversación; ${lead.nombre} lidera con ${lead.pct} %`:"Share of voice";
   const cards=`<section class="dx-sovc">${names.map((nm,i)=>{const r=sh.find(f=>i===0?f.propia:f.nombre===nm)||{pct:0,n:0,d:null};const series=wk.map(w=>{const t=w.v.reduce((a,b)=>a+b,0);return t?Math.round(w.v[i]/t*100):0});
-    return `<div class="dx-sc ${i===0?"me":""}"><span class="nm"><i class="dx-sw" style="background:${cols[i]}"></i>${esc(nm)}</span><b>${r.pct} %</b>${r.d==null?`<span class="hint">${r.n} menciones</span>`:dxDelta(r.d," pts contra el mes anterior")}${dxSpark(series,cols[i])}</div>`}).join("")}</section>`;
+    return `<div class="dx-sc ${i===0?"me":""}"><span class="nm">${typeof escLg==="function"?escLg(i===0?{me:true,n:nm}:{id:(x.riv[i-1]||{}).id,n:nm},c,20):`<i class="dx-sw" style="background:${cols[i]}"></i>`}${esc(nm)}</span><b>${r.pct} %</b>${r.d==null?`<span class="hint">${r.n} menciones</span>`:dxDelta(r.d," pts contra el mes anterior")}${dxSpark(series,cols[i])}</div>`}).join("")}</section>`;
   const rows=[{n:c.name,l:x.men.filter(m=>m.origen!=="propio"&&(m.canal==="prensa"||m.canal==="blog")&&escIn(m.fecha,x.hasta,30)),col:cols[0]},...x.riv.map((r,i)=>({n:r.nombre,l:(r.menciones||[]).filter(m=>escIn(m.fecha,x.hasta,30)),col:cols[i+1]}))];
   return dxHero("Competencia","comp",title,"De todo lo que se publicó del sector en prensa y sitios, qué parte habla de cada marca. Se compara con las mismas fuentes para todos.",escActs(c))+escMsg(c)+cards
    +`<article class="panel"><div class="ph"><div class="t"><h2>Cómo se reparte la conversación</h2><span class="s">El ranking del share of voice, semana a semana</span></div></div>
     <div class="filters">${names.map((nm,i)=>`<button data-act="escOff" data-v="${esc(nm)}" aria-pressed="${!(S.escOff||{})[nm]}"><i class="dot" style="--chc:${cols[i]}"></i>${esc(nm)}</button>`).join("")}</div><div class="inner">${dxStack(x,c,wk)}</div></article>
-   <article class="panel"><div class="ph"><div class="t"><h2>Cómo hablan de cada uno</h2><span class="s">Prensa y sitios, últimos 30 días</span></div></div><div style="overflow-x:auto"><table class="dx-tbl"><thead><tr><th>Marca</th><th>Menciones</th><th>Sentimiento neto</th><th>Fuente que más habla</th></tr></thead><tbody>${rows.map(r=>{const s=escNsr(r.l),f=escCount(r.l.map(m=>m.medio),1)[0];return `<tr><td><span style="display:inline-flex;gap:8px;align-items:center"><i class="dx-sw" style="background:${r.col}"></i><b>${esc(r.n)}</b></span></td><td class="dx-n">${r.l.length}</td><td>${s==null?`<span class="hint">—</span>`:`<span class="dp ${s>20?"up":s<0?"dn":"eq"}">${s>0?"+":""}${s}</span>`}</td><td class="hint">${f?esc(f[0]):"—"}</td></tr>`}).join("")}</tbody></table></div></article>`}
+   <article class="panel"><div class="ph"><div class="t"><h2>Cómo hablan de cada uno</h2><span class="s">Prensa y sitios, últimos 30 días</span></div></div><div style="overflow-x:auto"><table class="dx-tbl"><thead><tr><th>Marca</th><th>Menciones</th><th>Sentimiento neto</th><th>Fuente que más habla</th></tr></thead><tbody>${rows.map(r=>{const s=escNsr(r.l),f=escCount(r.l.map(m=>m.medio),1)[0];return `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${typeof escLg==="function"?escLg(r.n===c.name?{me:true,n:r.n}:{id:(x.riv.find(q=>q.nombre===r.n)||{}).id,n:r.n},c,20):`<i class="dx-sw" style="background:${r.col}"></i>`}<b>${esc(r.n)}</b></span></td><td class="dx-n">${r.l.length}</td><td>${s==null?`<span class="hint">—</span>`:`<span class="dp ${s>20?"up":s<0?"dn":"eq"}">${s>0?"+":""}${s}</span>`}</td><td class="hint">${f?esc(f[0]):"—"}</td></tr>`}).join("")}</tbody></table></div></article>`}
 function viewEscAlert(c){const g=escGate(c,"Alertas","bulb");if(g)return g;const x=escCtx(c),al=(x.d.alertas||[]).filter(a=>!x.iso||!a.pais||a.pais===x.iso),cr=al.filter(a=>a.nivel==="crisis").length;
   const title=!al.length?"Sin alertas esta semana":`${al.length} ${al.length===1?"alerta":"alertas"} esta semana${cr?`, ${cr} de posible crisis`:", ninguna es una crisis"}`;
   return dxHero("Alertas","bulb",title,"Cada día se compara la última semana con las cuatro anteriores. Si las menciones se disparan o crecen las negativas, Sofía avisa ese mismo día en la oficina.",escActs(c))+escMsg(c)+escAlertCards(x)
@@ -8168,7 +8177,7 @@ const A={
   uiTourNext:()=>{S.uiTour=(S.uiTour||1)+1;render()},
   uiTourBack:()=>{S.uiTour=Math.max(1,(S.uiTour||1)-1);render()},
   uiTourSkip:()=>{S.uiTour=null;render();uiTourSave()},
-  uiTourDone:()=>{S.uiTour=null;render();uiTourSave();toast("Cuando quieras repetirlo: botón ¿Cómo se usa?")},
+  uiTourDone:()=>{S.uiTour=null;render();uiTourSave();toast("Cuando quieras repetirlo: botón «?» de arriba a la derecha")},
   uiTourOpen:()=>{S.uiTour=1;S.uiTourSeen=true;render()},
   tourNext:()=>{S.tour=Math.min(4,(S.tour||1)+1);render()},
   tourAuto:b=>{S.tourAuto=b.dataset.k;render()},
@@ -8192,7 +8201,7 @@ const A={
   range:b=>{S.range=b.dataset.v;render()},
   enter:()=>{S.welcome=false;try{sessionStorage.setItem("bl-in","1")}catch(e){}render();window.scrollTo({top:0})},
   pendingPosts:()=>{S.view="posts";S.sf="pending";S.menu=false;render();window.scrollTo({top:0})},
-  client:b=>{if(S.meet&&b.dataset.id!==S.meet)return;S.menu=false;S.view=S.view==="newclient"?"home":S.view;selectClient(b.dataset.id);render()},
+  client:b=>{if(S.meet&&b.dataset.id!==S.meet)return;S.menu=false;const nueva=b.dataset.id!==S.cid;if(nueva||S.view==="newclient"){S.view="home";try{history.pushState({bl:"home"},"","#home")}catch(e){}window.scrollTo({top:0})}selectClient(b.dataset.id);render()},
   copyIdea:b=>blCopy(b.dataset.t||"").then(()=>toast("Texto del correo copiado")).catch(()=>{}),
   meet:()=>{S.meet=S.meet?null:S.cid;lsSet("bl-meet",S.meet||"");S.menu=false;toast(S.meet?"Modo reunión activado: solo se ve esta marca":"Modo reunión desactivado");render()},
   themeFlip:()=>{if(window._blTgBusy&&Date.now()-(window._blTgT||0)<1500)return;window._blTgT=Date.now();const to=effTheme()==="dark"?"light":"dark",rm=matchMedia("(prefers-reduced-motion: reduce)").matches,D=rm?0:640,R=document.documentElement;window._blTgBusy=true;
@@ -8556,25 +8565,25 @@ function startData(){
 <script src="loopi.js?v=1"></script>
 <script src="conexiones.js?v=20261222cx"></script>
 <script src="feed.js?v=20261222rp"></script>
-<script src="vistas/subida.js?v=20261222up"></script>
+<script src="vistas/subida.js?v=20261222u2"></script>
 <script src="vistas/base.js"></script>
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
-<script src="vistas/mercado.js?v=20261222ipn"></script>
+<script src="vistas/mercado.js?v=20261222logo1"></script>
 <script src="vistas/campanas.js?v=20261222e"></script>
 <script src="vistas/marca.js"></script>
-<script src="vistas/brujula.js?v=20261222b5"></script>
-<script src="vistas/presentaciones.js?v=20261222pv"></script>
+<script src="vistas/brujula.js?v=20261222b7"></script>
+<script src="vistas/presentaciones.js?v=20261222p3"></script>
 <script src="vistas/ventas.js"></script>
-<script src="vistas/social.js?v=20261222rp2"></script>
+<script src="vistas/social.js?v=20261222pc2"></script>
 <script src="vistas/redes.js"></script>
 <script src="vistas/redespin.js?v=20261222"></script>
 <script src="vistas/mes.js?v=20261222"></script>
 <script src="vistas/audiencia.js?v=20261222c"></script>
-<script src="vistas/archivos.js?v=20261222a"></script>
-<script src="vistas/brandbook.js?v=20261222bp"></script>
-<script src="vistas/cargas.js?v=20261222mp"></script>
-<script src="vistas/documentos.js?v=20261222dm"></script>
+<script src="vistas/archivos.js?v=20261222bw"></script>
+<script src="vistas/brandbook.js?v=20261222mg"></script>
+<script src="vistas/cargas.js?v=20261222ms1c"></script>
+<script src="vistas/documentos.js?v=20261222e2"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/menu.js?v=20261222rp"></script>
 <script src="vistas/parrilla.js?v=20261222gira"></script>
@@ -8584,3 +8593,39 @@ function startData(){
 <script src="vistas/pauta2.js?v=20261222b"></script>
 <script src="vistas/modos.js?v=20261222"></script>
 <script src="vistas/ventanas.js?v=20261222"></script>
+<script>
+/* Versión nueva (22 dic 2026): GitHub Pages y el navegador guardan los archivos unos minutos, y Lu seguía viendo
+   la versión de antes después de publicar. Brandloop compara su index.html con el que está publicado; si cambió,
+   muestra «Hay una versión nueva de Brandloop · Actualizar». Al tocar Actualizar vuelve a pedir al servidor la página
+   y todos sus archivos (sin usar lo guardado) y recarga, así cada publicación se ve completa. */
+(function(){
+  if(window.BL_VER_ON)return;window.BL_VER_ON=1;
+  var url=location.pathname.replace(/[^/]*$/,"")+"index.html",base=null,shown=false;
+  function dig(t){try{if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).slice(0,12).join(".")})}catch(e){}
+    var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Promise.resolve(t.length+":"+h)}
+  function get(mode){return fetch(url,{cache:mode,credentials:"same-origin"}).then(function(r){return r.ok?r.text():null}).then(function(t){return t?dig(t):null}).catch(function(){return null})}
+  function files(){var L=[location.href.split("#")[0],url,location.pathname.replace(/[^/]*$/,"")+"inicio.html?embed=1"];
+    [].forEach.call(document.querySelectorAll("script[src],link[rel=stylesheet][href]"),function(s){var u=s.src||s.href;try{if(new URL(u,location.href).origin===location.origin)L.push(u)}catch(e){}});
+    try{(performance.getEntriesByType("resource")||[]).forEach(function(e){try{var u=new URL(e.name);if(u.origin===location.origin&&/\.(js|css|html|glb)(\?|$)/.test(u.pathname))L.push(e.name)}catch(x){}})}catch(e){}
+    return L.filter(function(u,i){return L.indexOf(u)===i})}
+  function update(btn){if(btn){btn.disabled=true;btn.textContent="Actualizando…"}
+    var L=files(),k=0,done=function(){location.reload()};
+    Promise.all(L.map(function(u){return fetch(u,{cache:"reload",credentials:"same-origin"}).catch(function(){})})).then(done,done);setTimeout(done,8000)}
+  function show(){if(shown)return;shown=true;var st=document.createElement("style");st.textContent=
+    ".blv{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:2147483000;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:999px;background:#141418;color:#fff;white-space:nowrap;font:500 14px/1.2 'Plus Jakarta Sans','Figtree',system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.28);opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1)}"+
+    ".blv.on{opacity:1;transform:translate(-50%,0)}.blv button{border:0;cursor:pointer;border-radius:999px;padding:8px 14px;font:600 13.5px/1 inherit;font-family:inherit}"+
+    ".blv .go{background:#ff6a1a;color:#fff}.blv .x{background:transparent;color:rgba(255,255,255,.6);padding:8px 6px}.blv button:focus-visible{outline:2px solid #fff;outline-offset:2px}"+
+    "html[data-theme=dark] .blv{background:#fff;color:#141418}html[data-theme=dark] .blv .x{color:#6b6f76}";document.head.appendChild(st);
+    var el=document.createElement("div");el.className="blv";el.setAttribute("role","status");
+    el.innerHTML='<span>Hay una versión nueva de Brandloop</span><button type="button" class="go">Actualizar</button><button type="button" class="x" aria-label="Más tarde">Más tarde</button>';
+    document.body.appendChild(el);requestAnimationFrame(function(){el.classList.add("on")});
+    el.querySelector(".go").addEventListener("click",function(){update(this)});
+    el.querySelector(".x").addEventListener("click",function(){el.classList.remove("on");setTimeout(function(){el.remove();shown=false},400);setTimeout(check,15*60e3)})}
+  function check(){if(shown||document.hidden||base==null)return;get("no-cache").then(function(h){if(h&&h!==base)show()})}
+  /* la página tal como se abrió (lo guardado) contra la publicada ahora */
+  get("force-cache").then(function(h){base=h;setTimeout(check,4000)});
+  setInterval(check,4*60e3);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+  window.blVersion={check:check,update:update,show:show};
+})();
+</script>
