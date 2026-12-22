@@ -38,7 +38,7 @@ function head(n,ch){return `<header class="bbk-chh"><span class="bbk-n">${String
 function chEsencia(c,k,m){
   return `<div class="bbk-ess"><div class="bbk-quote"><span class="bbk-lb">Para qué existimos</span><blockquote style="font-family:${k.DF}">${esc(m.purpose||c.tagline||"")}</blockquote></div>
    <dl class="bbk-dl">${m.promise&&m.promise!==m.purpose?`<div><dt>Promesa</dt><dd>${esc(m.promise)}</dd></div>`:""}${m.vision?`<div><dt>Visión</dt><dd>${esc(m.vision)}</dd></div>`:""}${m.diff&&m.diff.line?`<div><dt>Diferencia</dt><dd>${esc(m.diff.line)}</dd></div>`:""}</dl>
-   ${m.values.length?`<div class="bbk-vals">${m.values.slice(0,6).map((v,i)=>`<div class="bbk-val"><span>${String(i+1).padStart(2,"0")}</span><b style="font-family:${k.DF}">${esc(v.name||"")}</b>${v.desc?`<p>${esc(v.desc)}</p>`:""}</div>`).join("")}</div>`:""}</div>`}
+   ${m.values.length?`<div class="bbk-vals" style="grid-template-columns:repeat(${Math.min(m.values.length,6)===4?2:Math.min(m.values.length,3)},minmax(0,1fr))">${m.values.slice(0,6).map((v,i)=>`<div class="bbk-val"><span>${String(i+1).padStart(2,"0")}</span><b style="font-family:${k.DF}">${esc(v.name||"")}</b>${v.desc?`<p>${esc(v.desc)}</p>`:""}</div>`).join("")}</div>`:""}</div>`}
 
 function chVoz(c,k,m){
   const ex=m.tone.examples.filter(x=>x&&(x.yes||x.no)).slice(0,4);
@@ -61,7 +61,7 @@ function chApps(c,k,m){
 
 function chProductos(c,k){
   const P=L(S.prodstories&&S.prodstories.products);const TI={now:["Se pauta","ok"],content:["Va en contenido","info"],no:["No se pauta","mu"]};
-  return `<div class="bbk-prods">${P.slice(0,6).map(p=>{const t=TI[p.tier]||null;const a=typeof mbArc==="function"?mbArc(p):{};const msg=p.message||(a.solution&&a.solution.t)||"";
+  return `<div class="bbk-prods"${Math.min(P.length,6)===4?' style="grid-template-columns:repeat(2,minmax(0,1fr))"':""}>${P.slice(0,6).map(p=>{const t=TI[p.tier]||null;const a=typeof mbArc==="function"?mbArc(p):{};const msg=p.message||(a.solution&&a.solution.t)||"";
     return `<button class="bbk-prod" data-act="bkProd" data-v="${esc(p.name||"")}"><span class="bbk-prodn" style="font-family:${k.DF}">${esc(p.name||"")}</span>${msg?`<p>${esc(msg)}</p>`:""}${t?`<span class="bbk-tag ${t[1]}">${t[0]}</span>`:""}</button>`}).join("")}</div>
    ${P.length>6?`<p class="hint" style="margin-top:10px">Y ${P.length-6} productos más en Historias por producto.</p>`:""}`}
 
@@ -94,7 +94,7 @@ function viewBook(c){
    <section class="bbk-cover">
     <div class="bbk-cl"><span class="bbk-kick">Brand book · ${yr()}</span>
      <div class="bbk-logo">${mbLogo(c,"h","dark",c.id==="brandloop"?40:52)}</div>
-     <h1 style="font-family:${k.DF}">${esc(m.purpose||c.tagline||c.name)}</h1>
+     <h1 style="font-family:${k.DF}">${esc(c.tagline||m.promise||m.purpose||c.name)}</h1>
      ${m.summary||c.industry?`<p>${esc(m.summary||c.industry)}</p>`:""}
      <div class="bbk-cmeta"><div class="bbk-dots">${pal.map(p=>`<i style="background:${esc(p.hex)}" title="${esc(p.name||p.hex)}"></i>`).join("")}</div>${f.display||f.body?`<span>${esc([f.display,f.body].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(" y "))}</span>`:""}</div>
      <div class="bbk-cact"><button class="btn sm bbk-pr" data-act="bkPrint">${ic("export")} Descargar en PDF</button>${loading?`<span class="bbk-load">${loopSvg()} Leyendo la marca…</span>`:""}</div></div>
@@ -154,7 +154,7 @@ Object.assign(A,{
 .bbk-val{padding:16px;border-radius:16px;background:var(--inner)}.bbk-val span{font-size:12px;font-weight:700;color:var(--bkP)}.bbk-val b{display:block;font-size:17px;margin:6px 0 4px}.bbk-val p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
 .bbk-voz{display:flex;flex-direction:column;gap:18px}
 .bbk-arch b{font-size:24px;letter-spacing:-.01em}.bbk-arch p{margin:6px 0 0;color:var(--muted);max-width:60ch}
-.bbk-words div{display:flex;flex-wrap:wrap;gap:8px}.bbk-words span{padding:8px 14px;border-radius:999px;background:color-mix(in srgb,var(--bkP) 12%,transparent);color:var(--ink);font-weight:600;font-size:14px}
+.bbk-words div{display:flex;flex-wrap:wrap;gap:8px}.bbk-words div span{padding:8px 14px;border-radius:999px;background:color-mix(in srgb,var(--bkP) 12%,transparent);color:var(--ink);font-weight:600;font-size:14px}
 .bbk-ex{border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .bbk-exh,.bbk-exr{display:grid;grid-template-columns:1fr 1fr}
 .bbk-exh span{padding:10px 16px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--inner);color:var(--muted)}
@@ -176,6 +176,7 @@ Object.assign(A,{
 .bbk-web{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .bbk-webl{flex:1 1 320px;min-width:0}.bbk-webl a{font-size:24px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--bkP)}.bbk-webl p{margin:12px 0 0;max-width:62ch;line-height:1.5}
 .bbk-webs{position:relative;display:grid;place-items:center;text-align:center}.bbk-webs>span{position:absolute;top:38px;font-size:13px;color:var(--muted)}.bbk-webs>span b{font-size:28px;color:var(--ink)}.bbk-webs small{margin-top:6px;color:var(--muted)}
+.bbk .mb-rule .mbx-st .mb-lg{max-width:84%}.bbk .mb-rule.mbx-no .mbx-st>span{max-width:58%}.bbk .mb-rule.mbx-no .mbx-st .mb-lg{max-width:100%}.bbk .mb-rule .mbx-st .mb-lg svg{max-width:100%;height:auto;max-height:var(--h)}
 .bbk-foot{text-align:center;margin:4px auto 0;max-width:70ch}
 @media (max-width:980px){.bbk-cover{grid-template-columns:1fr;padding:30px}.bbk-ch{grid-template-columns:1fr;padding:22px}.bbk-chh{position:static}}
 @media print{body.bbk-printing *{visibility:hidden}body.bbk-printing .bk,body.bbk-printing .bk *{visibility:visible}body.bbk-printing .bk{position:absolute;left:0;top:0;width:100%}

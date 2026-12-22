@@ -220,8 +220,9 @@ async function clientOf(cid: string) {
 //  1) marca sin investigación → investigación;  2) sección vacía → se crea;
 //  3) sección vieja → se actualiza (mensual o trimestral) partiendo de la versión vigente, que se guarda en _prev.
 const PLAN_ORDER = ["webaudit", "associations", "audience", "prodstories", "strategy", "funnel", "compass", "pautastrat", "innovation", "emailideas"];
-const MONTHLY = new Set(["webaudit", "strategy", "funnel", "pautastrat", "innovation", "emailideas"]); // cada mes
-const QUARTERLY = new Set(["audience", "compass", "prodstories"]); // ene, abr, jul y oct
+// historias por producto cada mes: salen de la página de la marca y tienen que seguirla (revisión de Lu, 21 dic 2026)
+const MONTHLY = new Set(["webaudit", "prodstories", "strategy", "funnel", "pautastrat", "innovation", "emailideas"]); // cada mes
+const QUARTERLY = new Set(["audience", "compass"]); // ene, abr, jul y oct
 const RULES = "Reglas: investiga en la web (abre el sitio de la marca y fuentes de su país). No inventes cifras, porcentajes, tamaños de mercado, clientes, testimonios ni URLs; si un dato no se conoce, déjalo vacío. Parafrasea. Español de Guatemala.";
 const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -285,7 +286,7 @@ function planPrompt(k: string, c: any, ctx: string, cur?: any, monthName?: strin
     : "";
   const head = `Eres el equipo de estrategia de Brandloop (agencia de marketing en Guatemala). Arma la sección "${k}" del plan de marketing de esta marca.\n\n${ctx}\n\n${RULES}\nResponde SOLO con un JSON válido, sin texto antes ni después.\n${byProduct}`;
   const P: Record<string, string> = {
-    webaudit: `Abre el sitio ${c.website || "(búscalo)"} y evalúa su portada: puntaje global 0-100 y puntajes 0-100 de seo, geo (qué tan fácil es que una IA la entienda y la cite), conversion, message (claridad) y trust (prueba social, contacto). Resumen de 2-3 frases, 3-5 fortalezas, 5-7 problemas con arreglo concreto y prioridad, 4-6 arreglos rápidos, y titular + subtítulo sugeridos.
+    webaudit: `Abre el sitio ${c.website} y evalúa su portada: puntaje global 0-100 y puntajes 0-100 de seo, geo (qué tan fácil es que una IA la entienda y la cite), conversion, message (claridad) y trust (prueba social, contacto). Resumen de 2-3 frases, 3-5 fortalezas, 5-7 problemas con arreglo concreto y prioridad, 4-6 arreglos rápidos, y titular + subtítulo sugeridos.
 {"url":"","score":0,"scores":{"seo":0,"geo":0,"conversion":0,"message":0,"trust":0},"summary":"","strengths":[],"issues":[{"area":"","problem":"","fix":"","priority":"Alta|Media|Baja"}],"quickWins":[],"copy":{"headline":"","sub":""}}`,
     associations: `Encuentra 4-8 asociaciones, gremios y cámaras reales donde le conviene estar a la marca para conseguir clientes, primero en su país y luego en la región.
 {"items":[{"name":"","country":"","what":"qué es","why":"por qué le sirve a la marca","how":"cómo participar","cost":"costo si se publica, si no vacío","url":""}]}`,
@@ -328,12 +329,16 @@ async function nextJob(cid: string) {
     res.plan = init;
   }
   const done = res.plan;
+  // sin página web registrada no se analiza ninguna: no se busca una por su cuenta (podría ser de otra empresa)
+  const cli = await clientOf(cid).catch(() => null);
+  const sinWeb = !String((cli && (cli as any).website) || "").trim();
+  const salta = (k: string) => k === "webaudit" && sinWeb;
   const qStart = [0, 3, 6, 9].includes(planDate().getUTCMonth());
   const fails = res.planFails || {};
   const today = gtNow().toISOString().slice(0, 10);
   const blocked = (k: string) => fails[k] && fails[k].day === today && fails[k].n >= 3;
   for (const k of PLAN_ORDER) {
-    if (blocked(k)) continue;
+    if (blocked(k) || salta(k)) continue;
     if (k === "associations") {
       const { count } = await db.from("docs").select("path", { count: "exact", head: true }).eq("parent", `clients/${cid}/associations`);
       if (!count && !done.associations) return { k, kind: "new" };
@@ -342,7 +347,7 @@ async function nextJob(cid: string) {
     if (!(await hasRow(`clients/${cid}/docs/${k}`))) return { k, kind: "new" };
   }
   for (const k of PLAN_ORDER) {
-    if (k === "associations" || blocked(k)) continue;
+    if (k === "associations" || blocked(k) || salta(k)) continue;
     const last = String(done[k] || "");
     if (MONTHLY.has(k) && last < mk) return { k, kind: "update" };
     if (QUARTERLY.has(k) && qStart && last < mk) return { k, kind: "update" };
