@@ -1038,19 +1038,19 @@ document.head.insertAdjacentHTML("beforeend",`<style id="iao-css">
 .ipn-bar .go{width:44px;height:44px;flex:none;border-radius:50%;background:#8a8a8a;color:#fff;display:grid;place-items:center;transition:background 300ms}.ipn-bar .go svg{width:21px;height:21px}
 .ipn-bar.full .go{background:#0d0d0d}.ipn-bar.sent .go{background:#1d6fe0}.ipn-bar.sent.flat .go{background:#8a8a8a}.ipn-bar.sent.flat.full .go{background:#0d0d0d}
 .ipn-st{height:250px}
-.ipl-s{position:absolute;z-index:calc(var(--i) + 1);top:calc(30px + var(--i)*104px);width:156px;height:100px;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit;
+.ipl-s{position:absolute;z-index:calc(var(--i) + 1);top:calc(34px + var(--i)*106px);width:140px;height:92px;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit;
  opacity:0;transform:translateY(16px);transition:opacity 600ms calc(var(--i)*160ms) cubic-bezier(.4,0,.2,1),transform 600ms calc(var(--i)*160ms) cubic-bezier(.4,0,.2,1)}
 .ipr .ipl-s{opacity:1;transform:none}
-.ipl-s.l{right:calc(50% - 20px)}.ipl-s.r{left:calc(50% - 20px)}
+.ipl-s.l{right:calc(50% - 18px)}.ipl-s.r{left:calc(50% - 18px)}
 .ipl-box{position:absolute;inset:0;border-radius:18px;background:linear-gradient(180deg,#f7f8f9 0%,#dfe2e6 45%,#c3c7cc 100%);
  box-shadow:inset 0 2px 0 #fff,inset 0 -3px 6px rgba(0,0,0,.12),-7px 7px 0 -2px #a9aeb4,-7px 9px 0 -2px #8f949a,0 16px 22px rgba(20,40,60,.25)}
 .ipl-s.r .ipl-box{box-shadow:inset 0 2px 0 #fff,inset 0 -3px 6px rgba(0,0,0,.12),7px 7px 0 -2px #a9aeb4,7px 9px 0 -2px #8f949a,0 16px 22px rgba(20,40,60,.25)}
 .ipl-box .sc{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9aa0a6 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .ipl-s.l .sc{right:11px}.ipl-s.r .sc{left:11px}.sc.a{top:12px}.sc.b{bottom:12px}
-.ipl-scr{position:absolute;top:10px;width:92px;height:80px;border-radius:14px;overflow:hidden;
+.ipl-scr{position:absolute;top:9px;width:84px;height:74px;border-radius:14px;overflow:hidden;
  background:#0a0a0b radial-gradient(circle,#1d1e21 1px,transparent 1.5px) 0 0/4px 4px;box-shadow:inset 0 0 0 2px #050505,inset 0 0 18px rgba(0,0,0,.9)}
 .ipl-s.l .ipl-scr{left:12px}.ipl-s.r .ipl-scr{right:12px}
-.ipl-scr svg{position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);opacity:0;transition:opacity 260ms}
+.ipl-scr svg{position:absolute;left:50%;top:50%;width:50px;height:50px;transform:translate(-50%,-50%);opacity:0;transition:opacity 260ms}
 .ipl-dot{-webkit-mask:radial-gradient(circle,#000 1.05px,transparent 1.5px) 0 0/4px 4px;mask:radial-gradient(circle,#000 1.05px,transparent 1.5px) 0 0/4px 4px;filter:brightness(1.25) saturate(1.2)}
 .ipl-glow{filter:blur(7px) saturate(1.4);transform:translate(-50%,-50%) scale(1.06)!important}
 .ipl-scan{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,rgba(255,255,255,.07) 48%,transparent 52%);transform:translateY(-100%);pointer-events:none}
@@ -1116,8 +1116,6 @@ document.head.insertAdjacentHTML("beforeend",`<style id="iao-css">
 .ipr-q{margin:auto 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.4;color:var(--muted)}.ipr-q b{color:var(--fg)}
 @media(max-width:900px){.ipr-g{grid-template-columns:1fr}.ipr-po{height:450px}.ipr-res{min-height:0}}
 @media(max-width:760px){.ipn{padding:14px 14px 0}.ipn-pw{width:92%}.ipn-bar .tx{font-size:14px}.ipn-bar .go{width:38px;height:38px}.ipr{padding:14px}}
- .ipl-s{width:158px;height:104px;top:calc(12px + var(--i)*112px)}.ipl-scr{width:92px;height:82px;top:11px}.ipl-scr svg{width:56px;height:56px}.ipl-s.l{right:-18px}.ipl-s.r{left:-18px}
- .ipg-v.a{left:6%}.ipg-v.b{left:94%}.ipg-h.a{top:9%}.ipg-h.b{top:80%}.ipg-im,.ipg-tx{left:calc(6% + 1px);right:calc(6% + 1px);top:calc(9% + 1px);bottom:calc(20% + 1px)}.ipg-cta{left:calc(6% + 1px);right:calc(6% + 1px);top:calc(80% + 1px);font-size:13px}.ipg-dots{left:6%;right:6%;height:9%}}
 @media(prefers-reduced-motion:reduce){.ipn-tag,.ipn-bar{animation:none!important;transition:none}.ipl-s.cur .ipl-scan,.ipr-r.cur{animation:none!important}.ipl-s{transition:none}.ipl-s.on .ipl-dot,.ipl-s.blink .ipl-dot{animation:none}}
 </style>`);
 
