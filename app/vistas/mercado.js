@@ -644,8 +644,8 @@ document.head.insertAdjacentHTML("beforeend",`<style id="dsh-css">
 .dsh-pts li>span{display:inline}.dsh-pts li>span .cl-lg{vertical-align:middle;margin-right:6px}
 .dsh-f{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
 .dsh-nets,.dsh-brands{display:flex;flex-wrap:wrap;gap:10px}
-.dsh-nets span,.dsh-brands span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
-.dsh-nets b,.dsh-brands b{color:#fff;font-variant-numeric:tabular-nums}.dsh-nets em{font-style:normal;color:#8d94a1;font-size:12.5px}
+.dsh-nets>span,.dsh-brands>span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.dsh-nets>span>b,.dsh-brands>span>b{color:#fff;font-variant-numeric:tabular-nums}.dsh-nets>span>em{font-style:normal;color:#8d94a1;font-size:12.5px}
 .dsh-top{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:t}
 .dsh-top li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.45;color:#dfe3ea}
 .dsh-tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--ic,#fff);background:color-mix(in srgb,var(--ic,#fff) 16%,transparent);white-space:nowrap}
