@@ -221,11 +221,12 @@ const SPEC={
  pop:{title:"Material POP",arr:"stand.pop",f:[["item","Pieza","text"],["qty","Cantidad","number"],["cost","Costo de cada una","number"],["note","Para qué","text"]]},
  line:{title:"Gasto",arr:"money.lines",f:[["name","Concepto","text"],["kind","Tipo","select",SEL(BK)],["amount","Monto en cada mes marcado","number"],["months","Meses","months"],["note","Nota","text"]]},
  money:{title:"Presupuesto base",one:"money",f:[["monthly","Presupuesto de marketing al mes","number"],["currency","Moneda","select",[["USD","Dólares"],["GTQ","Quetzales"]],"",true]]},
+ ads:{title:"Supuestos de la pauta",one:"ads",f:[["ticket","Cuánto vale una venta (ticket promedio)","number","Lo que paga un cliente nuevo en el año. Con esto se calcula cuántos clientes hacen falta."],["close","De cada 100 prospectos, cuántos compran (%)","number","Si no lo sabes, en venta de empresa a empresa suele estar entre 5 y 15."],["share","Qué parte de los prospectos trae la pauta (%)","number","El resto llega por eventos, gremiales, referidos y redes."],["mixLinkedin","LinkedIn: parte del dinero (%)","number"],["mixMeta","Facebook e Instagram: parte del dinero (%)","number"],["mixGoogle","Google: parte del dinero (%)","number"],["cplLinkedin","Costo por prospecto en LinkedIn","number","Referencia mientras no haya anuncios reales; cuando los haya se usa lo real."],["cplMeta","Costo por prospecto en Facebook e Instagram","number"],["cplGoogle","Costo por prospecto en Google","number"],["frio","Frío, que te conozcan (% del dinero)","number"],["tibio","Tibio, que confíen (% del dinero)","number"],["caliente","Caliente, que compren (% del dinero)","number"]]},
  measure:{title:"Indicador",arr:"measures",f:[["kpi","Indicador","text"],["how","Cómo se mide","text"],["freq","Cada cuánto","text"],["target","Meta","text"]]}
 };
 const getArr=(P,path)=>{const ks=path.split(".");let o=P;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]||{};o=o[ks[i]]}o[ks[ks.length-1]]=L(o[ks[ks.length-1]]);return o[ks[ks.length-1]]};
 function formHtml(P,key,idx){const sp=SPEC[key];if(!sp)return "";const cur=P.currency;
-  const obj=sp.one?(sp.one==="money"?Object.assign({currency:P.currency},P.money||{}):P[sp.one]||{}):(idx!=null&&idx>=0?getArr(P,sp.arr)[idx]:null)||{};
+  const obj=sp.one?(sp.one==="money"?Object.assign({currency:P.currency},P.money||{}):Object.assign({},(S.paEd&&S.paEd.def)||{},P[sp.one]||{})):(idx!=null&&idx>=0?getArr(P,sp.arr)[idx]:null)||(S.paEd&&S.paEd.def)||{};
   const fld=([k,l,t,o,top])=>{const v=obj[k];const id="paf-"+k;
     if(t==="textarea")return `<label for="${id}">${E(l)}<textarea id="${id}" name="${k}">${E(v||"")}</textarea>${o&&typeof o==="string"?`<span class="hint">${E(o)}</span>`:""}</label>`;
     if(t==="select")return `<label for="${id}">${E(l)}<select id="${id}" name="${k}">${o.map(([a,b])=>`<option value="${E(a)}"${String(v==null?"":v)===a?" selected":""}>${E(b)}</option>`).join("")}</select></label>`;
@@ -244,7 +245,7 @@ function readForm(){const f=document.getElementById("pa-form");if(!f)return null
 /* ---------------- acciones ---------------- */
 const cl=()=>typeof client==="function"?client():null;
 const curP=()=>{const c=cl();return c&&S._paW&&S._paW[c.id]?S._paW[c.id].P:null};
-A.paEdit=b=>{if(!canW())return;S.paErr=null;S.paEd={k:b.dataset.k,i:b.dataset.i===""||b.dataset.i==null?null:+b.dataset.i};S.pvDr=null;render();setTimeout(()=>{const x=document.querySelector("#pa-form input,#pa-form textarea,#pa-form select");if(x)x.focus()},80)};
+A.paEdit=b=>{if(!canW())return;S.paErr=null;S.paEd={k:b.dataset.k,i:b.dataset.i===""||b.dataset.i==null?null:+b.dataset.i,def:b.dataset.def?JSON.parse(b.dataset.def):null};S.pvDr=null;render();setTimeout(()=>{const x=document.querySelector("#pa-form input,#pa-form textarea,#pa-form select");if(x)x.focus()},80)};
 A.paCancel=()=>{S.paEd=null;S.paErr=null;render()};
 A.paSave=()=>{const c=cl(),P=curP(),r=readForm();if(!c||!P||!r||!canW())return;const sp=SPEC[r.key];
   if(sp.one==="money"){P.money=Object.assign({lines:[]},P.money||{},{monthly:+r.o.monthly||0});if(r.o.currency)P.currency=r.o.currency}
@@ -271,6 +272,8 @@ document.addEventListener("change",async e=>{const el=e.target;if(!el||el.id!=="
   S.paBusy=1;render();try{const r=await S.assets.upload(f);getArr(P,"stand.files").push({id:uid(),name:f.name,url:r.url,kind,at:Date.now()});S.paBusy=0;save(c,P,"Maqueta subida.")}
   catch(err){S.paBusy=0;console.error(err);if(typeof toast==="function")toast("No se pudo subir el archivo.");render()}},true);
 
+function edDrawer(P,yr){if(!S.paEd||!canW())return "";const fh=formHtml(P,S.paEd.k,S.paEd.i);if(!fh)return "";
+  return drawer({kind:"plan",kl:"Plan "+yr,col:"#ff7a1a",title:fh.title,top:fh.html,rows:[],acts:`<button class="pri" data-act="paSave">Guardar</button><button data-act="paCancel">Cancelar</button>${!fh.isNew&&SPEC[S.paEd.k].arr?`<button data-act="paDel" data-k="${S.paEd.k}" data-i="${S.paEd.i}" style="color:#ff9a9a">Quitar</button>`:""}`})}
 /* ---------------- vista ---------------- */
 function plan(c){
   const PX=X();if(!PX.p27Load)return null;PX.boot&&PX.boot();css();css2();
@@ -409,5 +412,5 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 const BW=X().wrap;
 if(typeof viewPlan27==="function"){const o=viewPlan27;const fn=BW?(c=>BW("plan",plan)(c)):plan;
   viewPlan27=function(c){let h=null;try{h=fn(c)}catch(e){console.error("plananual",e)}return h==null?o(c):h}}
-window.PANUAL={draftFrom,compat,planOf};
+window.PANUAL={draftFrom,compat,planOf,getP,save,edDrawer,lineAll,evMonth,css2,canW,money,mk,ROLE,PLUS,PEN};
 })();
