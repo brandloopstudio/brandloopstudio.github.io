@@ -129,8 +129,35 @@ function cxCSS(){if(document.getElementById("cx-css"))return;var st=document.cre
 ".cx-pst.p-story h4{font-size:12cqw}.cx-pst.p-story .in{padding:9cqw 8cqw}",
 ".cx-mcf{display:flex;gap:10px;align-items:center;flex-wrap:wrap}",
 "@media (max-width:1100px){.cx-ev-vis,.cx-mch,.cx-em{grid-template-columns:1fr}.cx-sum{grid-template-columns:1fr 1fr}.cx-how{grid-template-columns:1fr}.cx-emp{position:static}}",
-"@media (prefers-reduced-motion:reduce){.cx-cc,.cx-ev,.cx-bar,.cx-pst,.cx-emc{transition:none}}"
+"@media (prefers-reduced-motion:reduce){.cx-cc,.cx-ev,.cx-bar,.cx-pst,.cx-emc{transition:none}}",
+/* héroe oscuro al estilo de «Métricas por red» */
+".gx-hero{position:relative;overflow:hidden;border-radius:26px;padding:26px 28px;background:radial-gradient(120% 140% at 0% 0%,#2a1a10 0%,#140f0c 45%,#0c0a09 100%);color:#f6efe7;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;box-shadow:0 20px 50px -24px rgba(0,0,0,.55)}",
+".gx-hero:before{content:'';position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(242,106,10,.35),transparent 65%);pointer-events:none}",
+".gx-hero h1{margin:0;font-size:clamp(28px,3.2vw,40px);letter-spacing:-.02em;color:#fff}",
+".gx-hero .sub{margin:6px 0 0;color:rgba(246,239,231,.72);max-width:62ch;line-height:1.5}",
+".gx-hero .gx-top{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}",
+".gx-hero .btn{position:relative;z-index:1}",
+".gx-gauge{position:relative;width:150px;height:150px}.gx-gauge svg{width:100%;height:100%;transform:rotate(135deg)}",
+".gx-gauge .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}",
+".gx-gauge .v b{font-size:38px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}.gx-gauge .v span{font-size:12px;color:rgba(246,239,231,.65);margin-top:4px;max-width:96px}",
+".gx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}",
+".gx-st{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px 14px;backdrop-filter:blur(6px);min-width:0}",
+".gx-st .l{display:block;font-size:12px;color:rgba(246,239,231,.62)}.gx-st .n{display:block;font-size:24px;font-weight:600;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gx-st .s{display:block;font-size:11.5px;color:rgba(246,239,231,.55);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+".gx-auto{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.gx-auto span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:rgba(246,239,231,.78);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:5px 11px}",
+".gx-auto i{width:7px;height:7px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.18)}",
+".cx-g .hd .lg{width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 1px 0 var(--line),0 6px 14px -8px rgba(0,0,0,.3)}.cx-g .hd .lg img{width:26px;height:26px;object-fit:contain}",
+"@media (max-width:900px){.gx-hero{grid-template-columns:1fr}.gx-stats{grid-template-columns:1fr 1fr}.gx-gauge{width:120px;height:120px}}"
 ].join("\n");document.head.appendChild(st)}
+
+/* héroe oscuro (estilo «Métricas por red»): medidor de 270° + cifras */
+function gxGauge(v,label,col){v=Math.max(0,Math.min(100,Math.round(v||0)));var r=60,C=2*Math.PI*r,arc=C*.75;
+  return '<div class="gx-gauge" role="img" aria-label="'+esc(label+": "+v+" %")+'"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+arc+' '+C+'"/><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="'+(col||"#F26A0A")+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+(arc*v/100)+' '+C+'" style="filter:drop-shadow(0 0 8px '+(col||"#F26A0A")+')"/></svg><div class="v"><b>'+v+'<small style="font-size:16px">%</small></b><span>'+esc(label)+'</span></div></div>'}
+function gxHero(o){return '<section class="gx-hero">'+gxGauge(o.pct,o.pctLabel,o.col)+'<div><div class="gx-top"><div><h1>'+esc(o.title)+'</h1><p class="sub">'+o.sub+'</p></div>'+(o.btn||"")+'</div>'+
+  '<div class="gx-stats">'+o.stats.map(function(x){return '<div class="gx-st"><span class="l">'+esc(x[0])+'</span><span class="n">'+esc(x[1])+'</span>'+(x[2]?'<span class="s" title="'+esc(x[2])+'">'+esc(x[2])+'</span>':"")+'</div>'}).join("")+'</div>'+
+  (o.auto&&o.auto.length?'<div class="gx-auto">'+o.auto.map(function(t){return '<span><i></i>'+esc(t)+'</span>'}).join("")+'</div>':"")+'</div></section>'}
+/* logo de un gremio a partir de su sitio oficial (mismo servicio que los logos de la competencia) */
+function gxLogo(a){var u=String(a.url||"");var m=/^https:\/\/([^\/?#]+)/i.exec(u);if(!m)return '<span class="mono">'+esc(cxInit(a.name))+'</span>';
+  return '<span class="lg"><img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(m[1])+'&amp;sz=128" alt="" loading="lazy"></span>'}
 
 /* =================== CAMPAÑAS Y EVENTOS =================== */
 function cxState(a,b){var t=todayStr();if(b&&b<t)return "past";if(a&&a<=t)return "now";return "next"}
@@ -141,7 +168,8 @@ function cxItems(c){var out=[];
   (S.camps||[]).forEach(function(k){var a=k.start||k.date||"",b=k.dateEnd||k.date||a;if(!a)return;var ph=(k.plan&&k.plan.phases)||[];var pcs=[];ph.forEach(function(p){(p.pieces||[]).forEach(function(x){pcs.push(x)})});
     var nets=[];pcs.forEach(function(x){if(x.network&&nets.indexOf(x.network)<0)nets.push(x.network)});
     out.push({id:k.id,kind:"camp",name:k.name,type:k.type||"Campaña",a:a,b:b,obj:k.objective||(k.plan&&k.plan.concept)||k.description||"",budget:Number(k.budget)||0,spent:Number(k.spent)||0,cur:k.currency||cxCur(c),kpi:k.kpi||null,pieces:pcs.length,nets:nets,phases:ph.map(function(p){return p.start}).filter(Boolean),col:"var(--accent)"})});
-  (S.emailcamps||[]).forEach(function(e){var ds=(e.sent||[]).map(function(x){return x.d}).filter(Boolean).sort();if(!ds.length)return;
+  /* sin correos: Brandloop no lleva email marketing (Lu, 21 dic) */
+  if(false)(S.emailcamps||[]).forEach(function(e){var ds=(e.sent||[]).map(function(x){return x.d}).filter(Boolean).sort();if(!ds.length)return;
     out.push({id:e.id,kind:"email",name:ecTitle(e)||e.name,type:"Email marketing",a:ds[0],b:ds[ds.length-1],obj:"Correo a la base: "+(e.subtitle||e.name||"").toLowerCase()+".",budget:0,spent:0,cur:cxCur(c),kpi:{label:"respuestas",target:null,actual:e.registrations||0,note:fmtN(e.totalSent)+" correos enviados"},pieces:1,nets:["Email"],phases:[],col:"var(--ch-mail)"})});
   var mc=cxMcMeta();if(mc&&mc.a){out.push({id:"mc",kind:"mc",name:"Masterclass"+(mc.m.title?": "+mc.m.title:""),type:"Masterclass",a:mc.a,b:mc.last||mc.b,obj:"Llenar la masterclass"+(mc.m.goal?" con "+fmtN(mc.m.goal)+" inscritos":"")+".",budget:0,spent:0,cur:cxCur(c),kpi:mc.m.goal?{label:"inscritos",target:mc.m.goal,actual:mc.m.regs||0}:null,pieces:mc.arr.length,nets:["Instagram","Facebook","LinkedIn"],phases:[],col:"var(--ch-tt)"})}
   (S.events||[]).filter(function(e){return e.status==="ir"&&e.date}).forEach(function(e){out.push({id:e.id,kind:"event",name:e.name,type:"Evento · "+(CX_KIND[e.kind]||["Evento"])[0],a:e.date,b:e.end||e.date,obj:e.why||"",budget:Number(e.estCost)||0,spent:0,cur:cxCur(c),kpi:null,pieces:0,nets:[],phases:[],col:"var(--info)"})});
@@ -191,13 +219,16 @@ viewCampaigns=function(c){cxCSS();
   if(past.length===1)lead.push(hit?"La campaña que ya terminó superó su meta.":"La campaña que ya terminó no llegó a su meta.");else if(past.length)lead.push(hit+" de "+past.length+" campañas terminadas llegaron a su meta.");if(next1)lead.push("La próxima es <b>"+esc(next1.name)+"</b>, en "+cxDays(todayStr(),next1.a)+" días.");
   var show=items.filter(function(x){return f==="all"||x.st===f});
   var formOpen=S.canWrite&&(S.showCampForm||!S.camps.length||g.running);
-  return '<div class="cx"><section class="greet"><div class="hello"><h1>Campañas y eventos</h1><p class="sub">Cada campaña de '+esc(c.name)+' de principio a fin: para qué es, cuándo corre, qué piezas lleva, cuánto cuesta y cómo le fue. Toca una para ver el detalle o crea una nueva.</p></div>'+
-   '<div class="cx-kpis"><div class="cx-kpi"><span class="lbl">En curso</span><span class="num">'+nNow+'</span></div><div class="cx-kpi"><span class="lbl">Inversión en campañas</span><span class="num">'+esc(cxMoney(inv,cur))+'</span></div>'+(S.canWrite?'<button class="btn '+(S.showCampForm?"":"ink")+' lg" data-act="toggleCampForm">'+(S.showCampForm?ic("x")+" Cerrar":ic("plus")+" Nueva campaña")+'</button>':"")+'</div></section>'+
+  var goalP=past.length?Math.round(hit/past.length*100):(now1&&now1.kpi&&now1.kpi.target?Math.round(Math.min(1,(now1.kpi.actual||0)/now1.kpi.target)*100):0);
+  var btnC=S.canWrite?'<button class="btn lg" style="background:#fff;color:#16110D;border-color:#fff" data-act="toggleCampForm">'+(S.showCampForm?ic("x")+" Cerrar":ic("plus")+" Nueva campaña")+'</button>':"";
+  return '<div class="cx">'+gxHero({title:"Actividades",sub:"Campañas, masterclass y los eventos a los que "+esc(c.name)+" decidió ir: para qué es cada una, cuándo corre, cuánto cuesta y cómo le fue.",pct:goalP,pctLabel:past.length?"metas cumplidas":"avance de la que corre",col:"#F26A0A",btn:btnC,
+    stats:[["En curso",String(nNow)],["Próximas",String(nNext)],["Terminadas",String(nPast),past.length?hit+" de "+past.length+" llegaron a su meta":""],["Inversión",cxMoney(inv,cur),"en campañas"]],
+    auto:["Los eventos marcados «Vamos» aparecen aquí solos"]})+
    (formOpen?cxCampForm(c):"")+
    (lead.length?'<div class="cx-lead"><span class="cx-lead-i">'+ic("spark")+'</span><div>'+lead.join(" ")+'</div></div>':"")+
    '<div class="cx-how"><div><i>1</i><div><b>Mira la línea de tiempo</b><span>Qué campaña corre cada mes, cuál viene y cuáles ya terminaron.</span></div></div><div><i>2</i><div><b>Abre una campaña</b><span>Ves su objetivo, fases, piezas, presupuesto y el resultado contra la meta.</span></div></div><div><i>3</i><div><b>Crea una nueva</b><span>Cuéntale la idea a la IA y arma fases, piezas y pauta en minutos.</span></div></div></div>'+
-   '<section class="cx-panel"><div class="cx-ph"><h2>Línea de tiempo</h2><div class="cx-legend"><span><i style="background:var(--accent)"></i>Campaña</span><span><i style="background:var(--ch-tt)"></i>Masterclass</span><span><i style="background:var(--ch-mail)"></i>Correo</span><span><i style="background:var(--info)"></i>Evento</span></div></div>'+(items.length?cxTimeline(items):emptyBox("Aún no hay campañas","Crea la primera con el botón Nueva campaña."))+'</section>'+
-   '<div class="cx-ph" style="margin-top:4px"><h2>Todas las campañas</h2><div class="filters" role="group" aria-label="Filtrar campañas">'+[["all","Todas",items.length],["now","En curso",nNow],["next","Próximas",nNext],["past","Terminadas",nPast]].map(function(o){return '<button data-act="cxCampF" data-v="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+' <em style="font-style:normal;opacity:.6">'+o[2]+'</em></button>'}).join("")+'</div></div>'+
+   '<section class="cx-panel"><div class="cx-ph"><h2>Línea de tiempo</h2><div class="cx-legend"><span><i style="background:var(--accent)"></i>Campaña</span><span><i style="background:var(--ch-tt)"></i>Masterclass</span><span><i style="background:var(--info)"></i>Evento</span></div></div>'+(items.length?cxTimeline(items):emptyBox("Aún no hay campañas","Crea la primera con el botón Nueva campaña."))+'</section>'+
+   '<div class="cx-ph" style="margin-top:4px"><h2>Todas las actividades</h2><div class="filters" role="group" aria-label="Filtrar campañas">'+[["all","Todas",items.length],["now","En curso",nNow],["next","Próximas",nNext],["past","Terminadas",nPast]].map(function(o){return '<button data-act="cxCampF" data-v="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+' <em style="font-style:normal;opacity:.6">'+o[2]+'</em></button>'}).join("")+'</div></div>'+
    (show.length?'<div class="cx-grid">'+show.map(cxCard).join("")+'</div>':emptyBox("Nada por aquí","No hay campañas en este grupo."))+'</div>'};
 
 function cxDetail(c,k){var cur=k.currency||cxCur(c),pl=k.plan||{},ph=pl.phases||[],a=k.start||k.date||"",b=k.dateEnd||k.date||a,t=todayStr();var st=cxState(a,b);
@@ -254,7 +285,7 @@ function cxEvCard(e,n,c,focus){var K=CX_KIND[e.kind]||CX_KIND.networking;var st=
    '<span class="cx-src">'+(e.ejemplo?"Evento de ejemplo para la versión de prueba (sin enlace).":esc(e.source||""))+'</span></div>'+
    '<div class="cx-evf">'+(e.url&&/^https:\/\//.test(e.url)?'<a class="btn sm" href="'+esc(e.url)+'" target="_blank" rel="noopener">Sitio oficial '+ic("arrow")+'</a>':"")+
    (S.canWrite?'<div class="filters" role="group" aria-label="Decisión">'+["ir","evaluar","descartar"].map(function(s){return '<button data-act="evStatus" data-col="events" data-id="'+esc(e.id)+'" data-v="'+s+'" aria-pressed="'+(st===s)+'">'+CX_ST[s]+'</button>'}).join("")+'</div>'+(e.date?'<button class="btn sm" data-act="evCamp" data-id="'+esc(e.id)+'" title="Armar la campaña de este evento">'+ic("plus")+' Campaña</button>':""):'<span class="cx-chip">'+CX_ST[st]+'</span>')+'</div></article>'}
-function cxGremCard(a){var st=a.status||"evaluar";return '<article class="cx-g"><div class="hd"><span class="mono">'+esc(cxInit(a.name))+'</span><div><h3>'+esc(a.name)+'</h3><span class="cx-type">'+esc(a.country||"")+(a.ejemplo?" · ejemplo":"")+'</span></div></div><p>'+esc(a.what||"")+'</p>'+(a.why?'<p class="why"><b style="color:var(--fg)">Por qué:</b> '+esc(a.why)+'</p>':"")+(a.how?'<p class="cx-play">'+ic("arrow")+'<span>'+esc(a.how)+'</span></p>':"")+
+function cxGremCard(a){var st=a.status||"evaluar";return '<article class="cx-g"><div class="hd">'+gxLogo(a)+'<div><h3>'+esc(a.name)+'</h3><span class="cx-type">'+esc(a.country||"")+(a.ejemplo?" · ejemplo":"")+'</span></div></div><p>'+esc(a.what||"")+'</p>'+(a.why?'<p class="why"><b style="color:var(--fg)">Por qué:</b> '+esc(a.why)+'</p>':"")+(a.how?'<p class="cx-play">'+ic("arrow")+'<span>'+esc(a.how)+'</span></p>':"")+
   '<div class="ft"><span class="cx-chip">'+esc(a.cost||"Cuota no publicada")+'</span>'+(a.url&&/^https:\/\//.test(a.url)?'<a class="btn sm" href="'+esc(a.url)+'" target="_blank" rel="noopener">Sitio oficial '+ic("arrow")+'</a>':"")+(S.canWrite?'<div class="filters" role="group" aria-label="Decisión">'+["ir","evaluar","descartar"].map(function(s){return '<button data-act="evStatus" data-col="associations" data-id="'+esc(a.id)+'" data-v="'+s+'" aria-pressed="'+(st===s)+'">'+CX_ST[s]+'</button>'}).join("")+'</div>':"")+'</div>'+(a.source&&!a.ejemplo?'<span class="cx-src">'+esc(a.source)+'</span>':"")+'</article>'}
 
 viewEvents=function(c){cxCSS();var t=todayStr();var kf=S.cxEvKind||"all",rf=S.cxEvReg||"all",mf=S.cxEvMonth||"",focus=S.cxEvFocus||"";var cur=cxCur(c);
@@ -274,9 +305,16 @@ viewEvents=function(c){cxCSS();var t=todayStr();var kf=S.cxEvKind||"all",rf=S.cx
   if(topM!=null&&mon[topM]>1)lead.push(esc(CX_MONL[topM][0].toUpperCase()+CX_MONL[topM].slice(1))+" es el mes más cargado: "+mon[topM]+" eventos.");
   var tbcN=all.filter(function(e){return !e.date}).length;if(tbcN)lead.push(tbcN+(tbcN>1?" premiaciones todavía no publican":" premiación todavía no publica")+" su fecha de 2027.");
   var up=Math.max.apply(null,[0].concat(all.map(function(e){return e.updatedAt||0})));
-  return '<div class="cx"><section class="greet"><div class="hello"><h1>Eventos y gremiales</h1><p class="sub">Dónde conviene que '+esc(c.name)+' esté en 2027: eventos para hacer contactos, para poner stand y premios para postular, más los gremios a los que vale la pena unirse. '+(real?"Fechas y precios tal como los publica cada página oficial.":"Son eventos de ejemplo para la versión de prueba.")+'</p></div>'+
-   '<div class="cx-kpis"><div class="cx-kpi"><span class="lbl">Eventos en 2027</span><span class="num">'+all.length+'</span></div><div class="cx-kpi"><span class="lbl">Si vas a los marcados «Vamos»</span><span class="num">'+esc(cxMoney(sum,cur))+'</span><span class="sm">'+go.length+(go.length===1?' evento y ':' eventos y ')+goA.length+(goA.length===1?' gremio':' gremios')+(unk?" · "+unk+" sin precio publicado":"")+'</span></div></div></section>'+
+  var nAs=(S.assocs||[]).length,dec=all.concat(S.assocs||[]).filter(function(x){return x.status&&x.status!=="evaluar"}).length,totD=all.length+nAs;
+  var upA=Math.max.apply(null,[0].concat((S.assocs||[]).map(function(a){return a.updatedAt||0})));var ck=Number(c.assocCheckedAt)||0;if(ck>upA)upA=ck;
+  var upE=Math.max.apply(null,[0].concat(all.map(function(e){return e.updatedAt||0})));
+  var auto=["Eventos: se buscan solos cada día"+(upE&&real?" · revisados el "+fmtTs(upE):""),"Gremios: se revisan solos cada mes"+(upA&&real?" · revisados el "+fmtTs(upA):"")];
+  return '<div class="cx">'+gxHero({title:"Gremios y eventos",sub:"Dónde conviene que "+esc(c.name)+" esté en 2027: gremios a los que vale la pena unirse, eventos para hacer contactos o poner stand y premios para postular. "+(real?"Fechas y precios tal como los publica cada página oficial.":"Son eventos de ejemplo para la versión de prueba."),
+    pct:totD?dec/totD*100:0,pctLabel:"ya decididos",col:"#F26A0A",
+    stats:[["Gremios sugeridos",String(nAs),goA.length+" con «Vamos»"],["Eventos en 2027",String(all.length),go.length+" con «Vamos»"],["Próximo evento",next?cxShort(next.date,next.end):"—",next?next.name:""],["Si vas a lo marcado",cxMoney(sum,cur),unk?unk+" sin precio publicado":""]],
+    auto:auto})+
    (lead.length?'<div class="cx-lead"><span class="cx-lead-i">'+ic("geo")+'</span><div>'+lead.join(" ")+'</div></div>':"")+
+   '<section class="cx-mcsec" ><div class="cx-ph"><h2>Gremios y asociaciones</h2><span class="s">Membresías que abren puertas todo el año. Las cuotas casi nunca se publican: hay que pedirlas.</span></div>'+((S.assocs||[]).length?'<div class="cx-gr">'+S.assocs.slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).map(cxGremCard).join("")+'</div>':emptyBox("Aún no hay gremiales","La investigación las agrega aquí."))+'</section>'+
    '<div class="cx-ev-vis"><section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2><div class="cx-legend">'+["networking","stand","premiacion"].map(function(k){return '<span><i style="background:'+CX_KIND[k][1]+';border-radius:50%"></i>'+CX_KIND[k][0]+'</span>'}).join("")+'</div><span class="s">Toca un número para ver el evento.</span></div>'+cxMap(evs,focus,function(e){return all.indexOf(e)+1})+'</section>'+
    '<section class="cx-panel"><div class="cx-ph"><h2>Cuándo</h2>'+(mf?'<button class="btn sm" data-act="cxEvMonth" data-v="">'+ic("x")+' Ver todo el año</button>':"")+'<span class="s">Calendario 2027. Toca un mes para ver solo sus eventos.</span></div>'+cxCal(byReg.filter(function(e){return kf==="all"||e.kind===kf}),mf)+'</section></div>'+
    '<div class="cx-fbar"><div class="filters" role="group" aria-label="Tipo">'+[["all","Todos"],["networking","Networking"],["stand","Con stand"],["premiacion","Premiaciones"],["gremial","Gremiales"]].map(function(o){return '<button data-act="cxEvKind" data-v="'+o[0]+'" aria-pressed="'+(kf===o[0])+'" style="--pc:'+(CX_KIND[o[0]]?CX_KIND[o[0]][1]:"var(--fg)")+'">'+(CX_KIND[o[0]]?"<i></i>":"")+o[1]+' <em style="font-style:normal;opacity:.6">'+cnt(o[0])+'</em></button>'}).join("")+'</div><span class="sep"></span>'+
@@ -284,7 +322,7 @@ viewEvents=function(c){cxCSS();var t=todayStr();var kf=S.cxEvKind||"all",rf=S.cx
     (S.canWrite?'<button class="btn sm" data-act="toggleEv">'+ic("plus")+' Agregar evento</button>':"")+'</div>'+
    (S.showNewEv?evForm():"")+
    (kf==="gremial"?"":(ord.length?'<div class="cx-evg">'+ord.map(function(e){return cxEvCard(e,all.indexOf(e)+1,c,focus)}).join("")+'</div>':emptyBox("No hay eventos con este filtro","Prueba con otro tipo, región o mes.")))+
-   '<section class="cx-mcsec" style="margin-top:6px"><div class="cx-ph"><h2>Gremiales y asociaciones</h2><span class="s">Membresías que abren puertas todo el año. Las cuotas casi nunca se publican: hay que pedirlas.</span></div>'+((S.assocs||[]).length?'<div class="cx-gr">'+S.assocs.slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).map(cxGremCard).join("")+'</div>':emptyBox("Aún no hay gremiales","La investigación las agrega aquí."))+'</section>'+
+
    (up&&real?'<p class="hint">Revisado por última vez el '+esc(fmtTs(up))+'. Los precios pueden cambiar: confirma en el sitio oficial antes de pagar.</p>':"")+'</div>'};
 
 /* =================== EMAIL MARKETING =================== */

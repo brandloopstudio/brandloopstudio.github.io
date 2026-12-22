@@ -23,6 +23,8 @@ const NET={
   tt:{name:"TikTok",col:"#fe2c55",hi:"#25f4ee",gr:"linear-gradient(120deg,#25f4ee,#0b0b0f 30%,#0b0b0f 70%,#fe2c55,#0b0b0f,#25f4ee)"}
 };
 const ORDER=["ig","fb","li","tt"];
+/* los logos y colores de cada red también los usan Eye tracking y Resultados en redes (vistas/social.js) */
+window.BL_NETS={LOGO,NET};
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const nf=n=>n==null||!isFinite(n)?"—":Math.round(Number(n)).toLocaleString("en-US");
