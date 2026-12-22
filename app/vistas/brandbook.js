@@ -208,8 +208,8 @@ async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{S.bkPdfMsg
       /* sombra del lomo */
       const gr=x.createLinearGradient(W*SC-40*SC,0,W*SC+40*SC,0);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(.5,"rgba(0,0,0,.14)");gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(W*SC-40*SC,0,80*SC,H*SC);
       if(i)doc.addPage([2*W,H],"landscape");doc.addImage(out.toDataURL("image/jpeg",0.9),"JPEG",0,0,2*W,H);await new Promise(r=>setTimeout(r,20))}
-    await saveFile(`Brand book ${c.name}.pdf`,doc.output("blob"));toast("Listo: el brand book se descargó en PDF.")}
-  catch(e){console.warn("bkPdf",e);toast("No se pudo armar el PDF. Prueba otra vez en un momento.")}
+    await saveFile(`Brand book ${c.name}.pdf`,doc.output("blob"))}
+  catch(e){console.warn("bkPdf",e);toast("No se pudo armar el PDF. Prueba otra vez en un momento."+(window.BL_DEBUG_BK?" ["+(e&&(e.message||e))+"]":""))}
   finally{if(host)host.remove();S._bkPdf=0;S.bkPdfMsg="";document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=false);document.querySelectorAll(".bkm-dl span").forEach(x=>x.textContent="Descargar PDF")}}
 
 /* ruta: «book» no existe en el index; se atiende antes de caer en el Inicio */
@@ -255,7 +255,7 @@ Object.assign(A,{
 .bkm-toc{display:flex;flex-direction:column;border-top:1px solid var(--line);overflow:auto;min-height:0}
 .bkm-toc button{all:unset;cursor:pointer;display:grid;grid-template-columns:36px 1fr auto;column-gap:12px;align-items:baseline;padding:9px 6px;border-bottom:1px solid var(--line);transition:padding .25s ease,background .25s ease}
 .bkm-toc button:hover,.bkm-toc button:focus-visible{padding-left:14px;background:var(--inner)}
-.bkm-toc span{grid-row:span 2;font:700 13px/1.6 var(--display);color:var(--bkP)}.bkm-toc b{font-size:15px;font-weight:600}.bkm-toc em{grid-column:2;font-style:normal;font-size:12.5px;color:var(--muted)}.bkm-toc i{grid-row:1;grid-column:3;font-style:normal;font-size:12px;color:var(--muted)}
+.bkm-toc span{font:700 13px/1.6 var(--display);color:var(--bkP)}.bkm-toc b{font-size:15px;font-weight:600}.bkm-toc em{display:none}.bkm-toc i{grid-row:1;grid-column:3;font-style:normal;font-size:12px;color:var(--muted)}
 /* apertura de capítulo */
 .bkm-pg.open .bkm-in{padding:52px 54px 40px}
 .bkm-wm{position:absolute;right:-40px;bottom:-30px;opacity:.07;pointer-events:none}.bkm-wm .mb-lg{--h:260px}
