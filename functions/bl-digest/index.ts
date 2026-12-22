@@ -31,6 +31,14 @@ async function marcaEnPausa(cid: string): Promise<boolean> {
   const { data } = await db.from("docs").select("data").eq("path", `pauses/${cid}`).maybeSingle();
   return (data?.data as any)?.paused === true;
 }
+// Lu (22 dic): marcas «Demo» (modos/<cid> {demo:true}, lo pone la directora en Usuarios y accesos):
+// nada corre solo para ellas; solo cuando la directora lo pide desde la app.
+async function marcasDemo(): Promise<Set<string>> {
+  try {
+    const { data } = await db.from("docs").select("path,data").like("path", "modos/%");
+    return new Set((data || []).filter((r: any) => r?.data?.demo === true).map((r: any) => String(r.path).slice(6)));
+  } catch (_) { return new Set<string>(); }
+}
 async function marcasEnPausa(): Promise<Set<string>> {
   const { data } = await db.from("docs").select("path,data").like("path", "pauses/%");
   return new Set((data || []).filter((r: any) => r?.data?.paused === true).map((r: any) => String(r.path).slice(7)));
@@ -95,7 +103,9 @@ async function run(kind: "lunes" | "viernes", onlyCid?: string | null, dry = fal
   const out: any[] = [];
   // marcas en pausa: se cargan una vez por corrida; si falla la lectura, se sigue como no pausadas
   const pausadas = await marcasEnPausa().catch(() => new Set<string>());
+  const demo = onlyCid ? new Set<string>() : await marcasDemo();
   for (const cid of cids) {
+    if (demo.has(cid)) { out.push({ cid, skip: "demo" }); continue; }
     // marca en pausa: ni correo, ni WhatsApp, ni consulta de pauta; tampoco se marca como enviado
     if (pausadas.has(cid)) { out.push({ cid, skip: "paused", code: "paused", message: PAUSA_ADMIN }); continue; }
     const contact = (await getDoc(`clients/${cid}/docs/contact`)) || {};

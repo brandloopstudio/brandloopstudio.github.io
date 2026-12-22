@@ -51,6 +51,16 @@ async function marcaEnPausa(cid: string): Promise<boolean> {
   const { data } = await db.from("docs").select("data").eq("path", `pauses/${cid}`).maybeSingle();
   return (data?.data as any)?.paused === true;
 }
+// Lu (22 dic): marcas «Demo» (modos/<cid> {demo:true}, lo pone la directora en Usuarios y accesos):
+// nada corre solo para ellas; solo cuando la directora lo pide desde la app.
+async function marcasDemo(): Promise<Set<string>> {
+  try {
+    const { data } = await db.from("docs").select("path,data").like("path", "modos/%");
+    return new Set((data || []).filter((r: any) => r?.data?.demo === true).map((r: any) => String(r.path).slice(6)));
+  } catch (_) { return new Set<string>(); }
+}
+// gpt-5-mini lo retiró OpenAI: si la variable sigue con un modelo retirado, se usa gpt-5
+const okModel = (m: string | undefined) => { const v = String(m || "").trim(); return !v || /^gpt-5-mini|^gpt-4o-mini|^gpt-4\.1-mini/i.test(v) ? "gpt-5" : v; };
 async function marcasEnPausa(): Promise<Set<string>> {
   const { data } = await db.from("docs").select("path,data").like("path", "pauses/%");
   return new Set((data || []).filter((r: any) => r?.data?.paused === true).map((r: any) => String(r.path).slice(7)));
@@ -106,7 +116,12 @@ async function plan(day: string, onlyCid?: string, dry = false, cap = MAX_USD) {
   const avg = await costAvg();
   const groups: any[] = [], notes: Record<string, string> = {};
   const enPausa = await marcasEnPausa(); // una sola lectura por corrida
+  const demo = onlyCid ? new Set<string>() : await marcasDemo();
+  // IA sin saldo o con la clave mala: no se le arman trabajos cada noche; se queda la última medición buena y el aviso va solo a la directora
+  const prov: any = ((await getDoc("nightly/alerts")) || {}).providers || {};
+  const sinSaldo = (e: string) => prov[e] && prov[e].ok === false && (prov[e].why === "saldo" || prov[e].why === "clave");
   for (const cid of cids) {
+    if (demo.has(cid)) { notes[cid] = "Marca demo: solo corre cuando la directora lo pide."; continue; }
     // marca en pausa: no se le arma ningún trabajo ni cuenta contra el tope de la noche
     if (enPausa.has(cid)) { notes[cid] = PAUSA_ADMIN; continue; }
     // cliente nuevo en revisión (bl-alta): la cadena de alta hace sus mediciones; la noche entra cuando Luisa termina de aprobar
@@ -118,7 +133,7 @@ async function plan(day: string, onlyCid?: string, dry = false, cap = MAX_USD) {
     if (B.website && ago(last[`${cid}|web`], day) >= EVERY) groups.push({ cid, pais: "", order: "", jobs: [{ kind: "sitio", cid, url: B.website }] });
     for (const pais of B.countries) {
       const prompts = B.promptsOf(pais), jobs: any[] = [];
-      for (const e of Object.keys(KEYS)) if ((KEYS as any)[e] && prompts.length) { const ch = e === "Perplexity" ? 2 : CHUNK; for (let i = 0; i < prompts.length; i += ch) jobs.push({ kind: "geo", cid, pais, engine: e, part: i / ch, parts: Math.ceil(prompts.length / ch), prompts: prompts.slice(i, i + ch), brand: B.name }); }
+      for (const e of Object.keys(KEYS)) if ((KEYS as any)[e] && prompts.length && !sinSaldo(e)) { const ch = e === "Perplexity" ? 2 : CHUNK; for (let i = 0; i < prompts.length; i += ch) jobs.push({ kind: "geo", cid, pais, engine: e, part: i / ch, parts: Math.ceil(prompts.length / ch), prompts: prompts.slice(i, i + ch), brand: B.name }); }
       if (KEYS.Perplexity) jobs.push({ kind: "rivales", cid, pais, brand: B.name, industry: B.industry, website: B.website });
       if (META_TOKEN) groups.push({ cid, pais: "", order: "", jobs: [{ kind: "pauta", cid, pais }] }); // sin costo: todas las noches
       if (jobs.length && ago(last[`${cid}|${normC(pais)}`], day) >= EVERY) groups.push({ cid, pais, order: last[`${cid}|${normC(pais)}`] || "", jobs });
@@ -291,7 +306,7 @@ async function doSaldo() {
   const K = (n: string) => (Deno.env.get(n) || "").trim();
   const tests: Record<string, () => Promise<Response>> = {};
   if (K("ANTHROPIC_API_KEY")) tests.Claude = () => fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "anthropic-version": Deno.env.get("BL_API_VERSION") || "2026-10-21", "content-type": "application/json", "x-api-key": K("ANTHROPIC_API_KEY") }, body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 16, messages: [{ role: "user", content: "ok" }] }), signal: AbortSignal.timeout(30000) });
-  if (K("OPENAI_API_KEY")) tests.ChatGPT = () => fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${K("OPENAI_API_KEY")}` }, body: JSON.stringify({ model: Deno.env.get("BL_OPENAI_MODEL") || "gpt-5", input: "ok", max_output_tokens: 16 }), signal: AbortSignal.timeout(30000) });
+  if (K("OPENAI_API_KEY")) tests.ChatGPT = () => fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${K("OPENAI_API_KEY")}` }, body: JSON.stringify({ model: okModel(Deno.env.get("BL_OPENAI_MODEL")), input: "ok", max_output_tokens: 16 }), signal: AbortSignal.timeout(30000) });
   if (K("GEMINI_API_KEY")) tests.Gemini = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest"}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": K("GEMINI_API_KEY") }, body: JSON.stringify({ contents: [{ parts: [{ text: "ok" }] }], generationConfig: { maxOutputTokens: 8 } }), signal: AbortSignal.timeout(30000) });
   if (K("PERPLEXITY_API_KEY")) tests.Perplexity = () => fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${K("PERPLEXITY_API_KEY")}` }, body: JSON.stringify({ effort: "fast", input: "ok" }), signal: AbortSignal.timeout(30000) });
   const out: Record<string, any> = {};

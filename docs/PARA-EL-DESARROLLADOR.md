@@ -17,6 +17,7 @@ Documentos que completan este: `docs/CONEXIONES.md`, `docs/AGENTE-DE-PAUTA.md`, 
 | Sin el sí de la marca no se gasta ni se publica | Los agentes proponen. Publicar, responder en nombre de la marca o mover dinero sigue el nivel de autonomía que eligió cada marca (aprobar, avisar o automático), y la campana siempre avisa. |
 | Repositorio público | `brandloopstudio/brandloopstudio.github.io` es público: ninguna llave, token ni dato de cliente en el código. Todo va como secreto de las funciones. |
 | Sin correo electrónico de marketing | Brandloop no lleva email marketing en los planes de las marcas (decisión de Lu, 21 dic). |
+| Marcas Demo y Fija | Cada marca está en **Fija** (corre todo en automático) o **Demo** (nada corre solo; solo cuando la directora aprieta un botón). Vive en `modos/{marca}` `{demo:true}`, solo la dirección lo lee y escribe, y se cambia en Usuarios y accesos. Es distinto de la pausa (`pauses/{marca}`), que frena también lo que se corre a mano. Toda tarea programada nueva tiene que saltarse las marcas demo. |
 
 ## Resumen de piezas
 
@@ -28,6 +29,7 @@ Documentos que completan este: `docs/CONEXIONES.md`, `docs/AGENTE-DE-PAUTA.md`, 
 | 4 | Publicación automática en cada red y página web de la marca | Rafa | Alta |
 | 5 | Mystery Shopper | Rita (nueva) | Media |
 | 6 | Escucha social siempre al día | Sofía | Alta |
+| 7 | Política de IA: qué IA hace qué, cada cuánto y qué pasa si se acaba el saldo | (todos) | Alta |
 
 ---
 
@@ -175,6 +177,56 @@ La conexión directa no tiene costo mensual por plataforma (salvo X y WhatsApp, 
 
 ---
 
+## 7. Política de IA (decisión de Lu, 22 dic)
+
+**Marcas que corren en automático (Fija):** Seguros Universales, ASSA, BEX, IsiCare, Brandloop, Cyntia y T2D. Las demás están en Demo: Zero Risk, Panadería Berna, Sento, Paygoc, Bantrab, Mapfre, El Roble, SISA, Paylink, Workly, Buddy, Aseguradora prueba regional y RisksAnalyzer cuando exista. Lo que se describe aquí aplica solo a las Fija; en una Demo cada cosa corre solo cuando la directora aprieta su botón.
+
+### Social listening y competencia: Perplexity
+
+| Qué | Cada cuánto | Con qué |
+|---|---|---|
+| Revisión rápida de menciones nuevas de la marca | Todos los días | Perplexity Sonar (búsqueda corta) |
+| Aviso inmediato a Lu si sale un comentario negativo o de riesgo | En cuanto lo detecta la revisión diaria | Campana de la directora; la marca lo ve en Social listening como mención, nunca como aviso técnico |
+| Análisis completo (redes, prensa, competencia, temas, sentimiento) | Cada 15 días | Perplexity Sonar Pro |
+
+**Hoy:** `bl-escucha` busca con Claude (búsqueda web) y clasifica con Claude, con la revisión completa semanal y la rápida cada ~20 h. **Hay que construir:** pasar la búsqueda a Perplexity, la revisión rápida a diaria para las Fija, la completa a cada 15 días, y el aviso inmediato a Lu cuando una mención nueva sale `negativo` o con `riesgo` alto. La clasificación puede seguir en Claude.
+
+**Costo diario de la revisión rápida con Perplexity para las 7 marcas Fija** (precios publicados de Sonar: USD 1 por millón de tokens de entrada y USD 1 por millón de salida, más USD 5 por cada 1,000 búsquedas con contexto bajo o USD 8 con contexto medio; fuente: amnic.com, junio 2026, porque la página de precios de Perplexity ya no muestra la tabla de Sonar):
+- Supuestos: 2 búsquedas por marca al día (la marca y su competencia), unos 1,500 tokens de entrada y 800 de salida por búsqueda.
+- Por búsqueda: USD 0.005 de cuota + USD 0.0023 de tokens = **USD 0.0073** (contexto bajo) o USD 0.0103 (contexto medio).
+- **7 marcas × 2 búsquedas = USD 0.10 al día** (unos USD 3 al mes) con contexto bajo; USD 0.14 al día (unos USD 4.30 al mes) con contexto medio.
+- El análisis completo cada 15 días con Sonar Pro (unas 6 búsquedas por marca, contexto medio) suma cerca de USD 0.30 por marca por corrida, unos USD 4 al mes para las 7.
+- No incluye a Claude para clasificar, que ya se paga hoy (USD 0.04 a 0.08 por marca por corrida completa).
+
+### Visibilidad en IA: siempre las 4
+
+- Se mide con **ChatGPT, Gemini, Claude y Perplexity**, cada 15 días por marca.
+- **Nunca se publica una medición con menos de 4.** Si falta una, la marca sigue viendo la última medición completa.
+- ChatGPT usa `gpt-5`. `gpt-5-mini` ya no existe: desde el 22 dic `bl-geo`, `bl-audit`, `bl-office` y `bl-nightly` cambian solos a `gpt-5` si el secreto todavía dice un modelo mini. Igual conviene corregir el secreto.
+- **Gemini va a mano mientras no tenga saldo** (ver respaldo manual).
+
+**Hay que construir:** pasar la medición de cada noche a cada 15 días por marca y bloquear la publicación si no están las 4 respuestas de la misma ronda.
+
+### Si una IA se queda sin saldo o con la clave mala
+
+- No se reintenta cada noche. `bl-nightly` ya no arma trabajos para una IA marcada sin saldo o con clave mala en `nightly/alerts` hasta que la prueba de saldo vuelva a pasar.
+- La marca nunca ve el error. Se queda la última medición buena.
+- Se le avisa **solo a Lu**, cada vez que una se queda sin saldo, para que ella pague.
+
+### Respaldo manual (mientras Lu paga)
+
+Para cualquiera de las 4 IA que se quede sin saldo:
+1. Abrir la IA en una **ventana privada o de incógnito, sin iniciar sesión**, para que no influya el historial.
+2. Hacer las mismas preguntas de la medición de esa marca, en el mismo orden.
+3. Guardar las respuestas reales, tal cual, en la medición de esa ronda.
+4. Seguir así hasta que Lu pague. Al cliente no se le dice que fue manual.
+
+### Marcas Demo en el código (ya hecho el 22 dic)
+
+`bl-escucha` (semana y pulsos), `bl-agent` (plan, orgánico e investigación), `bl-nightly`, `bl-office`, `bl-ads` y `bl-digest` se saltan las marcas Demo cuando corren por el reloj del servidor. Cuando la directora corre una marca a mano (con su `cid`), sí corre. `bl-agent` acepta además una corrida a mano de la directora (botón «Correr ahora» en Tendencias y en Gremios y eventos). `bl-publish`, `bl-alta` y `bl-leads` no se tocaron: publican lo que ya se aprobó, dan de alta marcas nuevas o responden a leads que entran.
+
+---
+
 ## Pantallas de carga y detalles de la app
 
 Esto lo hace el equipo de Brandloop en la app, no el desarrollador, pero se deja anotado para que no choque:
@@ -186,4 +238,5 @@ Esto lo hace el equipo de Brandloop en la app, no el desarrollador, pero se deja
 
 - Los tiempos de revisión de Meta, LinkedIn, TikTok y Google son estimados; las plataformas no publican un plazo fijo.
 - El costo de X y de WhatsApp depende del plan que se elija.
-- Que el secreto `BL_OPENAI_MODEL` siga o no en `gpt-5-mini` no se puede leer desde aquí.
+- Que el secreto `BL_OPENAI_MODEL` (y `OPENAI_MODEL`) siga o no en `gpt-5-mini` no se puede leer desde aquí; el código ya cambia a `gpt-5` si lo encuentra.
+- Los precios de Perplexity Sonar salen de una fuente secundaria (amnic.com, junio 2026); conviene confirmarlos en la cuenta de Perplexity.
