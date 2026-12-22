@@ -247,7 +247,24 @@ function close(now){const st=cur;if(!st)return;st.closed=true;cur=null;document.
  try{if(st.prevFocus&&st.prevFocus.focus)st.prevFocus.focus({preventScroll:true})}catch(e){}
  if(st.ctx.onClose)st.ctx.onClose()}
 
-window.BLMES={open,close,mName};
+/* Lu, 22 dic: al entrar al plan siempre sale esta carga. Versión corta: chispa → disco con el logo → explosión, sin el resumen. */
+async function flash(title,steps){
+ if(cur||document.querySelector(".blm-flash"))return;css();
+ const el=document.createElement("div");el.className="blm p-spark blm-flash";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+ el.innerHTML=`<div class="blm-bg" aria-hidden="true"></div><div class="blm-in"><div class="blm-stage">${sparkSvg()}${discHtml()}${burstSvg()}</div>
+  <div class="blm-copy"><h1 class="blm-in-anim">${E(title)}</h1><p class="st"></p><div class="blm-steps" aria-hidden="true">${steps.map(()=>"<i></i>").join("")}</div></div></div>`;
+ document.body.appendChild(el);let gone=false;
+ const end=()=>{if(gone)return;gone=true;el.classList.add("off");setTimeout(()=>el.remove(),320)};
+ el.addEventListener("click",end);el.style.cursor="pointer";
+ requestAnimationFrame(()=>el.classList.add("on"));
+ const fast=RM(),pr=el.querySelector(".pr"),hd=el.querySelector(".hd"),stp=el.querySelector(".st"),bars=[...el.querySelectorAll(".blm-steps i")];
+ const setP=v=>{pr.style.strokeDashoffset=(C*(1-v)).toFixed(1);const a=v*Math.PI*2;hd.setAttribute("cx",(118+Math.cos(a)*R).toFixed(1));hd.setAttribute("cy",(118+Math.sin(a)*R).toFixed(1))};
+ await wait(fast?10:520);if(gone)return;el.classList.remove("p-spark");el.classList.add("p-load");
+ for(let i=0;i<steps.length;i++){if(gone)return;stp.innerHTML=`<span class="blm-in-anim" style="display:inline-block">${E(steps[i])}…</span>`;bars.forEach((b,j)=>{b.className=j<i?"ok":j===i?"on":""});setP((i+1)/(steps.length+.4));await wait(fast?30:430)}
+ setP(1);bars.forEach(b=>b.className="ok");await wait(fast?10:320);if(gone)return;
+ el.classList.remove("p-load");el.classList.add("p-out");await wait(fast?10:340);if(gone)return;
+ el.classList.remove("p-out");el.classList.add("p-burst");if(!fast)burst(el);await wait(fast?10:700);end()}
+window.BLMES={open,close,mName,flash};
 
 /* ---------- conexión con la app ---------- */
 const seenKey=mk=>"bl-mes-"+((typeof V!=="undefined"&&V.user&&V.user.uname)||"anon")+"-"+mk;
