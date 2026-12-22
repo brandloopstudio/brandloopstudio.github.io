@@ -206,8 +206,8 @@ function scenes(c,C,T){
    Formato básico para cualquier marca: fondo oscuro con la cuadrícula fina de una pantalla, un brillo del color de la marca,
    textos que suben y se enfocan al entrar. Usa las mismas láminas y los mismos textos; solo cambia cómo se ven.
    Lo que era claro pasa a oscuro con los colores de la marca, así el HTML, el PDF y el PowerPoint siguen iguales entre sí. */
-const SKINS=[["cm","Innovadora"],["tech","Tecnológica"],["clasica","Clásica"]];
-function skinOf(c){let v=null;try{v=localStorage.getItem("bl-prx-skin-"+(c&&c.id||""))}catch(e){}return v==="clasica"||v==="tech"?v:"cm"}
+const SKINS=[["corp","Corporativa"],["cm","Innovadora"],["tech","Tecnológica"],["clasica","Clásica"]];
+function skinOf(c){let v=null;try{v=localStorage.getItem("bl-prx-skin-"+(c&&c.id||""))}catch(e){}return v==="clasica"||v==="tech"||v==="cm"?v:"corp"}
 function techScenes(scs,T,noGrid){const mu=T.mu,rule=mix(T.D,T.W,.86);
   const map=(h,txt)=>{if(!h)return h;const H=String(h).toUpperCase();
     if(H===String(T.D).toUpperCase())return T.L;if(H===String(mu).toUpperCase())return T.muD;if(H===String(rule).toUpperCase())return T.lnD;
@@ -256,7 +256,28 @@ function cmScenes(scs,T,c,C){const K=accOn(T),P=hx(T.P),rule2=hx(T.L),N=scs.leng
       if(o.t==="img"&&sc.id==="close"){Object.assign(o,{x:490,y:96,w:300,h:52,al:"c"})}
       out.push(o)});
     return Object.assign({},sc,{tech:0,cm:1,alt:j%2,els:out})})}
-function sceneList(c,C,T){const scs=scenes(c,C,T),sk=skinOf(c);return sk==="cm"?cmScenes(scs,T,c,C):sk==="tech"?techScenes(scs,T):scs}
+/* ---------- línea gráfica «Corporativa» (Lu, 22 dic: su favorito de las presentaciones horizontales) ----------
+   Láminas blancas con una barra arriba (logo a la izquierda; el nombre del documento y el número de lámina en píldoras a la derecha),
+   títulos grandes, bloques con esquinas redondas, el color de acento de la marca en tono suave y la portada y el cierre
+   en un bloque oscuro redondeado con un círculo de acento. Mismas láminas y mismos textos que las otras líneas. */
+function corpScenes(scs,T,c,C){const K=accOn(T),soft=mix(K,"#FFFFFF",.6),ink=T.D,pill=mix(T.D,"#FFFFFF",.82);
+  const name=`${C&&C.title||"Presentación"} ${C&&C.year||""}`.trim().toUpperCase();
+  return scs.map((sc,j)=>{const N=String(j+1).padStart(2,"0");const big=sc.dark;const out=[];
+    const head=[Im("logo",56,26,180,30,{al:"l"}),Rr(872,25,236,32,{line:pill,lw:1,r:16}),Tx(null,name,872,25,236,32,11,{c:ink,b:1,ls:1.2,al:"c",va:"m"}),Rr(1118,25,106,32,{fill:ink,r:16}),Tx(null,N,1118,25,106,32,12,{c:"#FFFFFF",b:1,al:"c",va:"m",ls:1})];
+    if(big)out.push(Rr(40,76,1200,604,{fill:T.D,r:32}));
+    sc.els.forEach(el=>{const o=Object.assign({},el);
+      if(o.t==="text"&&!o.k&&o.x===72&&o.y===46&&o.s===15)return;
+      if(o.t==="text"&&!o.k&&o.x===72&&o.y===676)return;
+      if(o.t==="line"&&o.y1===662&&o.y2===662)return;
+      if(o.t==="img"&&(o.y>=640||(big&&o.y<80)))return;
+      if(big&&o.t==="text"&&o.y<120)o.y+=40;
+      if(o.t==="rect"){if(o.h===2&&o.w>=150&&!big){o.fill=soft;o.h=4;o.r=2;o.op=null}
+        else if(o.h>=20&&o.w>=20)o.r=Math.max(o.r||0,Math.min(16,o.h/2));
+        if(big&&o.x===72&&o.y===186&&o.w===56)o.fill=K}
+      out.push(o)});
+    if(big)out.push(Ov(1146,604,76,76,{fill:soft}),Tx(null,"→",1146,604,76,76,30,{c:ink,b:1,al:"c",va:"m"}));
+    return Object.assign({},sc,{dark:0,tech:0,cm:0,corp:1,els:[...head,...out]})})}
+function sceneList(c,C,T){const scs=scenes(c,C,T),sk=skinOf(c);return sk==="corp"?corpScenes(scs,T,c,C):sk==="cm"?cmScenes(scs,T,c,C):sk==="tech"?techScenes(scs,T):scs}
 
 /* ---------- HTML de una lámina ---------- */
 const runs=(t,acc)=>{const parts=String(t).split(/\*([^*]+)\*/);return parts.map((p,i)=>i%2?`<span style="color:${acc}">${E(p)}</span>`:E(p)).join("")};
@@ -329,8 +350,7 @@ const APP_CSS=`
 /* ---------- tablero de Presentaciones (pin de Lu, 22 dic 2026) ---------- */
 .prv{--pv-bg:linear-gradient(160deg,#eef3f9 0%,#e3ebf4 55%,#dfe8f1 100%);--pv-p:rgba(255,255,255,.74);--pv-pb:rgba(255,255,255,.9);--pv-ink:#16263a;--pv-mu:#5d6f84;--pv-line:rgba(22,38,58,.09);--pv-blue:#2f6fd1;--pv-inner:rgba(236,242,249,.9);
   background:var(--pv-bg);color:var(--pv-ink);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
-[data-theme="dark"] .prv{--pv-bg:linear-gradient(160deg,#0f1823 0%,#121d2a 60%,#0e1620 100%);--pv-p:rgba(24,36,51,.72);--pv-pb:rgba(255,255,255,.07);--pv-ink:#e7eef7;--pv-mu:#93a4b8;--pv-line:rgba(255,255,255,.08);--pv-inner:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-.prv .btn{color:var(--pv-ink);background:var(--pv-inner);border-color:var(--pv-line)}.prv .btn.ink{background:var(--pv-ink);color:var(--pv-bg-solid,#fff);border-color:var(--pv-ink)}[data-theme="dark"] .prv .btn.ink{color:#0f1823}
+.prv .btn{color:var(--pv-ink);background:var(--pv-inner);border-color:var(--pv-line)}.prv .btn.ink{background:var(--pv-ink);color:var(--pv-bg-solid,#fff);border-color:var(--pv-ink)}
 .prv .btn.prv-blue{background:var(--pv-blue);color:#fff;border-color:var(--pv-blue)}
 .prv-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:4px 4px 2px}
 .prv-tt{display:flex;flex-direction:column;gap:2px;min-width:0}.prv-k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--pv-mu)}
@@ -382,7 +402,6 @@ const APP_CSS=`
 .prv-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .prv-t td.a{text-align:right}.prv-t td.a .prv-acts{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:250px}.prv-t td.a .btn{padding:5px 10px}.prv-t td:first-child{min-width:190px}
 .prv-tag{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}.prv-tag.t1{background:rgba(47,111,209,.12);color:#2f6fd1}.prv-tag.t2{background:rgba(30,138,126,.13);color:#1e8a7e}
-[data-theme="dark"] .prv-tag.t1{color:#7fb0f3}[data-theme="dark"] .prv-tag.t2{color:#6fd3b8}
 .prv-mob{display:none}.prv-empty{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:30px 16px;border-radius:14px;background:var(--pv-inner);color:var(--pv-mu)}.prv-empty b{color:var(--pv-ink)}
 .prv-steps{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px}
 .prv-steps li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--pv-ink)}.prv-steps b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--pv-blue);color:#fff}
@@ -391,6 +410,39 @@ const APP_CSS=`
 .prv-form textarea,.prv-form input[type=text]{background:var(--pv-inner);color:var(--pv-ink);border-color:var(--pv-line)}
 .prv-form label{color:var(--pv-mu)}.prv-form textarea{min-height:0;height:84px}.prv-more{margin:12px 0 4px}.prv-more>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--pv-blue);list-style:none}.prv-more>summary::-webkit-details-marker{display:none}.prv-more>summary:before{content:"+ "}.prv-more[open]>summary:before{content:"– "}.prv-form .docdrop{padding:18px}.prv-form .row{margin-top:12px}
 .prv-open .panel{border-radius:18px}
+/* segunda vuelta: fiel al pin (claro siempre, también con el tema oscuro) */
+.prv{color-scheme:light;background:radial-gradient(90% 60% at 85% 0%,rgba(156,198,238,.45),transparent 60%),radial-gradient(70% 50% at 0% 100%,rgba(122,190,220,.3),transparent 60%),linear-gradient(160deg,#eef4fa 0%,#e4ecf5 55%,#dde7f1 100%)}
+.prv-tt h1{font-size:26px;font-weight:700}
+.pvk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pvk{position:relative;overflow:hidden;border-radius:16px;padding:16px 18px 14px;color:#fff;min-height:138px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;column-gap:10px;box-shadow:0 16px 30px -20px rgba(20,50,100,.6),inset 0 1px 0 rgba(255,255,255,.25);animation:prvIn .5s cubic-bezier(.2,.7,.2,1) both}
+.pvk.k1{background:linear-gradient(135deg,#2a5fc4 0%,#3d84dc 100%)}.pvk.k2{background:linear-gradient(135deg,#3f86d4 0%,#78b6e8 100%);animation-delay:.06s}.pvk.k3{background:linear-gradient(135deg,#239982 0%,#69c9a6 100%);animation-delay:.12s}
+.pvk:before{content:"";position:absolute;inset:0;background:radial-gradient(110% 90% at 100% 0%,rgba(255,255,255,.22),transparent 55%);pointer-events:none}
+.pvk header{grid-column:1/-1;font-size:15px;font-weight:700;letter-spacing:-.005em;position:relative}
+.pvk small{grid-column:1;font-size:12px;opacity:.85;margin-top:6px;position:relative}
+.pvk b{grid-column:1;align-self:end;font-size:34px;line-height:1;letter-spacing:-.02em;font-weight:700;position:relative;font-variant-numeric:tabular-nums}
+.pvk-ch{grid-column:2;grid-row:2/4;align-self:end;width:170px;height:76px;position:relative}
+.pv-p{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:14px 16px 16px;box-shadow:0 12px 30px -24px rgba(20,50,100,.5),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);min-width:0;animation:prvIn .5s cubic-bezier(.2,.7,.2,1) both}
+.pv-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(22,38,58,.07)}
+.pv-h h2{margin:0;font-size:15px;font-weight:700;color:#16263a;letter-spacing:-.005em}
+.pv-note{font-size:12px;color:#5d6f84}
+.pv-lg{display:flex;align-items:center;gap:6px;font-size:12px;color:#5d6f84}.pv-lg i{width:9px;height:9px;border-radius:3px;margin-left:8px}
+.pv-r2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.62fr);gap:16px}
+.pv-r3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pv-rings{display:flex;justify-content:space-around;gap:10px;padding:4px 0 2px}
+.pv-ring{margin:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pv-ring svg{width:var(--sz);height:var(--sz)}
+.pv-ring>b{position:absolute;top:calc(var(--sz) / 2);left:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:700;color:#16263a;font-variant-numeric:tabular-nums}
+.pv-ring figcaption{font-size:12.5px;color:#5d6f84;font-weight:600}
+.pv-hb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.pv-hb li{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 2ch;align-items:center;gap:10px;font-size:12.5px;color:#16263a}
+.pv-hb li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-hb li i{height:10px;border-radius:999px;background:rgba(47,111,209,.09);overflow:hidden}.pv-hb li em{display:block;height:100%;border-radius:999px}
+.pv-hb li b{text-align:right;font-variant-numeric:tabular-nums}
+.pv-one{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.pv-one p{margin:0;font-size:12.5px;color:#5d6f84;line-height:1.4}
+.pv-line,.pv-bar{width:100%;height:auto;display:block}
+.pv-line text,.pv-bar text{font-size:11px;fill:#6b7d92;font-family:inherit}.pv-bar text.v{fill:#16263a;font-weight:700}
+@media (max-width:1100px){.pvk-row,.pv-r2{grid-template-columns:1fr}.pv-r3{grid-template-columns:1fr}}
+@media (max-width:520px){.pvk-ch{width:130px}.pv-rings{flex-wrap:wrap}.pv-ring svg{width:88px;height:88px}.pv-ring>b{top:44px}}
 @keyframes prvIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (max-width:1100px){.prv-g{grid-template-columns:1fr}.prv-kpis{grid-template-columns:1fr}}
 @media (max-width:700px){.prv-tabs{flex-basis:100%;order:3}.prv-t thead{display:none}.prv-t,.prv-t tbody,.prv-t tr{display:block;width:100%}.prv-t tr{padding:12px 4px;border-bottom:1px solid var(--pv-line)}.prv-t tr:last-child{border-bottom:0}.prv-t td{display:block;border:0;padding:3px 6px}.prv-t td:first-child{min-width:0}.prv-t td.n{display:inline-block;color:var(--pv-mu);font-size:12.5px}.prv-mob{display:inline}.prv-t td.a{text-align:left;padding-top:8px}.prv-t td.a .prv-acts{justify-content:flex-start;max-width:none}.prv-tw{margin:0}.prv{padding:14px;border-radius:20px}.prv-top{gap:10px}.prv-cta{width:100%;justify-content:center}.prv-t td.a{white-space:normal}.prv-t td.a .btn{margin:2px}}
@@ -492,7 +544,7 @@ function st(){return S.prx||(S.prx={i:0,cid:null,loading:false,saved:null,src:{}
 async function load(c){const P=st();if(P.cid===c.id||P.loading)return;P.loading=true;P.cid=c.id;P.i=0;P.edit=false;P.saved=null;P.src={};P.err="";P.played="";P.content=null;
   const base=`clients/${c.id}/docs/`;const rd=async n=>{try{const d=await S.db.doc(base+n).get();return d&&d.exists?d.data():null}catch(e){return null}};
   try{const [dk,finance,compsum,funnel,contact]=await Promise.all(["decks","finance","compsum","funnel","contact"].map(rd));
-    if(P.cid!==c.id)return;P.saved=dk&&dk.plan&&dk.plan.cover?dk.plan:null;P.src={finance,compsum,funnel,contact};P.content=null}
+    if(P.cid!==c.id)return;P.saved=dk&&dk.plan&&dk.plan.cover?dk.plan:null;P.savedAt=P.saved?(+dk.updatedAt||0):0;P.src={finance,compsum,funnel,contact};P.content=null}
   finally{P.loading=false;P.played="";if(S.view==="docs")render()}}
 function deckOf(c){const P=st();if(!P.content||P.contentCid!==c.id){P.content=JSON.parse(JSON.stringify(P.saved||gen(c,P.src||{})));P.contentCid=c.id}return P.content}
 function ctxOf(c,extra){return Object.assign({name:c.name,logo:c.logoUrl||"",logoDark:c.logoOnDark||c.logoUrl||"",logoDarkW:!c.logoOnDark&&!!c.logoUrl},extra||{})}
@@ -503,6 +555,76 @@ function queueSave(c){clearTimeout(saveT);const cid=c.id;saveT=setTimeout(async(
   const data=JSON.parse(JSON.stringify(P.content));try{await S.db.doc(`clients/${cid}/docs/decks`).set({plan:data,updatedAt:Date.now()},{merge:true});P.saved=data}catch(e){toast("No se pudieron guardar los textos.")}},700)}
 
 /* ---------- vista ---------- */
+/* ---------- tablero fiel al pin «ERP Accounting» (Lu, 22 dic 2026, segunda vuelta) ----------
+   Todo sale de lo que la marca tiene de verdad: el plan de marketing, los borradores subidos,
+   los documentos con marca (cotizaciones, minutas, libros, presentaciones) y el brand book subido. */
+const PV={b1:"#2f6fd1",b2:"#5c9fe0",t1:"#2aa58f",or:"#ef8a5a",sk:"#9cc6ee",nv:"#1f3f73"};
+const MS=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+const FMT={plan:"Plan de marketing",deck:"Presentaciones subidas",pres:"Presentaciones con marca",cot:"Cotizaciones",doc:"Minutas y documentos",libro:"Libros",draft:"Documentos subidos",bb:"Brand book",file:"Archivos propios"};
+const TYPE={plan:"pres",deck:"pres",pres:"pres",cot:"cot",doc:"doc",libro:"doc",draft:"doc",bb:"doc",file:"doc"};
+function dashItems(c,P,scs){const out=[];
+  out.push({fmt:"plan",t:"Plan de marketing",pages:scs.length,at:P.savedAt||0});
+  (S.documents||[]).forEach(d=>out.push({fmt:d.kind==="deck"?"deck":"draft",t:d.title||"Sin título",pages:+d.pages||0,at:+d.at||0}));
+  const B=window.BLDOCS;const L=B&&B.list?B.list(c.id):null;
+  (L||[]).forEach(d=>{const f=d.kind==="file"?"file":(d.fmt||"doc");out.push({fmt:f,t:d.title||d.name||FMT[f]||"Documento",pages:d.kind==="file"?(+d.pages||0):(B.count?B.count(c,d):0),at:+(d.at||d.updatedAt)||0})});
+  const bk=c.bookPdf&&c.bookPdf.url?c.bookPdf:c.bookHtml&&c.bookHtml.url?c.bookHtml:null;
+  if(bk)out.push({fmt:"bb",t:"Brand book",pages:(c.bookPdf&&BP_N(c.bookPdf.url))||0,at:+bk.at||0});
+  return out}
+const BP_N=u=>{try{return (typeof BP!=="undefined"&&BP.n&&BP.n[u])||0}catch(e){return 0}};
+/* eje de tiempo: por semanas si todo es de los últimos 3 meses, por meses si es más viejo */
+function axis(items){const now=Date.now(),W7=7*864e5;const ats=items.map(x=>x.at).filter(Boolean);const first=ats.length?Math.min(...ats):now;
+  if(now-first<90*864e5){const n=Math.max(6,Math.ceil((now-first)/W7)+1);const st0=now-(n-1)*W7;
+    const labels=Array.from({length:n},(_,k)=>{const d=new Date(st0+k*W7);return d.getDate()+" "+MS[d.getMonth()]});
+    return {labels,idx:at=>at?Math.max(0,Math.min(n-1,Math.round((at-st0)/W7))):-1,unit:"semana"}}
+  const d=new Date(),ms=[];const f=new Date(first);const span=Math.min(24,Math.max(6,(d.getFullYear()-f.getFullYear())*12+d.getMonth()-f.getMonth()+1));
+  for(let k=span-1;k>=0;k--){const m=new Date(d.getFullYear(),d.getMonth()-k,1);ms.push([m.getFullYear(),m.getMonth()])}
+  return {labels:ms.map(([y,m])=>MS[m]),idx:at=>{if(!at)return -1;const t=new Date(at);return ms.findIndex(([y,m])=>t.getFullYear()===y&&t.getMonth()===m)},unit:"mes"}}
+function cum(list,ax,f){const n=ax.labels.length,v=Array(n).fill(0);let base=0;list.forEach(x=>{const i=ax.idx(x.at);const w=f?f(x):1;if(i<0)base+=w;else v[i]+=w});let a=base;return v.map(x=>a+=x)}
+function brandReady(c){const pal=[...new Set((c.palette||[]).map(p=>p&&p.hex).filter(Boolean))];
+  return [["Logo",!!c.logoUrl],["Logo para fondo oscuro",!!c.logoOnDark],["Colores de la marca",pal.length>=3],["Letra de títulos",!!(c.fonts&&c.fonts.display)],["Letra de textos",!!(c.fonts&&c.fonts.body)],["Brand book subido",!!((c.bookPdf&&c.bookPdf.url)||(c.bookHtml&&c.bookHtml.url))]]}
+/* gráficas */
+function kArea(vals,id){const w=168,h=74,mx=Math.max(1,...vals),n=vals.length,bw=w/n;
+  const pts=vals.map((v,k)=>[k*(w/(n-1)),h-8-(v/mx)*(h-22)]);const d=pts.map((q,k)=>(k?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
+  return `<svg class="pvk-ch" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+   ${vals.map((v,k)=>{const bh=Math.max(4,(v/mx)*(h*.62));return `<rect x="${(k*bw+bw*.28).toFixed(1)}" y="${(h-bh).toFixed(1)}" width="${(bw*.44).toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="#fff" opacity=".28"/>`}).join("")}
+   <path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+function ring(p,col,sz,lab,sub){const r=(sz-12)/2,C=2*Math.PI*r,v=Math.max(0,Math.min(1,p));
+  return `<figure class="pv-ring" style="--sz:${sz}px"><svg viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(47,111,209,.12)" stroke-width="9"/>${v>0?`<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*v).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>`:""}</svg><b>${lab}</b>${sub?`<figcaption>${sub}</figcaption>`:""}</figure>`}
+function lineCh(series,labels){const w=560,h=210,l=30,b=26,t=12,r=8;const mx=Math.max(1,...series.flatMap(s=>s.v));const top=Math.ceil(mx*1.15)||1;const n=labels.length;
+  const X_=k=>l+k*((w-l-r)/(n-1)),Y_=v=>t+(h-t-b)*(1-v/top);const ticks=[0,.5,1].map(f=>Math.round(top*f));
+  return `<svg class="pv-line" viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(series.map(s=>s.n+": "+s.v.reduce((a,x)=>a+x,0)).join(", "))} en total">
+   ${[...new Set(ticks)].map(v=>`<line x1="${l}" x2="${w-r}" y1="${Y_(v).toFixed(1)}" y2="${Y_(v).toFixed(1)}" stroke="rgba(22,38,58,.08)"/><text x="${l-8}" y="${(Y_(v)+4).toFixed(1)}" text-anchor="end">${v}</text>`).join("")}
+   ${labels.map((m,k)=>k%2===0||k===n-1?`<text x="${X_(k).toFixed(1)}" y="${h-6}" text-anchor="middle">${m}</text>`:"").join("")}
+   ${series.map((s,si)=>{const d=s.v.map((v,k)=>(k?"L":"M")+X_(k).toFixed(1)+" "+Y_(v).toFixed(1)).join(" ");return `${si===0?`<path d="${d} L${X_(n-1).toFixed(1)} ${h-b} L${l} ${h-b}Z" fill="${s.c}" opacity=".12"/>`:""}<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round"/>${s.v.map((v,k)=>`<circle cx="${X_(k).toFixed(1)}" cy="${Y_(v).toFixed(1)}" r="3.2" fill="#fff" stroke="${s.c}" stroke-width="1.8"/>`).join("")}`}).join("")}</svg>`}
+function barCh(items){const w=560,h=210,l=30,b=40,t=12,r=8;const mx=Math.max(1,...items.map(x=>x.v));const top=Math.ceil(mx*1.12);const n=items.length;const bw=(w-l-r)/n;const Y_=v=>t+(h-t-b)*(1-v/top);const cols=[PV.or,PV.b1,PV.b2,PV.t1,PV.sk,PV.nv];
+  return `<svg class="pv-bar" viewBox="0 0 ${w} ${h}" role="img" aria-label="Hojas por documento: ${E(items.map(x=>x.t+" "+x.v).join(", "))}">
+   ${[0,Math.round(top/2),top].map(v=>`<line x1="${l}" x2="${w-r}" y1="${Y_(v).toFixed(1)}" y2="${Y_(v).toFixed(1)}" stroke="rgba(22,38,58,.08)"/><text x="${l-8}" y="${(Y_(v)+4).toFixed(1)}" text-anchor="end">${v}</text>`).join("")}
+   ${items.map((x,k)=>{const bh=Math.max(2,(h-t-b)-(Y_(x.v)-t));const cx=l+k*bw+bw/2;const nm=String(x.t);return `<rect x="${(cx-bw*.28).toFixed(1)}" y="${Y_(x.v).toFixed(1)}" width="${(bw*.56).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${cols[k%cols.length]}"><title>${E(nm)}: ${x.v}</title></rect><text x="${cx.toFixed(1)}" y="${(Y_(x.v)-6).toFixed(1)}" text-anchor="middle" class="v">${x.v}</text><text x="${cx.toFixed(1)}" y="${h-22}" text-anchor="middle">${E(nm.length>11?nm.slice(0,10)+"…":nm)}</text>`}).join("")}</svg>`}
+function dash(c,C,T,scs){const P=st();const items=dashItems(c,P,scs);const ax=axis(items);const lab=ax.labels;
+  const pres=items.filter(x=>TYPE[x.fmt]==="pres"),docsI=items.filter(x=>TYPE[x.fmt]==="doc"),cots=items.filter(x=>TYPE[x.fmt]==="cot");
+  const pages=items.reduce((a,x)=>a+(x.pages||0),0);const first=items.filter(x=>x.at).sort((a,b)=>a.at-b.at)[0];
+  const since=first?`Desde ${MES[new Date(first.at).getMonth()]} ${new Date(first.at).getFullYear()}`:`Con los datos de ${esc(c.name)}`;
+  const kc=(cls,lb,val,sub,vals,id)=>`<article class="pvk ${cls}"><header><span>${lb}</span></header><small>${sub}</small><b>${val}</b>${kArea(vals,id)}</article>`;
+  const kpis=`<section class="pvk-row" aria-label="Resumen">
+    ${kc("k1","Presentaciones",pres.length,since,cum(pres,ax),"pvg1")}
+    ${kc("k2","Documentos",docsI.length+cots.length,cots.length?`${cots.length} ${cots.length===1?"cotización":"cotizaciones"} entre ellos`:since,cum(docsI.concat(cots),ax),"pvg2")}
+    ${kc("k3","Hojas con la marca",nf(pages),"Sumando todas las láminas y páginas",cum(items,ax,x=>x.pages||0),"pvg3")}
+   </section>`;
+  const tot=Math.max(1,items.length);const pc=n=>Math.round(n/tot*100);
+  const fm={};items.forEach(x=>{fm[x.fmt]=(fm[x.fmt]||0)+1});const fl=Object.entries(fm).sort((a,b)=>b[1]-a[1]);const fmx=Math.max(1,...fl.map(x=>x[1]));
+  const br=brandReady(c);const ok=br.filter(x=>x[1]).length;const miss=br.filter(x=>!x[1]).map(x=>x[0]);
+  const ph=(h,extra)=>`<header class="pv-h"><h2>${h}</h2>${extra||""}</header>`;
+  const row2=`<section class="pv-r2">
+    <article class="pv-p">${ph("Por tipo",`<span class="pv-note">${items.length} en total</span>`)}<div class="pv-rings">${ring(pres.length/tot,PV.b1,104,pc(pres.length)+"%","Presentaciones")}${ring((docsI.length)/tot,PV.b2,104,pc(docsI.length)+"%","Documentos")}${ring(cots.length/tot,PV.t1,104,pc(cots.length)+"%","Cotizaciones")}</div></article>
+    <article class="pv-p">${ph("Por formato")}<ul class="pv-hb">${fl.map(([f,n],k)=>`<li><span>${E(FMT[f]||f)}</span><i><em style="width:${(n/fmx*100).toFixed(1)}%;background:${[PV.b1,PV.t1,PV.b2,PV.or,PV.sk,PV.nv][k%6]}"></em></i><b>${n}</b></li>`).join("")}</ul></article>
+    <article class="pv-p">${ph("Marca lista")}<div class="pv-one">${ring(ok/br.length,PV.b1,118,Math.round(ok/br.length*100)+"%","")}<p>${miss.length?`Falta: ${E(miss.join(", ").toLowerCase())}.`:"Logo, colores, letras y brand book listos."}</p></div></article>
+   </section>`;
+  const recent=items.filter(x=>x.pages).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,8);
+  const row3=`<section class="pv-r3">
+    <article class="pv-p">${ph("Cómo ha crecido",`<span class="pv-lg"><i style="background:${PV.b1}"></i>Presentaciones<i style="background:${PV.or}"></i>Documentos</span>`)}${lineCh([{n:"Presentaciones",c:PV.b1,v:cum(pres,ax)},{n:"Documentos",c:PV.or,v:cum(docsI.concat(cots),ax)}],lab)}</article>
+    <article class="pv-p">${ph("Hojas por documento",`<span class="pv-note">Los más recientes</span>`)}${barCh(recent.map(x=>({t:x.t,v:x.pages})))}</article>
+   </section>`;
+  return {kpis,row2,row3}}
 const _origDocs=typeof viewDocs==="function"?viewDocs:null;
 const svgI={l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>'};
@@ -510,7 +632,7 @@ function stageInner(c,C,T,scs){const P=st();const i=Math.max(0,Math.min(scs.leng
   return slideHTML(scs[i],T,ctxOf(c,{anim:!P.edit,edit:P.edit})).replace('class="prx-slide','class="prx-slide'+(play?" play":""))+
    `<button class="prx-nav l" data-act="prxGo" data-n="-1" aria-label="Lámina anterior" ${i===0?"disabled":""}>${svgI.l}</button><button class="prx-nav r" data-act="prxGo" data-n="1" aria-label="Lámina siguiente" ${i===scs.length-1?"disabled":""}>${svgI.r}</button><i class="prx-prog" style="width:${((i+1)/scs.length*100).toFixed(2)}%"></i>`}
 viewDocs=function(c){
-  injectCSS();const P=st();if(P.cid!==c.id&&!P.loading)load(c);
+  injectCSS();const P=st();if(P.cid!==c.id&&!P.loading)load(c);try{if(window.BLDOCS&&BLDOCS.load&&!BLDOCS.list(c.id))BLDOCS.load(c.id)}catch(e){}
   const T=theme(c);try{if(typeof ensureFontLink==="function")ensureFontLink(fontsURL(T))}catch(e){}
   const C=deckOf(c),scs=sceneList(c,C,T);const i=Math.max(0,Math.min(scs.length-1,P.i));P.i=i;
   const ai=S.sample&&!S.sampleOff&&S.canWrite;const busy=P.busy;
@@ -527,19 +649,7 @@ viewDocs=function(c){
   const open=S.docOpen&&docs.find(x=>x.id===S.docOpen.id);
   const form=(orig.match(/^\s*<article class="panel">[\s\S]*?<\/article>/)||[""])[0].replace('<article class="panel">','<div class="prv-form">').replace(/<\/article>$/,"</div>").replace(/<div class="ph"><div class="t"><h2>Nuevo documento<\/h2>[\s\S]*?<\/div><\/div>/,"");
   const formC=form.replace(/<p class="hint" style="margin:8px 0 14px">[\s\S]*?<\/p>/,"").replace(/(<div class="field" style="margin-top:14px">[\s\S]*?)(<div class="row">)/,(m,x,y)=>`<details class="prv-more"${S.drafts&&(S.drafts["doc-text"]||S.drafts["doc-title"])?" open":""}><summary>Pegar el texto o ponerle título</summary>${x}</details>${y}`).replace(/(<div class="field"><label for="doc-title">[\s\S]*?<\/div>)(<div class="row">)/,(m,x,y)=>`<details class="prv-more"${S.drafts&&S.drafts["doc-title"]?" open":""}><summary>Ponerle título a la portada</summary>${x}</details>${y}`);
-  const months=(()=>{const out=[];const d=new Date();for(let k=5;k>=0;k--){const m=new Date(d.getFullYear(),d.getMonth()-k,1);out.push([m.getFullYear(),m.getMonth()])}return out})();
-  const perMonth=list=>months.map(([y,m])=>list.filter(x=>{const t=new Date(x.at||0);return t.getFullYear()===y&&t.getMonth()===m}).length);
-  const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-  const spark=(vals,id)=>{const w=150,h=54,mx=Math.max(1,...vals);const pts=vals.map((v,k)=>[k*(w/(vals.length-1)),h-6-(v/mx)*(h-14)]);const d=pts.map((q,k)=>(k?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
-    return `<svg class="prv-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.4" fill="#fff"/>`).join("")}</svg>`};
-  const bars=(vals)=>{const mx=Math.max(1,...vals);return `<div class="prv-bars" aria-hidden="true">${vals.map(v=>`<i style="height:${Math.max(8,v/mx*100)}%"></i>`).join("")}</div>`};
-  const pd=perMonth(decks),pp=perMonth(papers);
-  const kpi=(cls,lb,val,sub,viz)=>`<article class="prv-kpi ${cls}"><div><span class="prv-kl">${lb}</span><b>${val}</b><small>${sub}</small></div>${viz}</article>`;
-  const kpis=`<section class="prv-kpis" aria-label="Resumen">
-    ${kpi("k1","Presentaciones",decks.length+1,decks.length?`${decks.length} subida${decks.length===1?"":"s"} y el plan de marketing`:"El plan de marketing, listo para presentar",spark(pd,"prvg1"))}
-    ${kpi("k2","Documentos con la marca",papers.length,papers.length?`Hechos en los últimos 6 meses: ${pp.reduce((a,b)=>a+b,0)}`:"Sube un borrador y sale con la marca",spark(pp,"prvg2"))}
-    ${kpi("k3","Plan de marketing "+esc(C.year||""),scs.length+" láminas",P.saved?"Con tus textos":"Armado con los datos de la marca",`<div class="prv-sl" aria-hidden="true">${scs.map((x,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>`)}
-   </section>`;
+  const D_=dash(c,C,T,scs);
   const ring=`<div class="prv-ring" style="background:conic-gradient(${T.P} 0 40%,${T.D} 0 65%,${T.A} 0 85%,${T.L} 0 100%)"><span><b style="font-family:'${T.fd}',var(--display)">Aa</b></span></div>`;
   const plan=`<article class="prv-p prv-plan" style="--bc:${T.P}">
      <header class="prv-ph"><div><h2>${esc(C.title||"Presentación")} ${esc(C.year||"")}</h2><p>${P.saved?"Textos ya trabajados para "+esc(c.name)+".":"Armada sola con los datos de "+esc(c.name)+": números, competencia, recorrido del cliente y contacto."}</p></div>
@@ -568,7 +678,7 @@ viewDocs=function(c){
    <header class="prv-top"><div class="prv-tt"><span class="prv-k">${esc(c.name)}</span><h1>Presentaciones</h1></div>
     <nav class="prv-tabs" role="tablist" aria-label="Ver">${tabs.map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" data-act="prvTab" data-v="${v}">${l}</button>`).join("")}<button role="tab" aria-selected="false" data-act="view" data-v="bdocs">Documentos con marca</button></nav>
     <label class="prv-cta" for="doc-in">${ic("plus")} Subir borrador</label></header>
-   ${tab==="todo"?kpis:""}
+   ${tab==="todo"?D_.kpis+D_.row2+D_.row3:""}
    ${tab!=="docs"?`<section class="prv-g">${plan}${side}</section>`:""}
    ${open&&tab!=="plan"?`<section class="prv-open">${docPreview(open)}</section>`:""}
    ${tab!=="plan"?`<section class="prv-g">${table}${upload}</section>`:""}
