@@ -378,7 +378,8 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
  .aud-scard{flex:0 0 78%;scroll-snap-align:start}
  .aud-ch-head .aud-pill{display:none}
  .aud-ph{min-height:96px}
- .aud-ph.has{min-height:210px;align-items:flex-end;padding:0 0 0 14px}
+ .aud-ph.has{min-height:210px;align-items:flex-end;padding:0}
+ .aud-ph.has small{margin:0 12px 12px 0}
 }
 </style>`);
 })();
