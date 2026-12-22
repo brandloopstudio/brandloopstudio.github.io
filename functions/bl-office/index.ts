@@ -173,7 +173,7 @@ function readsText(a, tasks) {
 }
 // ---- IA Search: medición real en cada IA con clave (Claude siempre; Gemini, ChatGPT y Perplexity si hay clave) ----
 const GEMINI = (Deno.env.get("GEMINI_API_KEY") || "").trim(), OPENAI = (Deno.env.get("OPENAI_API_KEY") || "").trim(), PPLX = (Deno.env.get("PERPLEXITY_API_KEY") || "").trim();
-const GEMINI_MODEL = Deno.env.get("BL_GEMINI_MODEL") || "gemini-2.5-flash", OPENAI_MODEL = Deno.env.get("BL_OPENAI_MODEL") || "gpt-5-mini", PPLX_MODEL = Deno.env.get("BL_PPLX_MODEL") || "sonar";
+const GEMINI_MODEL = Deno.env.get("BL_GEMINI_MODEL") || "gemini-2.5-flash", OPENAI_MODEL = Deno.env.get("BL_OPENAI_MODEL") || "gpt-5", PPLX_MODEL = Deno.env.get("BL_PPLX_MODEL") || "sonar";
 const T = (ms) => AbortSignal.timeout(ms);
 async function quick(prompt, search, maxTok) {
   const body = JSON.stringify({ model: MODEL, max_tokens: maxTok || 3000, output_config: { effort: "low" }, ...(search ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2 }] } : {}), messages: [{ role: "user", content: prompt }] });
