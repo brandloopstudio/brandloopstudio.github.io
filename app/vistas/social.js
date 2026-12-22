@@ -118,7 +118,7 @@ function liFrame(c,list,F){const s=orgSum("li");const L=logoImg(c,false);
 /* ---------- marcos de celular: así se ven las piezas en la app de cada red ---------- */
 const avatar=(c,cls)=>`<span class="ph-av ${cls||""}">${logoImg(c,false)||`<b>${E(String(c.name||"?").slice(0,1))}</b>`}</span>`;
 const tagsTxt=t=>t&&t.length?` <span class="ph-tag">${E(t.slice(0,4).join(" "))}</span>`:"";
-const stChip=(p,F)=>F.states?`<span class="ph-st">${stDot(p.status)}${E(fd(p.date))}${p.time?" · "+E(p.time):""}</span>`:"";
+const stChip=(p,F)=>F.states?`<span class="ph-st">${stDot(p.status)}${E(STATUS[p.status]||"")}${p.time?" · "+E(p.time):""}</span>`:"";
 function phMedia(p,c,ratio){const [W,H,n]=sizeOf(p,c);const r=ratio||Math.min(H/W,1.25);
   return `<div class="ph-media">${piece(p,c,0,r)}${n>1?`<span class="ph-cnt">1/${Math.min(n,10)}</span>`:""}</div>${n>1?`<div class="ph-dots">${Array.from({length:Math.min(n,10)},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}`}
 function phone(inner,net,bar){return `<div class="phn ${net}"><div class="ph-scr"><div class="ph-sb"><b>9:41</b><span class="ph-isl"></span><span class="ph-sig"><i></i><i></i><i></i><i></i><svg viewBox="0 0 26 12" width="24" height="11" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".45"/></svg></span></div>
