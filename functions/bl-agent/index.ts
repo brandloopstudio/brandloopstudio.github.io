@@ -535,6 +535,7 @@ async function msRivales(cid: string) {
   return ((data || []) as any[]).map((r) => ({ id: String(r.path).split("/").pop(), ...(r.data || {}) }))
     .filter((k: any) => k && k.name && /^https:\/\//.test(String(k.site || k.url || "")) && !/excel|whatsapp|sin software/i.test(String(k.name)) && k.threat && k.threat !== "baja")
     .sort((a: any, b: any) => (T[a.threat] ?? 9) - (T[b.threat] ?? 9) || (b.mA ? 1 : 0) - (a.mA ? 1 : 0))
+    .filter((k: any, i: number, A: any[]) => { const n = (x: any) => String(x.short || x.name).toLowerCase().replace(/[^a-z0-9]/g, ""); return A.findIndex((y: any) => n(y) === n(k)) === i; })
     .slice(0, MS_MAX);
 }
 async function mystery(cid: string, fresh = false) {

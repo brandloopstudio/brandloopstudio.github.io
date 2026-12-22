@@ -113,7 +113,7 @@ window.blCube=cube;
 /* =====================================================================
    2) MYSTERY SHOPPER
    Lu, 22 dic: «el mystery shopper tiene que ser un agente… eso ya debería estar generado… una vez cada fin de mes».
-   Lo hace solo el agente (bl-agent, modo mystery): recorre como cliente lo público de la marca (sitio, redes, reseñas)
+   Lo hace solo el agente (bl-agent, modo mystery). Desde el 22 dic 10:50 AM revisa a la COMPETENCIA de la marca como cliente incógnito
    y guarda clients/<cid>/docs/mystery. Nadie llena nada a mano. La interfaz es la del pin de Lu: la silueta a contraluz
    que gira la cabeza, con el signo de pregunta encendido en la cara (no una imagen fija ni el cubo).
    ===================================================================== */
@@ -195,6 +195,30 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 /* carga al entrar a la sección: la misma escena a pantalla completa (en lugar del cubo) */
 .myl{position:fixed;inset:0;z-index:410;opacity:0;transition:opacity .3s ease;cursor:pointer}.myl.on{opacity:1}.myl.off{opacity:0;transition-duration:.35s}
 .myl .tx{position:absolute;left:0;right:0;bottom:9vh;z-index:3;text-align:center;color:rgba(255,255,255,.7);font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif}.myl .tx b{display:block;margin-top:6px;font-size:22px;font-weight:600;color:#fff}
+.my-ini{width:30px;height:30px;border-radius:8px;display:inline-grid;place-items:center;font:700 12px var(--display);background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.my-tb{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.my-tr{display:grid;grid-template-columns:minmax(170px,1.6fr) repeat(3,minmax(0,1fr)) minmax(0,1.1fr) minmax(120px,1fr);gap:12px;align-items:center;padding:12px 18px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;width:100%}
+.my-tr.hd{border-top:0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:12px 18px 8px}
+button.my-tr{cursor:pointer;transition:background .18s ease}button.my-tr:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}button.my-tr.on{background:color-mix(in srgb,var(--fg) 7%,transparent);box-shadow:inset 3px 0 0 var(--fg)}
+.my-tr .nm{display:flex;align-items:center;gap:10px;min-width:0}.my-tr .nm b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-tr .rv b{font-size:14px}.my-tr small{color:var(--muted);font-size:12px}
+.my-tr .ex{display:flex;align-items:center;gap:10px}.my-tr .ex .my-bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.my-tr .ex .my-bar i{display:block;height:100%;border-radius:3px}.my-tr .ex b{font:700 16px var(--display);min-width:24px;text-align:right}
+.my-yn{display:inline-flex;align-items:center;gap:7px;font-size:13.5px}.my-yn i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--ic);flex:none}
+.my-cp{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 24px;display:flex;flex-direction:column;gap:20px}
+.my-cp header{display:flex;align-items:center;gap:14px}.my-cp header>div{display:flex;flex-direction:column;gap:5px;min-width:0}.my-cp header b{font:700 19px/1.2 var(--display)}
+.my-th{align-self:flex-start;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}
+.my-cp .go{margin-left:auto;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:600;font-size:13.5px;color:var(--fg);text-decoration:none;white-space:nowrap}.my-cp .go:hover{border-color:var(--fg)}
+.my-cp .vd{margin:0;font-size:18px;line-height:1.45;max-width:70ch}
+.my-fts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.my-ft{border:1px solid var(--line);border-radius:16px;padding:13px 15px;display:flex;flex-direction:column;gap:4px}.my-ft span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}.my-ft b{font:700 17px var(--display)}.my-ft p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.my-ft a,.my-chs a small,.my-vs a{color:var(--accent);font-weight:600;text-decoration:none;font-size:13px}
+.my-vs{border-top:1px solid var(--line);padding-top:18px}.my-vs h3{margin:0 0 12px;font:700 17px var(--display)}.my-vs .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.my-cp h4{margin:0 0 8px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.my-vs ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.my-vs li{display:flex;gap:9px;font-size:14px;line-height:1.45}.my-vs li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--dc)}
+.my-vs .tk{background:color-mix(in srgb,var(--fg) 5%,transparent);border-radius:14px;padding:12px 14px}.my-vs .tk p{margin:0;font-size:14.5px;line-height:1.5;font-weight:500}
+.my-chs>div{display:flex;flex-wrap:wrap;gap:10px}.my-chs a{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:7px 12px;text-decoration:none;color:var(--fg);font-size:13.5px}.my-chs a:hover{border-color:var(--fg)}.my-chs .lg{width:22px;height:22px;display:grid;place-items:center}.my-chs .lg svg{width:22px;height:22px}.my-chs a small{color:var(--muted);font-weight:400}
+.my-fd2 .my-fd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px}
+@media (max-width:900px){.my-tr.hd{display:none}.my-tr{grid-template-columns:1fr 1fr;gap:8px 14px}.my-tr .nm,.my-tr .ex{grid-column:1/-1}.my-tr>[data-l]:not(.ex)::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}.my-fts,.my-vs .g,.my-fd2 .my-fd{grid-template-columns:1fr}.my-cp header{flex-wrap:wrap}.my-cp .go{margin-left:0}}
 @media (max-width:900px){.my-hero{aspect-ratio:4/3.4;min-height:0}.my-wait{aspect-ratio:3/4}.my-sum{grid-template-columns:1fr;justify-items:start}.my-man{left:50%;width:46%;bottom:auto;top:30%}.my-det,.my-g2{grid-template-columns:1fr}.my-ring{width:120px;height:120px}}
 @media (prefers-reduced-motion:reduce){.my-sc *{animation:none!important}}`;document.head.appendChild(st)}
 /* la escena: cuerpo fijo + cabeza que gira en 3D con el signo encendido en la cara */
@@ -231,40 +255,63 @@ const fmtD=d=>{const m=String(d||"").match(/^(\d{4})-(\d\d)-(\d\d)/);if(!m)retur
 const mesN=mm=>{const M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];const m=String(mm||"").match(/^(\d{4})-(\d\d)/);return m?M[+m[2]-1]:""};
 function nextRun(){const d=new Date();const y=d.getFullYear(),m=d.getMonth();const last=new Date(y,m+1,0);const t=d.getDate()>=last.getDate()?new Date(y,m+2,0):last;return fmtD(t.toISOString().slice(0,10))}
 function ring(v){const r=64,C=2*Math.PI*r,p=Math.max(0,Math.min(100,v||0))/100;return `<div class="my-ring" role="img" aria-label="Puntaje general ${v} de 100"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="${myCol(v)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)"/></svg><div><b>${v}</b><span>de 100</span></div></div>`}
-function runBar(c){if(!adm()||!window.BL_FN)return "";const busy=S.myRun===c.id;const d=MY.doc;
+function runBar(c){if(!adm()||!window.BL_FN)return "";const busy=S.myRun===c.id;const d=MY.doc,pg=S.myProg;
   const err=d&&d.error&&(!d.at||d.errorAt>d.at)?`<br><b>La última corrida falló:</b> ${E(String(d.error).slice(0,160))}`:"";
-  return `<div class="my-run" role="region" aria-label="Correr a mano"><span class="tag">Solo dirección</span><p>${busy?"El agente está revisando la marca como cliente. Tarda un par de minutos.":"El agente corre solo el último día de cada mes en las marcas fijas. Puedes correrlo ahora para esta marca."}${err}</p><button data-act="myRun" ${busy||S.myRun?"disabled":""}>${busy?"Revisando…":"Correr ahora"}</button></div>`}
+  const left=d&&d.v===2&&(d.plan||[]).length;
+  return `<div class="my-run" role="region" aria-label="Correr a mano"><span class="tag">Solo dirección</span><p>${busy?`El agente está entrando como cliente a la competencia, uno por uno${pg&&pg.n?` (${pg.i} de ${pg.n})`:""}. Tarda un par de minutos por competidor.`:left?`Faltan ${left} ${left===1?"competidor":"competidores"} por revisar este mes.`:"El agente revisa solo a la competencia el último día de cada mes en las marcas fijas. Puedes correrlo ahora para esta marca."}${err}</p><button data-act="myRun" ${busy||S.myRun?"disabled":""}>${busy?"Revisando…":left?"Seguir revisando":"Correr ahora"}</button></div>`}
+/* Lu, 22 dic 10:50 AM: «el mystery shopper tiene que ser con la competencia». Cada mes el agente entra como cliente
+   incógnito a los competidores principales (doc v:2, comps[]), y la pantalla los compara contra la marca. */
+const MYT={alta:["Amenaza alta","#d4493a"],media:["Amenaza media","#e08a1e"],vigilar:["Vigilar","#c9a412"],baja:["Amenaza baja","#8a8f98"]};
+const myLogo=(x,s)=>typeof window.BL_compLogo==="function"?window.BL_compLogo({id:x.id,name:x.full||x.name,short:x.name,url:x.url,site:x.url,logo:x.logo},s):`<span class="my-ini">${E(String(x.name||"?").slice(0,2).toUpperCase())}</span>`;
+const MYY={si:["✓","var(--ok,#1f9d55)"],parcial:["~","var(--warn,#d97706)"],no:["✕","var(--bad,#dc2626)"]};
+const myMark=(v,t)=>{const o=MYY[v]||MYY.no;return `<span class="my-yn" style="--ic:${o[1]}"><i aria-hidden="true">${o[0]}</i>${E(t)}</span>`};
+const myA=(u,t)=>u?` <a href="${E(u)}" target="_blank" rel="noopener">${t||"Ver"}</a>`:"";
+function myWait(c,t,s){return `<div class="my">${runBar(c)}<section class="my-sc my-wait">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><span class="my-k">Mystery Shopper</span><b>${t}</b><span>${s}</span></div></section></div>`}
 function viewMystery(c){myCSS();myLoad();setTimeout(myMount,0);const d=MY.cid===c.id?MY.doc:undefined;
-  if(d===undefined)return `<div class="my">${runBar(c)}<section class="my-sc my-wait">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><b>Entrando como cliente…</b><span>Leyendo la última revisión de ${E(c.name)}.</span></div></section></div>`;
-  if(!d||!(d.channels||[]).length)return `<div class="my">${runBar(c)}<section class="my-sc my-wait">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><span class="my-k">Mystery Shopper</span><b>La primera revisión está en camino</b><span>Un agente entra como cliente a ${E(c.name)}: su sitio, sus redes y sus reseñas. Lo hace solo, al cierre de cada mes. La próxima revisión es el ${E(nextRun())}.</span></div></section></div>`;
-  const ch=d.channels||[],on=ch[+S.myCh||0]||ch[0];const dup=k=>ch.filter(x=>x.key===k).length>1;
-  const good=(d.findings||[]).filter(x=>x.kind==="bien"),bad=(d.findings||[]).filter(x=>x.kind==="mal");
-  const sp=d.speed&&d.speed.score!=null?d.speed:null;
+  if(d===undefined)return myWait(c,"Entrando como cliente…",`Leyendo la última revisión de la competencia de ${E(c.name)}.`);
+  const K=d&&d.v===2?(d.comps||[]):[];
+  if(!K.length)return myWait(c,"La revisión de la competencia está en camino",`Un agente entra como cliente incógnito a los competidores principales de ${E(c.name)}: su sitio, sus precios, si ofrecen demo, qué piden en sus formularios, sus redes y sus reseñas. Después los compara con ${E(c.name)}. Lo hace solo, al cierre de cada mes. La próxima revisión es el ${E(nextRun())}.`);
+  const on=K.find(x=>x.id===S.myK)||K[0],n=K.length;
+  const cnt=f=>K.filter(f).length;
+  const avg=Math.round(K.reduce((a,x)=>a+(x.score||0),0)/n);const best=[...K].sort((a,b)=>(b.score||0)-(a.score||0))[0];
   const hero=`<section class="my-sc my-hero" aria-hidden="true">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}</section>
-   <section class="my-sum">${ring(d.overall||0)}<div><span class="my-k">Mystery Shopper · revisión del ${E(fmtD(d.date))}</span><h1>${E(d.verdict||"Así se ve "+c.name+" cuando llega un cliente")}</h1>
-    <div class="my-st"><div><span>Canales revisados</span><b>${ch.length}</b></div><div><span>Lo que está bien</span><b>${good.length}</b></div><div><span>Por mejorar</span><b>${bad.length}</b></div>${sp?`<div><span>Velocidad del sitio</span><b>${sp.score}/100</b></div>`:""}<div><span>Próxima revisión</span><b>${E(nextRun())}</b></div></div></div></section>`;
-  const det=on?`<div class="my-det" style="--dc:${myCol(on.score)}"><div class="seen">${myLg(on.key)}<p>${E(on.seen||"")}</p></div>
-    <div><h4>Lo que encontró bien</h4>${(on.good||[]).length?`<ul style="--dc:var(--ok,#1f9d55)">${on.good.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="hint" style="margin:0">Nada que destacar.</p>`}</div>
-    <div><h4>Lo que le estorbó</h4>${(on.bad||[]).length?`<ul style="--dc:var(--bad,#dc2626)">${on.bad.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="hint" style="margin:0">Nada le estorbó.</p>`}</div>
-    <div class="facts"><span>Puntaje <b>${on.score}/100</b></span>${on.lastPost?`<span>Última publicación <b>${E(fmtD(on.lastPost))}</b></span>`:""}${on.replies?`<span>Comentarios <b>${E(on.replies)}</b></span>`:""}${on.speed&&on.speed.score!=null?`<span>Velocidad en celular <b>${on.speed.score}/100</b>${on.speed.lcp?` · carga en ${E(on.speed.lcp)}`:""} · <a href="${E(on.speed.url)}" target="_blank" rel="noopener">Google</a></span>`:""}<a href="${E(on.url)}" target="_blank" rel="noopener" style="margin-left:auto">Ver ${E(myName(on,dup(on.key)))}</a></div></div>`:"";
-  const chans=`<section class="my-sec"><div class="my-sh"><h2>Canal por canal</h2><p>Toca un canal para ver qué vio el cliente.</p></div>
-   <div class="my-tabs" role="tablist" aria-label="Canales">${ch.map((x,i)=>`<button class="my-tab" role="tab" aria-selected="${on===x}" data-act="myCh" data-v="${i}">${myLg(x.key)}<span><span class="nm">${E(myName(x,dup(x.key)))}</span><span class="my-bar"><i style="width:${x.score}%;background:${myCol(x.score)}"></i></span></span><span class="sc">${x.score}</span></button>`).join("")}</div>${det}</section>`;
-  const IMP={alto:["Impacto alto","var(--bad,#dc2626)"],medio:["Impacto medio","var(--warn,#d97706)"],bajo:["Impacto bajo","var(--muted)"]};
-  const fixes=(d.fixes||[]).length?`<article class="my-card"><h3>Qué arreglar primero</h3><ol class="my-fx">${d.fixes.map((x,i)=>`<li><span class="n">${i+1}</span><div><b>${E(x.title)}</b><span>${E(x.why||"")}${x.channel&&MYN[x.channel]?` · ${E(MYN[x.channel][0])}`:""}</span></div><span class="my-imp" style="--ic:${(IMP[x.impact]||IMP.medio)[1]}">${(IMP[x.impact]||IMP.medio)[0]}</span></li>`).join("")}</ol></article>`:"";
-  const OK={si:["✓","var(--ok,#1f9d55)","Se cumple"],parcial:["~","var(--warn,#d97706)","A medias"],no:["✕","var(--bad,#dc2626)","No se cumple"]};
-  const prom=(d.promise||[]).length?`<article class="my-card"><h3>Lo que promete y lo que encontró</h3><div class="my-pr">${d.promise.map(x=>{const o=OK[x.ok]||OK.parcial;return `<div class="r"><span class="ic" style="--ic:${o[1]}" aria-label="${o[2]}">${o[0]}</span><div><small>Promete</small><p>${E(x.claim)}</p></div><div><small>Encontró</small><p>${E(x.found)}${x.url?` <a href="${E(x.url)}" target="_blank" rel="noopener">Ver</a>`:""}</p></div></div>`}).join("")}</div></article>`:"";
-  const fl=(L,col,h)=>L.length?`<article class="my-card"><h3>${h}</h3><div class="my-fd">${L.slice(0,4).map(x=>`<div class="f" style="--fc:${col}"><b>${E(x.title)}</b><p>${E(x.detail)}</p><a href="${E(x.url)}" target="_blank" rel="noopener">Ver dónde${x.channel&&MYN[x.channel]?" · "+E(MYN[x.channel][0]):""}</a></div>`).join("")}</div></article>`:"";
-  const fds=good.length||bad.length?`<section class="my-sec"><div class="my-sh"><h2>Lo que vio, con su evidencia</h2><p>Cada punto lleva el enlace donde se vio.</p></div><div class="my-g2">${fl(good,"var(--ok,#1f9d55)","Lo que está bien")}${fl(bad,"var(--bad,#dc2626)","Lo que le estorbó")}</div></section>`:"";
-  const H=(d.hist||[]).filter(h=>h&&h.month);const hist=H.length>1?`<article class="my-card"><h3>Cómo va mes a mes</h3><div class="my-hist">${H.map(h=>`<div><b style="color:var(--fg)">${h.overall}</b><i style="height:${Math.max(6,h.overall*.6)}px"></i>${mesN(h.month)}</div>`).join("")}</div></article>`:"";
-  return `<div class="my">${runBar(c)}${hero}${chans}${fixes||prom?`<section class="my-g2">${fixes}${prom}</section>`:""}${fds}${hist}</div>`};
+   <section class="my-sum">${ring(avg)}<div><span class="my-k">Mystery Shopper · revisión del ${E(fmtD(d.date))}</span><h1>Entramos como cliente a ${n} ${n===1?"competidor":"competidores"} de ${E(c.name)}</h1>
+    <div class="my-st"><div><span>Muestran precios</span><b>${cnt(x=>x.price&&x.price.shown==="si")} de ${n}</b></div><div><span>Ofrecen demo</span><b>${cnt(x=>x.demo&&x.demo.has==="si")} de ${n}</b></div><div><span>Mejor experiencia</span><b>${E(best.name)}</b></div><div><span>Próxima revisión</span><b>${E(nextRun())}</b></div></div></div></section>`;
+  /* cuadro: lo que encuentra un cliente en cada uno, de un vistazo */
+  const tbl=`<section class="my-sec"><div class="my-sh"><h2>Lo que encuentra un cliente en cada uno</h2><p>Toca un competidor para ver su revisión completa.</p></div>
+   <div class="my-tb" role="table" aria-label="Comparación de competidores"><div class="my-tr hd" role="row"><span role="columnheader">Competidor</span><span role="columnheader">Precios</span><span role="columnheader">Demo</span><span role="columnheader">Formulario</span><span role="columnheader">Reseñas</span><span role="columnheader">Experiencia</span></div>
+   ${K.map(x=>{const pr=x.price||{},dm=x.demo||{},fm=x.form||{},rv=x.reviews||{};return `<button class="my-tr${x===on?" on":""}" role="row" data-act="myK" data-v="${E(x.id)}" aria-pressed="${x===on}"><span class="nm" role="cell">${myLogo(x,30)}<b>${E(x.name)}</b></span>
+     <span role="cell" data-l="Precios">${myMark(pr.shown,pr.shown==="si"?"Los muestra":pr.shown==="parcial"?"A medias":"No los muestra")}</span>
+     <span role="cell" data-l="Demo">${myMark(dm.has==="si"?"si":"no",dm.has==="si"?"Sí":"No")}</span>
+     <span role="cell" data-l="Formulario">${myMark(fm.has==="si"?"si":"no",fm.has==="si"?"Sí":"No")}</span>
+     <span role="cell" data-l="Reseñas" class="rv">${rv.rating?`<b>${E(rv.rating)}</b>${rv.where?` <small>${E(rv.where)}</small>`:""}`:`<small>Sin reseñas públicas</small>`}</span>
+     <span role="cell" data-l="Experiencia" class="ex"><span class="my-bar"><i style="width:${x.score||0}%;background:${myCol(x.score||0)}"></i></span><b>${x.score||0}</b></span></button>`}).join("")}</div></section>`;
+  /* ficha del competidor elegido */
+  const t=MYT[on.threat]||null,pr=on.price||{},dm=on.demo||{},fm=on.form||{},cl=on.clarity||{},rv=on.reviews||{},vs=on.vs||{},sp=on.speed&&on.speed.score!=null?on.speed:null;
+  const tile=(h,v,s,u)=>`<div class="my-ft"><span>${h}</span><b>${v}</b>${s?`<p>${E(s)}${myA(u)}</p>`:u?`<p>${myA(u)}</p>`:""}</div>`;
+  const li=(L,col)=>L&&L.length?`<ul style="--dc:${col}">${L.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="hint" style="margin:0">Nada que destacar.</p>`;
+  const chs=(on.channels||[]).filter(x=>x&&x.url);
+  const det=`<section class="my-sec"><div class="my-sh"><h2>${E(on.name)} visto como cliente</h2><p>Revisado el ${E(fmtD(String(new Date(on.at||Date.now()).toISOString()).slice(0,10)))}. Solo lo público: nadie les escribió ni llenó sus formularios.</p></div>
+   <article class="my-cp"><header>${myLogo(on,44)}<div><b>${E(on.full||on.name)}</b>${t?`<span class="my-th" style="--tc:${t[1]}">${t[0]}</span>`:""}</div><a class="go" href="${E(on.url)}" target="_blank" rel="noopener">Ver su sitio</a></header>
+    ${on.verdict?`<p class="vd">${E(on.verdict)}</p>`:""}
+    <div class="my-fts">${tile("Precios",pr.shown==="si"?"Los muestra":pr.shown==="parcial"?"A medias":"No los muestra",pr.what,pr.url)}${tile("Demo",dm.has==="si"?"La ofrece":"No ofrece",dm.how,dm.url)}${tile("Formulario",fm.has==="si"?"Tiene":"No tiene",fm.asks?"Pide: "+fm.asks:"",fm.url)}${tile("Se entiende qué vende",(cl.score||0)+"/100",cl.says,"")}${tile("Reseñas",rv.rating?E(rv.rating):"Sin reseñas",[rv.count,rv.where].filter(Boolean).join(" · ")+(rv.says?(rv.count||rv.where?". ":"")+rv.says:""),rv.url)}${sp?tile("Velocidad en celular",sp.score+"/100",sp.lcp?"Carga en "+sp.lcp:"",sp.url):""}</div>
+    <div class="my-vs"><h3>Frente a ${E(c.name)}</h3><div class="g"><div><h4>Le gana a ${E(c.name)} en</h4>${li(vs.better,"var(--bad,#dc2626)")}</div><div><h4>${E(c.name)} está mejor en</h4>${li(vs.worse,"var(--ok,#1f9d55)")}</div>${vs.take?`<div class="tk"><h4>Qué hacer</h4><p>${E(vs.take)}</p></div>`:""}</div></div>
+    ${chs.length?`<div class="my-chs"><h4>Sus canales</h4><div>${chs.map(x=>`<a href="${E(x.url)}" target="_blank" rel="noopener" title="${E(x.seen||"")}">${myLg(x.key)}<span>${E((MYN[x.key]||[])[0]||x.key)}</span><b style="color:${myCol(x.score||0)}">${x.score||0}</b>${x.lastPost?`<small>${E(fmtD(x.lastPost))}</small>`:""}</a>`).join("")}</div></div>`:""}
+    ${(on.findings||[]).length?`<div class="my-fd2"><h4>Lo que vio, con su evidencia</h4><div class="my-fd">${on.findings.map(x=>`<div class="f" style="--fc:${x.kind==="mal"?"var(--bad,#dc2626)":"var(--ok,#1f9d55)"}"><b>${E(x.title)}</b><p>${E(x.detail)}</p><a href="${E(x.url)}" target="_blank" rel="noopener">Ver dónde</a></div>`).join("")}</div></div>`:""}
+   </article></section>`;
+  const H=(d.hist||[]).filter(h=>h&&h.month&&h.overall!=null);const hist=H.length>1?`<article class="my-card"><h3>La competencia mes a mes</h3><div class="my-hist">${H.map(h=>`<div><b style="color:var(--fg)">${h.overall}</b><i style="height:${Math.max(6,h.overall*.6)}px"></i>${mesN(h.month)}</div>`).join("")}</div></article>`:"";
+  return `<div class="my">${runBar(c)}${hero}${tbl}${det}${hist}</div>`};
 if(typeof A!=="undefined"){
-  A.myCh=b=>{S.myCh=+b.dataset.v||0;render()};
+  A.myK=b=>{S.myK=b.dataset.v||"";render()};
+  /* revisa un competidor por llamada hasta terminar (máx. 6 llamadas) */
   A.myRun=async()=>{const c=typeof client==="function"?client():null;if(!adm()||!c||S.myRun||!window.BL_FN)return;
     if(typeof pausaDe==="function"&&pausaDe(c.id)){toast&&toast(typeof pauseMsg==="function"?pauseMsg():"Marca en pausa");return}
-    S.myRun=c.id;render();
-    try{await window.BL_FN("bl-agent",{cid:c.id,run:"mystery"});toast&&toast("Revisión lista")}
-    catch(_){toast&&toast("No se pudo correr ahora. Intenta de nuevo en unos minutos.")}
-    finally{S.myRun=null;myLoad(true);render()}};
+    const d=MY.doc,cont=d&&d.v===2&&(d.plan||[]).length;S.myRun=c.id;S.myProg={i:1,n:cont?(d.plan||[]).length:0};render();let ok=false;
+    try{for(let i=0;i<6;i++){const r=await window.BL_FN("bl-agent",{cid:c.id,run:"mystery",fresh:i===0&&!cont});ok=true;
+        if(!r||!r.left)break;S.myProg={i:(S.myProg.i||1)+1,n:Math.max(S.myProg.n||0,(S.myProg.i||1)+r.left)};myLoad(true);render()}
+      toast&&toast("Revisión de la competencia lista")}
+    catch(_){toast&&toast(ok?"Se revisó una parte. Puedes seguir en unos minutos.":"No se pudo correr ahora. Intenta de nuevo en unos minutos.")}
+    finally{S.myRun=null;S.myProg=null;myLoad(true);render()}};
 }
 try{if(typeof SPEND_ACTS!=="undefined")SPEND_ACTS.add("myRun")}catch(_){}
 
