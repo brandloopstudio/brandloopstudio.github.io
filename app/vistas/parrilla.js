@@ -119,7 +119,7 @@ function stagePieces(){const mf=typeof curMF==="function"?curMF():S.month;
   const ps=(S.posts||[]).filter(p=>!p.campaign&&(mf==="all"||(mf==="none"?!p.date:String(p.date||"").slice(0,7)===mf)));
   const rank={pending:0,changes:1,draft:2,approved:3,published:4};
   return ps.sort((a,b)=>(rank[a.status]??5)-(rank[b.status]??5)||String(a.date||"9").localeCompare(String(b.date||"9")))}
-function stage(c){const all=stagePieces();if(!all.length)return "";const show=all.slice(0,12);setList(all.map(p=>({k:"p:"+p.id,p})));
+function stage(c){const all=stagePieces();if(!all.length)return "";const show=all.slice(0,10);setList(all.map(p=>({k:"p:"+p.id,p})));
   const cnt=s=>all.filter(p=>p.status===s).length;const pend=cnt("pending")+cnt("changes");const mf=typeof curMF==="function"?curMF():S.month;
   const mes=/^\d{4}-\d{2}$/.test(mf)?MES[+mf.slice(5)-1]:"todos los meses";
   return `<section class="pl-stage" aria-label="Piezas de ${E(mes)}">
@@ -130,7 +130,7 @@ function stage(c){const all=stagePieces();if(!all.length)return "";const show=al
    <div class="pl-orbit" id="pl-orbit"><span class="pl-ring"></span><span class="pl-light"></span>
     ${show.map((p,j)=>`<button type="button" class="pl-oc st-${E(p.status||"draft")}" data-act="plOpen" data-k="p:${E(p.id)}" aria-label="Abrir ${E(p.title||"pieza")}">${art(p,0,1.25,"oc")}<span class="pl-ocn">${netsOf(p).slice(0,3).map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</i>`).join("")}</span></button>`).join("")}</div></section>`}
 function placeOrbit(){const el=document.getElementById("pl-orbit");if(!el){orb.run=false;return false}const cs=[...el.querySelectorAll(".pl-oc")],n=cs.length;if(!n)return true;
-  const rx=el.clientWidth*.4,ry=Math.min(70,rx*.26);
+  const rx=el.clientWidth*.42,ry=Math.min(84,rx*.3);
   cs.forEach((c,j)=>{const a=orb.t+j*2*Math.PI/n,z=Math.cos(a),f=(z+1)/2,x=Math.sin(a)*rx,y=z*ry,s=.55+.45*f,rot=(-Math.sin(a)*26).toFixed(1);
     c.style.transform=`translate(-50%,-58%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)}) rotateY(${rot}deg)`;c.style.zIndex=String(10+Math.round(f*40));
     c.style.filter=`brightness(${(.55+.45*f).toFixed(2)})${f<.5?` blur(${((.5-f)*2.4).toFixed(2)}px)`:""}`;c.classList.toggle("front",f>.93)});return true}
@@ -226,7 +226,7 @@ if(!document.getElementById("pl-css")){const st=document.createElement("style");
 .pl-ring{position:absolute;left:50%;top:52%;width:80%;aspect-ratio:3.6;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid rgba(255,150,70,.35);box-shadow:0 0 0 1px rgba(255,122,26,.08),0 0 40px rgba(255,122,26,.18) inset}
 .pl-light{position:absolute;left:50%;top:48%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:radial-gradient(circle,#fff6e6 0%,#ffcf8a 16%,rgba(255,138,40,.6) 38%,rgba(255,122,26,0) 70%);filter:blur(2px);animation:pl-pulse 4s ease-in-out infinite}
 @keyframes pl-pulse{50%{transform:scale(1.08);opacity:.85}}
-.pl-oc{all:unset;position:absolute;left:50%;top:52%;width:128px;cursor:pointer;transform-style:preserve-3d;will-change:transform;border-radius:12px;-webkit-box-reflect:below 4px linear-gradient(transparent 74%,rgba(255,255,255,.18))}
+.pl-oc{all:unset;position:absolute;left:50%;top:52%;width:116px;cursor:pointer;transform-style:preserve-3d;will-change:transform;border-radius:12px;-webkit-box-reflect:below 4px linear-gradient(transparent 74%,rgba(255,255,255,.18))}
 .pl-oc .pl-box{border-radius:12px;box-shadow:0 22px 40px -12px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1)}
 .pl-oc.front .pl-box{box-shadow:0 26px 50px -12px rgba(0,0,0,.6),0 0 0 2px rgba(255,140,60,.6),0 0 34px rgba(255,122,26,.35)}
 .pl-oc.st-pending::after,.pl-oc.st-changes::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 3px #16110e,0 0 12px #f59e0b}

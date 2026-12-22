@@ -717,7 +717,7 @@ const css=`
 .ph-ic{display:inline-grid;place-items:center;color:inherit}
 .ph-av{display:inline-grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08);overflow:hidden;flex:none}
 .ph-av img{width:78%;height:78%;object-fit:contain}.ph-av b{font-size:14px}
-.ph-av.xs{width:26px;height:26px}.ph-av.sm{width:34px;height:34px}.ph-av.lg{width:62px;height:62px}.ph-av.xl{width:86px;height:86px}.ph-av.sq{border-radius:6px}
+.ph-av.xs{width:26px;height:26px}.ph-av.sm{width:34px;height:34px}.ph-av.lg{width:62px;height:62px}.ph-av.xl{width:78px;height:78px}.ph-av.sq{border-radius:6px}
 .ph-av.ring{box-shadow:0 0 0 2px #fff,0 0 0 4px #d62976;background:#fff}.ph-av.blank{background:#efefef}
 .ph-more{color:#737373}.ph-tag{color:#00376b}.ph-empty{padding:30px 20px;text-align:center;color:#737373}
 .ph-media{position:relative}.ph-media .so-box{background:#111}
@@ -728,9 +728,9 @@ const css=`
 /* instagram */
 .ph-igtop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:16px;padding:6px 14px 10px}.ph-igtop b{flex:1;font-size:17px}
 .ph-igwm{font-family:"Billabong","Snell Roundhand","Segoe Script",cursive!important;font-weight:400!important;font-size:27px!important;letter-spacing:.01em}
-.ph-igpro{display:flex;align-items:center;gap:22px;padding:6px 16px 10px}
-.ph-igst{flex:1;min-width:0}.ph-igst>b{display:block;font-size:14px;margin-bottom:4px}.ph-igst>div{display:flex;justify-content:space-between}
-.ph-igst span{display:flex;flex-direction:column;font-size:13px;color:#262626}.ph-igst span b{font-size:16px}
+.ph-igpro{display:flex;align-items:center;gap:16px;padding:6px 14px 10px}
+.ph-igst{flex:1;min-width:0}.ph-igst>b{display:block;font-size:14px;margin-bottom:4px}.ph-igst>div{display:flex;justify-content:space-between;gap:8px}
+.ph-igst span{display:flex;flex-direction:column;font-size:11.5px;line-height:1.25;color:#262626;min-width:0}.ph-igst span b{font-size:16px}
 .ph-igbio{display:flex;flex-direction:column;gap:1px;padding:0 16px 10px;font-size:13.5px}.ph-cat{color:#737373}.ph-igbio a{color:#00376b;display:inline-flex;align-items:center;gap:4px;font-weight:500}
 .ph-igbt{display:flex;gap:6px;padding:0 16px 12px}.ph-igbt span{flex:1;text-align:center;padding:7px 0;border-radius:8px;background:#efefef;font-weight:600;font-size:13.5px}.ph-igbt .blue{background:#0095f6;color:#fff}
 .ph-igtabs{display:flex;border-top:1px solid #dbdbdb}.ph-igtabs span{flex:1;display:grid;place-items:center;padding:10px 0;color:#a8a8a8}.ph-igtabs .on{color:#0c0c0d;box-shadow:inset 0 -1.5px 0 #0c0c0d}
