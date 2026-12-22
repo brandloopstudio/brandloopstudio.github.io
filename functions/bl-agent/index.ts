@@ -577,13 +577,13 @@ Reglas estrictas:
 Responde SOLO con un JSON:
 {"verdict":"1 frase de máximo 26 palabras: cómo se siente llegar a ${k.name} como cliente",
  "score":0-100,
- "price":{"shown":"si|no|parcial","what":"lo que muestra, corto","url"},
- "demo":{"has":"si|no","how":"cómo se pide (prueba gratis, agenda, video…)","url"},
+ "price":{"shown":"si|no|parcial","what":"lo que muestra, máx 30 palabras","url"},
+ "demo":{"has":"si|no","how":"cómo se pide (prueba gratis, agenda, video…), máx 25 palabras","url"},
  "form":{"has":"si|no","asks":"qué datos pide, corto","url"},
  "clarity":{"score":0-100,"says":"qué entiende un cliente en 5 segundos"},
  "reviews":{"rating":"ej. 4.6 de 5 o vacío","count":"ej. 120 reseñas o vacío","where":"Google, Capterra…","says":"qué dicen, 1 frase","url"},
  "channels":[{"key":"web|instagram|facebook|linkedin|tiktok|youtube|google","url","score":0-100,"seen":"1 frase","lastPost":"YYYY-MM-DD o vacío"}],
- "vs":{"better":[0-3 cosas en que le gana a ${c.name}],"worse":[0-3 cosas en que ${c.name} está mejor],"take":"1 frase: qué debería hacer ${c.name}"},
+ "vs":{"better":[0-3 frases de máx 25 palabras: en qué le gana a ${c.name}],"worse":[0-3 frases de máx 25 palabras: en qué ${c.name} está mejor],"take":"1 frase: qué debería hacer ${c.name}"},
  "findings":[{"kind":"bien|mal","title":"máx 8 palabras","detail":"1-2 frases","url"}] (3-6)}`;
     let r: any;
     try { r = await claude(prompt, 14); }
@@ -597,16 +597,17 @@ Responde SOLO con un JSON:
     const yn = (x: any, ok: string[]) => ok.includes(String(x)) ? String(x) : ok[ok.length - 1];
     const channels = L(r.channels).filter((x: any) => x && okUrl(x.url)).slice(0, 7).map((x: any) => ({ key: String(x.key || "").toLowerCase().slice(0, 20), url: okUrl(x.url), score: clamp(x.score), seen: String(x.seen || "").slice(0, 220), lastPost: /^\d{4}-\d\d-\d\d$/.test(String(x.lastPost || "")) ? x.lastPost : "" }));
     if (speed && speed.score != null) { const w: any = channels.find((x: any) => x.key === "web"); if (w) w.speed = speed; }
-    const s = (x: any, n: number) => String(x || "").slice(0, n);
+    // corta en el último punto o espacio para no dejar palabras a medias
+    const s = (x: any, n: number) => { const t = String(x || "").trim(); if (t.length <= n) return t; const c = t.slice(0, n); const p = c.lastIndexOf(". "); return p > n * .6 ? c.slice(0, p + 1) : c.slice(0, c.lastIndexOf(" ")).replace(/[,;:]$/, "") + "…"; };
     item = { id, name: String(k.short || k.name).slice(0, 60), full: String(k.name).slice(0, 120), url: site, threat: k.threat || "", logo: typeof k.logo === "string" ? k.logo : "",
-      verdict: s(r.verdict, 300), score: clamp(r.score),
-      price: { shown: yn(r.price?.shown, ["si", "parcial", "no"]), what: s(r.price?.what, 160), url: okUrl(r.price?.url) },
-      demo: { has: yn(r.demo?.has, ["si", "no"]), how: s(r.demo?.how, 160), url: okUrl(r.demo?.url) },
-      form: { has: yn(r.form?.has, ["si", "no"]), asks: s(r.form?.asks, 160), url: okUrl(r.form?.url) },
-      clarity: { score: clamp(r.clarity?.score), says: s(r.clarity?.says, 220) },
-      reviews: { rating: s(r.reviews?.rating, 30), count: s(r.reviews?.count, 30), where: s(r.reviews?.where, 60), says: s(r.reviews?.says, 220), url: okUrl(r.reviews?.url) },
+      verdict: s(r.verdict, 360), score: clamp(r.score),
+      price: { shown: yn(r.price?.shown, ["si", "parcial", "no"]), what: s(r.price?.what, 280), url: okUrl(r.price?.url) },
+      demo: { has: yn(r.demo?.has, ["si", "no"]), how: s(r.demo?.how, 240), url: okUrl(r.demo?.url) },
+      form: { has: yn(r.form?.has, ["si", "no"]), asks: s(r.form?.asks, 240), url: okUrl(r.form?.url) },
+      clarity: { score: clamp(r.clarity?.score), says: s(r.clarity?.says, 320) },
+      reviews: { rating: s(r.reviews?.rating, 30), count: s(r.reviews?.count, 30), where: s(r.reviews?.where, 60), says: s(r.reviews?.says, 300), url: okUrl(r.reviews?.url) },
       channels, speed: speed || null,
-      vs: { better: L(r.vs?.better).slice(0, 3).map((t: any) => s(t, 160)), worse: L(r.vs?.worse).slice(0, 3).map((t: any) => s(t, 160)), take: s(r.vs?.take, 240) },
+      vs: { better: L(r.vs?.better).slice(0, 3).map((t: any) => s(t, 240)), worse: L(r.vs?.worse).slice(0, 3).map((t: any) => s(t, 240)), take: s(r.vs?.take, 340) },
       findings: L(r.findings).filter((x: any) => x && okUrl(x.url) && x.title).slice(0, 6).map((x: any) => ({ kind: x.kind === "mal" ? "mal" : "bien", title: s(x.title, 90), detail: s(x.detail, 300), url: okUrl(x.url) })),
       at: now() };
     }
