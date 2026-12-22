@@ -17,8 +17,9 @@ const CX_GROUPS=[
 ];
 const CX_ST={
   conectada:["Conectada","ok"],falta_elegir:["Falta elegir la cuenta","warn"],por_vencer:["Vence pronto","warn"],
-  reconectar:["Hay que volver a conectar","bad"],sin_conectar:["Sin conectar","off"],pronto:["Muy pronto","soon"]
+  reconectar:["Hay que volver a conectar","bad"],sin_conectar:["Sin conectar","off"],pronto:["Muy pronto","soon"],faltan_personas:["Faltan personas","warn"]
 };
+const CX_SHORT={reconectar:"Volver a conectar",falta_elegir:"Elegir cuenta"};
 const CX_ACC={x:"Cuenta",lipersonal:"Perfiles",facebook:"Página",instagram:"Cuenta",metaads:"Cuenta de anuncios",linkedin:"Página de empresa",tiktok:"Cuenta",youtube:"Canal",googleads:"Cuenta",analytics:"Propiedad",searchconsole:"Sitio",business:"Perfil",whatsapp:"Número"};
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const fd=t=>{if(!t)return"";const d=new Date(t);return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`};
@@ -47,16 +48,16 @@ window.cxEnsure=c=>{if(c&&c.id)load(c.id)};
 window.addEventListener("message",e=>{if(e&&e.data&&e.data.bl==="conexiones"&&S.cid)load(S.cid,true)});
 window.addEventListener("focus",()=>{const x=S.cx;if(x&&x.waiting&&S.cid){x.waiting=false;load(S.cid,true);if(x.tab==="todas")loadAll()}});
 
-const counts=items=>{const usable=items.filter(i=>i.state!=="pronto");return {total:usable.length,ok:usable.filter(i=>i.state==="conectada").length,warn:usable.filter(i=>i.state==="por_vencer"||i.state==="falta_elegir").length,bad:usable.filter(i=>i.state==="reconectar").length}};
+const counts=items=>{const usable=items.filter(i=>i.state!=="pronto");return {total:usable.length,ok:usable.filter(i=>i.state==="conectada").length,warn:usable.filter(i=>i.state==="por_vencer"||i.state==="falta_elegir"||i.state==="faltan_personas").length,bad:usable.filter(i=>i.state==="reconectar").length}};
 
 /* ---------- vista ---------- */
 /* Perfiles personales de LinkedIn: cada persona conecta el suyo en «Perfiles de LinkedIn»; aquí se ve cuántos van */
 function withPersonal(items,c){if(items.some(i=>i.key==="lipersonal"))return items;
   const ps=S.people||[];const on=ps.filter(p=>p.li&&p.li.status==="connected"&&!(p.li.exp&&p.li.exp<Date.now()));
   const it={key:"lipersonal",name:"Perfiles personales de LinkedIn",what:"Cada persona del equipo conecta su propio perfil para publicar en su nombre lo que se aprueba.",
-    state:!ps.length?"sin_conectar":on.length===ps.length?"conectada":on.length?"falta_elegir":"sin_conectar",go:"people",goLabel:ps.length?"Ver perfiles":"Agregar personas",
+    state:!ps.length?"sin_conectar":on.length===ps.length?"conectada":on.length?"faltan_personas":"sin_conectar",go:"people",goLabel:ps.length?"Ver perfiles":"Agregar personas",
     account:ps.length?{name:`${on.length} de ${ps.length} ${ps.length===1?"persona conectada":"personas conectadas"}`}:null};
-  const i=items.findIndex(x=>x.key==="linkedin");const out=items.slice();out.splice(i<0?out.length:i+1,0,it);return out}
+  const out=items.map(x=>x.key==="linkedin"?Object.assign({},x,{name:"Página de empresa en LinkedIn",what:"Publica en la página de la empresa y lee sus resultados."}):x);const i=out.findIndex(x=>x.key==="linkedin");out.splice(i<0?out.length:i+1,0,it);return out}
 
 function ring(ok,total){const r=34,C=2*Math.PI*r,p=total?ok/total:0;
   return `<div class="cx-ring" role="img" aria-label="${ok} de ${total} conectadas"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" class="cx-ring-b"/><circle cx="42" cy="42" r="${r}" class="cx-ring-f" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${ok}</b><em>de ${total}</em></span></div>`}
@@ -115,7 +116,7 @@ window.viewConexiones=function(c){
     <div class="cx-dsh-t"><span class="cx-hero-logo">${lf?`<img src="${E(lf.url)}" alt="${E(c.name)}" style="${lf.f?"filter:"+lf.f:""}">`:typeof monoHTML==="function"?monoHTML(c,""):""}</span>
      <div><span class="cx-kick">Conexiones</span><h1>Las redes de ${E(c.name)}</h1><p>Conecta cada cuenta una sola vez. Brandloop publica, mide y revisa la pauta solo en las cuentas de ${E(c.name)}, y te avisa antes de que algo venza.</p></div>
      ${d&&d.items?`<div class="cx-hero-n">${ring(k.ok,k.total)}<ul class="cx-chips"><li class="ok"><b>${k.ok}</b> conectadas</li><li class="warn"><b>${k.warn}</b> por completar</li><li class="bad"><b>${k.bad}</b> por reconectar</li></ul></div>`:""}</div>
-    ${strip.length?`<div class="cx-strip">${strip.map(i=>{const [t,cl]=CX_ST[i.state]||[i.state,"off"];return `<div class="cx-sn ${cl}" title="${E(i.name)}: ${E(t)}"><span class="cx-logo">${CX_LOGO[i.key]||""}</span><b>${E(i.key==="lipersonal"?"Perfiles":i.key==="x"?"X":i.name.replace("Perfil de Negocio de Google","Google Maps").replace("Google Analytics","Analytics"))}</b><span class="cx-pill ${cl}"><i aria-hidden="true"></i>${E(t)}</span></div>`}).join("")}</div>`:""}
+    ${strip.length?`<div class="cx-strip">${strip.map(i=>{const [t,cl]=CX_ST[i.state]||[i.state,"off"];return `<div class="cx-sn ${cl}" title="${E(i.name)}: ${E(t)}"><span class="cx-logo">${CX_LOGO[i.key]||""}</span><b>${E(i.key==="lipersonal"?"LinkedIn personal":i.key==="linkedin"?"LinkedIn empresa":i.key==="x"?"X":i.name.replace("Perfil de Negocio de Google","Google Maps").replace("Google Analytics","Analytics"))}</b><span class="cx-pill ${cl}"><i aria-hidden="true"></i>${E(CX_SHORT[i.state]||t)}</span></div>`}).join("")}</div>`:""}
   </section>`;
   const tabs=admin?`<div class="cx-tabs" role="tablist" aria-label="Vista"><button role="tab" aria-selected="${x.tab!=="todas"}" data-act="cxTab" data-v="marca">${E(c.name)}</button><button role="tab" aria-selected="${x.tab==="todas"}" data-act="cxTab" data-v="todas">Todas las marcas</button></div>`:"";
   if(admin&&x.tab==="todas")return head+tabs+overview();
@@ -182,7 +183,7 @@ function cssOnce(){if(document.getElementById("cx-css"))return;const s=document.
 .cx-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
 .cx-sn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
 .cx-sn .cx-logo{width:34px;height:34px}.cx-sn b{font-size:13px;color:#eef0f4;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.cx-sn .cx-pill{font-size:11px;color:#c6ccd6}.cx-sn.off .cx-logo,.cx-sn.soon .cx-logo{opacity:.45;filter:saturate(.4)}
+.cx-sn .cx-pill{font-size:11px;color:#c6ccd6;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.cx-sn.off .cx-logo,.cx-sn.soon .cx-logo{opacity:.45;filter:saturate(.4)}
 .cx-hero{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;justify-content:space-between;padding:6px 4px 4px}
 .cx-hero-t{display:flex;gap:16px;align-items:center;min-width:0;flex:1 1 380px}
 .cx-hero-t h1{font-size:clamp(24px,3vw,32px);line-height:1.1}
@@ -211,7 +212,7 @@ function cssOnce(){if(document.getElementById("cx-css"))return;const s=document.
 .cx-card{position:relative;background:var(--panel);border-radius:24px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;min-height:190px;border:1px solid transparent;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s;animation:cxIn .45s cubic-bezier(.2,.7,.2,1) both}
 .cx-card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,25,40,.05),0 18px 40px rgba(20,25,40,.10)}
 .cx-card.st-reconectar{border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
-.cx-card.st-por_vencer,.cx-card.st-falta_elegir{border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.cx-card.st-por_vencer,.cx-card.st-falta_elegir,.cx-card.st-faltan_personas{border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
 .cx-card.st-pronto{background:color-mix(in srgb,var(--panel) 70%,var(--inner))}
 .cx-card.st-pronto .cx-logo{filter:saturate(.5);opacity:.8}
 .cx-grid .cx-card:nth-child(2){animation-delay:.04s}.cx-grid .cx-card:nth-child(3){animation-delay:.08s}.cx-grid .cx-card:nth-child(4){animation-delay:.12s}.cx-grid .cx-card:nth-child(5){animation-delay:.16s}
