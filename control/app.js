@@ -198,7 +198,7 @@ async function estadoPush() {
 function pushCard() {
   if (S.push === "activo" || S.push === "desconocido") return "";
   if (S.push === "instalar") return `<section class="card quiet" style="margin-top:14px"><div class="cta"><span class="ic">${ic("share")}</span><div><h3>Instálala para recibir avisos</h3><p class="small muted" style="margin:4px 0 0">En iPhone los avisos solo llegan con la app en tu pantalla de inicio.</p>
-    <ol class="steps"><li>Toca el botón Compartir de Safari, el cuadrito con la flecha hacia arriba.</li><li>Elige «Agregar a pantalla de inicio» y toca «Agregar».</li><li>Abre Control desde el ícono nuevo y activa los avisos aquí.</li></ol></div></div></section>`;
+    <ol class="steps"><li>Toca el botón Compartir de Safari, el cuadrito con la flecha hacia arriba.</li><li>Elige «Agregar a pantalla de inicio» y toca «Agregar».</li><li>Abre Control desde el ícono nuevo y activa los avisos aquí.</li></ol><a class="link" style="display:inline-flex;align-items:center;padding:8px 0 0" href="instalar.html">Ver los pasos con imágenes</a></div></div></section>`;
   if (S.push === "bloqueado") return `<section class="card quiet" style="margin-top:14px"><div class="cta"><span class="ic">${ic("bell")}</span><div><h3>Los avisos están bloqueados</h3><p class="small muted" style="margin:4px 0 0">Actívalos en los ajustes del teléfono: Notificaciones, luego Control, y permite los avisos.</p></div></div></section>`;
   if (S.push === "nosoporta") return `<section class="card quiet" style="margin-top:14px"><div class="cta"><span class="ic">${ic("bell")}</span><div><h3>Este navegador no recibe avisos</h3><p class="small muted" style="margin:4px 0 0">Ábrela en Chrome (Android) o instálala en la pantalla de inicio (iPhone).</p></div></div></section>`;
   return `<section class="card" style="margin-top:14px"><div class="cta"><span class="ic">${ic("bell")}</span><div style="flex:1"><h3>Activa los avisos en este teléfono</h3><p class="small muted" style="margin:4px 0 12px">Te avisa si una IA se queda sin saldo, si entra un comentario malo, cuando piden cambios y qué posts tocan cada mañana.</p><button class="btn" data-act="push-on">${ic("bell", 'style="width:18px;height:18px"')}Activar avisos</button></div></div></section>`;
@@ -258,6 +258,7 @@ function vLogin() {
     ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}
     <button class="btn" style="width:100%;margin-top:20px" ${S.loading ? "disabled" : ""}>${S.loading ? "Entrando…" : "Entrar"}</button>
     <p class="small muted" style="margin:14px 0 0;text-align:center">Te quedas con la sesión abierta en este teléfono hasta que salgas.</p>
+    <p class="small" style="margin:10px 0 0;text-align:center"><a href="instalar.html" style="color:var(--accent-hi);font-weight:600">Cómo instalarla en tu celular</a></p>
   </form></div>`;
 }
 let tt; function toast(m) { document.querySelector(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = m; document.body.appendChild(d); clearTimeout(tt); tt = setTimeout(() => d.remove(), 3200); }

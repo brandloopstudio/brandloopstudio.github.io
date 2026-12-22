@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cómo instalar Brandloop Control</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#08090b">
+<link rel="icon" href="favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#ff7a1a;--accent-hi:#ffa65a;--muted:#9aa1ad;--line:rgba(255,255,255,.08);--ios:#0a84ff;--font:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#08090b;color:#eef0f4;font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 22px}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tabs a{flex:1;text-align:center;padding:12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:var(--muted);text-decoration:none;font-weight:600}
+.tabs a.on{background:var(--accent);border-color:var(--accent);color:#1b0d04}
+.step{position:relative;overflow:hidden;background:#07090d;border:1px solid rgba(255,255,255,.06);border-radius:26px;padding:22px 22px 0;margin-bottom:16px;isolation:isolate}
+.step::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 70% at 100% 0%,rgba(255,122,26,.16),transparent 70%),linear-gradient(rgba(255,255,255,.026) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.026) 1px,transparent 1px) 0 0/26px 100%}
+.n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(255,122,26,.16);color:var(--accent-hi);font-weight:800;margin-bottom:10px}
+.step h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em;color:#fff}
+.step p{margin:0 0 18px;color:#c9ced6;font-size:15px}
+/* teléfono */
+.phone{width:250px;height:300px;margin:0 auto;border-radius:38px 38px 0 0;border:8px solid #1e2127;border-bottom:0;background:#f2f2f7;position:relative;overflow:hidden;color:#111;font-family:-apple-system,"SF Pro Text",var(--font)}
+.phone.dark{background:#08090b;color:#fff}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:14px;background:#000;z-index:3}
+.bar{position:absolute;left:10px;right:10px;bottom:12px;height:40px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:12px;color:#333}
+.tool{position:absolute;left:0;right:0;bottom:60px;display:flex;justify-content:space-around;color:var(--ios)}
+.tool span{width:30px;height:30px;display:grid;place-items:center;border-radius:10px}
+.hl{outline:3px solid var(--accent);outline-offset:3px;box-shadow:0 0 0 9px rgba(255,122,26,.25);border-radius:12px}
+.pagep{position:absolute;inset:40px 14px 110px;border-radius:16px;background:#0b0c0f;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:200px;background:#f2f2f7;border-radius:18px 18px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:14px 12px}
+.row{background:#fff;border-radius:12px;padding:11px 12px;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.home{position:absolute;inset:0;background:linear-gradient(160deg,#3a2a6b,#0c1830);display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:48px 16px;align-content:start}
+.app{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#fff}
+.app i{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18)}
+.app img{width:44px;height:44px;border-radius:12px}
+.dlg{position:absolute;left:24px;right:24px;top:96px;background:rgba(242,242,247,.97);color:#111;border-radius:14px;text-align:center;font-size:12.5px;overflow:hidden}
+.dlg b{display:block;padding:14px 12px 4px;font-size:13.5px}
+.dlg p{margin:0;padding:0 12px 12px;color:#333;font-size:12px}
+.dlg .b{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #ccc}
+.dlg .b span{padding:11px;color:var(--ios)}
+.dlg .b span+span{border-left:1px solid #ccc;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;background:linear-gradient(135deg,#d0540f,#ff7a1a 55%,#ffa65a);color:#1b0d04;font-weight:800;font-size:12.5px}
+.mini{position:absolute;inset:40px 12px 0;display:flex;flex-direction:column;gap:10px}
+.mcard{border-radius:16px;background:#0d0f13;border:1px solid var(--line);padding:12px;font-size:12px;color:#c9ced6}
+.mcard b{color:#fff;display:block;font-size:13px;margin-bottom:4px}
+.inp{height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);margin:6px 0}
+.wm{font-weight:800;letter-spacing:-.04em;font-size:18px;text-align:center;margin-top:6px}
+.wm em{font-style:normal;color:var(--accent)}
+.and .bar{display:none}
+.chrome{position:absolute;left:0;right:0;top:34px;height:40px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:11px;color:#333;border-bottom:1px solid #ddd}
+.chrome .url{flex:1;background:#eef0f4;border-radius:999px;padding:6px 10px}
+.menu{position:absolute;right:8px;top:70px;width:170px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:6px 0;font-size:12px}
+.menu div{padding:9px 12px}
+footer{color:var(--muted);font-size:14px;margin-top:20px}
+footer a{color:var(--accent-hi)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Instala Brandloop Control en tu celular</h1>
+  <p class="lead">Son cinco pasos y toma un minuto. Los avisos al teléfono solo funcionan con la app instalada.</p>
+  <div class="tabs"><a href="#iphone" class="on" id="t-ios">iPhone</a><a href="#android" id="t-and">Android</a></div>
+
+  <section id="iphone">
+    <article class="step" id="ios-1"><span class="n">1</span><h2>Abre el enlace en Safari</h2><p>Entra a brandloopstudio.github.io/control desde Safari. En otros navegadores de iPhone no se puede instalar.</p>
+      <div class="phone"><div class="notch"></div><div class="pagep">Brandl<em style="color:var(--accent);font-style:normal">∞</em>p</div><div class="tool"><span>‹</span><span>›</span><span>⇪</span><span>▢</span></div><div class="bar hl">brandloopstudio.github.io/control</div></div></article>
+    <article class="step" id="ios-2"><span class="n">2</span><h2>Toca el botón Compartir</h2><p>Es el cuadrito con la flecha hacia arriba, en la barra de abajo de Safari.</p>
+      <div class="phone"><div class="notch"></div><div class="pagep">Brandl<em style="color:var(--accent);font-style:normal">∞</em>p</div><div class="tool"><span>‹</span><span>›</span><span class="hl" style="font-size:18px">⇪</span><span>▢</span></div><div class="bar">brandloopstudio.github.io</div></div></article>
+    <article class="step" id="ios-3"><span class="n">3</span><h2>Elige «Agregar a pantalla de inicio»</h2><p>Baja un poco en el menú si no lo ves. Después toca «Agregar» arriba a la derecha.</p>
+      <div class="phone"><div class="notch"></div><div class="pagep" style="opacity:.4">Brandl∞p</div><div class="sheet"><div class="row">Copiar <span>⧉</span></div><div class="row">Agregar a favoritos <span>☆</span></div><div class="row hl">Agregar a pantalla de inicio <span>⊞</span></div><div class="row">Buscar en la página <span>⌕</span></div></div></div></article>
+    <article class="step" id="ios-4"><span class="n">4</span><h2>Abre Control y entra</h2><p>Toca el ícono nuevo del infinito naranja y entra con tu mismo usuario y contraseña de Brandloop.</p>
+      <div class="phone"><div class="notch"></div><div class="home"><div class="app"><i></i>Fotos</div><div class="app"><i></i>Mail</div><div class="app"><i></i>Notas</div><div class="app hl"><img src="apple-touch-icon.png" alt="">Control</div><div class="app"><i></i>Mapas</div><div class="app"><i></i>Reloj</div><div class="app"><i></i>Ajustes</div><div class="app"><i></i>Música</div></div></div></article>
+    <article class="step" id="ios-5"><span class="n">5</span><h2>Toca «Activar avisos» y luego «Permitir»</h2><p>Te llega un aviso de prueba. Desde ahí te avisa de IA sin saldo, comentarios malos, cambios pedidos y los posts de cada día.</p>
+      <div class="phone dark"><div class="notch"></div><div class="mini"><div class="mcard"><b>Activa los avisos en este teléfono</b>Te avisa si una IA se queda sin saldo o entra un comentario malo.<div style="margin-top:10px"><span class="btn hl">Activar avisos</span></div></div></div><div class="dlg" style="top:150px"><b>«Control» quiere enviarte notificaciones</b><p>Pueden incluir alertas, sonidos y globos.</p><div class="b"><span>No permitir</span><span class="hl" style="border-radius:0">Permitir</span></div></div></div></article>
+  </section>
+
+  <section id="android" hidden>
+    <article class="step" id="and-1"><span class="n">1</span><h2>Abre el enlace en Chrome</h2><p>Entra a brandloopstudio.github.io/control desde Chrome.</p>
+      <div class="phone and"><div class="notch"></div><div class="chrome"><span class="url hl">brandloopstudio.github.io/control</span><span>⋮</span></div><div class="pagep" style="top:84px">Brandl<em style="color:var(--accent);font-style:normal">∞</em>p</div></div></article>
+    <article class="step" id="and-2"><span class="n">2</span><h2>Toca los tres puntos</h2><p>Están arriba a la derecha de Chrome.</p>
+      <div class="phone and"><div class="notch"></div><div class="chrome"><span class="url">brandloopstudio.github.io</span><span class="hl" style="padding:2px 6px">⋮</span></div><div class="pagep" style="top:84px">Brandl∞p</div></div></article>
+    <article class="step" id="and-3"><span class="n">3</span><h2>Elige «Instalar app» o «Agregar a pantalla principal»</h2><p>Confirma con «Instalar».</p>
+      <div class="phone and"><div class="notch"></div><div class="chrome"><span class="url">brandloopstudio.github.io</span><span>⋮</span></div><div class="pagep" style="top:84px;opacity:.4">Brandl∞p</div><div class="menu"><div>Nueva pestaña</div><div>Historial</div><div class="hl">Instalar app</div><div>Compartir…</div></div></div></article>
+    <article class="step" id="and-4"><span class="n">4</span><h2>Abre Control y entra</h2><p>Toca el ícono nuevo y entra con tu usuario y contraseña de Brandloop.</p>
+      <div class="phone"><div class="notch"></div><div class="home"><div class="app"><i></i>Fotos</div><div class="app"><i></i>Gmail</div><div class="app"><i></i>Drive</div><div class="app hl"><img src="icon-192.png" alt="">Control</div></div></div></article>
+    <article class="step" id="and-5"><span class="n">5</span><h2>Toca «Activar avisos» y luego «Permitir»</h2><p>Te llega un aviso de prueba para confirmar que funciona.</p>
+      <div class="phone dark"><div class="notch"></div><div class="mini"><div class="mcard"><b>Activa los avisos en este teléfono</b>Te avisa si una IA se queda sin saldo o entra un comentario malo.<div style="margin-top:10px"><span class="btn hl">Activar avisos</span></div></div></div><div class="dlg" style="top:150px"><b>¿Permitir que Control te envíe notificaciones?</b><div class="b"><span>No permitir</span><span class="hl" style="border-radius:0">Permitir</span></div></div></div></article>
+  </section>
+  <footer><a href="./">← Volver a Brandloop Control</a></footer>
+</div>
+<script>
+function ver(){const and=location.hash==="#android";document.getElementById("iphone").hidden=and;document.getElementById("android").hidden=!and;document.getElementById("t-ios").classList.toggle("on",!and);document.getElementById("t-and").classList.toggle("on",and)}
+addEventListener("hashchange",ver);if(!location.hash&&/android/i.test(navigator.userAgent))location.hash="#android";ver();
+</script>
+</body>
+</html>
