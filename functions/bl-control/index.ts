@@ -3,9 +3,9 @@
 //   1) estado de las 4 IA (Claude, ChatGPT, Gemini, Perplexity) que deja el chequeo nocturno en nightly/alerts;
 //   2) emergencias de escucha social: menciones negativas o de riesgo y alertas de crisis (clients/<cid>/docs/escucha, cifrado);
 //   3) posts por subir: la parrilla de cada marca (clients/<cid>/posts, cifrada) y la cola de publicación (office/<cid>/queue);
-//   4) comentarios dentro de la app: cambios que piden en los posts (changeLog del post).
+//   4) comentarios dentro de la app, separados por marca: cambios pedidos en posts, ideas del próximo mes, LinkedIn, «Así trabajamos» y oficina (ver bandeja()).
 // Solo la dirección (members.role = admin) la puede leer. Los avisos internos nunca van a pantallas de clientes.
-// Modos: panel · vapid · suscribir · quitar · probar · leer (con sesión de la directora) · revisar (reloj del servidor, x-agent-key).
+// Modos: panel · comentarios · vapid · suscribir · quitar · probar · leer (con sesión de la directora) · revisar (reloj del servidor, x-agent-key).
 // No cambia mediciones ni otros relojes: solo lee y avisa. Guarda su estado en control/* (solo administración puede leerlo).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { enviar, nuevaVapid, type Sub, type Vapid } from "./webpush.ts";
@@ -135,12 +135,64 @@ async function posts(ms: any[], miembros: Record<string, any>) {
   return { subir: s, comentarios: coms.slice(0, 60) };
 }
 
+// ---------- bandeja única de comentarios: todo lo que las marcas escriben dentro de Brandloop ----------
+// La usan la app Brandloop Control (pestaña Comentarios) y la bandeja de la directora dentro de Brandloop, con los mismos «leídos» (control/leidas).
+// Fuentes: cambios pedidos en posts (changeLog), ideas de «Contenidos del próximo mes» (wishes), cambios pedidos en posts de LinkedIn de personas (lposts),
+// pedidos de cambiar idioma o trato («Así trabajamos con su marca», docs/howwork) y cambios pedidos a la oficina (office/<cid>/tasks).
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const mesN = (k: string) => MESES[Number(String(k).slice(5, 7)) - 1] || k;
+const fechaN = (f: string) => { const [, mm, dd] = String(f).split("-"); return dd && MESES[Number(mm) - 1] ? `${Number(dd)} de ${MESES[Number(mm) - 1]}` : String(f); };
+const KIND_WISH: Record<string, string> = { lanzamiento: "Lanzamiento o promo", tema: "Tema o idea", fecha: "Fecha importante", producto: "Producto o servicio", ejemplo: "Ejemplo que le gusta" };
+async function bandeja(ms: any[], miembros: Record<string, any>) {
+  const corte = Date.now() - 60 * 864e5, out: any[] = [];
+  const porNombre: Record<string, any> = {}; for (const m of Object.values(miembros)) if ((m as any).uname) porNombre[String((m as any).uname)] = m;
+  const quien = (by: unknown) => { const w = miembros[String(by || "")] || porNombre[String(by || "").replace(/^@/, "")]; return w ? { quien: w.role === "admin" ? "Tú" : String(w.name || w.uname), deCliente: w.role !== "admin" } : { quien: by ? "@" + String(by) : "Alguien de la marca", deCliente: true }; };
+  for (const m of ms) {
+    if (m.alta) continue;
+    // 1) parrilla: cambios pedidos en un post
+    for (const r of await lista(`clients/${m.id}/posts`)) {
+      const p = await abrir(m.id, r.data, `clients/${m.id}/posts`); if (!p) continue; const id = r.path.split("/").pop()!;
+      for (const h of (Array.isArray(p.changeLog) ? p.changeLog : [])) { if (!h || !(Number(h.at) > corte)) continue;
+        out.push({ id: `c-${m.id}-${id}-${h.at}`, cid: m.id, tipo: "post", donde: "Parrilla", vista: "posts", ref: id, titulo: `Pidió cambios en «${String(p.title || "un post").slice(0, 90)}»`, texto: String(h.txt || "").slice(0, 600), at: Number(h.at), ...quien(h.by) }); }
+    }
+    // 2) ideas para el contenido del mes siguiente
+    for (const r of await lista(`clients/${m.id}/wishes`)) {
+      const w = await abrir(m.id, r.data, `clients/${m.id}/wishes`); if (!w) continue; const mes = r.path.split("/").pop()!;
+      for (const x of (Array.isArray(w.items) ? w.items : [])) { if (!x || !(Number(x.at) > corte) || x.role === "admin") continue;
+        const t = [String(x.text || ""), x.link ? String(x.link) : "", (x.imgs || []).length ? `${x.imgs.length} ${x.imgs.length === 1 ? "imagen" : "imágenes"} de referencia` : ""].filter(Boolean).join(" · ");
+        out.push({ id: `w-${m.id}-${mes}-${x.id}`, cid: m.id, tipo: "idea", donde: "Contenidos del próximo mes", vista: "wish", mes, titulo: `Idea para ${mesN(mes)}: ${KIND_WISH[String(x.kind)] || "Idea"}${x.date ? " · " + fechaN(String(x.date)) : ""}`, texto: t.slice(0, 600), at: Number(x.at), hecho: !!x.done, ...quien(x.by) }); }
+      if (w.notesAt && Number(w.notesAt) > corte && w.notesRole !== "admin" && (w.avoid || w.goal || w.material)) out.push({ id: `wn-${m.id}-${mes}-${w.notesAt}`, cid: m.id, tipo: "idea", donde: "Contenidos del próximo mes", vista: "wish", mes, titulo: `Notas para ${mesN(mes)}`, texto: [w.avoid ? "No mencionar: " + w.avoid : "", w.goal ? "Meta: " + w.goal : "", w.material ? "Material que puede dar: " + w.material : ""].filter(Boolean).join(" · ").slice(0, 600), at: Number(w.notesAt), ...quien(w.notesBy) });
+      if (w.sentAt && Number(w.sentAt) > corte) out.push({ id: `ws-${m.id}-${mes}-${w.sentAt}`, cid: m.id, tipo: "idea", donde: "Contenidos del próximo mes", vista: "wish", mes, titulo: `Terminó su ficha de ideas para ${mesN(mes)}`, texto: `${(w.items || []).filter(Boolean).length} ideas en total.`, at: Number(w.sentAt), ...quien(w.sentBy || w.by) });
+    }
+    // 3) posts de LinkedIn de las personas de la marca
+    for (const r of await lista(`clients/${m.id}/lposts`)) {
+      const p = await abrir(m.id, r.data, `clients/${m.id}/lposts`); if (!p || p.status !== "changes" || !p.comment || !(Number(p.decidedAt) > corte)) continue;
+      out.push({ id: `l-${m.id}-${r.path.split("/").pop()}-${p.decidedAt}`, cid: m.id, tipo: "linkedin", donde: "Perfiles de LinkedIn", vista: "people", titulo: `Pidió cambios en el post de LinkedIn «${String(p.title || "").slice(0, 80)}»`, texto: String(p.comment).slice(0, 600), at: Number(p.decidedAt), ...quien(p.decidedBy) });
+    }
+    // 4) «Así trabajamos con su marca»: pedido de cambiar idioma o trato
+    const how = await abrir(m.id, await getDoc(`clients/${m.id}/docs/howwork`), `clients/${m.id}/docs`);
+    if (how?.voiceReq?.text && Number(how.voiceReq.at) > corte) out.push({ id: `h-${m.id}-${how.voiceReq.at}`, cid: m.id, tipo: "ficha", donde: "Así trabajamos con su marca", vista: "wish", titulo: "Pidió cambiar el idioma o el trato", texto: String(how.voiceReq.text).slice(0, 400), at: Number(how.voiceReq.at), hecho: !!how.voiceReq.done, ...quien(how.by) });
+    // 5) oficina de agentes: cambios pedidos a una entrega
+    for (const r of await lista(`office/${m.id}/tasks`)) {
+      const t = r.data || {}; if (t.st !== "cambios" || !t.fb || !(Number(t.ua) > corte)) continue;
+      const tt = String((String(t.out || "").match(/^\s*#{1,4}\s+(.+)$/m) || [])[1] || t.brief || "una entrega").replace(/\*\*/g, "").slice(0, 90);
+      out.push({ id: `o-${m.id}-${r.path.split("/").pop()}-${t.ua}`, cid: m.id, tipo: "oficina", donde: "Oficina", vista: "office", titulo: `Pidió cambios en «${tt}»`, texto: String(t.fb).slice(0, 600), at: Number(t.ua), ...quien(t.by) });
+    }
+  }
+  return out.filter((x) => x.deCliente).sort((a, z) => z.at - a.at).slice(0, 200);
+}
+
 async function panel() {
   const ms = await marcas();
   const miembros = Object.fromEntries(((await db.from("members").select("uid,uname,name,role")).data || []).filter((x: any) => x.uid).map((x: any) => [x.uid, x]));
-  const [ia, esc, ps] = await Promise.all([estadoIA(), escucha(ms), posts(ms, miembros)]);
+  const [ia, esc, ps, coms] = await Promise.all([estadoIA(), escucha(ms), posts(ms, miembros), bandeja(ms, miembros)]);
   const leidas = (await getDoc("control/leidas")) || {}, est = (await getDoc("control/estado")) || {};
-  return { at: Date.now(), hoy: masDias(0), marcas: ms.map(({ id, name, color, logo }) => ({ id, name, color, logo })), ia, ...esc, ...ps, leidas, avisos: { ultima: est.ultima || 0, telefonos: (await lista("control/push")).length } };
+  return { at: Date.now(), hoy: masDias(0), marcas: ms.map(({ id, name, color, logo }) => ({ id, name, color, logo })), ia, ...esc, ...ps, comentarios: coms, leidas, avisos: { ultima: est.ultima || 0, telefonos: (await lista("control/push")).length } };
+}
+async function soloComentarios() {
+  const ms = await marcas();
+  const miembros = Object.fromEntries(((await db.from("members").select("uid,uname,name,role")).data || []).filter((x: any) => x.uid).map((x: any) => [x.uid, x]));
+  return { at: Date.now(), marcas: ms.map(({ id, name, color, logo }) => ({ id, name, color, logo })), comentarios: await bandeja(ms, miembros), leidas: (await getDoc("control/leidas")) || {} };
 }
 
 // ---------- avisos al teléfono ----------
@@ -182,7 +234,7 @@ async function revisar() {
   // 3) comentarios dentro de la app (cambios pedidos en posts)
   const miembros = Object.fromEntries(((await db.from("members").select("uid,uname,name,role")).data || []).filter((x: any) => x.uid).map((x: any) => [x.uid, x]));
   const ps = await posts(ms, miembros);
-  for (const c of ps.comentarios) { if (visto[c.id]) continue; visto[c.id] = ahora; if (primera || c.quien === "Tú") continue; msgs.push({ title: `${nombre(c.cid)} pidió cambios en un post`, body: `«${c.post}»: ${c.texto}`.slice(0, 140), tag: c.id.slice(0, 32), url: "./#comentarios" }); }
+  for (const c of await bandeja(ms, miembros)) { if (visto[c.id]) continue; visto[c.id] = ahora; if (primera || !c.deCliente) continue; msgs.push({ title: `${nombre(c.cid)} · ${c.donde}`, body: `${c.titulo}${c.texto ? ": " + c.texto : ""}`.slice(0, 140), tag: c.id.slice(0, 32), url: "./#comentarios" }); }
   // 4) recordatorio diario de posts a las 8 AM
   if (nSubs && h >= 8 && est.recordatorio !== hoy) {
     est.recordatorio = hoy;
@@ -209,6 +261,7 @@ Deno.serve(async (req) => {
     if (mode === "revisar") { if (!reloj) return err("forbidden", "", 403); return json(await revisar()); }
     const yo = await directora(req); if (!yo) return err("forbidden", "Este panel es solo para la dirección de Brandloop.", 403);
     if (mode === "panel") return json(await panel());
+    if (mode === "comentarios") return json(await soloComentarios());
     if (mode === "vapid") return json({ pub: (await vapid()).pub });
     if (mode === "suscribir") {
       const s = body.sub; if (!s || !/^https:\/\//.test(String(s.endpoint || "")) || !s.keys?.p256dh || !s.keys?.auth) return err("bad_request", "Suscripción no válida.");
