@@ -23,6 +23,18 @@ const I={
   up:SV('<path d="M12 19V5M5 12l7-7 7 7"/>',13),down:SV('<path d="M12 5v14M19 12l-7 7-7-7"/>',13),
   link:SV('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',15),
   eye:SV('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',15),
+  heart:SV('<path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.4c0 6.1-8.5 11.2-8.5 11.2z"/>',22),
+  bubble:SV('<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.3A8.5 8.5 0 1 1 20.5 12z"/>',22),
+  plane:SV('<path d="M21 3 10 14M21 3l-6.5 18-4-8-8-4z"/>',22),
+  mark:SV('<path d="M6 3.5h12v17l-6-4.5-6 4.5z"/>',22),
+  home:SV('<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/>',24),
+  search:SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',24),
+  plus:SV('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/>',24),
+  dots:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>',
+  back:SV('<path d="m15 5-7 7 7 7"/>',24),
+  bell:SV('<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',22),
+  people:SV('<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.5c2.3.2 3.7 1.6 4 4"/>',24),
+  bag:SV('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',24),
   code:SV('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',18)
 };
 const NETS={ig:{name:"Instagram",key:"Instagram",col:"var(--ch-ig)"},fb:{name:"Facebook",key:"Facebook",col:"var(--ch-fb)"},li:{name:"LinkedIn",key:"LinkedIn",col:"var(--ch-li)"},tt:{name:"TikTok",key:"TikTok",col:"var(--ch-tt)"}};
@@ -55,14 +67,28 @@ function piece(p,c,i,ratio,cls){const [W,H]=sizeOf(p,c);const D=design(p,c);
 const copyFor=(p,key)=>{const v=(p.variants||[]).find(x=>x&&x.network===key&&x.copy)||(p.variants||[]).find(x=>x&&x.copy);return {copy:v?v.copy:(p.caption||""),tags:v?(v.hashtags||[]):(p.hashtags||[])}};
 const cut=(t,n)=>{t=String(t||"");return t.length>n?t.slice(0,n).replace(/\s+\S*$/,""):t};
 function logoImg(c,dark,cls){let L=null;try{L=logoFor(c,!!dark)}catch(e){}return L?`<img class="${cls||""}" src="${E(L.url)}" alt="" style="${L.f?"filter:"+E(L.f):""}">`:`<b class="${cls||""}">${E(inits(c.name))}</b>`}
-const handle=c=>String(c.name||"marca").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9._]/g,"");
+const handle0=c=>String(c.name||"marca").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9._]/g,"");
+/* Lu (22 dic): la portada y la foto de perfil tienen que ser las reales de cada red, no una puesta «por poner».
+   Salen de la conexión de Meta (clients/{marca}/docs/social): bl-conexiones guarda cada día la foto y la portada reales.
+   Si no hay conexión o la red no deja leerlas, se ve un espacio neutro; el aviso de qué falta lo ve solo la agencia. */
+let CURNET="ig";
+const metaCfg=()=>(S.socialCfg&&S.socialCfg.meta&&S.socialCfg.meta.on)?S.socialCfg.meta:null;
+const httpsU=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||""))?String(u):"";
+function realProf(net){const m=metaCfg();if(!m)return {pic:"",cover:"",user:""};const pr=m.profile||{};const pg=(m.pages||[])[0]||{};
+  if(net==="fb")return {pic:httpsU(pr.fbPic)||(/^\d+$/.test(String(m.page||""))?`https://graph.facebook.com/${m.page}/picture?type=large`:""),cover:httpsU(pr.fbCover),user:""};
+  if(net==="ig")return {pic:httpsU(pr.igPic),cover:"",user:pr.igUser||pg.igUser||""};
+  return {pic:"",cover:"",user:""}}
+const handle=c=>{const u=realProf("ig").user||((S.organic||[]).find(x=>x.id==="sum_ig")||{}).text;return u?String(u).replace(/^@/,""):handle0(c)};
+const isAdm=()=>!!(typeof V!=="undefined"&&V&&V.user&&V.user.role==="admin");
+const avImg=(net,c)=>{const r=realProf(net);return r.pic?`<img src="${E(r.pic)}" alt="Foto de perfil de ${E(c.name)}" loading="lazy" referrerpolicy="no-referrer">`:""};
+const coverBg=net=>{const r=realProf(net);return r.cover?`background:#ddd url('${E(r.cover)}') center/cover no-repeat`:"background:linear-gradient(120deg,#e9e6e1,#d9d5cf)"};
 const orgSum=net=>((S.organic||[]).find(x=>x.id==="sum_"+net)||{}).m||{};
 const sched=()=>setTimeout(paintAll,30);
 
 /* =====================================================================
    1. VISTA DEL FEED
    ===================================================================== */
-const FS=()=>S.soFeed||(S.soFeed={net:"ig",states:true,crop:false,open:null,slide:0,hl:null});
+const FS=()=>S.soFeed||(S.soFeed={net:"ig",states:true,crop:true,open:null,slide:0,hl:null,dev:"cel",igm:"perfil"});
 function feedPieces(c,net){const mf=curMF();const key=NETS[net].key;
   let ps=(S.posts||[]).filter(p=>!p.campaign&&isFeedPiece(p)&&p.date&&(mf==="all"||String(p.date).startsWith(mf)));
   const on=ps.filter(p=>onNet(p,key));if(on.length)ps=on;
@@ -74,35 +100,86 @@ function igFrame(c,list,F){const s=orgSum("ig");const r=F.crop?4/3:5/4;
       ${n>1?`<span class="so-badge">${I.multi}</span>`:k==="video"||k==="motion"?`<span class="so-badge">${I.play}</span>`:""}
       ${F.states?`<span class="so-when">${stDot(p.status)}${E(fd(p.date))}</span>`:""}</button>`};
   return `<div class="so-ig">
-    <header class="so-igh"><span class="so-igav">${logoImg(c,false)}</span>
+    <header class="so-igh"><span class="so-igav${realProf("ig").pic?"":" none"}">${avImg("ig",c)||`<b>${E(String(c.name||"?").slice(0,1).toUpperCase())}</b>`}</span>
      <div class="so-igi"><div class="so-igr"><b>${E(handle(c))}</b><span class="so-fbtn blue">Seguir</span><span class="so-fbtn">Enviar mensaje</span></div>
-      <div class="so-igs"><span><b>${nf((s.media||0)+list.length)}</b> publicaciones</span><span><b>${nf(s.followers)}</b> seguidores</span><span><b>${nf(Math.round((s.followers||900)*.06))}</b> seguidos</span></div>
+      <div class="so-igs"><span><b>${nf((s.media||0)+list.length)}</b> publicaciones</span><span><b>${nf(s.followers)}</b> seguidores</span>${s.follows!=null?`<span><b>${nf(s.follows)}</b> seguidos</span>`:""}</div>
       <div class="so-igb"><b>${E(c.name)}</b><span>${E(c.tagline||"")}</span><a>${E(String(c.website||"").replace(/^https?:\/\//,""))}</a></div></div></header>
     <nav class="so-igtabs"><span class="on">${I.grid} PUBLICACIONES</span><span>${I.reel} REELS</span><span>${I.tag} ETIQUETADAS</span></nav>
     <div class="so-iggrid">${list.map(tile).join("")}</div></div>`}
 function postMedia(p,c){const [W,H,n]=sizeOf(p,c);const r=Math.min(H/W,1.25);
   if(n>1)return `<div class="so-car">${Array.from({length:Math.min(n,10)},(_,i)=>`<div class="so-csl">${piece(p,c,i,r)}</div>`).join("")}</div><div class="so-cdots">${Array.from({length:Math.min(n,10)},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`;
   return piece(p,c,0,r)}
-function fbFrame(c,list,F){const s=orgSum("fb");const L=logoImg(c,true);
+function fbFrame(c,list,F){const s=orgSum("fb");const L=avImg("fb",c)||`<b>${E(String(c.name||"?").slice(0,1).toUpperCase())}</b>`;
   const post=p=>{const {copy}=copyFor(p,"Facebook");const hl=F.hl&&F.hl.includes(p.id);return `<article class="so-fbp${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
-    <header><span class="so-av" style="background:${E(c.color||"#333")}">${L}</span><div><b>${E(c.name)}</b><span>${E(fd(p.date))}${p.time?" · "+E(p.time):""} · ${I.globe}</span></div>${F.states?`<em class="so-stl">${stDot(p.status)}${E(STATUS[p.status]||"")}</em>`:""}</header>
+    <header><span class="so-av${realProf("fb").pic?"":" none"}">${L}</span><div><b>${E(c.name)}</b><span>${E(fd(p.date))}${p.time?" · "+E(p.time):""} · ${I.globe}</span></div>${F.states?`<em class="so-stl">${stDot(p.status)}${E(STATUS[p.status]||"")}</em>`:""}</header>
     <p>${E(cut(copy,190))}${copy.length>190?`<span class="so-more">… Ver más</span>`:""}</p>${postMedia(p,c)}
     <footer><span>${I.like} Me gusta</span><span>${I.com} Comentar</span><span>${I.share} Compartir</span></footer></article>`};
-  return `<div class="so-fb"><div class="so-fbcover" style="--bc2:${E(c.color||"#333")}">${logoImg(c,true,"so-cvlogo")}</div>
-    <div class="so-fbhead"><span class="so-fbav" style="background:${E(c.color||"#333")}">${L}</span><div><h3>${E(c.name)}</h3><span>${nk(s.followers)} seguidores · ${E(c.industry||"Empresa")}</span></div><div class="so-fbacts"><span class="so-fbtn blue">${I.like} Me gusta</span><span class="so-fbtn">${I.com} Mensaje</span></div></div>
+  return `<div class="so-fb"><div class="so-fbcover" style="${coverBg("fb")}"></div>
+    <div class="so-fbhead"><span class="so-fbav${realProf("fb").pic?"":" none"}">${L}</span><div><h3>${E(c.name)}</h3><span>${nk(s.followers)} seguidores · ${E(c.industry||"Empresa")}</span></div><div class="so-fbacts"><span class="so-fbtn blue">${I.like} Me gusta</span><span class="so-fbtn">${I.com} Mensaje</span></div></div>
     <nav class="so-fbtabs"><span class="on">Publicaciones</span><span>Información</span><span>Fotos</span><span>Videos</span></nav>
     <div class="so-fbbody"><aside class="so-fbside"><h4>Detalles</h4><p>${E(c.tagline||"")}</p><ul><li>Página · ${E(c.industry||"")}</li><li>${E(c.country||"Guatemala")}</li><li>${E(String(c.website||"").replace(/^https?:\/\//,""))}</li></ul></aside>
      <div class="so-fbfeed">${list.map(post).join("")||`<p class="so-empty">No hay piezas para Facebook en este mes.</p>`}</div></div></div>`}
-function liFrame(c,list,F){const s=orgSum("li");const L=logoImg(c,false);
+function liFrame(c,list,F){const s=orgSum("li");const L=avImg("li",c)||`<b>${E(String(c.name||"?").slice(0,1).toUpperCase())}</b>`;
   const post=p=>{const {copy,tags}=copyFor(p,"LinkedIn");const hl=F.hl&&F.hl.includes(p.id);return `<article class="so-lip${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
-    <header><span class="so-av li">${L}</span><div><b>${E(c.name)}</b><span>${nf(s.followers)} seguidores</span><span>${E(fd(p.date))} · ${I.globe}</span></div>${F.states?`<em class="so-stl">${stDot(p.status)}${E(STATUS[p.status]||"")}</em>`:""}</header>
+    <header><span class="so-av li${realProf("li").pic?"":" none"}">${L}</span><div><b>${E(c.name)}</b><span>${nf(s.followers)} seguidores</span><span>${E(fd(p.date))} · ${I.globe}</span></div>${F.states?`<em class="so-stl">${stDot(p.status)}${E(STATUS[p.status]||"")}</em>`:""}</header>
     <p>${E(cut(copy,210))}${copy.length>210?`<span class="so-more">…más</span>`:""}${tags.length?` <span class="so-tags">${E(tags.slice(0,3).join(" "))}</span>`:""}</p>${postMedia(p,c)}
     <footer><span>${I.like} Recomendar</span><span>${I.com} Comentar</span><span>${I.share} Compartir</span><span>${I.send} Enviar</span></footer></article>`};
-  return `<div class="so-li"><div class="so-licover"><div class="so-licv" style="--bc2:${E(c.color||"#333")}"></div>
-     <div class="so-lihead"><span class="so-lilogo">${L}</span><h3>${E(c.name)}</h3><p>${E(c.tagline||"")}</p><span class="so-lim">${E(c.industry||"")} · ${E(c.country||"Guatemala")} · ${nf(s.followers)} seguidores</span>
+  return `<div class="so-li"><div class="so-licover"><div class="so-licv" style="${coverBg("li")}"></div>
+     <div class="so-lihead"><span class="so-lilogo${realProf("li").pic?"":" none"}">${L}</span><h3>${E(c.name)}</h3><p>${E(c.tagline||"")}</p><span class="so-lim">${E(c.industry||"")} · ${E(c.country||"Guatemala")} · ${nf(s.followers)} seguidores</span>
       <div class="so-liacts"><span class="so-libtn blue">+ Seguir</span><span class="so-libtn">Visitar sitio web</span></div></div>
      <nav class="so-litabs"><span>Inicio</span><span>Acerca de</span><span class="on">Publicaciones</span><span>Empleos</span><span>Personas</span></nav></div>
     <div class="so-lifeed">${list.map(post).join("")||`<p class="so-empty">No hay piezas para LinkedIn en este mes.</p>`}</div></div>`}
+/* ---------- marcos de celular: así se ven las piezas en la app de cada red ---------- */
+const avatar=(c,cls)=>`<span class="ph-av ${cls||""}${realProf(CURNET).pic?"":" none"}">${avImg(CURNET,c)||`<b>${E(String(c.name||"?").slice(0,1).toUpperCase())}</b>`}</span>`;
+const tagsTxt=t=>t&&t.length?` <span class="ph-tag">${E(t.slice(0,4).join(" "))}</span>`:"";
+const stChip=(p,F)=>F.states?`<span class="ph-st">${stDot(p.status)}${E(STATUS[p.status]||"")}${p.time?" · "+E(p.time):""}</span>`:"";
+function phMedia(p,c,ratio){const [W,H,n]=sizeOf(p,c);const r=ratio||Math.min(H/W,1.25);
+  return `<div class="ph-media">${piece(p,c,0,r)}${n>1?`<span class="ph-cnt">1/${Math.min(n,10)}</span>`:""}</div>${n>1?`<div class="ph-dots">${Array.from({length:Math.min(n,10)},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}`}
+function phone(inner,net,bar){return `<div class="phn ${net}"><div class="ph-scr"><div class="ph-sb"><b>9:41</b><span class="ph-isl"></span><span class="ph-sig"><i></i><i></i><i></i><i></i><svg viewBox="0 0 26 12" width="24" height="11" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".45"/></svg></span></div>
+   <div class="ph-body">${inner}</div>${bar||""}<span class="ph-home"></span></div></div>`}
+function igPhone(c,list,F){const s=orgSum("ig");const h=handle(c);const mode=F.igm==="inicio"?"inicio":"perfil";
+  const top=`<div class="ph-igtop">${mode==="perfil"?`<span class="ph-ic">${I.back}</span><b>${E(h)}</b><span class="ph-ic">${I.bell}</span><span class="ph-ic">${I.dots}</span>`:`<b class="ph-igwm">Instagram</b><span class="ph-ic">${I.heart}</span><span class="ph-ic">${I.plane}</span>`}</div>`;
+  const bar=`<nav class="ph-igbar"><span class="${mode==="inicio"?"on":""}">${I.home}</span><span>${I.search}</span><span>${I.plus}</span><span>${I.reel.replace(/width="14" height="14"/,'width="24" height="24"')}</span><span class="ph-me ${mode==="perfil"?"on":""}">${avatar(c,"xs")}</span></nav>`;
+  if(mode==="inicio"){
+    const post=p=>{const {copy,tags}=copyFor(p,"Instagram");const hl=F.hl&&F.hl.includes(p.id);return `<article class="ph-igp${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
+      <header>${avatar(c,"sm ring")}<div><b>${E(h)}</b>${F.states?`<span>${stDot(p.status)}${E(STATUS[p.status]||"")}</span>`:""}</div><span class="ph-ic">${I.dots}</span></header>
+      ${phMedia(p,c)}
+      <div class="ph-igact"><span>${I.heart}</span><span>${I.bubble}</span><span>${I.plane}</span><span class="r">${I.mark}</span></div>
+      <p class="ph-cap"><b>${E(h)}</b> ${E(cut(copy,120))}${copy.length>120?`<span class="ph-more">… más</span>`:""}${copy.length<=120?tagsTxt(tags):""}</p>
+      <span class="ph-date">${E(fd(p.date))}</span></article>`};
+    return phone(top+`<div class="ph-stories">${[c.name,...list.slice(0,4).map(p=>p.title)].slice(0,5).map((t,i)=>`<span class="ph-story">${i===0?avatar(c,"lg ring"):`<span class="ph-av lg ring blank"></span>`}<em>${E(i===0?"Tu historia":"")}</em></span>`).join("")}</div>`+(list.map(post).join("")||`<p class="ph-empty">No hay piezas para Instagram en este mes.</p>`),"ig",bar)}
+  const tile=p=>{const n=sizeOf(p,c)[2];const k=kindP(p);const hl=F.hl&&F.hl.includes(p.id);
+    return `<button type="button" class="so-igt ph-t${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" aria-label="${E((p.title||"Pieza")+", "+fd(p.date))}">${piece(p,c,0,F.crop?4/3:5/4)}
+      ${n>1?`<span class="so-badge">${I.multi}</span>`:k==="video"||k==="motion"?`<span class="so-badge">${I.play}</span>`:""}
+      ${F.states?`<span class="so-when">${stDot(p.status)}${E(fd(p.date))}</span>`:""}</button>`};
+  const web=String(c.website||"").replace(/^https?:\/\//,"").replace(/\/$/,"");
+  return phone(top+`<div class="ph-igpro">${avatar(c,"xl ring")}<div class="ph-igst"><b>${E(c.name)}</b><div><span><b>${nf((s.media||0)+list.length)}</b>publicaciones</span><span><b>${nk(s.followers)}</b>seguidores</span>${s.follows!=null?`<span><b>${nk(s.follows)}</b>seguidos</span>`:""}</div></div></div>
+    <div class="ph-igbio">${c.industry?`<span class="ph-cat">${E(c.industry)}</span>`:""}${c.tagline?`<span>${E(c.tagline)}</span>`:""}${web?`<a>${I.link} ${E(web)}</a>`:""}</div>
+    <div class="ph-igbt"><span class="blue">Seguir</span><span>Mensaje</span><span>Contacto</span></div>
+    <nav class="ph-igtabs"><span class="on">${I.grid.replace(/width="14" height="14"/,'width="22" height="22"')}</span><span>${I.reel.replace(/width="14" height="14"/,'width="22" height="22"')}</span><span>${I.tag.replace(/width="14" height="14"/,'width="22" height="22"')}</span></nav>
+    <div class="ph-iggrid">${list.map(tile).join("")}</div>`,"ig",bar)}
+function fbPhone(c,list,F){const s=orgSum("fb");
+  const post=p=>{const {copy}=copyFor(p,"Facebook");const hl=F.hl&&F.hl.includes(p.id);return `<article class="ph-fbp${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
+    <header>${avatar(c,"sm")}<div><b>${E(c.name)}</b><span>${E(fd(p.date))} · ${I.globe}</span></div>${stChip(p,F)}<span class="ph-ic">${I.dots}</span></header>
+    <p>${E(cut(copy,150))}${copy.length>150?`<span class="ph-more">… Ver más</span>`:""}</p>${phMedia(p,c)}
+    <footer><span>${I.like} Me gusta</span><span>${I.com} Comentar</span><span>${I.share} Compartir</span></footer></article>`};
+  const top=`<div class="ph-fbtop"><b>facebook</b><span class="ph-ic r">${I.plus}</span><span class="ph-ic">${I.search}</span><span class="ph-ic">${I.bubble}</span></div>`;
+  const bar=`<nav class="ph-fbbar"><span>${I.home}</span><span>${I.reel.replace(/width="14" height="14"/,'width="24" height="24"')}</span><span>${I.people}</span><span>${I.bag}</span><span>${I.bell}</span><span class="on">${avatar(c,"xs")}</span></nav>`;
+  return phone(top+`<div class="ph-fbcv" style="${coverBg("fb")}"></div>
+    <div class="ph-fbhd">${avatar(c,"xl")}<h3>${E(c.name)}</h3><span>${nk(s.followers)} seguidores${c.industry?" · "+E(c.industry):""}</span><div class="ph-fbbt"><span class="blue">${I.like} Me gusta</span><span>${I.com} Mensaje</span></div></div>
+    <nav class="ph-fbtabs"><span class="on">Publicaciones</span><span>Información</span><span>Fotos</span></nav>
+    <div class="ph-fbfeed">${list.map(post).join("")||`<p class="ph-empty">No hay piezas para Facebook en este mes.</p>`}</div>`,"fb",bar)}
+function liPhone(c,list,F){const s=orgSum("li");
+  const post=p=>{const {copy,tags}=copyFor(p,"LinkedIn");const hl=F.hl&&F.hl.includes(p.id);return `<article class="ph-lip${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
+    <header>${avatar(c,"sm sq")}<div><b>${E(c.name)}</b><span>${nf(s.followers)} seguidores</span><span>${E(fd(p.date))} · ${I.globe}</span></div>${stChip(p,F)}<span class="ph-ic">${I.dots}</span></header>
+    <p>${E(cut(copy,140))}${copy.length>140?`<span class="ph-more">…más</span>`:tagsTxt(tags)}</p>${phMedia(p,c)}
+    <footer><span>${I.like}<em>Recomendar</em></span><span>${I.com}<em>Comentar</em></span><span>${I.share}<em>Compartir</em></span><span>${I.send}<em>Enviar</em></span></footer></article>`};
+  const top=`<div class="ph-litop">${avatar(c,"xs")}<span class="ph-lis">${I.search.replace(/width="24" height="24"/,'width="16" height="16"')} Buscar</span><span class="ph-ic">${I.bubble}</span></div>`;
+  const bar=`<nav class="ph-libar"><span>${I.home}<em>Inicio</em></span><span>${I.people}<em>Red</em></span><span>${I.plus}<em>Publicar</em></span><span>${I.bell}<em>Avisos</em></span><span>${I.bag}<em>Empleos</em></span></nav>`;
+  return phone(top+`<div class="ph-licv" style="${coverBg("li")}"></div>
+    <div class="ph-lihd">${avatar(c,"xl sq")}<h3>${E(c.name)}</h3>${c.tagline?`<p>${E(c.tagline)}</p>`:""}<span>${E(c.industry||"")}${c.industry?" · ":""}${E(c.country||"Guatemala")} · ${nk(s.followers)} seguidores</span><div class="ph-libt"><span class="blue">+ Seguir</span><span>Visitar sitio web</span></div></div>
+    <nav class="ph-litabs"><span>Inicio</span><span>Acerca de</span><span class="on">Publicaciones</span></nav>
+    <div class="ph-lifeed">${list.map(post).join("")||`<p class="ph-empty">No hay piezas para LinkedIn en este mes.</p>`}</div>`,"li",bar)}
 function feedLightbox(c,F){const p=(typeof postV==="function"?postV(F.open):null)||(S.posts||[]).find(x=>x.id===F.open);if(!p)return "";
   const [W,H,n]=sizeOf(p,c);const i=Math.max(0,Math.min(F.slide||0,n-1));const {copy,tags}=copyFor(p,NETS[F.net].key);const w=S.canWrite;
   return `<div class="so-lb" role="dialog" aria-modal="true" aria-label="${E(p.title||"Pieza")}" data-solb>
@@ -115,7 +192,11 @@ function feedLightbox(c,F){const p=(typeof postV==="function"?postV(F.open):null
      <div class="so-lba">${w&&p.status!=="approved"&&p.status!=="published"?`<button class="btn ink sm" data-act="status" data-id="${E(p.id)}" data-s="approved">${I.check} Aprobar</button>`:""}
       ${w&&p.status!=="published"?`<button class="btn sm" data-act="feedChange" data-id="${E(p.id)}">Pedir cambios</button>`:""}
       <button class="btn ghost sm" data-act="feedCard" data-id="${E(p.id)}">Ver en la parrilla</button></div></aside></div></div>`}
-function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.net:"ig";const list=feedPieces(c,net);
+function profCard(net){const r=realProf(net),m=metaCfg(),nm={ig:"Instagram",fb:"Facebook",li:"LinkedIn"}[net];
+  const why=net==="li"?"LinkedIn todavía no deja leer la foto ni la portada de la página desde Brandloop.":!m?"La marca no ha conectado Meta en Conexiones.":"Se llenan en la revisión diaria de conexiones.";
+  const row=(l,ok)=>`<li><i class="${ok?"ok":"no"}"></i><span>${l}</span><b>${ok?"Real":"No disponible"}</b></li>`;
+  return `<div class="so-card so-prof"><h3>Perfil de ${nm}</h3><ul>${row("Foto de perfil",!!r.pic)}${net!=="ig"?row("Portada",!!r.cover):""}${net==="ig"?row("Usuario",!!r.user):""}</ul>${(!r.pic||(net!=="ig"&&!r.cover))?`<p class="so-note">${why} Mientras tanto se ve un espacio neutro, sin inventar la foto. Este aviso solo lo ve la agencia.</p>`:""}</div>`}
+function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.net:"ig";CURNET=net;const list=feedPieces(c,net);
   const R=fdz().review?fdz().review(list,c):[];
   if(F.hlk){const r=R.find(x=>x.k===F.hlk);F.hl=r&&r.ids.length?r.ids:null;if(!F.hl)F.hlk=null}
   const mk=postMonths().keys,mf=curMF(),mi=mk.indexOf(mf);
@@ -124,7 +205,7 @@ function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.ne
   const lead=!list.length?`No hay piezas de feed en ${E(mesTxt)}.`
     :`${list.length} ${plural(list.length,"pieza")} en el ${E(NETS[net].name)} de ${E(mesTxt)}: ${pub} ${plural(pub,"publicada")}${pend?`, ${pend} ${pend===1?"espera":"esperan"} aprobación`:""}. ${R.some(r=>r.k==="same")?"Hay portadas con el mismo diseño juntas; conviene separarlas.":"Las portadas no se repiten seguidas."}`;
   const tab=k=>`<button type="button" role="tab" aria-selected="${net===k}" data-act="soNet" data-v="${k}"><i style="background:${NETS[k].col}"></i>${NETS[k].name}</button>`;
-  const frame=net==="fb"?fbFrame(c,list,F):net==="li"?liFrame(c,list,F):igFrame(c,list,F);
+  const cel=F.dev!=="pc";const frame=cel?(net==="fb"?fbPhone(c,list,F):net==="li"?liPhone(c,list,F):igPhone(c,list,F)):net==="fb"?fbFrame(c,list,F):net==="li"?liFrame(c,list,F):igFrame(c,list,F);
   const url=net==="ig"?"instagram.com/"+handle(c):net==="fb"?"facebook.com/"+handle(c):"linkedin.com/company/"+handle(c);
   const tog=(k,l)=>`<label class="so-tg"><input type="checkbox" data-sotog="${k}" ${F[k]?"checked":""}><span></span>${l}</label>`;
   sched();
@@ -132,13 +213,14 @@ function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.ne
     <div class="so-month">${mk.length>1?`<button class="so-ib" data-act="mf" data-v="${E(mk[Math.max(0,mi-1)])}" ${mi>0?"":"disabled"} aria-label="Mes anterior">${I.left}</button>`:""}<b>${E(/^\d{4}-\d{2}$/.test(mf)?monthLabel(mf):"Todos los meses")}</b>${mk.length>1?`<button class="so-ib" data-act="mf" data-v="${E(mk[Math.min(mk.length-1,mi+1)])}" ${mi>=0&&mi<mk.length-1?"":"disabled"} aria-label="Mes siguiente">${I.right}</button>`:""}</div></section>
    <div class="so-tabs" role="tablist" aria-label="Red social">${tab("ig")}${tab("fb")}${tab("li")}</div>
    <p class="so-lead">${lead}</p>
-   <section class="so-feedwrap"><div class="so-win"><div class="so-bar"><i></i><i></i><i></i><span>${E(url)}</span></div><div class="so-scr ${net}">${frame}</div></div>
+   <section class="so-feedwrap${cel?" cel":""}">${cel?`<div class="ph-stage">${frame}</div>`:`<div class="so-win"><div class="so-bar"><i></i><i></i><i></i><span>${E(url)}</span></div><div class="so-scr ${net}">${frame}</div></div>`}
     <aside class="so-side">
      <div class="so-card"><h3>Este mes en ${E(NETS[net].name)}</h3><div class="so-fig3"><div><b>${list.length}</b><span>piezas</span></div><div><b>${pub}</b><span>publicadas</span></div><div><b>${pend}</b><span>por aprobar</span></div></div>
-      <div class="so-tgs">${tog("states","Mostrar fecha y estado")}${net==="ig"?tog("crop","Ver el recorte del perfil (3:4)"):""}</div>
+      <div class="ph-seg" role="group" aria-label="Pantalla"><button type="button" data-act="soDev" data-v="cel" aria-pressed="${cel}">Celular</button><button type="button" data-act="soDev" data-v="pc" aria-pressed="${!cel}">Computadora</button></div>${net==="ig"&&cel?`<div class="ph-seg" role="group" aria-label="Qué ver"><button type="button" data-act="soIgm" data-v="perfil" aria-pressed="${F.igm!=="inicio"}">Perfil</button><button type="button" data-act="soIgm" data-v="inicio" aria-pressed="${F.igm==="inicio"}">Inicio</button></div>`:""}<div class="so-tgs">${tog("states","Mostrar fecha y estado")}${net==="ig"?tog("crop","Ver el recorte del perfil (3:4)"):""}</div>
       <p class="so-note">${net==="ig"?"Las piezas son 4:5. En la cuadrícula del perfil Instagram las recorta a 3:4; por eso el titular y el logo van en el cuadro central.":net==="fb"?"Facebook muestra el texto arriba (unas 3 líneas) y la pieza completa hasta 4:5.":"LinkedIn corta el texto en unas 3 líneas; lo importante va al inicio. Los carruseles se suben como PDF."}</p></div>
+     ${isAdm()?profCard(net):""}
      <div class="so-card"><h3>Revisión del feed</h3><ul class="so-rev">${R.map(r=>`<li><button type="button" data-act="soHl" data-k="${E(r.k)}" ${r.ids.length?"":"disabled"} aria-pressed="${F.hlk===r.k}"><i class="t-${E(r.tone)}"></i><span><b>${E(r.t)}</b><em>${E(r.s)}</em></span></button></li>`).join("")}</ul></div>
-     <div class="so-card"><h3>Orden de publicación</h3><ol class="so-ord">${[...list].reverse().map(p=>`<li><button type="button" data-act="soOpen" data-id="${E(p.id)}"><span class="d">${E(fd(p.date))}</span><span class="t">${E(p.title||"Sin título")}</span>${stDot(p.status)}</button></li>`).join("")}</ol></div>
+     <details class="so-card so-det"><summary><h3>Orden de publicación</h3><span>${list.length}</span></summary><ol class="so-ord">${[...list].reverse().map(p=>`<li><button type="button" data-act="soOpen" data-id="${E(p.id)}"><span class="d">${E(fd(p.date))}</span><span class="t">${E(p.title||"Sin título")}</span>${stDot(p.status)}</button></li>`).join("")}</ol></details>
     </aside></section>${F.open?feedLightbox(c,{...F,net}):""}`}
 const _viewPosts=viewPosts;
 viewPosts=function(c){return S.postView==="feed"?socFeed(c):_viewPosts(c)};
@@ -146,6 +228,15 @@ viewPosts=function(c){return S.postView==="feed"?socFeed(c):_viewPosts(c)};
 /* =====================================================================
    2. EYE TRACKING PREDICTIVO
    ===================================================================== */
+/* estilo de «Métricas por red»: logo de cada red en su círculo con el degradado real y medidor circular */
+const NK={Instagram:"ig",Facebook:"fb",LinkedIn:"li",TikTok:"tt"};
+const netK=n=>NK[n]||(NETS[n]?n:null);
+const netHi=n=>{const k=netK(n),B=window.BL_NETS;return B&&B.NET[k]?B.NET[k].hi:"#ff7a1a"};
+function chip(n,sz){const k=netK(n),B=window.BL_NETS;if(!B||!B.NET[k])return `<i class="so-dot" style="background:${k&&NETS[k]?NETS[k].col:"var(--faint)"}"></i>`;
+  return `<span class="so-chip${sz?" "+sz:""}" style="--g:${B.NET[k].gr};--c:${B.NET[k].hi}" aria-hidden="true"><i></i>${B.LOGO[k]}</span>`}
+const stCol=st=>st==="ok"?"#3ddc84":st==="mid"?"#ffb547":st==="low"?"#ff6b6b":"#8d94a1";
+function gauge(v,col,label,cls){const r=54,C=2*Math.PI*r,len=C*.75,f=v==null?0:Math.max(0,Math.min(100,v))/100*len;
+  return `<div class="so-gg${cls?" "+cls:""}" style="--gc:${col}"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="bg" cx="70" cy="70" r="${r}" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 70 70)"/><circle class="val" cx="70" cy="70" r="${r}" stroke-dasharray="${f.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 70 70)"/></svg><div class="v"><b>${v==null?"—":v}</b><span>${label}</span></div></div>`}
 const META=()=>typeof MIR_META==="object"?MIR_META:{logo:5,titular:25,cta:10};
 const pts=(L,l)=>typeof mirPts==="function"?mirPts(L,l):null;
 const stOf=s=>s==null?"none":s>=80?"ok":s>=55?"mid":"low";
@@ -172,29 +263,31 @@ function paintHeat(cv){if(cv.dataset.done===cv.dataset.heat)return;let H;try{H=J
   x.globalCompositeOperation="source-over";x.putImageData(d,0,0);cv.width=w*4;cv.height=h*4;const z=cv.getContext("2d");z.imageSmoothingEnabled=true;z.filter="blur(6px)";z.drawImage(o,0,0,w*4,h*4);cv.dataset.done=cv.dataset.heat}
 function paintAll(){document.querySelectorAll("canvas.so-heat").forEach(paintHeat)}
 let paintQ=0;new MutationObserver(()=>{if(paintQ)return;paintQ=requestAnimationFrame(()=>{paintQ=0;if(document.querySelector("canvas.so-heat"))paintAll()})}).observe(document.documentElement,{childList:true,subtree:true});
-function bullet(name,v,meta,b){const mx=Math.max(meta*2.2,v,b||0);const st=v>=meta?"ok":v>=meta/2?"mid":"low";
-  return `<div class="so-bul"><div class="so-bulh"><b>${E(name)}</b><span><em class="t-${st}">${v}</em> de cada 100 miradas${b!=null&&b!==v?` · con ajuste ${b}`:""}</span></div><div class="so-bulb"><i style="width:${Math.min(100,v/mx*100)}%" class="t-${st}"></i>${b!=null&&b>v?`<i class="aj" style="left:${v/mx*100}%;width:${(b-v)/mx*100}%"></i>`:""}<u style="left:${meta/mx*100}%" title="Lo ideal: ${meta} o más"></u></div></div>`}
+function bullet(name,v,meta,b,es){const mx=Math.max(meta*2.2,v,b||0);/* el estado que manda el servidor (cuenta también si la mirada llega a tiempo) gana sobre el cálculo solo con el porcentaje */const st=es==="bien"?"ok":es==="regular"?"mid":es==="mal"?"low":v>=meta?"ok":v>=meta/2?"mid":"low";
+  return `<div class="so-bul"><div class="so-bulh"><b>${E(name)}</b><span><em class="t-${st}">${v}</em> de cada 100 miradas${es==="bien"&&v<meta?" · la mirada llega a tiempo":""}${b!=null&&b!==v?` · con ajuste ${b}`:""}</span></div><div class="so-bulb"><i style="width:${Math.min(100,v/mx*100)}%" class="t-${st}"></i>${b!=null&&b>v?`<i class="aj" style="left:${v/mx*100}%;width:${(b-v)/mx*100}%"></i>`:""}<u style="left:${meta/mx*100}%" title="Lo ideal: ${meta} o más"></u></div></div>`}
+/* solo quien puede medir ve los botones de medir (en vivo: la administradora); el dueño de la marca ve un estado tranquilo */
+const mirPuede=()=>{try{return typeof miradaOk!=="function"||miradaOk()}catch(e){return true}};
 function mirDetail(it,c){const M=S.soMirV||"calor";const hasB=!!(it.a&&it.a.b);const lado=hasB&&S.soMirL==="b"?"b":"a";
-  if(!it.a)return `<aside class="so-mdet"><span class="so-eb">${E(it.net)} · ${E(fd(it.p.date))}</span><h3>${E(it.p.title||"Sin título")}</h3><div class="so-mfig">${piece(it.p,c,0,1.25)}</div><p class="so-note">Esta pieza todavía no está medida. La medición tarda unos segundos y no cambia nada del diseño.</p><div class="so-lba"><button class="btn ink" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir ahora</button></div></aside>`;
+  if(!it.a)return `<aside class="so-mdet so-dk" style="--nc:${netHi(it.net)}"><span class="so-eb">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))}</span><h3>${E(it.p.title||"Sin título")}</h3><div class="so-mfig">${piece(it.p,c,0,1.25)}</div>${mirPuede()?`<p class="so-note">Todavía no está medida. Tarda unos segundos y no cambia nada del diseño.</p><div class="so-lba"><button class="btn ink" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir ahora</button></div>`:`<p class="so-note">Todavía no tiene medición. Cuando esté lista, aquí verás dónde mira la gente.</p>`}</aside>`;
   const L=it.L,sc=lado==="b"?it.pb:it.pa,st=stOf(sc);const meta=META();
   const ov=M==="calor"?heatCanvas(it,lado):M==="orden"?orderSvg(it,lado):"";
-  return `<aside class="so-mdet"><span class="so-eb">${E(it.net)} · ${E(fd(it.p.date))} · medida el ${E(fts(it.a.at||Date.now()))}</span><h3>${E(it.p.title||"Sin título")}</h3>
-   <div class="so-score"><b>${sc==null?"—":sc}</b><span>de 100 · ${E(stTxt[st])}</span>${hasB?`<div class="so-seg sm" role="group" aria-label="Versión"><button data-act="soMirL" data-v="a" aria-pressed="${lado==="a"}">Original · ${it.pa}</button><button data-act="soMirL" data-v="b" aria-pressed="${lado==="b"}">Ajustada · ${it.pb}</button></div>`:""}</div>
+  return `<aside class="so-mdet so-dk" style="--nc:${netHi(it.net)}"><span class="so-eb">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))} · medida el ${E(fts(it.a.at||Date.now()))}</span><h3>${E(it.p.title||"Sin título")}</h3>
+   <div class="so-score">${gauge(sc,stCol(st),"de 100","sm")}<span class="so-stt" style="--tc:${stCol(st)}"><i></i>${E(stTxt[st])}</span>${hasB?`<div class="so-seg sm" role="group" aria-label="Versión"><button data-act="soMirL" data-v="a" aria-pressed="${lado==="a"}">Original · ${it.pa}</button><button data-act="soMirL" data-v="b" aria-pressed="${lado==="b"}">Ajustada · ${it.pb}</button></div>`:""}</div>
    <div class="so-seg" role="group" aria-label="Cómo ver la pieza">${[["calor","Mapa de calor"],["orden","Orden de lectura"],["diseno","Diseño"]].map(([k,l])=>`<button data-act="soMirV" data-v="${k}" aria-pressed="${M===k}">${l}</button>`).join("")}</div>
    <div class="so-mfig">${piece(it.p,c,0,1.25)}${ov}</div>
    <p class="so-cap">${M==="calor"?"Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí.":M==="orden"?"El recorrido de la mirada en los primeros 3 segundos.":"La pieza tal como está en la parrilla."}</p>
    <h4>En qué orden la leen</h4><ol class="so-steps">${(L.orden||[]).map(o=>`<li><b>${E(o.nombre)}</b><span>${E(o.cuando||"")}</span></li>`).join("")}</ol>
-   <h4>Qué tanto se ve cada cosa</h4>${(L.semaforo||[]).map(s=>bullet(s.nombre,s.antes,meta[s.rol]||10,s.despues)).join("")}
+   <h4>Qué tanto se ve cada cosa</h4>${(L.semaforo||[]).map(s=>bullet(s.nombre,s.antes,meta[s.rol]||10,s.despues,s.estado)).join("")}
    <p class="so-cap">La línea vertical marca lo ideal.${hasB?" La parte verde clara es lo que gana con el ajuste.":""}</p>
    <h4>Qué mejorar</h4>${(L.consejos||[]).length?`<ul class="so-todo">${L.consejos.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="so-note">Nada urgente: el logo, el titular y el botón se ven bien.</p>`}
-   <div class="so-lba"><button class="btn sm" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir de nuevo</button>${!window.BL_DEMO?`<button class="btn ghost sm" data-act="miradaVer" data-id="${E(it.p.id)}">Abrir medición completa</button>`:""}</div></aside>`}
+   <div class="so-lba">${mirPuede()?`<button class="btn sm" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir de nuevo</button>`:""}${!window.BL_DEMO?`<button class="btn ghost sm" data-act="miradaVer" data-id="${E(it.p.id)}">Abrir medición completa</button>`:""}</div></aside>`}
 viewMirada=function(c){const all=mirList(c);const F=S.soMirF||"all",N=S.soMirN||"all";
   const its=all.filter(it=>(N==="all"||it.net===N)&&(F==="all"||(F==="none"?!it.a:F==="ok"?stOf(it.cur)==="ok":it.a&&stOf(it.cur)!=="ok")));
   const med=all.filter(it=>it.a);
   if(!S.soMir||!all.some(it=>it.p.id===S.soMir))S.soMir=(its.find(it=>it.a&&stOf(it.pa)!=="ok")||its[0]||{p:{}}).p.id;
   const sel=all.find(it=>it.p.id===S.soMir);
   const meta=META();const roles=["logo","titular","cta"].map(rol=>{const v=med.map(it=>(it.L.semaforo||[]).find(s=>s.rol===rol)).filter(Boolean);
-    return {rol,nombre:(v[0]||{}).nombre||rol,a:Math.round(avg(v.map(s=>s.antes))),b:Math.round(avg(v.map(s=>s.despues!=null?s.despues:s.antes))),mal:v.filter(s=>s.antes<meta[rol]).length,n:v.length}});
+    return {rol,nombre:(v[0]||{}).nombre||rol,a:Math.round(avg(v.map(s=>s.antes))),b:Math.round(avg(v.map(s=>s.despues!=null?s.despues:s.antes))),mal:v.filter(s=>(s.estado?s.estado!=="bien":s.antes<meta[rol])).length,n:v.length}});
   const worst=[...roles].sort((x,y)=>y.mal-x.mal)[0];const sa=Math.round(avg(med.map(it=>it.cur).filter(v=>v!=null))),sb=Math.round(avg(med.map(it=>it.best).filter(v=>v!=null)));
   const low=med.filter(it=>stOf(it.cur)!=="ok").length,sin=all.length-med.length;
   const lead=!med.length?"Todavía no hay piezas medidas este mes. Mide una para ver dónde mira la gente.":
@@ -202,28 +295,105 @@ viewMirada=function(c){const all=mirList(c);const F=S.soMirF||"all",N=S.soMirN||
   const nets=[...new Set(all.map(it=>it.net))];
   const card=it=>{const cur=it.uso?it.pb:it.pa;const st=stOf(cur);const on=it.p.id===S.soMir;const V=S.soMirT==="calor";
     return `<button type="button" class="so-mc${on?" on":""}${it.a?"":" off"}" data-act="soMir" data-id="${E(it.p.id)}" aria-pressed="${on}"><div class="so-mth">${piece(it.p,c,0,1.25)}${V&&it.a?heatCanvas(it,"a"):""}</div>
-      <span class="so-mt">${E(it.p.title||"Sin título")}</span><span class="so-mm">${E(it.net)} · ${E(fd(it.p.date))}</span>
+      <span class="so-mt">${E(it.p.title||"Sin título")}</span><span class="so-mm">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))}</span>
       <span class="so-ms">${it.a?`<b>${cur}</b><em class="t-${st}"><i></i>${E(stTxt[st])}</em>`:`<em class="t-none"><i></i>Sin medir</em>`}</span></button>`};
   const segB=(act,cur,k,l)=>`<button data-act="${act}" data-v="${E(k)}" aria-pressed="${cur===k}">${E(l)}</button>`;
   sched();
-  return `<section class="greet so-greet"><div class="hello"><h1>Eye tracking predictivo</h1><p class="sub">Dónde mira la gente en los primeros 3 segundos de cada pieza de ${E(c.name)}, antes de publicarla o pautarla.</p></div>
-    <div class="so-kpis"><div><span>Puntaje promedio</span><b>${med.length?sa:"—"}<small>/100</small></b></div><div><span>Piezas medidas</span><b>${med.length}<small> de ${all.length}</small></b></div><div><span>Por mejorar</span><b>${low}</b></div></div></section>
-   <section class="so-leadbox"><p>${E(lead)}</p><div class="so-roles">${roles.filter(r=>r.n).map(r=>bullet(r.nombre,r.a,meta[r.rol],r.b)).join("")}<p class="so-cap">Promedio de las piezas medidas. La línea vertical marca lo ideal; la parte verde clara, lo que se gana con los ajustes.</p></div></section>
-   <div class="so-tools"><div class="so-seg" role="group" aria-label="Red">${segB("soMirN",N,"all","Todas las redes")}${nets.map(n=>segB("soMirN",N,n,n)).join("")}</div>
-    <div class="so-seg" role="group" aria-label="Estado">${segB("soMirF",F,"all","Todas")}${segB("soMirF",F,"low","Por mejorar")}${segB("soMirF",F,"ok","Se ven bien")}${sin?segB("soMirF",F,"none",`Sin medir · ${sin}`):""}</div>
-    <div class="so-seg r" role="group" aria-label="Miniaturas">${segB("soMirT",S.soMirT||"diseno","diseno","Diseño")}${segB("soMirT",S.soMirT||"diseno","calor","Mapa de calor")}</div></div>
-   <section class="so-mwrap"><div class="so-mgrid">${its.map(card).join("")||`<p class="so-empty">No hay piezas con este filtro.</p>`}</div>${sel?mirDetail(sel,c):""}</section>
-   <p class="so-foot">Es una predicción con un modelo de atención entrenado con estudios reales de rastreo de la mirada. No usa cámaras ni personas, y no mide clics ni ventas.</p>`};
+  const sst=med.length?stOf(sa):"none";
+  if(!document.querySelector(".mx-page"))mirEntrada();
+  return `<div class="mx-page">
+   <section class="greet so-greet"><div class="hello"><h1>Eye tracking predictivo</h1><p class="sub">Dónde mira la gente en los primeros 3 segundos de cada pieza.</p></div></section>
+   <section class="so-dk mx-hero" style="--nc:${stCol(sst)}">
+    <div class="mx-orb">${gauge(med.length?sa:null,stCol(sst),"puntaje promedio")}<span class="so-stt" style="--tc:${stCol(sst)}"><i></i>${E(med.length?stTxt[sst]:"Sin medir")}</span></div>
+    <div class="mx-mid"><span class="so-eb">${E(c.name)} · primeros 3 segundos</span><p class="mx-lead">${E(lead)}</p>
+     <div class="mx-mini"><div><b>${med.length}<small> de ${all.length}</small></b><span>piezas medidas</span></div><div><b>${low}</b><span>por mejorar</span></div>${med.length&&sb>sa?`<div><b class="up">${sb}</b><span>con los ajustes</span></div>`:""}</div></div>
+    ${roles.some(r=>r.n)?`<div class="so-roles"><h4>Qué tanto se ve cada cosa</h4>${roles.filter(r=>r.n).map(r=>bullet(r.nombre,r.a,meta[r.rol],r.b)).join("")}<p class="so-cap">La línea blanca marca lo ideal.</p></div>`:""}</section>
+   <section class="mx-list">
+    <header class="mx-lh"><div><h2>Tus piezas</h2><span>${its.length} ${its.length===1?"pieza":"piezas"}</span></div>
+     <div class="so-seg r" role="group" aria-label="Miniaturas">${segB("soMirT",S.soMirT||"diseno","diseno","Diseño")}${segB("soMirT",S.soMirT||"diseno","calor","Mapa de calor")}</div></header>
+    <div class="so-tools mx-tools">${nets.length>1?`<div class="so-seg so-netseg" role="group" aria-label="Red">${segB("soMirN",N,"all","Todas las redes")}${nets.map(n=>`<button data-act="soMirN" data-v="${E(n)}" aria-pressed="${N===n}">${chip(n,"xs")}${E(n)}</button>`).join("")}</div>`:""}
+     <div class="so-seg" role="group" aria-label="Estado">${segB("soMirF",F,"all","Todas")}${segB("soMirF",F,"low","Por mejorar")}${segB("soMirF",F,"ok","Se ven bien")}${sin?segB("soMirF",F,"none",`Sin medir · ${sin}`):""}</div></div>
+    <div class="so-mwrap"><div class="so-mgrid">${its.map(card).join("")||`<p class="so-empty">No hay piezas con este filtro.</p>`}</div>${sel?mirDetail(sel,c):""}</div>
+   </section>
+   <p class="so-foot">Predicción con un modelo de atención entrenado con estudios reales de la mirada. No usa cámaras ni personas.</p></div>`};
+
+/* =====================================================================
+   OJO DE CARGA del eye tracking (pins de Lu, 22 dic): diseño del pin «Búsqueda»
+   (ojo centrado, luz con grano que sube desde abajo, iris con rayas) con los
+   colores del pin «Eyes» (azul cobalto con grano, blanco, iris amarillo, pupila negra).
+   Aparece al entrar a Eye tracking y mientras se mide; luego se descubre la pantalla.
+   ===================================================================== */
+const EYE_RM=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function eyeGrain(w,h,seed){const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");const d=x.createImageData(w,h),D=d.data;
+  let a=seed>>>0||1;const rnd=()=>{a^=a<<13;a^=a>>>17;a^=a<<5;return (a>>>0)/4294967296};
+  const cx=w/2,cy=h*1.02;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4;
+    /* azul cobalto: más claro al centro, más hondo en las orillas */
+    const dx=(i-cx)/(w*.62),dy=(j-h*.5)/(h*.9),v=Math.min(1,Math.sqrt(dx*dx+dy*dy));
+    let r=43-18*v,g=95-38*v,b=208-70*v;const n=(rnd()-.5)*34;r+=n*.6;g+=n*.7;b+=n;
+    /* luz con grano que sube desde abajo hasta el ojo */
+    const lx=(i-cx)/(w*.34),ly=(j-cy)/(h*.7),L=Math.max(0,1-Math.sqrt(lx*lx+ly*ly));const p=Math.pow(L,1.35);
+    if(rnd()<p*.92){const t=.55+rnd()*.45;r+= (255-r)*t;g+=(255-g)*t;b+=(255-b)*t}
+    D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=255}
+  x.putImageData(d,0,0);return cv}
+function eyeSvg(){const bars=[[18,30],[27,22],[36,28],[62,18],[71,30],[80,24],[118,26],[127,16],[158,30],[167,22],[205,20],[214,30],[223,18],[262,28],[271,20],[312,24],[321,32],[330,18]];
+  const B=bars.map(([g,l])=>`<rect x="-2.2" y="${-37-l-4}" width="4.4" height="${l+4}" rx="1" transform="rotate(${g})"/>`).join("");
+  return `<svg class="ey-svg" viewBox="-230 -140 460 280" aria-hidden="true">
+   <defs>
+    <clipPath id="eyA"><path class="ey-lidp" d="M-210 0 C-120 -128 120 -128 210 0 C120 128 -120 128 -210 0Z"/></clipPath>
+    <radialGradient id="eyS" cx="0" cy="0" r="210" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d6f5"/></radialGradient>
+    <radialGradient id="eyI" cx="0" cy="0" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd84d"/><stop offset=".7" stop-color="#f4b400"/><stop offset="1" stop-color="#d98e00"/></radialGradient>
+    <filter id="eyN" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.18"/></filter>
+   </defs>
+   <g class="ey-lid">
+    <g clip-path="url(#eyA)">
+     <rect x="-230" y="-140" width="460" height="280" fill="url(#eyS)"/>
+     <g class="ey-iris">
+      <circle r="84" fill="none" stroke="#f4b400" stroke-width="2.4" opacity=".9"/>
+      <circle r="76" fill="url(#eyI)"/>
+      <g class="ey-bars" fill="#0b0d12">${B}</g>
+      <circle class="ey-pu" r="34" fill="#0b0d12"/>
+      <circle cx="-13" cy="-14" r="5.5" fill="#fff" opacity=".85"/>
+     </g>
+     <rect x="-230" y="-140" width="460" height="280" filter="url(#eyN)" opacity=".55"/>
+    </g>
+   </g></svg>`}
+function eyeOverlay(o){o=o||{};const rm=EYE_RM();const ms=o.ms||(rm?650:1700);
+  if(document.querySelector(".ey-ov"))return Promise.resolve();
+  const ov=document.createElement("div");ov.className="ey-ov"+(rm?" rm":"");ov.setAttribute("role","status");ov.setAttribute("aria-live","polite");
+  const steps=o.steps||[];
+  ov.innerHTML=`<canvas class="ey-bg" aria-hidden="true"></canvas><div class="ey-c"><div class="ey-tx"><p class="ey-t">${E(o.title||"Eye tracking predictivo")}</p>${o.sub||steps.length?`<p class="ey-s">${E(o.sub||steps[0])}</p>`:""}${o.bar?`<div class="ey-bar"><i></i></div>`:""}</div>${eyeSvg()}</div>`;
+  document.body.appendChild(ov);if(!rm)ov.querySelector(".ey-lid").setAttribute("transform","scale(1 .03)");
+  const cv=ov.querySelector(".ey-bg");const W=Math.max(320,Math.round(innerWidth/2)),H=Math.max(240,Math.round(innerHeight/2));
+  const fr=[];const nF=rm?1:3;for(let i=0;i<nF;i++)fr.push(eyeGrain(W,H,1234+i*7919));
+  cv.width=W;cv.height=H;const cx=cv.getContext("2d");cx.drawImage(fr[0],0,0);
+  const t0=performance.now();let raf,fi=0,lastF=0;const sub=ov.querySelector(".ey-s"),bar=ov.querySelector(".ey-bar i"),iris=ov.querySelector(".ey-iris"),bars=ov.querySelector(".ey-bars"),pu=ov.querySelector(".ey-pu"),lid=ov.querySelector(".ey-lid");let k=0;
+  const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+  const loop=now=>{if(!ov.isConnected)return;const e=Math.max(0,now-t0);
+    if(!rm){if(now-lastF>90&&fr.length>1){fi=(fi+1)%fr.length;cx.drawImage(fr[fi],0,0);lastF=now}
+      const open=ease((e-160)/520);const blink=(e>ms*.58&&e<ms*.58+220)?1-Math.sin((e-ms*.58)/220*Math.PI)*.92:1;
+      lid.setAttribute("transform",`scale(1 ${Math.max(.03,open*blink).toFixed(3)})`);
+      bars.setAttribute("transform",`rotate(${(e*.15)%360})`);
+      const lx=Math.sin(e/620)*14,ly=Math.sin(e/910)*5;iris.setAttribute("transform",`translate(${lx} ${ly})`);
+      pu.setAttribute("r",(32+4*Math.sin(e/380)).toFixed(2))}
+    if(bar)bar.style.width=(o.until?Math.min(94,(1-Math.exp(-e/ms*1.4))*100):Math.min(100,e/ms*100))+"%";
+    if(sub&&steps.length>1){const i=Math.min(steps.length-1,Math.floor(e/ms*steps.length));if(i!==k){k=i;sub.textContent=steps[i]}}
+    raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+  const wait=o.until?Promise.allSettled([o.until,new Promise(r=>setTimeout(r,ms))]):new Promise(r=>setTimeout(r,ms));
+  return wait.then(()=>new Promise(r=>{ov.classList.add("out");setTimeout(()=>{cancelAnimationFrame(raf);ov.remove();r()},rm?120:420)}))}
+function mirEntrada(){eyeOverlay({title:"Eye tracking predictivo",sub:"Preparando tus piezas"})}
+/* la medición también usa este ojo (base.js lo llama desde blScan("eye")) */
+window.BLEyeLoader=o=>eyeOverlay(Object.assign({bar:true,ms:EYE_RM()?900:4000},o||{}));
 /* en la versión de prueba la medición se simula aquí (no hay servidor); fuera de la prueba usa la medición real */
 function demoMeasure(id){const p=(S.posts||[]).find(x=>x.id===id);if(!p)return null;let a=hashN(id+":"+Date.now());const r=()=>{a=(Math.imul(a,1664525)+1013904223)>>>0;return a/4294967296};
   const L=Math.round(3+r()*7),T=Math.round(16+r()*22),C=Math.round(5+r()*9),meta=META();const need=L<meta.logo||T<meta.titular||C<meta.cta;
-  const est=(rol,n)=>n>=meta[rol]?"bien":n>=meta[rol]/2?"regular":"mal";
+  /* igual que el servidor: «bien» si se mira lo suficiente o si la mirada llega a tiempo */const vis=(rol,n)=>n>=meta[rol]*.75;const est=(rol,n)=>n>=meta[rol]||vis(rol,n)?"bien":n>=meta[rol]/2?"regular":"mal";
   const sem=[["logo","El logo",L],["titular","El titular",T],["cta","El botón",C]].map(([rol,nm,v])=>({rol,nombre:nm,estado:est(rol,v),antes:v,despues:need?Math.min(rol==="titular"?44:16,v+4+Math.round(r()*6)):null,frase:""}));
   const box={titular:[90,160,900,280],imagen:[90,480,900,560],cta:[680,1150,320,96],logo:[90,1160,210,80]};
-  const fx=[];["titular","imagen","cta","logo"].forEach((rol,i)=>{const b=box[rol];for(let j=0;j<4-Math.min(i,2);j++)fx.push([Math.round(b[0]+b[2]*(.2+.6*r())),Math.round(b[1]+b[3]*(.3+.4*r()))])});
+  const fx=[];["titular","imagen","cta","logo"].filter(rol=>rol==="imagen"||vis(rol,{titular:T,cta:C,logo:L}[rol])).forEach((rol,i)=>{const b=box[rol];for(let j=0;j<4-Math.min(i,2);j++)fx.push([Math.round(b[0]+b[2]*(.2+.6*r())),Math.round(b[1]+b[3]*(.3+.4*r()))])});
   const weak=sem.filter(s=>s.estado!=="bien");
   const lect={titular:weak.length?weak.map((s,i)=>i?s.nombre.toLowerCase():s.nombre).join(" y ")+(weak.length===1?" se ve poco":" se ven poco"):"Lo importante se ve",semaforo:sem,
-    orden:[["titular","Titular","en el primer segundo"],["imagen","Imagen","al segundo 1"],["cta","Botón","al segundo 2"],["logo","Logo","al segundo 3"]].map(([rol,nm,w],i)=>({rol,n:i+1,nombre:nm,cuando:w})),
+    orden:[["titular","Titular"],["imagen","Imagen"],["cta","Botón"],["logo","Logo"]].filter(([rol])=>rol==="imagen"||vis(rol,{titular:T,cta:C,logo:L}[rol])).map(([rol,nm],i)=>({rol,n:i+1,nombre:nm,cuando:["en el primer segundo","al segundo 1","al segundo 2","al segundo 3"][i]})),
     reparto:[{rol:"titular",nombre:"Titular",antes:T},{rol:"imagen",nombre:"Imagen",antes:26},{rol:"cta",nombre:"Botón",antes:C},{rol:"logo",nombre:"Logo",antes:L},{rol:"_resto",nombre:"El resto",antes:Math.max(8,74-T-C-L)}],
     consejos:weak.map(s=>s.rol==="logo"?"Subir el logo al cuadro central y darle más tamaño.":s.rol==="cta"?"Usar el color de acento en el botón y separarlo de la foto.":"Hacer el titular más grande y con más contraste que la imagen."),
     problemas:weak.map(s=>({texto:s.nombre+" se ve poco.",gravedad:s.estado==="mal"?"alta":"media"})),formato:"1080×1350",segundos:3};
@@ -266,26 +436,26 @@ function hbars(G,A,label){if(!G.length)return `<p class="so-note">Sin datos sufi
 function heatGrid(A){const vals=Object.values(A.cells).map(avg);const mx=Math.max(...vals,0.0001),mn=Math.min(...vals,mx);
   let bestK=null,bv=-1;Object.keys(A.cells).forEach(k=>{const v=avg(A.cells[k]);if(v>bv){bv=v;bestK=k}});
   return `<div class="so-hg"><span></span>${SLOTS.map(s=>`<span class="h">${s}</span>`).join("")}${DOW.map((d,i)=>`<span class="h r">${DOWL[i]}</span>${SLOTS.map(s=>{const c2=A.cells[d+"|"+s];if(!c2)return `<span class="c e" title="Sin publicaciones">—</span>`;const v=avg(c2),t=mx>mn?(v-mn)/(mx-mn):1;
-    return `<span class="c${bestK===d+"|"+s?" best":""}${t>.55?" dk":""}" style="--t:${(10+t*72).toFixed(0)}%" title="${E(DIAS[d])} · ${E(s.toLowerCase())}: ${pc(v)} de interacción · ${c2.length} ${plural(c2.length,"pieza")}">${(v*100).toFixed(1)}</span>`}).join("")}`).join("")}</div><p class="so-cap">Tasa de interacción promedio (%) por día y franja. Más oscuro, mejor. Recuadrada, la mejor combinación.</p>`}
+    return `<span class="c${bestK===d+"|"+s?" best":""}${t>.55?" dk":""}" style="--t:${(10+t*72).toFixed(0)}%" title="${E(DIAS[d])} · ${E(s.toLowerCase())}: ${pc(v)} de interacción · ${c2.length} ${plural(c2.length,"pieza")}">${(v*100).toFixed(1)}</span>`}).join("")}`).join("")}</div><p class="so-cap">Tasa de interacción promedio (%) por día y franja. Más intenso el color, mejor. Recuadrada, la mejor combinación.</p>`}
 function trendChart(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==="post"&&x.m);const now=Date.now();const W=12;const wk=Array.from({length:W},()=>({r:0,n:0,e:[]}));
   O.forEach(x=>{const a=Math.floor((now-pd(x.date))/DAY/7);if(a>=0&&a<W){const b=wk[W-1-a];b.r+=+x.m.reach||0;b.n++;b.e.push(erOf(x))}});
   const vals=wk.map(w=>w.r);const mx=Math.max(...vals,1)*1.15;const w=640,h=190,pl=50,pr=12,pt=12,pb=28;const X=i=>pl+i*(w-pl-pr)/(W-1),Y=v=>pt+(h-pt-pb)*(1-v/mx);
   const P=vals.map((v,i)=>[X(i),Y(v)]);const path=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
   const ticks=[0,.5,1].map(t=>mx/1.15*t);const tk=v=>mx>=1.15e4?(v/1000).toFixed(1).replace(/\.0$/,"")+" mil":nf(v);const lab=i=>{const d=new Date(now-(W-1-i)*7*DAY);return `${d.getDate()} ${MES[d.getMonth()]}`};
   return `<svg class="so-line" viewBox="0 0 ${w} ${h}" role="img" aria-label="Personas alcanzadas por semana, últimas 12 semanas">${ticks.map(t=>`<line x1="${pl}" x2="${w-pr}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/><text x="${pl-8}" y="${Y(t)+4}" text-anchor="end">${tk(t)}</text>`).join("")}
-    <path d="${path}L${P[W-1][0]},${h-pb}L${P[0][0]},${h-pb}Z" class="ar" style="--nc:${NETS[net].col}"/><path d="${path}" class="ln" style="--nc:${NETS[net].col}"/>
-    ${P.map((p,i)=>`<g class="pt"><title>Semana del ${lab(i)}: ${nf(vals[i])} personas alcanzadas · ${wk[i].n} ${plural(wk[i].n,"pieza")}${wk[i].e.length?" · "+pc(avg(wk[i].e))+" de interacción":""}</title><rect x="${p[0]-14}" y="${pt}" width="28" height="${h-pt-pb}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${i===W-1?4.5:3}" style="--nc:${NETS[net].col}"/></g>`).join("")}
+    <path d="${path}L${P[W-1][0]},${h-pb}L${P[0][0]},${h-pb}Z" class="ar" style="--nc:${netHi(net)}"/><path d="${path}" class="ln" style="--nc:${netHi(net)}"/>
+    ${P.map((p,i)=>`<g class="pt"><title>Semana del ${lab(i)}: ${nf(vals[i])} personas alcanzadas · ${wk[i].n} ${plural(wk[i].n,"pieza")}${wk[i].e.length?" · "+pc(avg(wk[i].e))+" de interacción":""}</title><rect x="${p[0]-14}" y="${pt}" width="28" height="${h-pt-pb}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${i===W-1?4.5:3}" style="--nc:${netHi(net)}"/></g>`).join("")}
     ${[0,4,8,11].map(i=>`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${lab(i)}</text>`).join("")}</svg>
   <div class="so-fig3 t"><div><b>${nk(Math.max(...vals))}</b><span>mejor semana (${lab(vals.indexOf(Math.max(...vals)))})</span></div><div><b>${nk(avg(vals))}</b><span>promedio semanal</span></div><div><b>${(wk.reduce((a,w)=>a+w.n,0)/W).toFixed(1)}</b><span>piezas por semana</span></div></div>`}
 function spark(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==="post"&&x.m);const now=Date.now();const W=12,v=Array(W).fill(0);O.forEach(x=>{const a=Math.floor((now-pd(x.date))/DAY/7);if(a>=0&&a<W)v[W-1-a]+=+x.m.reach||0});
-  const mx=Math.max(...v,1);return `<svg viewBox="0 0 120 30" preserveAspectRatio="none" class="so-spk" aria-hidden="true"><path d="${v.map((y,i)=>(i?"L":"M")+(i*120/(W-1)).toFixed(1)+","+(28-y/mx*24).toFixed(1)).join("")}" style="--nc:${NETS[net].col}"/></svg>`}
+  const mx=Math.max(...v,1);return `<svg viewBox="0 0 120 30" preserveAspectRatio="none" class="so-spk" aria-hidden="true"><path d="${v.map((y,i)=>(i?"L":"M")+(i*120/(W-1)).toFixed(1)+","+(28-y/mx*24).toFixed(1)).join("")}" style="--nc:${netHi(net)}"/></svg>`}
 function thumbOf(x,c){const p=x.postId&&(S.posts||[]).find(q=>q.id===x.postId);if(p&&design(p,c))return piece(p,c,0,1.25,"so-th");
   const g=/video|reel/i.test(x.type||"")?I.reel:/carrusel|documento/i.test(x.type||"")?I.grid:/enlace/i.test(x.type||"")?I.link:I.tag;return `<div class="so-box so-th so-txtth" style="aspect-ratio:4/5" title="${E(x.type||"")}">${g}</div>`}
 function recs(A,net){const out=[];const ok=g=>g&&g.n>=2;const f=A.fmt.filter(ok),t=A.tema.filter(ok),cp=A.copy.filter(ok);
   const nm=new Date();nm.setMonth(nm.getMonth()+1);const mes=MESL[nm.getMonth()];
   if(f[0]&&t[0])out.push([`Haz más piezas de formato «${f[0].k.toLowerCase()}» con tema ${t[0].k.toLowerCase()}: al menos ${net==="li"?2:3} por semana en ${mes}.`,`Son lo que mejor funciona: ${pc(f[0].er)} y ${pc(t[0].er)} de interacción, contra ${pc(A.er)} del promedio.`]);
   const days=A.dayG.filter(ok).slice(0,2),sl=A.slotG.filter(ok)[0],wd=A.dayG.filter(ok).slice(-1)[0];
-  if(days.length&&sl)out.push([`Publica los ${days.map(d=>DIAS[+d.k]).join(" y los ")}, ${sl.k==="Mañana"?"en la mañana":sl.k==="Mediodía"?"al mediodía":sl.k==="Tarde"?"en la tarde":"en la noche"}.`,`Son los días y la franja con más interacción (${pc(days[0].er)} y ${pc(sl.er)}).${wd&&days.indexOf(wd)<0?` El ${DIAS[+wd.k]} es el día más flojo.`:""}`]);
+  if(days.length&&sl)out.push([`Publica los ${days.map(d=>{const n=DIAS[+d.k]||"";return /s$/.test(n)?n:n+"s"}).join(" y los ")}, ${sl.k==="Mañana"?"en la mañana":sl.k==="Mediodía"?"al mediodía":sl.k==="Tarde"?"en la tarde":"en la noche"}.`,`Son los días y la franja con más interacción (${pc(days[0].er)} y ${pc(sl.er)}).${wd&&days.indexOf(wd)<0?` El ${DIAS[+wd.k]} es el día más flojo.`:""}`]);
   const q=A.copy.find(g=>g.k==="Pregunta al final"),base=avg(A.L.map(x=>+x.m.comments||0));
   if(cp[0])out.push([`Escribe más textos del tipo «${cp[0].k.toLowerCase()}».`,q&&base&&q.com>base?`Las piezas que cierran con una pregunta reciben ${(q.com/base).toFixed(1)} veces los comentarios del promedio.`:`Tienen ${pc(cp[0].er)} de interacción.`]);
   const w=t[t.length-1],wc=cp[cp.length-1];if(w&&t.length>2)out.push([`Baja «${w.k.toLowerCase()}» a una de cada cinco piezas y acompáñalo de un dato útil.`,`Hoy es el tema que menos interesa: ${pc(w.er)} de interacción${wc&&wc.k==="Directo a la venta"?`; los textos que van directo a la venta se quedan en ${pc(wc.er)}`:""}.`]);
@@ -294,31 +464,36 @@ function recs(A,net){const out=[];const ok=g=>g&&g.n>=2;const f=A.fmt.filter(ok)
 viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].filter(n=>(S.organic||[]).some(x=>x.net===n&&x.kind==="post"));
   if(!nets.length)return `<section class="greet so-greet"><div class="hello"><h1>Resultados en redes</h1><p class="sub">Aún no hay redes conectadas para ${E(c.name)}. Cuando se conecten, aquí verás qué contenido funciona en cada una.</p></div></section>`;
   const net=nets.includes(S.soNet)?S.soNet:nets[0];const A=analyze(net,per);
-  const card=n=>{const B=analyze(n,per);const s=orgSum(n);const d=B.erP!=null?(B.er-B.erP)*100:null;return `<button type="button" role="tab" aria-selected="${n===net}" class="so-nc" data-act="soNetO" data-v="${n}">
-     <span class="nm"><i style="background:${NETS[n].col}"></i>${NETS[n].name}<em>${nk(s.followers)} seguidores</em></span>
+  const card=n=>{const B=analyze(n,per);const s=orgSum(n);const d=B.erP!=null?(B.er-B.erP)*100:null;return `<button type="button" role="tab" aria-selected="${n===net}" class="so-nc" data-act="soNetO" data-v="${n}" style="--nc:${netHi(n)}">
+     <span class="nm">${chip(n,"sm")}${NETS[n].name}<em>${nk(s.followers)} seguidores</em></span>
      <span class="er">${pc(B.er)}<em>interacción</em></span>${d==null?"":`<span class="dl ${d>=0?"up":"dn"}">${d>=0?I.up:I.down}${Math.abs(d).toFixed(1)} pts</span>`}${spark(n)}</button>`};
   const okG=G=>G.filter(g=>g.n>=2);const bf=okG(A.fmt)[0],bt=okG(A.tema)[0],wt=okG(A.tema).slice(-1)[0];
   const lead=bf&&bt?`En ${NETS[net].name} funcionan mejor las piezas de formato «${bf.k.toLowerCase()}» y el tema ${bt.k.toLowerCase()}: ${(bt.er/A.er).toFixed(1)} veces la interacción promedio. Lo que menos le gusta a la gente: ${wt?wt.k.toLowerCase():"—"} (${wt?pc(wt.er):"—"}).`:`Todavía hay pocas publicaciones en ${NETS[net].name} para sacar conclusiones.`;
   const s=orgSum(net);const dR=A.reachP?(A.reach-A.reachP)/A.reachP:null;const dE=A.erP!=null?(A.er-A.erP)*100:null;
   const fig=(l,v,d,u,note)=>`<div><span>${l}</span><b>${v}</b>${d==null?`<em class="mu">${note||`últimos ${A.days} días`}</em>`:`<em class="${d>=0?"up":"dn"}" title="Comparado con los ${A.days} días anteriores">${d>=0?I.up:I.down} ${u==="pts"?Math.abs(d).toFixed(1)+" pts":Math.round(Math.abs(d)*100)+" %"}<i>vs. ${A.days} días antes</i></em>`}</div>`;
   const R=recs(A,net);const nm=new Date();nm.setMonth(nm.getMonth()+1);
-  const row=(x,good)=>`<li class="so-pr"><div class="so-prt">${thumbOf(x,c)}</div><div class="so-prb"><b>${E(x.text||"Sin texto")}</b><span class="so-mm">${E(x.type||"")} · ${E(x.tema||"")} · ${E(fd(x.date))}${x.hour?" · "+E(x.hour):""}</span><p>${E(whyOf(x,A))}</p></div>
-    <div class="so-prv"><b class="${good?"":"lo"}">${pc(erOf(x))}</b><span>${nk(x.m.reach)} alcanzados</span></div></li>`;
+  /* Lu (22 dic): todo resultado tiene que llevar a la publicación real, para poder verla y demostrarlo */
+  const lnk=x=>/^https:\/\/[^\s"'<>]+$/.test(String(x.url||""))?String(x.url):"";
+  const row=(x,good)=>{const u=lnk(x);const th=thumbOf(x,c);return `<li class="so-pr"><div class="so-prt">${u?`<a href="${E(u)}" target="_blank" rel="noopener" aria-label="Abrir la publicación en ${E(NETS[net].name)}">${th}</a>`:th}</div><div class="so-prb"><b>${E(cut(x.text||"Sin texto",120))}</b><span class="so-mm">${E([x.type,x.tema,fd(x.date)].filter(Boolean).join(" · "))}</span><p>${E(whyOf(x,A))}</p>${u?`<a class="so-plink" href="${E(u)}" target="_blank" rel="noopener">Ver la publicación en ${E(NETS[net].name)} ${I.link}</a>`:`<span class="so-mm">Sin enlace a la publicación</span>`}</div>
+    <div class="so-prv"><b class="${good?"":"lo"}">${pc(erOf(x))}</b><span>${nk(x.m.reach)} alcanzados</span></div></li>`};
+  const ot=["best","likes","trend"].includes(S.soOT)?S.soOT:"best";const ch=["fmt","tema","copy","day"].includes(S.soOC)?S.soOC:"fmt";
+  const otab=(k,l)=>`<button type="button" role="tab" data-act="soOT" data-v="${k}" aria-selected="${ot===k}">${l}</button>`;
+  const ctab=(k,l)=>`<button type="button" data-act="soOC" data-v="${k}" aria-pressed="${ch===k}">${l}</button>`;
+  const chartBody=ch==="fmt"?`<p class="so-cap">Tasa de interacción promedio por formato. La línea punteada es el promedio de la red (${pc(A.er)}).</p>${hbars(A.fmt,A,"Por formato")}`:ch==="tema"?`<p class="so-cap">La misma medida, por el tema de cada pieza.</p>${hbars(A.tema,A,"Por tema")}`:ch==="copy"?`<p class="so-cap">Cómo está escrito el texto que acompaña la pieza.</p>${hbars(A.copy,A,"Por tipo de texto")}`:heatGrid(A);
+  const body=ot==="best"?`<section class="so-g2"><article class="so-card"><h3>Las que mejor funcionaron</h3><ul class="so-prl">${A.best.map(x=>row(x,true)).join("")}</ul></article>
+    <article class="so-card"><h3>Las que menos funcionaron</h3><ul class="so-prl">${A.worst.map(x=>row(x,false)).join("")}</ul></article></section>`
+   :ot==="likes"?`<article class="so-card so-one"><div class="so-oneh"><h3>Qué le gusta más a la gente</h3><div class="so-seg sm" role="group" aria-label="Agrupar por">${ctab("fmt","Formato")}${ctab("tema","Tema")}${ctab("copy","Texto")}${ctab("day","Día y hora")}</div></div>${chartBody}</article>`
+   :`<section class="so-g2 w"><article class="so-card"><h3>Tendencia</h3><p class="so-cap">Personas alcanzadas por semana, últimas 12 semanas.${dR!=null?` En los últimos ${A.days} días el alcance ${dR>=0?"subió":"bajó"} ${Math.round(Math.abs(dR)*100)} %.`:""}</p>${trendChart(net)}</article>
+    <article class="so-card"><h3>Qué hacer en ${MESL[nm.getMonth()]}</h3><ol class="so-recs">${R.map(r=>`<li><b>${E(r[0])}</b><span>${E(r[1])}</span></li>`).join("")}</ol></article></section>`;
   sched();
   return `<section class="greet so-greet"><div class="hello"><h1>Resultados en redes</h1><p class="sub">Qué funciona y qué no en el contenido sin pauta de ${E(c.name)}, red por red: formatos, temas, textos, días y horas.</p></div>
      <div class="so-seg" role="group" aria-label="Periodo"><button data-act="soPer" data-v="30" aria-pressed="${per===30}">Últimos 30 días</button><button data-act="soPer" data-v="90" aria-pressed="${per===90}">Últimos 90 días</button></div></section>
+   <div class="so-org" style="--nc:${netHi(net)}">
    <div class="so-ncs" role="tablist" aria-label="Red social">${nets.map(card).join("")}</div>
-   <section class="so-leadbox org"><p>${E(lead)}</p><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR)}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null)}${fig("Tasa de interacción",pc(A.er),dE,"pts")}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días")}</div></section>
-   <h2 class="so-h2">Qué le gusta más a la gente</h2>
-   <section class="so-g2"><article class="so-card"><h3>Por formato</h3><p class="so-cap">Tasa de interacción promedio. La línea punteada es el promedio de la red (${pc(A.er)}).</p>${hbars(A.fmt,A,"Por formato")}</article>
-    <article class="so-card"><h3>Por tema</h3><p class="so-cap">El mismo cálculo, agrupado por el tema de cada pieza.</p>${hbars(A.tema,A,"Por tema")}</article>
-    <article class="so-card"><h3>Por tipo de texto</h3><p class="so-cap">Cómo está escrito el texto que acompaña la pieza.</p>${hbars(A.copy,A,"Por tipo de texto")}</article>
-    <article class="so-card"><h3>Por día y hora</h3>${heatGrid(A)}</article></section>
-   <section class="so-g2 w"><article class="so-card"><h3>Tendencia</h3><p class="so-cap">Personas alcanzadas por semana, últimas 12 semanas.${dR!=null?` En los últimos ${A.days} días el alcance ${dR>=0?"subió":"bajó"} ${Math.round(Math.abs(dR)*100)} %.`:""}</p>${trendChart(net)}</article>
-    <article class="so-card"><h3>Qué hacer en ${MESL[nm.getMonth()]}</h3><ol class="so-recs">${R.map(r=>`<li><b>${E(r[0])}</b><span>${E(r[1])}</span></li>`).join("")}</ol></article></section>
-   <section class="so-g2"><article class="so-card"><h3>Las que mejor funcionaron</h3><ul class="so-prl">${A.best.map(x=>row(x,true)).join("")}</ul></article>
-    <article class="so-card"><h3>Las que menos funcionaron</h3><ul class="so-prl">${A.worst.map(x=>row(x,false)).join("")}</ul></article></section>
-   <p class="so-foot">${A.n} publicaciones de ${E(NETS[net].name)} en los últimos ${A.days} días. Tasa de interacción = (me gusta + comentarios + guardados + compartidos) ÷ personas alcanzadas.${window.BL_DEMO?" Datos de ejemplo.":" Se actualiza sola dos veces al día."}</p>`};
+   <section class="so-leadbox org so-dk" style="--nc:${netHi(net)}"><div class="so-orgl"><div class="so-orb" aria-hidden="true"><span class="rg"></span>${chip(net,"xl")}</div><div><span class="so-eb">${E(NETS[net].name)} · últimos ${A.days} días</span><p>${E(lead)}</p></div></div><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR)}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null)}${fig("Tasa de interacción",pc(A.er),dE,"pts")}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días")}</div></section>
+   <div class="so-otabs" role="tablist" aria-label="Qué ver">${otab("best","Lo que funcionó")}${otab("likes","Qué le gusta a la gente")}${otab("trend","Tendencia y qué hacer")}</div>
+   ${body}
+   </div><p class="so-foot">${A.n} publicaciones de ${E(NETS[net].name)} en los últimos ${A.days} días. Tasa de interacción = (me gusta + comentarios + guardados + compartidos) ÷ personas alcanzadas.${window.BL_DEMO?" Datos de ejemplo.":" Se actualiza sola dos veces al día."}</p>`};
 
 /* =====================================================================
    4. PERFILES DE LINKEDIN (conexión de cada persona)
@@ -377,12 +552,14 @@ viewPeople=function(c){const ps=[...(S.people||[])].sort((a,b)=>(a.order||0)-(b.
 Object.assign(A,{
   soNet:b=>{const F=FS();F.net=b.dataset.v;F.hl=null;F.hlk=null;render()},
   soOpen:b=>{const F=FS();F.open=b.dataset.id;F.slide=0;render()},
+  soDev:b=>{FS().dev=b.dataset.v;render()},
+  soIgm:b=>{FS().igm=b.dataset.v;render()},
   soClose:()=>{FS().open=null;render()},
   soSlide:b=>{const F=FS();F.slide=(F.slide||0)+Number(b.dataset.n||0);render()},
   soHl:b=>{const F=FS();if(F.hlk===b.dataset.k){F.hl=null;F.hlk=null}else{F.hlk=b.dataset.k}render()},
   soMir:b=>{S.soMir=b.dataset.id;S.soMirL="a";render()},soMirV:b=>{S.soMirV=b.dataset.v;render()},soMirL:b=>{S.soMirL=b.dataset.v;render()},
   soMirF:b=>{S.soMirF=b.dataset.v;render()},soMirN:b=>{S.soMirN=b.dataset.v;render()},soMirT:b=>{S.soMirT=b.dataset.v;render()},
-  soPer:b=>{S.soPer=+b.dataset.v;render()},soNetO:b=>{S.soNet=b.dataset.v;render()},
+  soPer:b=>{S.soPer=+b.dataset.v;render()},soNetO:b=>{S.soNet=b.dataset.v;render()},soOT:b=>{S.soOT=b.dataset.v;render()},soOC:b=>{S.soOC=b.dataset.v;render()},
   soLiOpen:b=>{S.soLi=b.dataset.id;render()},soLiClose:()=>{S.soLi=null;render()},
   soLiOk:async b=>{const id=b.dataset.id;const p=(S.people||[]).find(x=>x.id===id);S.soLi=null;if(!p)return render();const now=Date.now();
     const li={status:"connected",at:now,exp:now+60*DAY,by:"La persona, con su propia cuenta"};
@@ -482,7 +659,7 @@ const css=`
 .so-licover{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #e0dfdc}
 .so-licv{height:110px;background:linear-gradient(100deg,color-mix(in srgb,var(--bc2) 85%,#000),var(--bc2))}
 .so-lihead{padding:0 24px 12px;display:flex;flex-direction:column;gap:4px}
-.so-lilogo{width:92px;height:92px;margin-top:-46px;background:#fff;border-radius:6px;box-shadow:0 0 0 1px #e0dfdc;display:grid;place-items:center;overflow:hidden}.so-lilogo img{width:76%;height:76%;object-fit:contain}
+.so-lilogo{width:92px;height:92px;margin-top:-46px;background:none;border-radius:0;box-shadow:none;display:grid;place-items:center;overflow:hidden}.so-lilogo img{width:76%;height:76%;object-fit:contain}
 .so-lihead h3{margin:8px 0 0;font:600 24px/1.2 -apple-system,"Segoe UI",sans-serif}.so-lihead p{margin:0;font-size:15px}.so-lim{color:#666;font-size:13.5px}
 .so-liacts{display:flex;gap:8px;margin-top:10px}.so-libtn{border:1px solid #0a66c2;color:#0a66c2;border-radius:999px;padding:6px 16px;font-weight:600;font-size:14.5px}.so-libtn.blue{background:#0a66c2;color:#fff}
 .so-litabs{display:flex;gap:4px;border-top:1px solid #e8e8e8;padding:0 16px}.so-litabs span{padding:13px 10px;font-weight:600;font-size:14px;color:#666}.so-litabs .on{color:#01754f;box-shadow:inset 0 -2px 0 #01754f}
@@ -507,6 +684,16 @@ const css=`
 .so-ord button:hover{background:var(--inner)}.so-ord .d{color:var(--muted);font-variant-numeric:tabular-nums}.so-ord .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .so-lb{position:fixed;inset:0;z-index:80;background:rgba(10,11,14,.62);display:grid;place-items:center;padding:24px;animation:soFade .2s ease-out}
 @keyframes soFade{from{opacity:0}to{opacity:1}}
+.ph-av.none,.so-igav.none,.so-av.none,.so-fbav.none,.so-lilogo.none{background:#e4e1dc!important;color:#8a857e!important;display:grid;place-items:center}
+.ph-av img,.so-igav img,.so-av img,.so-fbav img,.so-lilogo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;filter:none}
+.so-otabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line);align-self:flex-start;flex-wrap:wrap;margin:8px 0 2px}
+.so-otabs button{border:0;background:none;padding:9px 16px;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}.so-otabs button[aria-selected=true]{background:var(--fg);color:var(--panel)}
+.so-oneh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.so-oneh h3{margin:0}
+.so-plink{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none}.so-plink:hover{text-decoration:underline}.so-plink svg{width:14px;height:14px}
+.so-prt a{display:block;border-radius:inherit}
+.so-prof ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.so-prof li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13.5px}
+.so-prof li i{width:8px;height:8px;border-radius:50%}.so-prof li i.ok{background:var(--ok)}.so-prof li i.no{background:var(--warn)}.so-prof li b{font-size:12.5px;color:var(--muted);font-weight:600}
+.so-det summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.so-det summary::-webkit-details-marker{display:none}.so-det summary h3{margin:0}.so-det summary span{font-size:12.5px;color:var(--muted)}.so-det[open] summary{margin-bottom:10px}
 .so-lbin{display:grid;grid-template-columns:minmax(0,auto) minmax(300px,380px);max-width:min(1080px,100%);max-height:100%;background:var(--panel);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .so-lbm{position:relative;background:#0b0b0c;display:grid;place-items:center;min-width:0}
 .so-lbm .so-box.big{width:min(520px,56vw,calc(84vh * .8))}
@@ -639,6 +826,189 @@ const css=`
 .so-ppx .pp-hb{margin-top:-46px}.so-ppx .pp-ht h2{font-weight:600;letter-spacing:-.01em}
 .so-ppx .li-card,.so-ppx .panel{border-radius:12px;box-shadow:none;border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.so-lb{animation:none}}
+/* celular */
+.so-feedwrap.cel{grid-template-columns:minmax(0,1fr) 300px}
+.ph-stage{display:grid;place-items:center;padding:26px 10px 30px;border-radius:24px;background:radial-gradient(420px 300px at 50% 40%,color-mix(in srgb,var(--accent,#ff7a1a) 12%,transparent),transparent 70%),color-mix(in srgb,var(--ink,#111) 3%,transparent)}
+.phn{display:block;width:min(390px,100%);aspect-ratio:390/812;max-height:min(84vh,812px);padding:11px;border-radius:56px;background:linear-gradient(145deg,#2b2b2e,#0d0d0f 40%,#1c1c1f);box-shadow:0 0 0 1.5px #3a3a3e inset,0 40px 80px -30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4);position:relative}
+.ph-scr{position:relative;height:100%;border-radius:46px;overflow:hidden;background:#fff;color:#0c0c0d;display:flex;flex-direction:column;font:14px/1.36 -apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.ph-sb{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;font-size:15px;position:relative;z-index:3;background:inherit}
+.ph-sb b{font-weight:600}.ph-isl{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:118px;height:34px;border-radius:20px;background:#000}
+.ph-sig{display:flex;align-items:flex-end;gap:2px}.ph-sig i{width:3px;background:currentColor;border-radius:1px}.ph-sig i:nth-child(1){height:4px}.ph-sig i:nth-child(2){height:6px}.ph-sig i:nth-child(3){height:8px}.ph-sig i:nth-child(4){height:10px;margin-right:6px}
+.ph-body{flex:1;overflow:auto;scrollbar-width:none}.ph-body::-webkit-scrollbar{display:none}
+.ph-home{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#0c0c0d;opacity:.85;z-index:4}
+.ph-ic{display:inline-grid;place-items:center;color:inherit}
+.ph-av{display:inline-grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08);overflow:hidden;flex:none}
+.ph-av img{width:78%;height:78%;object-fit:contain}.ph-av b{font-size:14px}
+.ph-av.xs{width:26px;height:26px}.ph-av.sm{width:34px;height:34px}.ph-av.lg{width:62px;height:62px}.ph-av.xl{width:78px;height:78px}.ph-av.sq{border-radius:6px}
+.ph-av.ring{box-shadow:0 0 0 2px #fff,0 0 0 4px #d62976;background:#fff}.ph-av.blank{background:#efefef}
+.ph-more{color:#737373}.ph-tag{color:#00376b}.ph-empty{padding:30px 20px;text-align:center;color:#737373}
+.ph-media{position:relative}.ph-media .so-box{background:#111}
+.ph-cnt{position:absolute;top:10px;right:10px;padding:3px 8px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}
+.ph-dots{display:flex;justify-content:center;gap:4px;padding:8px 0 0}.ph-dots i{width:6px;height:6px;border-radius:50%;background:#c7c7c7}.ph-dots i.on{background:#0095f6}
+.ph-st{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#555;background:#f2f2f2;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.hl{outline:3px solid var(--accent,#ff7a1a);outline-offset:-3px}
+/* instagram */
+.ph-igtop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:16px;padding:6px 14px 10px}.ph-igtop b{flex:1;font-size:17px}
+.ph-igwm{font-family:"Billabong","Snell Roundhand","Segoe Script",cursive!important;font-weight:400!important;font-size:27px!important;letter-spacing:.01em}
+.ph-igpro{display:flex;align-items:center;gap:16px;padding:6px 14px 10px}
+.ph-igst{flex:1;min-width:0}.ph-igst>b{display:block;font-size:14px;margin-bottom:4px}.ph-igst>div{display:flex;justify-content:space-between;gap:8px}
+.ph-igst span{display:flex;flex-direction:column;font-size:11.5px;line-height:1.25;color:#262626;min-width:0}.ph-igst span b{font-size:16px}
+.ph-igbio{display:flex;flex-direction:column;gap:1px;padding:0 16px 10px;font-size:13.5px}.ph-cat{color:#737373}.ph-igbio a{color:#00376b;display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.ph-igbt{display:flex;gap:6px;padding:0 16px 12px}.ph-igbt span{flex:1;text-align:center;padding:7px 0;border-radius:8px;background:#efefef;font-weight:600;font-size:13.5px}.ph-igbt .blue{background:#0095f6;color:#fff}
+.ph-igtabs{display:flex;border-top:1px solid #dbdbdb}.ph-igtabs span{flex:1;display:grid;place-items:center;padding:10px 0;color:#a8a8a8}.ph-igtabs .on{color:#0c0c0d;box-shadow:inset 0 -1.5px 0 #0c0c0d}
+.ph-iggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding-bottom:70px}
+.ph-t .so-when{font-size:10px}
+.ph-igbar,.ph-fbbar,.ph-libar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-around;align-items:center;padding:8px 6px 24px;background:rgba(255,255,255,.97);border-top:1px solid #efefef}
+.ph-igbar span{display:grid;place-items:center;color:#0c0c0d}.ph-me .ph-av{box-shadow:0 0 0 1px #dbdbdb}.ph-me.on .ph-av{box-shadow:0 0 0 1.5px #0c0c0d}
+.ph-stories{display:flex;gap:12px;padding:4px 12px 12px;border-bottom:1px solid #efefef;overflow:hidden}.ph-story{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}.ph-story em{font-style:normal;color:#262626}
+.ph-igp{cursor:pointer;padding-bottom:14px}.ph-igp:last-child{padding-bottom:80px}
+.ph-igp header{display:flex;align-items:center;gap:10px;padding:10px 12px}.ph-igp header div{flex:1;display:flex;flex-direction:column;font-size:13px}.ph-igp header span{font-size:11.5px;color:#737373;display:inline-flex;align-items:center;gap:4px}
+.ph-igact{display:flex;gap:16px;padding:10px 12px 6px}.ph-igact .r{margin-left:auto}
+.ph-cap{margin:0;padding:0 12px;font-size:13.5px}.ph-date{display:block;padding:4px 12px 0;font-size:11px;color:#737373;text-transform:uppercase;letter-spacing:.02em}
+/* facebook */
+.phn.fb .ph-scr{background:#f0f2f5}.phn.fb .ph-sb{background:#fff}
+.ph-fbtop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:10px;padding:4px 14px 10px}.ph-fbtop b{flex:1;color:#1877f2;font:700 27px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.04em}
+.ph-fbtop .ph-ic{width:36px;height:36px;border-radius:50%;background:#e4e6eb}.ph-fbtop .ph-ic svg{width:19px;height:19px}
+.ph-fbcv{height:120px;background:linear-gradient(135deg,var(--bc2),color-mix(in srgb,var(--bc2) 55%,#000));display:grid;place-items:center}.ph-cvl{max-height:44px;max-width:60%;opacity:.95}
+.ph-fbhd{background:#fff;padding:0 16px 12px;display:flex;flex-direction:column;gap:3px}.ph-fbhd .ph-av{margin-top:-44px;box-shadow:0 0 0 4px #fff}.ph-fbhd h3{margin:6px 0 0;font-size:21px}.ph-fbhd>span{color:#65676b;font-size:13px}
+.ph-fbbt{display:flex;gap:8px;margin-top:10px}.ph-fbbt span{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 0;border-radius:8px;background:#e4e6eb;font-weight:600;font-size:14px}.ph-fbbt .blue{background:#1877f2;color:#fff}
+.ph-fbtabs{display:flex;gap:6px;background:#fff;padding:0 12px 10px;border-bottom:1px solid #ddd}.ph-fbtabs span{padding:7px 12px;border-radius:999px;font-weight:600;font-size:13.5px;color:#65676b}.ph-fbtabs .on{background:#e7f3ff;color:#1877f2}
+.ph-fbfeed{display:flex;flex-direction:column;gap:8px;padding:8px 0 80px}
+.ph-fbp{background:#fff;cursor:pointer}.ph-fbp header{display:flex;align-items:center;gap:9px;padding:12px 12px 6px}.ph-fbp header div{flex:1;display:flex;flex-direction:column;font-size:14px}.ph-fbp header span{font-size:12px;color:#65676b;display:inline-flex;align-items:center;gap:4px}
+.ph-fbp p{margin:0;padding:0 12px 10px;font-size:14px}
+.ph-fbp footer,.ph-lip footer{display:flex;justify-content:space-around;border-top:1px solid #e4e6eb;margin:8px 12px 0;padding:8px 0;color:#65676b;font-size:13px;font-weight:600}.ph-fbp footer span,.ph-lip footer span{display:inline-flex;align-items:center;gap:5px}
+.ph-fbbar span{color:#65676b;display:grid;place-items:center}.ph-fbbar .on .ph-av{box-shadow:0 0 0 2px #1877f2}
+/* linkedin */
+.phn.li .ph-scr{background:#f4f2ee}.phn.li .ph-sb{background:#fff}
+.ph-litop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:10px;padding:4px 14px 10px}
+.ph-lis{flex:1;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;background:#edf3f8;color:#5e5e5e;font-size:14px}
+.ph-licv{height:90px;background:linear-gradient(120deg,var(--bc2),color-mix(in srgb,var(--bc2) 50%,#0a66c2))}
+.ph-lihd{background:#fff;padding:0 16px 14px;display:flex;flex-direction:column;gap:3px}.ph-lihd .ph-av{margin-top:-40px;box-shadow:0 0 0 3px #fff}.ph-lihd h3{margin:8px 0 0;font-size:20px}.ph-lihd p{margin:0;font-size:14px}.ph-lihd>span{font-size:12.5px;color:#666}
+.ph-libt{display:flex;gap:8px;margin-top:10px}.ph-libt span{flex:1;text-align:center;padding:7px 0;border-radius:999px;box-shadow:inset 0 0 0 1px #0a66c2;color:#0a66c2;font-weight:600;font-size:14px}.ph-libt .blue{background:#0a66c2;color:#fff}
+.ph-litabs{display:flex;background:#fff;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8}.ph-litabs span{flex:1;text-align:center;padding:11px 0;font-weight:600;font-size:13.5px;color:#666}.ph-litabs .on{color:#01754f;box-shadow:inset 0 -2px 0 #01754f}
+.ph-lifeed{display:flex;flex-direction:column;gap:8px;padding:8px 0 80px}
+.ph-lip{background:#fff;cursor:pointer}.ph-lip header{display:flex;align-items:flex-start;gap:9px;padding:12px 12px 6px}.ph-lip header div{flex:1;display:flex;flex-direction:column;font-size:14px;line-height:1.3}.ph-lip header span{font-size:12px;color:#666;display:inline-flex;align-items:center;gap:4px}
+.ph-lip p{margin:0;padding:0 12px 10px;font-size:14px}.ph-lip footer span{flex-direction:column;gap:2px}.ph-lip footer em{font-style:normal;font-size:11.5px}
+.ph-libar span{display:flex;flex-direction:column;align-items:center;gap:2px;color:#666}.ph-libar em{font-style:normal;font-size:10.5px}
+.ph-seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--inner,#f2f2f2);margin:0 6px 10px 0}
+.ph-seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font:600 12.5px inherit;color:var(--muted);cursor:pointer}.ph-seg button[aria-pressed=true]{background:var(--panel,#fff);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+@media (max-width:980px){.so-feedwrap.cel{grid-template-columns:1fr}}
+/* ===== estilo «Métricas por red» para Eye tracking y Resultados en redes (centro de control oscuro, logos de cada red) ===== */
+.so-dk{--panel:#0c0f15;--line:rgba(255,255,255,.09);--fg:#eef0f4;--muted:#9aa1ad;--inner:rgba(255,255,255,.07);--faint:rgba(255,255,255,.3);--ink:#fff;--on-ink:#0c0f15;--nc:#ff7a1a;color:var(--fg);background:radial-gradient(60% 80% at 0% 0%,color-mix(in srgb,var(--nc) 22%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%,#07090d!important;border:1px solid color-mix(in srgb,var(--nc) 26%,rgba(255,255,255,.08))!important;border-radius:26px!important;box-shadow:0 22px 56px rgba(0,0,0,.22)}
+.so-dk .so-cap,.so-dk .so-mm,.so-dk .so-eb{color:var(--muted)}
+.so-dk h3,.so-dk h4{color:#fff}
+.so-chip{position:relative;flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;overflow:hidden;isolation:isolate;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.so-chip>i{position:absolute;inset:0;z-index:-1;background:var(--g);background-size:140% 140%}
+.so-chip svg{width:56%;height:56%}
+.so-chip.xs{width:20px;height:20px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.so-chip.sm{width:28px;height:28px}
+.so-chip.xl{width:84px;height:84px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 46px color-mix(in srgb,var(--c) 60%,transparent)}
+.so-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.so-eb .so-chip,.so-mm .so-chip{vertical-align:-5px;margin-right:6px}
+.so-chip>i,.so-nc .nm .so-chip>i{position:absolute;inset:0;width:auto;height:auto;border-radius:0}
+.so-gg{position:relative;width:170px;aspect-ratio:1}
+.so-gg svg{width:100%;height:100%;display:block;overflow:visible}
+.so-gg .bg{fill:none;stroke:rgba(255,255,255,.09);stroke-width:12;stroke-linecap:round}
+.so-gg .val{fill:none;stroke:var(--gc);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--gc));animation:sogg 1100ms 120ms cubic-bezier(.23,1,.32,1) both}
+@keyframes sogg{from{stroke-dasharray:0 400}}
+.so-gg .v{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:2px;text-align:center}
+.so-gg .v b{font:700 46px/1 var(--display);letter-spacing:-.03em;color:#fff;text-shadow:0 0 24px color-mix(in srgb,var(--gc) 55%,transparent);font-variant-numeric:tabular-nums}
+.so-gg .v span{font-size:12px;color:var(--muted)}
+.so-gg.sm{width:104px}.so-gg.sm .v b{font-size:30px}.so-gg.sm .v span{font-size:11px}
+.so-stt{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--tc) 14%,transparent);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent);color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap}
+.so-stt i{width:7px;height:7px;border-radius:50%;background:var(--tc);box-shadow:0 0 8px var(--tc)}
+/* eye tracking: tablero */
+.mx-hero{display:grid;grid-template-columns:200px minmax(0,1.05fr) minmax(280px,1fr);gap:28px;align-items:center;padding:24px 28px}
+.mx-orb{display:grid;justify-items:center;gap:10px}
+.mx-mid{display:grid;gap:14px;min-width:0}
+.mx-lead{margin:0;font:500 21px/1.42 var(--display);letter-spacing:-.015em;color:#fff}
+.mx-mini{display:flex;gap:10px;flex-wrap:wrap}
+.mx-mini div{display:grid;gap:4px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);min-width:110px}
+.mx-mini b{font:700 24px/1 var(--display);color:#fff;letter-spacing:-.02em}.mx-mini b.up{color:#3ddc84}.mx-mini small{font-size:13px;color:var(--muted);font-weight:500}
+.mx-mini span{font-size:12px;color:var(--muted)}
+.mx-hero .so-roles{padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.mx-hero .so-roles h4{margin:0;font:600 14px var(--display)}
+.so-dk .so-bulh b{color:#fff}
+.so-dk .so-bulb{height:10px;border-radius:6px;background:rgba(255,255,255,.07)}
+.so-dk .so-bulb i:not(.aj){border-radius:6px;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 60%,transparent)}
+.so-dk .so-bulb u{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.6)}
+.so-dk{--ok:#3ddc84;--warn:#ffb547;--bad:#ff6b6b}
+.so-netseg button{display:inline-flex;align-items:center;gap:7px}
+.so-mdet.so-dk{padding:22px}
+.so-mdet.so-dk .so-score{align-items:center;gap:14px}
+.so-mdet.so-dk .so-score .so-seg{margin-left:0}
+.so-dk .so-seg{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.so-dk .so-seg button[aria-pressed="true"]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nc) 45%,rgba(255,255,255,.1))}
+.so-dk .so-steps li::before{background:var(--nc);color:#0c0f15;box-shadow:0 0 10px color-mix(in srgb,var(--nc) 60%,transparent)}
+.so-dk .so-mfig{border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.so-dk .btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)}
+.so-mc.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 26px color-mix(in srgb,var(--accent) 22%,transparent)}
+@media (max-width:1180px){.mx-hero{grid-template-columns:180px minmax(0,1fr)}.mx-hero .so-roles{grid-column:1/-1}}
+@media (max-width:640px){.mx-hero{grid-template-columns:minmax(0,1fr);padding:20px}.mx-orb{justify-self:center}}
+
+/* eye tracking: orden de la pantalla (22 dic) */
+.mx-page{display:flex;flex-direction:column;gap:24px}
+.mx-page>.so-greet{margin-bottom:-6px}
+.mx-list{display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.mx-lh{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.mx-lh>div{display:flex;align-items:baseline;gap:10px}.mx-lh h2{margin:0;font:600 20px/1.2 var(--display);letter-spacing:-.01em}.mx-lh span{font-size:13px;color:var(--muted)}
+.mx-tools{padding-bottom:4px;border-bottom:1px solid var(--line)}
+.mx-list .so-mwrap{margin-top:4px}
+.mx-list .so-mc{background:var(--bg,var(--panel))}
+.mx-page .so-foot{margin:0;font-size:12.5px;color:var(--muted);text-align:center}
+/* ojo de carga */
+.ey-ov{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#1d4bb8;animation:eyIn .28s cubic-bezier(.23,1,.32,1) both}
+.ey-ov.out{animation:eyOut .42s cubic-bezier(.4,0,.2,1) both}
+.ey-ov.rm,.ey-ov.rm.out{animation-duration:.12s}
+.ey-bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.ey-c{position:relative;display:grid;justify-items:center;gap:34px;width:min(78vw,460px);margin-top:-6vh}
+.ey-tx{display:grid;justify-items:center;gap:6px;text-align:center}
+.ey-svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 18px 40px rgba(6,18,60,.45))}
+.ey-t{margin:0;font:600 15px/1.2 var(--display,system-ui);letter-spacing:.02em;color:#fff}
+.ey-s{margin:0;font-size:13px;color:rgba(255,255,255,.78);min-height:1.3em}
+.ey-bar{width:160px;height:3px;border-radius:2px;background:rgba(255,255,255,.24);overflow:hidden;margin-top:8px}.ey-bar i{display:block;height:100%;width:0;background:#f4b400;border-radius:2px}
+@keyframes eyIn{from{opacity:0}to{opacity:1}}
+@keyframes eyOut{from{opacity:1}to{opacity:0;transform:scale(1.03);filter:blur(4px)}}
+@media (prefers-reduced-motion:reduce){.ey-ov,.ey-ov.out{animation-duration:.12s}.ey-ov.out{transform:none;filter:none}}
+/* resultados en redes: tarjetas de cada red y tablero */
+.so-org{display:flex;flex-direction:column;gap:20px}
+.so-org .so-nc{background:#07090d;color:#eef0f4;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px 16px 12px;box-shadow:0 12px 30px rgba(0,0,0,.14);transition:border-color .2s,box-shadow .2s,transform .2s cubic-bezier(.23,1,.32,1)}
+.so-org .so-nc:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--nc) 45%,transparent)}
+.so-org .so-nc[aria-selected="true"]{border-color:var(--nc);box-shadow:0 0 0 1px var(--nc),0 14px 36px color-mix(in srgb,var(--nc) 30%,transparent);background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--nc) 22%,#07090d),#07090d 65%)}
+.so-org .so-nc .nm{gap:10px;color:#fff}
+.so-org .so-nc .nm em,.so-org .so-nc .er em{color:#9aa1ad}
+.so-org .so-nc .er{color:#fff}
+.so-org .so-nc .dl.up{color:#3ddc84}.so-org .so-nc .dl.dn{color:#ff6b6b}
+.so-org .so-spk path{stroke:var(--nc);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--nc) 60%,transparent))}
+.so-leadbox.so-dk{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;gap:28px;padding:26px 28px}
+.so-leadbox.so-dk>.so-orgl p,.so-leadbox.so-dk>p{margin:6px 0 0;font:500 21px/1.42 var(--display);letter-spacing:-.015em;color:#fff}
+.so-orgl{display:flex;align-items:center;gap:22px;min-width:0}
+.so-orb{position:relative;flex:none;width:124px;height:124px;display:grid;place-items:center}
+.so-orb .rg{position:absolute;inset:0;border-radius:50%;border:1px dashed color-mix(in srgb,var(--nc) 55%,transparent);animation:soorb 24s linear infinite}
+.so-orb .rg::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--nc);box-shadow:0 0 12px var(--nc)}
+@keyframes soorb{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.so-orb .rg,.so-gg .val{animation:none}}
+.so-leadbox.so-dk .so-figs{border-left:0;gap:10px}
+.so-leadbox.so-dk .so-figs>div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.so-leadbox.so-dk .so-figs>div+div{border-left:1px solid rgba(255,255,255,.08)}
+.so-leadbox.so-dk .so-figs b{color:#fff}
+.so-leadbox.so-dk .so-figs em.up{color:#3ddc84}.so-leadbox.so-dk .so-figs em.dn{color:#ff6b6b}
+.so-org .so-card{--panel:#0c0f15;--line:rgba(255,255,255,.08);--fg:#eef0f4;--muted:#9aa1ad;--inner:rgba(255,255,255,.07);--faint:rgba(255,255,255,.28);--bad:#ff6b6b;color:var(--fg);background:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/26px 100%,#07090d;border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:0 14px 36px rgba(0,0,0,.14)}
+.so-org .so-card h3{color:#fff}
+.so-org .so-cap,.so-org .so-card .so-mm{color:var(--muted)}
+.so-org .so-hbr .b{height:10px;border-radius:6px}
+.so-org .so-hbr .b i{background:rgba(255,255,255,.26);border-radius:6px}
+.so-org .so-hbr.top .b i{background:var(--nc);box-shadow:0 0 12px color-mix(in srgb,var(--nc) 60%,transparent)}
+.so-org .so-hbr .b u{border-left-color:rgba(255,255,255,.6)}
+.so-org .so-hg .c{background:color-mix(in srgb,var(--nc) var(--t),rgba(255,255,255,.04));color:#fff}
+.so-org .so-hg .c.dk{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.so-org .so-hg .c.best{box-shadow:0 0 0 2px #fff,0 0 16px var(--nc)}
+.so-org .so-recs li::before{color:var(--nc)}
+.so-org .so-prv b{color:#fff}.so-org .so-prv b.lo{color:#ff6b6b}
+.so-org .so-line circle{stroke:#07090d}
+.so-org .so-line .ln{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--nc) 60%,transparent))}
+.so-org .so-line .ar{opacity:.16}
+@media (max-width:980px){.so-leadbox.so-dk{grid-template-columns:minmax(0,1fr)!important}.so-orb{width:96px;height:96px}.so-chip.xl{width:64px;height:64px}}
 `;
 if(!document.getElementById("so-css")){const st=document.createElement("style");st.id="so-css";st.textContent=css;document.head.appendChild(st)}
 /* estrategia por producto: selector de línea o producto (ver plan.js) */

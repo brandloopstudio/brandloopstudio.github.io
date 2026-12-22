@@ -196,6 +196,29 @@ const NETS=["Instagram","Facebook","LinkedIn","TikTok","X","YouTube","Prensa","S
 const netLogo=(n,s=30)=>{const d=(typeof DX_NET!=="undefined"&&(DX_NET[n]||DX_NET.Prensa))||null;return `<span class="mk-lg" style="width:${s}px;height:${s}px" role="img" aria-label="${esc(n)}" ${tip(`<b>${esc(n)}</b>`)}>${d?d.s:esc(n)}</span>`};
 const NK={ig:"Instagram",fb:"Facebook",li:"LinkedIn",tt:"TikTok",yt:"YouTube"};
 
+/* ---------- logos y sitios de la competencia ----------
+   Logo: k.logo (lo guarda la investigación o se sube a mano) → BL_COMP_LOGOS[id o dominio] → ícono del sitio → iniciales.
+   Enlace: si la dirección es del propio competidor dice «Visitar sitio»; si es una nota o un directorio, «Ver fuente». */
+const domOf=u=>{try{return new URL(String(u||"")).hostname.replace(/^www\./,"").toLowerCase()}catch(e){return ""}};
+const STOPW=new Set(["software","grupo","inmobiliario","inmobiliaria","para","partners","guatemala","business","consulting","real","estate","system","sistema"]);
+const nTok=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOPW.has(w));
+function compSite(k){const u=String(k.site||k.url||"").trim(),d=domOf(u);if(!d)return {url:"",own:false,d:""};
+  const parts=d.split("."),base=(parts.length>2&&parts[0].length<4?parts.slice(1,-1):parts.slice(0,-1)).join("").replace(/[^a-z0-9]/g,"");
+  const toks=[...nTok(k.name),...nTok(k.short)];const own=!!k.site||toks.some(t=>base.includes(t)||(base.length>=4&&t.includes(base)));return {url:u,own,d}}
+/* un logo puede venir como texto (la dirección de la imagen) o como {src, tone:"white"} cuando solo existe la versión blanca */
+const compLogoOf=k=>{const L=window.BL_COMP_LOGOS||{};const v=k.logo||L[k.id]||L[domOf(compSite(k).url)]||"";return typeof v==="string"?{src:v,tone:k.logoTone||""}:{src:v.src||"",tone:v.tone||""}};
+const compLogoSrc=k=>compLogoOf(k).src;
+function compLogo(k,s,n){s=s||32;const nm=n||k.short||short(k.name||""),r=Math.round(s*.24),fs=Math.round(s*.4),lg=compLogoOf(k),src=lg.src;
+  const box=(cls,inner,extra)=>`<span class="cl-lg ${cls}" style="width:${s}px;height:${s}px;border-radius:${r}px;font-size:${fs}px" ${extra||""}>${inner}</span>`;
+  /* logo completo (palabra + símbolo): misma altura, ancho libre hasta 3 veces la altura */
+  if(src)return `<span class="cl-lg wide ${lg.tone==="white"?"wh":""}" style="height:${s}px;max-width:${s*3.2}px;border-radius:${r}px" title="${esc(nm)}"><img src="${esc(src)}" alt="${esc(nm)}" loading="lazy"></span>`;
+  const st=compSite(k);
+  if(st.own&&!window.BL_NO_REMOTE_LOGO)return box("img",`<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(st.d)}&amp;sz=128" alt="" loading="lazy" onerror="var p=this.parentNode;p.className='cl-lg ini';p.textContent=p.getAttribute('data-i')">`,`data-i="${ini(nm)}"`);
+  return box("ini",ini(nm))}
+function compLink(k,lbl){const st=compSite(k);if(!st.url)return "";
+  return `<a class="cl-link" href="${esc(st.url)}" target="_blank" rel="noopener" title="${esc(st.d)}">${st.own?esc(lbl||"Visitar sitio"):"Ver fuente"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`}
+try{Object.assign(window,{compLogo,compLink,compSite,compLogoSrc})}catch(e){}
+
 /* =====================================================================
    TENDENCIAS DEL MERCADO
    ===================================================================== */
@@ -250,7 +273,13 @@ viewTrends=function(c){if(S.trendTab==="social")return _oTrends(c);
    ===================================================================== */
 const _oComp=viewComp;
 const THR={alta:["Amenaza alta","var(--bad)",3],media:["Amenaza media","var(--warn)",2],baja:["Amenaza baja","var(--muted)",1],vigilar:["Vigilar","var(--info)",1]};
-function rivals(c){return S.comps.filter(k=>inCtry(c,k)).map((k,i)=>({k,n:short(k.name),col:COL(i),mk:k.mk||null,th:THR[k.threat]||THR.baja}))}
+function mapKey(){const mp=((S.compSum||{}).maps||[])[0];return mp&&mp.key}
+function rivals(c){const kk=mapKey();return S.comps.filter(k=>inCtry(c,k)).map((k,i)=>{let mk=k.mk||null;const p=kk&&k[kk];
+  if(p&&(!mk||!mk.pos))mk={...(mk||{}),pos:[+p.x,+p.y]};
+  if(mk&&mk.price==null&&(k.priceLabel||k.pricing))mk={...mk,price:k.priceLabel||k.pricing};
+  if(!mk&&(k.priceLabel||k.pricing))mk={price:k.priceLabel||k.pricing};
+  if(mk&&!mk.str&&k.strengths)mk={...mk,str:k.strengths,weak:k.weaknesses,beat:k.opportunity};
+  return {k,n:k.short||short(k.name),col:COL(i),mk,th:THR[k.threat]||THR.baja}})}
 function compMapMk(c,R,on,self,ax){const W=600,H=430,pl=50,pr=20,pt=20,pb=50,iw=W-pl-pr,ih=H-pt-pb,X=v=>pl+v/10*iw,Y=v=>pt+(1-v/10)*ih;
   const grid=[0,2.5,5,7.5,10].map(v=>`<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="${pt}" y2="${pt+ih}"/><line class="gl" x1="${pl}" x2="${pl+iw}" y1="${Y(v)}" y2="${Y(v)}"/>`).join("");
   const pts=R.filter(r=>r.mk&&r.mk.pos).map(r=>({id:r.k.id,n:r.n,x:r.mk.pos[0],y:r.mk.pos[1],col:r.col,me:false,t:r.th[0]}));if(self&&self.pos)pts.push({id:"__me",n:c.name,x:self.pos[0],y:self.pos[1],col:"var(--bc)",me:true});
@@ -267,14 +296,14 @@ function compMapMk(c,R,on,self,ax){const W=600,H=430,pl=50,pr=20,pt=20,pb=50,iw=
    <text x="${pl}" y="${H-28}">${esc(ax.xl[0])}</text><text x="${pl+iw}" y="${H-28}" text-anchor="end">${esc(ax.xl[1])}</text><text x="${pl+iw/2}" y="${H-6}" text-anchor="middle" class="tl">${esc(ax.x)} →</text>
    <text transform="translate(16 ${pt+ih}) rotate(-90)">${esc(ax.yl[0])}</text><text transform="translate(16 ${pt}) rotate(-90)" text-anchor="end">${esc(ax.yl[1])}</text><text transform="translate(34 ${pt+ih/2}) rotate(-90)" text-anchor="middle" class="tl">${esc(ax.y)} →</text>${g}</svg>`}
 function rivDetail(r,c){if(!r)return "";const m=r.mk||{},nc=(m.countries||[]).length;
-  return `<article class="panel mk-det mk-fade" style="--rc:${r.col}"><div class="mk-row" style="gap:12px;flex-wrap:nowrap"><span class="mk-av" style="width:46px;height:46px;font-size:20px;border-radius:14px">${ini(r.n)}</span><div style="flex:1;min-width:0"><h3 class="mk-h3" style="margin:0 0 4px">${esc(r.n)}</h3><span class="mk-tag" style="--tc:${r.th[1]}"><i></i>${r.th[0]}</span></div></div>
+  return `<article class="panel mk-det mk-fade" style="--rc:${r.col}"><div class="mk-row" style="gap:12px;flex-wrap:nowrap">${compLogo(r.k,48,r.n)}<div style="flex:1;min-width:0"><h3 class="mk-h3" style="margin:0 0 4px">${esc(r.n)}</h3><div class="mk-row" style="gap:10px"><span class="mk-tag" style="--tc:${r.th[1]}"><i></i>${r.th[0]}</span>${compLink(r.k)}</div></div></div>
    <div class="mk-meters" style="grid-template-columns:1fr 1fr"><div class="mk-m"><span>Precio de entrada</span><b style="font-size:17px;margin-bottom:0">${esc(m.price||r.k.pricing||"Sin dato")}</b></div><div class="mk-m"><span>Compite en</span><b style="font-size:17px;margin-bottom:0">${nc?nc+(nc===1?" país":" países"):"—"}</b></div></div>
    <div class="mk-sw"><div class="g"><h4>En qué es fuerte</h4><ul>${(m.str||r.k.does||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div class="r"><h4>Dónde falla</h4><ul>${(m.weak||r.k.doesnt||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
    ${m.beat||r.k.opportunity?`<div class="mk-box do" style="--bc:var(--accent)"><b>Cómo le gana ${esc(c.name)}</b>${esc(m.beat||r.k.opportunity)}</div>`:""}
    <div class="mk-row"><button class="btn sm" data-act="ask" data-q="${esc("Frente a "+r.n+", ¿cómo se diferencia "+c.name+"? Propón 3 mensajes y 2 ideas de contenido.")}">Ideas para diferenciarme</button><button class="btn sm ghost" data-act="compTab" data-v="cards">Ver ficha completa</button></div></article>`}
-function netMatrix(c,R,self){const rows=[...(self&&self.nets?[{n:c.name,me:true,col:"var(--bc)",nets:self.nets}]:[]),...R.filter(r=>r.mk&&r.mk.nets).map(r=>({n:r.n,col:r.col,nets:r.mk.nets}))];if(rows.length<2)return "";
+function netMatrix(c,R,self){const rows=[...(self&&self.nets?[{n:c.name,me:true,col:"var(--bc)",nets:self.nets}]:[]),...R.filter(r=>r.mk&&r.mk.nets).map(r=>({k:r.k,n:r.n,col:r.col,nets:r.mk.nets}))];if(rows.length<2)return "";
   const ks=Object.keys(NK).filter(k=>rows.some(r=>+r.nets[k]>0)),mx={};ks.forEach(k=>mx[k]=Math.max(...rows.map(r=>+r.nets[k]||0)));const all=Math.max(1,...ks.map(k=>mx[k]));
-  return `<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${ks.map(k=>`<th>${netLogo(NK[k],30)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.me?"mk-me":""}"><td><span class="nm"><span class="mk-av" style="--rc:${r.col};width:28px;height:28px;font-size:13px;border-radius:9px">${ini(r.n)}</span>${esc(r.n)}${r.me?"<em>Tú</em>":""}</span></td>${ks.map(k=>{const v=+r.nets[k]||0,sz=v?12+Math.sqrt(v/all)*34:0;return `<td>${v?`<span class="mk-cell" style="--cc:color-mix(in srgb,${r.col} 28%,transparent)" ${tip(`<b>${esc(r.n)} en ${NK[k]}</b>${v.toLocaleString("es")} seguidores`)}><i style="width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px"></i><b>${fmtK(v)}</b>${v===mx[k]?`<span class="mk-crown" aria-label="Gana en ${NK[k]}">1</span>`:""}</span>`:`<span class="hint">—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`}
+  return `<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${ks.map(k=>`<th>${netLogo(NK[k],30)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.me?"mk-me":""}"><td><span class="nm">${r.k?compLogo(r.k,28,r.n):`<span class="mk-av" style="--rc:${r.col};width:28px;height:28px;font-size:13px;border-radius:9px">${ini(r.n)}</span>`}${esc(r.n)}${r.me?"<em>Tú</em>":""}</span></td>${ks.map(k=>{const v=+r.nets[k]||0,sz=v?12+Math.sqrt(v/all)*34:0;return `<td>${v?`<span class="mk-cell" style="--cc:color-mix(in srgb,${r.col} 28%,transparent)" ${tip(`<b>${esc(r.n)} en ${NK[k]}</b>${v.toLocaleString("es")} seguidores`)}><i style="width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px"></i><b>${fmtK(v)}</b>${v===mx[k]?`<span class="mk-crown" aria-label="Gana en ${NK[k]}">1</span>`:""}</span>`:`<span class="hint">—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`}
 function priceLadder(c,R){const sp=(S.compSum&&S.compSum.self)||{},lbl=String(sp.priceLabel||""),selfN=/defin/i.test(lbl)?null:(lbl.match(/[\d.,]+/)||[])[0];
   const P=R.filter(r=>r.mk&&r.mk.priceN!=null).map(r=>({n:r.n,v:+r.mk.priceN,l:r.mk.price,col:r.col}));if(P.length<2)return "";
   if(selfN)P.push({n:c.name,v:+selfN.replace(/,/g,""),l:lbl,col:"var(--bc)",me:true});
@@ -285,33 +314,119 @@ function priceLadder(c,R){const sp=(S.compSum&&S.compSum.self)||{},lbl=String(sp
 function ctryMatrix(c,R,self){const mine=(self&&self.countries)||ctryList(c),exp=(self&&self.explore)||c.explore||[];const others=[...new Set(R.flatMap(r=>(r.mk&&r.mk.countries)||[]))];
   const cols=[...new Set([...mine,...exp,...others])].slice(0,8);if(cols.length<2||!R.some(r=>r.mk&&r.mk.countries))return "";
   const ab={"Estados Unidos":"EE. UU."};
-  const row=(n,col,list,me)=>`<div class="r ${me?"mk-me":""}" style="--rc:${col}"><span class="n"><span class="mk-av" style="--rc:${col};width:24px;height:24px;font-size:12px;border-radius:8px">${ini(n)}</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(n)}</span></span>${cols.map(k=>me?(mine.includes(k)?`<i class="d" ${tip(`<b>${esc(c.name)}</b>Ya está en ${esc(k)}`)}></i>`:exp.includes(k)?`<i class="d x" ${tip(`<b>${esc(c.name)}</b>Explorando ${esc(k)}`)}></i>`:`<i class="d o"></i>`):(list.includes(k)?`<i class="d" ${tip(`<b>${esc(n)}</b>Compite en ${esc(k)}`)}></i>`:`<i class="d o"></i>`)).join("")}</div>`;
-  return `<div class="mk-ctry" style="--n:${cols.length}"><div class="r h"><span></span>${cols.map(k=>`<span title="${esc(k)}">${esc(ab[k]||k)}</span>`).join("")}</div>${row(c.name,"var(--bc)",mine,true)}${R.filter(r=>r.mk&&r.mk.countries).map(r=>row(r.n,r.col,r.mk.countries,false)).join("")}</div>
+  const row=(n,col,list,me,k)=>`<div class="r ${me?"mk-me":""}" style="--rc:${col}"><span class="n">${k?compLogo(k,24,n):`<span class="mk-av" style="--rc:${col};width:24px;height:24px;font-size:12px;border-radius:8px">${ini(n)}</span>`}<span style="overflow:hidden;text-overflow:ellipsis">${esc(n)}</span></span>${cols.map(k=>me?(mine.includes(k)?`<i class="d" ${tip(`<b>${esc(c.name)}</b>Ya está en ${esc(k)}`)}></i>`:exp.includes(k)?`<i class="d x" ${tip(`<b>${esc(c.name)}</b>Explorando ${esc(k)}`)}></i>`:`<i class="d o"></i>`):(list.includes(k)?`<i class="d" ${tip(`<b>${esc(n)}</b>Compite en ${esc(k)}`)}></i>`:`<i class="d o"></i>`)).join("")}</div>`;
+  return `<div class="mk-ctry" style="--n:${cols.length}"><div class="r h"><span></span>${cols.map(k=>`<span title="${esc(k)}">${esc(ab[k]||k)}</span>`).join("")}</div>${row(c.name,"var(--bc)",mine,true)}${R.filter(r=>r.mk&&r.mk.countries).map(r=>row(r.n,r.col,r.mk.countries,false,r.k)).join("")}</div>
    <div class="mk-legs"><span><i style="background:var(--muted);border-radius:50%"></i>Tiene presencia</span>${exp.length?`<span><i style="border:2px dashed var(--bc);border-radius:50%;background:none"></i>${esc(c.name)} lo está explorando</span>`:""}</div>`}
-function compSumMk(c){const m=S.compSum||{},R=rivals(c),self=m.mkSelf||null,ax=m.mkAxes||{x:"Precio",xl:["Económico","Premium"],y:"Valor que entrega",yl:["Básico","Completo"]};
+function compSumMk(c){const m=S.compSum||{},R=rivals(c),mp0=(m.maps||[])[0],sp0=mp0&&m.self&&m.self[mp0.key],self=m.mkSelf||(sp0?{pos:[+sp0.x,+sp0.y]}:null),ax=m.mkAxes||(mp0?{x:mp0.x,xl:mp0.xl,y:mp0.y,yl:mp0.yl}:{x:"Precio",xl:["Económico","Premium"],y:"Valor que entrega",yl:["Básico","Completo"]});
   if(!R.length)return emptyBox("Aún no hay competidores mapeados","La investigación semanal los agrega aquí, o puedes sumar uno a mano.");
   const on=R.find(r=>r.k.id===S.mkRiv)||R.slice().sort((a,b)=>b.th[2]-a.th[2])[0];
   const hiL=R.filter(r=>r.k.threat==="alta"),cheap=R.filter(r=>r.mk&&r.mk.priceN>0).sort((a,b)=>a.mk.priceN-b.mk.priceN)[0];
   let lose=null;if(self&&self.nets){lose=Object.keys(NK).filter(k=>+self.nets[k]>0).map(k=>{const best=Math.max(0,...R.map(r=>+(r.mk&&r.mk.nets&&r.mk.nets[k])||0));return [k,best/Math.max(1,+self.nets[k]||0)]}).sort((a,b)=>b[1]-a[1])[0]}
   const hl=m.verdict||`${c.name} compite con ${R.length} marcas; ${hiL.length} son una amenaza alta.`;
   const extra=(m.eco||[]).length||(m.points||[]).length;const nm=netMatrix(c,R,self),pl=priceLadder(c,R),cm=ctryMatrix(c,R,self);
-  return `<div class="mk">${lead("La conclusión",hl,m.verdictSub||"",[[hiL.length,"Con amenaza alta",hiL.map(r=>r.n).join(", ")],...(cheap?[[esc(cheap.mk.price.replace(/^Desde /,"").split(" ·")[0]),"El más barato",cheap.n]]:[]),...(lose?[[netLogo(NK[lose[0]],32),"Donde más te ganan",NK[lose[0]]+", en seguidores"]]:[])])}
-   <div class="mk-riv">${R.map(r=>`<button class="mk-rv ${on&&on.k.id===r.k.id?"on":""}" style="--rc:${r.col};--thc:${r.th[1]}" ${sel("mkRiv",r.k.id)}><span class="hd"><span class="mk-av">${ini(r.n)}</span><b>${esc(r.n)}</b></span><span class="mk-th" aria-label="${r.th[0]}">${[1,2,3].map(i=>`<i class="${i<=r.th[2]?"on":""}"></i>`).join("")}</span><span class="p">${r.th[0]}${r.mk&&r.mk.price?" · "+esc(r.mk.price.split(" ·")[0]):""}</span></button>`).join("")}</div>
-   <div class="mk-g2">${panel("Mapa de posicionamiento","Dónde está cada marca en la mente del cliente. Toca un punto para ver a ese competidor.",compMapMk(c,R,on&&on.k.id,self,ax))}${rivDetail(on,c)}</div>
-   ${nm?panel("Quién gana en cada red","Seguidores de cada marca por red. La corona marca al que más tiene en cada una.",nm):""}
-   ${pl||cm?`<div class="mk-g2 eq">${pl?panel("Precios de entrada","Lo que cuesta empezar con cada uno, por mes.",pl):""}${cm?panel("Dónde compite cada uno","Países donde cada marca tiene presencia.",cm):""}</div>`:""}
-   ${(m.win||[]).length||(m.threats||[]).length||(m.actions||[]).length?`<section class="mk-g3">${[["Dónde puedes ganar",m.win,"var(--ok)"],["Cuidado con",m.threats,"var(--bad)"],["Qué hacer ahora",m.actions,"var(--accent)"]].filter(x=>(x[1]||[]).length).map(([h,l,col])=>`<article class="panel" style="border-top:4px solid ${col}"><h2 style="font-size:17px;margin:0">${h}</h2><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.45">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></article>`).join("")}</section>`:""}
+  /* Lu, 22 dic: «el resumen se ve desordenado, demasiada información». Ahora: tablero arriba con la conclusión y qué hacer,
+     luego el mapa con la ficha del competidor elegido, y los números (redes, precios, países) en un solo bloque con pestañas. */
+  const thrP=R.length?hiL.length/R.length:0;
+  const acts=(m.actions||[]).slice(0,3),win=(m.win||[]).slice(0,3),thr=(m.threats||[]).slice(0,3);
+  const hero=tbHero({hue:"#ff7a1a",kicker:`Competencia · ${esc(ctryName(c))}`,title:esc(cut(hl,150)),
+    left:tbRing(thrP,`${hiL.length}`,`de ${R.length} ${R.length===1?"competidor es":"competidores son"}<br>amenaza alta`,"#ff6b6b")+tbPts([
+      hiL.length?`Amenaza alta: <b>${esc(hiL.map(r=>r.n).join(", "))}</b>`:"Ningún competidor es amenaza alta",
+      cheap?`El más barato: <b>${esc(cheap.n)}</b>, ${esc(cheap.mk.price.replace(/^Desde /,"").split(" ·")[0])}`:"",
+      lose?`Donde más te ganan: <b>${esc(NK[lose[0]])}</b>, en seguidores`:""]),
+    right:acts.length?`<span class="dsh-cap">Qué hacer ahora</span><ol class="dsh-top">${acts.map((x,i)=>`<li><span class="dsh-tag" style="--ic:#ff7a1a">${i+1}</span><span>${esc(cut(x,170))}</span></li>`).join("")}</ol>`:
+      `<span class="dsh-cap">Tus competidores</span><ol class="dsh-top">${R.slice(0,5).map(r=>`<li><span class="dsh-tag" style="--ic:${r.th[1]}">${esc(r.th[0])}</span><span>${esc(r.n)}</span></li>`).join("")}</ol>`});
+  const nt=[["nets","Quién gana en cada red","Seguidores de cada marca por red. La corona marca al que más tiene.",nm],["price","Precios de entrada","Lo que cuesta empezar con cada uno, por mes.",pl],["ctry","Dónde compite cada uno","Países donde cada marca tiene presencia.",cm]].filter(x=>x[3]);
+  const ntOn=nt.find(x=>x[0]===S.mkNum)||nt[0];
+  const nums=nt.length?`<article class="panel mk-num"><div class="ph"><div class="t"><h2>${esc(ntOn[1])}</h2><span class="s">${esc(ntOn[2])}</span></div>${nt.length>1?`<div class="mk-tabs sm" role="tablist" aria-label="Números de la competencia">${nt.map(x=>`<button role="tab" ${sel("mkNum",x[0])} aria-selected="${x[0]===ntOn[0]}">${x[0]==="nets"?"Redes":x[0]==="price"?"Precios":"Países"}</button>`).join("")}</div>`:""}</div>${ntOn[3]}</article>`:"";
+  const wt=[["Dónde puedes ganar",win,"var(--ok)"],["Cuidado con",thr,"var(--bad)"]].filter(x=>x[1].length);
+  return `<div class="mk mk-sum">${hero}
+   <section class="mk-blk"><div class="mk-bh"><h2>Dónde está cada uno</h2><p>Toca una marca o un punto del mapa para ver su ficha.</p></div>
+   <div class="mk-riv">${R.map(r=>`<button class="mk-rv ${on&&on.k.id===r.k.id?"on":""}" style="--rc:${r.col};--thc:${r.th[1]}" ${sel("mkRiv",r.k.id)}><span class="hd">${compLogo(r.k,30,r.n)}<b>${esc(r.n)}</b></span><span class="mk-th" aria-label="${r.th[0]}">${[1,2,3].map(i=>`<i class="${i<=r.th[2]?"on":""}"></i>`).join("")}</span><span class="p">${r.th[0]}</span></button>`).join("")}</div>
+   <div class="mk-g2">${panel("Mapa de posicionamiento","",compMapMk(c,R,on&&on.k.id,self,ax))}${rivDetail(on,c)}</div></section>
+   ${nums?`<section class="mk-blk"><div class="mk-bh"><h2>Los números</h2><p>Redes, precios y países, uno a la vez.</p></div>${nums}</section>`:""}
+   ${wt.length?`<section class="mk-blk"><div class="mk-bh"><h2>Oportunidades y riesgos</h2></div><div class="mk-g2 eq">${wt.map(([h,l,col])=>`<article class="panel mk-wt" style="--wc:${col}"><h3>${h}</h3><ul>${l.map(x=>`<li>${esc(cut(x,180))}</li>`).join("")}</ul></article>`).join("")}</div></section>`:""}
    ${extra?`<details class="mk-more"><summary>Más detalle: diagnóstico por frente y marcador de diferenciadores</summary><div class="mk">${typeof ecoPanel==="function"?ecoPanel(m,c):""}${typeof compPointsPanel==="function"?compPointsPanel(m,c):""}</div></details>`:""}</div>`}
 viewComp=function(c){
-  const t=S.compTab||"sum";const up=S.comps.length?Math.max(...S.comps.map(k=>k.updatedAt||0)):0;
-  const tabs=`<div class="mk-tabs" role="tablist" aria-label="Secciones de competencia">${[["sum","Resumen"],["map","Posicionamiento"],["bench","Quién ofrece qué"],["ads","Anuncios"],["cards","Fichas"],["inv","Investigar"]].map(([k,l])=>`<button role="tab" data-act="compTab" data-v="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>`;
+  const t=(S.compTab&&S.compTab!=="inv")?S.compTab:"sum";const up=S.comps.length?Math.max(...S.comps.map(k=>k.updatedAt||0)):0;
+  const tabs=`<div class="mk-tabs" role="tablist" aria-label="Secciones de competencia">${[["sum","Resumen"],["map","Posicionamiento"],["bench","Quién ofrece qué"],["ads","Anuncios"],["cards","Fichas"]].map(([k,l])=>`<button role="tab" data-act="compTab" data-v="${k}" aria-selected="${t===k}">${l}</button>`).join("")}</div>`;
   const head=`<section class="greet"><div class="hello"><h1>Competencia</h1><p class="sub">Quién compite con ${esc(c.name)} en ${esc(ctryName(c))}, en qué te gana y dónde está tu oportunidad${up?" · actualizado el "+esc(fmtTs(up)):""}.</p></div>
    ${S.comps.length?`<div class="kpi"><span class="lbl">Competidores</span><span class="num">${S.comps.filter(k=>inCtry(c,k)).length}</span></div>`:""}
-   ${S.canWrite?`<button class="btn ink lg" data-act="toggleComp">${ic("plus")} Agregar competidor</button>`:""}</section>
-   ${S.showNewComp?compForm():""}${nightCompPanel(c)}${tabs}`;
-  if(t==="cards"){const h=_oComp(c),ot=compTabs(),i=h.indexOf(ot);return i<0?h:head+h.slice(i+ot.length)}
-  const body=t==="sum"?compSumMk(c):t==="ads"?compAppBar()+compAdsView(S.compSum||{},c):t==="map"?compMapView(S.compSum||{},c):t==="bench"?compAppBar()+benchPpx(c)+compBenchView(S.compSum||{},c):t==="inv"?researchView(c):"";
+   <div class="row">${S.canWrite?`<button class="btn lg" data-act="compRes" aria-expanded="${!!S.compRes}">${ic("spark")} ${S.compRes?"Cerrar investigación":"Actualizar investigación"}</button><button class="btn ink lg" data-act="toggleComp">${ic("plus")} Agregar competidor</button>`:""}</div></section>
+   ${S.showNewComp?compForm():""}${S.compRes?`<div class="cl-res mk-fade">${researchView(c)}</div>`:""}${nightCompPanel(c)}${tabs}`;
+  const body=t==="sum"?compSumMk(c):t==="ads"?compAppBar()+compAdsView(S.compSum||{},c):t==="map"?compMapView(S.compSum||{},c):t==="bench"?compAppBar()+benchPpx(c)+compBenchView(S.compSum||{},c):t==="cards"?compCardsMk(c):"";
   return head+body};
+A.compRes=()=>{S.compRes=!S.compRes;render();if(S.compRes)setTimeout(()=>document.querySelector(".cl-res")?.scrollIntoView({behavior:"smooth",block:"start"}),40)};
+
+/* ---------- Fichas: una tarjeta por competidor, con lo que sirve para decidir ---------- */
+const THO={alta:0,media:1,vigilar:2,baja:3};
+function compCardsMk(c){
+  const typ=k=>/indirect/i.test(k.type||"")?"indirecta":/direct/i.test(k.type||"")?"directa":"";const ft=S.compType||"all";
+  const all=S.comps.filter(k=>inCtry(c,k));const cnt=x=>all.filter(k=>typ(k)===x).length;
+  const L=all.filter(k=>(ft==="all"||typ(k)===ft)&&(!S.compApp||(k.apps||[]).includes(S.compApp))).sort((a,b)=>((THO[a.threat]??4)-(THO[b.threat]??4))||((typ(a)==="directa"?0:1)-(typ(b)==="directa"?0:1))||((a.order||0)-(b.order||0)));
+  if(!all.length)return emptyBox("Aún no hay competidores mapeados","Toca «Actualizar investigación» o agrega uno a mano.");
+  const li=a=>(a||[]).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join("");
+  const card=k=>{const th=k.threat&&THR[k.threat],n=k.short||short(k.name),str=k.strengths||k.does||[],wk=k.weaknesses||k.doesnt||[];
+    const facts=[["A quién le vende",k.target],["Precio",k.priceLabel||k.pricing],["En "+ctryName(c),k.guatemala&&String(k.guatemala).split(/[:;]/)[0]]].filter(x=>x[1]);
+    return `<article class="panel cl-card" style="--thc:${th?th[1]:"var(--line)"}">
+     <header class="cl-ch">${compLogo(k,52,n)}<div class="cl-cn"><h3>${esc(n)}</h3>${k.tagline?`<p>${esc(cut(k.tagline,90))}</p>`:""}<div class="cl-cm">${typ(k)?`<span class="cl-ty">${typ(k)==="directa"?"Directa":"Indirecta"}</span>`:""}${compLink(k)}</div></div>
+      ${th?`<div class="cl-th3" title="${esc(k.threatWhy||"")}"><span class="mk-th">${[1,2,3].map(i=>`<i class="${i<=th[2]?"on":""}"></i>`).join("")}</span><small>${th[0]}</small></div>`:""}
+</header>
+     ${facts.length?`<dl class="cl-facts">${facts.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(cut(b,80))}</dd></div>`).join("")}</dl>`:""}
+     <div class="cl-sw"><div class="g"><h4>En qué es fuerte</h4><ul>${li(str)}</ul></div><div class="r"><h4>Dónde falla</h4><ul>${li(wk)}</ul></div></div>
+     ${(k.apps||[]).length?`<div class="cl-apps">${k.apps.map(a=>`<button class="chip" data-act="compApp" data-v="${esc(a)}" aria-pressed="${S.compApp===a}">${esc(a)}</button>`).join("")}</div>`:""}
+     ${k.opportunity?`<div class="cl-win"><b>Cómo le gana ${esc(c.name)}</b><span>${esc(k.opportunity)}</span></div>`:""}
+     <footer class="cl-ft">${k.threatWhy?`<details class="cl-more"><summary>Por qué es ${esc(th?th[0].toLowerCase():"competencia")}</summary><p>${esc(k.threatWhy)}</p></details>`:"<span></span>"}
+      ${S.canWrite?(S.confirm===k.id?`<span class="cl-del"><button class="btn sm" style="color:var(--bad)" data-act="delComp" data-id="${esc(k.id)}">Eliminar</button><button class="btn ghost sm" data-act="cancelDel">No</button></span>`:`<button class="cl-rm" data-act="askDel" data-id="${esc(k.id)}">Quitar</button>`):""}</footer>
+    </article>`};
+  return `<div class="cl-bar"><div class="filters" role="group" aria-label="Tipo de competencia">${[["all","Todas",all.length],["directa","Directa",cnt("directa")],["indirecta","Indirecta",cnt("indirecta")]].map(([v,l,n])=>`<button data-act="compType" data-v="${v}" aria-pressed="${ft===v}">${l} · ${n}</button>`).join("")}</div>
+   <p class="hint"><b>Directa:</b> ofrece lo mismo al mismo cliente. <b>Indirecta:</b> otra forma de resolver la misma necesidad. Ordenadas de mayor a menor amenaza.</p></div>
+   ${compAppBar()}<div class="cl-grid">${L.map(card).join("")}</div>`}
+
+document.head.insertAdjacentHTML("beforeend",`<style id="mk-sum-css">
+.mk-sum{gap:30px}
+.mk-blk{display:flex;flex-direction:column;gap:14px}
+.mk-bh h2{margin:0;font:700 21px/1.2 var(--display);letter-spacing:-.01em}.mk-bh p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.mk-tabs.sm{margin:0}.mk-tabs.sm button{font-size:13px;padding:6px 12px}
+.mk-wt{border-top:4px solid var(--wc);display:flex;flex-direction:column;gap:12px}.mk-wt h3{margin:0;font:700 17px var(--display)}
+.mk-wt ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px;font-size:14.5px;line-height:1.5}
+.mk-num .ph{align-items:flex-start;flex-wrap:wrap;gap:12px}
+</style>`);
+document.head.insertAdjacentHTML("beforeend",`<style id="cl-css">
+.cl-lg{display:inline-grid;place-items:center;flex:none;overflow:hidden;vertical-align:middle}
+.cl-lg.img img{width:100%;height:100%;object-fit:contain;display:block}
+.cl-lg.wide{width:auto;padding:0}.cl-lg.wide img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
+.cl-lg.wide.wh{background:none;padding:2px 0}.cl-lg.wide.wh img{filter:brightness(0)}:root[data-theme="dark"] .cl-lg.wide.wh img{filter:none}
+:root[data-theme=dark] .cl-lg.wide:not(.wh){background:none;padding:2px 0}
+.cl-lg.ini{background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);font-family:var(--display);font-weight:700}
+:root[data-theme=dark] .cl-lg.img:not(.wide){background:none;padding:4%}
+.cl-link{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none;white-space:nowrap}
+.cl-link:hover{text-decoration:underline}.cl-link svg{width:13px;height:13px}
+.cl-hd{display:flex;align-items:center;gap:12px;min-width:0}.cl-hd>div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cl-th{display:inline-flex;align-items:center;gap:8px}
+.pm-lgb{fill:#fff}
+.cl-res{margin-bottom:6px}
+.cl-bar{display:flex;flex-direction:column;gap:8px}.cl-bar .hint{margin:0}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
+.cl-card{display:flex;flex-direction:column;gap:14px;padding:20px}
+.cl-ch{display:flex;align-items:flex-start;gap:14px}
+.cl-cn{flex:1;min-width:0}.cl-cn h3{margin:0;font:700 18px/1.2 var(--display)}.cl-cn p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.cl-cm{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.cl-ty{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.cl-th3{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.cl-th3 small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.cl-th3 .mk-th{width:56px}
+.cl-ft{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.cl-del{display:flex;gap:6px}.cl-rm{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:2px 0}.cl-rm:hover{color:var(--bad)}
+.cl-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:0}
+.cl-facts div{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.cl-facts dt{font-size:11.5px;color:var(--muted);margin-bottom:3px}.cl-facts dd{margin:0;font-size:13.5px;font-weight:600;line-height:1.35}
+.cl-sw{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cl-sw h4{margin:0 0 6px;font-size:12.5px}.cl-sw .g h4{color:var(--ok)}.cl-sw .r h4{color:var(--bad)}
+.cl-sw ul{margin:0;padding-left:16px;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:4px}
+.cl-apps{display:flex;flex-wrap:wrap;gap:6px}.cl-apps .chip{font-size:11.5px}
+.cl-win{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:13.5px;line-height:1.45}
+.cl-win b{font-size:12px;color:var(--accent)}
+.cl-more summary{cursor:pointer;font-size:12.5px;color:var(--muted)}.cl-more p{margin:6px 0 0;font-size:13px;line-height:1.45}
+@media(max-width:560px){.cl-sw{grid-template-columns:1fr}}
+</style>`);
 
 /* =====================================================================
    SOCIAL LISTENING: tú frente a tu competencia, red por red
@@ -364,13 +479,19 @@ function iaDonut(M,c){const L=M.brands.filter(b=>b.hits),t=L.reduce((a,b)=>a+b.h
   const arc=(a,b)=>{const p=(x,rr)=>[(cx+rr*Math.sin(x)).toFixed(2),(cy-rr*Math.cos(x)).toFixed(2)],l=b-a>Math.PI?1:0,[x1,y1]=p(a,R),[x2,y2]=p(b,R),[x3,y3]=p(b,r),[x4,y4]=p(a,r);return `M${x1},${y1}A${R},${R} 0 ${l} 1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 ${l} 0 ${x4},${y4}Z`};
   const segs=L.map((b,i)=>{const a=a0,e=a0+b.hits/t*2*Math.PI-.035;a0+=b.hits/t*2*Math.PI;return `<path d="${arc(a,Math.max(a+.01,e))}" fill="${colOf[i]}" ${tip(`<b>${esc(short(b.n))}</b>${Math.round(b.hits/t*100)} % de las menciones en IA`)}/>`}).join("");const me=L.find(b=>b.me);
   return `<div class="mk-donut"><svg viewBox="0 0 160 160" role="img" aria-label="Quién se lleva las recomendaciones de las IA">${segs}<text x="80" y="80" text-anchor="middle" style="font:600 26px var(--display);fill:var(--fg)">${me?Math.round(me.hits/t*100):0}%</text><text x="80" y="99" text-anchor="middle" style="font-size:12.5px;fill:var(--muted)">son tuyas</text></svg><div class="mk-leg">${L.map((b,i)=>`<span><i style="background:${colOf[i]}"></i>${esc(cut(short(b.n),20))}<b>${Math.round(b.hits/t*100)}%</b></span>`).join("")}</div></div>`}
+/* Carga de «Medir en las IA ahora»: la lupa recorre cada IA mientras se le pregunta (la misma de Social listening) */
+function iaLupa(c,prompts,gr){const on=String(gr.label||"").match(/a (.+?) ·/),eng=on?on[1].split(/,\s*/).map(engKey):EKEYS.slice(0,3);
+  const src=[...new Set([...eng,...EKEYS])].filter(k=>ENG[k]).map(k=>({t:ENG[k].n,h:ENG[k].s}));
+  const dec=["Recomendaciones","Comparativas","Rankings","Reseñas","Alternativas","Opiniones","Precios","Mejores marcas","Respuestas","Citas"];
+  const cap=`${gr.label||"Preguntando a las IA"} · ${prompts.length} búsquedas, tres veces cada una. Tarda unos minutos.`;
+  return `<div class="mk-ialupa">${lupaLoader(c,cap,{src,dec,verb:"Preguntando a"})}<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-act="stopGeo">${ic("stop")} Detener</button></div></div>`}
 viewGeo=function(c){
   if(!geoCtry(c))return geoPick(c);
   const prompts=geoP(c),gr=S.geoRun,M=iaModel(c),me=M.brands.find(b=>b.me)||{hits:0,tot:0,by:{}};
   const head=`<section class="greet"><div class="hello"><h1>Visibilidad en IA</h1><p class="sub">Cuando alguien en ${esc(geoCtry(c))} le pregunta a una IA por tu categoría, ¿te recomienda a ti o a tu competencia?</p></div>
    ${me.tot?`<div class="kpi"><span class="lbl">Te recomiendan</span><span class="num">${me.hits}<small>de ${me.tot}</small></span></div>`:""}
    <button class="btn ink lg" data-act="geoClaude" ${S.canWrite&&prompts.length&&!gr.running?"":"disabled"}>${ic("spark")} Medir en las IA ahora</button></section>
-   ${gr.running?`<div class="thinkrow thinking">${loopSvg()} ${esc(gr.label||"Preguntando a las IA")} · ${prompts.length} búsquedas, tres veces cada una. Tarda unos minutos… <button class="btn sm" data-act="stopGeo">${ic("stop")} Detener</button></div>`:""}${gr.error?errLine(gr.error):""}`;
+   ${gr.running?iaLupa(c,prompts,gr):""}${gr.error?errLine(gr.error):""}`;
   const setup=`<details class="mk-more"><summary>Cómo se mide y qué búsquedas se hacen</summary><div class="mk">${nightGeoPanel(c)}
    <article class="panel"><div class="ph"><div class="t"><h2>Búsquedas a medir en ${esc(geoCtry(c))}</h2><span class="s">Las preguntas que haría tu cliente ideal. Una por línea.</span></div>${S.canWrite?`<button class="btn sm" data-act="geoManual">${S.geoManual?"Cerrar":"Registrar otra IA a mano"}</button>`:""}</div>
     ${S.geoManual?geoManualForm(c,prompts):""}
@@ -383,7 +504,7 @@ viewGeo=function(c){
   const cards=`<section class="mk-eng">${eng.map(x=>{const p=rate(x),pv=M.prev[x.e],d=pv!=null?x.h-pv:null;return `<div class="mk-ec mk-fade"><div class="hd">${engLogo(x.e,46)}${ring(p,p>=.6?"var(--ok)":p>=.3?"var(--warn)":"var(--bad)")}</div>
     <div class="big">${x.h?`Te nombra en ${x.h} de ${x.t} búsquedas`:"Todavía no te nombra"}<em>${x.best?`Mejor lugar: #${x.best}`:"Ninguna respuesta te menciona"}${d?` · <span class="${d>0?"mk-up":"mk-dn"}">${d>0?"▲ +":"▼ "}${d}</span> desde la medición anterior`:""}</em></div>
     <div class="mk-pdots" aria-label="Tu lugar en cada búsqueda">${M.prompts.map(qq=>{const z=(M.eng[x.e]||{})[qq];const ps=z?z.pos:0;return `<span class="${ps<0?"p3":posCls(ps)}" ${tip(`<b>${esc(qq)}</b>${ps>0?"Lugar #"+ps:ps<0?"Te menciona":"No apareces"}`)}>${ps>0?"#"+ps:ps<0?"✓":"–"}</span>`}).join("")}</div></div>`}).join("")}</section>`;
-  const matrix=`<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${M.keys.map(e=>`<th>${engLogo(e,32)}</th>`).join("")}</tr></thead><tbody>${M.brands.map((b,i)=>`<tr class="${b.me?"mk-me":""}"><td><span class="nm"><span class="mk-av" style="--rc:${rivCol(c,b.n)};width:28px;height:28px;font-size:13px;border-radius:9px">${ini(b.n)}</span>${esc(cut(short(b.n),22))}${b.me?"<em>Tú</em>":""}</span></td>${M.keys.map(e=>{const z=b.by[e]||{};return `<td>${z.h?`<span class="mk-pos ${z.avg?posCls(z.avg):"p3"}" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>Aparece en ${z.h} de ${z.t} búsquedas${z.avg?" · lugar promedio "+(Math.round(z.avg*10)/10).toLocaleString("es"):""}${z.best?" · mejor lugar #"+z.best:""}`)}>${z.avg?"#"+Math.round(z.avg):"✓"}<small>${z.h} de ${z.t}</small></span>`:`<span class="mk-pos p0" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>No aparece`)}>—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const matrix=`<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${M.keys.map(e=>`<th>${engLogo(e,32)}</th>`).join("")}</tr></thead><tbody>${M.brands.map((b,i)=>`<tr class="${b.me?"mk-me":""}"><td><span class="nm">${brandAv(c,b.n,28,b.me)}${esc(cut(short(b.n),22))}${b.me?"<em>Tú</em>":""}</span></td>${M.keys.map(e=>{const z=b.by[e]||{};return `<td>${z.h?`<span class="mk-pos ${z.avg?posCls(z.avg):"p3"}" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>Aparece en ${z.h} de ${z.t} búsquedas${z.avg?" · lugar promedio "+(Math.round(z.avg*10)/10).toLocaleString("es"):""}${z.best?" · mejor lugar #"+z.best:""}`)}>${z.avg?"#"+Math.round(z.avg):"✓"}<small>${z.h} de ${z.t}</small></span>`:`<span class="mk-pos p0" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>No aparece`)}>—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const pod=`<div class="mk-g2" style="grid-template-columns:minmax(240px,.75fr) minmax(0,2fr)"><div class="mk-qs" role="group" aria-label="Búsquedas">${M.prompts.map((qq,i)=>`<button class="mk-q" ${sel("mkIaQ",i)} aria-pressed="${i===qi}"><span>${esc(qq)}</span><span class="mk-dts" aria-label="IA que te nombran">${M.keys.map(e=>`<i class="${(M.eng[e]||{})[qq]&&M.eng[e][qq].pos?"y":""}"></i>`).join("")}</span></button>`).join("")}</div>
    <div class="mk-pod mk-fade">${M.keys.map(e=>{const z=(M.eng[e]||{})[q];return `<div class="mk-pc"><div class="hd">${engLogo(e,32)}<span>${z&&z.pos>0?`Estás en el lugar #${z.pos}`:z&&z.pos<0?"Te menciona":"No apareces"}</span></div>${z&&z.rank.length?`<ol>${z.rank.slice(0,5).map((n,i)=>`<li class="${norm(n)===norm(c.name)?"mk-me":""}" ${z.snip?tip(`<b>${EN(e)} respondió</b>${esc(z.snip)}`):""}><span>${i+1}</span>${esc(cut(short(n),22))}</li>`).join("")}</ol>${z.pos?"":`<div class="no">${esc(c.name)} no aparece</div>`}`:`<div class="no">Sin respuesta medida</div>`}</div>`}).join("")}</div></div>`;
   return head+`<div class="mk">${lead("La conclusión",hl,"",[[me.tot?Math.round(me.hits/me.tot*100)+"%":"—","De las respuestas te nombran",M.keys.length+" IA × "+M.prompts.length+" búsquedas"],[engLogo(best.e,32),"Donde mejor te va",best.h+" de "+best.t+" búsquedas"],[engLogo(worst.e,32),"Donde más falta",worst.h?worst.h+" de "+worst.t+" búsquedas":"todavía no te nombra"]])}
@@ -430,4 +551,279 @@ viewInnovation=function(c){const d=S.innovation,g=S.innRun,ai=S.sample&&!S.sampl
    ${L.length>good.length?`<p class="hint" style="margin:0">${S.innAll?"Mostrando todas, incluidas las que no recomendamos.":`Ocultamos ${L.length-good.length} ${L.length-good.length===1?"idea que no vale la pena":"ideas que no valen la pena"} por ahora.`} <button class="btn txt sm" data-act="innAll">${S.innAll?"Ver solo las buenas":"Ver todas"}</button></p>`:""}
    ${(d.quickWins||[]).length?panel("Victorias rápidas","Cosas que se pueden probar esta semana, sin presupuesto.",`<div class="mk-qw">${d.quickWins.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`):""}
    <p class="hint" style="margin:0">Actualizado el ${esc(fmtTs(d.updatedAt))}. Los tamaños son estimaciones para decidir, no datos de mercado.</p></div>`};
+
+/* =====================================================================
+   TABLEROS OSCUROS (el mismo lenguaje de Métricas por red)
+   Social listening, Visibilidad en IA y Oportunidades abren con un tablero:
+   lo más importante arriba, con los logos de cada marca, red e IA.
+   ===================================================================== */
+const compByName=n=>{const a=norm(n||""),b=norm(short(n||""));return S.comps.find(k=>norm(k.name)===a||norm(k.short||"")===b||norm(short(k.name))===b||(b.length>3&&norm(k.name).startsWith(b)))||null};
+function meAv(c,s){const u=c.logoDark||c.logoOnDark||c.logoUrl||"",f=(c.logoDark||c.logoOnDark)?"":"brightness(0) invert(1)";
+  return u?`<span class="cl-lg wide wh dsh-me" style="height:${s}px;max-width:${s*3.2}px"><img src="${esc(u)}" alt="${esc(c.name)}" style="${f?"filter:"+f:""}"></span>`:`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${ini(c.name)}</span>`}
+function brandAv(c,n,s,me){if(me)return meAv(c,s);const k=compByName(n);return k?compLogo(k,s,k.short||short(n)):`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${ini(n)}</span>`}
+function tbRing(p,big,sub,col){const r=56,C=2*Math.PI*r,v=Math.max(0,Math.min(1,p||0));
+  return `<div class="dsh-ring" style="--rc:${col||"var(--hue)"}"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="${r}" class="bg"/>${[0,.25,.5,.75].map(t=>`<line class="tk" x1="70" y1="8" x2="70" y2="14" transform="rotate(${t*360} 70 70)"/>`).join("")}${v>0?`<circle cx="70" cy="70" r="${r}" class="val" stroke-dasharray="${(C*v).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/>`:""}</svg><div class="dsh-rv"><b>${big}</b><span>${sub}</span></div></div>`}
+function tbRows(rows){const mx=Math.max(1,...rows.map(r=>r.v||0));
+  return `<div class="dsh-rows">${rows.map((r,i)=>`<div class="dsh-row ${r.me?"me":""} ${r.off?"off":""}" ${r.tip?tip(r.tip):""}>${r.av}<span class="nm">${esc(r.n)}${r.me?"<em>Tú</em>":""}</span><span class="bar"><i style="width:${r.off?0:Math.max(r.v?3:0,(r.v||0)/(r.max||mx)*100).toFixed(1)}%;--bc:${r.col||"var(--hue)"};animation-delay:${i*60}ms"></i></span><b>${r.lbl}</b></div>`).join("")}</div>`}
+const tbPts=L=>`<ul class="dsh-pts">${L.filter(Boolean).map(x=>`<li><span>${x}</span></li>`).join("")}</ul>`;
+const tbHero=o=>`<section class="dsh mk-fade" style="--hue:${o.hue||"#ff7a1a"}"><div class="dsh-h"><div><span class="dsh-kick">${o.kicker}</span><h2>${o.title}</h2>${o.sub?`<p>${o.sub}</p>`:""}</div>${o.side||""}</div><div class="dsh-g"><div class="dsh-l">${o.left}</div><div class="dsh-r">${o.right}</div></div>${o.foot?`<div class="dsh-f">${o.foot}</div>`:""}</section>`;
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+
+/* ---------- Social listening ---------- */
+function escHero(c){const x=escCtx(c);if(!x)return "";const rows=escRows(x,c),tot=rows.reduce((a,r)=>a+r.l.length,0),me=rows[0];
+  if(!tot)return "";
+  const byNet={};x.r30.forEach(m=>{const n=dxNetOf(m.canal);byNet[n]=(byNet[n]||0)+1});const nets=Object.entries(byNet).sort((a,b)=>b[1]-a[1]);
+  const nsr=escNsr(me.l),risk=x.r30.filter(m=>m.c&&m.c.riesgo==="alto").length,prev=x.antes.filter(m=>m.origen!=="propio").length,dl=me.l.length-prev;
+  const top=rows.slice().sort((a,b)=>b.l.length-a.l.length)[0];
+  const right=tbRows(rows.map(r=>({av:brandAv(c,r.n,26,r.me),n:r.me?c.name:short(r.n),v:r.l.length,max:tot,me:r.me,col:r.me?"var(--hue)":"#8fa3c7",lbl:`${pct(r.l.length,tot)}%`,tip:`<b>${esc(short(r.n))}</b>${r.l.length} menciones en 30 días · tono neto ${escNsr(r.l)==null?"sin dato":(escNsr(r.l)>0?"+":"")+escNsr(r.l)}`})));
+  return tbHero({hue:"#7c6cff",kicker:"Social listening · últimos 30 días",title:top.me?`${esc(c.name)} es la marca de la que más se habla`:`De ${esc(short(top.n))} se habla más que de ${esc(c.name)}`,
+    left:tbRing(pct(me.l.length,tot)/100,`${pct(me.l.length,tot)}%`,`de las menciones entre<br>tú y ${rows.length-1} competidores`)+tbPts([
+      `<b>${me.l.length}</b> menciones de ${esc(c.name)}${prev?` <span class="${dl>=0?"up":"dn"}">${dl>=0?"▲ +":"▼ "}${dl}</span> contra el mes anterior`:""}`,
+      nsr!=null?`Tono neto <b class="${nsr>20?"up":nsr<0?"dn":""}">${nsr>0?"+":""}${nsr}</b>: ${nsr>20?"hablan bien de ti":nsr<0?"hay más críticas que elogios":"opiniones mezcladas"}`:"",
+      risk?`<b class="dn">${risk}</b> ${risk===1?"mención puede volverse crisis":"menciones pueden volverse crisis"}`:"Ninguna mención con riesgo alto"]),
+    right:`<span class="dsh-cap">Cuánto se habla de cada marca</span>${right}`,
+    foot:nets.length?`<span class="dsh-cap">Dónde se habla</span><div class="dsh-nets">${nets.map(([n,v])=>`<span>${netLogo(n,24)}<b>${v}</b><em>${esc(n)}</em></span>`).join("")}</div>`:""})}
+const _oEsc2=viewEscucha;
+viewEscucha=function(c){const h=_oEsc2(c);if(escGate(c,"Social listening","listen"))return h;const hero=escHero(c);if(!hero)return h;
+  const i=h.indexOf("</section>");return i<0?hero+h:h.slice(0,i+10)+hero+h.slice(i+10)};
+
+/* ---------- Visibilidad en IA ---------- */
+function iaHero(c,M){const me=M.brands.find(b=>b.me)||{hits:0,tot:0,by:{}};const E=(S.iaS&&S.iaS.engines)||{},EN=e=>(ENG[e]||{n:e}).n;
+  const keys=[...new Set([...M.keys,...Object.keys(E).map(engKey)])].filter(e=>ENG[e]);
+  const rows=keys.map(e=>{const z=me.by[e]||{h:0,t:0},raw=Object.entries(E).find(([k])=>engKey(k)===e),st=raw?raw[1]:null,off=!!(st&&!st.asked&&st.failed);
+    return {av:engLogo(e,26),n:EN(e),v:z.h,max:z.t||1,off,col:"var(--hue)",lbl:off?"No respondió":`${z.h} de ${z.t||st&&st.asked||0}`,tip:off?`<b>${EN(e)}</b>No se le pudo preguntar en la última medición`:`<b>${EN(e)}</b>Te nombra en ${z.h} de ${z.t} búsquedas${z.best?" · mejor lugar #"+z.best:""}`}});
+  const offs=rows.filter(r=>r.off).map(r=>r.n),riv=M.brands.filter(b=>!b.me&&b.hits).slice(0,6),lead=riv[0];
+  const p=me.tot?me.hits/me.tot:0;
+  return tbHero({hue:"#2fb8ff",kicker:`Visibilidad en IA · ${esc(geoCtry(c)||"")}`,title:me.hits?`Las IA nombran a ${esc(c.name)} en ${me.hits} de ${me.tot} respuestas`:`Las IA todavía no nombran a ${esc(c.name)}`,
+    left:tbRing(p,`${Math.round(p*100)}%`,"de las respuestas<br>te nombran")+tbPts([
+      lead?`${brandAv(c,lead.n,22)} <span>Más nombrada: <b>${esc(short(lead.n))}</b>, en ${lead.hits} de ${lead.tot}</span>`:"",
+      offs.length?`<b class="dn">${esc(offs.join(" y "))}</b> no ${offs.length>1?"respondieron":"respondió"} en la última medición; ${offs.length>1?"faltan":"falta"} sus datos`:"",
+      M.at?`Medido el ${esc(fmtTs(M.at))}`:""]),
+    right:`<span class="dsh-cap">Cuántas veces te nombra cada IA</span>${tbRows(rows)}`,
+    foot:riv.length?`<span class="dsh-cap">Marcas que las IA recomiendan en tu lugar</span><div class="dsh-brands">${riv.map(b=>`<span ${tip(`<b>${esc(short(b.n))}</b>Aparece en ${b.hits} de ${b.tot} respuestas`)}>${brandAv(c,b.n,26)}<em>${esc(short(b.n))}</em><b>${b.hits}</b></span>`).join("")}</div>`:""})}
+const _oGeo2=viewGeo;
+viewGeo=function(c){let h=_oGeo2(c);if(!geoCtry(c))return h;const M=iaModel(c);if(!M.keys.length||!M.prompts.length)return h;
+  const a=h.indexOf('<section class="mk-lead'),b=a<0?-1:h.indexOf("</section>",a);
+  if(a>=0&&b>0)h=h.slice(0,a)+iaHero(c,M)+h.slice(b+10);
+  return h.replace('<div class="mk">','<div class="mk dshk">')};
+
+/* ---------- Oportunidades: ideas a partir de tendencias + oportunidades de negocio ---------- */
+const TK={sector:["Mercado","#ffb347"],social:["Redes","#7c6cff"]};
+function trendIdeas(c){const L=(S.trends||[]).filter(t=>t&&t.idea);if(!L.length)return "";
+  return `<section class="dsh-ideas mk-fade"><div class="dsh-ih"><h2>Ideas para ${esc(c.name)} a partir de lo que pasa en el mercado</h2><p>Cada tendencia trae qué hacer con ella. Toca «Armarla» y Loopi la convierte en pieza para la parrilla.</p></div>
+   <div class="dsh-ig">${L.map(t=>{const k=TK[t.kind]||TK.sector,u=String(t.url||"");return `<article class="dsh-idea" style="--ic:${k[1]}"><div class="dsh-it"><span class="dsh-tag">${k[0]}</span>${t.platform&&NETS.includes(t.platform)?netLogo(t.platform,22):""}${u?`<a class="cl-link" href="${esc(u)}" target="_blank" rel="noopener">Ver fuente<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`:""}</div>
+     <h3>${esc(t.title)}</h3>${t.why?`<p class="why">${esc(cut(t.why,170))}</p>`:""}<div class="dsh-do"><b>Qué hacer</b><span>${esc(t.idea)}</span></div>
+     <button class="btn sm" data-act="ask" data-q="${esc("Arma esta idea para "+c.name+" como pieza de la parrilla, con texto y diseño: "+t.idea)}">${ic("spark")} Armarla</button></article>`}).join("")}</div></section>`}
+const _oInn2=viewInnovation;
+viewInnovation=function(c){const d=S.innovation,L=d?oppsOf(d):[],T=(S.trends||[]).filter(t=>t&&t.idea);
+  let h=_oInn2(c);const now=L.filter(o=>o.q===0);
+  const hero=(L.length||T.length)?tbHero({hue:"#3ddc84",kicker:"Oportunidades e ideas",title:d&&d.thesis?esc(cut(d.thesis,140)):`${T.length} ideas para ${esc(c.name)} salidas de lo que pasa en el mercado`,
+    left:tbRing(L.length?now.length/L.length:(T.length?1:0),`${now.length+T.length}`,"ideas listas<br>para usar")+tbPts([T.length?`<b>${T.length}</b> ideas a partir de tendencias del mercado y de redes`:"",L.length?`<b>${now.length}</b> de ${L.length} oportunidades de negocio son para hacer ya`:"Todavía no hay oportunidades de negocio exploradas"]),
+    right:`<span class="dsh-cap">Las primeras que haría</span><ol class="dsh-top">${[...T.slice(0,3).map(t=>[TK[t.kind]||TK.sector,t.idea]),...now.slice(0,2).map(o=>[["Negocio","#3ddc84"],o.market+(o.firstStep?": "+o.firstStep.charAt(0).toLowerCase()+o.firstStep.slice(1):"")])].slice(0,4).map(([k,x])=>`<li style="--ic:${k[1]}"><span class="dsh-tag">${k[0]}</span><span>${esc(cut(x,150))}</span></li>`).join("")}</ol>`}):"";
+  const head=h.indexOf("</section>");const lead0=h.indexOf('<section class="mk-lead');
+  if(lead0>=0){const e=h.indexOf("</section>",lead0);h=h.slice(0,lead0)+h.slice(e+10)}
+  const ideas=trendIdeas(c);
+  if(head<0)return hero+ideas+h;
+  const top=h.slice(0,head+10),rest=h.slice(head+10).replace('<div class="mk">','<div class="mk dshk">');
+  return top+hero+ideas+(L.length?`<h2 class="dsh-sec">Oportunidades de negocio</h2>`:"")+rest};
+
+document.head.insertAdjacentHTML("beforeend",`<style id="dsh-css">
+.dsh{--ck:#07090d;position:relative;isolation:isolate;overflow:hidden;border-radius:28px;background:var(--ck);color:#eef0f4;padding:26px 28px;display:flex;flex-direction:column;gap:22px;box-shadow:0 24px 60px rgba(0,0,0,.22);border:1px solid color-mix(in srgb,var(--hue) 26%,transparent)}
+.dsh::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 80% at 100% 0%,color-mix(in srgb,var(--hue) 30%,transparent),transparent 70%),radial-gradient(40% 60% at 0% 100%,color-mix(in srgb,var(--hue) 14%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%}
+.dsh-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.dsh-kick{font-size:12.5px;font-weight:600;color:color-mix(in srgb,var(--hue) 70%,#fff)}
+.dsh h2{margin:6px 0 0;font:700 clamp(22px,2.4vw,30px)/1.15 var(--display);letter-spacing:-.01em;color:#fff;max-width:30ch}
+.dsh-h p{margin:8px 0 0;color:#aab1bd;font-size:14.5px;max-width:60ch}
+.dsh-g{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:28px;align-items:start}
+.dsh-l{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.dsh-r{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dsh-cap{font-size:12.5px;color:#8d94a1;font-weight:600}
+.dsh-ring{position:relative;width:180px;align-self:center}
+.dsh-ring svg{width:100%;height:auto;display:block;overflow:visible}
+.dsh-ring .bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:12}
+.dsh-ring .tk{stroke:rgba(255,255,255,.25);stroke-width:1.5}
+.dsh-ring .val{fill:none;stroke:var(--rc);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--rc));animation:tbring 1200ms 150ms cubic-bezier(.23,1,.32,1) both}
+@keyframes tbring{from{stroke-dasharray:0 400}}
+.dsh-rv{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
+.dsh-rv b{font:700 40px/1 var(--display);color:#fff;letter-spacing:-.02em;text-shadow:0 0 24px color-mix(in srgb,var(--hue) 55%,transparent);font-variant-numeric:tabular-nums}
+.dsh-rv span{font-size:12px;color:#8d94a1;line-height:1.3}
+.dsh-pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;width:100%}
+.dsh-pts li{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.4;color:#c9ced6;padding-left:14px;position:relative}
+.dsh-pts li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--hue);box-shadow:0 0 8px var(--hue)}
+.dsh-pts b{color:#fff}.dsh .up{color:#3ddc84}.dsh .dn{color:#ff6b6b}
+.dsh-rows{display:flex;flex-direction:column;gap:8px}
+.dsh-row{display:grid;grid-template-columns:auto minmax(80px,180px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);transition:background 200ms}
+.dsh-row:hover{background:rgba(255,255,255,.07)}
+.dsh-row.me{background:color-mix(in srgb,var(--hue) 14%,transparent);border-color:color-mix(in srgb,var(--hue) 40%,transparent)}
+.dsh-row .nm{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsh-row .nm em{font-style:normal;font-size:11px;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--hue);color:#07090d}
+.dsh-row .bar{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.dsh-row .bar i{display:block;height:100%;border-radius:999px;background:var(--bc);box-shadow:0 0 12px var(--bc);transform-origin:left;animation:tbbar 900ms cubic-bezier(.23,1,.32,1) both}
+@keyframes tbbar{from{transform:scaleX(0)}}
+.dsh-row b{font-variant-numeric:tabular-nums;color:#fff;font-size:14px;min-width:44px;text-align:right}
+.dsh-row.off b{color:#ff6b6b;font-weight:600;font-size:12.5px}.dsh-row.off .nm{color:#8d94a1}
+.dsh .cl-lg.wide:not(.wh){background:#fff;padding:4px 8px}.dsh .cl-lg.wide.wh{background:transparent;padding:0}
+.dsh .cl-lg.ini{background:rgba(255,255,255,.1);color:#fff}
+.dsh .cl-lg.dsh-me{background:transparent;padding:0}
+.dsh .mk-lg{flex:none;display:inline-grid;place-items:center;overflow:hidden;border-radius:8px}.dsh .mk-lg svg{width:100%;height:100%;display:block}
+.dsh-pts li>span{display:inline}.dsh-pts li>span .cl-lg{vertical-align:middle;margin-right:6px}
+.dsh-f{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
+.dsh-nets,.dsh-brands{display:flex;flex-wrap:wrap;gap:10px}
+.dsh-nets>span,.dsh-brands>span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.dsh-nets>span>b,.dsh-brands>span>b{color:#fff;font-variant-numeric:tabular-nums}.dsh-nets>span>em,.dsh-brands>span>em{font-style:normal;color:#8d94a1;font-size:12.5px}
+.dsh-top{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:t}
+.dsh-top li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.45;color:#dfe3ea}
+.dsh-tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--ic,#fff);background:color-mix(in srgb,var(--ic,#fff) 16%,transparent);white-space:nowrap}
+.dsh-sec{margin:8px 0 0;font:700 22px/1.2 var(--display)}
+.dsh-ideas{display:flex;flex-direction:column;gap:14px}
+.dsh-ih h2{margin:0;font:700 22px/1.2 var(--display)}.dsh-ih p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.dsh-ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.dsh-idea{--ck:#0b0e14;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:22px;background:var(--ck);color:#e8ebf0;border:1px solid rgba(255,255,255,.07)}
+.dsh-idea::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 60% at 100% 0%,color-mix(in srgb,var(--ic) 22%,transparent),transparent 70%)}
+.dsh-it{display:flex;align-items:center;gap:8px}.dsh-it .cl-link{margin-left:auto;color:color-mix(in srgb,var(--ic) 70%,#fff)}
+.dsh-idea h3{margin:0;font:700 16.5px/1.3 var(--display);color:#fff}
+.dsh-idea .why{margin:0;font-size:13px;color:#9aa1ad;line-height:1.45}
+.dsh-do{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:14px;line-height:1.45}.dsh-do b{font-size:12px;color:color-mix(in srgb,var(--ic) 70%,#fff)}
+.dsh-idea .btn{align-self:flex-start;background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.12)}
+.dshk>*:not(.mk-more):not(.hint){--panel:#0b0e14;--fg:#eef0f4;--muted:#8d94a1;--line:rgba(255,255,255,.09);--mk-grid:rgba(255,255,255,.08)}
+.dshk>*:not(.mk-more):not(.hint) .panel,.dshk>.panel,.dshk .mk-ec,.dshk .mk-card{background:radial-gradient(70% 60% at 100% 0%,rgba(47,184,255,.10),transparent 70%),linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/26px 100%,#0b0e14;color:#eef0f4;border-color:rgba(255,255,255,.07)}
+.dshk h2,.dshk h3,.dshk h4{color:#fff}
+@media(max-width:860px){.dsh-g{grid-template-columns:1fr}.dsh-row{grid-template-columns:auto minmax(0,1fr) auto}.dsh-row .bar{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){.dsh-ring .val,.dsh-row .bar i{animation:none}}
+</style>`);
+/* =====================================================================
+   REVISIÓN DEL 22 DE DICIEMBRE (Lu): Tendencias por país y sin datos inventados,
+   Visibilidad en IA separada por IA con su pantalla de carga, Oportunidades en bloques.
+   ===================================================================== */
+const mkFirst=c=>ctryList(c)[0]||"Guatemala";
+const mkOfCtry=(c,t)=>{const a=ctryAct(c);return a==="all"||normC(t.country||t.market||mkFirst(c))===normC(a)};
+const mkTrAll=c=>(S.trends||[]).filter(t=>t&&!t.retired&&mkOfCtry(c,t));
+const mkFav=u=>{const d=domOf(u);return d?`<img class="tr-fav" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&amp;sz=64" alt="" loading="lazy">`:""};
+const mkSrcName=t=>{const d=domOf(t.url);return t.source||d||"Fuente"};
+const mkArrow=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------- Tendencias ---------- */
+viewTrends=function(c){const tab=S.trendTab==="social"?"social":"sector",ca=ctryAct(c),pais=ca==="all"?ctryList(c).join(", ")||mkFirst(c):ca;
+  const all=mkTrAll(c),L=all.filter(t=>(t.kind||"sector")===tab).sort((a,b)=>((+b.force||0)-(+a.force||0))||((a.order||0)-(b.order||0)));
+  /* con métricas reales (fuerza, impacto) se puede usar el mapa de siempre, solo con las de este país */
+  const met=tab==="sector"&&L.length>1&&L.every(t=>t.force!=null&&t.impact!=null);
+  const up=L.length?Math.max(...L.map(t=>t.updatedAt||0)):0,hue=tab==="social"?"#7c6cff":"#ffb347";
+  const tabs=`<div class="mk-tabs" role="tablist" aria-label="Tipo de tendencia">${[["sector","Del mercado"],["social","En redes"]].map(([k,l])=>`<button role="tab" data-act="view" data-v="trends:${k}" aria-selected="${tab===k}">${l} · ${all.filter(t=>(t.kind||"sector")===k).length}</button>`).join("")}</div>`;
+  const head=`<section class="greet"><div class="hello"><h1>${tab==="social"?"Tendencias en redes":"Tendencias del mercado"}</h1><p class="sub">Lo que se mueve en ${esc(pais)} y qué hacer con cada cosa${up?" · actualizado el "+esc(fmtTs(up)):""} · se renueva cada semana</p></div></section>`;
+  if(!L.length){const otros=(S.trends||[]).filter(t=>t&&!t.retired&&(t.kind||"sector")===tab).length;
+    return head+`<div class="mk">${tabs}${emptyBox(ca==="all"?"Aún no hay tendencias para "+c.name:"Aún no hay tendencias de "+ca,otros?"La investigación de cada semana ya revisa cada país por separado; las de "+ca+" llegan en la próxima.":"La investigación semanal las agrega aquí automáticamente.")}</div>`}
+  const nSrc=new Set(L.map(t=>domOf(t.url)||t.source).filter(Boolean)).size,ideas=L.filter(t=>t.idea);
+  const plats={};if(tab==="social")L.forEach(t=>{if(t.platform)plats[t.platform]=(plats[t.platform]||0)+1});
+  const hero=tbHero({hue,kicker:`${tab==="social"?"Tendencias en redes":"Tendencias del mercado"} · ${esc(pais)}`,title:`${L.length} ${L.length===1?"cosa se mueve":"cosas se mueven"} ${tab==="social"?"en las redes de tu nicho":"en tu sector"} esta semana`,
+    left:tbRing(ideas.length/L.length,`${L.length}`,`tendencias con<br>fuente real`,hue)+tbPts([`<b>${nSrc}</b> ${nSrc===1?"fuente revisada":"fuentes revisadas"}`,ideas.length?`<b>${ideas.length}</b> ${ideas.length===1?"trae":"traen"} una idea lista para ${esc(c.name)}`:"",Object.keys(plats).length?`Redes: ${Object.entries(plats).map(([k,v])=>`<b>${esc(k)}</b> ${v}`).join(" · ")}`:""]),
+    right:ideas.length?`<span class="dsh-cap">Lo primero que haría</span><ol class="dsh-top">${ideas.slice(0,3).map((t,i)=>`<li style="--ic:${hue}"><span class="dsh-tag">${i+1}</span><span>${esc(cut(t.idea,150))}</span></li>`).join("")}</ol>`:`<span class="dsh-cap">Lo que encontramos</span><ol class="dsh-top">${L.slice(0,3).map((t,i)=>`<li style="--ic:${hue}"><span class="dsh-tag">${i+1}</span><span>${esc(cut(t.title,150))}</span></li>`).join("")}</ol>`});
+  const card=t=>`<article class="tr-card mk-fade"><header class="tr-h">${mkFav(t.url)}<span class="tr-src">${esc(cut(mkSrcName(t),40))}</span>${t.platform&&NETS.includes(t.platform)?netLogo(t.platform,22):""}${ca==="all"&&t.country?`<span class="tr-ct">${esc(t.country)}</span>`:""}</header>
+    <h3>${esc(t.title)}</h3>${t.force!=null&&t.impact!=null?`<div class="tr-met"><span><b>${+t.force}</b> fuerza</span><span><b>${+t.impact}/10</b> impacto</span>${t.velocity!=null?`<span class="${+t.velocity>=0?"mk-up":"mk-dn"}"><b>${+t.velocity>=0?"+":""}${+t.velocity} %</b> al año</span>`:""}</div>`:""}${t.summary?`<p class="tr-sum">${esc(cut(t.summary,190))}</p>`:""}
+    ${t.why?`<div class="tr-b"><b>Por qué importa</b><span>${esc(cut(t.why,220))}</span></div>`:""}${t.idea?`<div class="tr-b do"><b>Qué hacer</b><span>${esc(cut(t.idea,220))}</span></div>`:""}
+    <footer class="tr-f">${/^https:\/\//.test(String(t.url||""))?`<a class="cl-link" href="${esc(t.url)}" target="_blank" rel="noopener">Ver fuente${mkArrow}</a>`:"<span></span>"}<div class="mk-row"><button class="btn ink sm" data-act="trendPost" data-id="${esc(t.id)}" ${S.sample&&!S.sampleOff&&S.canWrite?"":"disabled"}>${ic("spark")} Crear post</button><button class="btn sm" data-act="ask" data-q="${esc("¿Cómo puede aprovechar "+c.name+" esta tendencia: "+t.title+"? Dame 3 acciones concretas.")}">Preguntar a Loop</button></div></footer></article>`;
+  const tags=c.trendTags||{},tl=[...(tags.es||[]),...(tags.en||[])];
+  return head+`<div class="mk tr-wrap">${tabs}${hero}<section class="mk-blk"><div class="mk-bh"><h2>${tab==="social"?"Lo que se publica en tu nicho":"Lo que pasa en tu sector"}</h2><p>Cada una con su fuente, por qué te importa y qué hacer.</p></div><div class="tr-grid">${L.map(card).join("")}</div></section>
+   ${met?`<details class="mk-more"><summary>Ver todas en el mapa de tendencias</summary><div class="mk">${panel("Mapa de tendencias","Arriba a la derecha está lo urgente. El tamaño del círculo es la fuerza de la tendencia.",trendRadar(trendsOf().filter(x=>L.some(y=>y.id===x.id)),""))}</div></details>`:""}
+   ${tab==="social"&&tl.length?`<section class="mk-blk"><div class="mk-bh"><h2>Hashtags del nicho</h2><p>Los agentes los usan al escribir la parrilla.</p></div><div class="tr-tags">${tl.map(x=>`<span>${esc(x)}</span>`).join("")}</div></section>`:""}</div>`};
+
+/* ---------- Visibilidad en IA ---------- */
+function iaIntro(c){const T=S.iaIntro||(S.iaIntro={}),now=Date.now();if(T[c.id]&&now-T[c.id]<60000)return;T[c.id]=now;
+  if(typeof blLupaOv!=="function")return;
+  const src=EKEYS.filter(k=>ENG[k]).map(k=>({t:ENG[k].n,h:ENG[k].s}));
+  setTimeout(()=>blLupaOv(c,`Preguntando a las IA por ${c.name}`,1800,{src,dec:["Recomendaciones","Comparativas","Rankings","Reseñas","Alternativas","Opiniones","Mejores marcas","Respuestas","Citas","Precios"],verb:"Preguntando a",sub:"ChatGPT, Claude, Gemini y Perplexity: a quién recomiendan cuando alguien busca lo que vendes"}),0)}
+const iaEngSt=k=>{const E=(S.iaS&&S.iaS.engines)||{};const raw=Object.entries(E).find(([x])=>engKey(x)===k);return raw?raw[1]:null};
+const _mkGeo3=viewGeo;
+viewGeo=function(c){if(geoCtry(c))iaIntro(c);let h=_mkGeo3(c);if(!geoCtry(c))return h;const M=iaModel(c);if(!M.keys.length||!M.prompts.length)return h;
+  const i0=h.indexOf('<div class="mk dshk">');if(i0<0)return h;const head=h.slice(0,i0);
+  const hs=h.indexOf('<section class="dsh'),he=hs<0?-1:h.indexOf("</section>",hs),hero=hs>=0&&he>0?h.slice(hs,he+10):"";
+  const ds=h.indexOf('<details class="mk-more">'),de=h.lastIndexOf("</details>"),setup=ds>=0&&de>ds?h.slice(ds,de+10):"";
+  const hint=M.at?`<p class="hint" style="margin:0">Última medición: ${esc(fmtTs(M.at))}. Se mide sola cada 15 días.</p>`:"";
+  const EN=e=>(ENG[e]||{n:e}).n,me=M.brands.find(b=>b.me)||{hits:0,tot:0,by:{}};
+  const keys=[...new Set([...M.keys,...EKEYS.filter(k=>{const st=iaEngSt(k);return st&&(st.failed||st.asked)})])];
+  const T=S.mkIaT&&(S.mkIaT==="all"||keys.includes(S.mkIaT))?S.mkIaT:"all";
+  const adm=V.user&&V.user.role==="admin";
+  const tabs=`<div class="ia-tabs" role="tablist" aria-label="Ver por IA"><button role="tab" ${sel("mkIaT","all")} aria-selected="${T==="all"}"><span class="ia-ti">${mkIaAllIc}</span>Resumen</button>${keys.map(e=>{const z=me.by[e],off=!M.keys.includes(e);return `<button role="tab" ${sel("mkIaT",e)} aria-selected="${T===e}">${engLogo(e,24)}<span>${EN(e)}</span><em class="${off?"off":z&&z.h?"y":"n"}">${off?"Sin respuesta":z?z.h+" de "+z.t:"—"}</em></button>`}).join("")}</div>`;
+  let body="";
+  if(T==="all"){
+    const cards=`<div class="ia-cards">${keys.map(e=>{const z=me.by[e]||{h:0,t:0,best:0},off=!M.keys.includes(e),p=z.t?z.h/z.t:0;return `<button class="ia-card" ${sel("mkIaT",e)}><div class="hd">${engLogo(e,38)}<b>${EN(e)}</b></div>${off?`<div class="ia-off">No respondió en la última medición</div>`:`${ring(p,p>=.6?"var(--ok)":p>=.3?"var(--warn)":"var(--bad)")}<span class="ia-cs">${z.h?`Te nombra en ${z.h} de ${z.t}`:"Todavía no te nombra"}</span><span class="ia-cb">${z.best?"Mejor lugar #"+z.best:"Sin lugar todavía"}</span>`}<span class="ia-go">Ver respuestas →</span></button>`}).join("")}</div>`;
+    const matrix=`<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${M.keys.map(e=>`<th>${engLogo(e,30)}</th>`).join("")}</tr></thead><tbody>${M.brands.slice(0,8).map(b=>`<tr class="${b.me?"mk-me":""}"><td><span class="nm">${brandAv(c,b.n,26,b.me)}${esc(cut(short(b.n),22))}${b.me?"<em>Tú</em>":""}</span></td>${M.keys.map(e=>{const z=b.by[e]||{};return `<td>${z.h?`<span class="mk-pos ${z.avg?posCls(z.avg):"p3"}">${z.avg?"#"+Math.round(z.avg):"✓"}<small>${z.h} de ${z.t}</small></span>`:`<span class="mk-pos p0">—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+    body=`${cards}<div class="mk-g2">${panel("Quién se lleva las recomendaciones","Parte de todas las menciones en las respuestas de las IA.",iaDonut(M,c))}${panel("Tú frente a tu competencia","Tu lugar promedio en cada IA; #1 es la primera marca que nombra.",matrix)}</div>`}
+  else{const e=T,z=me.by[e]||{h:0,t:0,best:0},off=!M.keys.includes(e),st=iaEngSt(e);
+    if(off)body=`<section class="ia-eng"><div class="ia-eh">${engLogo(e,48)}<div><h2>${EN(e)}</h2><p>No respondió en la última medición, así que todavía no sabemos cómo te recomienda.</p></div></div>${adm&&st?`<p class="ia-adm">Solo lo ves tú: ${EN(e)} falló en ${st.failed||0} de ${(st.failed||0)+(st.asked||0)} búsquedas. Brandloop lo vuelve a intentar en la próxima medición.</p>`:""}</section>`;
+    else{const all=!!S.mkIaAll,Q=all?M.prompts:M.prompts.slice(0,6);
+      body=`<section class="ia-eng"><div class="ia-eh">${engLogo(e,48)}<div><h2>${EN(e)} ${z.h?`te nombra en ${z.h} de ${z.t} búsquedas`:"todavía no te nombra"}</h2><p>${z.best?`Tu mejor lugar es el #${z.best}. `:""}Cada tarjeta es una pregunta que haría tu cliente y las marcas que ${EN(e)} recomendó, en orden.</p></div></div>
+       <div class="ia-qs">${Q.map(q=>{const x=(M.eng[e]||{})[q],ps=x?x.pos:0;return `<article class="ia-q"><div class="ia-qh"><span class="ia-st ${ps>0?(ps<=3?"y":"m"):ps<0?"y":"n"}">${ps>0?"Lugar #"+ps:ps<0?"Te menciona":"No apareces"}</span></div><p>${esc(q)}</p>${x&&x.rank.length?`<ol>${x.rank.slice(0,3).map(n=>`<li class="${norm(n)===norm(c.name)?"mk-me":""}">${esc(cut(short(n),26))}</li>`).join("")}</ol>`:`<span class="hint">Sin marcas en la respuesta</span>`}</article>`}).join("")}</div>
+       ${M.prompts.length>6?`<button class="btn sm" style="align-self:center" data-act="mkIaAll">${all?"Ver menos":"Ver las "+M.prompts.length+" búsquedas"}</button>`:""}</section>`}}
+  return head+`<div class="mk dshk ia-wrap">${hero}${tabs}${body}${setup}${hint}</div>`};
+const mkIaAllIc=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+A.mkIaAll=()=>{S.mkIaAll=!S.mkIaAll;render()};
+
+/* ---------- Oportunidades de negocio ---------- */
+const _mkInn3=viewInnovation;
+viewInnovation=function(c){const d=S.innovation,L=d?oppsOf(d):[],T=mkTrAll(c).filter(t=>t.idea);
+  const h=_mkInn3(c),hi=h.indexOf("</section>");const head=hi>=0?h.slice(0,hi+10):"";
+  const g=S.innRun||{};const run=(g.running?`<div class="thinkrow thinking">${loopSvg()} Explorando mercados y oportunidades… <button class="btn sm" data-act="stopInn">${ic("stop")} Detener</button></div>`:"")+(g.error?errLine(g.error):"");
+  if(!L.length&&!T.length)return h;
+  const now=L.filter(o=>o.q===0);
+  const hero=tbHero({hue:"#3ddc84",kicker:"Oportunidades de negocio",title:d&&d.thesis?esc(cut(d.thesis,140)):`${T.length} ideas para ${esc(c.name)} salidas de lo que pasa en el mercado`,
+    left:tbRing(L.length?now.length/L.length:0,`${now.length}`,`${now.length===1?"oportunidad":"oportunidades"}<br>para hacer ya`,"#3ddc84")+tbPts([L.length?`<b>${L.length}</b> oportunidades de negocio exploradas`:"Todavía no hay oportunidades de negocio exploradas",T.length?`<b>${T.length}</b> ideas salidas de tendencias`:""]),
+    right:`<span class="dsh-cap">Lo primero que haría</span><ol class="dsh-top">${[...now.slice(0,2).map(o=>o.market+(o.firstStep?": "+o.firstStep.charAt(0).toLowerCase()+o.firstStep.slice(1):"")),...T.slice(0,2).map(t=>t.idea)].slice(0,3).map((x,i)=>`<li style="--ic:#3ddc84"><span class="dsh-tag">${i+1}</span><span>${esc(cut(x,140))}</span></li>`).join("")}</ol>`});
+  const on=L.find(o=>o.id===S.mkInn);
+  const oc=o=>`<button class="op-card ${on&&on.id===o.id?"on":""}" style="--bc:${QD[o.q][1]}" ${sel("mkInn",on&&on.id===o.id?"":o.id)} aria-expanded="${!!(on&&on.id===o.id)}"><h4>${esc(o.market)}</h4><p>${esc(cut(o.whyNow||o.why||"",110))}</p><div class="op-ft"><span><b>${esc((o.sizeLabel||"Por estimar").split(" al")[0])}</b>${o.sizeLabel?" al año":""}</span><span class="mk-effort" aria-label="Esfuerzo ${o.effort} de 5">${[1,2,3,4,5].map(i=>`<i class="${i<=o.effort?"on":""}"></i>`).join("")}</span></div></button>`;
+  const blocks=[0,1,2].map(q=>{const B=L.filter(o=>o.q===q);if(!B.length)return "";const sub=["Mucho impacto con poco esfuerzo","Mucho impacto, piden más trabajo","Poco esfuerzo, impacto menor"][q];
+    return `<section class="mk-blk"><div class="mk-bh op-bh"><span class="op-dot" style="background:${QD[q][1]}"></span><div><h2>${QD[q][0]}</h2><p>${sub} · ${B.length}</p></div></div><div class="op-grid">${B.map(oc).join("")}</div>${on&&on.q===q?innDetail(on,c):""}</section>`}).join("");
+  const nope=L.filter(o=>o.q===3);
+  const TI=S.mkTiAll?T:T.slice(0,3);
+  const ideas=T.length?`<section class="mk-blk"><div class="mk-bh"><h2>Ideas a partir de las tendencias</h2><p>Para convertir en piezas de la parrilla.</p></div><div class="op-ideas">${TI.map(t=>`<article class="op-idea"><span class="dsh-tag" style="--ic:${(TK[t.kind]||TK.sector)[1]}">${(TK[t.kind]||TK.sector)[0]}</span><p>${esc(cut(t.idea,170))}</p><div class="mk-row">${/^https:\/\//.test(String(t.url||""))?`<a class="cl-link" href="${esc(t.url)}" target="_blank" rel="noopener">Ver fuente${mkArrow}</a>`:""}<button class="btn sm" data-act="ask" data-q="${esc("Arma esta idea para "+c.name+" como pieza de la parrilla, con texto y diseño: "+t.idea)}">${ic("spark")} Armarla</button></div></article>`).join("")}</div>${T.length>3?`<button class="btn sm" style="align-self:center" data-act="mkTiAll">${S.mkTiAll?"Ver menos":"Ver las "+T.length+" ideas"}</button>`:""}</section>`:"";
+  return head+run+`<div class="mk op-wrap"><div class="mk dshk">${hero}</div>${blocks}
+   ${nope.length?`<p class="hint" style="margin:0">${nope.length} ${nope.length===1?"idea no vale":"ideas no valen"} la pena por ahora y no se muestran.</p>`:""}
+   ${(d&&(d.quickWins||[]).length)?`<section class="mk-blk"><div class="mk-bh"><h2>Victorias rápidas</h2><p>Se pueden probar esta semana, sin presupuesto.</p></div><div class="mk-qw">${d.quickWins.map(x=>`<span>${esc(x)}</span>`).join("")}</div></section>`:""}
+   ${ideas}
+   ${L.length?`<details class="mk-more"><summary>Ver todas en la matriz de impacto contra esfuerzo</summary><div class="mk">${panel("Impacto contra esfuerzo","Arriba a la izquierda está lo que conviene hacer primero.",innMatrix(L.filter(o=>o.q<3),on&&on.id))}</div></details>`:""}
+   ${d&&d.updatedAt?`<p class="hint" style="margin:0">Actualizado el ${esc(fmtTs(d.updatedAt))}. Los tamaños son estimaciones para decidir, no datos de mercado.</p>`:""}</div>`};
+A.mkTiAll=()=>{S.mkTiAll=!S.mkTiAll;render()};
+
+document.head.insertAdjacentHTML("beforeend",`<style id="mk-rev22-css">
+.mk-blk{display:flex;flex-direction:column;gap:14px}
+.mk-bh h2{margin:0;font:700 21px/1.2 var(--display);letter-spacing:-.01em}.mk-bh p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.tr-wrap,.ia-wrap,.op-wrap{gap:28px}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.tr-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.tr-h{display:flex;align-items:center;gap:8px;min-width:0}.tr-fav{width:20px;height:20px;border-radius:5px;flex:none}.tr-src{font-size:12.5px;color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.tr-ct{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.tr-card h3{margin:0;font:700 17px/1.3 var(--display);letter-spacing:-.005em}.tr-sum{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+.tr-met{display:flex;gap:8px;flex-wrap:wrap}.tr-met span{font-size:12.5px;color:var(--muted);padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--fg) 5%,transparent)}.tr-met b{color:var(--fg)}.tr-met .mk-up b{color:var(--ok)}
+.tr-b{display:flex;flex-direction:column;gap:3px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--fg) 4%,transparent);font-size:13.5px;line-height:1.45}.tr-b b{font-size:12px;color:var(--muted)}
+.tr-b.do{background:color-mix(in srgb,var(--accent) 10%,transparent)}.tr-b.do b{color:var(--accent)}
+.tr-f{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px}
+.tr-tags{display:flex;flex-wrap:wrap;gap:8px}.tr-tags span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.ia-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.ia-tabs button{display:inline-flex;align-items:center;gap:9px;padding:9px 14px 9px 10px;border-radius:16px;border:1px solid var(--line);background:var(--panel);font:inherit;font-weight:600;font-size:14px;color:var(--fg);cursor:pointer}
+.ia-tabs button[aria-selected="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}.ia-tabs button[aria-selected="true"] em{background:color-mix(in srgb,var(--panel) 12%,transparent)}
+.ia-tabs em{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--muted)}.ia-tabs em.y{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.ia-tabs em.off{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.ia-ti{width:24px;height:24px;display:grid;place-items:center}
+.ia-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.ia-card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:border-color .2s,transform .2s}
+.ia-card:hover,.ia-card:focus-visible{border-color:var(--fg);transform:translateY(-2px)}
+.ia-card .hd{display:flex;align-items:center;gap:10px}.ia-card .hd b{font:700 16px var(--display)}
+.ia-cs{font-weight:600;font-size:14.5px}.ia-cb{font-size:12.5px;color:var(--muted)}.ia-go{font-size:12.5px;font-weight:600;color:var(--accent);margin-top:auto}
+.ia-off{font-size:13.5px;color:var(--warn);font-weight:600;padding:10px 0}
+.ia-eng{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px 26px;display:flex;flex-direction:column;gap:18px}
+.ia-eh{display:flex;gap:16px;align-items:center}.ia-eh h2{margin:0;font:700 20px/1.25 var(--display)}.ia-eh p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+.ia-adm{margin:0;font-size:13px;color:var(--muted);padding:10px 12px;border-radius:12px;border:1px dashed var(--line)}
+.ia-qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ia-q{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.ia-q p{margin:0;font-size:14px;line-height:1.4;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ia-q ol{margin:0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}.ia-q li.mk-me{color:var(--accent);font-weight:700}
+.ia-st{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}.ia-st.y{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}.ia-st.m{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}.ia-st.n{color:var(--muted);background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.op-bh{display:flex;gap:12px;align-items:center}.op-dot{width:14px;height:14px;border-radius:50%;flex:none}
+.op-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.op-card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--bc);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.op-card:hover,.op-card:focus-visible,.op-card.on{border-color:var(--bc);box-shadow:0 0 0 1px var(--bc)}
+.op-card h4{margin:0;font:700 16px/1.3 var(--display)}.op-card p{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.op-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.op-ft b{color:var(--fg)}
+.op-ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.op-idea{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.op-idea p{margin:0;font-size:14px;line-height:1.5}
+@media(max-width:700px){.ia-tabs button span{display:none}.ia-tabs button em{display:none}}
+</style>`);
+try{window.BL_compLogo=compLogo}catch(e){}
 })();

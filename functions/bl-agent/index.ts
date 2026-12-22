@@ -12,7 +12,8 @@ const API_VERSION = Deno.env.get("BL_API_VERSION") || "2026-10-21";
 const AGENT_KEY = Deno.env.get("AGENT_KEY") || "";
 const MODEL = Deno.env.get("BL_MODEL") || "claude-sonnet-5-5";
 const SKIP = (Deno.env.get("BL_SKIP") || "paylink").split(",").map((s) => s.trim()).filter(Boolean);
-const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 const now = () => Date.now();
 const parentOf = (p: string) => p.split("/").slice(0, -1).join("/");
 
@@ -22,6 +23,14 @@ async function marcaEnPausa(cid: string): Promise<boolean> {
   if (!cid) return false;
   const { data } = await db.from("docs").select("data").eq("path", `pauses/${cid}`).maybeSingle();
   return (data?.data as any)?.paused === true;
+}
+// Lu (22 dic): marcas «Demo» (modos/<cid> {demo:true}, lo pone la directora en Usuarios y accesos):
+// nada corre solo para ellas; solo cuando la directora lo pide desde la app.
+async function marcasDemo(): Promise<Set<string>> {
+  try {
+    const { data } = await db.from("docs").select("path,data").like("path", "modos/%");
+    return new Set((data || []).filter((r: any) => r?.data?.demo === true).map((r: any) => String(r.path).slice(6)));
+  } catch (_) { return new Set<string>(); }
 }
 async function marcasEnPausa(): Promise<Set<string>> {
   const { data } = await db.from("docs").select("path,data").like("path", "pauses/%");
@@ -92,17 +101,21 @@ async function research(cid: string) {
   const comps = await listCol(`clients/${cid}/competitors`);
   const events = await listCol(`clients/${cid}/events`);
   const today = new Date().toISOString().slice(0, 10);
+  // Lu (22 dic): al cambiar de país en la app deben verse las tendencias de ese país, no solo las de Guatemala.
+  const paises: string[] = (Array.isArray(c.countries) && c.countries.length ? c.countries : [String(c.country || "Guatemala").split(/[(,;]/)[0].trim()]).map((x: any) => String(x).trim()).filter(Boolean).slice(0, 4);
+  const nS = paises.length > 1 ? 3 : 4, nR = paises.length > 1 ? 2 : 4;
   const prompt = `Eres el agente de investigación de Brandloop, una plataforma de marketing en Guatemala. Hoy es ${today}.
 ${brief(c)}${notasBloque(await notasLuisa(cid))}
 
+Países donde la marca trabaja: ${paises.join(", ")}. Investiga cada país por separado: las tendencias de cada uno deben venir de fuentes de ese país.
 Investiga en la web (varias búsquedas, prioriza lo publicado en los últimos 14 días y fuentes de su país y región). Abre su sitio web para entender qué vende.
 Competidores que ya tenemos (no los repitas como nuevos): ${comps.map((x: any) => x.name).join("; ") || "ninguno"}.
 Eventos que ya tenemos: ${events.map((x: any) => x.name).join("; ") || "ninguno"}.
 
 Reglas: no inventes datos, cifras, eventos ni URLs; todo debe venir de una fuente que hayas visto. Parafrasea. Español.
 Responde SOLO con un JSON con esta forma:
-{"sector":[{"title","summary","why","idea","source","url"}x4],
- "social":[{"title","summary","why","idea","source","url","platform"}x4],
+{"sector":[{"title","summary","why","idea","source","url","country"}] (${nS} por cada país de la lista; "country" es el nombre exacto del país tal como está en la lista),
+ "social":[{"title","summary","why","idea","source","url","platform","country"}] (${nR} por cada país de la lista),
  "tags":{"es":[8-15 hashtags vistos en su nicho],"en":[8-15]},
  "newCompetitors":[{"name","type":"directa|indirecta","url","country","does":[2-4],"doesnt":[2-4],"channels":["Instagram","Facebook","LinkedIn","TikTok","YouTube","Web"],"channelsNote","opportunity"}] (0-4, solo importantes y reales),
  "events":[{"name","type","date":"YYYY-MM-DD","end","date_confirmed":true|false,"city","country","url","audience","why","play","cost"}] (próximos 12 meses, 0-6, solo nuevos o con datos actualizados),
@@ -110,8 +123,12 @@ Responde SOLO con un JSON con esta forma:
   const r = await claude(prompt);
   const t = now();
   const writes: Promise<unknown>[] = [];
-  (r.sector || []).slice(0, 4).forEach((x: any, i: number) => writes.push(put(`clients/${cid}/trends/s${i + 1}`, { ...x, kind: "sector", order: i + 1, updatedAt: t })));
-  (r.social || []).slice(0, 4).forEach((x: any, i: number) => writes.push(put(`clients/${cid}/trends/r${i + 1}`, { ...x, kind: "social", order: 10 + i, updatedAt: t })));
+  const paisDe = (x: any) => { const k = String(x?.country || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); return paises.find((p) => p.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === k) || paises[0]; };
+  const sec = (r.sector || []).slice(0, nS * paises.length), soc = (r.social || []).slice(0, nR * paises.length), nuevos = new Set<string>();
+  sec.forEach((x: any, i: number) => { nuevos.add(`s${i + 1}`); writes.push(put(`clients/${cid}/trends/s${i + 1}`, { ...x, country: paisDe(x), kind: "sector", order: i + 1, updatedAt: t })); });
+  soc.forEach((x: any, i: number) => { nuevos.add(`r${i + 1}`); writes.push(put(`clients/${cid}/trends/r${i + 1}`, { ...x, country: paisDe(x), kind: "social", order: 10 + i, updatedAt: t })); });
+  // las de corridas anteriores que ya no vienen se retiran (la app no las muestra); las que tienen otro id (p. ej. la medición de IA) no se tocan
+  if (sec.length || soc.length) for (const o of await listCol(`clients/${cid}/trends`)) { if (/^[sr]\d+$/.test(String(o.id)) && !nuevos.has(String(o.id)) && !o.retired) writes.push(put(`clients/${cid}/trends/${o.id}`, { ...o, retired: true, updatedAt: t })); }
   if (r.tags) writes.push(merge(`clients/${cid}`, { trendTags: r.tags }));
   let k = comps.reduce((m: number, x: any) => Math.max(m, Number(String(x.id).replace(/\D/g, "")) || 0), 0);
   const have = new Set(comps.map((x: any) => String(x.name || "").toLowerCase().replace(/[^a-z0-9]/g, "")));
@@ -220,8 +237,9 @@ async function clientOf(cid: string) {
 //  1) marca sin investigación → investigación;  2) sección vacía → se crea;
 //  3) sección vieja → se actualiza (mensual o trimestral) partiendo de la versión vigente, que se guarda en _prev.
 const PLAN_ORDER = ["webaudit", "associations", "audience", "prodstories", "strategy", "funnel", "compass", "pautastrat", "innovation", "emailideas"];
-const MONTHLY = new Set(["webaudit", "strategy", "funnel", "pautastrat", "innovation", "emailideas"]); // cada mes
-const QUARTERLY = new Set(["audience", "compass", "prodstories"]); // ene, abr, jul y oct
+// historias por producto cada mes: salen de la página de la marca y tienen que seguirla (revisión de Lu, 21 dic 2026)
+const MONTHLY = new Set(["webaudit", "prodstories", "strategy", "funnel", "pautastrat", "innovation", "emailideas"]); // cada mes
+const QUARTERLY = new Set(["audience", "compass"]); // ene, abr, jul y oct
 const RULES = "Reglas: investiga en la web (abre el sitio de la marca y fuentes de su país). No inventes cifras, porcentajes, tamaños de mercado, clientes, testimonios ni URLs; si un dato no se conoce, déjalo vacío. Parafrasea. Español de Guatemala.";
 const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -285,9 +303,9 @@ function planPrompt(k: string, c: any, ctx: string, cur?: any, monthName?: strin
     : "";
   const head = `Eres el equipo de estrategia de Brandloop (agencia de marketing en Guatemala). Arma la sección "${k}" del plan de marketing de esta marca.\n\n${ctx}\n\n${RULES}\nResponde SOLO con un JSON válido, sin texto antes ni después.\n${byProduct}`;
   const P: Record<string, string> = {
-    webaudit: `Abre el sitio ${c.website || "(búscalo)"} y evalúa su portada: puntaje global 0-100 y puntajes 0-100 de seo, geo (qué tan fácil es que una IA la entienda y la cite), conversion, message (claridad) y trust (prueba social, contacto). Resumen de 2-3 frases, 3-5 fortalezas, 5-7 problemas con arreglo concreto y prioridad, 4-6 arreglos rápidos, y titular + subtítulo sugeridos.
+    webaudit: `Abre el sitio ${c.website} y evalúa su portada: puntaje global 0-100 y puntajes 0-100 de seo, geo (qué tan fácil es que una IA la entienda y la cite), conversion, message (claridad) y trust (prueba social, contacto). Resumen de 2-3 frases, 3-5 fortalezas, 5-7 problemas con arreglo concreto y prioridad, 4-6 arreglos rápidos, y titular + subtítulo sugeridos.
 {"url":"","score":0,"scores":{"seo":0,"geo":0,"conversion":0,"message":0,"trust":0},"summary":"","strengths":[],"issues":[{"area":"","problem":"","fix":"","priority":"Alta|Media|Baja"}],"quickWins":[],"copy":{"headline":"","sub":""}}`,
-    associations: `Encuentra 4-8 asociaciones, gremios y cámaras reales donde le conviene estar a la marca para conseguir clientes, primero en su país y luego en la región.
+    associations: `Encuentra 4-8 asociaciones, gremios y cámaras reales donde le conviene estar a la marca para conseguir clientes, primero en su país y luego en la región. Abre el sitio oficial de cada una para confirmar que sigue activa y tomar su cuota y enlace de ahí; si ya no existe o ya no le sirve a la marca, no la incluyas.
 {"items":[{"name":"","country":"","what":"qué es","why":"por qué le sirve a la marca","how":"cómo participar","cost":"costo si se publica, si no vacío","url":""}]}`,
     audience: `Entrega: market (resumen 3 frases y 3-4 segmentos), current (2-3 tipos de clientes actuales probables), future (2-3 nichos a conquistar), personas (3 buyer personas con nombre ficticio, cargo, empresa, segmento, frase típica, 3 objetivos, 3 dolores, 2-3 objeciones con cómo responder, canales y qué lo hace comprar) y stories (StoryBrand por nicho, máx 4).
 {"market":{"summary":"","segments":[{"name":"","description":"","approach":""}]},"current":[{"name":"","description":"","approach":""}],"future":[{"name":"","description":"","approach":""}],"personas":[{"name":"","role":"","company":"","segment":"","quote":"","goals":[],"pains":[],"objections":[],"channels":[],"trigger":""}],"stories":[{"niche":"","hook":"","villain":"","hero":"","guide":"","plan":"","success":"","message":""}]}`,
@@ -328,12 +346,16 @@ async function nextJob(cid: string) {
     res.plan = init;
   }
   const done = res.plan;
+  // sin página web registrada no se analiza ninguna: no se busca una por su cuenta (podría ser de otra empresa)
+  const cli = await clientOf(cid).catch(() => null);
+  const sinWeb = !String((cli && (cli as any).website) || "").trim();
+  const salta = (k: string) => k === "webaudit" && sinWeb;
   const qStart = [0, 3, 6, 9].includes(planDate().getUTCMonth());
   const fails = res.planFails || {};
   const today = gtNow().toISOString().slice(0, 10);
   const blocked = (k: string) => fails[k] && fails[k].day === today && fails[k].n >= 3;
   for (const k of PLAN_ORDER) {
-    if (blocked(k)) continue;
+    if (blocked(k) || salta(k)) continue;
     if (k === "associations") {
       const { count } = await db.from("docs").select("path", { count: "exact", head: true }).eq("parent", `clients/${cid}/associations`);
       if (!count && !done.associations) return { k, kind: "new" };
@@ -342,8 +364,10 @@ async function nextJob(cid: string) {
     if (!(await hasRow(`clients/${cid}/docs/${k}`))) return { k, kind: "new" };
   }
   for (const k of PLAN_ORDER) {
-    if (k === "associations" || blocked(k)) continue;
+    if (blocked(k) || salta(k)) continue;
     const last = String(done[k] || "");
+    // gremios y asociaciones: se revisan cada mes (antes solo se buscaban una vez, al dar de alta la marca)
+    if (k === "associations") { if (last < mk) return { k, kind: "update" }; continue; }
     if (MONTHLY.has(k) && last < mk) return { k, kind: "update" };
     if (QUARTERLY.has(k) && qStart && last < mk) return { k, kind: "update" };
   }
@@ -361,9 +385,13 @@ async function planStep(cid: string, job: { k: string; kind: string }) {
   if (!c || !c.name) throw new Error("marca sin datos públicos");
   const k = job.k;
   const path = `clients/${cid}/docs/${k}`;
-  const cur = job.kind === "update" ? await readPriv(path) : null;
-  if (job.kind === "update" && !cur) { await markDone(cid, k); return { cid, step: k, skipped: "no se pudo leer la versión vigente" }; }
-  const base = cur ? (() => { const x = { ...cur }; delete x._prev; return x; })() : null;
+  // los gremios viven en su propia colección (datos públicos, sin cifrar): la "versión vigente" es la lista que ya tiene la marca
+  const isAs = k === "associations";
+  const asNow: any[] = isAs ? await listCol(`clients/${cid}/associations`) : [];
+  const cur = job.kind === "update" && !isAs ? await readPriv(path) : null;
+  if (job.kind === "update" && !isAs && !cur) { await markDone(cid, k); return { cid, step: k, skipped: "no se pudo leer la versión vigente" }; }
+  const base = cur ? (() => { const x = { ...cur }; delete x._prev; return x; })()
+    : isAs && asNow.length ? { items: asNow.filter((x: any) => x && x.name && !x.ejemplo).map((x: any) => ({ name: x.name, country: x.country, what: x.what, why: x.why, how: x.how, cost: x.cost, url: x.url })) } : null;
   const r = await claude(planPrompt(k, c, await ctxOf(cid, c), base, MES[planDate().getUTCMonth()] + " " + planDate().getUTCFullYear()));
   const t = now();
   // lo que el equipo agregó a mano (source: "manual") nunca se pierde en una actualización
@@ -376,8 +404,20 @@ async function planStep(cid: string, job: { k: string; kind: string }) {
   if (k === "webaudit") {
     await put(path, { ...r, status: "listo", url: r.url || c.website || "", updatedAt: t, source: "agente", _prev: base || undefined });
   } else if (k === "associations") {
+    // cada gremio conserva su id, la decisión del equipo (Vamos / Evaluar / Descartar) y su costo estimado;
+    // lo agregado a mano no se toca; los nuevos se suman al final. Nada se borra.
     const items = (r.items || []).filter((x: any) => x && x.name).slice(0, 8);
-    await Promise.all(items.map((x: any, i: number) => put(`clients/${cid}/associations/a${i + 1}`, { ...x, order: i + 1, updatedAt: t, source: "agente" })));
+    const norm = (s: any) => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+    let n = asNow.reduce((m: number, x: any) => Math.max(m, Number(String(x.id).replace(/\D/g, "")) || 0), 0);
+    const writes: Promise<unknown>[] = [];
+    items.forEach((x: any, i: number) => {
+      const old = asNow.find((y: any) => norm(y.name) === norm(x.name));
+      if (old && old.source === "manual") return;
+      const id = old ? old.id : `a${++n}`;
+      writes.push(put(`clients/${cid}/associations/${id}`, { ...(old || {}), ...x, status: old?.status, estCost: old?.estCost, order: old?.order ?? 100 + i, updatedAt: t, source: "agente" }));
+    });
+    await Promise.all(writes);
+    await merge(`clients/${cid}`, { assocCheckedAt: t });
   } else {
     if (k === "strategy") {
       const Q = quarterGT();
@@ -412,7 +452,11 @@ async function win(connector: string, accounts: string[], preset: string, fields
   const t = await r.text();
   let d: any; try { d = JSON.parse(t); } catch { throw new Error(`Windsor ${connector}: ${t.slice(0, 120)}`); }
   if (!r.ok || d.error) throw new Error(`Windsor ${connector}: ${String(d.error || r.status).slice(0, 160)}`);
-  return (d.data || []) as any[];
+  // Windsor, cuando pausa las lecturas (plan gratis con más cuentas de las que incluye), devuelve filas con su aviso en cada campo.
+  // Esas filas no son datos: no se guardan (antes quedaban como «campañas» y publicaciones raras). El aviso va solo a la dirección.
+  const rows = (d.data || []) as any[];
+  if (rows.some((x) => Object.values(x || {}).some((v) => /not your real numbers|reads are paused/i.test(String(v))))) throw new Error(`Windsor ${connector}: lecturas en pausa por el plan de Windsor (más cuentas conectadas de las que incluye)`);
+  return rows;
 }
 async function syncOrganic(cid: string) {
   const acc = ORG[cid];
@@ -448,11 +492,13 @@ async function syncOrganic(cid: string) {
     const META_ST: Record<string, string> = { ACTIVE: "active", PAUSED: "paused", ARCHIVED: "ended", DELETED: "ended", IN_PROCESS: "active", WITH_ISSUES: "paused" };
     const META_OBJ: Record<string, string> = { OUTCOME_LEADS: "Leads / formularios", LEAD_GENERATION: "Leads / formularios", OUTCOME_TRAFFIC: "Tráfico a la web", LINK_CLICKS: "Tráfico a la web", OUTCOME_AWARENESS: "Reconocimiento de marca", REACH: "Reconocimiento de marca", OUTCOME_ENGAGEMENT: "Interacción", MESSAGES: "Mensajes" };
     const rows = await win("facebook", acc.facebook, "last_30dT", ["account_id", "account_currency", "campaign_id", "campaign", "campaign_status", "campaign_objective", "spend", "impressions", "reach", "clicks", "link_clicks", "actions_lead", "actions_onsite_conversion_messaging_conversation_started_7d", "campaign_start_time", "campaign_stop_time"]);
-    for (const x of rows.filter((r) => r.campaign_id)) {
+    for (const x of rows.filter((r) => /^\d+$/.test(String(r.campaign_id || "")))) {
       const id = "meta_" + String(x.campaign_id).replace(/[^0-9A-Za-z_-]/g, "");
       const prev = await readPriv(`clients/${cid}/ads/${id}`).catch(() => null);
       const st0 = dayOf(x.campaign_start_time), en0 = dayOf(x.campaign_stop_time);
-      ads.push({ id, name: String(x.campaign || "Campaña de Meta"), platform: "Meta (Facebook e Instagram)", objective: META_OBJ[x.campaign_objective] || String(x.campaign_objective || ""), budget: prev?.budget || 0, spent: nz(x.spend), impressions: nz(x.impressions), reach: nz(x.reach), clicks: nz(x.link_clicks) || nz(x.clicks), allClicks: nz(x.clicks), leads: nz(x.actions_lead) + nz(prev?.leadsExtra), leadsExtra: nz(prev?.leadsExtra), messages: nz(x.actions_onsite_conversion_messaging_conversation_started_7d), status: META_ST[x.campaign_status] || "paused", currency: x.account_currency === "USD" ? "USD" : "GTQ", source: "meta", metaId: String(x.campaign_id), period: "Últimos 30 días", start: st0, end: en0, audience: prev?.audience || "", createdAt: Date.parse(st0) || prev?.createdAt || now() });
+      ads.push({ id, name: String(x.campaign || "Campaña de Meta"), platform: "Meta (Facebook e Instagram)", objective: META_OBJ[x.campaign_objective] || String(x.campaign_objective || ""), budget: prev?.budget || 0, spent: nz(x.spend), impressions: nz(x.impressions), reach: nz(x.reach), clicks: nz(x.link_clicks) || nz(x.clicks), allClicks: nz(x.clicks), leads: nz(x.actions_lead) + nz(prev?.leadsExtra), leadsExtra: nz(prev?.leadsExtra), messages: nz(x.actions_onsite_conversion_messaging_conversation_started_7d), status: META_ST[x.campaign_status] || "paused", currency: x.account_currency === "USD" ? "USD" : "GTQ", source: "meta", metaId: String(x.campaign_id), period: "Últimos 30 días", start: st0, end: en0, audience: prev?.audience || "", createdAt: Date.parse(st0) || prev?.createdAt || now(),
+        // historial corto (una lectura por día, últimas 21) para ver si cada campaña sube o baja en leads
+        hist: [...(Array.isArray(prev?.hist) ? prev.hist : []).filter((h: any) => h && h.d !== dayOf(new Date().toISOString())).slice(-20), { d: dayOf(new Date().toISOString()), spent: nz(x.spend), res: nz(x.actions_lead) + nz(x.actions_onsite_conversion_messaging_conversation_started_7d) }] });
     }
   } catch (e) { errs.push("Pauta Meta: " + (e as Error).message); }
   const t = now();
@@ -463,7 +509,29 @@ async function syncOrganic(cid: string) {
   return { cid, saved: docs.length, ads: ads.length, errors: errs };
 }
 
+// La directora corre a mano desde la app (botón «Correr ahora»): solo admin, una marca, sin importar si es demo.
+async function adminDe(req: Request) {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); if (!jwt) return null;
+  try { const { data } = await db.auth.getUser(jwt); if (!data?.user) return null;
+    const { data: m } = await db.from("members").select("uname,role,disabled").eq("uid", data.user.id).maybeSingle();
+    return m && !m.disabled && m.role === "admin" ? m : null; } catch (_) { return null; }
+}
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if ((!AGENT_KEY || req.headers.get("x-agent-key") !== AGENT_KEY) && req.method === "POST" && !new URL(req.url).searchParams.get("mode")) {
+    const adm = await adminDe(req); if (!adm) return json({ error: { code: "forbidden", message: "Solo la dirección puede correr esto." } }, 403);
+    const b: any = await req.json().catch(() => ({})); const cid = String(b.cid || ""), run = String(b.run || "research");
+    if (!/^[a-z0-9-]{1,40}$/.test(cid)) return json({ error: { code: "bad_request", message: "Falta la marca." } }, 400);
+    if (!KEY) return json({ error: { code: "config", message: "Falta configurar la IA." } }, 500);
+    if (await marcaEnPausa(cid)) return json({ error: { code: "paused", message: PAUSA_ADMIN } }, 423);
+    try {
+      if (run === "associations") return json({ ok: true, ...(await planStep(cid, { k: "associations", kind: "update" })) });
+      return json({ ok: true, ...(await research(cid)) });
+    } catch (err) {
+      await merge(`clients/${cid}/docs/research`, { error: String((err as Error).message || err), errorAt: now() }).catch(() => {});
+      return json({ error: { code: "failed", message: String((err as Error).message || err) } }, 500);
+    }
+  }
   if (!AGENT_KEY || req.headers.get("x-agent-key") !== AGENT_KEY) return json({ error: "no autorizado" }, 401);
   if (!KEY) return json({ error: "Falta ANTHROPIC_API_KEY" }, 500);
   const u = new URL(req.url);
@@ -471,11 +539,12 @@ Deno.serve(async (req) => {
   // marcas en pausa: se cargan una vez por corrida; si falla la lectura, se sigue como no pausadas
   const pausadas = await marcasEnPausa().catch(() => new Set<string>());
   if (cid && pausadas.has(cid)) return enPausa(cid);
+  const demo = cid ? new Set<string>() : await marcasDemo(); // el reloj del servidor no corre marcas demo
   if (u.searchParams.get("mode") === "organic") {
     if (!WINDSOR) return json({ error: "Falta WINDSOR_API_KEY" }, 500);
     const st = (await getDoc("agent/orgsync")) || {};
     const ak = (await getDoc("vault/agentkeys")) || {};
-    const ids = (cid ? [cid] : Object.keys(ORG)).filter((id) => ORG[id] && !pausadas.has(id) && ak[id]?.w && (cid || now() - (st[id]?.at || 0) > 6 * 3600e3));
+    const ids = (cid ? [cid] : Object.keys(ORG)).filter((id) => ORG[id] && !pausadas.has(id) && !demo.has(id) && ak[id]?.w && (cid || now() - (st[id]?.at || 0) > 6 * 3600e3));
     const id = ids.sort((a, b) => (st[a]?.at || 0) - (st[b]?.at || 0))[0];
     if (!id) return json({ done: true });
     try { return json({ ok: true, ...(await syncOrganic(id)) }); }
@@ -484,7 +553,7 @@ Deno.serve(async (req) => {
   if (u.searchParams.get("mode") === "plan") {
     await agentPriv(); // la primera vez crea las llaves del agente
     const ak = (await getDoc("vault/agentkeys")) || {};
-    const all = ((await db.from("docs").select("path").eq("parent", "clients")).data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id));
+    const all = ((await db.from("docs").select("path").eq("parent", "clients")).data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id) && !demo.has(id));
     const ids = cid ? [cid] : all;
     const waiting: string[] = [];
     for (const id of ids) {
@@ -510,7 +579,7 @@ Deno.serve(async (req) => {
   if (!cid) {
     // la marca con la investigación más vieja (y que no se haya hecho en las últimas 20 horas)
     const { data } = await db.from("docs").select("path").eq("parent", "clients");
-    const ids0 = (data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id));
+    const ids0 = (data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id) && !demo.has(id));
     const ids: string[] = []; for (const id of ids0) if (!(await altaDe(id))?.revision) ids.push(id); // clientes nuevos: los lleva bl-alta
     const ages = await Promise.all(ids.map(async (id: string) => ({ id, at: ((await getDoc(`clients/${id}/docs/research`)) || {}).at || 0 })));
     const next = ages.filter((x) => now() - x.at > 20 * 3600e3).sort((a, b) => a.at - b.at)[0];

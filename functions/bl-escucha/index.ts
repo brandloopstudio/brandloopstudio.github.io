@@ -98,6 +98,14 @@ async function marca(cid: string) {
     propias: lista(esc.propias).map((x) => norm(x)),
     rivales };
 }
+// Lu (22 dic): marcas «Demo» (modos/<cid> {demo:true}, lo pone la directora en Usuarios y accesos):
+// nada corre solo para ellas; solo cuando la directora lo pide desde la app.
+async function marcasDemo(): Promise<Set<string>> {
+  try {
+    const { data } = await db.from("docs").select("path,data").like("path", "modos/%");
+    return new Set((data || []).filter((r: any) => r?.data?.demo === true).map((r: any) => String(r.path).slice(6)));
+  } catch (_) { return new Set<string>(); }
+}
 async function marcaEnPausa(cid: string) { try { return (await getDoc(`pauses/${cid}`))?.paused === true; } catch (_) { return false; } }
 
 async function member(req: Request) {
@@ -408,11 +416,12 @@ Deno.serve(async (req) => {
       if (!AGENT_KEY || req.headers.get("x-agent-key") !== AGENT_KEY) return err("forbidden");
       const cids = ((await db.from("docs").select("path").eq("parent", "clients")).data || []).map((r: any) => r.path.split("/")[1]);
       const st = Object.fromEntries(((await db.from("docs").select("path,data").like("path", "escucha/%")).data || []).map((r: any) => [r.path.split("/")[1], r.data]));
-      const due = [];
+      const due = [], demo = await marcasDemo();
       for (const c of cids) {
         const e: any = st[c] || {};
         if (e.off || (e.corriendo && Date.now() - e.corriendo < 400e3) || (e.errAt && Date.now() - e.errAt < (pulso ? 6 * 3600e3 : 864e5))) continue;
         if (pulso ? (!e.at || Date.now() - Math.max(e.at, e.pulso || 0) < 20 * 3600e3) : (e.at && Date.now() - e.at < 7 * 864e5)) continue;
+        if (demo.has(c)) continue; // marca demo: solo cuando la directora la corre
         if (await marcaEnPausa(c)) continue; if ((await REVISION.altaDe(c))?.revision) continue; /* cliente nuevo: la primera corrida la pide bl-alta */
         due.push([c, pulso ? Math.max(e.at || 0, e.pulso || 0) : e.at || 0]);
       }

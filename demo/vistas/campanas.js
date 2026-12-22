@@ -129,8 +129,35 @@ function cxCSS(){if(document.getElementById("cx-css"))return;var st=document.cre
 ".cx-pst.p-story h4{font-size:12cqw}.cx-pst.p-story .in{padding:9cqw 8cqw}",
 ".cx-mcf{display:flex;gap:10px;align-items:center;flex-wrap:wrap}",
 "@media (max-width:1100px){.cx-ev-vis,.cx-mch,.cx-em{grid-template-columns:1fr}.cx-sum{grid-template-columns:1fr 1fr}.cx-how{grid-template-columns:1fr}.cx-emp{position:static}}",
-"@media (prefers-reduced-motion:reduce){.cx-cc,.cx-ev,.cx-bar,.cx-pst,.cx-emc{transition:none}}"
+"@media (prefers-reduced-motion:reduce){.cx-cc,.cx-ev,.cx-bar,.cx-pst,.cx-emc{transition:none}}",
+/* héroe oscuro al estilo de «Métricas por red» */
+".gx-hero{position:relative;overflow:hidden;border-radius:26px;padding:26px 28px;background:radial-gradient(120% 140% at 0% 0%,#2a1a10 0%,#140f0c 45%,#0c0a09 100%);color:#f6efe7;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;box-shadow:0 20px 50px -24px rgba(0,0,0,.55)}",
+".gx-hero:before{content:'';position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(242,106,10,.35),transparent 65%);pointer-events:none}",
+".gx-hero h1{margin:0;font-size:clamp(28px,3.2vw,40px);letter-spacing:-.02em;color:#fff}",
+".gx-hero .sub{margin:6px 0 0;color:rgba(246,239,231,.72);max-width:62ch;line-height:1.5}",
+".gx-hero .gx-top{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}",
+".gx-hero .btn{position:relative;z-index:1}",
+".gx-gauge{position:relative;width:150px;height:150px}.gx-gauge svg{width:100%;height:100%;transform:rotate(135deg)}",
+".gx-gauge .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}",
+".gx-gauge .v b{font-size:38px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}.gx-gauge .v span{font-size:12px;color:rgba(246,239,231,.65);margin-top:4px;max-width:96px}",
+".gx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}",
+".gx-st{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px 14px;backdrop-filter:blur(6px);min-width:0}",
+".gx-st .l{display:block;font-size:12px;color:rgba(246,239,231,.62)}.gx-st .n{display:block;font-size:24px;font-weight:600;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gx-st .s{display:block;font-size:11.5px;color:rgba(246,239,231,.55);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+".gx-auto{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.gx-auto span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:rgba(246,239,231,.78);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:5px 11px}",
+".gx-auto i{width:7px;height:7px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.18)}",
+".cx-g .hd .lg{width:40px;height:40px;background:none;display:flex;align-items:center;justify-content:center;flex:none}.cx-g .hd .lg img{width:34px;height:34px;object-fit:contain}",
+"@media (max-width:900px){.gx-hero{grid-template-columns:1fr}.gx-stats{grid-template-columns:1fr 1fr}.gx-gauge{width:120px;height:120px}}"
 ].join("\n");document.head.appendChild(st)}
+
+/* héroe oscuro (estilo «Métricas por red»): medidor de 270° + cifras */
+function gxGauge(v,label,col){v=Math.max(0,Math.min(100,Math.round(v||0)));var r=60,C=2*Math.PI*r,arc=C*.75;
+  return '<div class="gx-gauge" role="img" aria-label="'+esc(label+": "+v+" %")+'"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+arc+' '+C+'"/><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="'+(col||"#F26A0A")+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+(arc*v/100)+' '+C+'" style="filter:drop-shadow(0 0 8px '+(col||"#F26A0A")+')"/></svg><div class="v"><b>'+v+'<small style="font-size:16px">%</small></b><span>'+esc(label)+'</span></div></div>'}
+function gxHero(o){return '<section class="gx-hero">'+gxGauge(o.pct,o.pctLabel,o.col)+'<div><div class="gx-top"><div><h1>'+esc(o.title)+'</h1><p class="sub">'+o.sub+'</p></div>'+(o.btn||"")+'</div>'+
+  '<div class="gx-stats">'+o.stats.map(function(x){return '<div class="gx-st"><span class="l">'+esc(x[0])+'</span><span class="n">'+esc(x[1])+'</span>'+(x[2]?'<span class="s" title="'+esc(x[2])+'">'+esc(x[2])+'</span>':"")+'</div>'}).join("")+'</div>'+
+  (o.auto&&o.auto.length?'<div class="gx-auto">'+o.auto.map(function(t){return '<span><i></i>'+esc(t)+'</span>'}).join("")+'</div>':"")+'</div></section>'}
+/* logo de un gremio a partir de su sitio oficial (mismo servicio que los logos de la competencia) */
+function gxLogo(a){var u=String(a.url||"");var m=/^https:\/\/([^\/?#]+)/i.exec(u);if(!m)return '<span class="mono">'+esc(cxInit(a.name))+'</span>';
+  return '<span class="lg"><img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(m[1])+'&amp;sz=128" alt="" loading="lazy"></span>'}
 
 /* =================== CAMPAÑAS Y EVENTOS =================== */
 function cxState(a,b){var t=todayStr();if(b&&b<t)return "past";if(a&&a<=t)return "now";return "next"}
@@ -141,7 +168,8 @@ function cxItems(c){var out=[];
   (S.camps||[]).forEach(function(k){var a=k.start||k.date||"",b=k.dateEnd||k.date||a;if(!a)return;var ph=(k.plan&&k.plan.phases)||[];var pcs=[];ph.forEach(function(p){(p.pieces||[]).forEach(function(x){pcs.push(x)})});
     var nets=[];pcs.forEach(function(x){if(x.network&&nets.indexOf(x.network)<0)nets.push(x.network)});
     out.push({id:k.id,kind:"camp",name:k.name,type:k.type||"Campaña",a:a,b:b,obj:k.objective||(k.plan&&k.plan.concept)||k.description||"",budget:Number(k.budget)||0,spent:Number(k.spent)||0,cur:k.currency||cxCur(c),kpi:k.kpi||null,pieces:pcs.length,nets:nets,phases:ph.map(function(p){return p.start}).filter(Boolean),col:"var(--accent)"})});
-  (S.emailcamps||[]).forEach(function(e){var ds=(e.sent||[]).map(function(x){return x.d}).filter(Boolean).sort();if(!ds.length)return;
+  /* sin correos: Brandloop no lleva email marketing (Lu, 21 dic) */
+  if(false)(S.emailcamps||[]).forEach(function(e){var ds=(e.sent||[]).map(function(x){return x.d}).filter(Boolean).sort();if(!ds.length)return;
     out.push({id:e.id,kind:"email",name:ecTitle(e)||e.name,type:"Email marketing",a:ds[0],b:ds[ds.length-1],obj:"Correo a la base: "+(e.subtitle||e.name||"").toLowerCase()+".",budget:0,spent:0,cur:cxCur(c),kpi:{label:"respuestas",target:null,actual:e.registrations||0,note:fmtN(e.totalSent)+" correos enviados"},pieces:1,nets:["Email"],phases:[],col:"var(--ch-mail)"})});
   var mc=cxMcMeta();if(mc&&mc.a){out.push({id:"mc",kind:"mc",name:"Masterclass"+(mc.m.title?": "+mc.m.title:""),type:"Masterclass",a:mc.a,b:mc.last||mc.b,obj:"Llenar la masterclass"+(mc.m.goal?" con "+fmtN(mc.m.goal)+" inscritos":"")+".",budget:0,spent:0,cur:cxCur(c),kpi:mc.m.goal?{label:"inscritos",target:mc.m.goal,actual:mc.m.regs||0}:null,pieces:mc.arr.length,nets:["Instagram","Facebook","LinkedIn"],phases:[],col:"var(--ch-tt)"})}
   (S.events||[]).filter(function(e){return e.status==="ir"&&e.date}).forEach(function(e){out.push({id:e.id,kind:"event",name:e.name,type:"Evento · "+(CX_KIND[e.kind]||["Evento"])[0],a:e.date,b:e.end||e.date,obj:e.why||"",budget:Number(e.estCost)||0,spent:0,cur:cxCur(c),kpi:null,pieces:0,nets:[],phases:[],col:"var(--info)"})});
@@ -191,13 +219,16 @@ viewCampaigns=function(c){cxCSS();
   if(past.length===1)lead.push(hit?"La campaña que ya terminó superó su meta.":"La campaña que ya terminó no llegó a su meta.");else if(past.length)lead.push(hit+" de "+past.length+" campañas terminadas llegaron a su meta.");if(next1)lead.push("La próxima es <b>"+esc(next1.name)+"</b>, en "+cxDays(todayStr(),next1.a)+" días.");
   var show=items.filter(function(x){return f==="all"||x.st===f});
   var formOpen=S.canWrite&&(S.showCampForm||!S.camps.length||g.running);
-  return '<div class="cx"><section class="greet"><div class="hello"><h1>Campañas y eventos</h1><p class="sub">Cada campaña de '+esc(c.name)+' de principio a fin: para qué es, cuándo corre, qué piezas lleva, cuánto cuesta y cómo le fue. Toca una para ver el detalle o crea una nueva.</p></div>'+
-   '<div class="cx-kpis"><div class="cx-kpi"><span class="lbl">En curso</span><span class="num">'+nNow+'</span></div><div class="cx-kpi"><span class="lbl">Inversión en campañas</span><span class="num">'+esc(cxMoney(inv,cur))+'</span></div>'+(S.canWrite?'<button class="btn '+(S.showCampForm?"":"ink")+' lg" data-act="toggleCampForm">'+(S.showCampForm?ic("x")+" Cerrar":ic("plus")+" Nueva campaña")+'</button>':"")+'</div></section>'+
+  var goalP=past.length?Math.round(hit/past.length*100):(now1&&now1.kpi&&now1.kpi.target?Math.round(Math.min(1,(now1.kpi.actual||0)/now1.kpi.target)*100):0);
+  var btnC=S.canWrite?'<button class="btn lg" style="background:#fff;color:#16110D;border-color:#fff" data-act="toggleCampForm">'+(S.showCampForm?ic("x")+" Cerrar":ic("plus")+" Nueva campaña")+'</button>':"";
+  return '<div class="cx">'+gxHero({title:"Actividades",sub:"Campañas, masterclass y los eventos a los que "+esc(c.name)+" decidió ir: para qué es cada una, cuándo corre, cuánto cuesta y cómo le fue.",pct:goalP,pctLabel:past.length?"metas cumplidas":"avance de la que corre",col:"#F26A0A",btn:btnC,
+    stats:[["En curso",String(nNow)],["Próximas",String(nNext)],["Terminadas",String(nPast),past.length?hit+" de "+past.length+" llegaron a su meta":""],["Inversión",cxMoney(inv,cur),"en campañas"]],
+    auto:["Los eventos marcados «Vamos» aparecen aquí solos"]})+
    (formOpen?cxCampForm(c):"")+
    (lead.length?'<div class="cx-lead"><span class="cx-lead-i">'+ic("spark")+'</span><div>'+lead.join(" ")+'</div></div>':"")+
    '<div class="cx-how"><div><i>1</i><div><b>Mira la línea de tiempo</b><span>Qué campaña corre cada mes, cuál viene y cuáles ya terminaron.</span></div></div><div><i>2</i><div><b>Abre una campaña</b><span>Ves su objetivo, fases, piezas, presupuesto y el resultado contra la meta.</span></div></div><div><i>3</i><div><b>Crea una nueva</b><span>Cuéntale la idea a la IA y arma fases, piezas y pauta en minutos.</span></div></div></div>'+
-   '<section class="cx-panel"><div class="cx-ph"><h2>Línea de tiempo</h2><div class="cx-legend"><span><i style="background:var(--accent)"></i>Campaña</span><span><i style="background:var(--ch-tt)"></i>Masterclass</span><span><i style="background:var(--ch-mail)"></i>Correo</span><span><i style="background:var(--info)"></i>Evento</span></div></div>'+(items.length?cxTimeline(items):emptyBox("Aún no hay campañas","Crea la primera con el botón Nueva campaña."))+'</section>'+
-   '<div class="cx-ph" style="margin-top:4px"><h2>Todas las campañas</h2><div class="filters" role="group" aria-label="Filtrar campañas">'+[["all","Todas",items.length],["now","En curso",nNow],["next","Próximas",nNext],["past","Terminadas",nPast]].map(function(o){return '<button data-act="cxCampF" data-v="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+' <em style="font-style:normal;opacity:.6">'+o[2]+'</em></button>'}).join("")+'</div></div>'+
+   '<section class="cx-panel"><div class="cx-ph"><h2>Línea de tiempo</h2><div class="cx-legend"><span><i style="background:var(--accent)"></i>Campaña</span><span><i style="background:var(--ch-tt)"></i>Masterclass</span><span><i style="background:var(--info)"></i>Evento</span></div></div>'+(items.length?cxTimeline(items):emptyBox("Aún no hay campañas","Crea la primera con el botón Nueva campaña."))+'</section>'+
+   '<div class="cx-ph" style="margin-top:4px"><h2>Todas las actividades</h2><div class="filters" role="group" aria-label="Filtrar campañas">'+[["all","Todas",items.length],["now","En curso",nNow],["next","Próximas",nNext],["past","Terminadas",nPast]].map(function(o){return '<button data-act="cxCampF" data-v="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+' <em style="font-style:normal;opacity:.6">'+o[2]+'</em></button>'}).join("")+'</div></div>'+
    (show.length?'<div class="cx-grid">'+show.map(cxCard).join("")+'</div>':emptyBox("Nada por aquí","No hay campañas en este grupo."))+'</div>'};
 
 function cxDetail(c,k){var cur=k.currency||cxCur(c),pl=k.plan||{},ph=pl.phases||[],a=k.start||k.date||"",b=k.dateEnd||k.date||a,t=todayStr();var st=cxState(a,b);
@@ -239,22 +270,22 @@ function cxMap(evs,focus,numOf){var pins=evs.map(function(e,i){var p=cxPinXY(e);
   return '<div class="cx-map"><svg viewBox="'+vb+'" role="img" aria-label="Mapa de eventos"><g>'+land()+'</g>'+(hasFar?big.filter(function(q){return !inCA(q.p)}).map(function(q){return pin(q,12)}).join(""):ca.map(function(q){return pin(q,rz)}).join(""))+'</svg>'+
    (hasFar&&hasCA?'<div class="cx-inset"><span>Guatemala y Centroamérica</span><svg viewBox="452 476 214 148" role="img" aria-label="Detalle de Centroamérica"><g>'+land()+'</g>'+ca.map(function(q){return pin(q,7.5)}).join("")+'</svg></div>':"")+'</div>'}
 function cxCal(evs,mf){var yr=2027;var by={};evs.forEach(function(e){if(!e.date)return;var d=cxD(e.date);if(d.getFullYear()!==yr)return;(by[d.getMonth()]=by[d.getMonth()]||[]).push(e)});var tbc=evs.filter(function(e){return !e.date});
-  var tile=function(m){var L=by[m]||[];return '<button class="cx-mo" data-act="cxEvMonth" data-v="'+m+'" aria-pressed="'+(mf===String(m))+'" '+(L.length?"":"disabled")+'><span class="m">'+CX_MONL[m]+'<b>'+(L.length||"")+'</b></span><span class="dots">'+L.map(function(e){return '<i style="--pc:'+(CX_KIND[e.kind]||CX_KIND.networking)[1]+'" title="'+esc(e.name)+'"></i>'}).join("")+'</span><span class="nm">'+esc(L.map(function(e){return e.name.replace(/\s*20\d\d.*$/,"").replace(/\s*\(.*\)/,"")}).join(" · "))+'</span></button>'};
+  var tile=function(m){var L=(by[m]||[]).slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))});return '<div class="cx-mo'+(L.length?"":" off")+'" aria-current="'+(mf===String(m))+'"><button class="cx-mh" data-act="cxEvMonth" data-v="'+m+'" '+(L.length?"":"disabled")+' aria-pressed="'+(mf===String(m))+'" aria-label="Ver solo '+CX_MONL[m]+'"><span>'+CX_MONL[m]+'</span><b>'+(L.length||"")+'</b></button>'+(L.length?'<div class="cx-mel">'+L.map(function(e){var K=CX_KIND[e.kind]||CX_KIND.networking;return '<button class="cx-me" style="--pc:'+K[1]+'" data-act="cxEvOpen" data-id="'+esc(e.id)+'" title="'+esc(e.name)+'"><i>'+cxD(e.date).getDate()+'</i><span>'+esc(cxEvShortName(e))+'</span></button>'}).join("")+'</div>':'<span class="cx-none">Sin eventos</span>')+'</div>'};
   var t=[];for(var m=0;m<12;m++)t.push(tile(m));
-  return '<div class="cx-cal">'+t.join("")+'</div>'+(tbc.length?'<button class="cx-mo" style="min-height:auto;flex-direction:row;align-items:center;justify-content:space-between" data-act="cxEvMonth" data-v="tbc" aria-pressed="'+(mf==="tbc")+'"><span class="m" style="gap:8px;width:auto;text-transform:none">Fecha 2027 por confirmar</span><span class="dots">'+tbc.map(function(e){return '<i style="--pc:'+(CX_KIND[e.kind]||CX_KIND.networking)[1]+'" title="'+esc(e.name)+'"></i>'}).join("")+'</span><b style="font:600 16px var(--display)">'+tbc.length+'</b></button>':"")}
+  return '<div class="cx-cal">'+t.join("")+'</div>'+(tbc.length?'<div class="cx-tbc"><span class="l">Fecha 2027 por confirmar</span><div class="cx-mel">'+tbc.map(function(e){var K=CX_KIND[e.kind]||CX_KIND.networking;return '<button class="cx-me" style="--pc:'+K[1]+'" data-act="cxEvOpen" data-id="'+esc(e.id)+'"><i>?</i><span>'+esc(cxEvShortName(e))+'</span></button>'}).join("")+'</div></div>':"")}
 function cxEvCard(e,n,c,focus){var K=CX_KIND[e.kind]||CX_KIND.networking;var st=e.status||"evaluar";var d=e.date?cxD(e.date):null,d2=e.end?cxD(e.end):d;var t=todayStr();var dd=e.date?cxDays(t,e.date):null;
   var dayTxt=d?(e.end&&e.end!==e.date&&d2.getMonth()===d.getMonth()?d.getDate()+"–"+d2.getDate():String(d.getDate())):"";
   var cur=cxCur(c);
-  return '<article class="cx-ev'+(st==="descartar"?" dim":"")+(focus===e.id?" focus":"")+'" id="cxev-'+esc(e.id)+'" style="--pc:'+K[1]+'"><div class="cx-pos">'+(CX_MOTIF[e.kind]||CX_MOTIF.networking)+
+  return '<article class="cx-ev'+(st==="descartar"?" dim":"")+(focus===e.id?" focus":"")+'" id="cxev-'+esc(e.id)+'" style="--pc:'+K[1]+'"><div class="cx-pos" data-act="cxEvOpen" data-id="'+esc(e.id)+'" role="button" tabindex="0" aria-label="Ver detalle de '+esc(e.name)+'">'+(CX_MOTIF[e.kind]||CX_MOTIF.networking)+
    '<div class="top"><span class="kb">'+n+' · '+esc(K[0])+'</span>'+(e.ejemplo?'<span class="ex">Ejemplo</span>':dd!=null?'<span class="kb">'+(dd===0?"Hoy":"En "+dd+" días")+'</span>':"")+'</div>'+
    (d?'<div class="dt"><b>'+esc(dayTxt)+'</b><span><strong>'+CX_MON[d.getMonth()]+(d2&&d2.getMonth()!==d.getMonth()?" – "+d2.getDate()+" "+CX_MON[d2.getMonth()]:"")+'</strong>'+d.getFullYear()+' · '+esc(e.city||"")+'</span></div>':'<div class="tbc">Fecha 2027 por confirmar<div style="font:500 13px var(--body);opacity:.9;margin-top:4px">'+esc(e.city||"")+'</div></div>')+'</div>'+
-   '<div class="cx-evb"><h3>'+esc(e.name)+'</h3><span class="where">'+esc([e.type,e.venue,e.country].filter(Boolean).join(" · "))+'</span>'+
+   '<div class="cx-evb"><h3><button class="cx-evt" data-act="cxEvOpen" data-id="'+esc(e.id)+'">'+esc(e.name)+'</button></h3><span class="where">'+esc([e.type,e.venue,e.country].filter(Boolean).join(" · "))+'</span>'+
    (e.price?'<div class="cx-price"><span class="l">Cuánto cuesta</span><b>'+esc(e.price)+(e.priceWhat?'<small>'+esc(e.priceWhat)+'</small>':"")+'</b>'+(e.priceNote?'<p>'+esc(e.priceNote)+'</p>':"")+'</div>':'<div class="cx-price np"><span class="l">Cuánto cuesta</span><b>Precio aún no publicado</b>'+(e.priceNote?'<p>'+esc(e.priceNote)+'</p>':"")+'</div>')+
    (e.why?'<p class="cx-why"><b>Por qué conviene:</b> '+esc(e.why)+'</p>':"")+(e.play?'<p class="cx-play">'+ic("arrow")+'<span><b>Cómo estar:</b> '+esc(e.play)+'</span></p>':"")+
    '<span class="cx-src">'+(e.ejemplo?"Evento de ejemplo para la versión de prueba (sin enlace).":esc(e.source||""))+'</span></div>'+
-   '<div class="cx-evf">'+(e.url&&/^https:\/\//.test(e.url)?'<a class="btn sm" href="'+esc(e.url)+'" target="_blank" rel="noopener">Sitio oficial '+ic("arrow")+'</a>':"")+
+   '<div class="cx-evf"><button class="btn sm ink" data-act="cxEvOpen" data-id="'+esc(e.id)+'">Ver detalle</button>'+(e.url&&/^https:\/\//.test(e.url)?'<a class="btn sm" href="'+esc(e.url)+'" target="_blank" rel="noopener">Sitio oficial '+ic("arrow")+'</a>':"")+
    (S.canWrite?'<div class="filters" role="group" aria-label="Decisión">'+["ir","evaluar","descartar"].map(function(s){return '<button data-act="evStatus" data-col="events" data-id="'+esc(e.id)+'" data-v="'+s+'" aria-pressed="'+(st===s)+'">'+CX_ST[s]+'</button>'}).join("")+'</div>'+(e.date?'<button class="btn sm" data-act="evCamp" data-id="'+esc(e.id)+'" title="Armar la campaña de este evento">'+ic("plus")+' Campaña</button>':""):'<span class="cx-chip">'+CX_ST[st]+'</span>')+'</div></article>'}
-function cxGremCard(a){var st=a.status||"evaluar";return '<article class="cx-g"><div class="hd"><span class="mono">'+esc(cxInit(a.name))+'</span><div><h3>'+esc(a.name)+'</h3><span class="cx-type">'+esc(a.country||"")+(a.ejemplo?" · ejemplo":"")+'</span></div></div><p>'+esc(a.what||"")+'</p>'+(a.why?'<p class="why"><b style="color:var(--fg)">Por qué:</b> '+esc(a.why)+'</p>':"")+(a.how?'<p class="cx-play">'+ic("arrow")+'<span>'+esc(a.how)+'</span></p>':"")+
+function cxGremCard(a){var st=a.status||"evaluar";return '<article class="cx-g"><div class="hd">'+gxLogo(a)+'<div><h3>'+esc(a.name)+'</h3><span class="cx-type">'+esc(a.country||"")+(a.ejemplo?" · ejemplo":"")+'</span></div></div><p>'+esc(a.what||"")+'</p>'+(a.why?'<p class="why"><b style="color:var(--fg)">Por qué:</b> '+esc(a.why)+'</p>':"")+(a.how?'<p class="cx-play">'+ic("arrow")+'<span>'+esc(a.how)+'</span></p>':"")+
   '<div class="ft"><span class="cx-chip">'+esc(a.cost||"Cuota no publicada")+'</span>'+(a.url&&/^https:\/\//.test(a.url)?'<a class="btn sm" href="'+esc(a.url)+'" target="_blank" rel="noopener">Sitio oficial '+ic("arrow")+'</a>':"")+(S.canWrite?'<div class="filters" role="group" aria-label="Decisión">'+["ir","evaluar","descartar"].map(function(s){return '<button data-act="evStatus" data-col="associations" data-id="'+esc(a.id)+'" data-v="'+s+'" aria-pressed="'+(st===s)+'">'+CX_ST[s]+'</button>'}).join("")+'</div>':"")+'</div>'+(a.source&&!a.ejemplo?'<span class="cx-src">'+esc(a.source)+'</span>':"")+'</article>'}
 
 viewEvents=function(c){cxCSS();var t=todayStr();var kf=S.cxEvKind||"all",rf=S.cxEvReg||"all",mf=S.cxEvMonth||"",focus=S.cxEvFocus||"";var cur=cxCur(c);
@@ -274,18 +305,25 @@ viewEvents=function(c){cxCSS();var t=todayStr();var kf=S.cxEvKind||"all",rf=S.cx
   if(topM!=null&&mon[topM]>1)lead.push(esc(CX_MONL[topM][0].toUpperCase()+CX_MONL[topM].slice(1))+" es el mes más cargado: "+mon[topM]+" eventos.");
   var tbcN=all.filter(function(e){return !e.date}).length;if(tbcN)lead.push(tbcN+(tbcN>1?" premiaciones todavía no publican":" premiación todavía no publica")+" su fecha de 2027.");
   var up=Math.max.apply(null,[0].concat(all.map(function(e){return e.updatedAt||0})));
-  return '<div class="cx"><section class="greet"><div class="hello"><h1>Eventos y gremiales</h1><p class="sub">Dónde conviene que '+esc(c.name)+' esté en 2027: eventos para hacer contactos, para poner stand y premios para postular, más los gremios a los que vale la pena unirse. '+(real?"Fechas y precios tal como los publica cada página oficial.":"Son eventos de ejemplo para la versión de prueba.")+'</p></div>'+
-   '<div class="cx-kpis"><div class="cx-kpi"><span class="lbl">Eventos en 2027</span><span class="num">'+all.length+'</span></div><div class="cx-kpi"><span class="lbl">Si vas a los marcados «Vamos»</span><span class="num">'+esc(cxMoney(sum,cur))+'</span><span class="sm">'+go.length+(go.length===1?' evento y ':' eventos y ')+goA.length+(goA.length===1?' gremio':' gremios')+(unk?" · "+unk+" sin precio publicado":"")+'</span></div></div></section>'+
+  var nAs=(S.assocs||[]).length,dec=all.concat(S.assocs||[]).filter(function(x){return x.status&&x.status!=="evaluar"}).length,totD=all.length+nAs;
+  var upA=Math.max.apply(null,[0].concat((S.assocs||[]).map(function(a){return a.updatedAt||0})));var ck=Number(c.assocCheckedAt)||0;if(ck>upA)upA=ck;
+  var upE=Math.max.apply(null,[0].concat(all.map(function(e){return e.updatedAt||0})));
+  var auto=["Eventos: se buscan solos cada día"+(upE&&real?" · revisados el "+fmtTs(upE):""),"Gremios: se revisan solos cada mes"+(upA&&real?" · revisados el "+fmtTs(upA):"")];
+  return '<div class="cx">'+gxHero({title:"Gremios y eventos",sub:"Dónde conviene que "+esc(c.name)+" esté en 2027: gremios a los que vale la pena unirse, eventos para hacer contactos o poner stand y premios para postular. "+(real?"Fechas y precios tal como los publica cada página oficial.":"Son eventos de ejemplo para la versión de prueba."),
+    pct:totD?dec/totD*100:0,pctLabel:"ya decididos",col:"#F26A0A",
+    stats:[["Gremios sugeridos",String(nAs),goA.length+" con «Vamos»"],["Eventos en 2027",String(all.length),go.length+" con «Vamos»"],["Próximo evento",next?cxShort(next.date,next.end):"—",next?next.name:""],["Si vas a lo marcado",cxMoney(sum,cur),unk?unk+" sin precio publicado":""]],
+    auto:auto})+
    (lead.length?'<div class="cx-lead"><span class="cx-lead-i">'+ic("geo")+'</span><div>'+lead.join(" ")+'</div></div>':"")+
-   '<div class="cx-ev-vis"><section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2><div class="cx-legend">'+["networking","stand","premiacion"].map(function(k){return '<span><i style="background:'+CX_KIND[k][1]+';border-radius:50%"></i>'+CX_KIND[k][0]+'</span>'}).join("")+'</div><span class="s">Toca un número para ver el evento.</span></div>'+cxMap(evs,focus,function(e){return all.indexOf(e)+1})+'</section>'+
-   '<section class="cx-panel"><div class="cx-ph"><h2>Cuándo</h2>'+(mf?'<button class="btn sm" data-act="cxEvMonth" data-v="">'+ic("x")+' Ver todo el año</button>':"")+'<span class="s">Calendario 2027. Toca un mes para ver solo sus eventos.</span></div>'+cxCal(byReg.filter(function(e){return kf==="all"||e.kind===kf}),mf)+'</section></div>'+
+   '<section class="cx-mcsec" ><div class="cx-ph"><h2>Gremios y asociaciones</h2><span class="s">Membresías que abren puertas todo el año. Las cuotas casi nunca se publican: hay que pedirlas.</span></div>'+((S.assocs||[]).length?'<div class="cx-gr">'+S.assocs.slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).map(cxGremCard).join("")+'</div>':emptyBox("Aún no hay gremiales","La investigación las agrega aquí."))+'</section>'+
+   '<div class="cx-ev-vis"><section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2><div class="cx-legend">'+["networking","stand","premiacion"].map(function(k){return '<span><i style="background:'+CX_KIND[k][1]+';border-radius:50%"></i>'+CX_KIND[k][0]+'</span>'}).join("")+'</div><span class="s">Toca un número o un nombre para ver el evento.</span></div>'+(cxOneCountry(evs)?"":cxMap(evs,focus,function(e){return all.indexOf(e)+1}))+cxEvIndex(evs,all)+'</section>'+
+   '<section class="cx-panel"><div class="cx-ph"><h2>Cuándo</h2>'+(mf?'<button class="btn sm" data-act="cxEvMonth" data-v="">'+ic("x")+' Ver todo el año</button>':"")+'<span class="s">Calendario 2027. Toca un evento para ver su detalle, o el mes para ver solo los de ese mes.</span></div>'+cxCal(byReg.filter(function(e){return kf==="all"||e.kind===kf}),mf)+'</section></div>'+
    '<div class="cx-fbar"><div class="filters" role="group" aria-label="Tipo">'+[["all","Todos"],["networking","Networking"],["stand","Con stand"],["premiacion","Premiaciones"],["gremial","Gremiales"]].map(function(o){return '<button data-act="cxEvKind" data-v="'+o[0]+'" aria-pressed="'+(kf===o[0])+'" style="--pc:'+(CX_KIND[o[0]]?CX_KIND[o[0]][1]:"var(--fg)")+'">'+(CX_KIND[o[0]]?"<i></i>":"")+o[1]+' <em style="font-style:normal;opacity:.6">'+cnt(o[0])+'</em></button>'}).join("")+'</div><span class="sep"></span>'+
     (regsAll.length>1?'<div class="filters" role="group" aria-label="Región"><button data-act="cxEvReg" data-v="all" aria-pressed="'+(rf==="all")+'">Todas las regiones</button>'+regsAll.map(function(r){return '<button data-act="cxEvReg" data-v="'+esc(r)+'" aria-pressed="'+(rf===r)+'">'+esc(r)+'</button>'}).join("")+'</div>':"")+
     (S.canWrite?'<button class="btn sm" data-act="toggleEv">'+ic("plus")+' Agregar evento</button>':"")+'</div>'+
    (S.showNewEv?evForm():"")+
    (kf==="gremial"?"":(ord.length?'<div class="cx-evg">'+ord.map(function(e){return cxEvCard(e,all.indexOf(e)+1,c,focus)}).join("")+'</div>':emptyBox("No hay eventos con este filtro","Prueba con otro tipo, región o mes.")))+
-   '<section class="cx-mcsec" style="margin-top:6px"><div class="cx-ph"><h2>Gremiales y asociaciones</h2><span class="s">Membresías que abren puertas todo el año. Las cuotas casi nunca se publican: hay que pedirlas.</span></div>'+((S.assocs||[]).length?'<div class="cx-gr">'+S.assocs.slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).map(cxGremCard).join("")+'</div>':emptyBox("Aún no hay gremiales","La investigación las agrega aquí."))+'</section>'+
-   (up&&real?'<p class="hint">Revisado por última vez el '+esc(fmtTs(up))+'. Los precios pueden cambiar: confirma en el sitio oficial antes de pagar.</p>':"")+'</div>'};
+
+   (up&&real?'<p class="hint">Revisado por última vez el '+esc(fmtTs(up))+'. Los precios pueden cambiar: confirma en el sitio oficial antes de pagar.</p>':"")+cxEvDrawer(all,c)+'</div>'};
 
 /* =================== EMAIL MARKETING =================== */
 var CX_STG={atraccion:["Atraer","var(--info)"],interaccion:["Conversar","var(--ch-tt)"],conversion:["Vender","var(--accent)"],fidelizacion:["Fidelizar","var(--ok)"]};
@@ -376,9 +414,63 @@ A.cxCampF=function(b){S.cxCampF=b.dataset.v;render()};
 A.cxEvKind=function(b){S.cxEvKind=b.dataset.v;render()};
 A.cxEvReg=function(b){S.cxEvReg=b.dataset.v;render()};
 A.cxEvMonth=function(b){var v=b.dataset.v||"";S.cxEvMonth=S.cxEvMonth===v?"":v;render()};
-A.cxEvPin=function(b){var id=b.dataset.id;S.cxEvFocus=id;S.cxEvMonth="";S.cxEvKind="all";render();setTimeout(function(){var el=document.getElementById("cxev-"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},40)};
+A.cxEvPin=function(b){S.cxEvFocus=b.dataset.id;S.cxEvOpen=b.dataset.id;render()};
+A.cxEvOpen=function(b){S.cxEvFocus=b.dataset.id;S.cxEvOpen=b.dataset.id;render()};
+A.cxEvClose=function(){S.cxEvOpen="";render()};
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&S.cxEvOpen&&S.view==="events"){S.cxEvOpen="";render()}});
 A.cxEmSel=function(b){S.cxEmSel=b.dataset.v;render()};
 A.cxEmDev=function(b){S.cxEmDev=b.dataset.v;render()};
 A.cxCopyHTML=function(b){var c=client();var x=cxEmItems().find(function(i){return i._id===b.dataset.v});if(!c||!x)return;blCopy(cxMailHTML(c,x)).then(function(){toast("HTML copiado. Pégalo en tu herramienta de correo.")}).catch(function(){})};
 A.cxCopySubj=function(b){var x=cxEmItems().find(function(i){return i._id===b.dataset.v});if(!x)return;blCopy(x.mock.subject||"").then(function(){toast("Asunto copiado.")}).catch(function(){})};
+/* =================== detalle de un evento (Lu, 22 dic: «si apacho no me lleva a nada, no sé qué evento es») =================== */
+/* Lu, 22 dic: si todo es de un solo país, el mapa revuelve los números; se deja solo la lista por ciudad */
+function cxOneCountry(evs){var k={};evs.forEach(function(e){k[normC(e.country||"Guatemala")]=1});return Object.keys(k).length<=1}
+function cxEvShortName(e){return String(e.name||"").replace(/\s*20\d\d\b.*$/,"").replace(/\s*\(.*\)/,"").trim()||e.name||""}
+var CX_DOW=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function cxEvWhen(e){if(!e.date)return "Fecha 2027 por confirmar";var A=cxD(e.date),B=e.end&&e.end!==e.date?cxD(e.end):null;
+  var one=function(d){return CX_DOW[d.getDay()]+" "+d.getDate()+" de "+CX_MONL[d.getMonth()]};
+  var s=one(A);if(B)s=(A.getMonth()===B.getMonth()?"Del "+one(A)+" al "+one(B):"Del "+one(A)+" al "+one(B));return s.charAt(0).toUpperCase()+s.slice(1)+" de "+A.getFullYear()}
+function cxEvWhere(e){return [e.venue,e.city,e.country].filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i}).join(", ")}
+function cxEvIndex(evs,all){if(!evs.length)return "";return '<ol class="cx-eix">'+evs.map(function(e){var K=CX_KIND[e.kind]||CX_KIND.networking;return '<li><button data-act="cxEvOpen" data-id="'+esc(e.id)+'" style="--pc:'+K[1]+'"><i>'+(all.indexOf(e)+1)+'</i><span><b>'+esc(cxEvShortName(e))+'</b><em>'+esc((e.date?cxShort(e.date,e.end):"Fecha por confirmar")+" · "+(e.city||e.country||""))+'</em></span></button></li>'}).join("")+'</ol>'}
+function cxEvDrawer(all,c){var id=S.cxEvOpen;if(!id)return "";var e=(S.events||[]).find(function(x){return x.id===id});if(!e)return "";
+  var K=CX_KIND[e.kind]||CX_KIND.networking,st=e.status||"evaluar",t=todayStr(),dd=e.date?cxDays(t,e.date):null,n=all.indexOf(e)+1,ok=e.url&&/^https:\/\//.test(e.url);
+  var host=ok?String(e.url).replace(/^https:\/\//,"").split(/[\/?#]/)[0].replace(/^www\./,""):"";
+  return '<div class="cx-dr-bg" data-act="cxEvClose"></div><aside class="cx-dr" role="dialog" aria-modal="true" aria-label="'+esc(e.name)+'" style="--pc:'+K[1]+'">'+
+   '<header class="cx-drh"><div class="cx-drk"><span class="kb">'+(n>0?n+" · ":"")+esc(K[0])+'</span>'+(dd!=null&&dd>=0?'<span class="kb">'+(dd===0?"Es hoy":"Faltan "+dd+" días")+'</span>':"")+(e.ejemplo?'<span class="kb">Ejemplo</span>':"")+'</div><h2>'+esc(e.name)+'</h2>'+(e.type?'<p>'+esc(e.type)+'</p>':"")+'<button class="x" data-act="cxEvClose" aria-label="Cerrar detalle">'+ic("x")+'</button></header>'+
+   '<div class="cx-drb"><div class="cx-drf"><div><span>Cuándo</span><b>'+esc(cxEvWhen(e))+'</b></div><div><span>Dónde</span><b>'+esc(cxEvWhere(e)||"Lugar por confirmar")+'</b></div><div><span>Cuánto cuesta</span><b>'+esc(e.price||"Precio aún no publicado")+'</b>'+(e.priceWhat?'<em>'+esc(e.priceWhat)+'</em>':"")+'</div><div><span>Decisión</span><b>'+esc(CX_ST[st]||st)+'</b></div></div>'+
+   (e.priceNote?'<p class="cx-drn">'+esc(e.priceNote)+'</p>':"")+
+   (e.why?'<section><h3>Por qué conviene</h3><p>'+esc(e.why)+'</p></section>':"")+
+   (e.play?'<section><h3>Cómo estar</h3><p>'+esc(e.play)+'</p></section>':"")+
+   (ok?'<a class="cx-drl" href="'+esc(e.url)+'" target="_blank" rel="noopener"><span><b>Sitio oficial del evento</b><em>'+esc(host)+'</em></span>'+ic("arrow")+'</a>':'<p class="cx-drn">'+(e.ejemplo?"Evento de ejemplo para la versión de prueba, sin sitio oficial.":"Este evento todavía no tiene un sitio oficial guardado.")+'</p>')+
+   (e.source&&!e.ejemplo?'<p class="cx-src">'+esc(e.source)+'</p>':"")+
+   (S.canWrite?'<div class="cx-dra"><div class="filters" role="group" aria-label="Decisión">'+["ir","evaluar","descartar"].map(function(s){return '<button data-act="evStatus" data-col="events" data-id="'+esc(e.id)+'" data-v="'+s+'" aria-pressed="'+(st===s)+'">'+CX_ST[s]+'</button>'}).join("")+'</div>'+(e.date?'<button class="btn sm" data-act="evCamp" data-id="'+esc(e.id)+'">'+ic("plus")+' Armar la campaña</button>':"")+'</div>':"")+
+   '</div></aside>'}
+(function(){if(document.getElementById("cx-dr-css"))return;var st=document.createElement("style");st.id="cx-dr-css";st.textContent=[
+".cx-dr-bg{position:fixed;inset:0;background:rgba(10,8,6,.45);backdrop-filter:blur(2px);z-index:80;animation:cxFade .2s ease}",
+".cx-dr{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--panel);z-index:81;display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px rgba(0,0,0,.45);animation:cxIn .28s cubic-bezier(.2,.8,.2,1);overflow:auto}",
+"@keyframes cxIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes cxFade{from{opacity:0}to{opacity:1}}",
+".cx-drh{position:relative;padding:26px 28px 22px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--pc) 38%,#140f0c),#0c0a09 75%);color:#fff}",
+".cx-drh h2{margin:12px 0 0;font:600 26px/1.15 var(--display);letter-spacing:-.02em;color:#fff;padding-right:36px}.cx-drh p{margin:6px 0 0;color:rgba(255,255,255,.7);font-size:14px}",
+".cx-drk{display:flex;gap:6px;flex-wrap:wrap}.cx-drk .kb{font-size:12px;font-weight:600;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px}",
+".cx-drh .x{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}.cx-drh .x svg{width:18px;height:18px}",
+".cx-drb{padding:22px 28px 30px;display:flex;flex-direction:column;gap:18px}",
+".cx-drf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cx-drf>div{background:var(--inner);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}",
+".cx-drf span{font-size:12px;color:var(--muted)}.cx-drf b{font-size:15px;line-height:1.3}.cx-drf em{font-style:normal;font-size:12.5px;color:var(--muted)}",
+".cx-drf>div:first-child,.cx-drf>div:nth-child(2){grid-column:1/-1}",
+".cx-drb section h3{margin:0 0 6px;font:600 15px var(--display)}.cx-drb section p{margin:0;font-size:14.5px;line-height:1.55;color:var(--muted)}",
+".cx-drn{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}",
+".cx-drl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:var(--fg);color:var(--panel);text-decoration:none}.cx-drl span{display:flex;flex-direction:column}.cx-drl em{font-style:normal;font-size:12.5px;opacity:.7}.cx-drl svg{width:20px;height:20px}",
+".cx-dra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid var(--line)}",
+".cx-mo{cursor:default;gap:8px;min-height:96px}.cx-mo.off{opacity:.5}.cx-mo[aria-current=true]{border-color:var(--fg);background:var(--panel)}",
+".cx-mh{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;width:100%;font-size:12.5px;text-transform:capitalize;color:var(--muted)}.cx-mh b{font:600 18px var(--display);color:var(--fg)}.cx-mh:disabled{cursor:default}.cx-mh:focus-visible{outline:2px solid var(--accent);border-radius:6px}",
+".cx-mel{display:flex;flex-direction:column;gap:4px}.cx-me{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.25;color:var(--fg);padding:3px 4px;border-radius:8px}.cx-me:hover,.cx-me:focus-visible{background:color-mix(in srgb,var(--pc) 14%,transparent)}",
+".cx-me i{flex:none;font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--pc);color:#fff;font:700 11px/22px var(--display);text-align:center}.cx-me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}",
+".cx-none{font-size:11.5px;color:var(--faint,var(--muted))}",
+".cx-tbc{margin-top:8px;border:1px solid var(--line);background:var(--inner);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.cx-tbc .l{font-size:12.5px;color:var(--muted)}.cx-tbc .cx-mel{flex-direction:row;flex-wrap:wrap;gap:6px 14px}",
+".cx-eix{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cx-eix button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--line);width:100%;box-sizing:border-box}.cx-eix button:hover,.cx-eix button:focus-visible{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 8%,transparent)}",
+".cx-eix i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--pc);color:#fff;font:700 12px/26px var(--display);text-align:center}.cx-eix span{display:flex;flex-direction:column;min-width:0}.cx-eix b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cx-eix em{font-style:normal;font-size:12px;color:var(--muted)}",
+".cx-evt{all:unset;cursor:pointer}.cx-evt:hover{text-decoration:underline;text-underline-offset:3px}.cx-pos[role=button]{cursor:pointer}",
+"@media (max-width:700px){.cx-eix{grid-template-columns:1fr}.cx-drf{grid-template-columns:1fr}}",
+"@media (prefers-reduced-motion:reduce){.cx-dr,.cx-dr-bg{animation:none}}"
+].join("\n");document.head.appendChild(st)})();
 })();

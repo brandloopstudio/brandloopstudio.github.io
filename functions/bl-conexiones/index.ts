@@ -274,6 +274,19 @@ async function sweep(only?: string | null) {
         health[hk] = { ...(health[hk] || {}), bad: d.is_valid === false, exp: exps.length ? Math.min(...exps) : null, at: Date.now() }; dirty = true;
       } catch (_) { /* se revisa mañana */ }
     }
+    // Foto de perfil y portada reales de Facebook e Instagram (Lu, 22 dic: «si no, solo estás poniendo por poner»).
+    // Se guardan en la ficha pública de la marca para la vista del feed; las direcciones de Meta vencen en días, por eso se leen a diario.
+    if (social.meta?.user && social.meta?.page) {
+      try {
+        const f = "picture.type(large){url},cover{source},instagram_business_account{profile_picture_url,username,follows_count,followers_count}";
+        const pg = await (await fetch(`${G}/${encodeURIComponent(social.meta.page)}?fields=${encodeURIComponent(f)}&access_token=${encodeURIComponent(social.meta.user)}`)).json();
+        if (pg && !pg.error) {
+          const ig = pg.instagram_business_account || {};
+          const s = (await getDoc(`clients/${cid}/docs/social`)) || {};
+          await put(`clients/${cid}/docs/social`, { ...s, meta: { ...(s.meta || {}), profile: { fbPic: pg.picture?.data?.url || null, fbCover: pg.cover?.source || null, igPic: ig.profile_picture_url || null, igUser: ig.username || null, igFollows: ig.follows_count ?? null, at: Date.now() } } });
+        }
+      } catch (_) { /* se intenta mañana */ }
+    }
     // LinkedIn, TikTok y Google: renovar con el permiso de renovación
     for (const key of Object.keys(PLATFORMS)) {
       const P = PLATFORMS[key], c = conn[key]; if (P.via !== "oauth" || !c || !provReady(P.prov!)) continue;

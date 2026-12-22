@@ -207,10 +207,13 @@
   };
   /* envolver las acciones que analizan: la animación corre mientras trabaja (mínimo unos segundos) */
   const wrap=(name,kind)=>{ if(typeof A!=="object"||typeof A[name]!=="function"||A[name].__bs)return; const orig=A[name];
-    const f=async(b,e)=>{ const anim=blScan(kind); let r; try{ r=orig(b,e) }catch(err){} await Promise.allSettled([anim,Promise.resolve(r)]) };
+    const f=async(b,e)=>{
+      /* eye tracking: el ojo nuevo (vistas/social.js) se queda mientras de verdad se mide */
+      if(kind==="eye"&&window.BLEyeLoader){ let r; try{ r=Promise.resolve(orig(b,e)) }catch(err){ r=Promise.resolve() } await window.BLEyeLoader({title:"Midiendo dónde mira la gente",steps:steps.eye,until:r.catch(()=>{})}); return r.catch(()=>{}) }
+      const anim=blScan(kind); let r; try{ r=orig(b,e) }catch(err){} await Promise.allSettled([anim,Promise.resolve(r)]) };
     f.__bs=true; A[name]=f; };
-  const all=()=>{wrap("miradaRun","eye"); /* Social listening ya tiene su lupa como carga (aprobada por Lu): no se suma la ventana de figuras, que además mostraba un conteo inventado */ wrap("geoClaude","ai")}; all(); setTimeout(all,0); addEventListener("load",all);
-  window.BLHomeScan=kind=>blScan(kind,kind==="eye"?3600:4600);
+  const all=()=>{wrap("miradaRun","eye"); /* Social listening ya tiene su lupa como carga (aprobada por Lu): no se suma la ventana de figuras, que además mostraba un conteo inventado */ /* Visibilidad en IA también usa la lupa (aparece mientras se pregunta a cada IA): sin ventana de figuras ni conteo inventado */}; all(); setTimeout(all,0); addEventListener("load",all);
+  window.BLHomeScan=kind=>kind==="eye"&&window.BLEyeLoader?window.BLEyeLoader({title:"Midiendo dónde mira la gente",steps:steps.eye,ms:3600}):blScan(kind,kind==="eye"?3600:4600);
 })();
 
 /* Oficina: la de Lu (oficina.html, su plano isométrico y sus muñecos), no una hecha por nosotros.
