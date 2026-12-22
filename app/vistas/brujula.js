@@ -108,7 +108,7 @@ if(typeof _model==="function"){
 .b5-mchips>*{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);transition:border-color .2s,transform .2s}
 .b5-mchips div{cursor:default}.b5-mchips button:hover,.b5-mchips button:focus-visible{border-color:var(--bP);transform:translateY(-1px)}
 .b5-mchips b{font:600 16px/1.2 var(--display)}.b5-mchips span{font-size:13.5px;color:var(--muted);line-height:1.4}
-.b5-hed{color:rgba(246,242,236,.7);border-color:rgba(255,255,255,.18);margin-top:12px}.b5-hed:hover{background:rgba(255,255,255,.1);color:#fff}
+.b5-hero .lg{display:flex;align-items:center;justify-content:space-between;gap:12px}.b5-hed{color:rgba(246,242,236,.7);border-color:rgba(255,255,255,.18)}.b5-hed:hover{background:rgba(255,255,255,.1);color:#fff}
 @media (max-width:900px){.b5-flow>*{grid-column:1/-1!important}}
 .b5-dr{position:fixed;inset:0;z-index:10050;display:flex;justify-content:flex-end;background:rgba(5,6,9,.5);backdrop-filter:blur(3px)}
 .b5-dr .pn{width:min(500px,100%);height:100%;overflow-y:auto;background:var(--panel);color:var(--fg);padding:26px 24px 30px;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 80px rgba(0,0,0,.35);animation:b5in .32s cubic-bezier(.23,1,.32,1) both}
@@ -148,9 +148,8 @@ viewCompass=function(c){
  const logo=typeof mbLogo==="function"?mbLogo(c,"h","dark",c.id==="brandloop"?28:32):`<b>${E(c.name)}</b>`;
  const pr=B.promise||{},pe=B.personality||{},to=B.tone||{},df=B.diff||{};
  const DF=`style="font-family:${k.DF}"`;
- const hero=`<section class="b5-hero"><div><div class="lg">${logo}</div><span class="b5-k">Purpose · para qué existe ${E(c.name)}</span>`+
-  (has(B,"purpose")?`<blockquote class="b5-q" ${DF}>${E(T(B.purpose))}</blockquote>${canW()?`<button class="b5-ed b5-hed" data-act="bjEd" data-v="purpose" aria-label="Editar Purpose">${PEN}</button>`:""}`:`<p class="b5-q pend">Propósito pendiente de definir.</p>${canW()?`<button class="b5-add" style="margin-top:14px" data-act="bjEd" data-v="purpose">Escribir el propósito</button>`:""}`)+
-  (T(pr.tagline)?`<div class="b5-tag">${E(T(pr.tagline))}</div>`:"")+`</div>${ring(n,PARTS.length)}</section>`;
+ const hero=`<section class="b5-hero"><div><div class="lg">${logo}${has(B,"purpose")&&canW()?`<button class="b5-ed b5-hed" data-act="bjEd" data-v="purpose" aria-label="Editar Purpose">${PEN}</button>`:""}</div><span class="b5-k">Purpose · para qué existe ${E(c.name)}</span>`+
+  (has(B,"purpose")?`<blockquote class="b5-q" ${DF}>${E(T(B.purpose))}</blockquote>`:`<p class="b5-q pend">Propósito pendiente de definir.</p>${canW()?`<button class="b5-add" style="margin-top:14px" data-act="bjEd" data-v="purpose">Escribir el propósito</button>`:""}`)+`</div>${ring(n,PARTS.length)}</section>`;
  const txt=key=>()=>`${ckP(B[key])}<p class="b5-t">${E(T(B[key]))}</p>${src(B[key])}`;
  const BODY={
   mission:txt("mission"),
@@ -165,7 +164,7 @@ viewCompass=function(c){
  const grp=(keys,span)=>{const f=keys.filter(x=>has(B,x));return f.map((x,i)=>card(B,x,BODY[x],"",span(f.length,i)))};
  const cards=[].concat(grp(["mission","vision","promise"],n=>6/n),grp(["values"],()=>6),grp(["personality","tone","audience","diff"],(n,i)=>n%2&&i===n-1?6:3));
  const miss=PARTS.filter(p=>p[0]!=="purpose"&&!has(B,p[0]));
- const pend=miss.length?`<article class="b5-c b5-miss"><header class="b5-h"><h2><i></i>Por completar</h2></header><p class="b5-pe">${miss.length===1?"Falta esta parte":"Faltan estas "+miss.length+" partes"}. ${canW()?"Tócala para completarla.":"Las completa el equipo con la marca."}${miss.some(p=>p[0]==="values")?" Un valor es un principio, como transparencia o servicio; no es un producto ni un beneficio.":""}</p><div class="b5-mchips">${miss.map(p=>canW()?`<button data-act="bjEd" data-v="${p[0]}"><b>${p[1]}</b><span>${E(p[2])}</span></button>`:`<div><b>${p[1]}</b><span>${E(p[2])}</span></div>`).join("")}</div></article>`:"";
+ const pend=miss.length?`<article class="b5-c b5-miss"><header class="b5-h"><h2><i></i>Por completar</h2></header><p class="b5-pe">${miss.length===1?"Falta esta parte":"Faltan estas "+miss.length+" partes"}. ${canW()?(miss.length===1?"Tócala para completarla.":"Toca cada una para completarla."):"Las completa el equipo con la marca."}${miss.some(p=>p[0]==="values")?" Un valor es un principio, como transparencia o servicio; no es un producto ni un beneficio.":""}</p><div class="b5-mchips">${miss.map(p=>canW()?`<button data-act="bjEd" data-v="${p[0]}"><b>${p[1]}</b><span>${E(p[2])}</span></button>`:`<div><b>${p[1]}</b><span>${E(p[2])}</span></div>`).join("")}</div></article>`:"";
  const body=`<div class="b5-flow">${cards.join("")}</div>${pend}`;
  const srcs=L(B.sources);
  const foot=srcs.length?`<details class="b5-det"><summary>De dónde sale cada dato (${srcs.length})</summary><ul class="b5-src-l">${srcs.map(s=>`<li>${/^https:\/\//.test(s.url||"")?`<a href="${E(s.url)}" target="_blank" rel="noopener">${E(s.label)}</a>`:E(s.label)}</li>`).join("")}</ul></details>`:"";
