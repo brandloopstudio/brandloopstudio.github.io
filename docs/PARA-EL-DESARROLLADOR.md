@@ -1,0 +1,189 @@
+# Brandloop · Lo que tiene que construir el desarrollador
+
+Nota para el equipo de desarrollo, 22 de diciembre de 2026. La pidió Lu (directora de Brandloop) para mandarla tal cual.
+
+Brandloop ya tiene las pantallas. Lo que falta es lo que vive en el servidor: conectarse de verdad a cada red, que los agentes respondan lo que entra por pauta, publicar solo, el agente de Mystery Shopper y que la escucha social esté siempre al día. Este documento dice, para cada pieza, qué hace hoy la interfaz, qué hay que construir y cuándo se da por terminada.
+
+Documentos que completan este: `docs/CONEXIONES.md`, `docs/AGENTE-DE-PAUTA.md`, `docs/EYE-TRACKING.md`, `docs/GREMIOS-Y-ACTIVIDADES.md` y `docs/MARCA-Y-PRESENTACIONES.md`.
+
+## Reglas que valen para todo
+
+| Regla | Qué significa en el código |
+|---|---|
+| Cada marca solo ve lo suyo | Toda conexión, permiso y dato queda bajo `clients/{marca}/…` o `secrets/conn/{marca}`. Nunca se mezclan cuentas de dos marcas. |
+| Permisos cifrados | Los tokens de cada red se guardan cifrados (AES-GCM, ya existe en `bl-conexiones`) y nunca salen en una respuesta al navegador. |
+| Nada inventado | Si un dato no llega, se deja vacío y se dice. Nunca se rellena con números de ejemplo. |
+| Errores solo para la directora | Un error técnico (token vencido, límite, función caída) se avisa a Lu. La marca nunca lo ve en pantalla: ve un estado tranquilo como «Lo activa el equipo de Brandloop». |
+| Sin el sí de la marca no se gasta ni se publica | Los agentes proponen. Publicar, responder en nombre de la marca o mover dinero sigue el nivel de autonomía que eligió cada marca (aprobar, avisar o automático), y la campana siempre avisa. |
+| Repositorio público | `brandloopstudio/brandloopstudio.github.io` es público: ninguna llave, token ni dato de cliente en el código. Todo va como secreto de las funciones. |
+| Sin correo electrónico de marketing | Brandloop no lleva email marketing en los planes de las marcas (decisión de Lu, 21 dic). |
+
+## Resumen de piezas
+
+| # | Pieza | Agente | Prioridad |
+|---|---|---|---|
+| 1 | Seguridad y pendientes urgentes | (desarrollador) | Primero |
+| 2 | Conexión directa con cada red, sin Windsor | Rafa (conexiones) | Muy alta |
+| 3 | Respuesta a lo que entra por pauta (formularios y mensajes) | Bruno (pauta) y Loop | Alta |
+| 4 | Publicación automática en cada red y página web de la marca | Rafa | Alta |
+| 5 | Mystery Shopper | Rita (nueva) | Media |
+| 6 | Escucha social siempre al día | Sofía | Alta |
+
+---
+
+## 1. Seguridad y pendientes urgentes
+
+Esto va antes que todo lo demás porque hoy hay datos que no se están leyendo y llaves débiles.
+
+| Pendiente | Estado al 22 dic 2026 | Qué hacer |
+|---|---|---|
+| Llave del servidor y clave de OpenAI | Pendiente de rotar | Cambiar la llave del servidor (es corta) y rotar la de OpenAI. Sacar la clave de los agentes de las tareas programadas. |
+| 8 funciones de la base abiertas sin sesión | Pendiente | `bl_brand_ok`, `bl_can_read`, `bl_claim`, `bl_is_admin`, `bl_me`, `bl_set_verifier`, `bl_vault_meta`, `bl_vault_record`: quitar el acceso sin sesión o justificar cada una. |
+| Windsor sin datos | Desde el 29 nov | El plan gratis incluye 1 cuenta y hay 15 conectadas, así que Windsor devuelve el aviso «Uh-oh! These are not your real numbers…» en lugar de números. La sincronización lo guardó como si fueran campañas y posts de BEX (`clients/bex/ads/meta_Uh-oh…` y `clients/bex/organic/{ig_,igs_,fb_,li_}Uh-oh…`). La app ya los oculta y el servidor ya no los guarda; falta borrar esos registros y decidir: pagar Windsor o pasar a la conexión directa (pieza 2). |
+| Números de prueba como reales | Desde el 29 nov | Por lo mismo, BEX, IsiCare, T2D, Cyntia y Zero Risk muestran números de prueba de Windsor como reales. Limpiarlos junto con lo anterior. |
+| `bl-conexiones` | Nunca se publicó (responde 404) | Publicarla. Sin ella la pantalla Conexiones solo muestra lo que la app ya sabe (Meta y LinkedIn personal). |
+| Gemini | Se acabó el saldo prepagado | Recargarlo para que la medición de Visibilidad en IA vuelva a preguntarle. |
+| ChatGPT en Visibilidad en IA | Fallaba en todas las búsquedas | OpenAI retiró `gpt-5-mini`. El código ya usa `gpt-5`; revisar que el secreto `BL_OPENAI_MODEL` no siga en `gpt-5-mini`. |
+| Perplexity | Falló en las 10 búsquedas de BEX en la última medición | Revisar clave y saldo. |
+| Permiso de Meta Ads de BEX | Vence el 25 ene 2027 | Volver a conectar antes de esa fecha. |
+| `bl-office` carga su código desde GitHub | Así funciona hoy | Depende de que GitHub responda y el repo siga público. Conviene publicarla con su código adentro. |
+
+Está terminado cuando la revisión de seguridad de Supabase ya no marca esas funciones, los registros de Windsor falsos ya no existen y ninguna pantalla muestra números de prueba.
+
+---
+
+## 2. Conexión directa con cada red
+
+**Para qué:** que cada marca conecte sus propias redes una vez y Brandloop saque las métricas directo, sin pagar Windsor. Es la pieza central: medir, publicar, responder y pautar dependen de ella.
+
+**Lo que ya hace la interfaz** (`app/conexiones.js`, menú lateral «Conexiones»):
+- Una tarjeta por red con su logo, su estado (Conectada, Falta elegir la cuenta, Vence pronto, Hay que volver a conectar, Sin conectar) y su botón «Conectar».
+- Si la plataforma dio varias cuentas, una ventana para elegir cuál es la de la marca.
+- La directora ve una tabla con todas las marcas y todas las redes.
+- Un campo para guardar la página web de la marca (`clients/{marca}.website`).
+- La sección «LinkedIn de los profesionales» con cada persona del equipo de la marca y su estado.
+- Si el servidor no responde, la marca ve un estado tranquilo; solo la directora ve qué falta.
+
+**Lo que ya hace el servidor** (`functions/bl-conexiones`, sin publicar): los modos `status`, `overview`, `auth`, `cb`, `choose`, `disconnect` y `sweep` (revisión diaria de vencimientos, agente Rafa). OAuth listo para LinkedIn, TikTok y Google. Meta entra por `bl-publish`.
+
+### Qué hay que construir por red
+
+| Red | Qué se lee y se hace | Permisos y trámite | Dónde se guarda |
+|---|---|---|---|
+| **Facebook (páginas)** | Seguidores, alcance, interacción por post, posts con su enlace, comentarios, foto de perfil y portada reales, publicar | App de Meta en modo en vivo con revisión: `pages_show_list`, `pages_read_engagement`, `pages_read_user_content`, `pages_manage_posts`, `pages_manage_engagement`, `read_insights`. Negocio verificado y video de uso de cada permiso. | `clients/{marca}/docs/social` (página elegida, perfil), `clients/{marca}/organic/*` (posts con `url`) |
+| **Instagram (cuenta profesional)** | Seguidores, alcance, interacción, posts y reels con enlace, comentarios, foto de perfil, usuario y «seguidos», publicar | `instagram_basic`, `instagram_manage_insights`, `instagram_manage_comments`, `instagram_content_publish`, más `business_management` | Igual que Facebook |
+| **Meta Ads** | Gasto, resultados y leads por campaña, conjunto y anuncio; formularios de leads; pausar | `ads_read`, `ads_management`, `leads_retrieval`, `pages_manage_ads`. Usuario de sistema de Meta para una llave que no venza. | `clients/{marca}/ads/*` (solo ids numéricos de campaña), `clients/{marca}/docs/adsconn` |
+| **LinkedIn (página de empresa)** | Seguidores, impresiones, interacción por post, publicar | App en LinkedIn Developers con Community Management API: `r_organization_social`, `w_organization_social`, `rw_organization_admin`. Empresa registrada y página verificada. | `secrets/conn/{marca}`, `clients/{marca}/organic/li_*` |
+| **LinkedIn (perfil de cada profesional)** | Publicar en nombre de la persona lo que se aprueba; sus estadísticas cuando LinkedIn lo permita | «Sign In with LinkedIn» y `w_member_social`. Leer estadísticas personales (`r_member_social`) hoy LinkedIn no lo abre a nuevas apps. Cada persona autoriza con su cuenta; dura 60 días. | `clients/{marca}/people/{persona}.li` (estado y vencimiento; el token cifrado aparte) |
+| **TikTok** | Videos, vistas, interacción, publicar | TikTok for Developers: `user.info.basic`, `video.list`, `video.upload`, `video.publish`. Auditoría para que lo publicado no quede privado. | `secrets/conn/{marca}` |
+| **YouTube** | Videos y Shorts, vistas, subir | Google Cloud con pantalla de permisos verificada: `youtube.upload`, `youtube.readonly` | `secrets/conn/{marca}` |
+| **Google Business Profile** | Reseñas, llamadas, cómo llegar; responder reseñas | `business.manage` | `secrets/conn/{marca}` |
+| **Google Analytics 4** | Visitas, origen, conversiones de la página web | `analytics.readonly` | `secrets/conn/{marca}` |
+| **Search Console** | Búsquedas y posiciones en Google | `webmasters.readonly` | `secrets/conn/{marca}` |
+| **X** | Publicar y leer conversación | App y plan de la API de X (el plan gratis casi no deja leer). Confirmar precio antes de ofrecerlo. | `secrets/conn/{marca}` |
+| **WhatsApp Business** | Avisos, aprobaciones y respuesta a quien escribe por pauta | API de Cloud de WhatsApp con número propio verificado en Meta | `secrets/conn/{marca}` |
+
+### Lecturas diarias
+
+- Una tarea programada por red que lea las métricas de cada marca conectada y escriba en los mismos lugares que hoy llena Windsor, para que las pantallas (Métricas por red, Resultados en redes, Estrategia de pauta, Inicio) no cambien.
+- Cada post guardado lleva su `url` real: Lu necesita abrir cada resultado para demostrarlo.
+- Cada campaña guarda su historial diario corto (gasto, resultados, leads) para la tendencia que ya muestra Estrategia de pauta.
+- Si una lectura falla, se reintenta y se avisa a la directora. Nunca se guarda un mensaje de error como dato.
+
+### Costos
+
+La conexión directa no tiene costo mensual por plataforma (salvo X y WhatsApp, que cobran por uso). El costo está en el desarrollo y en las revisiones de Meta, LinkedIn, TikTok y Google, que tardan semanas.
+
+**Está terminado cuando** una marca que hoy no está en el código conecta Facebook, Instagram y LinkedIn desde la app sin que nadie toque código; al día siguiente Métricas por red muestra sus números reales; Windsor se puede apagar; y Rafa deja en la oficina un aviso cuando un permiso está por vencer.
+
+---
+
+## 3. Respuesta a lo que entra por pauta
+
+**Para qué:** que nadie que escribe por un anuncio se quede sin respuesta. Los agentes contestan los formularios de leads y los mensajes (Messenger, Instagram y, más adelante, WhatsApp) con el tono de la marca.
+
+**Lo que ya hace la interfaz:** el nivel de autonomía por marca (aprobar, avisar, automático) con la rueda de autonomía; la campana que avisa siempre a la directora; el pipeline de ventas donde cae cada prospecto; Estrategia de pauta con leads y costo por lead por campaña.
+
+**Qué hay que construir:**
+
+| Parte | Detalle |
+|---|---|
+| Entrada | Webhooks de Meta: `leadgen` (formularios), `messages` de la página y de Instagram. Más adelante WhatsApp. |
+| Respuesta | El agente redacta con la brújula y el tono de la marca (`clients/{marca}/docs/compass`) y con lo que sabe de sus productos. Nunca promete precios, descuentos ni fechas que la marca no haya dado. |
+| Autonomía | «Aprobar»: la respuesta espera el sí en la app. «Avisar»: sale sola después del tiempo que fije la marca si nadie la frena. «Automático»: sale de inmediato. En los tres casos la campana avisa a Lu. |
+| Pipeline | Cada lead crea o actualiza su ficha en el pipeline con su campaña de origen, para calcular costo por lead y tendencia por campaña. |
+| Límites | Ventanas de 24 horas de Meta para mensajes; sin respuestas fuera de esa ventana salvo las plantillas permitidas. |
+| Permisos | `leads_retrieval`, `pages_messaging`, `instagram_manage_messages`, `pages_manage_metadata` (para suscribir el webhook). |
+
+**Está terminado cuando** un lead de prueba llega por un formulario de Meta, aparece en el pipeline con su campaña, recibe una respuesta según el nivel de la marca y Lu ve el aviso en la campana.
+
+---
+
+## 4. Publicación automática y página web de la marca
+
+**Para qué:** que lo aprobado salga solo a su hora en cada red, y que cada marca tenga guardada su página web para publicar con enlace y analizarla.
+
+**Lo que ya hace:**
+- La cola de publicación (`office/{marca}/queue`) ya publica en Facebook e Instagram para una marca, con la app de Meta en modo de prueba.
+- El campo de página web está en Conexiones y en Página web (`clients/{marca}.website`).
+- Cada post de la parrilla se descarga en todas sus versiones (zip con videos y PDF para LinkedIn).
+
+**Qué hay que construir:**
+- Sumar a la cola LinkedIn (página y perfiles personales: post, varias imágenes, PDF de carrusel, video), TikTok (video 9:16) y YouTube Shorts.
+- Usar el enlace de la página web de la marca en los posts que lo lleven.
+- Guardar el enlace real de cada publicación al salir (para Resultados en redes).
+- Si una publicación falla, Rafa lo revisa, la reintenta y avisa a Lu.
+
+**Está terminado cuando** una pieza aprobada sale sola, visible al público, en Facebook, Instagram, LinkedIn y TikTok, y su enlace aparece en Resultados en redes.
+
+---
+
+## 5. Mystery Shopper (sección y agente nuevos)
+
+**Para qué:** saber cómo atiende la competencia (y la propia marca) a un cliente de verdad: precios, tiempos de respuesta, qué información dan y cómo venden. Lu quiere que sirva sobre todo para registrar precios e información de las empresas.
+
+**Interfaz:** la va a construir Brandloop con la referencia visual que mandó Lu (pin de Pinterest 1066579124266746919): un tablero claro con cada empresa, sus precios y la nota de cada visita. Va en el menú de Mercado.
+
+**Qué hay que construir:**
+
+| Parte | Detalle |
+|---|---|
+| Registro | Por marca: empresas a revisar (la propia y la competencia de `clients/{marca}/competitors`), productos, precios con su fecha y su fuente, horarios, canales de contacto. Documento sugerido: `clients/{marca}/mystery/{empresa}`. |
+| Visitas | Guion por visita (qué pregunta el cliente de prueba), canal (página web, formulario, WhatsApp, chat), fecha, tiempo de respuesta, si contestaron, qué precio dieron, qué tan claro fue, si intentaron vender. |
+| Agente (Rita) | Revisa cada mes las páginas públicas y los precios publicados. Las visitas por WhatsApp o formulario las propone y las hace una persona, o el agente solo si la ley y la plataforma lo permiten y la marca lo aprueba; nunca deja datos personales falsos en formularios de terceros sin aprobación. |
+| Informe | Comparación de precios con la competencia, tiempos de respuesta, lo que la competencia hace mejor y recomendaciones. Cada dato con su fuente y fecha. |
+| Avisos | Cuando un competidor cambia un precio, la campana le avisa a Lu. |
+
+**Está terminado cuando** una marca tiene registrados los precios de su competencia con fuente y fecha, hay al menos una visita completa con su informe, y el cambio de precio de un competidor genera un aviso.
+
+---
+
+## 6. Escucha social siempre al día
+
+**Regla de Lu:** los comentarios buenos y malos se actualizan siempre.
+
+**Lo que ya hace:** `bl-escucha` corre la revisión completa una vez por semana por marca (tarea de cada hora a los :17 que toma la marca que toca) y una revisión rápida de los últimos 3 días (tarea de cada hora a los :47, una marca por vez). Con 18 marcas, cada marca recibe la revisión rápida más o menos cada 18 horas.
+
+**Qué hay que construir:**
+- Comentarios propios (Facebook e Instagram) por webhook de Meta, en vivo, en lugar de esperar la revisión rápida. Permisos `pages_read_user_content` e `instagram_manage_comments`.
+- Que la revisión rápida pase por todas las marcas conectadas varias veces al día (por ejemplo, en paralelo de a 3 o 4).
+- Mostrar en la app cuándo se revisó por última vez y que se está actualizando.
+
+**Costo de referencia:** hoy una corrida completa cuesta entre USD 0.04 y 0.08 por marca (Claude para clasificar y buscar en redes). La revisión rápida cuesta menos porque no busca en redes ni en la competencia.
+
+**Está terminado cuando** un comentario nuevo en Instagram aparece clasificado (bueno, malo, pide respuesta) en Social listening en minutos, y Sofía avisa si es una crisis.
+
+---
+
+## Pantallas de carga y detalles de la app
+
+Esto lo hace el equipo de Brandloop en la app, no el desarrollador, pero se deja anotado para que no choque:
+- Cada sección tendrá su pantalla de carga al entrar (el Plan con «cargando tu plan», Visibilidad en IA con la lupa, Eye tracking con el ojo; las demás con una animación que arma el logo de Brandloop).
+- Documentos con la marca de cada cliente listos para descargar: minutas, cotizaciones, cartas y requerimientos (la persona pega el texto y descarga).
+- La directora podrá subir posts a mano a la parrilla cuando no lleguen solos.
+
+## Lo que no se pudo verificar
+
+- Los tiempos de revisión de Meta, LinkedIn, TikTok y Google son estimados; las plataformas no publican un plazo fijo.
+- El costo de X y de WhatsApp depende del plan que se elija.
+- Que el secreto `BL_OPENAI_MODEL` siga o no en `gpt-5-mini` no se puede leer desde aquí.
