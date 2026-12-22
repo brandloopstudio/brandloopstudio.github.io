@@ -258,7 +258,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .aud-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 .aud-ph.has small{position:relative;margin-bottom:12px}
 .aud-av{overflow:hidden}
-.aud-av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.aud-av img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block;transform:scale(1.7);transform-origin:50% 18%}
 .aud-ph span{font:600 54px/1 var(--display);letter-spacing:-.02em}
 .aud-ph small{font-size:11.5px;font-weight:600;color:var(--fg);background:var(--panel);padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(20,25,40,.08)}
 .aud-pc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
@@ -364,7 +364,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .aud-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 .aud-ph.has small{position:relative;margin-bottom:12px}
 .aud-av{overflow:hidden}
-.aud-av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.aud-av img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block;transform:scale(1.7);transform-origin:50% 18%}
 .aud-ph span{font-size:40px}
  .aud-rows{grid-template-columns:1fr}
  .aud-tiles{grid-template-columns:1fr}
