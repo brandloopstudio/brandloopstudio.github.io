@@ -355,12 +355,13 @@ function compCardsMk(c){
     return `<article class="panel cl-card" style="--thc:${th?th[1]:"var(--line)"}">
      <header class="cl-ch">${compLogo(k,52,n)}<div class="cl-cn"><h3>${esc(n)}</h3>${k.tagline?`<p>${esc(cut(k.tagline,90))}</p>`:""}<div class="cl-cm">${typ(k)?`<span class="cl-ty">${typ(k)==="directa"?"Directa":"Indirecta"}</span>`:""}${compLink(k)}</div></div>
       ${th?`<div class="cl-th3" title="${esc(k.threatWhy||"")}"><span class="mk-th">${[1,2,3].map(i=>`<i class="${i<=th[2]?"on":""}"></i>`).join("")}</span><small>${th[0]}</small></div>`:""}
-      ${S.canWrite?(S.confirm===k.id?`<span class="cl-del"><button class="btn sm" style="color:var(--bad)" data-act="delComp" data-id="${esc(k.id)}">Eliminar</button><button class="btn ghost sm" data-act="cancelDel">No</button></span>`:`<button class="x cl-x" data-act="askDel" data-id="${esc(k.id)}" aria-label="Eliminar ${esc(n)}">${ic("x")}</button>`):""}</header>
+</header>
      ${facts.length?`<dl class="cl-facts">${facts.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(cut(b,80))}</dd></div>`).join("")}</dl>`:""}
      <div class="cl-sw"><div class="g"><h4>En qué es fuerte</h4><ul>${li(str)}</ul></div><div class="r"><h4>Dónde falla</h4><ul>${li(wk)}</ul></div></div>
      ${(k.apps||[]).length?`<div class="cl-apps">${k.apps.map(a=>`<button class="chip" data-act="compApp" data-v="${esc(a)}" aria-pressed="${S.compApp===a}">${esc(a)}</button>`).join("")}</div>`:""}
-     ${k.opportunity?`<div class="cl-win"><b>Cómo le gana ${esc(c.short||c.name)}</b><span>${esc(k.opportunity)}</span></div>`:""}
-     ${k.threatWhy?`<details class="cl-more"><summary>Por qué es ${esc(th?th[0].toLowerCase():"competencia")}</summary><p>${esc(k.threatWhy)}</p></details>`:""}
+     ${k.opportunity?`<div class="cl-win"><b>Cómo le gana ${esc(c.name)}</b><span>${esc(k.opportunity)}</span></div>`:""}
+     <footer class="cl-ft">${k.threatWhy?`<details class="cl-more"><summary>Por qué es ${esc(th?th[0].toLowerCase():"competencia")}</summary><p>${esc(k.threatWhy)}</p></details>`:"<span></span>"}
+      ${S.canWrite?(S.confirm===k.id?`<span class="cl-del"><button class="btn sm" style="color:var(--bad)" data-act="delComp" data-id="${esc(k.id)}">Eliminar</button><button class="btn ghost sm" data-act="cancelDel">No</button></span>`:`<button class="cl-rm" data-act="askDel" data-id="${esc(k.id)}">Quitar</button>`):""}</footer>
     </article>`};
   return `<div class="cl-bar"><div class="filters" role="group" aria-label="Tipo de competencia">${[["all","Todas",all.length],["directa","Directa",cnt("directa")],["indirecta","Indirecta",cnt("indirecta")]].map(([v,l,n])=>`<button data-act="compType" data-v="${v}" aria-pressed="${ft===v}">${l} · ${n}</button>`).join("")}</div>
    <p class="hint"><b>Directa:</b> ofrece lo mismo al mismo cliente. <b>Indirecta:</b> otra forma de resolver la misma necesidad. Ordenadas de mayor a menor amenaza.</p></div>
@@ -382,14 +383,14 @@ document.head.insertAdjacentHTML("beforeend",`<style id="cl-css">
 .cl-res{margin-bottom:6px}
 .cl-bar{display:flex;flex-direction:column;gap:8px}.cl-bar .hint{margin:0}
 .cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
-.cl-card{position:relative;display:flex;flex-direction:column;gap:14px;padding:20px;border-top:3px solid var(--thc)}
+.cl-card{display:flex;flex-direction:column;gap:14px;padding:20px}
 .cl-ch{display:flex;align-items:flex-start;gap:14px}
 .cl-cn{flex:1;min-width:0}.cl-cn h3{margin:0;font:700 18px/1.2 var(--display)}.cl-cn p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
 .cl-cm{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
 .cl-ty{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
 .cl-th3{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.cl-th3 small{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .cl-th3 .mk-th{width:56px}
-.cl-x{position:absolute;top:10px;right:10px;opacity:.5}.cl-x:hover{opacity:1}.cl-del{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.cl-ft{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.cl-del{display:flex;gap:6px}.cl-rm{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:2px 0}.cl-rm:hover{color:var(--bad)}
 .cl-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:0}
 .cl-facts div{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--fg) 4%,transparent)}
 .cl-facts dt{font-size:11.5px;color:var(--muted);margin-bottom:3px}.cl-facts dd{margin:0;font-size:13.5px;font-weight:600;line-height:1.35}
