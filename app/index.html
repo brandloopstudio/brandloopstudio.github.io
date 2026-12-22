@@ -2187,7 +2187,9 @@ window.BLHome={
 };
 function hmLayer(k){let L=HM.layers[k];if(L)return L;const d=document.createElement("div");d.className="hm-layer";d.dataset.k=k;const f=document.createElement("iframe");f.setAttribute("aria-label",k==="home"?"Inicio":"Oficina de agentes");f.src="inicio.html?embed=1"+(k==="office"?"&solo=oficina":"")+"&v="+Math.floor(Date.now()/6e5);d.appendChild(f);document.body.appendChild(d);L=HM.layers[k]={d,f,sig:""};return L}
 function hmPlace(){let any=false;if(HM.full&&!document.getElementById("hm-slot-home")){HM.full=false;document.documentElement.classList.remove("hm-full")}for(const k of ["home","office"]){const s=document.getElementById("hm-slot-"+k),L=HM.layers[k];if(!s||S.gate){if(L)L.d.style.display="none";continue}any=true;const l=hmLayer(k),r=s.getBoundingClientRect(),m=(document.querySelector("main.main")||s).getBoundingClientRect();
-    if(HM.full&&k==="home"){Object.assign(l.d.style,{display:"block",top:"0px",left:"0px",width:innerWidth+"px",height:innerHeight+"px",clipPath:"none",borderRadius:"0"});continue}l.d.style.borderRadius="";
+    if(HM.full&&k==="home"){l.ck="";Object.assign(l.d.style,{display:"block",top:"0px",left:"0px",width:innerWidth+"px",height:innerHeight+"px",clipPath:"none",borderRadius:"0"});continue}l.d.style.borderRadius="";
+    /* solo se escribe si cambió: escribir lo mismo en cada cuadro hacía repintar el Inicio y se trababa al bajar */
+    const ck=[r.top,r.left,r.width,r.height,m.top,innerHeight].map(Math.round).join(",");if(l.ck===ck&&l.d.style.display==="block")continue;l.ck=ck;
     Object.assign(l.d.style,{display:"block",top:r.top+"px",left:r.left+"px",width:r.width+"px",height:r.height+"px",clipPath:`inset(${Math.max(0,m.top-r.top)}px 0 ${Math.max(0,r.bottom-innerHeight)}px 0 round 18px)`})}
   if(any)HM.raf=requestAnimationFrame(hmPlace);else HM.raf=0}
 function hmSync(){if(!HM.raf)hmPlace();clearTimeout(HM.t);HM.t=setTimeout(()=>{let sig="";try{sig=JSON.stringify(window.BLHome.data())}catch(e){}for(const L of Object.values(HM.layers)){if(L.sig!==sig){try{if(L.f.contentWindow&&L.f.contentWindow.BLHomeRefresh){L.f.contentWindow.BLHomeRefresh();L.sig=sig}}catch(e){}}}},350)}
