@@ -109,10 +109,10 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 .my-man .body{display:block;width:100%;height:auto;filter:drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 14px rgba(255,255,255,.35))}
 .my-head{position:absolute;left:50%;bottom:91%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d;animation:myTurn 9s cubic-bezier(.45,0,.55,1) infinite}
 .my-head svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 0 12px rgba(255,255,255,.4))}
-.my-head .q{position:absolute;left:30%;top:22%;width:42%;font:700 clamp(40px,7vw,86px)/1 Georgia,"Times New Roman",serif;color:#fff;text-align:center;text-shadow:0 0 6px #fff,0 0 18px #fff,0 0 42px rgba(255,255,255,.85),0 0 80px rgba(255,255,255,.55);animation:myQ 3.2s ease-in-out infinite,myQs 9s cubic-bezier(.45,0,.55,1) infinite;will-change:opacity}
+.my-head .q{font:700 64px/1 Georgia,"Times New Roman",serif;fill:#fff;transform-box:fill-box;transform-origin:center;animation:myQ 3.2s ease-in-out infinite,myQs 9s cubic-bezier(.45,0,.55,1) infinite}
 .my-dust{position:absolute;width:5px;height:9px;border-radius:50%;background:#fff;filter:blur(.6px);opacity:0;box-shadow:0 0 8px rgba(255,255,255,.8);animation:myDust 11s linear infinite}
 @keyframes myTurn{0%,12%{transform:translateX(-50%) rotateY(-34deg)}40%,58%{transform:translateX(-50%) rotateY(6deg)}86%,100%{transform:translateX(-50%) rotateY(-34deg)}}
-@keyframes myQs{0%,12%{margin-left:-9%}40%,58%{margin-left:3%}86%,100%{margin-left:-9%}}
+@keyframes myQs{0%,12%{transform:translateX(-7px)}40%,58%{transform:translateX(3px)}86%,100%{transform:translateX(-7px)}}
 @keyframes myQ{0%,100%{opacity:1}45%{opacity:.78}50%{opacity:.95}55%{opacity:.7}}
 @keyframes myBreath{50%{transform:scale(1.04);filter:brightness(1.06)}}
 @keyframes myRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
@@ -171,8 +171,9 @@ function myScene(cls){const D=[[16,62,0],[24,30,3.1],[72,24,5.6],[80,58,1.8],[38
   ${D.map(p=>`<i class="my-dust" style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${p[2]}s"></i>`).join("")}
   <div class="my-man"><svg class="body" viewBox="0 0 300 220"><defs><linearGradient id="myB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262626"/><stop offset=".55" stop-color="#0e0e0e"/><stop offset="1" stop-color="#050505"/></linearGradient></defs>
    <path d="M122 0c0 14-3 26-10 34C70 42 30 60 16 98 8 120 4 160 2 220h296c-2-60-6-100-14-122-14-38-54-56-96-64-7-8-10-20-10-34z" fill="url(#myB)" stroke="rgba(255,255,255,.6)" stroke-width="1"/></svg>
-   <div class="my-head"><svg viewBox="0 0 100 122"><defs><radialGradient id="myH" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#2c2c2c"/><stop offset=".7" stop-color="#0f0f0f"/><stop offset="1" stop-color="#060606"/></radialGradient></defs>
-    <path d="M50 2C24 2 8 22 8 50c0 20 6 36 16 48 6 8 10 14 12 24h28c2-10 6-16 12-24 10-12 16-28 16-48C92 22 76 2 50 2z" fill="url(#myH)" stroke="rgba(255,255,255,.65)" stroke-width=".9"/></svg><span class="q">?</span></div></div>
+   <div class="my-head"><svg viewBox="0 0 100 122"><defs><radialGradient id="myH" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#2c2c2c"/><stop offset=".7" stop-color="#0f0f0f"/><stop offset="1" stop-color="#060606"/></radialGradient>
+    <filter id="myGl" filterUnits="userSpaceOnUse" x="-30" y="-30" width="160" height="180"><feGaussianBlur stdDeviation="1.2" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path d="M50 2C24 2 8 22 8 50c0 20 6 36 16 48 6 8 10 14 12 24h28c2-10 6-16 12-24 10-12 16-28 16-48C92 22 76 2 50 2z" fill="url(#myH)" stroke="rgba(255,255,255,.65)" stroke-width=".9"/><text class="q" x="47" y="78" text-anchor="middle" filter="url(#myGl)">?</text></svg></div></div>
   <div class="vig"></div><div class="grain"></div></div>`}
 function myLoader(c){if(document.hidden)return;myCSS();const el=document.createElement("div");el.className="myl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
   el.innerHTML=myScene()+`<p class="tx">Entrando como cliente<b>Mystery Shopper${c&&c.name?" · "+E(c.name):""}</b></p>`;
