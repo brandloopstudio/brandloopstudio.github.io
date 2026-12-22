@@ -496,8 +496,8 @@ body.ro .give,body.ro .cmd,body.ro:not(.rev) [data-act="approve"],body.ro:not(.r
 #st2 .rt .rings .sel{fill:color-mix(in srgb,var(--a1) 18%,transparent);stroke:var(--a1);stroke-width:2.5}
 @keyframes tblp{50%{opacity:.35}}
 .wi #st2 .rt{z-index:4}
-.wi #st2{background:radial-gradient(80% 80% at 50% 45%,#DEDBE2,#C9C4CE)}[data-theme=dark] .wi #st2{background:#16141F}
-.wi #st2 .wd>img{-webkit-mask-image:radial-gradient(75% 72% at 52% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(75% 72% at 52% 50%,#000 72%,transparent 100%)}
+.wi #st2{background:#CDC8D8}[data-theme=dark] .wi #st2{background:#463F76}
+.wi #st2 .wd>img{-webkit-mask-image:radial-gradient(60% 58% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(60% 58% at 50% 50%,#000 62%,transparent 100%)}
 .wi #st2.nite .wd>img{filter:brightness(.34) saturate(1.2) contrast(1.15) hue-rotate(-10deg)}
 #st2 .rt{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:1}
 #st2 .rt .rg{fill:none;stroke:var(--a1);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.28;filter:url(#rglow)}
@@ -685,7 +685,7 @@ var ROBOTS = {"loop":{"s":"m/robot-loop.webp","av":"m/robot-loopa.webp"},"maya":
 W2.pers = /[?&]pers=munecos/.test(location.search) ? '' : 'robots';
 if(W2 && W2.pers === 'robots') { W2.ph = 70; W2.rob = true; Object.keys(ROBOTS).forEach(function(k){ if(W2.ag[k]){ W2.ag[k].s = ROBOTS[k].s; W2.ag[k].av = ROBOTS[k].av; } }); }
 /* oficina isométrica: los robots van dentro del render; aquí solo dónde está cada uno y su robot para presentar */
-W2.iso = {"bg":"m/oficina-iso.webp","w":1344,"h":768,"table":[660,352],"c":[675,355],"ob":[260,40,840,640],"pos":{"renata":[290,250],"maya":[366,204],"dani":[436,170],"victoria":[568,141],"loop":[670,141],"bruno":[456,400],"lia":[922,270],"tomas":[994,320],"iris":[1028,344],"mateo":[954,464],"elena":[820,478],"nico":[676,474]}};
+W2.iso = {"bg":"m/oficina-iso.webp","bgn":"m/oficina-iso-noche.webp","w":1280,"h":720,"table":[630,330],"c":[640,345],"ob":[240,100,800,560],"pos":{"bruno":[541,131],"lia":[640,131],"victoria":[478,140],"dani":[415,159],"maya":[355,195],"renata":[278,240],"iris":[960,332],"tomas":[987,397],"loop":[470,402],"mateo":[905,455],"elena":[807,505],"nico":[690,548]}};
 var BOTS = {"loop":{"pres":"m/bot-loop.webp","av":"m/bot-loopa.webp"},"maya":{"pres":"m/bot-maya.webp","av":"m/bot-mayaa.webp"},"dani":{"pres":"m/bot-dani.webp","av":"m/bot-dania.webp"},"nico":{"pres":"m/bot-nico.webp","av":"m/bot-nicoa.webp"},"lia":{"pres":"m/bot-lia.webp","av":"m/bot-liaa.webp"},"elena":{"pres":"m/bot-elena.webp","av":"m/bot-elenaa.webp"},"iris":{"pres":"m/bot-iris.webp","av":"m/bot-irisa.webp"},"bruno":{"pres":"m/bot-bruno.webp","av":"m/bot-brunoa.webp"},"tomas":{"pres":"m/bot-tomas.webp","av":"m/bot-tomasa.webp"},"renata":{"pres":"m/bot-renata.webp","av":"m/bot-renataa.webp"},"victoria":{"pres":"m/bot-victoria.webp","av":"m/bot-victoriaa.webp"},"mateo":{"pres":"m/bot-mateo.webp","av":"m/bot-mateoa.webp"}};
 if(!/[?&]pers=munecos/.test(location.search)) Object.keys(BOTS).forEach(function(k){ if(W2.ag[k]){ W2.ag[k].av = BOTS[k].av; W2.ag[k].pres = BOTS[k].pres; } });
 /* ---------- estado ---------- */
@@ -1369,7 +1369,7 @@ function makeWorldI(){
   function nm(a){ return (a.id === 'loop' && mk && mk.name) || a.name; }
   AG.forEach(function(a){
     var p = C.pos[a.id]; if(!p) return;
-    var hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', a.name); hit.setAttribute('tabindex', '-1'); hit.style.left = (p[0] - 28) + 'px'; hit.style.top = (p[1] - 30) + 'px'; wd.appendChild(hit);
+    var hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', a.name); hit.setAttribute('tabindex', '-1'); hit.style.left = (p[0] - 30) + "px"; hit.style.top = (p[1] - 30) + "px"; wd.appendChild(hit);
     hit.addEventListener('click', function(e){ e.stopPropagation(); select(a.id); });
     var lb = document.createElement('button'); lb.className = 'lb'; lb.setAttribute('data-id', a.id); lb.setAttribute('tabindex', '-1'); labels.appendChild(lb);
     var ac = actors[a.id] = {a:a, p:p, hit:hit, lb:lb, st:'libre', on:true, hov:false};
@@ -1401,12 +1401,12 @@ function makeWorldI(){
   }
   function setBrand(b){ mk = (b && b.mascot) || null; AG.forEach(function(a){ var ac = actors[a.id]; if(!ac) return; var n = ac.lb.querySelector('span'); if(n && n.firstChild) n.firstChild.nodeValue = nm(a); }); }
   function theme(dark){ var u = dark && C.bgn ? C.bgn : C.bg; if(bg.getAttribute('src') !== u) bg.src = u; box.classList.toggle('nite', !!dark && !C.bgn); box.classList.toggle('dk', !!dark); }
-  function cover(){ var ph = view.w < 760, aw = ph ? view.w : Math.max(400, view.w - (view.w > 1240 ? 600 : 300)), ah = view.h - (ph ? 300 : 330); return Math.min(aw / C.ob[2], ah / C.ob[3]); }
+  function cover(){ var ph = view.w < 760, aw = ph ? view.w : Math.max(400, view.w - (view.w > 1240 ? 600 : 300)), ah = view.h - (ph ? 300 : 400); return Math.min(aw / C.ob[2], ah / C.ob[3]); }
   function clamp(){ var lo = view.fitK * 0.75; view.k = Math.min(view.fitK * 2.6, Math.max(lo, view.k));
     var cx = C.c[0] * view.k + view.x, cy = C.c[1] * view.k + view.y, mx = view.w * 0.45, my = view.h * 0.4;
     if(cx < view.w / 2 - mx) view.x += view.w / 2 - mx - cx; if(cx > view.w / 2 + mx) view.x -= cx - view.w / 2 - mx;
     if(cy < view.h / 2 - my) view.y += view.h / 2 - my - cy; if(cy > view.h / 2 + my) view.y -= cy - view.h / 2 - my; }
-  function fit(){ var ph = view.w < 700; view.k = view.fitK; view.x = view.w * (ph || view.w <= 1240 ? 0.5 : 0.5 + (276 - 290) / 2 / view.w) - C.c[0] * view.k; view.y = view.h * (ph ? 0.44 : 0.6) - C.c[1] * view.k; view.user = false; clamp(); }
+  function fit(){ var ph = view.w < 700; view.k = view.fitK; view.x = view.w * (ph || view.w <= 1240 ? 0.5 : 0.5 + (276 - 290) / 2 / view.w) - C.c[0] * view.k; view.y = view.h * (ph ? 0.44 : 0.545) - C.c[1] * view.k; view.user = false; clamp(); }
   function resize(){ var w = stage.clientWidth, h = stage.clientHeight; if(!w || !h) return; view.w = w; view.h = h; view.fitK = cover() * (w < 760 ? 1.5 : 1); if(!view.user) fit(); clamp(); }
   function zoomAt(f, px, py){ var k0 = view.k; view.k *= f; clamp(); f = view.k / k0; view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.user = true; clamp(); }
   function focus(id){ var ac = actors[id]; if(!ac) return; view.k = Math.max(view.k, view.fitK * 1.4); var cx = view.w > 900 ? view.w * 0.42 : view.w / 2; view.x = cx - ac.p[0] * view.k; view.y = view.h * 0.56 - ac.p[1] * view.k; view.user = true; clamp(); }
