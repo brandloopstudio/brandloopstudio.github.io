@@ -57,7 +57,10 @@
     .ofsheet,.bl-sheet,.adlb,.so-lb,.fd-lb,.cx-sheet,.tour,.pv-dr,.cx-dr-bg,.vp-dr-bg,.ofs-in,.bl-sheet-in,.adlb-in,.so-lbin,.fd-lbin,.cx-sheet-in,.tour-in,.cx-dr,.vp-dr,.pv-dr .pn,.bw-ov,.bw-card,.bw-ic{animation:none!important}
   }`;
   const put=()=>{if(document.getElementById("bw-css"))return;const s=document.createElement("style");s.id="bw-css";s.textContent=CSS;document.head.appendChild(s)};
-  put();addEventListener("load",()=>{const s=document.getElementById("bw-css");if(s)document.head.appendChild(s)});/* que quede al final, por encima de lo de cada sección */
+  put();
+  /* que quede siempre al final del <head>, por encima de los estilos que cada sección agrega cuando se abre */
+  const last=()=>{const st=document.getElementById("bw-css");if(st&&st!==document.head.lastElementChild)document.head.appendChild(st)};
+  addEventListener("load",last);try{new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeName==="STYLE"&&n.id!=="bw-css")))last()}).observe(document.head,{childList:true})}catch(e){}
 
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const IC={
