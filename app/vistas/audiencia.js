@@ -56,26 +56,51 @@ function kindOf(d,niche){if(L(d.current).some(x=>same(x.name,niche)))return ["cu
 const personasOf=(d,niche)=>L(d.personas).map((p,i)=>({p,i})).filter(x=>same(x.p.segment,niche)||same(x.p.company,niche));
 /* Fotos de referencia para las buyer personas: fotos de stock de Freepik con licencia gratuita (piden crédito, va al pie
    de la página). Las personas son personajes de trabajo, no gente real: la foto solo les da cara.
-   Cada una con género (f/m), etapa (jr, mid, sr) para que cuadre con el cargo, proporción de la foto y dónde está la cara
-   (centro x, y y alto, en fracción de la foto) para centrarla en cualquier recorte. */
+   Cada una con género (f/m), etapa (jr, mid, sr) para que cuadre con el cargo, proporción de la foto, dónde está la cara
+   (centro x, y y alto, en fracción de la foto) para centrarla en cualquier recorte, y su bandeja por nivel socioeconómico:
+   ab alto, cm medio alto (C+), c medio (C y C-), de popular (D y E). Al crearse las personas, la IA marca su nivel
+   (stratum) y la foto sale sola de esa bandeja. */
 const FP="https://img.magnific.com/free-photo/";
 const FACES=[
- ["f","mid",FP+"middle-aged-hispanic-business-woman_23-2151020315.jpg",0.667,0.42,0.25,0.14],
- ["f","sr",FP+"happy-ethnic-businesswoman-table-office_1098-21290.jpg",0.667,0.55,0.35,0.15],
- ["f","jr",FP+"portrait-smiling-young-businesswoman-sitting-office-desk_23-2147943712.jpg",0.667,0.68,0.35,0.16],
- ["f","mid",FP+"confident-adult-businesswoman-smiling-camera_1098-21298.jpg",0.667,0.56,0.27,0.15],
- ["f","jr",FP+"confident-cheerful-young-businesswoman_1262-20881.jpg",0.667,0.43,0.3,0.15],
- ["f","jr",FP+"young-female-glasses-workplace_1301-980.jpg",0.667,0.52,0.18,0.16],
- ["f","sr",FP+"front-view-business-woman-office_23-2148411848.jpg",0.667,0.41,0.34,0.14],
- ["f","sr",FP+"middle-aged-hispanic-business-person_23-2151099232.jpg",0.667,0.38,0.4,0.12],
- ["m","mid",FP+"portrait-good-looking-hispanic-businessman-standing-arms-crossed-outside-office_662251-2067.jpg",1.5,0.55,0.22,0.16],
- ["m","jr",FP+"portrait-smiling-corporate-manager-sitting-with-hands-clasped-outside-office_662251-2057.jpg",1.5,0.52,0.16,0.17],
- ["m","mid",FP+"positive-confident-businessman-posing-outside_74855-1183.jpg",1.5,0.63,0.31,0.25],
- ["m","sr",FP+"smiling-middle-aged-man-posing-camera-standing-park_1262-20437.jpg",1.5,0.63,0.16,0.16],
- ["m","jr",FP+"young-attractive-smiling-man-sitting-co-working-open-office-holding-laptop_285396-9047.jpg",0.667,0.52,0.32,0.1],
- ["m","sr",FP+"portrait-businessman-working-his-office-businessperson-professional-environment_482257-32745.jpg",0.667,0.37,0.38,0.13],
- ["m","sr",FP+"face-happy-male-executive-looking-camera-smiling_1262-14920.jpg",1.5,0.33,0.28,0.25],
- ["m","jr",FP+"modern-young-stylish-smiling-man-co-working-office-startup-freelancer-holding-using-tablet_285396-1777.jpg",0.667,0.42,0.28,0.1]
+ /* alto (AB) y medio alto (C+): ropa de oficina */
+ ["f","mid",FP+"middle-aged-hispanic-business-woman_23-2151020315.jpg",0.667,0.42,0.25,0.14,"ab"],
+ ["f","sr",FP+"happy-ethnic-businesswoman-table-office_1098-21290.jpg",0.667,0.55,0.35,0.15,"cm"],
+ ["f","jr",FP+"portrait-smiling-young-businesswoman-sitting-office-desk_23-2147943712.jpg",0.667,0.68,0.35,0.16,"cm"],
+ ["f","mid",FP+"confident-adult-businesswoman-smiling-camera_1098-21298.jpg",0.667,0.56,0.27,0.15,"ab"],
+ ["f","jr",FP+"confident-cheerful-young-businesswoman_1262-20881.jpg",0.667,0.43,0.3,0.15,"cm"],
+ ["f","jr",FP+"young-female-glasses-workplace_1301-980.jpg",0.667,0.52,0.18,0.16,"cm"],
+ ["f","sr",FP+"front-view-business-woman-office_23-2148411848.jpg",0.667,0.41,0.34,0.14,"ab"],
+ ["f","sr",FP+"middle-aged-hispanic-business-person_23-2151099232.jpg",0.667,0.38,0.4,0.12,"ab"],
+ ["m","mid",FP+"portrait-good-looking-hispanic-businessman-standing-arms-crossed-outside-office_662251-2067.jpg",1.5,0.55,0.22,0.16,"ab"],
+ ["m","jr",FP+"portrait-smiling-corporate-manager-sitting-with-hands-clasped-outside-office_662251-2057.jpg",1.5,0.52,0.16,0.17,"ab"],
+ ["m","mid",FP+"positive-confident-businessman-posing-outside_74855-1183.jpg",1.5,0.63,0.31,0.25,"cm"],
+ ["m","sr",FP+"smiling-middle-aged-man-posing-camera-standing-park_1262-20437.jpg",1.5,0.63,0.16,0.16,"cm"],
+ ["m","jr",FP+"young-attractive-smiling-man-sitting-co-working-open-office-holding-laptop_285396-9047.jpg",0.667,0.52,0.32,0.1,"cm"],
+ ["m","sr",FP+"portrait-businessman-working-his-office-businessperson-professional-environment_482257-32745.jpg",0.667,0.37,0.38,0.13,"ab"],
+ ["m","sr",FP+"face-happy-male-executive-looking-camera-smiling_1262-14920.jpg",1.5,0.33,0.28,0.25,"ab"],
+ ["m","jr",FP+"modern-young-stylish-smiling-man-co-working-office-startup-freelancer-holding-using-tablet_285396-1777.jpg",0.667,0.42,0.28,0.1,"cm"],
+ /* medio (C y C-) */
+ ["f","mid",FP+"joyful-latin-black-haired-woman-standing-with-arms-folded-near-rack-with-dresses-clothes-shop-looking-camera-smiling-boutique-customer-shop-assistant-concept_74855-11848.jpg",1.5,0.47,0.27,0.25,"c"],
+ ["f","sr",FP+"middle-aged-woman-nurse-wearing-uniform-with-stethoscope-looking-camera-positive-happy-smiling-friendly-standing-green-background_141793-21615.jpg",1.5,0.495,0.32,0.22,"c"],
+ ["f","jr",FP+"portrait-pretty-medical-nurse-smiling-camera-hospital-office-wearing-blue-uniform-healthcare-practitioner-sitting-desk-using-computer-modern-clinic-looking-monitor-medicine_482257-15886.jpg",0.666,0.52,0.33,0.2,"c"],
+ ["f","jr",FP+"portrait-young-female-entrepreneur-cafe-owner-standing-door-entrance-smiling-looking_1258-199348.jpg",1.5,0.54,0.21,0.18,"c"],
+ ["m","sr",FP+"he-is-confident-small-business-owner_637285-9324.jpg",1.5,0.74,0.22,0.24,"c"],
+ ["m","jr",FP+"young-hispanic-man-smiling-confident-standing-street_839833-15497.jpg",1.5,0.4,0.25,0.25,"c"],
+ ["m","mid",FP+"young-latin-man-architect-smiling-confident-standing-with-arms-crossed-gesture-street_839833-2747.jpg",1.25,0.49,0.31,0.14,"c"],
+ ["m","mid",FP+"cheerful-attractive-dark-haired-latin-man-posing-kitchen_74855-7991.jpg",1.5,0.49,0.25,0.27,"c"],
+ ["m","sr",FP+"portrait-happy-car-service-owner-with-arms-crossed-his-workshop_637285-9434.jpg",1.5,0.69,0.22,0.25,"c"],
+ /* popular (D y E) */
+ ["f","mid",FP+"business-owner-woman-crossing-arms_53876-128833.jpg",1.5,0.54,0.2,0.2,"de"],
+ ["f","mid",FP+"portrait-woman-farmer-selling-healthy-food-local-marketplace-showing-seasonal-fresh-fruits-veggies-farmers-market-young-vendor-preparing-sell-eco-organic-products_482257-62279.jpg",0.666,0.68,0.29,0.12,"de"],
+ ["f","jr",FP+"female-staff-standing-with-arms-crossed-super-market_107420-63707.jpg",1.5,0.34,0.25,0.24,"de"],
+ ["f","sr",FP+"middle-aged-gardener-woman-apron-hat-holding-mattock-smiling-confident_141793-47096.jpg",1.315,0.6,0.3,0.21,"de"],
+ ["f","jr",FP+"female-staff-standing-meat-counter_107420-63669.jpg",1.5,0.36,0.31,0.27,"de"],
+ ["f","mid",FP+"smiling-mechanic-standing-with-arms-crossed_1170-2381.jpg",0.666,0.4,0.36,0.18,"de"],
+ ["m","jr",FP+"smiling-auto-mechanic-with-wrench-standing-hands-folded-white-background_662251-2939.jpg",1.5,0.44,0.26,0.27,"de"],
+ ["m","mid",FP+"happy-young-hispanic-man-holding-couple-jumper-cable-terminals-white-background_662251-3010.jpg",1.5,0.41,0.24,0.27,"de"],
+ ["m","jr",FP+"front-view-male-builder-yellow-helmet-smiling-posing-cream-background_140725-27034.jpg",1.5,0.51,0.38,0.2,"de"],
+ ["m","sr",FP+"smiling-middle-aged-delivery-man-uniform-cap-points-with-hands-isolated-pink-wall-with-copy-space_141793-83105.jpg",1.272,0.49,0.29,0.26,"de"],
+ ["m","mid",FP+"portrait-smiling-car-mechanic-standing-auto-repair-shop-looking-camera_637285-6683.jpg",1.5,0.37,0.34,0.21,"de"]
 ];
 const RF=/\b(directora|gerenta|administradora|coordinadora|jefa|due[ñn]a|doctora|dra|abogada|contadora|ingeniera|licenciada|propietaria|fundadora|emprendedora|compradora|encargada|asesora|supervisora|socia|presidenta|vendedora|medica|enfermera|odontologa|maestra|profesora|arquitecta|disenadora|mam[aá]|madre|se[ñn]ora)\b/;
 const RM=/\b(director|administrador|coordinador|due[ñn]o|doctor|dr|abogado|contador|ingeniero|licenciado|propietario|fundador|emprendedor|comprador|encargado|asesor|supervisor|socio|presidente|vendedor|medico|enfermero|odontologo|maestro|profesor|arquitecto|disenador|pap[aá]|padre|se[ñn]or)\b/;
@@ -88,13 +113,25 @@ function genderOf(p){const g=String(p.gender||"").toLowerCase();if(/^(f|mujer|fe
 function stageOf(p){const r=norm(p.role+" "+(p.company||""));
   if(/(director|gerente general|ceo|due|fundador|propietari|president|soci|jefe de familia)/.test(r))return "sr";
   if(/(analista|asistente|coordinador|estudiante|junior|freelance|emprendedor|joven)/.test(r))return "jr";return "mid"}
-/* una foto distinta por persona dentro de la marca, siempre la misma para la misma persona */
-function facesFor(ps){const used=new Set();return ps.map(p=>{const g=genderOf(p);if(!g)return null;
-  const pool=FACES.map((f,i)=>({f,i})).filter(x=>x.f[0]===g);const st=stageOf(p);
-  const order=[...pool.filter(x=>x.f[1]===st),...pool.filter(x=>x.f[1]!==st)];
-  const free=order.filter(x=>!used.has(x.i));if(!free.length)return null;
-  const same=free.filter(x=>x.f[1]===st);const list=same.length?same:free;let h=2166136261;const k=String(p.name||"");for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}
-  const pick=list[(h>>>0)%list.length];used.add(pick.i);return pick.f})}
+/* nivel socioeconómico: el que marcó la IA; si no viene (personas de antes), se deduce del cargo y la empresa */
+const STRATA={ab:"Alto (AB)",cm:"Medio alto (C+)",c:"Medio (C)",de:"Popular (D/E)"};
+const lvOf=x=>{const v=String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\s_.]/g,"");
+  if(/^(ab|a\/b|a|alto|alta|nivelalto)$/.test(v))return "ab";if(/^(cm|c\+|medioalto|mediaalta)$/.test(v))return "cm";
+  if(/^(c|c-|medio|media|mediotipico|mediobajo|mediabaja)$/.test(v))return "c";if(/^(de|d\/e|d|d\+|e|popular|bajo|baja)$/.test(v))return "de";return ""};
+function stratOf(p){const v=lvOf(p.stratum||p.nivel);if(v)return v;
+  const r=norm(p.role+" "+(p.company||"")+" "+(p.segment||""));
+  if(/(ceo|director general|presidente|fundador de|socio de|dueno de empresa|inversionista|gerente general|country manager|vp |vicepresident)/.test(r))return "ab";
+  if(/(comerciante|tender|vendedor ambulante|mercado|abarroter|tienda de barrio|operari|obrer|albanil|mecanic|chofer|conductor|repartidor|mensajer|agricultor|campesin|jornaler|mesero|cociner|conserje|guardia|domestic|limpieza|costurer|carpinter|plomer|electricista|taxista|mototaxi)/.test(r))return "de";
+  if(/(pyme|pequen|negocio propio|emprendedor|maestr|profesor|enfermer|tecnico|secretari|recepcionista|cajer|asistente|auxiliar|administrador de tienda|taller|estudiante)/.test(r))return "c";
+  return "cm"}
+/* una foto distinta por persona dentro de la marca, siempre la misma para la misma persona: primero de su bandeja
+   (nivel), después la etapa (jr, mid, sr); si su bandeja ya se usó, toma la del nivel vecino */
+const NEAR={ab:["ab","cm","c","de"],cm:["cm","ab","c","de"],c:["c","cm","de","ab"],de:["de","c","cm","ab"]};
+function facesFor(ps){const used=new Set();return ps.map(p=>{const g=genderOf(p);if(!g)return null;const st=stageOf(p);
+  let h=2166136261;const k=String(p.name||"");for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}
+  for(const lv of NEAR[stratOf(p)]){const free=FACES.map((f,i)=>({f,i})).filter(x=>x.f[0]===g&&x.f[7]===lv&&!used.has(x.i));if(!free.length)continue;
+   const same=free.filter(x=>x.f[1]===st);const list=same.length?same:free;const pick=list[(h>>>0)%list.length];used.add(pick.i);return pick.f}
+  return null})}
 /* la cara al centro: zoom según el tamaño de la cara y posición con unidades del contenedor */
 const faceImg=(f,kind,alt)=>{const ty=kind==="tile"?.36:.5;const mx=(2*Math.min(f[4],1-f[4])).toFixed(3);const hy=Math.max(ty/f[5],(1-ty)/(1-f[5])).toFixed(3);
   return `<img class="aud-face" src="${E(f[2])}" alt="${E(alt||"")}" loading="lazy" style="--a:${f[3]};--fx:${f[4]};--fy:${f[5]};--z:${((kind==="tile"?.3:.62)/f[6]).toFixed(3)};--ty:${ty};--mx:${mx};--hy:${hy}">`};
@@ -109,6 +146,7 @@ function personaCard(c,d,ps){const n=ps.length;if(!n)return "";const pi=clamp(S.
   const k=K.some(x=>x[0]===S.auK)?S.auK:"goals";const list=L(p[k]);
   const rows=[
     p.segment?["tag","Segmento",E(p.segment)]:null,
+    lvOf(p.stratum)?["user","Nivel socioeconómico",STRATA[lvOf(p.stratum)]]:null,
     p.company?["building","Empresa",E(p.company)]:null,
     L(p.channels).length?["chat","Dónde se informa",L(p.channels).map(ch=>`<span class="aud-ch" style="${chVar(ch)}"><i></i>${E(ch)}</span>`).join("")]:null,
     p.trigger?["bolt","Qué lo hace comprar",E(p.trigger)]:null
