@@ -2152,7 +2152,7 @@ window.BLHome={
     const own=(S.organicCid==null||S.organicCid===S.cid)?(S.organic||[]):[],fakeO=x=>/not your real|real numbers/i.test(String(x.id||"")+" "+String(x.text||""));
     const org=own.filter(x=>x.kind==="post"&&x.m&&x.date&&!fakeO(x)).map(x=>({net:x.net,date:String(x.date).slice(0,10),inter:(+x.m.likes||0)+(+x.m.comments||0)+(+x.m.shares||0)+(x.net==="ig"?(+x.m.saves||0):(+x.m.clicks||0))}));
     /* resumen ejecutivo del Inicio: lo que pide atención hoy y las redes en los últimos 30 días */
-    const att={pend:(S.posts||[]).filter(p=>p.status==="pending").length,chg:(S.posts||[]).filter(p=>p.status==="changes").length,off:(S.ofTasks||[]).filter(t=>t.id!=="plan2027"&&t.st==="revisar").length,cm:null,neg:null,brand:null};
+    const att={pend:(S.posts||[]).filter(p=>p.status==="pending").length,chg:(S.posts||[]).filter(p=>p.status==="changes").length,off:new Set((S.ofTasks||[]).filter(t=>t.id!=="plan2027"&&t.st==="revisar").map(t=>(t.agent||"")+"|"+String(t.brief||t.id).slice(0,120))).size /* la misma rutina de madrugada se repite cada día: cuenta una vez */,cm:null,neg:null,brand:null};
     try{const x=escCtx(c);if(x){att.cm=escCmList(x).pend.length;att.neg=(x.r30||[]).filter(m=>m.c&&m.c.sentimiento==="negativo").length}}catch(e){}
     try{if(ofAdm()&&window.BQ_DATA){const bd=window.BQ_DATA();if(bd){const le=bd.leidas||{};att.brand=(bd.comentarios||[]).filter(x=>x.cid===c.id&&!le[x.id]&&!x.hecho).length}else if(!S._hmBQ&&window.BQ_LOAD){S._hmBQ=1;Promise.resolve(window.BQ_LOAD()).then(()=>hmSync()).catch(()=>{})}}}catch(e){}
     const sumN=n=>((own.find(x=>x.id==="sum_"+n)||{}).m)||null,ageN=x=>(Date.now()-Date.parse(String(x.date).slice(0,10)+"T12:00:00"))/864e5;

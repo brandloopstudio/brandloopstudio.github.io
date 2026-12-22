@@ -694,7 +694,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
    qué evento viene y cómo van tus redes. El mapa, el radar y las demás gráficas salen del Inicio de la app. */
 html:not(.embed) .xs{display:none!important}
 .embed #ev,.embed #t-res,.embed #t-plan,.embed #t-kpi,.embed #kpis,.embed #t-pulse,.embed #t-best,.embed .sample{display:none!important}
-.x-att{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
+.x-att{display:grid;grid-template-columns:repeat(var(--xc,3),minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:1100px){.x-att{grid-template-columns:repeat(min(var(--xc,3),3),minmax(0,1fr))}}
+@media(max-width:640px){.x-att{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .x-a{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;border-radius:18px;background:radial-gradient(120% 90% at 0% 0%,rgba(255,122,26,.13),transparent 55%),linear-gradient(165deg,#131823,#07090d 70%);border:1px solid rgba(255,255,255,.085);color:#eef0f4;position:relative;transition:transform .2s,border-color .2s}
 .x-a:hover{transform:translateY(-2px);border-color:rgba(255,122,26,.4)}
 .x-a:focus-visible{outline:2px solid #ff8a2e;outline-offset:2px}
@@ -1373,6 +1375,8 @@ function execSum(){if(!BL||!H)return;const b=B[S.b];
  const tot=T.reduce((s,x)=>s+x[0],0);
  $('#xAttT').textContent=tot?'Hoy necesita tu atención':'Hoy todo está al día';
  $('#xAttS').textContent=tot?`${tot} ${tot===1?'cosa espera':'cosas esperan'} por ti. Toca una tarjeta para ir directo.`:'No hay nada esperando por ti. Igual puedes entrar a cada parte.';
+ /* tarjetas parejas, sin hueco: 4 o 5 en una fila, 6 en 3×2 */
+ $('#xAtt').style.setProperty('--xc',T.length<=5?T.length:Math.ceil(T.length/2));
  $('#xAtt').innerHTML=T.map(([n,l,s,v])=>`<button type="button" class="x-a ${n?'hot':'z'}" data-v="${v}"><span class="go">${n?'Ver →':'Al día ✓'}</span><b>${n}</b><span class="l">${esc(l)}</span><span class="s">${esc(s)}</span></button>`).join('');
  /* 2) meta del año: el mismo Plan 2027 que leen Plan y Pauta */
  const P=P27,G=P&&Array.isArray(P.goals)?P.goals.filter(g=>g&&g.label&&+g.target):[];const yr=+((P&&P.year)||2027);
