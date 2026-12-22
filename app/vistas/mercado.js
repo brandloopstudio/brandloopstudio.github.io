@@ -911,10 +911,10 @@ document.head.insertAdjacentHTML("beforeend",`<style id="iao-css">
 .ipl-gr{position:absolute;left:0;right:0;bottom:0;width:100%;height:190px;z-index:1;pointer-events:none}
 .ipl-gr .bl{transform-box:fill-box;transform-origin:50% 100%;animation:iplsw 5s var(--d) ease-in-out infinite alternate}
 @keyframes iplsw{from{transform:skewX(-3deg)}to{transform:skewX(3deg)}}
-.ipl-hd{position:absolute;z-index:3;left:50%;top:34px;transform:translateX(-50%);width:min(680px,88%);text-align:center;container-type:inline-size}
+.ipl-hd{position:absolute;z-index:3;left:50%;top:34px;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center}
 .ipl-k{display:block;text-align:left;font-size:14px;font-weight:500;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 8px rgba(0,40,90,.25)}
-.ipl-t{margin:2px 0 4px;font:400 min(86px,calc(138cqw / var(--n)))/.95 "Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;color:#f5f50f;letter-spacing:-.01em;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,40,90,.18);white-space:nowrap}
-.ipl-q{display:block;text-align:right;font-size:13.5px;font-weight:500;color:#fff;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,40,90,.25)}
+.ipl-t{margin:2px 0 4px;font:400 min(88px,calc(1200px / var(--n)))/.95 "Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;color:#f5f50f;letter-spacing:-.01em;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,40,90,.18);white-space:nowrap}
+.ipl-q{display:block;width:0;min-width:100%;text-align:right;font-size:13.5px;font-weight:500;color:#fff;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,40,90,.25)}
 .ipl-po{position:absolute;z-index:2;left:50%;top:176px;bottom:0;width:0}
 .ipl-pole{position:absolute;left:-17px;top:0;bottom:0;width:34px;background:linear-gradient(90deg,#8e939a,#e9ecef 30%,#ffffff 42%,#b9bdc3 70%,#7d8289)}
 .ipl-cap{position:absolute;left:-20px;top:-26px;width:40px;height:30px;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#8e939a,#eef0f2 35%,#fff 45%,#b5b9bf 75%,#7d8289);box-shadow:0 4px 0 -1px #9aa0a6}
@@ -973,7 +973,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="iao-css">
 .ipg-dots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#c4c6ca;cursor:pointer;transition:background 300ms,transform 300ms}
 .ipg-dots button.cur{background:#111;transform:scale(1.25)}
 .ipg-dots button:focus-visible{outline:2px solid #111;outline-offset:3px}
-@media(max-width:760px){.ipl{height:650px}.ipl-hd{top:22px}.ipl-po{top:150px}
+@media(max-width:760px){.ipl{height:650px}.ipl-hd{top:22px}.ipl-t{font-size:min(60px,calc(140vw / var(--n)))}.ipl-po{top:150px}
  .ipl-s{width:158px;height:104px;top:calc(12px + var(--i)*112px)}.ipl-scr{width:92px;height:82px;top:11px}.ipl-scr svg{width:56px;height:56px}.ipl-s.l{right:-18px}.ipl-s.r{left:-18px}
  .ipg-v.a{left:6%}.ipg-v.b{left:94%}.ipg-h.a{top:9%}.ipg-h.b{top:80%}.ipg-im,.ipg-tx{left:calc(6% + 1px);right:calc(6% + 1px);top:calc(9% + 1px);bottom:calc(20% + 1px)}.ipg-cta{left:calc(6% + 1px);right:calc(6% + 1px);top:calc(80% + 1px);font-size:13px}.ipg-dots{left:6%;right:6%;height:9%}}
 @media(prefers-reduced-motion:reduce){.ipl-cl,.ipl-gr .bl,.ipl-s.cur .ipl-scan{animation:none!important}.ipl-s,.ipg-m,.ipg-im,.ipg-tx{transition:none}.ipl-s.on .ipl-dot,.ipl-s.blink .ipl-dot{animation:none}}
