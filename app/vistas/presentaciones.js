@@ -217,11 +217,10 @@ function techScenes(scs,T){const mu=T.mu,rule=mix(T.D,T.W,.86);
     if(l>200)return mix(T.D,T.L,.07+(255-l)/255*.5);   /* fondos y barras claras → tarjetas oscuras */
     return h};
   const grid=[];for(let x=160;x<W;x+=160)grid.push(Ln(x,0,x,H,{c:mix(T.D,T.L,.07),lw:1}));for(let y=120;y<H;y+=120)grid.push(Ln(0,y,W,y,{c:mix(T.D,T.L,.07),lw:1}));
-  const deco=()=>[Ov(860,-300,760,760,{fill:T.P,op:.13}),Ov(-260,460,560,560,{fill:T.A,op:.07})];
   return scs.map(sc=>{const els=sc.els.map(el=>{const o=Object.assign({},el);
       if(!sc.dark){if(o.t==="text"){o.c=map(o.c,1)}else if(o.t==="line")o.c=map(o.c);else if(o.t==="rect"||o.t==="ell"){if(o.fill)o.fill=map(o.fill);if(o.line)o.line=map(o.line)}else if(o.t==="img"&&o.src==="logo")o.src="logoDark"}
       return o});
-    return Object.assign({},sc,{dark:1,tech:1,els:[...grid,...deco(),...els]})})}
+    return Object.assign({},sc,{dark:1,tech:1,els:[...grid,...els]})})}
 function sceneList(c,C,T){const scs=scenes(c,C,T);return skinOf(c)==="tech"?techScenes(scs,T):scs}
 
 /* ---------- HTML de una lámina ---------- */
@@ -250,7 +249,7 @@ function slideHTML(sc,T,ctx){
   const lines=sc.els.filter(e=>e.t==="line");
   const svg=lines.length?`<svg class="prx-ln${ctx.anim?" prx-a":""}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${lines.map(l=>`<line x1="${l.x1.toFixed(1)}" y1="${l.y1.toFixed(1)}" x2="${l.x2.toFixed(1)}" y2="${l.y2.toFixed(1)}" stroke="${l.c}" stroke-width="${l.lw||1}"${l.dash?' stroke-dasharray="6 7"':""} stroke-linecap="round"/>`).join("")}</svg>`:"";
   let i=0;const body=sc.els.filter(e=>e.t!=="line").map(e=>elHTML(e,T,ctx,i++,sc.dark)).join("");
-  const bg=sc.tech?`background:radial-gradient(120% 140% at 0% 0%,${mix(T.D,T.P,.16)} 0%,${T.D} 55%)`:slideBg(T,sc.dark);
+  const bg=sc.tech?`background:radial-gradient(60% 80% at 100% 0%,${mix(T.D,T.P,.22)} 0%,transparent 70%),radial-gradient(50% 70% at 0% 100%,${mix(T.D,T.A,.1)} 0%,transparent 70%),${T.D}`:slideBg(T,sc.dark);
   return `<section class="prx-slide${sc.dark?" dk":""}${sc.tech?" tech":""}" data-id="${sc.id}" style="${bg}">${svg}${body}</section>`;
 }
 /* CSS de las láminas: el mismo en el visor, el HTML y el PDF */
