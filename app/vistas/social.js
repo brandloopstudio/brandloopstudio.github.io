@@ -121,7 +121,7 @@ const tagsTxt=t=>t&&t.length?` <span class="ph-tag">${E(t.slice(0,4).join(" "))}
 const stChip=(p,F)=>F.states?`<span class="ph-st">${stDot(p.status)}${E(fd(p.date))}${p.time?" · "+E(p.time):""}</span>`:"";
 function phMedia(p,c,ratio){const [W,H,n]=sizeOf(p,c);const r=ratio||Math.min(H/W,1.25);
   return `<div class="ph-media">${piece(p,c,0,r)}${n>1?`<span class="ph-cnt">1/${Math.min(n,10)}</span>`:""}</div>${n>1?`<div class="ph-dots">${Array.from({length:Math.min(n,10)},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}`}
-function phone(inner,net,bar){return `<div class="ph ${net}"><div class="ph-scr"><div class="ph-sb"><b>9:41</b><span class="ph-isl"></span><span class="ph-sig"><i></i><i></i><i></i><i></i><svg viewBox="0 0 26 12" width="24" height="11" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".45"/></svg></span></div>
+function phone(inner,net,bar){return `<div class="phn ${net}"><div class="ph-scr"><div class="ph-sb"><b>9:41</b><span class="ph-isl"></span><span class="ph-sig"><i></i><i></i><i></i><i></i><svg viewBox="0 0 26 12" width="24" height="11" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".45"/></svg></span></div>
    <div class="ph-body">${inner}</div>${bar||""}<span class="ph-home"></span></div></div>`}
 function igPhone(c,list,F){const s=orgSum("ig");const h=handle(c);const mode=F.igm==="inicio"?"inicio":"perfil";
   const top=`<div class="ph-igtop">${mode==="perfil"?`<span class="ph-ic">${I.back}</span><b>${E(h)}</b><span class="ph-ic">${I.bell}</span><span class="ph-ic">${I.dots}</span>`:`<b class="ph-igwm">Instagram</b><span class="ph-ic">${I.heart}</span><span class="ph-ic">${I.plane}</span>`}</div>`;
@@ -707,7 +707,7 @@ const css=`
 /* celular */
 .so-feedwrap.cel{grid-template-columns:minmax(0,1fr) 300px}
 .ph-stage{display:grid;place-items:center;padding:26px 10px 30px;border-radius:24px;background:radial-gradient(420px 300px at 50% 40%,color-mix(in srgb,var(--accent,#ff7a1a) 12%,transparent),transparent 70%),color-mix(in srgb,var(--ink,#111) 3%,transparent)}
-.ph{width:min(390px,100%);aspect-ratio:390/812;max-height:min(84vh,812px);padding:11px;border-radius:56px;background:linear-gradient(145deg,#2b2b2e,#0d0d0f 40%,#1c1c1f);box-shadow:0 0 0 1.5px #3a3a3e inset,0 40px 80px -30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4);position:relative}
+.phn{display:block;width:min(390px,100%);aspect-ratio:390/812;max-height:min(84vh,812px);padding:11px;border-radius:56px;background:linear-gradient(145deg,#2b2b2e,#0d0d0f 40%,#1c1c1f);box-shadow:0 0 0 1.5px #3a3a3e inset,0 40px 80px -30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4);position:relative}
 .ph-scr{position:relative;height:100%;border-radius:46px;overflow:hidden;background:#fff;color:#0c0c0d;display:flex;flex-direction:column;font:14px/1.36 -apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .ph-sb{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;font-size:15px;position:relative;z-index:3;background:inherit}
 .ph-sb b{font-weight:600}.ph-isl{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:118px;height:34px;border-radius:20px;background:#000}
@@ -744,7 +744,7 @@ const css=`
 .ph-igact{display:flex;gap:16px;padding:10px 12px 6px}.ph-igact .r{margin-left:auto}
 .ph-cap{margin:0;padding:0 12px;font-size:13.5px}.ph-date{display:block;padding:4px 12px 0;font-size:11px;color:#737373;text-transform:uppercase;letter-spacing:.02em}
 /* facebook */
-.ph.fb .ph-scr{background:#f0f2f5}.ph.fb .ph-sb{background:#fff}
+.phn.fb .ph-scr{background:#f0f2f5}.phn.fb .ph-sb{background:#fff}
 .ph-fbtop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:10px;padding:4px 14px 10px}.ph-fbtop b{flex:1;color:#1877f2;font:700 27px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.04em}
 .ph-fbtop .ph-ic{width:36px;height:36px;border-radius:50%;background:#e4e6eb}.ph-fbtop .ph-ic svg{width:19px;height:19px}
 .ph-fbcv{height:120px;background:linear-gradient(135deg,var(--bc2),color-mix(in srgb,var(--bc2) 55%,#000));display:grid;place-items:center}.ph-cvl{max-height:44px;max-width:60%;opacity:.95}
@@ -757,7 +757,7 @@ const css=`
 .ph-fbp footer,.ph-lip footer{display:flex;justify-content:space-around;border-top:1px solid #e4e6eb;margin:8px 12px 0;padding:8px 0;color:#65676b;font-size:13px;font-weight:600}.ph-fbp footer span,.ph-lip footer span{display:inline-flex;align-items:center;gap:5px}
 .ph-fbbar span{color:#65676b;display:grid;place-items:center}.ph-fbbar .on .ph-av{box-shadow:0 0 0 2px #1877f2}
 /* linkedin */
-.ph.li .ph-scr{background:#f4f2ee}.ph.li .ph-sb{background:#fff}
+.phn.li .ph-scr{background:#f4f2ee}.phn.li .ph-sb{background:#fff}
 .ph-litop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:10px;padding:4px 14px 10px}
 .ph-lis{flex:1;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;background:#edf3f8;color:#5e5e5e;font-size:14px}
 .ph-licv{height:90px;background:linear-gradient(120deg,var(--bc2),color-mix(in srgb,var(--bc2) 50%,#0a66c2))}
