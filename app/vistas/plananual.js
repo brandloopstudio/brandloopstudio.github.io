@@ -174,12 +174,23 @@ function compat(P){
     const it={m,type:t,title:e.name,mode:[ROLE[e.role]?ROLE[e.role][0]:"",[e.city,e.country&&!isGt(e)?e.country:""].filter(Boolean).join(", ")].filter(Boolean).join(" · "),cost:+e.cost||0,why:e.why||"",kpi:"Conversaciones con clientes"};if(m>=0)items.push(it);else allYear.push(it)});
   L(P.campaigns).filter(x=>x.kind!=="eventos").forEach(x=>{const t=x.kind==="pauta"?"pauta":"contenido";const it={m:+x.from,type:t,title:x.title,mode:x.channels||"",cost:+x.budget||0,why:x.why||"",kpi:x.goal||""};if(+x.to-+x.from>=9)allYear.push(it);else items.push(it)});
   const budget={};Object.keys(BK).forEach(k=>budget[k]=Array(12).fill(0));
-  L(P.money&&P.money.lines).forEach(l=>{const k=budget[l.kind]?l.kind:"reserva";L(l.months).forEach(m=>{if(m>=0&&m<12)budget[k][m]+=+l.amount||0})});
+  lineAll(P).forEach(l=>{const k=budget[l.kind]?l.kind:"reserva";L(l.months).forEach(m=>{if(m>=0&&m<12)budget[k][m]+=+l.amount||0})});
   const goals=L(P.goals).map(g=>({label:g.label,unit:g.unit||"",base:+g.base||0,target:+g.target||0,plan:planOf(g),proj:null}));
   const quarters=L(P.pillars).slice(0,4).map(p=>({theme:p.title,focus:p.what||""}));
   return {items,allYear,budget,goals,quarters,headline:(P.objective&&(P.objective.marketing||P.objective.business))||"",measures:L(P.measures)};
 }
-const planOf=g=>{const b=+g.base||0,t=+g.target||0,p=L(g.plan);return [0,1,2,3].map(q=>p[q]!=null&&p[q]!==""&&isFinite(+p[q])&&+p[q]!==0?+p[q]:Math.round((b+(t-b)*(q+1)/4)*10)/10)};
+/* el dinero del plan sale de un solo lugar: cada evento (lo que invertimos), cada campaña (su presupuesto
+   repartido en sus meses), el material POP y los gastos sueltos. Si cambias el costo de un evento, cambia el presupuesto. */
+const CB={pauta:"pauta",siempre:"contenido",lanzamiento:"pauta",marca:"contenido"};
+function lineAll(P){const out=[];
+  L(P.events).forEach((e,i)=>{if(e.status==="descartado"||!(+e.cost))return;const m=evMonth(e);out.push({src:"e"+i,name:e.name,kind:e.role==="membresia"?"gremiales":"eventos",amount:+e.cost,months:[m>=0?m:0],note:"Del evento"+(e.status==="por decidir"?" · por decidir":"")})});
+  L(P.campaigns).forEach((x,i)=>{if(x.kind==="eventos"||!(+x.budget))return;const f=Math.max(0,Math.min(11,+x.from||0)),t=Math.max(f,Math.min(11,+x.to||f)),ms=[];for(let m=f;m<=t;m++)ms.push(m);out.push({src:"c"+i,name:x.title,kind:CB[x.kind]||"contenido",amount:Math.round(+x.budget/ms.length),months:ms,note:"De la campaña"})});
+  const pop=L(P.stand&&P.stand.pop).reduce((a,p)=>a+(+p.qty||0)*(+p.cost||0),0);
+  if(pop){const st=L(P.events).filter(e=>e.status!=="descartado"&&e.role==="stand").map(evMonth).filter(m=>m>=0).sort((a,b)=>a-b);const m=st.length?Math.max(0,st[0]-1):0;out.push({src:"pop",name:"Material POP",kind:"eventos",amount:Math.round(pop),months:[m],note:"Suma de la tabla de material POP; se compra un mes antes del primer stand"})}
+  L(P.money&&P.money.lines).forEach((l,i)=>out.push({...l,src:"l"+i,months:L(l.months).map(Number)}));
+  return out}
+const evSum=(P,x)=>L(P.events).filter(e=>e.status!=="descartado"&&evMonth(e)>=+x.from&&evMonth(e)<=+x.to).reduce((a,e)=>a+(+e.cost||0),0);
+const planOf=g=>{const b=+g.base||0,t=+g.target||0,p=L(g.plan);return [0,1,2,3].map(q=>q===3?t:p[q]!=null&&p[q]!==""&&isFinite(+p[q])&&+p[q]!==0?+p[q]:Math.round((b+(t-b)*(q+1)/4)*10)/10)};
 
 /* ---------------- carga ---------------- */
 function sugLoad(c){S._paSug=S._paSug||{};const o=S._paSug[c.id];if(o)return o;const n={loaded:false,list:[]};S._paSug[c.id]=n;
@@ -202,13 +213,13 @@ const SEL=(o)=>Object.keys(o).map(k=>[k,o[k][0]]);
 const MONTHS=MES.map((m,i)=>[String(i),cap(m)]);
 const SPEC={
  objective:{title:"Objetivo del año",one:"objective",f:[["business","Objetivo de negocio","textarea","Ej.: vender $1,000,000 en 2027."],["marketing","Objetivo de marketing","textarea","Qué tiene que lograr marketing para llegar ahí."],["positioning","Posicionamiento","text","Cómo queremos que nos vean."],["message","Mensaje principal","text"],["audience","A quién le hablamos","textarea"]]},
- goal:{title:"Meta del año",arr:"goals",f:[["label","Qué medimos","text"],["unit","En qué se mide","select",UNITS],["base","Hoy","number"],["target","Meta a diciembre","number"],["plan","Meta acumulada por trimestre","quarters","Si lo dejas vacío, se reparte parejo."],["how","Cómo la logramos","textarea"]]},
+ goal:{title:"Meta del año",arr:"goals",f:[["label","Qué medimos","text"],["unit","En qué se mide","select",UNITS],["base","Hoy","number"],["target","Meta a diciembre","number"],["plan","Meta acumulada por trimestre","quarters","Si cambias la meta y no tocas los trimestres, se reparten parejo. El T4 siempre es la meta de diciembre."],["how","Cómo la logramos","textarea"]]},
  pillar:{title:"Pilar de la estrategia",arr:"pillars",f:[["title","Pilar","text"],["what","Qué hacemos","textarea"],["why","Por qué","textarea"]]},
- campaign:{title:"Campaña",arr:"campaigns",f:[["title","Nombre","text"],["kind","Tipo","select",SEL(CK)],["from","Empieza","select",MONTHS],["to","Termina","select",MONTHS],["channels","Canales","text"],["goal","Qué buscamos","text"],["budget","Presupuesto","number"],["why","Por qué","textarea"]]},
+ campaign:{title:"Campaña",arr:"campaigns",f:[["title","Nombre","text"],["kind","Tipo","select",SEL(CK)],["from","Empieza","select",MONTHS],["to","Termina","select",MONTHS],["channels","Canales","text"],["goal","Qué buscamos","text"],["budget","Presupuesto de toda la campaña","number","Se reparte parejo en sus meses y entra solo al presupuesto del año. En «Eventos y gremiales» se suma solo con el costo de cada evento."],["why","Por qué","textarea"]]},
  event:{title:"Evento",arr:"events",f:[["name","Evento","text"],["org","Quién lo organiza","text"],["date","Fecha de inicio","date","Si aún no hay fecha, elige solo el mes."],["end","Fecha de fin","date"],["month","Mes (si no hay fecha)","select",[["","—"],...MONTHS]],["city","Ciudad","text"],["country","País","text"],["role","Cómo participamos","select",SEL(ROLE)],["status","Estado","select",SEL(STAT)],["cost","Lo que invertimos","number"],["costTxt","Precios del evento","text","Ej.: Oro Q25,000 · Plata Q18,000"],["prepWeeks","Semanas para prepararse","number","Si lo dejas vacío: 10 con stand o patrocinio, 8 afuera, 3 para asistir."],["url","Página del evento","text"],["why","Por qué vamos","textarea"]]},
  stype:{title:"Tipo de stand",arr:"stand.types",f:[["name","Nombre","text"],["size","Medidas","text","Ej.: 3 × 2 m"],["cost","Costo","number"],["includes","Qué lleva","textarea"]]},
  pop:{title:"Material POP",arr:"stand.pop",f:[["item","Pieza","text"],["qty","Cantidad","number"],["cost","Costo de cada una","number"],["note","Para qué","text"]]},
- line:{title:"Línea de presupuesto",arr:"money.lines",f:[["name","Concepto","text"],["kind","Tipo","select",SEL(BK)],["amount","Monto en cada mes marcado","number"],["months","Meses","months"],["note","Nota","text"]]},
+ line:{title:"Gasto",arr:"money.lines",f:[["name","Concepto","text"],["kind","Tipo","select",SEL(BK)],["amount","Monto en cada mes marcado","number"],["months","Meses","months"],["note","Nota","text"]]},
  money:{title:"Presupuesto base",one:"money",f:[["monthly","Presupuesto de marketing al mes","number"],["currency","Moneda","select",[["USD","Dólares"],["GTQ","Quetzales"]],"",true]]},
  measure:{title:"Indicador",arr:"measures",f:[["kpi","Indicador","text"],["how","Cómo se mide","text"],["freq","Cada cuánto","text"],["target","Meta","text"]]}
 };
@@ -240,6 +251,8 @@ A.paSave=()=>{const c=cl(),P=curP(),r=readForm();if(!c||!P||!r||!canW())return;c
   else if(sp.one){P[sp.one]=Object.assign({},P[sp.one]||{},r.o)}
   else{const first=sp.f[0][0];if(!String(r.o[first]||"").trim()){S.paErr="Escribe "+sp.f[0][1].toLowerCase()+" para guardar.";render();return}
     if(r.key==="campaign"&&r.o.to<r.o.from)r.o.to=r.o.from;
+    if(r.key==="goal"){const old=r.idx>=0?getArr(P,sp.arr)[r.idx]:null,pl=L(r.o.plan);const same=old&&planOf(old).every((v,q)=>pl[q]==null||+pl[q]===v);
+      if(old&&same&&(+old.target!==+r.o.target||+old.base!==+r.o.base))r.o.plan=[];else{r.o.plan=pl.slice(0,4)}if(r.o.plan.length===4)r.o.plan[3]=+r.o.target}
     if(r.key==="event"){r.o.place=!r.o.country||norm(r.o.country)==="guatemala"?"gt":"out";if(r.o.date&&!r.o.end)r.o.end=""}
     const arr=getArr(P,sp.arr);if(r.idx>=0)arr[r.idx]=Object.assign({},arr[r.idx],r.o);else arr.push(Object.assign({id:uid()},r.o))}
   save(c,P)};
@@ -275,7 +288,7 @@ function plan(c){
   const addCard=(k,lab)=>W?`<button class="pa-add" data-act="paEdit" data-k="${k}">${PLUS(22)}<span>${E(lab)}</span></button>`:"";
   const now=new Date(),y0=new Date(yr,0,1),y1=new Date(yr+1,0,1),fut=now<y0,past=now>=y1,frac=fut?0:past?1:(now-y0)/(y1-y0),days=Math.ceil((y0-now)/864e5);
   const EV=L(P.events).map((e,i)=>({...e,_i:i})),act=EV.filter(e=>e.status!=="descartado");
-  const lines=L(P.money&&P.money.lines);const mt=[...Array(12).keys()].map(m=>lines.reduce((a,l)=>a+(L(l.months).map(Number).includes(m)?+l.amount||0:0),0));const tot=mt.reduce((a,b)=>a+b,0);
+  const lines=lineAll(P);const mt=[...Array(12).keys()].map(m=>lines.reduce((a,l)=>a+(L(l.months).map(Number).includes(m)?+l.amount||0:0),0));const tot=mt.reduce((a,b)=>a+b,0);
   const base=+(P.money&&P.money.monthly)||0,baseY=base*12;
 
   const draftNote=P.draft?`<div class="pv-note">${I("flag")}<span><b>Borrador de Brandloop.</b> Lo armé con el texto del plan, los eventos de la marca y eventos sugeridos. ${W?"Cambia lo que quieras; con «Guardar el plan» queda como el plan de la marca.":"Todavía no está guardado."}</span>${W?`<button class="pa-ed pri" data-act="paSaveDraft" style="margin-left:auto;flex:none">Guardar el plan</button>`:""}</div>`:"";
@@ -311,11 +324,11 @@ function plan(c){
   let gg=`<span></span>${MESC.map((m,i)=>`<span class="m${i===cm?" now":""}">${E(cap(m))}</span>`).join("")}`;
   const kinds=Object.keys(CK).filter(k=>CA.some(x=>(CK[x.kind]?x.kind:"siempre")===k));
   kinds.forEach(k=>{const K=CK[k],its=CA.map((x,i)=>({x,i})).filter(o=>(CK[o.x.kind]?o.x.kind:"siempre")===k).map(o=>({...o,f:Math.max(0,Math.min(11,+o.x.from||0))})).map(o=>({...o,t:Math.max(o.f,Math.min(11,+o.x.to>=0?+o.x.to:o.f))})).sort((p,q)=>p.f-q.f);
-    const bud=its.reduce((a,o)=>a+(+o.x.budget||0),0);
+    const bud=its.reduce((a,o)=>a+(k==="eventos"?evSum(P,o.x):(+o.x.budget||0)),0)+(k==="eventos"?Math.round(L(P.stand&&P.stand.pop).reduce((a,p)=>a+(+p.qty||0)*(+p.cost||0),0)):0);
     gg+=`<button class="nm" style="--kc:${K[1]}" data-act="pvOpen" data-v="c${its[0].i}"><b>${E(its.length>1?K[0]:its[0].x.title)}</b><small>${E(its.length>1?its.length+" "+(k==="pauta"?"olas":"campañas"):K[0])}${bud?" · "+E(mk(bud,cur)):""}</small></button>`;
     /* barras sin encimarse: si dos se cruzan, la segunda espera su turno en la misma fila */
     let m=0;its.forEach(o=>{if(o.f<m)o.f=m;if(o.t<o.f)return;for(;m<o.f;m++)gg+=`<span class="tk"></span>`;const sp=o.t-o.f+1;
-      const lab=sp>=3?(o.x.goal||o.x.title):(+o.x.budget?mk(o.x.budget,cur):"");gg+=`<button class="bar" style="--kc:${K[1]};grid-column:span ${sp};justify-content:${sp>=3?"flex-start":"center"}" data-act="pvOpen" data-v="c${o.i}" title="${E(o.x.title)}" aria-label="${E(o.x.title)}">${E(lab)}</button>`;m=o.t+1});
+      const lab=sp>=3?(o.x.goal||o.x.title):(k!=="eventos"&&+o.x.budget?mk(o.x.budget,cur):"");gg+=`<button class="bar" style="--kc:${K[1]};grid-column:span ${sp};justify-content:${sp>=3?"flex-start":"center"}" data-act="pvOpen" data-v="c${o.i}" title="${E(o.x.title)}" aria-label="${E(o.x.title)}">${E(lab)}</button>`;m=o.t+1});
     for(;m<12;m++)gg+=`<span class="tk"></span>`;
     if(k==="eventos"&&act.length){gg+=`<span class="nm" style="--kc:${K[1]};cursor:default"><small>Cada punto es un evento</small></span>`;for(let mm=0;mm<12;mm++){const em=act.filter(e=>evMonth(e)===mm);gg+=`<span class="ev">${em.map(e=>`<button style="--kc:${(ROLE[e.role]||ROLE.asistir)[1]}" data-act="pvOpen" data-v="e${e._i}" title="${E(e.name)}" aria-label="${E(e.name)}"></button>`).join("")}</span>`}}});
   const campH=panel({t:"Campañas del año",ic:"cal",d:120,s:"Qué campaña corre cada mes. Toca una para ver su objetivo, canales, presupuesto y por qué.",r:`<div class="pa-hd">${legend(Object.values(CK).filter(k=>CA.some(x=>(CK[x.kind]||CK.siempre)===k)))}${ed("campaign",null,"Agregar campaña")}</div>`},
@@ -358,9 +371,9 @@ function plan(c){
   if(base)svg+=`<line x1="${l}" x2="${Wd-r}" y1="${y(base).toFixed(1)}" y2="${y(base).toFixed(1)}" stroke="#fff" stroke-dasharray="4 5" opacity=".55"/><text x="${l-6}" y="${(y(base)+4).toFixed(1)}" text-anchor="end" class="v">${E(mk(base,cur))}</text>`;
   const byK=Object.keys(BK).map(k=>({l:BK[k][0],c:BK[k][1],v:lines.filter(ln=>(BK[ln.kind]?ln.kind:"reserva")===k).reduce((a,ln)=>a+(+ln.amount||0)*L(ln.months).length,0)})).filter(z=>z.v>0);
   const free=baseY-tot;
-  const budH=panel({id:"pa-pres",t:"Presupuesto del año",ic:"coin",d:210,s:base?`Base de ${E(money(base,cur))} al mes, ${E(money(baseY,cur))} al año. ${tot?`El plan usa ${E(money(tot,cur))}`+(free>0?` y quedan ${E(money(free,cur))} sin asignar.`:free<0?`, ${E(money(-free,cur))} más que la base.`:", justo la base."):"Todavía no hay líneas de gasto."} La raya blanca es la base de cada mes.`:"Escribe cuánto hay al mes para marketing y en qué se gasta cada mes.",r:`<div class="pa-hd">${ed("money",null,base?"Cambiar base":"Poner base mensual")}${ed("line",null,"Agregar gasto")}</div>`},
+  const budH=panel({id:"pa-pres",t:"Presupuesto del año",ic:"coin",d:210,s:(base?`Base de ${E(money(base,cur))} al mes, ${E(money(baseY,cur))} al año. ${tot?`El plan usa ${E(money(tot,cur))}`+(free>0?` y quedan ${E(money(free,cur))} sin asignar.`:free<0?`, ${E(money(-free,cur))} más que la base.`:", justo la base."):"Todavía no hay líneas de gasto."} La raya blanca es la base de cada mes.`:"Escribe cuánto hay al mes para marketing.")+" Se suma solo con lo que cuesta cada evento y cada campaña; aquí agregas lo demás.",r:`<div class="pa-hd">${ed("money",null,base?"Cambiar base":"Poner base mensual")}${ed("line",null,"Agregar gasto")}</div>`},
     `${lines.length?`<div class="pa-bud"><div class="pa-bc"><svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Inversión de cada mes">${svg}</svg></div>${donut(byK.map(z=>({...z,t:mk(z.v,cur)+" · "+Math.round(z.v/(tot||1)*100)+" %"})),{center:`<b style="font-size:20px">${E(mk(tot,cur))}</b><span>en el plan</span>`,label:"Presupuesto por tipo"})}</div>
-     <table class="pa-tb" style="margin-top:18px"><thead><tr><th>Gasto</th><th>Meses</th><th class="n">Cada mes</th><th class="n">En el año</th></tr></thead><tbody>${lines.map((ln,i)=>`<tr class="rw" ${W?`data-act="paEdit" data-k="line" data-i="${i}" tabindex="0"`:""}><td><span class="pa-tg" style="--kc:${(BK[ln.kind]||BK.reserva)[1]}"><i></i>${E((BK[ln.kind]||BK.reserva)[0])}</span><br>${E(ln.name)}${ln.note?`<br><span style="font-size:12.5px;color:#8d94a1">${E(ln.note)}</span>`:""}</td><td>${E(L(ln.months).length===12?"Todo el año":andJoin(L(ln.months).map(m=>MESC[m])))}</td><td class="n">${E(money(ln.amount,cur))}</td><td class="n">${E(money((+ln.amount||0)*L(ln.months).length,cur))}</td></tr>`).join("")}</tbody></table>`:W?`<div class="pa-goals">${addCard("line","Agrega el primer gasto: pauta, un evento, una membresía o producción")}</div>`:`<div class="pv-empty">Sin presupuesto todavía.</div>`}`);
+     <table class="pa-tb" style="margin-top:18px"><thead><tr><th>Gasto</th><th>Meses</th><th class="n">Cada mes</th><th class="n">En el año</th></tr></thead><tbody>${lines.map(ln=>`<tr class="rw" ${/^l\d+$/.test(ln.src)?(W?`data-act="paEdit" data-k="line" data-i="${ln.src.slice(1)}" tabindex="0"`:""):ln.src==="pop"?"":`data-act="pvOpen" data-v="${ln.src}" tabindex="0"`}><td><span class="pa-tg" style="--kc:${(BK[ln.kind]||BK.reserva)[1]}"><i></i>${E((BK[ln.kind]||BK.reserva)[0])}</span><br>${E(ln.name)}${ln.note?`<br><span style="font-size:12.5px;color:#8d94a1">${E(ln.note)}</span>`:""}</td><td>${E(L(ln.months).length===12?"Todo el año":andJoin(L(ln.months).map(m=>MESC[m])))}</td><td class="n">${E(money(ln.amount,cur))}</td><td class="n">${E(money((+ln.amount||0)*L(ln.months).length,cur))}</td></tr>`).join("")}</tbody></table>`:W?`<div class="pa-goals">${addCard("line","Agrega el primer gasto: pauta, un evento, una membresía o producción")}</div>`:`<div class="pv-empty">Sin presupuesto todavía.</div>`}`);
 
   /* 8) medición */
   const MS=L(P.measures);
@@ -378,7 +391,7 @@ function plan(c){
         ["coin","Lo que invertimos",+e.cost?E(money(e.cost,cur)):""],["layers","Precios del evento",E(e.costTxt||"")],["bolt","Cómo participamos",E(R[0])]],
       acts:`${/^https:\/\//.test(e.url||"")?`<a href="${E(e.url)}" target="_blank" rel="noopener">${I("ext",16)} Página del evento</a>`:""}${W?`<button class="pri" data-act="paEdit" data-k="event" data-i="${i}">Editar</button>`:""}`}}}
   else if(dv&&/^c\d+$/.test(dv)){const x=CA[+dv.slice(1)],i=+dv.slice(1);if(x){const K=CK[x.kind]||CK.siempre;const ev=x.kind==="eventos"?act.filter(e=>evMonth(e)>=+x.from&&evMonth(e)<=+x.to):[];
-    dr={kind:"plan",kl:K[0],col:K[1],title:x.title,rows:[["target","Qué buscamos",E(x.goal||"")],["why","Por qué",E(x.why||"")],["cal","Cuándo",+x.from===+x.to?E(cap(MES[+x.from])):E("De "+MES[+x.from]+" a "+MES[+x.to])],["chat","Canales",E(x.channels||"")],["coin","Presupuesto",+x.budget?E(money(x.budget,cur)):""],["pin","Eventos",ev.length?E(andJoin(ev.map(e=>e.name))):""]],
+    dr={kind:"plan",kl:K[0],col:K[1],title:x.title,rows:[["target","Qué buscamos",E(x.goal||"")],["why","Por qué",E(x.why||"")],["cal","Cuándo",+x.from===+x.to?E(cap(MES[+x.from])):E("De "+MES[+x.from]+" a "+MES[+x.to])],["chat","Canales",E(x.channels||"")],["coin","Presupuesto",x.kind==="eventos"?(evSum(P,x)?E(money(evSum(P,x),cur))+" · la suma de lo que se invierte en cada evento":""):+x.budget?E(money(x.budget,cur))+(+x.to>+x.from?" · "+E(money(Math.round(x.budget/(+x.to-+x.from+1)),cur))+" al mes":""):""],["pin","Eventos",ev.length?E(andJoin(ev.map(e=>e.name))):""]],
       acts:W?`<button class="pri" data-act="paEdit" data-k="campaign" data-i="${i}">Editar</button>`:""}}}
   else if(dv&&/^file:\d+$/.test(dv)){const i=+dv.slice(5),f=FL[i];if(f){const pv=S.paPrev&&S.paPrev.i===i?S.paPrev:null;
     const view=f.kind==="img"?`<img src="${E(f.url)}" alt="${E(f.name)}" style="width:100%;border-radius:14px">`:f.kind==="html"?(pv&&pv.html!=null?`<iframe class="pa-pv" sandbox="allow-scripts" srcdoc="${E(pv.html)}" title="${E(f.name)}"></iframe>`:pv&&pv.err?`<p>No se pudo abrir la vista previa.</p>`:`<p>Cargando la maqueta…</p>`):`<p>Ábrela en una pestaña nueva para verla.</p>`;
