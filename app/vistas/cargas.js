@@ -42,7 +42,7 @@ function cubeCSS(){if(document.getElementById("blr-css"))return;const st=documen
 .blr-s{border-radius:7px;background:var(--c,#ff7a1a);transition:background .14s ease;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.18)}
 .blr-f.f1 .blr-s{transform-style:preserve-3d}
 .blr.lg .blr-f.f1 .blr-s{background:#1a1410 var(--lg) no-repeat;background-size:300% 300%;box-shadow:inset 0 0 0 1px rgba(255,122,26,.14);animation:blrFlip .42s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*38ms)}
-@keyframes blrFlip{from{transform:rotateY(180deg);filter:brightness(1.6)}to{transform:none;filter:none}}
+@keyframes blrFlip{from{transform:rotateY(180deg);opacity:.4}to{transform:none;opacity:1}}
 .blr.lg .blr-f.f1{background:#1a1410;gap:0;padding:0;box-shadow:0 0 0 1px rgba(255,122,26,.25),0 20px 60px -10px rgba(255,122,26,.45)}
 .blr.lg .blr-f.f1 .blr-s{border-radius:0}
 .blr-t{margin:0;font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:rgba(246,239,231,.62);letter-spacing:.01em;text-align:center;min-height:20px}
@@ -56,9 +56,9 @@ const LGURL="url(\"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://w
 let busy=null;
 function cube(label){if(busy||document.hidden)return;cubeCSS();
   const el=document.createElement("div");el.className="blr";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
-  const face=f=>`<div class="blr-f f${f}">${Array.from({length:9},(_,i)=>`<i class="blr-s" style="--i:${i};--c:${PAL[(i*3+f*5)%PAL.length]}${f===1?`;--lg:${LGURL};background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%`:""}"></i>`).join("")}</div>`;
+  const face=f=>`<div class="blr-f f${f}">${Array.from({length:9},(_,i)=>`<i class="blr-s" style="--i:${i};--c:${PAL[(i*3+f*5)%PAL.length]}${f===1?`;background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%`:""}"></i>`).join("")}</div>`;
   el.innerHTML=`<div class="blr-in"><div class="blr-scene"><div class="blr-cube">${[1,2,3,4,5,6].map(face).join("")}</div></div><p class="blr-t">Abriendo<b>${E(label||"Brandloop")}</b></p><div class="blr-dots" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
-  document.body.appendChild(el);busy=el;
+  el.style.setProperty("--lg",LGURL);document.body.appendChild(el);busy=el;
   const fast=RM();let t=0,gone=false;
   const end=()=>{if(gone)return;gone=true;clearInterval(t);el.classList.add("off");setTimeout(()=>{el.remove();if(busy===el)busy=null},300)};
   el.addEventListener("click",end);
