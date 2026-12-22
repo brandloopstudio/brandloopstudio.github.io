@@ -109,9 +109,10 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 .my-man .body{display:block;width:100%;height:auto;filter:drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 14px rgba(255,255,255,.35))}
 .my-head{position:absolute;left:50%;bottom:91%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d;animation:myTurn 9s cubic-bezier(.45,0,.55,1) infinite}
 .my-head svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 0 12px rgba(255,255,255,.4))}
-.my-head .q{position:absolute;left:30%;top:22%;width:42%;transform:translateZ(18px);font:700 clamp(40px,7vw,86px)/1 Georgia,"Times New Roman",serif;color:#fff;text-align:center;text-shadow:0 0 6px #fff,0 0 18px #fff,0 0 42px rgba(255,255,255,.85),0 0 80px rgba(255,255,255,.55);animation:myQ 3.2s ease-in-out infinite}
+.my-head .q{position:absolute;left:30%;top:22%;width:42%;font:700 clamp(40px,7vw,86px)/1 Georgia,"Times New Roman",serif;color:#fff;text-align:center;text-shadow:0 0 6px #fff,0 0 18px #fff,0 0 42px rgba(255,255,255,.85),0 0 80px rgba(255,255,255,.55);animation:myQ 3.2s ease-in-out infinite,myQs 9s cubic-bezier(.45,0,.55,1) infinite;will-change:opacity}
 .my-dust{position:absolute;width:5px;height:9px;border-radius:50%;background:#fff;filter:blur(.6px);opacity:0;box-shadow:0 0 8px rgba(255,255,255,.8);animation:myDust 11s linear infinite}
 @keyframes myTurn{0%,12%{transform:translateX(-50%) rotateY(-34deg)}40%,58%{transform:translateX(-50%) rotateY(6deg)}86%,100%{transform:translateX(-50%) rotateY(-34deg)}}
+@keyframes myQs{0%,12%{margin-left:-9%}40%,58%{margin-left:3%}86%,100%{margin-left:-9%}}
 @keyframes myQ{0%,100%{opacity:1}45%{opacity:.78}50%{opacity:.95}55%{opacity:.7}}
 @keyframes myBreath{50%{transform:scale(1.04);filter:brightness(1.06)}}
 @keyframes myRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
