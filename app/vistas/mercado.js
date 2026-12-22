@@ -480,7 +480,7 @@ viewGeo=function(c){
   const cards=`<section class="mk-eng">${eng.map(x=>{const p=rate(x),pv=M.prev[x.e],d=pv!=null?x.h-pv:null;return `<div class="mk-ec mk-fade"><div class="hd">${engLogo(x.e,46)}${ring(p,p>=.6?"var(--ok)":p>=.3?"var(--warn)":"var(--bad)")}</div>
     <div class="big">${x.h?`Te nombra en ${x.h} de ${x.t} búsquedas`:"Todavía no te nombra"}<em>${x.best?`Mejor lugar: #${x.best}`:"Ninguna respuesta te menciona"}${d?` · <span class="${d>0?"mk-up":"mk-dn"}">${d>0?"▲ +":"▼ "}${d}</span> desde la medición anterior`:""}</em></div>
     <div class="mk-pdots" aria-label="Tu lugar en cada búsqueda">${M.prompts.map(qq=>{const z=(M.eng[x.e]||{})[qq];const ps=z?z.pos:0;return `<span class="${ps<0?"p3":posCls(ps)}" ${tip(`<b>${esc(qq)}</b>${ps>0?"Lugar #"+ps:ps<0?"Te menciona":"No apareces"}`)}>${ps>0?"#"+ps:ps<0?"✓":"–"}</span>`}).join("")}</div></div>`}).join("")}</section>`;
-  const matrix=`<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${M.keys.map(e=>`<th>${engLogo(e,32)}</th>`).join("")}</tr></thead><tbody>${M.brands.map((b,i)=>`<tr class="${b.me?"mk-me":""}"><td><span class="nm"><span class="mk-av" style="--rc:${rivCol(c,b.n)};width:28px;height:28px;font-size:13px;border-radius:9px">${ini(b.n)}</span>${esc(cut(short(b.n),22))}${b.me?"<em>Tú</em>":""}</span></td>${M.keys.map(e=>{const z=b.by[e]||{};return `<td>${z.h?`<span class="mk-pos ${z.avg?posCls(z.avg):"p3"}" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>Aparece en ${z.h} de ${z.t} búsquedas${z.avg?" · lugar promedio "+(Math.round(z.avg*10)/10).toLocaleString("es"):""}${z.best?" · mejor lugar #"+z.best:""}`)}>${z.avg?"#"+Math.round(z.avg):"✓"}<small>${z.h} de ${z.t}</small></span>`:`<span class="mk-pos p0" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>No aparece`)}>—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const matrix=`<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${M.keys.map(e=>`<th>${engLogo(e,32)}</th>`).join("")}</tr></thead><tbody>${M.brands.map((b,i)=>`<tr class="${b.me?"mk-me":""}"><td><span class="nm">${brandAv(c,b.n,28,b.me)}${esc(cut(short(b.n),22))}${b.me?"<em>Tú</em>":""}</span></td>${M.keys.map(e=>{const z=b.by[e]||{};return `<td>${z.h?`<span class="mk-pos ${z.avg?posCls(z.avg):"p3"}" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>Aparece en ${z.h} de ${z.t} búsquedas${z.avg?" · lugar promedio "+(Math.round(z.avg*10)/10).toLocaleString("es"):""}${z.best?" · mejor lugar #"+z.best:""}`)}>${z.avg?"#"+Math.round(z.avg):"✓"}<small>${z.h} de ${z.t}</small></span>`:`<span class="mk-pos p0" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>No aparece`)}>—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const pod=`<div class="mk-g2" style="grid-template-columns:minmax(240px,.75fr) minmax(0,2fr)"><div class="mk-qs" role="group" aria-label="Búsquedas">${M.prompts.map((qq,i)=>`<button class="mk-q" ${sel("mkIaQ",i)} aria-pressed="${i===qi}"><span>${esc(qq)}</span><span class="mk-dts" aria-label="IA que te nombran">${M.keys.map(e=>`<i class="${(M.eng[e]||{})[qq]&&M.eng[e][qq].pos?"y":""}"></i>`).join("")}</span></button>`).join("")}</div>
    <div class="mk-pod mk-fade">${M.keys.map(e=>{const z=(M.eng[e]||{})[q];return `<div class="mk-pc"><div class="hd">${engLogo(e,32)}<span>${z&&z.pos>0?`Estás en el lugar #${z.pos}`:z&&z.pos<0?"Te menciona":"No apareces"}</span></div>${z&&z.rank.length?`<ol>${z.rank.slice(0,5).map((n,i)=>`<li class="${norm(n)===norm(c.name)?"mk-me":""}" ${z.snip?tip(`<b>${EN(e)} respondió</b>${esc(z.snip)}`):""}><span>${i+1}</span>${esc(cut(short(n),22))}</li>`).join("")}</ol>${z.pos?"":`<div class="no">${esc(c.name)} no aparece</div>`}`:`<div class="no">Sin respuesta medida</div>`}</div>`}).join("")}</div></div>`;
   return head+`<div class="mk">${lead("La conclusión",hl,"",[[me.tot?Math.round(me.hits/me.tot*100)+"%":"—","De las respuestas te nombran",M.keys.length+" IA × "+M.prompts.length+" búsquedas"],[engLogo(best.e,32),"Donde mejor te va",best.h+" de "+best.t+" búsquedas"],[engLogo(worst.e,32),"Donde más falta",worst.h?worst.h+" de "+worst.t+" búsquedas":"todavía no te nombra"]])}
@@ -527,4 +527,142 @@ viewInnovation=function(c){const d=S.innovation,g=S.innRun,ai=S.sample&&!S.sampl
    ${L.length>good.length?`<p class="hint" style="margin:0">${S.innAll?"Mostrando todas, incluidas las que no recomendamos.":`Ocultamos ${L.length-good.length} ${L.length-good.length===1?"idea que no vale la pena":"ideas que no valen la pena"} por ahora.`} <button class="btn txt sm" data-act="innAll">${S.innAll?"Ver solo las buenas":"Ver todas"}</button></p>`:""}
    ${(d.quickWins||[]).length?panel("Victorias rápidas","Cosas que se pueden probar esta semana, sin presupuesto.",`<div class="mk-qw">${d.quickWins.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`):""}
    <p class="hint" style="margin:0">Actualizado el ${esc(fmtTs(d.updatedAt))}. Los tamaños son estimaciones para decidir, no datos de mercado.</p></div>`};
+
+/* =====================================================================
+   TABLEROS OSCUROS (el mismo lenguaje de Métricas por red)
+   Social listening, Visibilidad en IA y Oportunidades abren con un tablero:
+   lo más importante arriba, con los logos de cada marca, red e IA.
+   ===================================================================== */
+const compByName=n=>{const a=norm(n||""),b=norm(short(n||""));return S.comps.find(k=>norm(k.name)===a||norm(k.short||"")===b||norm(short(k.name))===b||(b.length>3&&norm(k.name).startsWith(b)))||null};
+function meAv(c,s){const u=c.logoDark||c.logoOnDark||c.logoUrl||"",f=(c.logoDark||c.logoOnDark)?"":"brightness(0) invert(1)";
+  return u?`<span class="cl-lg wide tb-me" style="height:${s}px;max-width:${s*3.2}px"><img src="${esc(u)}" alt="${esc(c.name)}" style="${f?"filter:"+f:""}"></span>`:`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${ini(c.name)}</span>`}
+function brandAv(c,n,s,me){if(me)return meAv(c,s);const k=compByName(n);return k?compLogo(k,s,k.short||short(n)):`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${ini(n)}</span>`}
+function tbRing(p,big,sub,col){const r=56,C=2*Math.PI*r,v=Math.max(0,Math.min(1,p||0));
+  return `<div class="tb-ring" style="--rc:${col||"var(--hue)"}"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="${r}" class="bg"/>${[0,.25,.5,.75].map(t=>`<line class="tk" x1="70" y1="8" x2="70" y2="14" transform="rotate(${t*360} 70 70)"/>`).join("")}${v>0?`<circle cx="70" cy="70" r="${r}" class="val" stroke-dasharray="${(C*v).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/>`:""}</svg><div class="tb-rv"><b>${big}</b><span>${sub}</span></div></div>`}
+function tbRows(rows){const mx=Math.max(1,...rows.map(r=>r.v||0));
+  return `<div class="tb-rows">${rows.map((r,i)=>`<div class="tb-row ${r.me?"me":""} ${r.off?"off":""}" ${r.tip?tip(r.tip):""}>${r.av}<span class="nm">${esc(r.n)}${r.me?"<em>Tú</em>":""}</span><span class="bar"><i style="width:${r.off?0:Math.max(r.v?3:0,(r.v||0)/(r.max||mx)*100).toFixed(1)}%;--bc:${r.col||"var(--hue)"};animation-delay:${i*60}ms"></i></span><b>${r.lbl}</b></div>`).join("")}</div>`}
+const tbPts=L=>`<ul class="tb-pts">${L.filter(Boolean).map(x=>`<li>${x}</li>`).join("")}</ul>`;
+const tbHero=o=>`<section class="tb mk-fade" style="--hue:${o.hue||"#ff7a1a"}"><div class="tb-h"><div><span class="tb-kick">${o.kicker}</span><h2>${o.title}</h2>${o.sub?`<p>${o.sub}</p>`:""}</div>${o.side||""}</div><div class="tb-g"><div class="tb-l">${o.left}</div><div class="tb-r">${o.right}</div></div>${o.foot?`<div class="tb-f">${o.foot}</div>`:""}</section>`;
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+
+/* ---------- Social listening ---------- */
+function escHero(c){const x=escCtx(c);if(!x)return "";const rows=escRows(x,c),tot=rows.reduce((a,r)=>a+r.l.length,0),me=rows[0];
+  if(!tot)return "";
+  const byNet={};x.r30.forEach(m=>{const n=dxNetOf(m.canal);byNet[n]=(byNet[n]||0)+1});const nets=Object.entries(byNet).sort((a,b)=>b[1]-a[1]);
+  const nsr=escNsr(me.l),risk=x.r30.filter(m=>m.c&&m.c.riesgo==="alto").length,prev=x.antes.filter(m=>m.origen!=="propio").length,dl=me.l.length-prev;
+  const top=rows.slice().sort((a,b)=>b.l.length-a.l.length)[0];
+  const right=tbRows(rows.map(r=>({av:brandAv(c,r.n,26,r.me),n:r.me?c.name:short(r.n),v:r.l.length,max:tot,me:r.me,col:r.me?"var(--hue)":"#8fa3c7",lbl:`${pct(r.l.length,tot)}%`,tip:`<b>${esc(short(r.n))}</b>${r.l.length} menciones en 30 días · tono neto ${escNsr(r.l)==null?"sin dato":(escNsr(r.l)>0?"+":"")+escNsr(r.l)}`})));
+  return tbHero({hue:"#7c6cff",kicker:"Social listening · últimos 30 días",title:top.me?`${esc(c.name)} es la marca de la que más se habla`:`De ${esc(short(top.n))} se habla más que de ${esc(c.name)}`,
+    left:tbRing(pct(me.l.length,tot)/100,`${pct(me.l.length,tot)}%`,"de lo que se habla<br>de tu categoría es tuyo")+tbPts([
+      `<b>${me.l.length}</b> menciones de ${esc(c.name)}${prev?` <span class="${dl>=0?"up":"dn"}">${dl>=0?"▲ +":"▼ "}${dl}</span> contra el mes anterior`:""}`,
+      nsr!=null?`Tono neto <b class="${nsr>20?"up":nsr<0?"dn":""}">${nsr>0?"+":""}${nsr}</b>: ${nsr>20?"hablan bien de ti":nsr<0?"hay más críticas que elogios":"opiniones mezcladas"}`:"",
+      risk?`<b class="dn">${risk}</b> ${risk===1?"mención puede volverse crisis":"menciones pueden volverse crisis"}`:"Ninguna mención con riesgo alto"]),
+    right:`<span class="tb-cap">Cuánto se habla de cada marca</span>${right}`,
+    foot:nets.length?`<span class="tb-cap">Dónde se habla</span><div class="tb-nets">${nets.map(([n,v])=>`<span>${netLogo(n,24)}<b>${v}</b><em>${esc(n)}</em></span>`).join("")}</div>`:""})}
+const _oEsc2=viewEscucha;
+viewEscucha=function(c){const h=_oEsc2(c);if(escGate(c,"Social listening","listen"))return h;const hero=escHero(c);if(!hero)return h;
+  const i=h.indexOf("</section>");return i<0?hero+h:h.slice(0,i+10)+hero+h.slice(i+10)};
+
+/* ---------- Visibilidad en IA ---------- */
+function iaHero(c,M){const me=M.brands.find(b=>b.me)||{hits:0,tot:0,by:{}};const E=(S.iaS&&S.iaS.engines)||{},EN=e=>(ENG[e]||{n:e}).n;
+  const keys=[...new Set([...M.keys,...Object.keys(E).map(engKey)])].filter(e=>ENG[e]);
+  const rows=keys.map(e=>{const z=me.by[e]||{h:0,t:0},raw=Object.entries(E).find(([k])=>engKey(k)===e),st=raw?raw[1]:null,off=!!(st&&!st.asked&&st.failed);
+    return {av:engLogo(e,26),n:EN(e),v:z.h,max:z.t||1,off,col:"var(--hue)",lbl:off?"No respondió":`${z.h} de ${z.t||st&&st.asked||0}`,tip:off?`<b>${EN(e)}</b>No se le pudo preguntar en la última medición`:`<b>${EN(e)}</b>Te nombra en ${z.h} de ${z.t} búsquedas${z.best?" · mejor lugar #"+z.best:""}`}});
+  const offs=rows.filter(r=>r.off).map(r=>r.n),riv=M.brands.filter(b=>!b.me&&b.hits).slice(0,6),lead=riv[0];
+  const p=me.tot?me.hits/me.tot:0;
+  return tbHero({hue:"#2fb8ff",kicker:`Visibilidad en IA · ${esc(geoCtry(c)||"")}`,title:me.hits?`Las IA nombran a ${esc(c.name)} en ${me.hits} de ${me.tot} respuestas`:`Las IA todavía no nombran a ${esc(c.name)}`,
+    left:tbRing(p,`${Math.round(p*100)}%`,"de las respuestas<br>te nombran")+tbPts([
+      lead?`${brandAv(c,lead.n,22)} <span>Más nombrada: <b>${esc(short(lead.n))}</b>, en ${lead.hits} de ${lead.tot}</span>`:"",
+      offs.length?`<b class="dn">${esc(offs.join(" y "))}</b> no ${offs.length>1?"respondieron":"respondió"} en la última medición; ${offs.length>1?"faltan":"falta"} sus datos`:"",
+      M.at?`Medido el ${esc(fmtTs(M.at))}`:""]),
+    right:`<span class="tb-cap">Cuántas veces te nombra cada IA</span>${tbRows(rows)}`,
+    foot:riv.length?`<span class="tb-cap">Marcas que las IA recomiendan en tu lugar</span><div class="tb-brands">${riv.map(b=>`<span ${tip(`<b>${esc(short(b.n))}</b>Aparece en ${b.hits} de ${b.tot} respuestas`)}>${brandAv(c,b.n,26)}<b>${b.hits}</b></span>`).join("")}</div>`:""})}
+const _oGeo2=viewGeo;
+viewGeo=function(c){let h=_oGeo2(c);if(!geoCtry(c))return h;const M=iaModel(c);if(!M.keys.length||!M.prompts.length)return h;
+  const a=h.indexOf('<section class="mk-lead'),b=a<0?-1:h.indexOf("</section>",a);
+  if(a>=0&&b>0)h=h.slice(0,a)+iaHero(c,M)+h.slice(b+10);
+  return h.replace('<div class="mk">','<div class="mk tbk">')};
+
+/* ---------- Oportunidades: ideas a partir de tendencias + oportunidades de negocio ---------- */
+const TK={sector:["Mercado","#ffb347"],social:["Redes","#7c6cff"]};
+function trendIdeas(c){const L=(S.trends||[]).filter(t=>t&&t.idea);if(!L.length)return "";
+  return `<section class="tb-ideas mk-fade"><div class="tb-ih"><h2>Ideas para ${esc(c.name)} a partir de lo que pasa en el mercado</h2><p>Cada tendencia trae qué hacer con ella. Toca «Armarla» y Loopi la convierte en pieza para la parrilla.</p></div>
+   <div class="tb-ig">${L.map(t=>{const k=TK[t.kind]||TK.sector,u=String(t.url||"");return `<article class="tb-idea" style="--ic:${k[1]}"><div class="tb-it"><span class="tb-tag">${k[0]}</span>${t.platform&&NETS.includes(t.platform)?netLogo(t.platform,22):""}${u?`<a class="cl-link" href="${esc(u)}" target="_blank" rel="noopener">Ver fuente<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`:""}</div>
+     <h3>${esc(t.title)}</h3>${t.why?`<p class="why">${esc(cut(t.why,170))}</p>`:""}<div class="tb-do"><b>Qué hacer</b><span>${esc(t.idea)}</span></div>
+     <button class="btn sm" data-act="ask" data-q="${esc("Arma esta idea para "+c.name+" como pieza de la parrilla, con texto y diseño: "+t.idea)}">${ic("spark")} Armarla</button></article>`}).join("")}</div></section>`}
+const _oInn2=viewInnovation;
+viewInnovation=function(c){const d=S.innovation,L=d?oppsOf(d):[],T=(S.trends||[]).filter(t=>t&&t.idea);
+  let h=_oInn2(c);const now=L.filter(o=>o.q===0);
+  const hero=(L.length||T.length)?tbHero({hue:"#3ddc84",kicker:"Oportunidades e ideas",title:d&&d.thesis?esc(cut(d.thesis,140)):`${T.length} ideas para ${esc(c.name)} salidas de lo que pasa en el mercado`,
+    left:tbRing(L.length?now.length/L.length:(T.length?1:0),`${now.length+T.length}`,"ideas listas<br>para usar")+tbPts([T.length?`<b>${T.length}</b> ideas a partir de tendencias del mercado y de redes`:"",L.length?`<b>${now.length}</b> de ${L.length} oportunidades de negocio son para hacer ya`:"Todavía no hay oportunidades de negocio exploradas"]),
+    right:`<span class="tb-cap">Las primeras que haría</span><ol class="tb-top">${[...T.slice(0,3).map(t=>[TK[t.kind]||TK.sector,t.idea]),...now.slice(0,2).map(o=>[["Negocio","#3ddc84"],o.market+(o.firstStep?": "+o.firstStep:"")])].slice(0,4).map(([k,x])=>`<li style="--ic:${k[1]}"><span class="tb-tag">${k[0]}</span><span>${esc(cut(x,150))}</span></li>`).join("")}</ol>`}):"";
+  const head=h.indexOf("</section>");const lead0=h.indexOf('<section class="mk-lead');
+  if(lead0>=0){const e=h.indexOf("</section>",lead0);h=h.slice(0,lead0)+h.slice(e+10)}
+  const ideas=trendIdeas(c);
+  if(head<0)return hero+ideas+h;
+  const top=h.slice(0,head+10),rest=h.slice(head+10).replace('<div class="mk">','<div class="mk tbk">');
+  return top+hero+ideas+(L.length?`<h2 class="tb-sec">Oportunidades de negocio</h2>`:"")+rest};
+
+document.head.insertAdjacentHTML("beforeend",`<style id="tb-css">
+.tb{--ck:#07090d;position:relative;isolation:isolate;overflow:hidden;border-radius:28px;background:var(--ck);color:#eef0f4;padding:26px 28px;display:flex;flex-direction:column;gap:22px;box-shadow:0 24px 60px rgba(0,0,0,.22);border:1px solid color-mix(in srgb,var(--hue) 26%,transparent)}
+.tb::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 80% at 100% 0%,color-mix(in srgb,var(--hue) 30%,transparent),transparent 70%),radial-gradient(40% 60% at 0% 100%,color-mix(in srgb,var(--hue) 14%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%}
+.tb-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.tb-kick{font-size:12.5px;font-weight:600;color:color-mix(in srgb,var(--hue) 70%,#fff)}
+.tb h2{margin:6px 0 0;font:700 clamp(22px,2.4vw,30px)/1.15 var(--display);letter-spacing:-.01em;color:#fff;max-width:30ch}
+.tb-h p{margin:8px 0 0;color:#aab1bd;font-size:14.5px;max-width:60ch}
+.tb-g{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:28px;align-items:start}
+.tb-l{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.tb-r{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tb-cap{font-size:12.5px;color:#8d94a1;font-weight:600}
+.tb-ring{position:relative;width:180px;align-self:center}
+.tb-ring svg{width:100%;height:auto;display:block;overflow:visible}
+.tb-ring .bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:12}
+.tb-ring .tk{stroke:rgba(255,255,255,.25);stroke-width:1.5}
+.tb-ring .val{fill:none;stroke:var(--rc);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--rc));animation:tbring 1200ms 150ms cubic-bezier(.23,1,.32,1) both}
+@keyframes tbring{from{stroke-dasharray:0 400}}
+.tb-rv{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
+.tb-rv b{font:700 40px/1 var(--display);color:#fff;letter-spacing:-.02em;text-shadow:0 0 24px color-mix(in srgb,var(--hue) 55%,transparent);font-variant-numeric:tabular-nums}
+.tb-rv span{font-size:12px;color:#8d94a1;line-height:1.3}
+.tb-pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;width:100%}
+.tb-pts li{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.4;color:#c9ced6;padding-left:14px;position:relative}
+.tb-pts li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--hue);box-shadow:0 0 8px var(--hue)}
+.tb-pts b{color:#fff}.tb .up{color:#3ddc84}.tb .dn{color:#ff6b6b}
+.tb-rows{display:flex;flex-direction:column;gap:8px}
+.tb-row{display:grid;grid-template-columns:auto minmax(80px,180px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);transition:background 200ms}
+.tb-row:hover{background:rgba(255,255,255,.07)}
+.tb-row.me{background:color-mix(in srgb,var(--hue) 14%,transparent);border-color:color-mix(in srgb,var(--hue) 40%,transparent)}
+.tb-row .nm{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-row .nm em{font-style:normal;font-size:11px;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--hue);color:#07090d}
+.tb-row .bar{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.tb-row .bar i{display:block;height:100%;border-radius:999px;background:var(--bc);box-shadow:0 0 12px var(--bc);transform-origin:left;animation:tbbar 900ms cubic-bezier(.23,1,.32,1) both}
+@keyframes tbbar{from{transform:scaleX(0)}}
+.tb-row b{font-variant-numeric:tabular-nums;color:#fff;font-size:14px;min-width:44px;text-align:right}
+.tb-row.off b{color:#ff6b6b;font-weight:600;font-size:12.5px}.tb-row.off .nm{color:#8d94a1}
+.tb .cl-lg.wide:not(.wh){background:#fff;padding:4px 8px}.tb .cl-lg.wide.wh{background:transparent;padding:0}
+.tb .cl-lg.ini{background:rgba(255,255,255,.1);color:#fff}
+.tb .cl-lg.tb-me{background:transparent;padding:0}
+.tb .mk-lg{flex:none}
+.tb-f{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
+.tb-nets,.tb-brands{display:flex;flex-wrap:wrap;gap:10px}
+.tb-nets span,.tb-brands span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.tb-nets b,.tb-brands b{color:#fff;font-variant-numeric:tabular-nums}.tb-nets em{font-style:normal;color:#8d94a1;font-size:12.5px}
+.tb-top{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:t}
+.tb-top li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.45;color:#dfe3ea}
+.tb-tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--ic,#fff);background:color-mix(in srgb,var(--ic,#fff) 16%,transparent);white-space:nowrap}
+.tb-sec{margin:8px 0 0;font:700 22px/1.2 var(--display)}
+.tb-ideas{display:flex;flex-direction:column;gap:14px}
+.tb-ih h2{margin:0;font:700 22px/1.2 var(--display)}.tb-ih p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.tb-ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.tb-idea{--ck:#0b0e14;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:22px;background:var(--ck);color:#e8ebf0;border:1px solid rgba(255,255,255,.07)}
+.tb-idea::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 60% at 100% 0%,color-mix(in srgb,var(--ic) 22%,transparent),transparent 70%)}
+.tb-it{display:flex;align-items:center;gap:8px}.tb-it .cl-link{margin-left:auto;color:color-mix(in srgb,var(--ic) 70%,#fff)}
+.tb-idea h3{margin:0;font:700 16.5px/1.3 var(--display);color:#fff}
+.tb-idea .why{margin:0;font-size:13px;color:#9aa1ad;line-height:1.45}
+.tb-do{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:14px;line-height:1.45}.tb-do b{font-size:12px;color:color-mix(in srgb,var(--ic) 70%,#fff)}
+.tb-idea .btn{align-self:flex-start;background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.12)}
+.tbk>*:not(.mk-more):not(.hint){--panel:#0b0e14;--fg:#eef0f4;--muted:#8d94a1;--line:rgba(255,255,255,.09);--mk-grid:rgba(255,255,255,.08)}
+.tbk>*:not(.mk-more):not(.hint) .panel,.tbk>.panel,.tbk .mk-ec,.tbk .mk-card{background:radial-gradient(70% 60% at 100% 0%,rgba(47,184,255,.10),transparent 70%),linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/26px 100%,#0b0e14;color:#eef0f4;border-color:rgba(255,255,255,.07)}
+.tbk h2,.tbk h3,.tbk h4{color:#fff}
+@media(max-width:860px){.tb-g{grid-template-columns:1fr}.tb-row{grid-template-columns:auto minmax(0,1fr) auto}.tb-row .bar{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){.tb-ring .val,.tb-row .bar i{animation:none}}
+</style>`);
 })();
