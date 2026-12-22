@@ -307,6 +307,8 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .aud-av{overflow:hidden}
 .aud-av{position:relative;container-type:size}
 .aud-ph.has{container-type:size}
+/* la foto guarda su tamaño aunque la ficha tenga textos largos: sin esto se estiraba y la cara salía con zoom */
+.aud-pc-top>.aud-ph.has{align-self:start;height:280px}
 .aud-face{position:absolute;max-width:none;display:block;--h:max(calc(var(--z) * 100cqh),calc(var(--hy) * 100cqh),calc(100cqw / (var(--a) * var(--mx))));--w:calc(var(--h) * var(--a));height:var(--h);width:var(--w);left:clamp(calc(100cqw - var(--w)),calc(50cqw - var(--fx) * var(--w)),0px);top:clamp(calc(100cqh - var(--h)),calc(var(--ty) * 100cqh - var(--fy) * var(--h)),0px)}
 .aud-ph span{font:600 54px/1 var(--display);letter-spacing:-.02em}
 .aud-ph small{font-size:11.5px;font-weight:600;color:var(--fg);background:var(--panel);padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(20,25,40,.08)}
@@ -423,6 +425,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
  .aud-ch-head .aud-pill{display:none}
  .aud-ph{min-height:96px}
  .aud-ph.has{min-height:210px;align-items:flex-end;padding:0}
+ .aud-pc-top>.aud-ph.has{height:260px}
  .aud-ph.has small{margin:0 12px 12px 0}
 }
 </style>`);
