@@ -249,7 +249,7 @@ function bhDlMenu(items,busy,msg){
 /* barra de la administradora (la marca no la ve) */
 function bhAdmBar(c){
   if(!bhAdm())return "";const B=c.bookHtml&&c.bookHtml.url?c.bookHtml:c.bookPdf&&c.bookPdf.url?c.bookPdf:null;const isPdf=!!(B&&B===c.bookPdf);const busy=S._bhUp===c.id;
-  const txt=busy?"Subiendo el archivo…":B?`${B.name||"brand-book.html"} · ${bhKb(B.size||0)}${B.at?" · subido "+fmtTs(B.at):""}. ${c.name} ve este archivo.`:`Sube el brand book de ${c.name} en HTML o en PDF y es el que verá la marca, en lugar del libro automático. El PDF se ve como revista.`;
+  const txt=busy?"Preparando y subiendo el archivo…":B?`${B.name||"brand-book.html"} · ${bhKb(B.size||0)}${B.origSize?" (achicado de "+bhKb(B.origSize)+")":""}${B.at?" · subido "+fmtTs(B.at):""}. ${c.name} ve este archivo.`:`Sube el brand book de ${c.name} en HTML o en PDF y es el que verá la marca, en lugar del libro automático. Si el PDF pesa mucho, Brandloop lo achica en tu computadora antes de subirlo.`;
   return `<section class="bbh-adm${B?" on":""}" aria-label="Brand book subido">
    <span class="bbh-adm-ic">${bhIc.code}</span>
    <div class="bbh-adm-t"><b>${isPdf?"Brand book en PDF":B?"Brand book en HTML":"Tu brand book"} <em>${bhIc.lock} Solo tú ves esto</em></b><span>${esc(txt)}</span></div>
@@ -277,7 +277,7 @@ function viewBookWait(c){const th=document.documentElement.dataset.theme;const d
   ${bhAdmBar(c)}
   <div class="bbh-wait"><span class="bbh-wait-lg">${lf?`<img src="${esc(lf.url)}" alt="${esc(c.name)}" style="${lf.f?"filter:"+lf.f:""}">`:`<b>${esc(c.name)}</b>`}</span>
    <h2>${bhAdm()?`Sube aquí el brand book de ${esc(c.name)}`:`Tu brand book está en camino`}</h2>
-   <p>${bhAdm()?`Mientras no lo subas, ${esc(c.name)} ve este aviso y no el libro automático. El PDF puede pesar hasta 300 MB y se ve como revista.`:`Aquí vas a ver el brand book de ${esc(c.name)} en cuanto esté listo, con descarga en PDF, HTML o PowerPoint.`}</p></div>`}
+   <p>${bhAdm()?`Mientras no lo subas, ${esc(c.name)} ve este aviso y no el libro automático. El PDF puede pesar hasta 300 MB: si es pesado, Brandloop lo achica en tu computadora antes de subirlo y se ve con las hojas una debajo de otra.`:`Aquí vas a ver el brand book de ${esc(c.name)} en cuanto esté listo, con descarga en PDF, HTML o PowerPoint.`}</p></div>`}
 function viewBook(c){if(c&&c.bookHtml&&c.bookHtml.url)return viewBookHtml(c);if(c&&c.bookPdf&&c.bookPdf.url)return viewBookPdf(c);if(c&&BH_OWN.has(c.id))return viewBookWait(c);return viewBookMag(c)}
 window.viewBook=viewBook;
 
@@ -311,6 +311,17 @@ document.addEventListener("click",e=>{document.querySelectorAll(".bbh-dl[open]")
 if(typeof render==="function"){const _r=render;render=function(){const out=_r.apply(this,arguments);try{bhSync()}catch(e){}return out}}
 
 /* subir */
+/* PDF pesado: se achica en la computadora de quien lo sube (nada sale a otros sitios). Cada hoja se dibuja con buena
+   resolución para pantalla (2000 px del lado largo), se guarda en JPG y se arma un PDF nuevo del mismo tamaño de hoja. */
+const BP_SHRINK=25e6;
+async function bpShrink(file,onStep){const L=await bpLib();await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const d=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const n=d.numPages;let pdf=null;
+  for(let i=1;i<=n;i++){if(onStep)onStep(i,n);const pg=await d.getPage(i);const v0=pg.getViewport({scale:1});const k=2000/Math.max(v0.width,v0.height);const v=pg.getViewport({scale:k});
+    const cv=document.createElement("canvas");cv.width=Math.round(v.width);cv.height=Math.round(v.height);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);
+    await pg.render({canvasContext:x,viewport:v}).promise;const url=cv.toDataURL("image/jpeg",.84);const w=v0.width,h=v0.height,o=w>h?"landscape":"portrait";
+    if(!pdf){const {jsPDF}=window.jspdf;pdf=new jsPDF({unit:"pt",format:[w,h],orientation:o,compress:true})}else pdf.addPage([w,h],o);
+    pdf.addImage(url,"JPEG",0,0,w,h,undefined,"FAST");try{pg.cleanup()}catch(e){}cv.width=cv.height=0}
+  try{d.destroy()}catch(e){}return pdf.output("blob")}
 async function bhUpload(file){const c=client();if(!c||!bhAdm())return;
   const isPdf=/\.pdf$/i.test(file.name||"")||/pdf/.test(file.type||"");const isHtml=/\.html?$/i.test(file.name||"")||/html/.test(file.type||"");
   if(!isPdf&&!isHtml){toast("Elige un archivo .html o .pdf");return}
@@ -319,14 +330,17 @@ async function bhUpload(file){const c=client();if(!c||!bhAdm())return;
   if(!S.assets&&!window.blUpBrand){toast("Vuelve a entrar a Brandloop para subir archivos.");return}
   let text="";if(isHtml){try{text=await file.text()}catch(e){toast("No se pudo leer el archivo.");return}
     if(!/<(html|body|head|!doctype|section|div|main)[\s>]/i.test(text)){toast("Ese archivo no parece una página HTML.");return}}
-  S._bhUp=c.id;const U=window.BLUP;if(U)U.start("bbh-file",file.name);if(window.blUpBrand)window.blUpBrand.onp=p=>{if(U)U.prog("bbh-file",p)};render();let okUp=false;
+  S._bhUp=c.id;const U=window.BLUP;if(U)U.start("bbh-file",file.name);render();let okUp=false;
   try{const name=String(file.name||(isPdf?"brand-book.pdf":"brand-book.html")).slice(0,80);
-    const src=isHtml?new File([text],name.replace(/\.htm$/i,".html"),{type:"text/plain"}):file;
+    let src=isHtml?new File([text],name.replace(/\.htm$/i,".html"),{type:"text/plain"}):file;let orig=0;
+    if(isPdf&&file.size>BP_SHRINK){const sm=await bpShrink(file,(i,n)=>{if(U){U.start("bbh-file",`Achicando hoja ${i} de ${n}`);U.prog("bbh-file",Math.round(i/n*100))}});
+      if(sm&&sm.size<file.size*.8){orig=file.size;src=new File([sm],name.replace(/\.pdf$/i,"")+" (web).pdf",{type:"application/pdf"})}if(U)U.start("bbh-file",src.name)}
+    if(window.blUpBrand)window.blUpBrand.onp=p=>{if(U)U.prog("bbh-file",p)};
     const up=window.blUpBrand?await window.blUpBrand(src,c.id,"brandbook"):await S.assets.upload(src);
     if(isHtml)BH.text[up.url]=text;
-    const rec={url:up.url,name,size:file.size,at:Date.now(),by:(V.user&&V.user.uname)||""};
+    const rec={url:up.url,name,size:src.size,at:Date.now(),by:(V.user&&V.user.uname)||"",...(orig?{origSize:orig,origName:name}:{})};
     const ok=await write(()=>S.db.doc("clients/"+c.id).update({...(isPdf?{bookPdf:rec,bookHtml:null}:{bookHtml:rec,bookPdf:null}),updatedAt:Date.now()}),"Listo: "+c.name+" ya ve este brand book");
-    okUp=!!ok;if(ok){S.bpPage=0;try{await S.db.collection(`clients/${c.id}/archivos`).add({name,url:up.url,path:up.id||"",size:file.size,type:isPdf?"application/pdf":"text/html",cat:"brandbook",kind:"file",at:Date.now(),by:rec.by})}catch(e){}}}
+    okUp=!!ok;if(ok){S.bpPage=0;try{await S.db.collection(`clients/${c.id}/archivos`).add({name:src.name||name,url:up.url,path:up.id||"",size:src.size,type:isPdf?"application/pdf":"text/html",cat:"brandbook",kind:"file",at:Date.now(),by:rec.by})}catch(e){}}}
   catch(e){console.warn("bhUpload",e);toast("No se pudo subir el archivo. Prueba otra vez en un momento.")}
   finally{S._bhUp=null;if(window.blUpBrand)window.blUpBrand.onp=null;if(U){if(okUp)U.done("bbh-file");else U.fail("bbh-file")}render()}}
 document.addEventListener("change",e=>{const el=e.target;if(el&&el.id==="bbh-file"&&el.files&&el.files[0]){const f=el.files[0];el.value="";bhUpload(f)}});
