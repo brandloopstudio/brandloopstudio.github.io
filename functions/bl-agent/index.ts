@@ -443,7 +443,11 @@ async function win(connector: string, accounts: string[], preset: string, fields
   const t = await r.text();
   let d: any; try { d = JSON.parse(t); } catch { throw new Error(`Windsor ${connector}: ${t.slice(0, 120)}`); }
   if (!r.ok || d.error) throw new Error(`Windsor ${connector}: ${String(d.error || r.status).slice(0, 160)}`);
-  return (d.data || []) as any[];
+  // Windsor, cuando pausa las lecturas (plan gratis con más cuentas de las que incluye), devuelve filas con su aviso en cada campo.
+  // Esas filas no son datos: no se guardan (antes quedaban como «campañas» y publicaciones raras). El aviso va solo a la dirección.
+  const rows = (d.data || []) as any[];
+  if (rows.some((x) => Object.values(x || {}).some((v) => /not your real numbers|reads are paused/i.test(String(v))))) throw new Error(`Windsor ${connector}: lecturas en pausa por el plan de Windsor (más cuentas conectadas de las que incluye)`);
+  return rows;
 }
 async function syncOrganic(cid: string) {
   const acc = ORG[cid];
@@ -479,11 +483,13 @@ async function syncOrganic(cid: string) {
     const META_ST: Record<string, string> = { ACTIVE: "active", PAUSED: "paused", ARCHIVED: "ended", DELETED: "ended", IN_PROCESS: "active", WITH_ISSUES: "paused" };
     const META_OBJ: Record<string, string> = { OUTCOME_LEADS: "Leads / formularios", LEAD_GENERATION: "Leads / formularios", OUTCOME_TRAFFIC: "Tráfico a la web", LINK_CLICKS: "Tráfico a la web", OUTCOME_AWARENESS: "Reconocimiento de marca", REACH: "Reconocimiento de marca", OUTCOME_ENGAGEMENT: "Interacción", MESSAGES: "Mensajes" };
     const rows = await win("facebook", acc.facebook, "last_30dT", ["account_id", "account_currency", "campaign_id", "campaign", "campaign_status", "campaign_objective", "spend", "impressions", "reach", "clicks", "link_clicks", "actions_lead", "actions_onsite_conversion_messaging_conversation_started_7d", "campaign_start_time", "campaign_stop_time"]);
-    for (const x of rows.filter((r) => r.campaign_id)) {
+    for (const x of rows.filter((r) => /^\d+$/.test(String(r.campaign_id || "")))) {
       const id = "meta_" + String(x.campaign_id).replace(/[^0-9A-Za-z_-]/g, "");
       const prev = await readPriv(`clients/${cid}/ads/${id}`).catch(() => null);
       const st0 = dayOf(x.campaign_start_time), en0 = dayOf(x.campaign_stop_time);
-      ads.push({ id, name: String(x.campaign || "Campaña de Meta"), platform: "Meta (Facebook e Instagram)", objective: META_OBJ[x.campaign_objective] || String(x.campaign_objective || ""), budget: prev?.budget || 0, spent: nz(x.spend), impressions: nz(x.impressions), reach: nz(x.reach), clicks: nz(x.link_clicks) || nz(x.clicks), allClicks: nz(x.clicks), leads: nz(x.actions_lead) + nz(prev?.leadsExtra), leadsExtra: nz(prev?.leadsExtra), messages: nz(x.actions_onsite_conversion_messaging_conversation_started_7d), status: META_ST[x.campaign_status] || "paused", currency: x.account_currency === "USD" ? "USD" : "GTQ", source: "meta", metaId: String(x.campaign_id), period: "Últimos 30 días", start: st0, end: en0, audience: prev?.audience || "", createdAt: Date.parse(st0) || prev?.createdAt || now() });
+      ads.push({ id, name: String(x.campaign || "Campaña de Meta"), platform: "Meta (Facebook e Instagram)", objective: META_OBJ[x.campaign_objective] || String(x.campaign_objective || ""), budget: prev?.budget || 0, spent: nz(x.spend), impressions: nz(x.impressions), reach: nz(x.reach), clicks: nz(x.link_clicks) || nz(x.clicks), allClicks: nz(x.clicks), leads: nz(x.actions_lead) + nz(prev?.leadsExtra), leadsExtra: nz(prev?.leadsExtra), messages: nz(x.actions_onsite_conversion_messaging_conversation_started_7d), status: META_ST[x.campaign_status] || "paused", currency: x.account_currency === "USD" ? "USD" : "GTQ", source: "meta", metaId: String(x.campaign_id), period: "Últimos 30 días", start: st0, end: en0, audience: prev?.audience || "", createdAt: Date.parse(st0) || prev?.createdAt || now(),
+        // historial corto (una lectura por día, últimas 21) para ver si cada campaña sube o baja en leads
+        hist: [...(Array.isArray(prev?.hist) ? prev.hist : []).filter((h: any) => h && h.d !== dayOf(new Date().toISOString())).slice(-20), { d: dayOf(new Date().toISOString()), spent: nz(x.spend), res: nz(x.actions_lead) + nz(x.actions_onsite_conversion_messaging_conversation_started_7d) }] });
     }
   } catch (e) { errs.push("Pauta Meta: " + (e as Error).message); }
   const t = now();
