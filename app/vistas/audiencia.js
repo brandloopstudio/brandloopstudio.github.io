@@ -354,7 +354,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .aud-scard:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .aud-scard.on{box-shadow:0 0 0 2px var(--accent)}
 .aud-img{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-radius:16px;margin:8px 8px 0;background:var(--inner)}
-.aud-img.has{container-type:size}.aud-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.aud-img img.aud-face{width:var(--w);height:var(--h)}
+.aud-img.has{container-type:size}.aud-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.aud-img img.aud-face{position:static;width:100%;height:100%;object-fit:cover;object-position:calc(var(--fx) * 100%) calc(var(--fy) * 100%)}
 .aud-scard:hover .aud-img img{transform:scale(1.04)}
 .aud-noimg{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(120% 120% at 20% 10%,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000))}
 .aud-noimg .aud-logo{max-width:46%;max-height:38%;object-fit:contain}
