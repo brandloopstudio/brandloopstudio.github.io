@@ -391,38 +391,30 @@ async function bpPage(url,i,w){const k=url+"#"+i+"@"+(w||0);const cache=BP.img[u
     const v=pg.getViewport({scale:W/v0.width});const cv=document.createElement("canvas");cv.width=Math.round(v.width);cv.height=Math.round(v.height);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);
     await pg.render({canvasContext:x,viewport:v}).promise;const out={src:cv.toDataURL("image/jpeg",.88),w:cv.width,h:cv.height};if(!w)cache[i]=out;try{pg.cleanup()}catch(e){}return out})();
   try{return await BP.q[k]}finally{delete BP.q[k]}}
-const bpMob=()=>{try{return matchMedia("(max-width:900px)").matches}catch(e){return false}};
-/* qué hojas se ven: celular una; computadora la portada sola y luego de dos en dos (2-3, 4-5…) */
-function bpSpread(p,n){if(bpMob())return [p];if(p===0)return [0];const a=p%2?p:p-1;return [a,a+1].filter(x=>x<n)}
-function bpFig(url,i,n){const im=(BP.img[url]||{})[i];return `<figure class="bpf-pg" data-i="${i}">${im?`<img src="${im.src}" alt="Página ${i+1} de ${n}" width="${im.w}" height="${im.h}">`:`<span class="bbh-spin" aria-hidden="true"></span>`}</figure>`}
-function bpFill(url){const root=document.querySelector(".bpf");if(!root)return;const n=BP.n[url]||0;
-  root.querySelectorAll(".bpf-pg").forEach(f=>{const i=+f.dataset.i;if(f.querySelector("img"))return;bpPage(url,i).then(()=>{const g=document.querySelector(`.bpf-pg[data-i="${i}"]`);if(g&&!g.querySelector("img"))g.outerHTML=bpFig(url,i,n)}).catch(()=>{})});
-  const p=+S.bpPage||0;[p+1,p+2,p+3].filter(i=>i<n).forEach(i=>bpPage(url,i).catch(()=>{}))}
+/* visor limpio: las hojas una debajo de otra; cada hoja se dibuja cuando se acerca a la pantalla */
+BP.ar={};
+async function bpAr(url){if(BP.ar[url])return BP.ar[url];const d=await bpOpen(url);const pg=await d.getPage(1);const v=pg.getViewport({scale:1});BP.ar[url]=v.width/v.height;return BP.ar[url]}
+function bpFig(url,i,n){const im=(BP.img[url]||{})[i];const ar=BP.ar[url]||.7071;
+  return `<figure class="bpv-pg${im?" on":""}" data-i="${i}" style="--ar:${im?im.w/im.h:ar}">${im?`<img src="${im.src}" alt="Página ${i+1} de ${n}" width="${im.w}" height="${im.h}" decoding="async">`:`<span class="bbh-spin" aria-hidden="true"></span>`}</figure>`}
+let bpIO=null,bpCur=null;
+function bpWatch(url){const root=document.querySelector(".bpv");if(!root)return;const n=BP.n[url]||0;
+  if(bpIO)bpIO.disconnect();if(bpCur)bpCur.disconnect();
+  const load=f=>{const i=+f.dataset.i;if(f.classList.contains("on"))return;bpPage(url,i).then(()=>{const g=document.querySelector(`.bpv-pg[data-i="${i}"]`);if(g&&!g.classList.contains("on"))g.outerHTML=bpFig(url,i,n)}).catch(()=>{const g=document.querySelector(`.bpv-pg[data-i="${i}"]`);if(g)g.classList.add("bad")})};
+  bpIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){load(e.target);bpIO.unobserve(e.target)}}),{rootMargin:"1400px 0px"});
+  root.querySelectorAll(".bpv-pg:not(.on)").forEach(f=>bpIO.observe(f));
+  const cnt=document.querySelector(".bpv-cnt b");
+  bpCur=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&cnt){const i=+e.target.dataset.i;S.bpPage=i;cnt.textContent=i+1}}),{rootMargin:"-45% 0px -45% 0px"});
+  root.querySelectorAll(".bpv-pg").forEach(f=>bpCur.observe(f))}
 function viewBookPdf(c){const B=c.bookPdf;const url=B.url;const n=BP.n[url];const er=BP.err[url];
-  if(n==null&&!er)bpOpen(url).then(()=>{if(S.view==="book")render()}).catch(()=>{if(S.view==="book")render()});
-  let p=Math.max(0,Math.min((n||1)-1,+S.bpPage||0));if(!bpMob()&&p>0&&p%2===0)p--;S.bpPage=p;const sp=n?bpSpread(p,n):[];
-  const dir=S.bpDir;S.bpDir="";
-  const head=`<section class="greet"><div class="hello" style="flex:1 1 0;min-width:260px"><h1>Brand book</h1><p class="sub">El manual de ${esc(c.name)}, hoja por hoja.</p></div>
-   <div class="row"><button class="btn bkm-snd" data-act="bkSnd" aria-pressed="${bkSndOn()}" title="Sonido al pasar la hoja">${bkSndIc(bkSndOn())}<span>${bkSndOn()?"Sonido":"Sin sonido"}</span></button>
-   ${bhDlMenu([["bpExp","pdf","PDF","El archivo original"],["bpExp","pptx","PowerPoint","Una hoja por diapositiva"]],S._bkPdf||!n,S.bkPdfMsg)}</div></section>${bhAdmBar(c)}`;
+  if((n==null||!BP.ar[url])&&!er)bpAr(url).then(()=>{if(S.view==="book")render()}).catch(()=>{BP.err[url]=1;if(S.view==="book")render()});
+  const head=`<section class="greet"><div class="hello" style="flex:1 1 0;min-width:260px"><h1>Brand book</h1><p class="sub">El manual de ${esc(c.name)}${n?` · ${n} ${n===1?"página":"páginas"}`:""}.</p></div>
+   <div class="row">${bhDlMenu([["bpExp","pdf","PDF","El archivo original"],["bpExp","pptx","PowerPoint","Una hoja por diapositiva"]],S._bkPdf||!n,S.bkPdfMsg)}</div></section>${bhAdmBar(c)}`;
   if(er)return head+`<div class="bbh-msg"><p>No se pudo abrir el brand book. Prueba otra vez en un momento.</p><button class="btn sm" data-act="bpRetry">Intentar de nuevo</button></div>`;
-  if(!n)return head+`<div class="bbh-msg"><span class="bbh-spin" aria-hidden="true"></span><p>Abriendo el brand book…</p></div>`;
-  const last=bpMob()?n-1:(n%2?n-2:n-1);const atEnd=sp[sp.length-1]>=n-1;
-  setTimeout(()=>bpFill(url),0);
-  return head+`<div class="bpf" role="region" aria-roledescription="libro" aria-label="Brand book de ${esc(c.name)}">
-   <div class="bpf-stage"><button class="bkm-arr prev" data-act="bpPrev" aria-label="Hoja anterior" ${p===0?"disabled":""}>${mbI("arrow",20)}</button>
-    <div class="bpf-book"><div class="bpf-sp ${sp.length===1&&!bpMob()?"one":""} ${dir}">${sp.map(i=>bpFig(url,i,n)).join("")}</div></div>
-    <button class="bkm-arr next" data-act="bpNext" aria-label="Hoja siguiente" ${atEnd?"disabled":""}>${mbI("arrow",20)}</button></div>
-   <div class="bpf-bar"><span class="bkm-cnt" aria-live="polite">${sp.length>1?`Páginas ${sp[0]+1} y ${sp[1]+1}`:`Página ${sp[0]+1}`}<em>de ${n}</em></span>
-    <label class="sr" for="bpf-go">Ir a la página</label><input type="range" id="bpf-go" class="bpf-go" min="1" max="${n}" value="${sp[0]+1}" style="--v:${n>1?(sp[0])/(n-1)*100:0}%"></div></div>`}
-function bpTo(p,dir){const c=client();if(!c||!c.bookPdf)return;const n=BP.n[c.bookPdf.url]||1;p=Math.max(0,Math.min(n-1,p));if(p===(+S.bpPage||0))return;bkSound();S.bpDir=bkReduced()?"":(dir||(p>(+S.bpPage||0)?"fwd":"bwd"));S.bpPage=p;render()}
-function bpStep(d){const p=+S.bpPage||0;if(bpMob())return bpTo(p+d);if(d>0)bpTo(p===0?1:p+2);else bpTo(p<=1?0:p-2)}
-document.addEventListener("keydown",e=>{if(S.view!=="book"||!document.querySelector(".bpf"))return;const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.id!=="bpf-go"||t.isContentEditable))return;
-  if(e.key==="ArrowRight"){e.preventDefault();bpStep(1)}else if(e.key==="ArrowLeft"){e.preventDefault();bpStep(-1)}});
-document.addEventListener("change",e=>{if(e.target&&e.target.id==="bpf-go")bpTo((+e.target.value||1)-1,"")});
-document.addEventListener("input",e=>{if(e.target&&e.target.id==="bpf-go"){const n=+e.target.max||1;e.target.style.setProperty("--v",((+e.target.value-1)/Math.max(1,n-1)*100)+"%")}});
-let bpTx=null;document.addEventListener("touchstart",e=>{bpTx=e.target.closest&&e.target.closest(".bpf-book")?e.touches[0].clientX:null},{passive:true});
-document.addEventListener("touchend",e=>{if(bpTx==null)return;const dx=e.changedTouches[0].clientX-bpTx;bpTx=null;if(Math.abs(dx)>60)bpStep(dx<0?1:-1)},{passive:true});
+  if(!n||!BP.ar[url])return head+`<div class="bbh-msg"><span class="bbh-spin" aria-hidden="true"></span><p>Abriendo el brand book…</p></div>`;
+  setTimeout(()=>bpWatch(url),0);
+  const cur=Math.max(0,Math.min(n-1,+S.bpPage||0));
+  return head+`<div class="bpv" role="region" aria-label="Brand book de ${esc(c.name)}">${Array.from({length:n},(_,i)=>bpFig(url,i,n)).join("")}
+   <div class="bpv-cnt" aria-hidden="true"><b>${cur+1}</b><span>de ${n}</span></div></div>`}
 async function bpExport(kind){const c=client();if(!c||!c.bookPdf)return;const url=c.bookPdf.url;const base=`Brand book ${c.name}`;
   if(S._bkPdf)return;S._bkPdf=1;const set=t=>{S.bkPdfMsg=t;document.querySelectorAll(".bbh-dl>summary span").forEach(x=>x.textContent=t);document.querySelectorAll(".bbh-dlm button").forEach(b=>b.disabled=true)};set("Preparando…");
   try{if(kind==="pdf"){const r=await fetch(url);if(!r.ok)throw new Error("http "+r.status);await saveFile(base+".pdf",await r.blob());return}
@@ -446,8 +438,6 @@ Object.assign(A,{
   bkExp:b=>{document.querySelectorAll(".bbh-dl").forEach(x=>x.open=false);bkPdf(b.dataset.v)},
   bhExp:b=>{document.querySelectorAll(".bbh-dl").forEach(x=>x.open=false);bhExport(b.dataset.v)},
   bhFull:()=>bhSetFull(!BH.full),
-  bpNext:()=>bpStep(1),
-  bpPrev:()=>bpStep(-1),
   bpExp:b=>{document.querySelectorAll(".bbh-dl").forEach(x=>x.open=false);bpExport(b.dataset.v)},
   bpRetry:()=>{const c=client();if(c&&c.bookPdf){delete BP.err[c.bookPdf.url];render()}},
   bhRetry:()=>{const c=client();if(c&&c.bookHtml){delete BH.err[c.bookHtml.url];render()}},
@@ -596,30 +586,15 @@ Object.assign(A,{
 @media (prefers-reduced-motion:reduce){.bbh-dlm{animation:none}.bbh-spin{animation-duration:2s}}
 .bbh-wait{margin-top:18px;border-radius:24px;padding:56px 24px;text-align:center;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:12px}.bbh-wait-lg img{height:46px;width:auto}.bbh-wait-lg b{font:700 26px var(--display)}.bbh-wait h2{margin:10px 0 0;font:700 22px var(--display);letter-spacing:-.01em}.bbh-wait p{margin:0;max-width:52ch;color:var(--muted);font-size:14.5px;line-height:1.5}
 .bbh-adm .btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
-.bpf{display:flex;flex-direction:column;gap:14px}
-.bpf-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center}
-.bpf-book{height:clamp(480px,calc(100vh - 290px),860px);display:grid;place-items:center;perspective:2200px}
-.bpf-sp{height:100%;max-width:100%;display:flex;justify-content:center;align-items:center;gap:0;filter:none}
-.bpf-pg{margin:0;height:100%;display:grid;place-items:center;background:#fff;box-shadow:0 22px 40px -18px rgba(15,12,8,.45);overflow:hidden;min-width:120px;aspect-ratio:var(--ar,.72)}
-.bpf-pg img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
-.bpf-sp .bpf-pg:first-child:not(:last-child){border-radius:14px 2px 2px 14px;box-shadow:-10px 22px 40px -18px rgba(15,12,8,.45),inset -18px 0 22px -18px rgba(0,0,0,.25)}
-.bpf-sp .bpf-pg:last-child:not(:first-child){border-radius:2px 14px 14px 2px;box-shadow:10px 22px 40px -18px rgba(15,12,8,.45),inset 18px 0 22px -18px rgba(0,0,0,.25)}
-.bpf-sp.one .bpf-pg,.bpf-sp .bpf-pg:only-child{border-radius:14px}
-.bpf-pg:has(img){aspect-ratio:auto;min-width:0}
-.bpf-sp.fwd .bpf-pg:last-child{animation:bpfF .55s cubic-bezier(.2,.75,.25,1) both;transform-origin:left center}
-.bpf-sp.fwd .bpf-pg:first-child:not(:last-child){animation:bpfFade .35s ease both}
-.bpf-sp.bwd .bpf-pg:first-child{animation:bpfB .55s cubic-bezier(.2,.75,.25,1) both;transform-origin:right center}
-.bpf-sp.bwd .bpf-pg:last-child:not(:first-child){animation:bpfFade .35s ease both}
-@keyframes bpfF{from{transform:rotateY(-62deg);opacity:.2}to{transform:none;opacity:1}}
-@keyframes bpfB{from{transform:rotateY(62deg);opacity:.2}to{transform:none;opacity:1}}
-@keyframes bpfFade{from{opacity:.35}to{opacity:1}}
-.bpf-bar{display:flex;flex-direction:column;align-items:center;gap:10px}
-.bpf-go{-webkit-appearance:none;appearance:none;width:min(520px,90%);height:6px;border-radius:999px;background:linear-gradient(90deg,var(--accent,#ff7a1a) var(--v,0%),var(--line) var(--v,0%));outline:none;cursor:pointer}
-.bpf-go::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--panel);border:2px solid var(--accent,#ff7a1a);box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.bpf-go::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--panel);border:2px solid var(--accent,#ff7a1a)}
-.bpf-go:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#ff7a1a) 35%,transparent)}
-@media (max-width:900px){.bpf-stage{grid-template-columns:1fr;position:relative}.bpf-stage .bkm-arr{position:absolute;bottom:-58px;z-index:3}.bpf-stage .bkm-arr.prev{left:0}.bpf-stage .bkm-arr.next{right:0}.bpf-book{height:auto;min-height:320px}.bpf-sp{height:auto}.bpf-pg{height:auto;width:100%}.bpf-pg img{width:100%;height:auto}.bpf-bar{padding:0 54px}}
-@media (prefers-reduced-motion:reduce){.bpf-sp .bpf-pg{animation:none!important}}
+.bpv{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:6px 0 70px}
+.bpv-pg{margin:0;width:min(100%,1080px,calc((100vh - 130px) * var(--ar,.7071)));aspect-ratio:var(--ar,.7071);background:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(15,12,8,.08),0 18px 40px -22px rgba(15,12,8,.35);overflow:hidden;display:grid;place-items:center;content-visibility:auto;contain-intrinsic-size:auto 700px}
+.bpv-pg img{display:block;width:100%;height:100%;object-fit:contain;animation:bpvIn .35s ease both}
+.bpv-pg.bad .bbh-spin{animation:none;opacity:.25}
+@keyframes bpvIn{from{opacity:0}to{opacity:1}}
+.bpv-cnt{position:sticky;bottom:18px;align-self:center;display:inline-flex;align-items:baseline;gap:6px;padding:7px 14px;border-radius:999px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);font:500 13px var(--body);color:var(--muted);box-shadow:0 6px 18px -10px rgba(0,0,0,.35);margin-top:-48px}
+.bpv-cnt b{color:var(--ink);font-weight:700}
+@media (max-width:700px){.bpv{gap:12px}.bpv-pg{border-radius:6px}}
+@media (prefers-reduced-motion:reduce){.bpv-pg img{animation:none}}
 .bbk-body{min-width:0;display:flex;flex-direction:column;gap:16px}
 .bbk-h3{margin:10px 0 0;font-size:15px}
 .bbk-lb{display:block;font:600 12px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
