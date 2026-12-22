@@ -94,21 +94,78 @@ function calCell(p){const nets=netsOf(p);const st=p.status||"draft";
 function orgCell(g){return `<button type="button" class="pl-ce pub" data-act="plOpen" data-k="${E(g.k)}" style="${typeof chVar==="function"?chVar(g.nets[0]):""}" title="${E(g.title||g.text)}">
    ${g.img?`<span class="pl-th"><span class="pl-box" style="aspect-ratio:1/1.25"><img class="pl-cv" src="${E(g.img)}" alt="" loading="lazy"></span></span>`:`<span class="pl-th pl-thx">${icoNet(g.nets[0])}</span>`}<span class="pl-ct"><span>${E(String(g.title||g.text||"Publicación").replace(/\s+/g," ").slice(0,70))}</span><span class="pl-cn">${g.nets.map(n=>`<i class="dot" style="${typeof chVar==="function"?chVar(n):""}"></i>`).join("")}<em>Publicado</em></span></span></button>`}
 const _viewCal=typeof viewCal==="function"?viewCal:null;
+/* Lu (22 dic): el calendario sigue su pin (1103593083722873970): a la izquierda la semana por horas con cada
+   publicación como tarjeta blanca (raya del color de su red, portada real y redes), a la derecha un panel del color
+   de la marca con buscador, el mes en pequeño con puntos por día y abajo la tarjeta blanca del día elegido. */
+const pds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return pds(d)};
+const monOf=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return pds(d)};
+const MS=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const DCORTO=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],DLARGO=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+function monthItems(month,net){const onN=p=>net==="all"||p.channel===net||(p.variants||[]).some(v=>v.network===net);
+  const rdC=realDays();const ps=(S.posts||[]).filter(p=>p.date&&p.date.startsWith(month)&&onN(p)&&notDupe(p,rdC));
+  let gs=[];try{gs=orgGroups(month,net)}catch(e){gs=[]}
+  return {ps,gs,items:[...gs.map(g=>({k:g.k,g,d:g.d,t:g.time||"",nets:g.nets,title:String(g.title||g.text||"Publicación").replace(/\s+/g," ")})),
+    ...ps.map(p=>({k:"p:"+p.id,p,d:p.date,t:p.time||"",nets:netsOf(p),title:p.title||"Pieza"}))]}}
+const tSort=(a,b)=>(a.d+(a.t||"99")).localeCompare(b.d+(b.t||"99"));
+const stOf=x=>x.p?(x.p.status||"draft"):"published";
+const stTxt=x=>x.g?"Publicado":((typeof STATUS==="object"&&STATUS[stOf(x)])||"");
+function cwCover(x,cls){if(x.g)return x.g.img?`<span class="${cls}"><img src="${E(x.g.img)}" alt="" loading="lazy"></span>`:`<span class="${cls} cw-cvx" style="${typeof chVar==="function"?chVar(x.nets[0]):""}">${icoNet(x.nets[0])}</span>`;
+  return `<span class="${cls}">${art(x.p,0,1.25,"mini")}</span>`}
+const cwNets=x=>`<span class="cw-nets">${x.nets.map(n=>`<span class="cw-net" style="${typeof chVar==="function"?chVar(n):""}" title="${E(n)}">${icoNet(n)}</span>`).join("")}</span>`;
+function cwCard(x,i){return `<button type="button" class="cw-card st-${E(stOf(x))}" data-act="plOpen" data-k="${E(x.k)}" style="${typeof chVar==="function"?chVar(x.nets[0]):""};--i:${i}" title="${E(x.title)}">
+   <i class="cw-dash"></i><span class="cw-cr">${cwCover(x,"cw-cv")}<span class="cw-tt">${E(cut0(x.title,60))}</span></span>
+   <span class="cw-ft">${cwNets(x)}<em>${x.t?E(x.t)+" · ":""}${E(stTxt(x))}</em></span></button>`}
+const cut0=(s,n)=>{s=String(s||"");return s.length>n?s.slice(0,n-1).trim()+"…":s};
+function cwRow(x){return `<button type="button" class="cw-li" data-act="plOpen" data-k="${E(x.k)}" style="${typeof chVar==="function"?chVar(x.nets[0]):""}">${cwCover(x,"cw-lcv")}
+   <span class="cw-lt"><b>${E(cut0(x.title,64))}</b><span>${x.t?E(x.t)+" · ":""}${x.d!==S.calSel?E(fShort(x.d))+" · ":""}${E(stTxt(x))}</span></span>${cwNets(x)}</button>`}
 window.viewCal=viewCal=function(c){try{
-  const [y,m]=S.month.split("-").map(Number);const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=(first.getDay()+6)%7;
   const t=todayStr();const net=S.calNet||"all";
-  const onN=p=>net==="all"||p.channel===net||(p.variants||[]).some(v=>v.network===net);
-  const rdC=realDays();const ps=S.posts.filter(p=>p.date&&p.date.startsWith(S.month)&&onN(p)&&notDupe(p,rdC));
-  const pubGroups=orgGroups(S.month,net);
-  const byDay=d=>{const ds=`${S.month}-${pad(d)}`;return [...pubGroups.filter(g=>g.d===ds).map(g=>({k:g.k,g,d:ds,t:g.time||"00:00"})),...ps.filter(p=>p.date===ds).map(p=>({k:"p:"+p.id,p,d:ds,t:p.time||"99"}))].sort((a,b)=>String(a.t).localeCompare(String(b.t)))};
-  const all=[];const cells=[];for(let i=0;i<lead;i++)cells.push(`<div class="pl-mc out"></div>`);
-  for(let d=1;d<=days;d++){const ds=`${S.month}-${pad(d)}`;const L=byDay(d);all.push(...L);const wd=pd(ds).getDay();
-    cells.push(`<div class="pl-mc${ds===t?" today":""}${ds<t?" past":""}${wd===0||wd===6?" we":""}"><div class="pl-mh"><span>${d}</span>${L.length>2?`<em>${L.length}</em>`:""}</div>${L.map(x=>x.p?calCell(x.p):orgCell(x.g)).join("")}</div>`)}
-  const tail=(7-(lead+days)%7)%7;for(let i=0;i<tail;i++)cells.push(`<div class="pl-mc out"></div>`);
-  setList(all);
-  const nextWith=(()=>{const fut=S.posts.filter(p=>p.date&&p.date>S.month+"-31"&&onN(p)).map(p=>p.date.slice(0,7)).sort();return fut[0]||null})();
-  const pub=pubGroups.length+ps.filter(p=>p.status==="published").length,pend=ps.filter(p=>p.status==="pending"||p.status==="changes").length,prog=ps.filter(p=>p.status!=="published").length;
+  if(!S.calSel||String(S.calSel).slice(0,7)!==S.month)S.calSel=t.startsWith(S.month)?t:null;
+  const cur=monthItems(S.month,net);
+  if(!S.calSel){const f=cur.items.slice().sort(tSort)[0];S.calSel=f?f.d:`${S.month}-01`}
+  const sel=S.calSel,wk0=monOf(sel),wkD=Array.from({length:7},(_,i)=>addD(wk0,i));
+  const months=[...new Set(wkD.map(d=>d.slice(0,7)))];const pool={};pool[S.month]=cur.items;months.forEach(m=>{if(!pool[m])pool[m]=monthItems(m,net).items});
+  const inWk=[].concat(...months.map(m=>pool[m])).filter(x=>wkD.includes(x.d)).sort(tSort);
+  const hOf=x=>{const h=parseInt(String(x.t||"").slice(0,2),10);return isNaN(h)?null:h};
+  const hrs=inWk.map(hOf).filter(h=>h!=null);const now=new Date(),nowH=now.getHours();
+  let h0=hrs.length?Math.max(0,Math.min(...hrs)-1):9,h1=hrs.length?Math.min(23,Math.max(...hrs)+1):16;
+  if(wkD.includes(t)){h0=Math.min(h0,Math.max(0,nowH-1));h1=Math.max(h1,Math.min(23,nowH+1))}
+  while(h1-h0<5){if(h1<23)h1++;else h0--}
+  const noT=inWk.filter(x=>hOf(x)==null);let k=0;
+  const head=`<div class="cw-gh"><span class="cw-corner" aria-hidden="true">${I.r}</span>${wkD.map(d=>{const dd=pd(d);return `<button type="button" class="cw-dh${d===sel?" on":""}${d===t?" today":""}" data-act="calDay" data-v="${d}"><span>${DLARGO[dd.getDay()]}</span><b>${dd.getDate()}</b></button>`}).join("")}</div>`;
+  const rowFor=(lab,fn,cls)=>`<div class="cw-r ${cls||""}"><span class="cw-h">${lab}</span>${wkD.map(d=>{const L=inWk.filter(x=>x.d===d&&fn(x));
+    const nl=(cls!=="cw-nt"&&d===t&&lab==String(nowH))?`<span class="cw-now" style="top:${(now.getMinutes()/60*100).toFixed(1)}%" aria-label="Ahora"><i></i></span>`:"";
+    return `<div class="cw-c${d===sel?" on":""}${d===t?" today":""}">${nl}${L.map(x=>cwCard(x,k++)).join("")}</div>`}).join("")}</div>`;
+  const rows=(noT.length?rowFor("Sin hora",x=>hOf(x)==null,"cw-nt"):"")+Array.from({length:h1-h0+1},(_,i)=>h0+i).map(h=>rowFor(String(h),x=>hOf(x)===h)).join("");
+  /* panel del color de la marca */
+  const [y,m]=S.month.split("-").map(Number);const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=first.getDay();
+  const prevDays=new Date(y,m-1,0).getDate();const cells=[];
+  for(let i=lead-1;i>=0;i--)cells.push(`<span class="cw-md out">${prevDays-i}</span>`);
+  for(let d=1;d<=days;d++){const ds=`${S.month}-${pad(d)}`;const L=cur.items.filter(x=>x.d===ds);const ns=[...new Set([].concat(...L.map(x=>x.nets)))].slice(0,3);
+    cells.push(`<button type="button" class="cw-md${ds===sel?" on":""}${ds===t?" today":""}" data-act="calDay" data-v="${ds}" aria-label="${d} de ${MES[m-1]}${L.length?", "+L.length+(L.length===1?" publicación":" publicaciones"):""}" aria-pressed="${ds===sel}">${d}${ns.length?`<span class="cw-dots">${ns.map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}"></i>`).join("")}</span>`:""}</button>`)}
+  const tail=(7-cells.length%7)%7;for(let i=1;i<=tail;i++)cells.push(`<span class="cw-md out">${i}</span>`);
+  const q=String(S.calQ||"").trim().toLowerCase();
+  const found=q?cur.items.filter(x=>(x.title+" "+(x.g?x.g.text:(x.p.caption||""))).toLowerCase().includes(q)).sort(tSort):null;
+  const dayL=cur.items.filter(x=>x.d===sel).sort(tSort);const sd=pd(sel);
+  const card=found?`<div class="cw-dc"><div class="cw-dch"><h3>${found.length} ${found.length===1?"resultado":"resultados"}</h3><button type="button" class="cw-more" data-act="calQClear" aria-label="Borrar búsqueda">${I.x}</button></div>
+    ${found.length?`<div class="cw-ls">${found.slice(0,8).map(cwRow).join("")}</div>`:`<p class="cw-empty">No hay publicaciones con «${E(S.calQ)}» en ${E(MES[m-1])}.</p>`}</div>`
+   :`<div class="cw-dc"><div class="cw-dch"><h3>${DLARGO[sd.getDay()]} ${sd.getDate()} de ${MES[sd.getMonth()]}</h3><span class="cw-cnt">${dayL.length}</span></div>
+    ${dayL.length?`<div class="cw-ls">${dayL.map(cwRow).join("")}</div>`:`<p class="cw-empty">Nada programado este día.</p>`}
+    <button type="button" class="cw-sub" data-act="view" data-v="wish">Pedir contenido para el próximo mes</button></div>`;
+  const side=`<aside class="cw-side" aria-label="Mes y día elegido"><label class="cw-q">${SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',17)}<input id="cw-q" type="search" placeholder="Buscar publicación" value="${E(S.calQ||"")}" autocomplete="off"></label>
+    <div class="cw-mh"><b>${E(MES[m-1].charAt(0).toUpperCase()+MES[m-1].slice(1))} ${y}</b><span><button type="button" data-act="month" data-n="-1" aria-label="Mes anterior">${I.l}</button><button type="button" data-act="month" data-n="1" aria-label="Mes siguiente">${I.r}</button></span></div>
+    <div class="cw-mg">${DCORTO.map(d=>`<span class="cw-dw">${d}</span>`).join("")}${cells.join("")}</div>${card}</aside>`;
+  /* encabezado de la semana */
+  const lg=typeof logoFor==="function"?logoFor(c,false):null;
+  const wkL=(()=>{const a=pd(wkD[0]),b=pd(wkD[6]);return a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} ${MS[b.getMonth()]}`:`${a.getDate()} ${MS[a.getMonth()]} – ${b.getDate()} ${MS[b.getMonth()]}`})();
+  const pubN=cur.items.filter(x=>stOf(x)==="published").length,pend=cur.ps.filter(p=>p.status==="pending"||p.status==="changes").length,prog=cur.ps.filter(p=>p.status!=="published").length;
   const NETS=["Instagram","Facebook","TikTok","LinkedIn"];
+  const top=`<header class="cw-top"><div class="cw-brand">${lg&&lg.url?`<img src="${E(lg.url)}" alt="${E(c.name)}" style="${lg.f?"filter:"+lg.f:""}">`:`<b>${E(c.name)}</b>`}<span>Calendario de contenido</span></div>
+    <div class="cw-wk"><button type="button" data-act="calWk" data-n="-1" aria-label="Semana anterior">${I.l}</button><b>${E(wkL)}</b><button type="button" data-act="calWk" data-n="1" aria-label="Semana siguiente">${I.r}</button>${!wkD.includes(t)?`<button type="button" class="cw-hoy" data-act="calDay" data-v="${t}">Hoy</button>`:""}</div>
+    <div class="pl-fil cw-fil" role="group" aria-label="Red"><button data-act="calNet" data-v="all" aria-pressed="${net==="all"}">Todas</button>${NETS.map(n=>`<button data-act="calNet" data-v="${n}" aria-pressed="${net===n}" aria-label="${n}" style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</button>`).join("")}</div></header>`;
+  const all=[].concat(...months.map(mm=>pool[mm])).concat(cur.items).filter((x,i,a)=>a.findIndex(z=>z.k===x.k)===i).sort(tSort);setList(all.map(x=>x.p?{k:x.k,p:x.p}:{k:x.k,g:x.g}));
+  const nextWith=(()=>{const fut=S.posts.filter(p=>p.date&&p.date>S.month+"-31").map(p=>p.date.slice(0,7)).sort();return fut[0]||null})();
   const dist=S.canWrite&&typeof planDistribute==="function"?(()=>{const st=S.drafts["dist-start"]||"2026-11-04";const dw=S.distDows||[1,2,3,4];const pl=planDistribute(st,dw);if(!pl.length)return "";
     const DL=[[1,"Lun"],[2,"Mar"],[3,"Mié"],[4,"Jue"],[5,"Vie"],[6,"Sáb"],[0,"Dom"]];
     return `<details class="dist pl-dist" ${S.distOpen?"open":""}><summary>${typeof calIc==="function"?calIc():""} <b>Repartir la parrilla</b><span class="hint">${pl.length} ${pl.length===1?"pieza sin fecha":"piezas sin fecha"} o con fecha pasada</span></summary>
@@ -116,13 +173,16 @@ window.viewCal=viewCal=function(c){try{
      <div class="field"><span class="lbl" style="font-size:12px">Días de publicación</span><div class="chips">${DL.map(([n,l])=>`<button data-act="distDow" data-v="${n}" aria-pressed="${dw.includes(n)}">${l}</button>`).join("")}</div></div>
      <ul class="dist-l">${pl.slice(0,12).map(([p,ds])=>`<li><span>${E(typeof dShort==="function"?dShort(ds):ds)}</span><b>${E(p.title)}</b></li>`).join("")}${pl.length>12?`<li class="hint">y ${pl.length-12} más…</li>`:""}</ul>
      <button class="btn ink sm" data-act="distGo">Repartir ${pl.length} piezas</button></div></details>`})():"";
-  return `<section class="pl-calh"><div><h2>Calendario de ${E(MES[m-1])}</h2><p>${E(c.name)}${net!=="all"?" · "+E(net):""} · ${pub} ${pub===1?"publicada":"publicadas"} · ${prog} ${prog===1?"programada":"programadas"}${pend?` · <b>${pend} por aprobar</b>`:""}</p></div>
-    <div class="pl-calc"><div class="pl-fil" role="group" aria-label="Red"><button data-act="calNet" data-v="all" aria-pressed="${net==="all"}">Todas</button>${NETS.map(n=>`<button data-act="calNet" data-v="${n}" aria-pressed="${net===n}" aria-label="${n}" style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</button>`).join("")}</div>
-     <div class="pl-mnav"><button class="pl-ib" data-act="month" data-n="-1" aria-label="Mes anterior">${I.l}</button><b>${E(typeof monthLabel==="function"?monthLabel(S.month):S.month)}</b><button class="pl-ib" data-act="month" data-n="1" aria-label="Mes siguiente">${I.r}</button></div></div></section>
+  const anim=S.calAnim?" cw-anim":"";if(S.calAnim)setTimeout(()=>{S.calAnim=0},900);
+  const sk=sel+"|"+net;if(S.calSk!==sk){S.calSk=sk;setTimeout(()=>{const w=document.querySelector(".cw-gw");if(!w)return;const col=w.querySelector(".cw-dh.on");const first=w.querySelector(".cw-card");
+    const left=col?Math.max(0,col.offsetLeft-52-8):0;const top=first?Math.max(0,first.closest(".cw-r").offsetTop-60):0;try{w.scrollTo({left,top,behavior:RM()||!S.calAnim?"auto":"smooth"})}catch(e){w.scrollLeft=left;w.scrollTop=top}},60)}
+  return `<section class="pl-calh cw-h2"><div><h2>Calendario de ${E(MES[m-1])}</h2><p>${E(c.name)}${net!=="all"?" · "+E(net):""} · ${pubN} ${pubN===1?"publicada":"publicadas"} · ${prog} ${prog===1?"programada":"programadas"}${pend?` · <b>${pend} por aprobar</b>`:""}</p></div></section>
    ${dist}
-   <section class="pl-cal"><div class="pl-dow">${["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(d=>`<span>${d}</span>`).join("")}</div><div class="pl-grid">${cells.join("")}</div>
-    <footer class="pl-leg"><span><i class="lg st-published"></i>Publicada</span><span><i class="lg st-approved"></i>Aprobada</span><span><i class="lg st-pending"></i>Por aprobar</span><span><i class="lg st-draft"></i>Borrador</span><span class="pl-legh">Toca una pieza para abrirla</span>
-     ${!all.length&&nextWith?`<button class="pl-b sm" data-act="calGo" data-v="${E(nextWith)}">Ver ${E(monthLabel(nextWith))} →</button>`:""}</footer></section>${viewer()}`;
+   <section class="cw${anim}" aria-label="Calendario de contenido"><div class="cw-main">${top}
+     <div class="cw-gw"><div class="cw-g">${head}${rows}</div></div>
+     ${!inWk.length?`<p class="cw-wempty">Esta semana no hay publicaciones.${!cur.items.length&&nextWith?` <button type="button" class="cw-link" data-act="calGo" data-v="${E(nextWith)}">Ver ${E(monthLabel(nextWith))}</button>`:""}</p>`:""}
+     <footer class="pl-leg cw-leg"><span><i class="lg st-published"></i>Publicada</span><span><i class="lg st-approved"></i>Aprobada</span><span><i class="lg st-pending"></i>Por aprobar</span><span><i class="lg st-draft"></i>Borrador</span><span class="pl-legh">Toca una publicación para abrirla</span></footer></div>
+    ${side}</section>${viewer()}`;
  }catch(e){console.warn("calendario",e);return _viewCal?_viewCal(c):""}};
 
 /* ============ 2. PARRILLA DIARIA: carga y órbita ============ */
@@ -231,6 +291,9 @@ if(typeof bodyView==="function"){const _bv=bodyView;bodyView=function(c){if(S.vi
 function mountLater(){setTimeout(()=>{try{mountDesigns();drawPreviews()}catch(e){}},20)}
 Object.assign(A,{
   plUp:()=>{S.plUp=!S.plUp;render()},
+  calWk:b=>{const n=+b.dataset.n||0;const base=S.calSel||todayStr();const d=addD(base,7*n);if(d.slice(0,7)!==S.month){S.month=d.slice(0,7);if(typeof subPlan==="function")try{subPlan()}catch(e){}}S.calSel=d;S.calAnim=1;render()},
+  calDay:b=>{const d=b.dataset.v;if(!d)return;if(d.slice(0,7)!==S.month){S.month=d.slice(0,7);if(typeof subPlan==="function")try{subPlan()}catch(e){}}S.calSel=d;S.calAnim=1;render()},
+  calQClear:()=>{S.calQ="";render()},
   plUpSave:()=>plUpSave(),
   plOpen:b=>{const k=b.dataset.k;const it=itemOf(k);if(!it)return;S.plV={k,slide:0,net:null,from:S.view};render();mountLater();setTimeout(()=>document.querySelector(".pl-x")?.focus({preventScroll:true}),40)},
   plClose:()=>{S.plV=null;render()},
@@ -242,10 +305,79 @@ Object.assign(A,{
   plChange:b=>{S.plV=null;S.postView="cards";S.changeFor=b.dataset.id;if(A.goPost)A.goPost(b);setTimeout(()=>{const t=document.getElementById("chg-"+b.dataset.id);if(t){t.focus({preventScroll:true});t.scrollIntoView({block:"center"})}},80)}
 });
 document.addEventListener("keydown",e=>{if(!S.plV)return;if(e.key==="Escape"){S.plV=null;render()}else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;A.plStep({dataset:{n:e.key==="ArrowRight"?1:-1}})}});
+document.addEventListener("input",e=>{const el=e.target;if(!el||el.id!=="cw-q")return;S.calQ=el.value;const p0=el.selectionStart;render();const n=document.getElementById("cw-q");if(n){n.focus({preventScroll:true});try{n.setSelectionRange(p0,p0)}catch(x){}}});
 document.addEventListener("click",e=>{const v=e.target.closest&&e.target.closest("[data-plv]");if(v&&e.target===v){S.plV=null;render()}});
 
 /* ============ estilos ============ */
 if(!document.getElementById("pl-css")){const st=document.createElement("style");st.id="pl-css";st.textContent=`
+/* calendario con el pin de Lu (1103593083722873970) */
+.cw{--cwp:var(--bc,#3d5cf5);display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;padding:18px;border-radius:30px;background:color-mix(in srgb,var(--ink,#111) 4%,var(--panel,#fff));box-shadow:0 0 0 1px var(--line,rgba(0,0,0,.06)),0 30px 60px -36px rgba(20,24,60,.35);margin-bottom:8px}
+.cw-main{min-width:0;display:flex;flex-direction:column;gap:14px;padding:6px 4px 0}
+.cw-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:2px 6px}
+.cw-brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}.cw-brand img{height:26px;max-width:120px;object-fit:contain;background:none}.cw-brand span{font-size:14px;color:var(--muted)}.cw-brand b{font-size:15px}
+.cw-wk{display:inline-flex;align-items:center;gap:6px}.cw-wk b{font-size:13.5px;font-weight:600;min-width:118px;text-align:center}
+.cw-wk button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:background .2s,color .2s}.cw-wk button:hover,.cw-wk button:focus-visible{background:color-mix(in srgb,var(--cwp) 12%,transparent);color:var(--ink,#111)}
+.cw-wk .cw-hoy{width:auto;padding:0 12px;height:30px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--cwp);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--cwp) 45%,transparent)}
+.cw-gw{background:var(--panel,#fff);border-radius:18px;box-shadow:0 0 0 1px var(--line,rgba(0,0,0,.07));overflow:auto;max-height:640px;overscroll-behavior:contain}
+.cw-g{min-width:calc(52px + 7 * 158px)}
+.cw-gh,.cw-r{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr))}
+.cw-h,.cw-corner{position:sticky;left:0;z-index:2;background:var(--panel,#fff)}.cw-corner{z-index:4}
+.cw-gh{position:sticky;top:0;z-index:3;background:var(--panel,#fff);border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
+.cw-corner{display:grid;place-items:center;color:var(--muted);border-right:1px solid var(--line,rgba(0,0,0,.08))}.cw-corner svg{width:13px;height:13px;transform:rotate(90deg)}
+.cw-dh{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px 11px;border-right:1px solid var(--line,rgba(0,0,0,.08));font-size:13.5px;color:var(--muted);transition:color .2s,background .2s}
+.cw-dh b{font-size:12px;font-weight:600;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}.cw-dh.on{color:var(--ink,#111);font-weight:600}.cw-dh.on b{background:var(--cwp);color:#fff}.cw-dh.today:not(.on) b{color:var(--cwp)}
+.cw-dh:hover,.cw-dh:focus-visible{background:color-mix(in srgb,var(--cwp) 6%,transparent)}
+.cw-r{min-height:74px;border-bottom:1px solid var(--line,rgba(0,0,0,.07))}.cw-r:last-child{border-bottom:0}
+.cw-h{font-size:12.5px;color:var(--muted);padding:10px 0 0;text-align:center;border-right:1px solid var(--line,rgba(0,0,0,.08))}.cw-nt .cw-h{font-size:10.5px;line-height:1.2;padding:12px 4px 0}
+.cw-c{position:relative;padding:7px 6px;display:flex;flex-direction:column;gap:7px;border-right:1px solid var(--line,rgba(0,0,0,.07));min-width:0}.cw-c:last-child{border-right:0}
+.cw-c.on{background:color-mix(in srgb,var(--cwp) 3.5%,transparent)}
+.cw-now{position:absolute;left:0;right:0;height:2px;background:color-mix(in srgb,var(--cwp) 85%,#6b4cff);z-index:2;pointer-events:none}.cw-now i{position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:inherit}
+.cw-card{all:unset;box-sizing:border-box;position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;padding:10px 10px 9px;border-radius:12px;background:var(--panel,#fff);cursor:pointer;min-width:0;
+ box-shadow:0 0 0 1px var(--line,rgba(0,0,0,.05)),0 14px 26px -16px rgba(20,24,60,.32);transition:transform .32s cubic-bezier(.22,.61,.36,1),box-shadow .32s cubic-bezier(.22,.61,.36,1)}
+.cw-card:hover,.cw-card:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1.5px var(--chc,var(--cwp)),0 20px 30px -16px rgba(20,24,60,.42)}
+.cw-dash{display:block;width:18px;height:3px;border-radius:3px;background:var(--chc,var(--cwp))}
+.cw-cr{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.cw-cv{flex:none;width:34px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}.cw-cv img{display:block;width:100%;aspect-ratio:1/1.25;object-fit:cover}
+.cw-cvx{height:42px;display:grid!important;place-items:center;background:color-mix(in srgb,var(--chc,#888) 12%,transparent);color:var(--chc,#555)}.cw-cvx svg{width:15px;height:15px}
+.cw-tt{font-size:12px;line-height:1.3;font-weight:500;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+.cw-ft{display:flex;align-items:center;gap:6px;min-width:0}.cw-ft em{font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-card.st-published .cw-ft em{color:#15803d}.cw-card.st-pending .cw-ft em,.cw-card.st-changes .cw-ft em{color:#b45309}
+.cw-nets{display:inline-flex;flex:none}.cw-net{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--panel,#fff);color:var(--chc,#555);box-shadow:0 0 0 1.5px var(--panel,#fff),0 0 0 2.5px color-mix(in srgb,var(--chc,#888) 30%,transparent)}
+.cw-net+.cw-net{margin-left:-5px}.cw-net svg{width:11px;height:11px}.cw-net .chico{display:grid;place-items:center}
+.cw-wempty{margin:0;padding:0 8px;color:var(--muted);font-size:13.5px}.cw-link{all:unset;cursor:pointer;color:var(--cwp);font-weight:600}
+.cw-leg{padding:0 8px 4px}
+/* panel del color de la marca */
+.cw-side{position:relative;display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:26px;color:#fff;min-width:0;
+ background:linear-gradient(165deg,color-mix(in srgb,var(--cwp) 92%,#fff 8%),color-mix(in srgb,var(--cwp) 82%,#0b1030 18%));box-shadow:0 24px 44px -26px color-mix(in srgb,var(--cwp) 70%,#000)}
+.cw-q{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;border-radius:999px;background:rgba(0,0,0,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.cw-q svg{flex:none;opacity:.9}.cw-q input{all:unset;flex:1;min-width:0;font-size:13.5px;color:#fff}.cw-q input::placeholder{color:rgba(255,255,255,.72)}
+.cw-mh{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 0}.cw-mh b{font-size:16px;font-weight:600}
+.cw-mh button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;transition:background .2s}.cw-mh button:hover,.cw-mh button:focus-visible{background:rgba(255,255,255,.16)}
+.cw-mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;padding:0 4px;text-align:center}
+.cw-dw{font-size:11.5px;opacity:.85;padding:4px 0 6px}
+.cw-md{all:unset;box-sizing:border-box;position:relative;justify-self:center;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13.5px;font-weight:500;cursor:pointer;transition:background .25s,color .25s}
+.cw-md:hover,.cw-md:focus-visible{background:rgba(255,255,255,.16)}.cw-md.out{opacity:.38;cursor:default}.cw-md.out:hover{background:none}
+.cw-md.today:not(.on){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}.cw-md.on{background:#fff;color:var(--cwp);font-weight:700}
+.cw-dots{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);display:flex;gap:2px}.cw-dots i{width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08)}.cw-md.on .cw-dots{bottom:-6px}.cw-md.on .cw-dots i{background:var(--cwp)}
+.cw-dc{flex:1 1 auto;margin-top:4px;background:var(--panel,#fff);color:var(--ink,#111);border-radius:22px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 34px -22px rgba(0,0,0,.45)}
+.cw-dch{display:flex;align-items:center;justify-content:space-between;gap:10px}.cw-dch h3{margin:0;font-size:15px;font-weight:600}
+.cw-cnt{min-width:26px;height:26px;padding:0 8px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--cwp) 12%,transparent);color:var(--cwp)}
+.cw-more{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}.cw-more:hover{background:color-mix(in srgb,var(--ink,#111) 6%,transparent)}
+.cw-ls{display:flex;flex-direction:column;max-height:300px;overflow:auto;margin:0 -6px}
+.cw-li{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line,rgba(0,0,0,.07));border-radius:10px;transition:background .2s}.cw-li:last-child{border-bottom:0}
+.cw-li:hover,.cw-li:focus-visible{background:color-mix(in srgb,var(--cwp) 7%,transparent)}
+.cw-lcv{flex:none;width:36px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}.cw-lcv img{display:block;width:100%;aspect-ratio:1/1.25;object-fit:cover}
+.cw-lt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cw-lt b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cw-lt span{font-size:11.5px;color:var(--muted)}
+.cw-empty{margin:0;font-size:13px;color:var(--muted);padding:4px 0 2px}
+.cw-sub{all:unset;cursor:pointer;align-self:center;margin-top:4px;padding:9px 18px;border-radius:10px;background:var(--cwp);color:#fff;font-size:13px;font-weight:600;text-align:center;transition:transform .25s cubic-bezier(.22,.61,.36,1),box-shadow .25s}
+.cw-sub:hover,.cw-sub:focus-visible{transform:translateY(-1px);box-shadow:0 10px 20px -10px var(--cwp)}
+/* movimiento: entrada fade + slide up con ease, a velocidad media, con un poco de desenfoque */
+.cw-anim .cw-card{animation:cwIn .46s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(var(--i,0)*38ms)}
+.cw-anim .cw-dc{animation:cwIn .42s cubic-bezier(.22,.61,.36,1) both}
+@keyframes cwIn{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.cw-anim .cw-card,.cw-anim .cw-dc{animation:none}}
+@media (max-width:1100px){.cw{grid-template-columns:1fr}.cw-side{order:-1}.cw-mg,.cw-mh{max-width:420px;width:100%;margin:0 auto}}
+@media (max-width:600px){.cw{padding:10px;border-radius:22px;gap:12px}.cw-gw{max-height:520px}.cw-g{min-width:calc(46px + 7 * 140px)}.cw-top{gap:10px}.cw-brand span{display:none}.cw-md{width:32px;height:32px}}
 .pl-box{display:block;position:relative;overflow:hidden;background:#141110;width:100%}
 .pl-box .pl-dz{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%}
 .pl-box .pl-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
