@@ -116,9 +116,9 @@ function css(){
 .pv-mini b{font:700 23px/1.05 var(--display);color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .pv-mini em{font-style:normal;font-size:12px;color:#a9afba;line-height:1.3}
 .pv-chart{position:relative;padding:16px 16px 10px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));border:1px solid var(--ckl);display:flex;flex-direction:column;gap:8px;min-width:0}
-.pv-chart .ct{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.pv-chart .ct b{font:600 15px/1.2 var(--display);color:#fff}
-.pv-chart .ct span{font-size:12.5px;color:var(--ckm)}
+.pv-chart .pv-ct{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pv-chart .pv-ct b{font:600 15px/1.2 var(--display);color:#fff}
+.pv-chart .pv-ct span{font-size:12.5px;color:var(--ckm)}
 .pv-chart svg{width:100%;height:auto;display:block;overflow:visible}
 .pv-chart text{font:600 11px var(--body,system-ui);fill:#8d94a1}
 .pv-chart text.v{fill:#fff;font-size:12px}
@@ -181,9 +181,10 @@ function css(){
 .pv-rmg .cl{min-height:44px;padding:4px;border-radius:12px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:4px;min-width:0;transition:opacity 240ms}
 .pv-rmg .cl.now{background:rgba(255,122,26,.07)}
 .pv-rmg .cl.dim{opacity:.32}
-.pv-gp{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:7px 9px;border-radius:10px;background:color-mix(in srgb,var(--kc) 20%,#0d0f14);border:1px solid color-mix(in srgb,var(--kc) 55%,transparent);color:#fff;font-size:12.5px;font-weight:600;line-height:1.3;min-width:0;overflow-wrap:anywhere;transition:transform 200ms cubic-bezier(.23,1,.32,1),box-shadow 200ms}
+.pv-gp{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:7px 9px;border-radius:10px;background:color-mix(in srgb,var(--kc) 20%,#0d0f14);border:1px solid color-mix(in srgb,var(--kc) 55%,transparent);color:#fff;font-size:12.5px;font-weight:600;line-height:1.3;min-width:0;overflow-wrap:break-word;hyphens:auto;transition:transform 200ms cubic-bezier(.23,1,.32,1),box-shadow 200ms}
 .pv-gp:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--kc) 35%,transparent)}
 .pv-gp:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pv-gp em{font-style:normal;font-size:10.5px;font-weight:800;color:color-mix(in srgb,var(--kc) 70%,#fff);text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
 .pv-gp.sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pv-gp.bar{border-radius:999px;padding:8px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--kc) 45%,#0d0f14),color-mix(in srgb,var(--kc) 18%,#0d0f14));align-self:center}
 /* ---------- lista de acciones con su porqué ---------- */
@@ -412,7 +413,7 @@ function roadmap(o){const n=o.cols.length;const gt=`grid-template-columns:${o.lw
     if(ln.bars){let i=0;while(i<n){const b=ln.bars.find(z=>z.from===i);if(b){h+=`<span class="cl" style="grid-column:span ${b.to-b.from+1};justify-content:center">${b.html}</span>`;i=b.to+1}else{h+=`<span class="cl${o.dim&&o.dim(i)?" dim":""}"></span>`;i++}}}
     else for(let i=0;i<n;i++)h+=`<span class="cl${i===o.now?" now":""}${o.dim&&o.dim(i)?" dim":""}">${L(ln.cells[i]).join("")}</span>`});
   return `<div class="pv-rm"><div class="pv-rmg" style="${gt};--mw:${o.mw||860}px">${h}</div></div>`}
-const pill=(id,title,col,sm)=>`<button class="pv-gp${sm?" sm":""}" style="--kc:${col}" data-act="pvOpen" data-v="${E(id)}" title="${E(title)}">${E(title)}</button>`;
+const pill=(id,title,col,sm,pre)=>`<button class="pv-gp${sm?" sm":""}" style="--kc:${col}" data-act="pvOpen" data-v="${E(id)}" title="${E(title)}">${pre?`<em>${E(pre)}</em>`:""}${E(title)}</button>`;
 /* ficha lateral */
 function drawer(d){if(!d)return "";const K=kindOf(d.kind);
   const row=(icon,t,v)=>v?`<div><i>${I(icon,17)}</i><dt>${E(t)}</dt><dd>${v}</dd></div>`:"";
@@ -436,7 +437,7 @@ const dRange=(a,b)=>{const p=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(
 
 /* ---------- gráfica del año: camino a la meta + inversión de cada mes ---------- */
 function yearChart(g,mt,cur,frac,fut){
-  const W=660,H=250,l=50,r=18,t=26,b=66,iw=W-l-r,x=m=>l+iw*m/12;const hasB=mt.some(v=>v>0);
+  const hasB=mt.some(v=>v>0);const W=660,H=hasB&&g?250:214,l=50,r=18,t=26,b=hasB&&g?66:30,iw=W-l-r,x=m=>l+iw*m/12;
   let svg=`<g>`;
   /* trimestres */
   for(let q=0;q<4;q++){svg+=`<rect x="${x(q*3).toFixed(1)}" y="${t-18}" width="${(iw/4-2).toFixed(1)}" height="${H-b-t+18}" rx="10" fill="rgba(255,255,255,${q%2?.018:.035})"/><text x="${x(q*3+1.5).toFixed(1)}" y="${t-5}" text-anchor="middle">T${q+1}</text>`}
@@ -452,14 +453,14 @@ function yearChart(g,mt,cur,frac,fut){
     svg+=`<path class="pv-line" d="${d}" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="--len:${len.toFixed(0)};filter:drop-shadow(0 0 6px rgba(255,122,26,.7))"/>`;
     if(pj.length>=2){const pp=pj.slice(0,12).map((v,i)=>[x(i+1),y(v)]);svg+=`<path d="M${x(0).toFixed(1)} ${y(g.base).toFixed(1)} ${pp.map(p=>"L"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ")}" fill="none" stroke="#3ddc84" stroke-width="2.5" stroke-dasharray="6 5"/>`;cap=" · verde: al ritmo de hoy"}
     pts.forEach((p,i)=>{if(!i)return;svg+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5.5" fill="#0b0d12" stroke="#ffb37a" stroke-width="2.5"/><text x="${p[0].toFixed(1)}" y="${(p[1]-12).toFixed(1)}" text-anchor="${i===4?"end":"middle"}" class="v">${E(fs(vals[i],g.unit))}</text>`});
-    svg+=`<circle cx="${pts[0][0]}" cy="${pts[0][1].toFixed(1)}" r="4.5" fill="#fff"/><text x="${(pts[0][0]+8).toFixed(1)}" y="${(pts[0][1]-8).toFixed(1)}">hoy ${E(fs(g.base,g.unit))}</text>`;
+    svg+=`<circle cx="${pts[0][0]}" cy="${pts[0][1].toFixed(1)}" r="4.5" fill="#fff"/><text x="${(pts[0][0]+8).toFixed(1)}" y="${(pts[0][1]-10).toFixed(1)}" class="v">hoy ${E(fs(g.base,g.unit))}</text>`;
   }
   if(hasB){const mxb=Math.max(...mt,1),bh=g?30:H-b-t-10,by=g?H-b+12+bh-8:H-b,bw=iw/12*.56;svg+=`<g class="pv-bars">`;
     mt.forEach((v,m)=>{if(!v)return;const hh=Math.max(3,v/mxb*bh);svg+=`<rect x="${(x(m+.5)-bw/2).toFixed(1)}" y="${(by-hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="4" fill="${v===mxb?"#ff7a1a":"rgba(255,154,77,.55)"}" style="animation-delay:${m*40}ms"><title>${E(cap0(MES[m])+": "+fm(v,cur))}</title></rect>`;if(!g&&v===mxb)svg+=`<text x="${x(m+.5).toFixed(1)}" y="${(by-hh-6).toFixed(1)}" text-anchor="middle" class="v">${E(fmk(v,cur))}</text>`});svg+=`</g>`}
-  if(frac>0&&frac<1){const hx=x(frac*12);svg+=`<line x1="${hx.toFixed(1)}" x2="${hx.toFixed(1)}" y1="${t-18}" y2="${H-b+44}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".7"/><text x="${(hx+5).toFixed(1)}" y="${H-b+40}" class="v">Hoy</text>`}
+  if(frac>0&&frac<1){const hx=x(frac*12);svg+=`<line x1="${hx.toFixed(1)}" x2="${hx.toFixed(1)}" y1="${t-18}" y2="${H-b+(hasB&&g?44:8)}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".7"/><text x="${(hx+5).toFixed(1)}" y="${t-5}" class="v">Hoy</text>`}
   svg+=`</g>`;
   const tt=g?"Camino a la meta":hasB?"Inversión de cada mes":"";if(!tt)return "";
-  return `<div class="pv-chart"><div class="ct"><b>${tt}</b><span>${g?(fut?"Empieza el 1 de enero":"Meta acumulada por trimestre")+(hasB?" · barras: inversión de cada mes":"")+cap:"El mes naranja es el de más inversión"}</span></div>
+  return `<div class="pv-chart"><div class="pv-ct"><b>${tt}</b><span>${g?(fut?"Empieza el 1 de enero":"Meta acumulada por trimestre")+(hasB?" · barras: inversión de cada mes":"")+cap:"El mes naranja es el de más inversión"}</span></div>
    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${E(tt)}"><defs><linearGradient id="pvYa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".38"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></linearGradient></defs>${svg}</svg></div>`}
 const cap0=cap;
 
@@ -513,10 +514,10 @@ function plan27(c){
   const pilH=panel({t:"Los 4 pilares del año",ic:"layers",d:60,s:"Cada trimestre tiene un foco. Toca uno para ver qué se hace en él y por qué.",r:seg("pvY",[{t:"Todo el año"},...[0,1,2,3].map(k=>({t:"T"+(k+1),now:k===cq?"hoy":""}))],sel)},`<div class="pv-pil">${pils}</div>`);
 
   /* 3) hoja de ruta del año */
-  const lanes=types.map(ty=>({l:kindOf(ty)[0],c:kindOf(ty)[1],cells:[...Array(12).keys()].map(m=>items.filter(i=>i.m===m&&String(i.type||"").toLowerCase()===ty).map(i=>pill("y"+items.indexOf(i),i.title,kindOf(ty)[1])))}));
-  if(allY.length)lanes.push({l:"Todo el año",c:"#8d94a1",bars:[{from:0,to:11,html:`<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${allY.map((i,k)=>`<button class="pv-gp bar" style="--kc:${kindOf(i.type)[1]}" data-act="pvOpen" data-v="w${k}">${E(i.title)}</button>`).join("")}</div>`}]});
-  const rmH=panel({t:"Hoja de ruta "+yr,ic:"cal",d:100,s:"Cada acción en su mes. Toca una para ver qué es, cuándo y dónde, cuánto cuesta y por qué la hacemos.",r:legend(types.map(ty=>kindOf(ty)))},
-    lanes.length?roadmap({cols:MESC.map(cap),lanes,now:cq>=0?now.getMonth():-1,dim:sel?i=>Math.floor(i/3)!==q:null,bands:qs.length?[0,1,2,3].map(k=>({t:"T"+(k+1)+" · "+qName(k),span:3})):null,lw:"130px",mw:1060}):`<div class="pv-empty">Todavía no hay acciones con mes en el plan.</div>`);
+  const lanes=types.map(ty=>({l:kindOf(ty)[0],c:kindOf(ty)[1],cells:[0,1,2,3].map(k=>items.filter(i=>Math.floor(i.m/3)===k&&String(i.type||"").toLowerCase()===ty).map(i=>pill("y"+items.indexOf(i),i.title,kindOf(ty)[1],0,MESC[i.m])))}));
+  if(allY.length)lanes.push({l:"Todo el año",c:"#8d94a1",bars:[{from:0,to:3,html:`<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${allY.map((i,k)=>`<button class="pv-gp bar" style="--kc:${kindOf(i.type)[1]}" data-act="pvOpen" data-v="w${k}">${E(i.title)}</button>`).join("")}</div>`}]});
+  const rmH=panel({t:"Hoja de ruta "+yr,ic:"cal",d:100,s:"Cada acción en su trimestre y su mes. Toca una para ver qué es, cuándo y dónde, cuánto cuesta y por qué la hacemos.",r:legend(types.map(ty=>kindOf(ty)))},
+    lanes.length?roadmap({cols:[0,1,2,3].map(k=>"T"+(k+1)+" · "+MESC[k*3]+"–"+MESC[k*3+2]),lanes,now:cq,dim:sel?i=>i!==q:null,bands:qs.length?[0,1,2,3].map(k=>({t:qName(k),span:1})):null,lw:"130px",mw:760}):`<div class="pv-empty">Todavía no hay acciones con mes en el plan.</div>`);
 
   /* 4) lo que se hace en el periodo elegido, con su porqué */
   const rows=list.map(i=>({id:"y"+items.indexOf(i),kind:i.type,title:i.title,why:i.why||"",line:i.mode||"",d1:MESC[i.m],d2:String(yr),r1:+i.cost?E(fm(+i.cost,cur)):"",r2:i.kpi?"Se mide: "+i.kpi:""}));
@@ -589,7 +590,7 @@ function strategy(c){
      ${st.positioning?`<p class="q"><b>Cómo queremos que nos vean:</b> ${E(st.positioning)}</p>`:""}
      ${U.value?`<p class="pv-prom"><small>La promesa al cliente</small>${E(U.value)}</p>`:""}
      ${mini([["Objetivos",String(rows.length),"con meta y avance"],["Campañas ancla",String(AN.length),AN.length?"sostienen el trimestre":"por definir"],["Presupuesto",qt?E(fmk(qt,fq.currency)):"—",qt?"para los 3 meses":L(BU.blocks).length?"repartido en "+BU.blocks.length+" bloques":"falta la facturación"]])}
-   </div><div class="pv-chart" style="justify-content:center"><div class="ct"><b>En qué va el trimestre</b><span>${T.future?"Se mide desde el primer día":"Hoy"}</span></div>${rg}</div></div>`);
+   </div><div class="pv-chart" style="justify-content:center"><div class="pv-ct"><b>En qué va el trimestre</b><span>${T.future?"Se mide desde el primer día":"Hoy"}</span></div>${rg}</div></div>`);
 
   /* 2) objetivos con su avance, su meta y su porqué */
   const obsH=rows.length?panel({t:"Objetivos de "+Q.label,ic:"target",d:60,s:T.future?"Cada objetivo con su número de hoy, su meta y por qué lo perseguimos.":"La raya blanca del anillo marca dónde deberíamos ir hoy. Toca un objetivo para ver su detalle."},
@@ -684,10 +685,10 @@ function monthPlan(c){
      <h2>${E(p.focus?"El foco de "+mn:cap(ml))}</h2>${p.focus?`<p class="q">${E(p.focus)}</p>`:""}
      ${p.message&&p.message.key?`<p class="pv-prom"><small>El mensaje del mes</small>${E(p.message.key)}</p>`:""}
      ${mini([["Objetivos",String(o.length),behind.length?behind.length+" necesitan atención":"del mes"],["En el calendario",String(all.length),pb.max?pb.max+" ya publicadas":"piezas y activaciones"],k.budget?["Inversión",E(fmk(k.budget,f.currency)),"para marketing este mes"]:["Pauta",String(L(p.ads?.segments).length),"segmentos con anuncio"]])}
-   </div><div class="pv-chart"><div class="ct"><b>En qué va el mes</b><span>${S.month>cur?"Se mide desde el día 1":S.month<cur?"Mes cerrado":"Hoy, "+now.getDate()+" de "+mn}</span></div>
+   </div><div class="pv-chart"><div class="pv-ct"><b>En qué va el mes</b><span>${S.month>cur?"Se mide desde el día 1":S.month<cur?"Mes cerrado":"Hoy, "+now.getDate()+" de "+mn}</span></div>
      <div class="pv-rings">${`<figure>${ring(tPct,{size:118,w:10,col:"#8d94a1",center:S.month>cur?`<b>${startsIn}</b><span>días para empezar</span>`:`<b>${tPct}<small>%</small></b><span>del mes</span>`,label:"Tiempo del mes"})}<figcaption>${S.month===cur?"Quedan "+(dim-now.getDate())+" días":dim+" días"}</figcaption></figure>`}
      <figure>${ring(avg,{size:118,w:10,mark:S.month===cur?tPct:null,center:`<b>${avg}<small>%</small></b><span>avance</span>`,label:"Avance de los objetivos"})}<figcaption>Avance de los objetivos</figcaption></figure></div>
-     <div class="ct" style="margin-top:6px"><b>Cuánto sale cada semana</b><span>publicaciones y activaciones</span></div>${wb}</div></div>`);
+     <div class="pv-ct" style="margin-top:6px"><b>Cuánto sale cada semana</b><span>publicaciones y activaciones</span></div>${wb}</div></div>`);
 
   /* 2) objetivos */
   const obsH=o.length?panel({t:"Objetivos de "+mn,ic:"target",d:60,s:S.month===cur?"La raya blanca marca dónde deberíamos ir hoy. Toca un objetivo para ver su detalle.":"Cada objetivo con su meta del mes."},
