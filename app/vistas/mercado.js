@@ -1038,6 +1038,25 @@ function iaoRun(){const el=document.querySelector("[data-iao]");
   const tick=()=>{if(!g.isConnected)return;if(Date.now()>hold&&!g.matches(":hover")){const i=IPL_K.indexOf(cur);show(IPL_K[(i+1)%IPL_K.length])}setTimeout(tick,6500)};
   signs.forEach(b=>b.addEventListener("click",ev=>{ev.preventDefault();show(b.dataset.iplK,true)}));
   setTimeout(()=>{show(cur);setTimeout(tick,6500)},red?0:300+IPL_K.length*450)}
+/* Lu, 22 dic 1:39 PM: «mientras carga cuando te metes, debería prenderse cada luz de cada IA».
+   Al entrar a Visibilidad en IA, la carga es el poste: los cuatro letreros se encienden uno por uno y luego sale la página. */
+function iplLoader(c){if(document.hidden||document.querySelector(".ipll"))return;
+  const red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,O=["chatgpt","claude","gemini","perplexity"];
+  const el=document.createElement("div");el.className="ipll";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+  el.innerHTML=`<div class="ipll-sky"></div><div class="ipll-po"><i class="ipl-cap"></i><i class="ipl-pole"></i>${O.map((e,i)=>`<span class="ipl-s ${i%2?"r":"l"}" style="--i:${i}" data-k="${e}"><span class="ipl-box"><i class="sc a"></i><i class="sc b"></i>${iplLed(e)}</span></span>`).join("")}</div>
+   <p class="ipll-tx"><span data-ipll-t>Preguntando a las IA</span><b>Visibilidad en IA${c&&c.name?" · "+esc(c.name):""}</b></p>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
+  const sg=[...el.querySelectorAll(".ipl-s")],t=el.querySelector("[data-ipll-t]");let gone=false;
+  const end=()=>{if(gone)return;gone=true;el.classList.add("out");setTimeout(()=>el.remove(),420)};
+  el.addEventListener("click",end);
+  if(red){sg.forEach(x=>x.classList.add("on"));setTimeout(end,700);return}
+  sg.forEach((x,i)=>setTimeout(()=>{if(gone)return;sg.forEach(y=>y.classList.remove("cur"));x.classList.add("on","cur");if(t)t.textContent="Preguntando a "+(ENG[O[i]]||{}).n+"…"},420+i*560));
+  setTimeout(()=>{if(!gone&&t)t.textContent="Listo: estas son sus respuestas"},420+O.length*560+80);
+  setTimeout(end,420+O.length*560+900)}
+(function(){let lastK="";if(typeof render!=="function")return;const r0=render;render=function(){const out=r0.apply(this,arguments);try{
+  if(S.gate||S.tour||S.uiTour||!S.cid||(typeof V!=="undefined"&&V.enabled&&!V.user)){lastK="";return out}
+  const k=S.cid+"|"+String(S.view||"").split(":")[0];if(k!==lastK){const prevCid=lastK.split("|")[0];lastK=k;
+   if(String(S.view)==="geo"&&(!prevCid||prevCid===S.cid))iplLoader(typeof client==="function"?client():null)}}catch(e){}return out}})();
 const _mkGeo4=viewGeo;
 viewGeo=function(c){if(!geoCtry(c))return _mkGeo4(c);const M=iaModel(c);
   if(!M.keys.length||!M.prompts.length)return _mkGeo4(c);
@@ -1125,6 +1144,18 @@ document.head.insertAdjacentHTML("beforeend",`<style id="iao-css">
 .ipg-dots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#c4c6ca;cursor:pointer;transition:background 300ms,transform 300ms}
 .ipg-dots button.cur{background:#111;transform:scale(1.25)}
 .ipg-dots button:focus-visible{outline:2px solid #111;outline-offset:3px}
+.ipll{position:fixed;inset:0;z-index:410;display:grid;place-items:center;opacity:0;transition:opacity .3s ease;cursor:pointer;overflow:hidden}
+.ipll.in{opacity:1}.ipll.out{opacity:0;transition-duration:.4s}
+.ipll-sky{position:absolute;inset:0;background:linear-gradient(180deg,#3a8ad8 0%,#6eb0e8 42%,#bfe0f5 74%,#9fd17a 75%,#5aa842 100%)}
+.ipll-sky::before{content:"";position:absolute;inset:0;background:radial-gradient(30% 9% at 20% 58%,rgba(255,255,255,.8),transparent 70%),radial-gradient(26% 7% at 82% 38%,rgba(255,255,255,.55),transparent 70%),radial-gradient(22% 6% at 58% 14%,rgba(255,255,255,.4),transparent 70%);animation:ipllSky 14s ease-in-out infinite alternate}
+@keyframes ipllSky{to{transform:translateX(3%)}}
+.ipll-po{position:relative;width:340px;height:470px;transform:scale(clamp(.8,calc(100vh / 620px),1.25))}
+.ipll .ipl-pole{position:absolute;left:calc(50% - 13px);top:24px;bottom:-40vh;width:26px;background:linear-gradient(90deg,#8e939a,#e9ecef 30%,#fff 42%,#b9bdc3 70%,#7d8289)}
+.ipll .ipl-cap{position:absolute;left:calc(50% - 16px);top:6px;width:32px;height:22px;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#8e939a,#eef0f2 35%,#fff 45%,#b5b9bf 75%,#7d8289)}
+.ipll .ipl-s{cursor:inherit;opacity:1;transform:none}
+.ipll-tx{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);width:max-content;max-width:90vw;margin:0;padding:12px 24px;border-radius:18px;background:rgba(12,32,52,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:center;color:#fff;font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.ipll-tx b{display:block;margin-top:6px;font-size:22px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.ipll-sky::before{animation:none}}
 .ipr{border-radius:28px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.06);padding:18px 22px 22px}
 .ipr-hd{margin-bottom:12px}.ipr .ipn-k{color:var(--muted)}
 .ipr-g{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;align-items:stretch}
