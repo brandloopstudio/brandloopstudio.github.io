@@ -610,28 +610,59 @@ document.head.insertAdjacentHTML("beforeend",`<style id="cl-css">
    SOCIAL LISTENING: tú frente a tu competencia, red por red
    ===================================================================== */
 function escRows(x,c){const riv=typeof DX_RIV!=="undefined"?DX_RIV:["#2f4b7c","#1f7a75","#7a4e7e","#b5654a","#5f7a3a"];
-  return [{n:c.name,me:true,col:"var(--bc)",l:x.r30.filter(m=>m.origen!=="propio")},...x.riv.map((r,i)=>({n:r.nombre,col:riv[i%riv.length],l:(r.menciones||[]).filter(m=>m&&m.c&&escIn(m.fecha,x.hasta,30))}))]}
+  return [{n:c.name,me:true,col:"var(--bc)",l:x.r30.filter(m=>m.origen!=="propio")},...x.riv.map((r,i)=>({id:r.id,n:r.nombre,col:riv[i%riv.length],l:(r.menciones||[]).map(escRivM).filter(m=>m&&m.c&&escIn(m.fecha,x.hasta,30))}))]}
 const sCol=s=>s==null?"var(--muted)":s>20?"var(--ok)":s<0?"var(--bad)":"var(--warn)";
-function escNetMatrix(x,c){const rows=escRows(x,c);if(rows.length<2)return "";const cnt=(r,n)=>r.l.filter(m=>dxNetOf(m.canal)===n).length;
+function escNetMatrix(x,c){const rows=escRows(x,c);if(rows.length<2)return "";if(!rows.some(r=>r.l.length))return escUltimas(x,c);const cnt=(r,n)=>r.l.filter(m=>dxNetOf(m.canal)===n).length;
   const ns=NETS.filter(n=>rows.some(r=>cnt(r,n)));const mx={};ns.forEach(n=>mx[n]=Math.max(...rows.map(r=>cnt(r,n))));const all=Math.max(1,...ns.map(n=>mx[n]));
-  return `<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th><th>Total</th>${ns.map(n=>`<th>${netLogo(n,30)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>{const s=escNsr(r.l);return `<tr class="${r.me?"mk-me":""}"><td><span class="nm"><i class="dx-sw" style="background:${r.col}"></i>${esc(cut(r.n,24))}${r.me?"<em>Tú</em>":""}</span></td><td><b style="font:600 18px/1 var(--display)">${r.l.length}</b><div style="font-size:12px;font-weight:700;color:${sCol(s)}" ${tip("<b>Sentimiento neto</b>Positivas menos negativas, de −100 a +100")}>${s==null?"—":(s>0?"+":"")+s}</div></td>${ns.map(n=>{const l=r.l.filter(m=>dxNetOf(m.canal)===n),v=l.length,ss=escNsr(l),sz=v?14+Math.sqrt(v/all)*28:0;
+  return `<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th><th>Total</th>${ns.map(n=>`<th>${netLogo(n,30)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>{const s=escNsr(r.l);return `<tr class="${r.me?"mk-me":""}"><td><span class="nm">${escLg(r,c,26)}${esc(cut(r.n,24))}${r.me?"<em>Tú</em>":""}</span></td><td><b style="font:600 18px/1 var(--display)">${r.l.length}</b><div style="font-size:12px;font-weight:700;color:${sCol(s)}" ${tip("<b>Sentimiento neto</b>Positivas menos negativas, de −100 a +100")}>${s==null?"—":(s>0?"+":"")+s}</div></td>${ns.map(n=>{const l=r.l.filter(m=>dxNetOf(m.canal)===n),v=l.length,ss=escNsr(l),sz=v?14+Math.sqrt(v/all)*28:0;
     return `<td>${v?`<span class="mk-cell" style="--cc:color-mix(in srgb,${sCol(ss)} 32%,transparent)" ${tip(`<b>${esc(r.n)} · ${esc(n)}</b>${v} ${v===1?"mención":"menciones"} · sentimiento ${ss==null?"neutral":(ss>0?"+":"")+ss}`)}><i style="width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px"></i><b>${v}</b>${v===mx[n]&&rows.filter(q=>cnt(q,n)===v).length===1?`<span class="mk-crown" aria-label="Más menciones en ${esc(n)}">1</span>`:""}</span>`:`<span class="hint">—</span>`}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>
    <div class="mk-legs"><span><i style="background:color-mix(in srgb,var(--ok) 50%,transparent);border-radius:50%"></i>Se habla bien</span><span><i style="background:color-mix(in srgb,var(--warn) 50%,transparent);border-radius:50%"></i>Mixto</span><span><i style="background:color-mix(in srgb,var(--bad) 50%,transparent);border-radius:50%"></i>Se habla mal</span><span>El tamaño del círculo es la cantidad de menciones; la corona marca a quien más se menciona en esa red.</span></div>`}
 function escSentBars(x,c){const rows=escRows(x,c);
   return `<div class="mk-sent">${rows.map(r=>{const t=r.l.length||1,p=r.l.filter(m=>m.c.sentimiento==="positivo").length,ng=r.l.filter(m=>m.c.sentimiento==="negativo").length,o=r.l.length-p-ng,s=escNsr(r.l);
     const seg=(v,col,l)=>v?`<i style="width:${v/t*100}%;background:${col}" ${tip(`<b>${esc(r.n)}</b>${v} ${l}`)}>${v/t>.12?Math.round(v/t*100)+"%":""}</i>`:"";
-    return `<div class="mk-sr"><span class="nm"><i class="dx-sw" style="background:${r.col}"></i><span>${esc(r.n)}</span></span><div class="bar">${seg(p,"var(--ok)","positivas")}${seg(o,"color-mix(in srgb,var(--muted) 70%,transparent)","neutrales o mixtas")}${seg(ng,"var(--bad)","negativas")}</div><b style="color:${sCol(s)}">${s==null?"—":(s>0?"+":"")+s}</b></div>`}).join("")}</div>
+    return `<div class="mk-sr"><span class="nm">${escLg(r,c,22)}<span>${esc(r.n)}</span></span><div class="bar">${seg(p,"var(--ok)","positivas")}${seg(o,"color-mix(in srgb,var(--muted) 70%,transparent)","neutrales o mixtas")}${seg(ng,"var(--bad)","negativas")}</div><b style="color:${sCol(s)}">${s==null?"—":(s>0?"+":"")+s}</b></div>`}).join("")}</div>
    <div class="mk-legs"><span><i style="background:var(--ok)"></i>Positivas</span><span><i style="background:color-mix(in srgb,var(--muted) 70%,transparent)"></i>Neutrales o mixtas</span><span><i style="background:var(--bad)"></i>Negativas</span><span>A la derecha, el sentimiento neto</span></div>`}
 function escVsTitle(x,c){const rows=escRows(x,c),me=rows[0],tot=rows.reduce((a,r)=>a+r.l.length,0),top=rows.slice().sort((a,b)=>b.l.length-a.l.length)[0];
+  if(!tot)return `En los últimos 30 días no salió nada nuevo de ${c.name} ni de su competencia en redes, prensa y sitios. Abajo, lo último que se encontró de cada una.`;
   const best=rows.map(r=>[r,escNsr(r.l)]).filter(z=>z[1]!=null).sort((a,b)=>b[1]-a[1])[0];
   return `${top.me?c.name+" es la marca más mencionada":top.n+" se menciona más que "+c.name} en redes y medios: ${tot?Math.round(me.l.length/tot*100):0} % de las menciones son tuyas${best?`; ${best[0].me?"y de ti se habla mejor que de nadie":"de quien mejor se habla es "+best[0].n}`:""}.`}
 const _oEsc=viewEscucha;
 viewEscucha=function(c){const h=_oEsc(c).replace(/(\d) %/g,"$1&nbsp;%");if(escGate(c,"Social listening","listen"))return h;const x=escCtx(c);if(!x||!x.riv.length)return h;
   const blk=`<article class="panel mk-fade"><div class="ph"><div class="t"><h2>Tú frente a tu competencia, red por red</h2><span class="s">${esc(escVsTitle(x,c))}</span></div><button class="btn sm ghost" data-act="view" data-v="escComp">Ver comparación</button></div>${escNetMatrix(x,c)}</article>`;
   const i=h.indexOf('<section class="dx-g2">');return i<0?h+blk:h.slice(0,i)+blk+h.slice(i)};
+/* logo real de cada marca (sin fondo); si no hay, sus iniciales */
+function escLg(r,c,s){s=s||24;if(r.me){const u=c.logoUrl||c.logoOnDark;return u?`<span class="cl-lg wide" style="height:${s}px;max-width:${s*3}px"><img src="${esc(u)}" alt="${esc(c.name)}" loading="lazy"${c.logoUrl?"":` style="filter:brightness(0)"`}></span>`:`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${esc(ini(c.name))}</span>`}
+  const L=(S.comps||[]),k=L.find(q=>q.id===r.id)||L.find(q=>{const a=normC(q.name||""),b=normC(r.n||"");return a&&b&&(a===b||a.startsWith(b+" ")||b.startsWith(a+" ")||normC(q.short||"")===b)});
+  return compLogo(k||{name:r.n,short:r.n},s)}
+/* sin menciones en 30 días: lo último que se encontró de cada marca, con su fecha */
+function escUltimas(x,c){const hoy=Date.parse((x.hasta||escDay(0))+"T12:00:00Z");
+  const rows=[{me:true,n:c.name,l:x.all.filter(m=>m.origen!=="propio")},...x.riv.map(r=>({id:r.id,n:r.nombre,l:(r.menciones||[]).map(escRivM).filter(Boolean),u:r.ultima}))];
+  return `<ul class="esc-ult">${rows.map(r=>{const m=r.l.slice().sort((a,z)=>String(z.fecha).localeCompare(String(a.fecha)))[0]||r.u;const d=m?Math.max(0,Math.round((hoy-Date.parse(m.fecha+"T12:00:00Z"))/864e5)):null;
+    return `<li class="${r.me?"me":""}"><span class="lg">${escLg(r,c,28)}</span><div><b>${esc(r.n)}${r.me?" <em>Tú</em>":""}</b>${m?`<span class="t">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(cut(m.titulo||m.medio||"Ver mención",90))}</a>`:esc(cut(m.titulo||"",90))}</span><span class="mt">${esc(m.medio||"")}${m.medio?" · ":""}${esc(dxDay(m.fecha,{day:"numeric",month:"short",year:"numeric"}))}</span>`:`<span class="mt">Todavía no encontramos menciones públicas.</span>`}</div><span class="ag">${m?(d===0?"hoy":`hace ${d} ${d===1?"día":"días"}`):"—"}</span></li>`}).join("")}</ul>`}
+document.head.insertAdjacentHTML("beforeend",`<style id="esc-ult-css">
+.esc-ult{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.esc-ult li{display:grid;grid-template-columns:96px 1fr auto;gap:16px;align-items:center;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.esc-ult li.me{background:color-mix(in srgb,var(--bc,var(--accent)) 10%,transparent)}
+.esc-ult .lg{display:flex;align-items:center}
+.esc-ult b{display:block;font-size:15px}.esc-ult em{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--bc,var(--accent)) 25%,transparent);margin-left:6px}
+.esc-ult .t{display:block;font-size:14px;margin-top:3px}.esc-ult .t a{color:var(--fg)}
+.esc-ult .mt{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.esc-ult .ag{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.mk-mx .nm .cl-lg,.mk-sr .nm .cl-lg{margin-right:8px}
+@media(max-width:600px){.esc-ult li{grid-template-columns:1fr;gap:6px}}
+</style>`);
+window.BL_COMP_LOGOS=Object.assign({},window.BL_COMP_LOGOS||{},{
+  "servirsa.com":"https://servirsa.com/wp-content/uploads/2026/07/Logotipo-Servir.png",
+  "owwny.com":"https://owwny-b2b-base-files.nyc3.digitaloceanspaces.com/websites/owwnyB2b/OwwnyPinkV2026.png",
+  "sinco.co":"https://20592539.fs1.hubspotusercontent-na1.net/hubfs/20592539/sinco-site/logo-sinco-erp-dark.webp",
+  "sperant.com":{src:"https://sperant.com/brand/sperant.png",tone:"white"},
+  "planok.com":"https://www.planok.com/hubfs/logo-corporativo-planok.png"});
 const _oEscComp=viewEscComp;
-viewEscComp=function(c){const h=_oEscComp(c).replace(/(\d) %/g,"$1&nbsp;%");if(escGate(c,"Competencia","comp"))return h;const x=escCtx(c);if(!x||!x.riv.length)return h;
-  const blk=`<article class="panel mk-fade"><div class="ph"><div class="t"><h2>En qué red se habla de cada marca</h2><span class="s">${esc(escVsTitle(x,c))} Redes, prensa y sitios, últimos 30 días.</span></div></div>${escNetMatrix(x,c)}</article>
+viewEscComp=function(c){if(escGate(c,"Competencia","comp"))return _oEscComp(c);const x=escCtx(c);if(!x||!x.riv.length)return _oEscComp(c);
+  if(!escRows(x,c).some(r=>r.l.length))return dxHero("Competencia","comp",`Sin conversación nueva sobre ${c.name} ni su competencia en 30 días`,"Revisamos prensa, sitios y redes de todas con las mismas fuentes. Que no suene significa que no hubo publicaciones nuevas; abajo está lo último que se encontró de cada una.",escActs(c))+escMsg(c)
+    +`<article class="panel esc-rep mk-fade" style="display:block"><div class="ph"><div class="t"><h2>Lo último de cada marca</h2><span class="s">La mención más reciente que se encontró y hace cuánto salió.</span></div></div>${escUltimas(x,c)}${escManoBox(c,x.riv)}</article>`;
+  const h=_oEscComp(c).replace(/(\d) %/g,"$1&nbsp;%");
+  const blk=`<article class="panel mk-fade"><div class="ph"><div class="t"><h2>En qué red se habla de cada marca</h2><span class="s">${esc(escVsTitle(x,c))} Redes, prensa y sitios, últimos 30 días.</span></div></div>${escNetMatrix(x,c)}<div class="esc-rep" style="display:block">${escManoBox(c,x.riv)}</div></article>
    <article class="panel"><div class="ph"><div class="t"><h2>El tono con que hablan de cada uno</h2><span class="s">El tono de las menciones de cada marca, últimos 30 días.</span></div></div>${escSentBars(x,c)}</article>`;
   const k=h.indexOf('<article class="panel"><div class="ph"><div class="t"><h2>Cómo se reparte');return k<0?h+blk:h.slice(0,k)+blk+h.slice(k)};
 
@@ -1254,18 +1285,23 @@ function escManoSub(c){if(!c||!S.db||S.escManoCid===c.id)return;S.escManoCid=c.i
   try{const id=c.id,u=S.db.collection(`clients/${id}/escmano`).onSnapshot(s=>{if(S.escManoCid!==id)return;S.escMano=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m&&m.fecha&&m.titulo);if(ESC_VIEWS.includes(S.view))render()},()=>{});
     unsubs.push(()=>{try{u()}catch(e){}if(S.escManoCid===id)S.escManoCid=null})}catch(e){S.escManoCid=null}}
 function escManoMen(c){const isos=[...new Set(ctryList(c).map(p=>GEO_ISO[normC(p)]).filter(Boolean))];
-  return (S.escMano||[]).map(m=>({id:"h"+m.id,mano:m.id,fecha:String(m.fecha).slice(0,10),titulo:m.titulo,texto:m.nota||"",url:m.url||"",medio:m.medio||"",paises:isos,origen:"organico",
+  return (S.escMano||[]).filter(m=>!m.de).map(m=>({id:"h"+m.id,mano:m.id,fecha:String(m.fecha).slice(0,10),titulo:m.titulo,texto:m.nota||"",url:m.url||"",medio:m.medio||"",paises:isos,origen:"organico",
     canal:m.tipo==="redes"?"linkedin":"prensa",formato:m.tipo==="redes"?"publicacion":"articulo",traza:"Registrada a mano",
     c:{sentimiento:m.tono||"positivo",riesgo:m.tono==="negativo"?"medio":"bajo",asunto:ESC_MANO_TIPO[m.tipo]||"Prensa o revista",emocion:"",resumen:m.nota||""}}))}
 const _oCtxMano=escCtx;
-escCtx=function(c){escManoSub(c);const man=escManoMen(c);if(!man.length)return _oCtxMano(c);
-  const keep=S.escucha,d0=keep&&Array.isArray(keep.menciones)?keep:{...(keep||{}),menciones:[]};
-  S.escucha={...d0,menciones:[...man,...d0.menciones].sort((a,z)=>String(z.fecha).localeCompare(String(a.fecha)))};
+/* las menciones de la competencia llegan del servidor con «sentimiento» suelto: se les da la misma forma que las de la marca */
+const escRivM=m=>m&&(m.c?m:{...m,canal:m.canal||"prensa",origen:"organico",c:{sentimiento:m.sentimiento||"neutral",riesgo:"bajo",asunto:"",resumen:""}});
+function escManoRiv(c,riv){const isos=[...new Set(ctryList(c).map(p=>GEO_ISO[normC(p)]).filter(Boolean))],man=(S.escMano||[]).filter(m=>m.de);
+  return riv.map(r=>{const mine=man.filter(m=>m.de===r.id).map(m=>({id:"h"+m.id,mano:m.id,fecha:String(m.fecha).slice(0,10),titulo:m.titulo,url:m.url||"",medio:m.medio||"",paises:isos,canal:m.tipo==="redes"?"linkedin":"prensa",origen:"organico",traza:"Registrada a mano",c:{sentimiento:m.tono||"neutral",riesgo:"bajo",asunto:ESC_MANO_TIPO[m.tipo]||"",resumen:m.nota||""}}));
+    return {...r,menciones:[...mine,...(r.menciones||[]).map(escRivM).filter(Boolean)].sort((a,z)=>String(z.fecha).localeCompare(String(a.fecha)))}})}
+escCtx=function(c){escManoSub(c);const man=escManoMen(c);
+  const keep=S.escucha,d0=keep&&Array.isArray(keep.menciones)?keep:keep?{...keep,menciones:[]}:null;if(!d0)return _oCtxMano(c);
+  S.escucha={...d0,menciones:man.length?[...man,...d0.menciones].sort((a,z)=>String(z.fecha).localeCompare(String(a.fecha))):d0.menciones,competencia:escManoRiv(c,Array.isArray(d0.competencia)?d0.competencia:[])};
   try{return _oCtxMano(c)}finally{S.escucha=keep}};
-function escManoBox(c){const man=(S.escMano||[]).slice().sort((a,z)=>String(z.fecha).localeCompare(String(a.fecha)));const w=S.canWrite,open=S.escManoOpen===c.id;
+function escManoBox(c,riv){riv=riv||[];const man=(S.escMano||[]).filter(m=>riv.length||!m.de).slice().sort((a,z)=>String(z.fecha).localeCompare(String(a.fecha)));const w=S.canWrite,open=S.escManoOpen===c.id;
   if(!man.length&&!w)return "";const k=n=>`em-${n}-${c.id}`;
-  const li=man.slice(0,6).map(m=>`<li><span class="tp">${esc(ESC_MANO_TIPO[m.tipo]||"Prensa o revista")}</span><div><div class="tt">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titulo)}</a>`:esc(m.titulo)}</div><div class="mt">${esc(m.medio||"")}${m.medio?" · ":""}${esc(dxDay(String(m.fecha).slice(0,10),{day:"numeric",month:"short",year:"numeric"}))}${m.nota?` · ${esc(String(m.nota).slice(0,120))}`:""}</div></div>${w?`<button class="btn sm ghost" data-act="escManoDel" data-v="${esc(m.id)}" aria-label="Quitar ${esc(m.titulo)}">Quitar</button>`:"<span></span>"}</li>`).join("");
-  const form=open?`<form data-form="escMano"><div class="field"><label for="${k("tipo")}">Qué fue</label><select id="${k("tipo")}" data-draft="${k("tipo")}">${Object.entries(ESC_MANO_TIPO).map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></div>
+  const li=man.slice(0,6).map(m=>`<li><span class="tp">${m.de?esc(m.deNombre||"Competencia")+" · ":""}${esc(ESC_MANO_TIPO[m.tipo]||"Prensa o revista")}</span><div><div class="tt">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.titulo)}</a>`:esc(m.titulo)}</div><div class="mt">${esc(m.medio||"")}${m.medio?" · ":""}${esc(dxDay(String(m.fecha).slice(0,10),{day:"numeric",month:"short",year:"numeric"}))}${m.nota?` · ${esc(String(m.nota).slice(0,120))}`:""}</div></div>${w?`<button class="btn sm ghost" data-act="escManoDel" data-v="${esc(m.id)}" aria-label="Quitar ${esc(m.titulo)}">Quitar</button>`:"<span></span>"}</li>`).join("");
+  const form=open?`<form data-form="escMano">${riv.length?`<div class="field"><label for="${k("de")}">De quién</label><select id="${k("de")}" data-draft="${k("de")}"><option value="">${esc(c.name)}</option>${riv.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)}</option>`).join("")}</select></div>`:""}<div class="field"><label for="${k("tipo")}">Qué fue</label><select id="${k("tipo")}" data-draft="${k("tipo")}">${Object.entries(ESC_MANO_TIPO).map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select></div>
     <div class="field"><label for="${k("medio")}">Medio, premio o evento</label><input id="${k("medio")}" data-draft="${k("medio")}" placeholder="Forbes Centroamérica" required></div>
     <div class="field"><label for="${k("fecha")}">Fecha</label><input type="date" id="${k("fecha")}" data-draft="${k("fecha")}" required></div>
     <div class="field"><label for="${k("tono")}">Tono</label><select id="${k("tono")}" data-draft="${k("tono")}"><option value="positivo">Positivo</option><option value="neutral">Neutral</option><option value="negativo">Negativo</option></select></div>
@@ -1277,8 +1313,9 @@ function escManoBox(c){const man=(S.escMano||[]).slice().sort((a,z)=>String(z.fe
 A.escManoOpen=()=>{const c=client();if(!c)return;S.escManoOpen=S.escManoOpen===c.id?null:c.id;render()};
 A.escManoDel=async b=>{const c=client();if(!c||!b.dataset.v)return;if(!confirm("¿Quitar esta mención registrada a mano?"))return;await write(()=>S.db.doc(`clients/${c.id}/escmano/${b.dataset.v}`).delete(),"Mención quitada")};
 F.escMano=async()=>{const c=client();if(!c)return;const k=n=>`em-${n}-${c.id}`,g=n=>String(S.drafts[k(n)]??"").trim();
-  const v={tipo:g("tipo")||"prensa",medio:g("medio"),fecha:g("fecha"),tono:g("tono")||"positivo",titulo:g("titulo"),url:g("url"),nota:g("nota")};
+  const de=g("de"),rv=de?((S.escucha&&S.escucha.competencia)||[]).find(r=>r.id===de):null;
+  const v={...(rv?{de:rv.id,deNombre:rv.nombre}:{}),tipo:g("tipo")||"prensa",medio:g("medio"),fecha:g("fecha"),tono:g("tono")||"positivo",titulo:g("titulo"),url:g("url"),nota:g("nota")};
   if(!v.medio||!v.titulo||!/^\d{4}-\d{2}-\d{2}$/.test(v.fecha)){toast("Falta el medio, el título o la fecha.");return}
   if(v.url&&!/^https?:\/\/\S+$/.test(v.url)){toast("El enlace debe empezar con https://");return}
   const ok=await write(()=>S.db.collection(`clients/${c.id}/escmano`).add({...v,createdAt:Date.now(),createdBy:myId()}),"Mención guardada");
-  if(ok){["tipo","medio","fecha","tono","titulo","url","nota"].forEach(n=>delete S.drafts[k(n)]);S.escManoOpen=null;render()}};
+  if(ok){["de","tipo","medio","fecha","tono","titulo","url","nota"].forEach(n=>delete S.drafts[k(n)]);S.escManoOpen=null;render()}};
