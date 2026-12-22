@@ -2180,9 +2180,9 @@ function lupaLoader(c,cap,o){o=o||{};const q=[c.name];
   const dec=o.dec||["Artículos","Reseñas","Foros","Comentarios","Noticias","Opiniones","Menciones","Videos","Podcasts","Hilos"];
   return `<div class="bl-lupa" role="img" aria-label="${esc(cap)}" data-q="${esc(JSON.stringify(q))}" data-src="${esc(JSON.stringify(src))}" data-dec="${esc(JSON.stringify(dec))}" data-verb="${esc(o.verb||"Revisando")}"><p class="bl-lupa-q" aria-hidden="true"></p><p class="bl-lupa-now" aria-hidden="true"></p><div class="bl-lupa-base"></div><div class="bl-lupa-zoom"></div><div class="bl-lupa-lens"><i></i></div></div><p class="bl-lupa-cap" role="status"><span class="spin"></span>${esc(cap)}</p>`}
 /* lupa como ventana de carga (como la que salía antes): al abrir Social listening y al tocar «Buscar ahora» */
-function blLupaOv(c,title,ms){if(!c||document.querySelector(".bl-lupa-ov"))return;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function blLupaOv(c,title,ms,o){o=o||{};if(!c||document.querySelector(".bl-lupa-ov"))return;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ov=document.createElement("div");ov.className="bl-lupa-ov";ov.setAttribute("role","status");
-  ov.innerHTML=`<div class="bl-lupa-card">${lupaLoader(c,title).replace(/<p class="bl-lupa-cap"[\s\S]*$/,"")}<p class="bl-lupa-t">${esc(title)}</p><p class="bl-lupa-s">En prensa, sitios, redes y en sus propias cuentas, junto a su competencia</p><div class="bl-lupa-bar"><i></i></div></div>`;
+  ov.innerHTML=`<div class="bl-lupa-card">${lupaLoader(c,title,o).replace(/<p class="bl-lupa-cap"[\s\S]*$/,"")}<p class="bl-lupa-t">${esc(title)}</p><p class="bl-lupa-s">${esc(o.sub||"En prensa, sitios, redes y en sus propias cuentas, junto a su competencia")}</p><div class="bl-lupa-bar"><i></i></div></div>`;
   document.body.appendChild(ov);const el=ov.querySelector(".bl-lupa"),bar=ov.querySelector(".bl-lupa-bar i"),t0=performance.now();
   requestAnimationFrame(()=>lupaMount(el));
   const tick=now=>{if(!ov.isConnected)return;const p=Math.min(1,(now-t0)/ms);bar.style.width=(p*100)+"%";if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
