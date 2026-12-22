@@ -11,7 +11,7 @@ const ORDER=[
   ["brandg","Marca","brand",[["book","Brand book"],["compass","Brújula de marca"],["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["prodstory","Historias por producto"],["web","Página web"]]],
   ["mkt","Plan y estrategia","plan",[["plan","Plan 2027"],["mes","Plan del mes"],["strategy","Estrategia del trimestre"],["audience","Audiencia"]]],
   ["market","Mercado","trends",[["comp","Competencia"],["mystery","Mystery Shopper"],["trends:sector","Tendencias"],["escucha","Social listening"],["geo","Visibilidad en IA"],["innovation","Oportunidades de negocio"]]],
-  ["social","Contenido","posts",[["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["people","Perfiles de LinkedIn"],["email","Email marketing"]]],
+  ["social","Contenido","posts",[["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["subir","Subir post"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["people","Perfiles de LinkedIn"],["email","Email marketing"]]],
   ["res","Resultados","track",[["redes","Métricas por red"],["organic","Resultados en redes"]]],
   ["sales","Pauta y ventas","pipe",[["pauta","Estrategia de pauta"],["ads","Resultados de pauta"],["pipe","Pipeline de ventas"],["funnel","Embudo de ventas"],["track","Indicadores"]]],
   ["ads","Gremios y actividades","people",[["events","Gremios y eventos"],["campaigns","Actividades"],["mc","Masterclass"]]],
