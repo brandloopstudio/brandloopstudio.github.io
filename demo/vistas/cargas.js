@@ -132,6 +132,8 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 .my-sc .grain{z-index:2}.my-dust{z-index:2}
 .my3d{position:absolute;inset:0;z-index:1}.my3d-c{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85)) drop-shadow(0 0 16px rgba(255,255,255,.45))}
 .my-sc.on3d .my-man{display:none}
+/* Lu, 22 dic 3:38 PM: salía primero la cabeza dibujada chiquita y luego el busto grande; ahora solo sale el busto (la silueta dibujada queda de respaldo si no hay 3D) */
+.my-sc.wait3d:not(.on3d) .my-man{opacity:0}.my-sc .my-man{transition:opacity .25s ease}.my3d{opacity:0;transition:opacity .35s ease}.my-sc.on3d .my3d{opacity:1}
 .my-man{position:absolute;left:54%;bottom:-2%;width:min(34%,300px);transform:translateX(-50%);transform-style:preserve-3d}
 .my-man .body{display:block;width:100%;height:auto;filter:drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 14px rgba(255,255,255,.35))}
 .my-head{position:absolute;left:50%;bottom:91%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d}
@@ -223,7 +225,7 @@ button.my-tr{cursor:pointer;transition:background .18s ease}button.my-tr:hover{b
 @media (prefers-reduced-motion:reduce){.my-sc *{animation:none!important}}`;document.head.appendChild(st)}
 /* la escena: cuerpo fijo + cabeza que gira en 3D con el signo encendido en la cara */
 function myScene(cls){const D=[[16,62,0],[24,30,3.1],[72,24,5.6],[80,58,1.8],[38,74,7.4],[62,82,4.2],[88,38,8.8]];
-  return `<div class="my-sc ${cls||""}" aria-hidden="true"><div class="fog"></div><div class="rays"></div>
+  return `<div class="my-sc wait3d ${cls||""}" aria-hidden="true"><div class="fog"></div><div class="rays"></div>
   ${D.map(p=>`<i class="my-dust" style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${p[2]}s"></i>`).join("")}
   <div class="my-man"><svg class="body" viewBox="0 0 300 220"><defs><linearGradient id="myB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262626"/><stop offset=".55" stop-color="#0e0e0e"/><stop offset="1" stop-color="#050505"/></linearGradient></defs>
    <path d="M122 0c0 14-3 26-10 34C70 42 30 60 16 98 8 120 4 160 2 220h296c-2-60-6-100-14-122-14-38-54-56-96-64-7-8-10-20-10-34z" fill="url(#myB)" stroke="rgba(255,255,255,.6)" stroke-width="1"/></svg>
@@ -236,10 +238,11 @@ const MY3URL=new URL("mystery3d.js?v=20261222quieta",(document.currentScript&&do
 let MY3=null,MYP=null,MYPok=false;
 function myMount(){const ph=document.querySelector(".my-sc:not(.myl-sc) .my3d:not([data-on])");
   /* la escena de la página usa un solo busto que se reutiliza entre renders (no se crea uno nuevo cada vez) */
-  if(ph){if(!MYP){MYP=document.createElement("div");MYP.className="my3d";(MY3=MY3||import(MY3URL)).then(m=>m.mount(MYP)).then(stop=>{MYPok=!!stop;if(MYPok)MYP.closest(".my-sc")?.classList.add("on3d")}).catch(()=>{MY3=null})}
-    ph.replaceWith(MYP);if(MYPok)MYP.closest(".my-sc")?.classList.add("on3d")}}
-function myMountLoader(el){const h=el.querySelector(".my3d");if(!h)return null;let stop=null,dead=false;
-  (MY3=MY3||import(MY3URL)).then(m=>m.mount(h)).then(s=>{stop=s;if(dead&&s)s();else if(s)el.querySelector(".my-sc")?.classList.add("on3d")}).catch(()=>{});
+  if(ph){const sc=ph.closest(".my-sc"),fb=()=>{const x=MYP&&MYP.closest(".my-sc");if(x&&!x.classList.contains("on3d"))x.classList.remove("wait3d")};
+    if(!MYP){MYP=document.createElement("div");MYP.className="my3d";(MY3=MY3||import(MY3URL)).then(m=>m.mount(MYP)).then(stop=>{MYPok=!!stop;if(MYPok)MYP.closest(".my-sc")?.classList.add("on3d");else fb()}).catch(()=>{MY3=null;fb()})}
+    ph.replaceWith(MYP);if(MYPok)sc?.classList.add("on3d");else setTimeout(fb,1800)}}
+function myMountLoader(el){const h=el.querySelector(".my3d");if(!h)return null;let stop=null,dead=false;const sc=el.querySelector(".my-sc");const fb=()=>{if(sc&&!sc.classList.contains("on3d"))sc.classList.remove("wait3d")};setTimeout(fb,1800);
+  (MY3=MY3||import(MY3URL)).then(m=>m.mount(h)).then(s=>{stop=s;if(dead&&s)s();else if(s)sc?.classList.add("on3d");else fb()}).catch(fb);
   return ()=>{dead=true;if(stop)stop()}}
 function myLoader(c){if(document.hidden)return;myCSS();const el=document.createElement("div");el.className="myl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
   el.innerHTML=myScene()+`<p class="tx">Entrando como cliente<b>Mystery Shopper${c&&c.name?" · "+E(c.name):""}</b></p>`;
@@ -266,7 +269,7 @@ const myLogo=(x,s)=>typeof window.BL_compLogo==="function"?window.BL_compLogo({i
 const MYY={si:["✓","var(--ok,#1f9d55)"],parcial:["~","var(--warn,#d97706)"],no:["✕","var(--bad,#dc2626)"]};
 const myMark=(v,t)=>{const o=MYY[v]||MYY.no;return `<span class="my-yn" style="--ic:${o[1]}"><i aria-hidden="true">${o[0]}</i>${E(t)}</span>`};
 const myA=(u,t)=>u?` <a href="${E(u)}" target="_blank" rel="noopener">${t||"Ver"}</a>`:"";
-function myWait(c,t,s){return `<div class="my">${runBar(c)}<section class="my-sc my-wait">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><span class="my-k">Mystery Shopper</span><b>${t}</b><span>${s}</span></div></section></div>`}
+function myWait(c,t,s){return `<div class="my">${runBar(c)}<section class="my-sc wait3d my-wait">${myScene().replace(/^<div class="my-sc [^"]*"[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><span class="my-k">Mystery Shopper</span><b>${t}</b><span>${s}</span></div></section></div>`}
 function viewMystery(c){myCSS();myLoad();setTimeout(myMount,0);const d=MY.cid===c.id?MY.doc:undefined;
   if(d===undefined)return myWait(c,"Entrando como cliente…",`Leyendo la última revisión de la competencia de ${E(c.name)}.`);
   const TO={alta:0,media:1,vigilar:2,baja:3};const K=d&&d.v===2?[...(d.comps||[])].sort((a,b)=>(TO[a.threat]??9)-(TO[b.threat]??9)||(b.score||0)-(a.score||0)):[];
@@ -274,8 +277,8 @@ function viewMystery(c){myCSS();myLoad();setTimeout(myMount,0);const d=MY.cid===
   const on=K.find(x=>x.id===S.myK)||K[0],n=K.length;
   const cnt=f=>K.filter(f).length;
   const avg=Math.round(K.reduce((a,x)=>a+(x.score||0),0)/n);const best=[...K].sort((a,b)=>(b.score||0)-(a.score||0))[0];
-  const hero=`<section class="my-sc my-hero" aria-hidden="true">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}</section>
-   <section class="my-sum">${ring(avg)}<div><span class="my-k">Mystery Shopper · revisión del ${E(fmtD(d.date))}</span><h1>Entramos como cliente a ${n} ${n===1?"competidor":"competidores"} de ${E(c.name)}</h1>
+  /* Lu, 22 dic 2:46 PM: la escena del busto va solo en la carga al entrar; la página empieza con el resumen */
+  const hero=`<section class="my-sum">${ring(avg)}<div><span class="my-k">Mystery Shopper · revisión del ${E(fmtD(d.date))}</span><h1>Entramos como cliente a ${n} ${n===1?"competidor":"competidores"} de ${E(c.name)}</h1>
     <div class="my-st"><div><span>Muestran precios</span><b>${cnt(x=>x.price&&x.price.shown==="si")} de ${n}</b></div><div><span>Ofrecen demo</span><b>${cnt(x=>x.demo&&x.demo.has==="si")} de ${n}</b></div><div><span>Mejor experiencia</span><b>${E(best.name)}</b></div><div><span>Próxima revisión</span><b>${E(nextRun())}</b></div></div></div></section>`;
   /* cuadro: lo que encuentra un cliente en cada uno, de un vistazo */
   const tbl=`<section class="my-sec"><div class="my-sh"><h2>Lo que encuentra un cliente en cada uno</h2><p>Toca un competidor para ver su revisión completa.</p></div>
