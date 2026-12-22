@@ -782,6 +782,8 @@ BLP.wrap=(view,fn)=>function(c){return BLP.run(c,view,fn)};
 A.bpSel=b=>{const c=client();if(!c)return;const v=b.dataset.v;S.bpSel=S.bpSel||{};S.bpSel[c.id]=v;try{localStorage.setItem("bl-bp-"+c.id,v)}catch(e){}
   S.plG=null;S.plM=null;S.plQ=null;S.stOpen=null;S.fnSel=null;S.stratArea=null;S.auSel=null;S.auObj=null;S.spSel=null;S.vtFlt=null;render()};
 })();
+/* para planclaro.js: las piezas que comparte con esta vista */
+window.PLX={p27Load,p27Derive,p27Calc,qElapsed,stState,boot,DEF_MEASURES,wrap:(v,fn)=>BLP.wrap(v,fn)};
 viewPlan27=BLP.wrap("plan",viewPlan27);
 viewStrategy=BLP.wrap("strategy",viewStrategy);
 viewAudience=BLP.wrap("audience",viewAudience);
