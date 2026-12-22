@@ -3111,6 +3111,7 @@ function ofContext(id){
 /* el turno de madrugada lee de aquí quién es cada agente y qué reglas tiene */
 async function ofRoster(list){try{if(!ofAdm()||!Array.isArray(list)||!list.length)return;const r=S.rawdb.doc("config/office_agents");const cur=await r.get();if(cur.exists&&JSON.stringify(cur.data().agents)===JSON.stringify(list))return;await r.set({agents:list,ua:Date.now()})}catch(e){}}
 
+window.blOfficeOpen=()=>openOffice();
 window.BLOffice={attach(win){try{if(!OF.frame||win!==OF.frame.contentWindow||!OF.cid||OF.cid!==S.cid||S.gate)return null;const c=client();if(!officeOn(c))return null;return ofHost(OF.cid)}catch(e){return null}}};
 function openOffice(){
   const c=client();if(!c||!officeOn(c)||S.gate)return;closeOffice(true);
