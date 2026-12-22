@@ -313,12 +313,12 @@ function eyeGrain(w,h,seed){const cv=document.createElement("canvas");cv.width=w
     const dx=(i-cx)/(w*.62),dy=(j-h*.5)/(h*.9),v=Math.min(1,Math.sqrt(dx*dx+dy*dy));
     let r=43-18*v,g=95-38*v,b=208-70*v;const n=(rnd()-.5)*34;r+=n*.6;g+=n*.7;b+=n;
     /* luz con grano que sube desde abajo hasta el ojo */
-    const lx=(i-cx)/(w*.36),ly=(j-cy)/(h*.78),L=Math.max(0,1-Math.sqrt(lx*lx+ly*ly));const p=Math.pow(L,1.35);
+    const lx=(i-cx)/(w*.34),ly=(j-cy)/(h*.7),L=Math.max(0,1-Math.sqrt(lx*lx+ly*ly));const p=Math.pow(L,1.35);
     if(rnd()<p*.92){const t=.55+rnd()*.45;r+= (255-r)*t;g+=(255-g)*t;b+=(255-b)*t}
     D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=255}
   x.putImageData(d,0,0);return cv}
 function eyeSvg(){const bars=[[18,30],[27,22],[36,28],[62,18],[71,30],[80,24],[118,26],[127,16],[158,30],[167,22],[205,20],[214,30],[223,18],[262,28],[271,20],[312,24],[321,32],[330,18]];
-  const B=bars.map(([g,l])=>`<rect x="-3.2" y="${-38-l}" width="6.4" height="${l}" rx="1.2" transform="rotate(${g})"/>`).join("");
+  const B=bars.map(([g,l])=>`<rect x="-2.2" y="${-37-l-4}" width="4.4" height="${l+4}" rx="1" transform="rotate(${g})"/>`).join("");
   return `<svg class="ey-svg" viewBox="-230 -140 460 280" aria-hidden="true">
    <defs>
     <clipPath id="eyA"><path class="ey-lidp" d="M-210 0 C-120 -128 120 -128 210 0 C120 128 -120 128 -210 0Z"/></clipPath>
@@ -350,7 +350,7 @@ function eyeOverlay(o){o=o||{};const rm=EYE_RM();const ms=o.ms||(rm?650:1700);
   cv.width=W;cv.height=H;const cx=cv.getContext("2d");cx.drawImage(fr[0],0,0);
   const t0=performance.now();let raf,fi=0,lastF=0;const sub=ov.querySelector(".ey-s"),bar=ov.querySelector(".ey-bar i"),iris=ov.querySelector(".ey-iris"),bars=ov.querySelector(".ey-bars"),pu=ov.querySelector(".ey-pu"),lid=ov.querySelector(".ey-lid");let k=0;
   const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
-  const loop=now=>{if(!ov.isConnected)return;const e=now-t0;
+  const loop=now=>{if(!ov.isConnected)return;const e=Math.max(0,now-t0);
     if(!rm){if(now-lastF>90&&fr.length>1){fi=(fi+1)%fr.length;cx.drawImage(fr[fi],0,0);lastF=now}
       const open=ease((e-160)/520);const blink=(e>ms*.58&&e<ms*.58+220)?1-Math.sin((e-ms*.58)/220*Math.PI)*.92:1;
       lid.setAttribute("transform",`scale(1 ${Math.max(.03,open*blink).toFixed(3)})`);
