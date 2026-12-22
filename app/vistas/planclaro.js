@@ -16,6 +16,7 @@ const cap=s=>String(s||"").charAt(0).toUpperCase()+String(s||"").slice(1);
 const fmtN=n=>Math.round(Number(n)||0).toLocaleString("en-US");
 const fm=(n,cur)=>(cur==="USD"?"$":"Q ")+fmtN(n);
 const fmk=(n,cur)=>{const a=Math.abs(n),p=cur==="USD"?"$":"Q ";return a>=1e6?p+(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":a>=1e4?p+Math.round(n/1e3)+"k":a>=1e3?p+(n/1e3).toFixed(1).replace(/\.0$/,"")+"k":p+fmtN(n)};
+const fs=(v,u)=>v==null||v===""?"":(u==="$"||u==="Q")&&Math.abs(v)>=1e4?(u==="$"?"$":"Q ")+(Math.abs(v)>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,"")+"M":Math.round(v/1e3)+"k"):fu(v,u);
 const fu=(v,u)=>u==="$"?"$"+fmtN(v):u==="Q"?"Q "+fmtN(v):u==="%"?fmtN(v)+" %":fmtN(v);
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\(ejemplo\)/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 const andJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
@@ -186,7 +187,7 @@ function css(){
 .pv-chips{display:flex;flex-wrap:wrap;gap:8px}
 .pv-chips span{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.06);font-size:13.5px;color:#d8dce3}
 /* ---------- ficha lateral ---------- */
-.pv-dr{position:fixed;inset:0;z-index:120;display:flex;justify-content:flex-end;background:rgba(5,6,9,.55);backdrop-filter:blur(3px);animation:pvfade 200ms ease both}
+.pv-dr{position:fixed;inset:0;z-index:10050;display:flex;justify-content:flex-end;background:rgba(5,6,9,.55);backdrop-filter:blur(3px);animation:pvfade 200ms ease both}
 @keyframes pvfade{from{opacity:0}to{opacity:1}}
 @keyframes pvin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
 .pv-dr .pn{position:relative;width:min(480px,100%);height:100%;overflow-y:auto;padding:26px 24px 30px;background:#0b0d12;color:#eef0f4;border-left:1px solid rgba(255,255,255,.08);box-shadow:-30px 0 80px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:18px;animation:pvin 320ms cubic-bezier(.23,1,.32,1) both}
@@ -299,14 +300,14 @@ function plan27(c){
       tiles:[g0?[g0.label,esc(fu(L(g0.plan)[q]??g0.target,g0.unit)),"meta al cierre de "+MES[q*3+2]]:["Meses",MESC[q*3]+"–"+MESC[q*3+2],""],["Inversión del trimestre",K.qt[q]?esc(fmk(K.qt[q],cur)):"—",K.qt[q]?Math.round(K.qt[q]/(K.total||1)*100)+" % del año":""],["Acciones",String(list.length),"en "+MES[q*3]+", "+MES[q*3+1]+" y "+MES[q*3+2]],["Eventos y premios",String(ev.length),ev.length?ev.map(e=>MESC[e.m]).join(", "):"ninguno este trimestre"]],imp:I1};
   }
   /* tarjetas */
-  const C=list.map((i,k)=>{const ev=isEv(i)||i.type==="gremial"?evMatch(i.title):null;const d=ev&&/^\d{4}-\d{2}-\d{2}/.test(ev.date||"")?new Date(ev.date+"T12:00:00"):null;
-    return {id:"y"+items.indexOf(i),kind:i.type,title:i.title,line:i.mode||"",d1:d?String(d.getDate()):MESC[i.m],d2:d?MESC[d.getMonth()]:"",foot:+i.cost?`<b>${esc(fm(+i.cost,cur))}</b>`:"",ev,i}});
+  const C=list.map((i,k)=>{const ev=isEv(i)||i.type==="gremial"?evMatch(i.title):null;
+    return {id:"y"+items.indexOf(i),kind:i.type,title:i.title,line:i.mode||"",d1:MESC[i.m],d2:"",foot:+i.cost?`<b>${esc(fm(+i.cost,cur))}</b>`:"",ev,i}});
   const qLabel=sel===0?"en "+yr:"en T"+(q+1);
   const cardsH=cards("Qué se hace "+qLabel,"Cada tarjeta es una acción del plan. Tócala para ver qué es, cuándo y dónde es, cuánto cuesta y por qué la hacemos.",C,"No hay acciones planeadas en este trimestre.");
   /* metas */
   const goalsH=G.length?`<section class="pv-g"><h3>Las metas del año</h3><p class="lead">Dónde estamos hoy, la meta de cada trimestre y la de diciembre.</p><div class="pv-goals">${G.map((g,k)=>{const span=(g.target-g.base)||1,pt=q>=0?L(g.plan)[q]:g.target,pr=clamp(((pt??g.target)-g.base)/span*100);
      return `<button class="pv-gl pv-a" style="animation-delay:${k*50}ms" data-act="pvOpen" data-v="g${k}"><span class="l">${esc(g.label)}</span><span class="nb"><b>${esc(fu(q>=0?(pt??g.target):g.target,g.unit))}</b><span>${q>=0?"meta de T"+(q+1):"meta a diciembre"} · hoy ${esc(fu(g.base,g.unit))}</span></span>
-      <div class="pv-steps">${[0,1,2,3].map(j=>`<span class="${j===q?"on":""}">T${j+1}<b>${esc(fu(L(g.plan)[j]??"",g.unit))}</b></span>`).join("")}</div>
+      <div class="pv-steps">${[0,1,2,3].map(j=>`<span class="${j===q?"on":""}">T${j+1}<b>${esc(fs(L(g.plan)[j],g.unit))}</b></span>`).join("")}</div>
       ${!fut&&g.st&&g.pj!=null?`<span class="stt" style="--sc:${g.st[1]}"><i></i>${esc(g.st[0])}</span>`:""}</button>`}).join("")}</div></section>`:"";
   /* lo demás, plegado */
   const rowsB=K.rows.map(r=>({l:r.l,v:q>=0?r.m.slice(q*3,q*3+3).reduce((a,b)=>a+b,0):r.t,c:{pauta:"#6aa8ff",eventos:"#ff8a3d",contenido:"#b78bff",gremiales:"#4fd1c5",herramientas:"#8d94a1",reserva:"#5b6170"}[r.k]})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v);
@@ -331,7 +332,7 @@ function plan27(c){
         ["target","Cómo se mide",esc(i.kpi||"")],
         ["coin","Cuánto cuesta",+i.cost?esc(fm(+i.cost,cur))+(price&&!/^q\s?[\d,]+$/i.test(price)?` <span style="color:#a9afba">(${esc(price)}${e.priceWhat?" · "+esc(e.priceWhat):""})</span>`:""):esc(price)],
         ["layers","Parte del plan",esc("T"+(qi+1)+" · "+qName(qi))]],
-        acts:`${e&&e.url&&/^https:\/\//.test(e.url)?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${I("ext",16)} Página del evento</a>`:""}${e?`<button class="pri" data-act="view" data-v="events">Ver en Gremios y eventos</button>`:""}`}}}
+        acts:`${e&&e.url&&/^https:\/\//.test(e.url)?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${I("ext",16)} Página del evento</a>`:""}${e?`<button class="pri" data-act="view" data-v="events">Ver en Gremios y actividades</button>`:""}`}}}
   if(dv&&/^g\d+$/.test(dv)){const g=G[+dv.slice(1)];if(g)dr={kind:"plan",kl:"Meta del año",col:"#ff7a1a",title:g.label,sub:`De ${fu(g.base,g.unit)} hoy a ${fu(g.target,g.unit)} en diciembre.`,rows:[
      ["flag","Meta por trimestre",L(g.plan).map((v,j)=>`T${j+1}: <b>${esc(fu(v,g.unit))}</b>`).join(" · ")],
      ["chart","Al ritmo de hoy",!fut&&g.pj!=null?esc(fu(g.pj,g.unit))+" en diciembre · "+esc(g.st[0]):fut?"Se calcula desde enero, con los datos reales de cada mes.":""],
@@ -361,7 +362,7 @@ function strategy(c){
   const periods=[{ch:(/T\d/.exec(Q.label)||["T"])[0],t:"Todo el trimestre",s:rows.length+" objetivos"+(AN.length?" · "+AN.length+" campañas":"")},...M.map((m,j)=>({ch:cap(m),t:cap(mFull(j)),s:rows.reduce((a,r)=>a+L((r.months||{})[m]).length,0)+" acciones",now:!T.future&&j===T.cm?"Ahora":""}))];
   if(S.pvS==null||S.pvS>M.length)S.pvS=!T.future&&T.cm>=0?T.cm+1:0;const sel=S.pvS,j=sel-1;
   const stt=T.future?[`Empieza en ${T.starts} ${T.starts===1?"día":"días"}`,"#f5c542"]:j<0||j===T.cm?["En curso","#3ddc84"]:j<T.cm?["Ya pasó","#8d94a1"]:["Todavía no empieza","#f5c542"];
-  const fq=finOf(),kq=finCalc(fq),qt=kq.budget?kq.budget*3:0;
+  const fq=finOf(),kq=finCalc(fq),qt=kq.budget>=100?kq.budget*3:0;
   let sum;
   if(sel===0){
     const I1=[];if(st.positioning)I1.push(["star",`<b>Posicionamiento:</b> ${esc(st.positioning)}`]);
@@ -387,7 +388,7 @@ function strategy(c){
   let C;
   if(sel===0){C=AN.map((a,k)=>({id:"a"+k,kind:String(a.kind||"").toLowerCase(),kl:KN[String(a.kind).toLowerCase()]||"Campaña",title:a.title,line:a.what||"",d1:M.filter((_,x)=>L(a.months)[x]).map(cap).join(" · ")||"",foot:a.moves?"Mueve: "+esc(a.moves):""}));
     if(!C.length)C=rows.map(r=>({id:"o"+r._i,kind:"accion",kl:r.A[1],col:r.A[2],title:r.title,line:r.objective||"",foot:`Meta: <b>${esc(r.target||"—")}</b>`}))}
-  else{const m=mKey(j);C=rows.flatMap(r=>L((r.months||{})[m]).map((a,k)=>({id:"m"+r._i+"-"+k,kind:"accion",kl:r.A[1],col:r.A[2],title:a,line:"Para: "+r.title,d1:cap(m)})))}
+  else{const m=mKey(j);C=rows.flatMap(r=>L((r.months||{})[m]).map((a,k)=>({id:"m"+r._i+"-"+k,kind:"accion",kl:r.A[1],col:r.A[2],title:a,line:"Para: "+r.title})))}
   const cardsH=cards(sel===0?(AN.length?"Las campañas del trimestre":"Los objetivos del trimestre"):"Qué se hace en "+mFull(j),sel===0?"Lo grande que sostiene el trimestre. Toca una para ver qué es, en qué meses corre y qué objetivo mueve.":"Cada tarjeta es una acción del mes y el objetivo al que ayuda. Tócala para ver el detalle.",C,"No hay acciones para este mes.");
   /* objetivos */
   const objH=rows.length?`<section class="pv-g"><h3>Objetivos de ${esc(Q.label)}</h3><p class="lead">${T.future?"Cada objetivo con su número de hoy y su meta al cierre del trimestre.":"La raya blanca marca dónde deberíamos ir hoy. Si la barra no la alcanza, ese objetivo necesita atención."}</p><div class="pv-goals">${rows.map((r,k)=>`<button class="pv-gl pv-a" style="animation-delay:${k*40}ms" data-act="pvOpen" data-v="o${r._i}"><span class="l" style="color:${r.A[2]}">${esc(r.A[1])}</span><span style="font:600 16px/1.3 var(--display);color:#fff">${esc(r.title)}</span>
@@ -432,11 +433,11 @@ function monthPlan(c){
   css();
   const p=S.plan||null,o=L(p?.objectives);const now=new Date(),cur=monthKey(now);const [yy,mm]=S.month.split("-").map(Number);const dim=new Date(yy,mm,0).getDate();
   const tPct=S.month<cur?100:S.month>cur?0:Math.round(now.getDate()/dim*100);const ml=monthLabel(S.month),mn=ml.split(" ")[0].toLowerCase();
-  const f=finOf(),k=finCalc(f);const canAI=S.sample&&!S.sampleOff&&S.canWrite;
+  const f=finOf(),k0=finCalc(f),k={...k0,budget:k0.budget>=100?k0.budget:0};const canAI=S.sample&&!S.sampleOff&&S.canWrite;
   const right=`<div class="row"><button class="btn accent" data-act="genPlan" ${canAI&&!S.planRun.running?"":"disabled"}>${ic("spark")} ${o.length?"Rehacer plan con IA":"Crear plan con IA"}</button><button class="btn round" data-act="month" data-n="-1" aria-label="Mes anterior">${ic("left")}</button><button class="btn round" data-act="month" data-n="1" aria-label="Mes siguiente">${ic("right")}</button></div>`;
   const top=head("Plan del mes",`${esc(c.name)} · ${esc(ml)}. Qué se hace este mes, semana por semana, y para qué. Elige el mes completo o una semana.`,right)+
     `${S.planRun.running?`<div class="thinkrow thinking">${loopSvg()} Armando el plan con tendencias, competencia, audiencia y números…</div>`:""}${S.planRun.error?errLine(S.planRun.error):""}`;
-  const old=typeof pmOld==="function"?pmOld(p):"";
+  const old=p&&o.length&&!L(p.ops).length&&!L(p.calendar).length&&S.canWrite?`<div class="pv-note">${I("flag")}<span>Este plan se armó antes de las 6 partes. Con «Rehacer plan con IA» se le suman la meta operativa, el calendario de activaciones, la pauta, lo que la marca tiene que dar, ventas y el corte de resultados.</span></div>`:"";
   if(!p||(!o.length&&!L(p.calendar).length&&!L(p.weeks).length))return top+`<div class="pv">${old}<div class="pv-empty">Todavía no hay plan para ${esc(mn)}.${canAI?" Brandloop lo arma con tendencias, competencia, audiencia y los números de la marca: toca «Crear plan con IA».":" Tu equipo lo está armando."}</div></div>`;
   const W=L(p.weeks),nW=W.length||Math.ceil(dim/7),wi=S.month===cur?Math.min(nW-1,Math.floor((now.getDate()-1)/7)):-1;
   const wRange=w=>[w*7+1,Math.min(dim,w*7+7)];
