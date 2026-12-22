@@ -288,7 +288,7 @@ function planPrompt(k: string, c: any, ctx: string, cur?: any, monthName?: strin
   const P: Record<string, string> = {
     webaudit: `Abre el sitio ${c.website} y evalúa su portada: puntaje global 0-100 y puntajes 0-100 de seo, geo (qué tan fácil es que una IA la entienda y la cite), conversion, message (claridad) y trust (prueba social, contacto). Resumen de 2-3 frases, 3-5 fortalezas, 5-7 problemas con arreglo concreto y prioridad, 4-6 arreglos rápidos, y titular + subtítulo sugeridos.
 {"url":"","score":0,"scores":{"seo":0,"geo":0,"conversion":0,"message":0,"trust":0},"summary":"","strengths":[],"issues":[{"area":"","problem":"","fix":"","priority":"Alta|Media|Baja"}],"quickWins":[],"copy":{"headline":"","sub":""}}`,
-    associations: `Encuentra 4-8 asociaciones, gremios y cámaras reales donde le conviene estar a la marca para conseguir clientes, primero en su país y luego en la región.
+    associations: `Encuentra 4-8 asociaciones, gremios y cámaras reales donde le conviene estar a la marca para conseguir clientes, primero en su país y luego en la región. Abre el sitio oficial de cada una para confirmar que sigue activa y tomar su cuota y enlace de ahí; si ya no existe o ya no le sirve a la marca, no la incluyas.
 {"items":[{"name":"","country":"","what":"qué es","why":"por qué le sirve a la marca","how":"cómo participar","cost":"costo si se publica, si no vacío","url":""}]}`,
     audience: `Entrega: market (resumen 3 frases y 3-4 segmentos), current (2-3 tipos de clientes actuales probables), future (2-3 nichos a conquistar), personas (3 buyer personas con nombre ficticio, cargo, empresa, segmento, frase típica, 3 objetivos, 3 dolores, 2-3 objeciones con cómo responder, canales y qué lo hace comprar) y stories (StoryBrand por nicho, máx 4).
 {"market":{"summary":"","segments":[{"name":"","description":"","approach":""}]},"current":[{"name":"","description":"","approach":""}],"future":[{"name":"","description":"","approach":""}],"personas":[{"name":"","role":"","company":"","segment":"","quote":"","goals":[],"pains":[],"objections":[],"channels":[],"trigger":""}],"stories":[{"niche":"","hook":"","villain":"","hero":"","guide":"","plan":"","success":"","message":""}]}`,
@@ -347,8 +347,10 @@ async function nextJob(cid: string) {
     if (!(await hasRow(`clients/${cid}/docs/${k}`))) return { k, kind: "new" };
   }
   for (const k of PLAN_ORDER) {
-    if (k === "associations" || blocked(k) || salta(k)) continue;
+    if (blocked(k) || salta(k)) continue;
     const last = String(done[k] || "");
+    // gremios y asociaciones: se revisan cada mes (antes solo se buscaban una vez, al dar de alta la marca)
+    if (k === "associations") { if (last < mk) return { k, kind: "update" }; continue; }
     if (MONTHLY.has(k) && last < mk) return { k, kind: "update" };
     if (QUARTERLY.has(k) && qStart && last < mk) return { k, kind: "update" };
   }
@@ -366,9 +368,13 @@ async function planStep(cid: string, job: { k: string; kind: string }) {
   if (!c || !c.name) throw new Error("marca sin datos públicos");
   const k = job.k;
   const path = `clients/${cid}/docs/${k}`;
-  const cur = job.kind === "update" ? await readPriv(path) : null;
-  if (job.kind === "update" && !cur) { await markDone(cid, k); return { cid, step: k, skipped: "no se pudo leer la versión vigente" }; }
-  const base = cur ? (() => { const x = { ...cur }; delete x._prev; return x; })() : null;
+  // los gremios viven en su propia colección (datos públicos, sin cifrar): la "versión vigente" es la lista que ya tiene la marca
+  const isAs = k === "associations";
+  const asNow: any[] = isAs ? await listCol(`clients/${cid}/associations`) : [];
+  const cur = job.kind === "update" && !isAs ? await readPriv(path) : null;
+  if (job.kind === "update" && !isAs && !cur) { await markDone(cid, k); return { cid, step: k, skipped: "no se pudo leer la versión vigente" }; }
+  const base = cur ? (() => { const x = { ...cur }; delete x._prev; return x; })()
+    : isAs && asNow.length ? { items: asNow.filter((x: any) => x && x.name && !x.ejemplo).map((x: any) => ({ name: x.name, country: x.country, what: x.what, why: x.why, how: x.how, cost: x.cost, url: x.url })) } : null;
   const r = await claude(planPrompt(k, c, await ctxOf(cid, c), base, MES[planDate().getUTCMonth()] + " " + planDate().getUTCFullYear()));
   const t = now();
   // lo que el equipo agregó a mano (source: "manual") nunca se pierde en una actualización
@@ -381,8 +387,20 @@ async function planStep(cid: string, job: { k: string; kind: string }) {
   if (k === "webaudit") {
     await put(path, { ...r, status: "listo", url: r.url || c.website || "", updatedAt: t, source: "agente", _prev: base || undefined });
   } else if (k === "associations") {
+    // cada gremio conserva su id, la decisión del equipo (Vamos / Evaluar / Descartar) y su costo estimado;
+    // lo agregado a mano no se toca; los nuevos se suman al final. Nada se borra.
     const items = (r.items || []).filter((x: any) => x && x.name).slice(0, 8);
-    await Promise.all(items.map((x: any, i: number) => put(`clients/${cid}/associations/a${i + 1}`, { ...x, order: i + 1, updatedAt: t, source: "agente" })));
+    const norm = (s: any) => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+    let n = asNow.reduce((m: number, x: any) => Math.max(m, Number(String(x.id).replace(/\D/g, "")) || 0), 0);
+    const writes: Promise<unknown>[] = [];
+    items.forEach((x: any, i: number) => {
+      const old = asNow.find((y: any) => norm(y.name) === norm(x.name));
+      if (old && old.source === "manual") return;
+      const id = old ? old.id : `a${++n}`;
+      writes.push(put(`clients/${cid}/associations/${id}`, { ...(old || {}), ...x, status: old?.status, estCost: old?.estCost, order: old?.order ?? 100 + i, updatedAt: t, source: "agente" }));
+    });
+    await Promise.all(writes);
+    await merge(`clients/${cid}`, { assocCheckedAt: t });
   } else {
     if (k === "strategy") {
       const Q = quarterGT();
