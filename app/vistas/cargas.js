@@ -269,7 +269,7 @@ const myA=(u,t)=>u?` <a href="${E(u)}" target="_blank" rel="noopener">${t||"Ver"
 function myWait(c,t,s){return `<div class="my">${runBar(c)}<section class="my-sc my-wait">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><span class="my-k">Mystery Shopper</span><b>${t}</b><span>${s}</span></div></section></div>`}
 function viewMystery(c){myCSS();myLoad();setTimeout(myMount,0);const d=MY.cid===c.id?MY.doc:undefined;
   if(d===undefined)return myWait(c,"Entrando como cliente…",`Leyendo la última revisión de la competencia de ${E(c.name)}.`);
-  const K=d&&d.v===2?(d.comps||[]):[];
+  const TO={alta:0,media:1,vigilar:2,baja:3};const K=d&&d.v===2?[...(d.comps||[])].sort((a,b)=>(TO[a.threat]??9)-(TO[b.threat]??9)||(b.score||0)-(a.score||0)):[];
   if(!K.length)return myWait(c,"La revisión de la competencia está en camino",`Un agente entra como cliente incógnito a los competidores principales de ${E(c.name)}: su sitio, sus precios, si ofrecen demo, qué piden en sus formularios, sus redes y sus reseñas. Después los compara con ${E(c.name)}. Lo hace solo, al cierre de cada mes. La próxima revisión es el ${E(nextRun())}.`);
   const on=K.find(x=>x.id===S.myK)||K[0],n=K.length;
   const cnt=f=>K.filter(f).length;
