@@ -1947,7 +1947,7 @@ const MODULES=[
   ["geo","Visibilidad en IA","Si ChatGPT, Gemini y Claude te recomiendan cuando un cliente pregunta.","Dos veces al mes se hacen 10 preguntas reales a cada IA y se mide en cuántas respuestas apareces; luego se propone qué publicar para entrar.",["geo"],true],
   ["social","Social Media","Calendario del mes, parrilla diaria, carruseles y videos.","El equipo propone la parrilla cada semana a partir del plan y las tendencias; nada se publica sin tu aprobación.",["cal","posts","mc","organic","trends:social"],true],
   ["pauta","Pauta","Campañas pagadas en Meta: cuánto se invierte y qué rinde.","Se lee el gasto y los resultados reales de Meta; puedes pausar o activar campañas desde aquí y el equipo propone ajustes.",["pauta","ads"],true],
-  ["campaigns","Campañas y email","Campañas por evento o lanzamiento y correos a tu base.","Se proponen campañas ligadas al plan; los correos se redactan y tú decides si salen.",["campaigns","email","events"],true],
+  ["campaigns","Campañas","Campañas por evento, lanzamiento o temporada.","Se proponen campañas ligadas al plan y tú decides cuáles salen.",["campaigns","email","events"],true],
   ["brand","Marca","Perfil, identidad visual, historias por producto, página web y perfiles de LinkedIn.","La identidad de la marca es la base de todo lo demás: el equipo la usa para que cada pieza suene a ti.",["brand","identity","mockups","prodstory","web","people"],false],
   ["sales","Ventas","Pipeline de prospectos, indicadores y documentos.","Se registran los prospectos y su etapa; los indicadores se cruzan con el resto para medir resultados.",["pipe","track","export"],false],
   ["office","Equipo de IA","La oficina de agentes: quién hace qué y las entregas por aprobar.","Los agentes trabajan de madrugada y dejan todo listo para tu revisión.",["office","agents","loop"],true]
@@ -3175,7 +3175,7 @@ function viewOffice(c){
   ${adm?`<div class="card ofc-vis" style="margin-top:4px"><div><b>Quién ve esta oficina</b><span class="s">${shown?`El equipo de ${esc(c.name)} ve a los agentes y en qué va cada uno. Las entregas solo las ves tú.`:`Solo tú. El equipo de ${esc(c.name)} todavía no la ve.`}</span></div><button class="btn sm" data-act="officeVis">${shown?"Ocultarla":"Mostrársela"}</button></div>`:""}`;
 }
 
-/* ---------- Plan 2027: dónde estar y qué mover en el año (eventos, premiaciones, gremiales, pauta y correo) ---------- */
+/* ---------- Plan 2027: dónde estar y qué mover en el año (eventos, premiaciones, gremiales, pauta y contenido) ---------- */
 function ofMd(t){
   let h="",ul=false,sec=false;
   const inl=s=>s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(https?:\/\/[^\s<)]+[^\s<).,;:])/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
