@@ -2904,8 +2904,8 @@ function ofBrand(c,cfg,pub,mas){
   const pal=(Array.isArray(c.palette)?c.palette:[]).map(p=>ofHex(p&&p.hex)).filter(Boolean);
   const c1=ofHex(c.color)||pal[0]||"#FF6A00";
   const c2=pal.find(h=>h.toLowerCase()!==c1.toLowerCase()&&ofLum(h)<.85)||c1;
-  const lg=logoFor(c,false);
-  return {name:c.name||"Marca",about:(cfg&&cfg.about)||"",c1,c2,pal:[c1,c2,...pal.filter(h=>h!==c1&&h!==c2&&ofLum(h)<.85)].slice(0,5),logo:lg?lg.url:null,
+  const lg=logoFor(c,false),lgd=logoFor(c,true);
+  return {name:c.name||"Marca",about:(cfg&&cfg.about)||"",c1,c2,pal:[c1,c2,...pal.filter(h=>h!==c1&&h!==c2&&ofLum(h)<.85)].slice(0,5),logo:lg?lg.url:null,logoD:lgd?lgd.url:null,logoDf:lgd?lgd.f:"",
     off:((ofAdm()?cfg&&cfg.off:pub&&pub.off)||[]).filter(x=>typeof x==="string"),order:0,live:(pub&&pub.live)||{},mascot:ofMascot(mas)};
 }
 function officeSubs(id){
