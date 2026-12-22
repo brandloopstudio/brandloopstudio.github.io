@@ -442,12 +442,13 @@ const fmtD=t=>t?new Date(t).toLocaleDateString("es",{day:"numeric",month:"short"
 function viewHome(c){const x=X();const L=x.list[c.id]||[];const k=kit(c,"P");
   const per=FM.map(f=>({f,its:L.filter(d=>d.fmt===f.k)}));const tot=L.length;
   const folder=({f,its})=>{const docs=its.filter(d=>d.kind!=="file").slice(0,2);
-    const sheets=docs.length?docs.map(d=>`<i class="dmf-sh">${thumb(c,d,150)}</i>`).join(""):`<i class="dmf-sh ph"><b></b><b></b><b></b></i><i class="dmf-sh ph"><b></b><b></b></i>`;
+    const smp=f.styles.slice(0,2).map(([st])=>{const m=newDoc(c,f.k,st);m.id="muestra-"+st;m.updatedAt=0;return m});
+    const sheets=(docs.length?docs:smp).map(d=>`<i class="dmf-sh">${thumb(c,d,150)}</i>`).join("");
     return `<button class="dmf" data-act="dmOpen" data-v="${f.k}" aria-label="Abrir ${E(f.n)}, ${its.length} archivo${its.length===1?"":"s"}"><span class="dmf-back"></span><span class="dmf-papers">${sheets}</span>
      <span class="dmf-front"><span class="dmf-ic">${svgI(FOLD_IC[f.k])}</span><b>${E(f.n)}</b><small>${its.length?`${its.length} archivo${its.length===1?"":"s"} · ${fmtD(its[0].updatedAt||its[0].at)}`:E(f.d)}</small></span></button>`};
   const rec=L.slice(0,5);
   const sw=[k.P,k.A,k.D,k.L].filter((v,i,a)=>a.indexOf(v)===i);
-  return `<div class="dmx">
+  return `<div class="dmx dmx-glass" style="--g1:${k.P};--g2:${k.A||k.P};--g3:${k.D}">
    <section class="dmx-main"><header class="dmx-hd"><div><nav class="dmx-crumb" aria-label="Ruta"><span>Presentaciones</span><span>Documentos con marca</span></nav><h1>Documentos con marca</h1><p>Elige una carpeta, arma el documento con la marca de ${E(c.name)} y descárgalo.</p></div></header>
     <div class="dmf-grid">${per.map(folder).join("")}</div></section>
    <aside class="dmx-info" aria-label="Información"><h2>Información</h2>
@@ -486,7 +487,7 @@ function viewEditor(c){const x=X();const d=x.doc;const f=FMk(d.fmt);const k=kit(
      <div class="dme-3">${fld("date","Fecha",d.date,{type:"date"})}${fld("valid","Válida hasta",d.valid,{type:"date"})}${d.style!=="ejecutiva"?fld("ref","Número",d.ref):`<div class="field"><label for="dm-cur">Moneda</label><select id="dm-cur" data-dm="cur">${CUR.map(([v,l])=>`<option value="${v}"${d.cur===v?" selected":""}>${E(l)}</option>`).join("")}</select></div>`}</div></details>
      ${d.style==="ejecutiva"?`<details class="dme-g"><summary>Secciones de la propuesta</summary>${content("Contenido","Cada «# Título» es una hoja. Usa «- » para viñetas y «!! 77% | texto» para un dato destacado.")}</details>`:""}
      <details class="dme-g" open><summary>Conceptos y precios</summary>${d.style==="ejecutiva"?fld("planName","Nombre del plan",d.planName,{ph:"Plan 1 · Fee mensual"}):""}
-      <div class="dme-items">${it.map((r,i)=>`<div class="dme-it"><input aria-label="Concepto ${i+1}" data-dmi="${i}.d" value="${E(r.d||"")}" placeholder="Concepto"><input aria-label="Detalle ${i+1}" data-dmi="${i}.x" value="${E(r.x||"")}" placeholder="Detalle (opcional)"><input aria-label="Cantidad ${i+1}" data-dmi="${i}.q" value="${E(r.q??1)}" inputmode="decimal" placeholder="Cant."><input aria-label="Precio ${i+1}" data-dmi="${i}.p" value="${E(r.p??"")}" inputmode="decimal" placeholder="Precio"><button type="button" class="dme-x" data-act="dmItemRm" data-v="${i}" aria-label="Quitar concepto ${i+1}">×</button></div>`).join("")}</div>
+      <div class="dme-items">${it.map((r,i)=>`<div class="dme-it"><input id="dm-it-${i}-d" aria-label="Concepto ${i+1}" data-dmi="${i}.d" value="${E(r.d||"")}" placeholder="Concepto"><input id="dm-it-${i}-x" aria-label="Detalle ${i+1}" data-dmi="${i}.x" value="${E(r.x||"")}" placeholder="Detalle (opcional)"><input id="dm-it-${i}-q" aria-label="Cantidad ${i+1}" data-dmi="${i}.q" value="${E(r.q??1)}" inputmode="decimal" placeholder="Cant."><input id="dm-it-${i}-p" aria-label="Precio ${i+1}" data-dmi="${i}.p" value="${E(r.p??"")}" inputmode="decimal" placeholder="Precio"><button type="button" class="dme-x" data-act="dmItemRm" data-v="${i}" aria-label="Quitar concepto ${i+1}">×</button></div>`).join("")}</div>
       <button type="button" class="btn sm" data-act="dmItemAdd">+ Agregar concepto</button>
       <div class="dme-3">${d.style!=="ejecutiva"?`<div class="field"><label for="dm-cur">Moneda</label><select id="dm-cur" data-dm="cur">${CUR.map(([v,l])=>`<option value="${v}"${d.cur===v?" selected":""}>${E(l)}</option>`).join("")}</select></div>`:""}${fld("disc","Descuento %",d.disc,{ph:"0"})}${fld("tax","Impuesto %",d.tax,{ph:"0"})}</div>
       <p class="dme-total">Total: <b id="dm-tot">${E(money(totals(d).total,CUR_OF(d)))}</b></p></details>
@@ -507,12 +508,36 @@ function viewEditor(c){const x=X();const d=x.doc;const f=FMk(d.fmt);const k=kit(
     <div class="dme-act"><span class="dme-save" id="dm-save" role="status" data-s="${x.save==="Guardado"?"ok":""}">${E(x.save||"")}</span>${d.fmt==="libro"?`<button class="btn sm" data-act="dmBook">${svgI(FOLD_IC.libro)} Hojear</button>`:""}
      <details class="dme-dl"><summary class="btn sm ink">${I("export")} Descargar</summary><div><button data-act="dmExp" data-v="pdf">PDF</button><button data-act="dmExp" data-v="pptx">PowerPoint</button><button data-act="dmExp" data-v="html">HTML interactivo</button></div></details>
      <button class="btn sm" data-act="dmDup" data-id="${E(d.id)}">Duplicar</button>${ask?`<span class="dme-ask">¿Borrar?</span><button class="btn sm" data-act="dmRmNo">No</button><button class="btn sm dmx-danger" data-act="dmRmYes" data-id="${E(d.id)}">Borrar</button>`:`<button class="btn sm ghost" data-act="dmRm" data-id="${E(d.id)}">Borrar</button>`}</div></header>
-   <div class="dme-wrap"><form class="dme-l" onsubmit="return false" aria-label="Editar documento">${top}${form}</form><div class="dme-r"><div class="dme-pv sz-${f.sz}" id="dm-pv" aria-label="Vista previa"></div></div></div>
+   <div class="dme-wrap"><form class="dme-l" onsubmit="return false" aria-label="Editar documento">${top}${form}</form><div class="dme-r"><p class="dme-tip"><b>Haz clic en cualquier texto de la hoja</b> y escríbelo ahí mismo. Se guarda solo.</p><div class="dme-pv sz-${f.sz}" id="dm-pv" aria-label="Documento: haz clic en un texto para editarlo"></div></div></div>
    ${x.libro!=null?bookViewer(c,d):""}</div>`}
 
 function preview(){const x=X();const c=client();const box=document.getElementById("dm-pv");if(!c||!box||!x.doc)return;
   const d=x.doc;const [W,Hh]=szOf(d);let pg=[];try{pg=pages(c,d,true)}catch(e){console.warn("dm preview",e)}
-  box.innerHTML=pg.map((h,i)=>`<div class="dme-sc" style="aspect-ratio:${W}/${Hh}" data-w="${W}"><span class="dme-n">${i+1}</span>${h}</div>`).join("");fit()}
+  if(ED.el&&box.contains(ED.el)){ED.pend=1;return}
+  box.innerHTML=pg.map((h,i)=>`<div class="dme-sc" style="aspect-ratio:${W}/${Hh}" data-w="${W}"><span class="dme-n">${i+1}</span>${h}</div>`).join("");tagEd(box,d);fit()}
+/* editar sobre la hoja (Lu, 22 dic: «no deja editar nada»): se hace clic en cualquier texto del documento y se escribe ahí.
+   Los datos (título, cliente, contacto…) van a su campo; el resto del texto se cambia dentro del contenido. Se guarda solo. */
+const ED={el:null,pend:0};
+const PHS={title:["Título de la propuesta","Título del documento","Título del libro","Título de la presentación","Sin título"],kicker:["Propuesta"],to:["Nombre del cliente","Cliente","Para"]};
+const EDF=["title","sub2","kicker","to","toSub","ref","contact.n","contact.r","contact.t","contact.e","notes","pay","planName"];
+const getP=(o,k)=>k.split(".").reduce((a,p)=>a==null?a:a[p],o);
+function tagEd(box,d){const txt=String(d.text||"");
+  box.querySelectorAll(".dm-pg *").forEach(el=>{if(el.closest("svg")||el.children.length||/^(IMG|SVG|STYLE|SCRIPT)$/.test(el.tagName))return;const t=(el.textContent||"").trim();if(!t||t.length>600)return;
+    const f=EDF.find(k=>{const v=String(getP(d,k)||"").trim();return v?v===t:(PHS[k]||[]).includes(t)});
+    if(f){el.dataset.ed=f;el.title="Clic para editar";return}
+    const clean=t.replace(/^[-•·\d.]+\s+/,"");if(clean.length>1&&txt.includes(clean)){el.dataset.edt=clean;el.title="Clic para editar"}})}
+function edStart(el){const x=X();if(!x.doc)return;if(ED.el&&ED.el!==el)edEnd();ED.el=el;el.contentEditable="plaintext-only";if(el.contentEditable!=="plaintext-only")el.contentEditable="true";el.spellcheck=true;el.classList.add("dm-editing");el.focus();
+  const ph=el.dataset.ed&&!String(getP(x.doc,el.dataset.ed)||"").trim();try{const r=document.createRange();r.selectNodeContents(el);if(!ph)r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}}
+function edInput(el){const x=X();const d=x.doc;if(!d)return;const v=(el.textContent||"").replace(/\s+/g," ").trim();
+  if(el.dataset.ed){setPath(d,el.dataset.ed,v);const f=document.getElementById("dm-"+el.dataset.ed);if(f&&f.value!==v)f.value=v}
+  else if(el.dataset.edt){const old=el.dataset.edt;const t=String(d.text||"");const i=t.indexOf(old);if(i>=0&&v){d.text=t.slice(0,i)+v+t.slice(i+old.length);el.dataset.edt=v;const ta=document.getElementById("dm-text");if(ta)ta.value=d.text}}
+  const tt=document.getElementById("dm-tot");if(tt&&d.fmt==="cot")tt.textContent=money(totals(d).total,CUR_OF(d));queueSave()}
+function edEnd(){const el=ED.el;if(!el)return;ED.el=null;el.contentEditable="false";el.classList.remove("dm-editing");if(ED.pend){ED.pend=0;render();return}preview()}
+document.addEventListener("click",e=>{if(S.view!=="bdocs")return;const el=e.target.closest&&e.target.closest("#dm-pv [data-ed],#dm-pv [data-edt]");if(el){if(ED.el!==el)edStart(el);return}
+  const pg=e.target.closest&&e.target.closest("#dm-pv .dm-pg");if(pg&&!ED.el){const ta=document.getElementById("dm-text");if(ta){const g=ta.closest("details");if(g)g.open=true;ta.focus();ta.scrollIntoView({block:"center",behavior:"smooth"})}}});
+document.addEventListener("input",e=>{if(ED.el&&e.target===ED.el)edInput(ED.el)},true);
+document.addEventListener("focusout",e=>{if(ED.el&&e.target===ED.el)setTimeout(()=>{if(ED.el&&document.activeElement!==ED.el)edEnd()},0)});
+document.addEventListener("keydown",e=>{if(ED.el&&e.target===ED.el&&(e.key==="Escape"||(e.key==="Enter"&&!e.shiftKey))){e.preventDefault();ED.el.blur()}},true);
 function fit(){document.querySelectorAll(".dme-sc").forEach(s=>{const p=s.querySelector(".dm-pg");if(p)p.style.transform=`scale(${s.clientWidth/(+s.dataset.w)})`})}
 window.addEventListener("resize",()=>{if(S.view==="bdocs")fit()});
 
@@ -634,6 +659,10 @@ function ucss(){pcss();if(document.getElementById("dm-ucss"))return;const s=docu
 .dme-x{all:unset;cursor:pointer;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:18px}.dme-x:hover{background:var(--inner);color:var(--bad)}
 .dme-total{margin:10px 0 0;font-size:14px}.dme-total b{font-variant-numeric:tabular-nums}
 .dme-r{min-width:0}.dme-pv{display:flex;flex-direction:column;align-items:center;gap:18px}
+#dm-pv [data-ed],#dm-pv [data-edt]{cursor:text;border-radius:3px;transition:outline-color .15s,background .15s;outline:2px dashed transparent;outline-offset:4px}
+#dm-pv [data-ed]:hover,#dm-pv [data-edt]:hover{outline-color:rgba(59,130,246,.75)}
+#dm-pv .dm-editing{outline:2px solid #3b82f6!important;background:rgba(59,130,246,.10);caret-color:#3b82f6}
+.dme-tip{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:0 0 10px}.dme-tip b{color:var(--fg)}
 .dme-sc{position:relative;width:min(100%,720px);overflow:hidden;border-radius:6px;box-shadow:0 18px 44px -22px rgba(0,0,0,.45),0 0 0 1px var(--line);background:#fff}.dme-pv.sz-slide .dme-sc,.dme-pv.sz-book .dme-sc{width:min(100%,980px)}
 .dme-sc>.dm-pg{position:absolute;left:0;top:0;transform-origin:0 0}.dme-n{position:absolute;right:8px;top:8px;z-index:5;font:600 11px var(--body);color:#fff;background:rgba(0,0,0,.45);border-radius:99px;padding:2px 8px}
 .dmb{position:fixed;inset:0;z-index:200;background:rgba(14,14,16,.82);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
@@ -645,6 +674,22 @@ function ucss(){pcss();if(document.getElementById("dm-ucss"))return;const s=docu
 .dmb-r{width:min(80vw,600px)}
 @media (max-width:1100px){.dmx{grid-template-columns:1fr}.dme-wrap{grid-template-columns:1fr}.dme-l{position:static;max-height:none}}
 @media (max-width:560px){.dmf-grid{grid-template-columns:1fr 1fr;gap:14px}.dmf-front{padding:10px 12px;height:auto;min-height:46%}.dmf-front b{font-size:13px;line-height:1.2;padding-right:30px}.dmf-front small{display:none}.dmf-ic{width:26px;height:26px;right:10px;top:10px;border-radius:8px}.dmf-ic .i{width:14px;height:14px}.dmx-main,.dmx-info{padding:16px}.dme-it{grid-template-columns:1fr 1fr 28px}.dme-it input:nth-child(2){grid-column:1/3}.dme-3{grid-template-columns:1fr 1fr}.dmx-styles{grid-template-columns:1fr}.dmx-sty{min-width:0}.dmb-nav{display:none}}
+
+/* carpetas de vidrio sobre un fondo difuminado con los colores de la marca (pin de Lu 637259416073302814) */
+.dmx-glass{position:relative;isolation:isolate;padding:26px;border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--g3) 70%,#3a5a8c) 0%,color-mix(in srgb,var(--g1) 45%,#7d6f86) 62%,color-mix(in srgb,var(--g2) 60%,#c9825a) 100%)}
+.dmx-glass::before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(40% 35% at 18% 22%,color-mix(in srgb,var(--g1) 70%,transparent),transparent 70%),radial-gradient(45% 40% at 85% 85%,color-mix(in srgb,var(--g2) 75%,transparent),transparent 70%),radial-gradient(35% 30% at 70% 15%,rgba(255,255,255,.22),transparent 70%);filter:blur(40px)}
+.dmx-glass .dmx-main,.dmx-glass .dmx-info{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 20px 50px -30px rgba(0,0,0,.5);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+.dmx-glass h1,.dmx-glass h2,.dmx-glass .dmx-crumb span,.dmx-glass b{color:#fff}.dmx-glass p,.dmx-glass small,.dmx-glass .dmx-crumb{color:rgba(255,255,255,.78)}
+.dmx-glass .dmx-card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.dmx-glass .dmx-card>span,.dmx-glass .dmx-bars span,.dmx-glass .dmx-bars em{color:rgba(255,255,255,.85)}
+.dmx-glass .dmx-bars i{background:rgba(255,255,255,.18)}
+.dmx-glass .dmx-rec button{color:#fff}.dmx-glass .dmx-rec i{background:rgba(255,255,255,.16);color:#fff}
+.dmx-glass .dmf-back{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dmx-glass .dmf-front{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(30,26,40,.28));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 30px -18px rgba(0,0,0,.45);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+.dmx-glass .dmf-front b{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}.dmx-glass .dmf-front small{color:rgba(255,255,255,.8)}
+.dmx-glass .dmf-ic{background:rgba(255,255,255,.92);color:var(--g3)}
+.dmx-glass .dmf-sh{box-shadow:0 12px 26px -14px rgba(0,0,0,.55)}
+@media (max-width:560px){.dmx-glass{padding:14px;border-radius:20px}}
 @media (prefers-reduced-motion:reduce){.dmf-sh,.dmf-front,.dmx-sty,.dmb-pg{transition:none!important}}`;document.head.appendChild(s)}
 
 function viewDocs2(c){ucss();const x=X();if(!x.list[c.id])load(c.id);
@@ -713,6 +758,6 @@ Object.assign(A,{
 });
 document.addEventListener("keydown",e=>{if(S.view!=="bdocs")return;const x=X();if(x.libro==null)return;if(e.key==="Escape")A.dmBookX();if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const b=document.querySelector(`.dmb-nav[data-v="${e.key==="ArrowRight"?1:-1}"]`);if(b&&!b.disabled)A.dmBookGo(b)}});
 document.addEventListener("click",e=>{document.querySelectorAll(".dme-dl[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})},true);
-if(typeof render==="function"){const _r=render;render=function(){const o=_r.apply(this,arguments);if(S.view==="bdocs"){try{fit();bookFit()}catch(e){}}return o}}
+if(typeof render==="function"){const _r=render;render=function(){if(S.view==="bdocs"&&ED.el&&document.activeElement===ED.el){ED.pend=1;return}const o=_r.apply(this,arguments);if(S.view==="bdocs"){try{fit();bookFit()}catch(e){}}return o}}
 window.BLDOCS={pages,kit,parse,pdfText};
 })();
