@@ -62,7 +62,7 @@ const KIND={
 };
 const kindOf=k=>KIND[String(k||"").toLowerCase()]||["Acción","#8d94a1"];
 /* color de cada red o canal, para el calendario y la mezcla del mes */
-const CHC={linkedin:"#3d97e8",instagram:"#ff4f9a",facebook:"#4d9bff",tiktok:"#25f4ee",web:"#4fd1c5",pauta:"#6aa8ff",whatsapp:"#3ddc84",youtube:"#ff5a5a",correo:"#8d94a1",evento:"#ff8a3d",eventos:"#ff8a3d"};
+const CHC={linkedin:"#38bdf8",instagram:"#ff4f9a",facebook:"#6b7bff",tiktok:"#25f4ee",web:"#4fd1c5",pauta:"#6aa8ff",whatsapp:"#3ddc84",youtube:"#ff5a5a",correo:"#8d94a1",evento:"#ff8a3d",eventos:"#ff8a3d"};
 const PAL=["#ff7a1a","#6aa8ff","#b78bff","#4fd1c5","#f5c542","#ff6b9a","#3ddc84","#8d94a1"];
 const chCol=(ch,i)=>CHC[norm(ch).split(" ")[0]]||PAL[(i||0)%PAL.length];
 /* color e ícono de cada área de la estrategia, más claros para leerse sobre oscuro */
@@ -92,7 +92,9 @@ function css(){
 .pv-pn>header .lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#c3c8d1}
 .pv-pn>header .lg span{display:inline-flex;align-items:center;gap:6px}
 .pv-pn>header .lg i{width:9px;height:9px;border-radius:50%;background:var(--kc)}
-.pv-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.pv-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.pv .lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#c3c8d1}.pv .lg span{display:inline-flex;align-items:center;gap:6px}.pv .lg i{width:9px;height:9px;border-radius:50%;background:var(--kc)}
+.pv-rmg .sp{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--ckm);text-transform:uppercase;letter-spacing:.06em;padding:12px 2px 2px;border-top:1px solid var(--ckl);margin-top:4px}.pv-rmg .sp:first-of-type{border-top:0;margin-top:0}
 @media(max-width:1100px){.pv-two{grid-template-columns:1fr}}
 /* ---------- héroe ---------- */
 .pv-hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);gap:26px;align-items:stretch}
@@ -298,7 +300,7 @@ function css(){
 .pv-cal .d.td>b{color:#ff9a4d}
 .pv-cal .gp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:8px;background:color-mix(in srgb,var(--kc) 18%,transparent);font-size:11.5px;font-weight:600;color:#fff;min-width:0}
 .pv-cal .gp i{width:6px;height:6px;border-radius:50%;flex:none;background:var(--kc)}
-.pv-cal .gp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-cal .gp{align-items:flex-start}.pv-cal .gp i{margin-top:4px}.pv-cal .gp span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
 .pv-cal .gp:hover{background:color-mix(in srgb,var(--kc) 32%,transparent)}
 .pv-cal .gp:focus-visible{outline:2px solid #fff}
 .pv-cal .mr{font-size:11px;color:var(--ckm);padding-left:4px}
@@ -409,7 +411,7 @@ const acc=(id,icon,t,s,body)=>body?`<details class="pv-acc" id="${id}"${S.pvAcc&
 function roadmap(o){const n=o.cols.length;const gt=`grid-template-columns:${o.lw||"150px"} repeat(${n},minmax(0,1fr))`;
   let h=`<span></span>${o.cols.map((c,i)=>`<span class="h${i===o.now?" now":""}">${E(c)}${i===o.now?" · hoy":""}</span>`).join("")}`;
   if(o.bands)h+=`<span></span>${o.bands.map(b=>`<span class="qb" style="grid-column:span ${b.span}" title="${E(b.t)}">${E(b.t)}</span>`).join("")}`;
-  o.lanes.forEach(ln=>{h+=`<span class="ln${ln.ob?" ob":""}" style="--kc:${ln.c}">${ln.ob?`<em>${E(ln.k||"")}</em><b>${E(ln.l)}</b>`:`<i></i><span>${E(ln.l)}</span>`}</span>`;
+  o.lanes.forEach(ln=>{if(ln.sep){h+=`<span class="sp">${E(ln.sep)}</span>`;return}h+=`<span class="ln${ln.ob?" ob":""}" style="--kc:${ln.c}">${ln.ob?`<em>${E(ln.k||"")}</em><b>${E(ln.l)}</b>`:`<i></i><span>${E(ln.l)}</span>`}</span>`;
     if(ln.bars){let i=0;while(i<n){const b=ln.bars.find(z=>z.from===i);if(b){h+=`<span class="cl" style="grid-column:span ${b.to-b.from+1};justify-content:center">${b.html}</span>`;i=b.to+1}else{h+=`<span class="cl${o.dim&&o.dim(i)?" dim":""}"></span>`;i++}}}
     else for(let i=0;i<n;i++)h+=`<span class="cl${i===o.now?" now":""}${o.dim&&o.dim(i)?" dim":""}">${L(ln.cells[i]).join("")}</span>`});
   return `<div class="pv-rm"><div class="pv-rmg" style="${gt};--mw:${o.mw||860}px">${h}</div></div>`}
@@ -437,7 +439,7 @@ const dRange=(a,b)=>{const p=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(
 
 /* ---------- gráfica del año: camino a la meta + inversión de cada mes ---------- */
 function yearChart(g,mt,cur,frac,fut){
-  const hasB=mt.some(v=>v>0);const W=660,H=hasB&&g?250:214,l=50,r=18,t=26,b=hasB&&g?66:30,iw=W-l-r,x=m=>l+iw*m/12;
+  const hasB=mt.some(v=>v>0);const W=660,H=hasB&&g?250:236,l=50,r=18,t=26,b=hasB&&g?66:30,iw=W-l-r,x=m=>l+iw*m/12;
   let svg=`<g>`;
   /* trimestres */
   for(let q=0;q<4;q++){svg+=`<rect x="${x(q*3).toFixed(1)}" y="${t-18}" width="${(iw/4-2).toFixed(1)}" height="${H-b-t+18}" rx="10" fill="rgba(255,255,255,${q%2?.018:.035})"/><text x="${x(q*3+1.5).toFixed(1)}" y="${t-5}" text-anchor="middle">T${q+1}</text>`}
@@ -583,14 +585,16 @@ function strategy(c){
   const rg=`<div class="pv-rings">
     <figure>${ring(T.future?0:elp,{size:132,w:11,col:"#8d94a1",center:T.future?`<b>${T.starts}</b><span>días para empezar</span>`:`<b>${elp}<small>%</small></b><span>del trimestre</span>`,label:"Tiempo del trimestre"})}<figcaption>${T.future?"Arranca el 1 de "+E(mFull(0)):"Quedan "+T.left+" días"}</figcaption></figure>
     <figure>${ring(avg,{size:132,w:11,mark:T.future?null:elp,center:`<b>${avg}<small>%</small></b><span>avance</span>`,label:"Avance promedio "+avg+" %"})}<figcaption>${T.future?"Avance de los objetivos":"Avance promedio · la raya es donde deberíamos ir"}</figcaption></figure>
-    <figure>${ring(rows.length?ok.length/rows.length*100:0,{size:132,w:11,col:"#3ddc84",center:`<b>${T.future?rows.length:ok.length}</b><span>${T.future?"objetivos":"de "+rows.length+" van bien"}</span>`,label:"Objetivos que van bien"})}<figcaption>${T.future?"Cada uno con su meta":late.length?late.length+" necesitan atención":"Ninguno atrasado"}</figcaption></figure></div>`;
+    <figure>${ring(!T.future&&rows.length?ok.length/rows.length*100:0,{size:132,w:11,col:"#3ddc84",center:`<b>${T.future?rows.length:ok.length}</b><span>${T.future?"objetivos":"de "+rows.length+" van bien"}</span>`,label:"Objetivos que van bien"})}<figcaption>${T.future?"Cada uno con su meta":late.length?late.length+" necesitan atención":"Ninguno atrasado"}</figcaption></figure></div>`;
+  const perM=M.map(m=>rows.reduce((a,r)=>a+L((r.months||{})[m]).filter(x=>x&&x!=="—").length,0)+AN.filter(a=>L(a.months)[M.indexOf(m)]).length),mxm=Math.max(1,...perM);
+  const mb=`<svg viewBox="0 0 520 110" role="img" aria-label="Acciones y campañas por mes"><g class="pv-bars">${perM.map((v,i)=>{const bw=70,x0=520/M.length*(i+.5)-bw/2,h=Math.max(v?6:2,v/mxm*70);return `<rect x="${x0.toFixed(1)}" y="${(86-h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="8" fill="${!T.future&&i===T.cm?"#ff7a1a":"url(#pvBg)"}" style="animation-delay:${i*80}ms"/><text x="${(x0+bw/2).toFixed(1)}" y="${(80-h).toFixed(1)}" text-anchor="middle" class="v">${v}</text><text x="${(x0+bw/2).toFixed(1)}" y="104" text-anchor="middle">${E(cap(mFull(i)))}</text>`}).join("")}</g><defs><linearGradient id="pvBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a4d"/><stop offset="1" stop-color="#ff7a1a" stop-opacity=".35"/></linearGradient></defs></svg>`;
   const hero=panel({},`<div class="pv-hero"><div class="pv-hl">
      <div class="pv-tag"><span class="pv-bd">${E(Q.label)}</span>${stPill(stt)}</div>
      <h2>${E(Q.range?cap(Q.range):Q.label)}</h2>
      ${st.positioning?`<p class="q"><b>Cómo queremos que nos vean:</b> ${E(st.positioning)}</p>`:""}
      ${U.value?`<p class="pv-prom"><small>La promesa al cliente</small>${E(U.value)}</p>`:""}
      ${mini([["Objetivos",String(rows.length),"con meta y avance"],["Campañas ancla",String(AN.length),AN.length?"sostienen el trimestre":"por definir"],["Presupuesto",qt?E(fmk(qt,fq.currency)):"—",qt?"para los 3 meses":L(BU.blocks).length?"repartido en "+BU.blocks.length+" bloques":"falta la facturación"]])}
-   </div><div class="pv-chart" style="justify-content:center"><div class="pv-ct"><b>En qué va el trimestre</b><span>${T.future?"Se mide desde el primer día":"Hoy"}</span></div>${rg}</div></div>`);
+   </div><div class="pv-chart" style="justify-content:center"><div class="pv-ct"><b>En qué va el trimestre</b><span>${T.future?"Se mide desde el primer día":"Hoy"}</span></div>${rg}<div class="pv-ct" style="margin-top:8px"><b>Cuánto se hace cada mes</b><span>acciones y campañas</span></div>${mb}</div></div>`);
 
   /* 2) objetivos con su avance, su meta y su porqué */
   const obsH=rows.length?panel({t:"Objetivos de "+Q.label,ic:"target",d:60,s:T.future?"Cada objetivo con su número de hoy, su meta y por qué lo perseguimos.":"La raya blanca del anillo marca dónde deberíamos ir hoy. Toca un objetivo para ver su detalle."},
@@ -601,8 +605,8 @@ function strategy(c){
 
   /* 3) hoja de ruta del trimestre */
   const spans=a=>{const v=L(a.months),out=[];let i=0;while(i<M.length){if(v[i]){let k=i;while(k+1<M.length&&v[k+1])k++;out.push([i,k]);i=k+1}else i++}return out};
-  const lanes=[...AN.map((a,k)=>{const col=kindOf(a.kind)[1];return {ob:1,k:"Campaña · "+(KN[String(a.kind).toLowerCase()]||"ancla"),l:a.title,c:col,bars:spans(a).map(([f,t])=>({from:f,to:t,html:`<button class="pv-gp bar" style="--kc:${col};width:100%;text-align:center" data-act="pvOpen" data-v="a${k}">${E(a.what||a.title)}</button>`}))}}),
-    ...rows.map(r=>({ob:1,k:r.A[1],l:r.title,c:r.col,cells:M.map((m,jj)=>L((r.months||{})[m]).filter(x=>x&&x!=="—").map((a,k)=>pill("m"+r._i+"-"+jj+"-"+k,a,r.col)))}))];
+  const lanes=[...(AN.length?[{sep:"Campañas que sostienen el trimestre"}]:[]),...AN.map((a,k)=>{const col=kindOf(a.kind)[1];return {ob:1,k:"Campaña · "+(KN[String(a.kind).toLowerCase()]||"ancla"),l:a.title,c:col,bars:spans(a).map(([f,t])=>({from:f,to:t,html:`<button class="pv-gp bar" style="--kc:${col};width:100%;text-align:center" data-act="pvOpen" data-v="a${k}">${E(a.what||a.title)}</button>`}))}}),
+    ...(rows.length?[{sep:"Lo que se hace cada mes para cada objetivo"}]:[]),...rows.map(r=>({ob:1,k:r.A[1],l:r.title,c:r.col,cells:M.map((m,jj)=>L((r.months||{})[m]).filter(x=>x&&x!=="—").map((a,k)=>pill("m"+r._i+"-"+jj+"-"+k,a,r.col)))}))];
   const rmH=panel({t:"Hoja de ruta del trimestre",ic:"cal",d:100,s:"Arriba las campañas que sostienen el trimestre; abajo, qué se hace cada mes para cada objetivo. Toca cualquier acción para ver por qué se hace.",r:seg("pvS",[{t:"Todo"},...M.map((m,jj)=>({t:cap(mFull(jj)),now:!T.future&&jj===T.cm?"hoy":""}))],sel)},
     lanes.length?roadmap({cols:M.map((m,jj)=>cap(mFull(jj))),lanes,now:T.future?-1:T.cm,dim:sel?i=>i!==j:null,lw:"230px",mw:820}):`<div class="pv-empty">Todavía no hay acciones por mes.</div>`);
   /* qué se hace en el mes elegido */
@@ -679,7 +683,7 @@ function monthPlan(c){
 
   /* 1) héroe: foco, mensaje, reloj del mes y cuánto sale cada semana */
   const perW=Array.from({length:nW},(_,i)=>{const r=wRange(i);return all.filter(x=>x.day>=r[0]&&x.day<=r[1])});const mxw=Math.max(1,...perW.map(x=>x.length));
-  const wb=`<svg viewBox="0 0 320 120" role="img" aria-label="Publicaciones y activaciones por semana"><g class="pv-bars">${perW.map((L1,i)=>{const bw=320/nW*.5,x0=320/nW*(i+.5)-bw/2,h=Math.max(L1.length?6:2,L1.length/mxw*80);return `<rect x="${x0.toFixed(1)}" y="${(96-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${i===wi?"#ff7a1a":i===w?"#ffb37a":"rgba(255,154,77,.45)"}" style="animation-delay:${i*60}ms"/><text x="${(x0+bw/2).toFixed(1)}" y="${(90-h).toFixed(1)}" text-anchor="middle" class="v">${L1.length}</text><text x="${(x0+bw/2).toFixed(1)}" y="114" text-anchor="middle">S${i+1}</text>`}).join("")}</g></svg>`;
+  const wb=`<svg viewBox="0 0 520 110" role="img" aria-label="Publicaciones y activaciones por semana"><defs><linearGradient id="pvWg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a4d"/><stop offset="1" stop-color="#ff7a1a" stop-opacity=".35"/></linearGradient></defs><g class="pv-bars">${perW.map((L1,i)=>{const bw=Math.min(64,520/nW*.45),x0=520/nW*(i+.5)-bw/2,h=Math.max(L1.length?6:2,L1.length/mxw*70);return `<rect x="${x0.toFixed(1)}" y="${(86-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="8" fill="${i===wi?"#ff7a1a":"url(#pvWg)"}" opacity="${sel&&i!==w?.35:1}" style="animation-delay:${i*60}ms"/><text x="${(x0+bw/2).toFixed(1)}" y="${(80-h).toFixed(1)}" text-anchor="middle" class="v">${L1.length}</text><text x="${(x0+bw/2).toFixed(1)}" y="104" text-anchor="middle">Semana ${i+1}</text>`}).join("")}</g></svg>`;
   const hero=panel({},`<div class="pv-hero"><div class="pv-hl">
      <div class="pv-tag"><span class="pv-bd">${E(cap(ml))}</span>${stPill(stt)}</div>
      <h2>${E(p.focus?"El foco de "+mn:cap(ml))}</h2>${p.focus?`<p class="q">${E(p.focus)}</p>`:""}
@@ -694,8 +698,8 @@ function monthPlan(c){
   const obsH=o.length?panel({t:"Objetivos de "+mn,ic:"target",d:60,s:S.month===cur?"La raya blanca marca dónde deberíamos ir hoy. Toca un objetivo para ver su detalle.":"Cada objetivo con su meta del mes."},
     `<div class="pv-obs">${o.map((x,i)=>{const pc=pct(x),bh=S.month===cur&&pc<tPct-25,ms=objMeasure(x),col=x.channel?chCol(x.channel,i):"#ffb37a";
      return `<button class="pv-ob pv-a" style="--kc:${col};animation-delay:${i*50}ms" data-act="pvOpen" data-v="j${i}">${ring(pc,{size:88,w:8,col,mark:S.month===cur?tPct:null,center:`<b style="font-size:20px">${pc}<small>%</small></b>`})}
-      <div class="hd">${x.channel?`<span class="ar">${E(x.channel)}</span>`:""}<h4>${E(x.text)}</h4><span class="stt" style="--sc:${bh?"#f5c542":S.month>cur?"#8d94a1":"#3ddc84"}"><i></i>${S.month>cur?"Empieza el día 1":bh?"Va detrás del ritmo":"Al ritmo del mes"}</span></div>
-      <div class="bt">${bt(ms?ms.v.toLocaleString("es-GT"):"—",x.target,"Llevamos","Meta"+(x.kpi?" · "+x.kpi:""))}</div></button>`}).join("")}</div>`):"";
+      <div class="hd">${x.channel?`<span class="ar">${E(x.channel)}</span>`:""}<h4>${E(x.text)}</h4>${x.kpi?`<span style="font-size:12.5px;color:#a9afba">Se mide: ${E(x.kpi)}</span>`:""}<span class="stt" style="--sc:${bh?"#f5c542":S.month>cur?"#8d94a1":"#3ddc84"}"><i></i>${S.month>cur?"Empieza el día 1":bh?"Va detrás del ritmo":"Al ritmo del mes"}</span></div>
+      <div class="bt">${bt(ms?ms.v.toLocaleString("es-GT"):"—",x.target,"Llevamos","Meta")}</div></button>`}).join("")}</div>`):"";
   /* meta operativa */
   const OP=L(p.ops);
   const opsH=OP.length?panel({t:"La meta en números",ic:"flag",d:80,s:"Lo que se tiene que producir o conseguir este mes para cumplir los objetivos del trimestre."},`<div class="pv-ops">${OP.map(x=>`<div><strong class="${String(x.qty||"").length>8?"sm":""}">${E(x.qty||"—")}</strong><b>${E(x.what)}</b>${x.from?`<span>Para: ${E(x.from)}</span>`:""}</div>`).join("")}</div>`):"";
