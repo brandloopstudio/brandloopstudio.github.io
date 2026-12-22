@@ -34,7 +34,7 @@ const PARTS=[
  ["tone","Tono de voz","Cómo habla y cómo no."],
  ["audience","A quién le hablamos","A quién le habla."],
  ["diff","Diferenciadores","Por qué elegirla y cómo lo demuestra."]];
-const AUD=x=>{const t=String(x||"");const j=t.indexOf(":");return j>0?{n:t.slice(0,j).trim(),d:t.slice(j+1).trim()}:{n:t.trim(),d:""}};
+const AUD=x=>{const t=String(x||"");const j=t.indexOf(":");return j>0?{n:t.slice(0,j).trim(),d:(d=>d.charAt(0).toUpperCase()+d.slice(1))(t.slice(j+1).trim())}:{n:t.trim(),d:""}};
 const has=(B,k)=>{if(!B)return false;const v=B[k];if(!v)return false;
  if(k==="values")return L(v.items).some(x=>T(x.name));
  if(k==="personality")return !!(T(v.archetype)||L(v.words).length);
