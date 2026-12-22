@@ -61,7 +61,7 @@ function hero(c,d,R,cur,ads){
   </section>`}
 
 function how(){const st=[["1","Arma el plan","Cada mes lee tu presupuesto, tus ventas y los anuncios de la competencia, y propone cuánto poner en cada tipo de anuncio."],
-  ["2","Tú lo apruebas","Nada se gasta sin tu visto bueno. Fijas un tope mensual y Brandloop nunca lo pasa."],
+  ["2","Tú lo apruebas","Nada se gasta sin tu visto bueno. Fijas un tope mensual para Meta y Brandloop no lo pasa."],
   ["3","Compara cada día","Lee lo que de verdad se gastó en Meta, lo pone junto al plan y te avisa si algo se pasa o rinde peor."]];
   return `<section class="pz-how"><div class="pz-st"><span class="pz-lb">Cómo trabaja el agente de pauta</span></div><div class="pz-steps">${st.map(([n,t,s])=>`<div class="pz-step"><i>${n}</i><b>${E(t)}</b><span>${E(s)}</span></div>`).join("")}</div></section>`}
 
@@ -79,7 +79,7 @@ function compare(c,R,cur,ads){const T=window.PS_TEMP||(typeof PS_TEMP!=="undefin
      <div class="pz-eff"><div><b>${r.res||"—"}</b><span>${r.res?"resultados":"sin resultados"}${cpr?" · "+E(cpr)+" c/u":""}</span></div><div><b>${r.ads.length}</b><span>anuncio${r.ads.length===1?"":"s"}${r.posts.length?` · ${r.posts.length} pieza${r.posts.length===1?"":"s"} de la parrilla`:""}</span></div></div>
      <span class="pz-v ${vc}">${E(vt)}</span>
      ${r.ads.length?`<div class="pz-ads">${r.ads.map(a=>`<span>${E(typeof adName==="function"?adName(a):(a.name||""))}<em>${E(mny(Number(a.spent)||0,a.currency||cur))}</em></span>`).join("")}</div>`:""}</article>`}).join("")}</div>
-   <p class="hint pz-note">Resultados son mensajes y formularios que trajeron los anuncios. El esfuerzo cuenta los anuncios y las piezas de la parrilla marcadas para pauta.</p></section>`}
+   <p class="pz-note">Resultados son mensajes y formularios que trajeron los anuncios. El esfuerzo cuenta los anuncios y las piezas de la parrilla marcadas para pauta.</p></section>`}
 
 function rivals(c,d){const comps=L(S.comps).filter(k=>k.ads&&k.ads.status);
   const logo=k=>typeof window.BL_compLogo==="function"?window.BL_compLogo(k,40):`<span class="pz-ini">${E(String(k.name||"?").slice(0,2).toUpperCase())}</span>`;
@@ -98,7 +98,7 @@ window.viewPauta=viewPauta=function(c){
   return `<section class="greet"><div class="hello"><h1>Estrategia de pauta</h1><p class="sub">Cuánto se planeó gastar en anuncios este mes, cuánto se gastó de verdad y qué trajo.</p></div>
    <div class="row"><button class="btn" data-act="view" data-v="ads">Resultados de pauta</button></div></section>
    ${hero(c,d,R,cur,ads)}${how()}${compare(c,R,cur,ads)}${rivals(c,d)}
-   ${d?`<section class="pz-det"><h2 class="pz-sec">El detalle del plan</h2><p class="hint">Qué pautar y por qué, qué no pautar y con qué herramientas.</p>${detail}</section>`:(S.pautastratSeen?"":`<article class="panel"><div class="thinkrow thinking">${typeof loopSvg==="function"?loopSvg():""} Cargando…</div></article>`)}`};
+   ${d?`<section class="pz-det"><h2 class="pz-sec">El detalle del plan</h2><p class="pz-note">Qué pautar y por qué, qué no pautar y con qué herramientas.</p>${detail}</section>`:(S.pautastratSeen?"":`<article class="panel"><div class="thinkrow thinking">${typeof loopSvg==="function"?loopSvg():""} Cargando…</div></article>`)}`};
 
 if(!document.getElementById("pz-css")){const st=document.createElement("style");st.id="pz-css";st.textContent=`
 .pz-hero{--hue:#ff8a2a;position:relative;isolation:isolate;overflow:hidden;border-radius:28px;background:#07090d;color:#eef0f4;padding:26px 28px;display:flex;flex-direction:column;gap:22px;box-shadow:0 24px 60px rgba(0,0,0,.22);border:1px solid color-mix(in srgb,var(--hue) 26%,transparent);margin-bottom:18px}
@@ -114,21 +114,21 @@ if(!document.getElementById("pz-css")){const st=document.createElement("style");
 .pz-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
 .pz-step{display:flex;flex-direction:column;gap:6px;position:relative}.pz-step i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:color-mix(in srgb,var(--accent,#ff7a1a) 16%,transparent);color:var(--accent,#ff7a1a)}.pz-step b{font-size:15px}.pz-step span{font-size:13.5px;line-height:1.5;color:var(--muted)}
 .pz-rows{display:flex;flex-direction:column;gap:10px}
-.pz-row{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(200px,1.4fr) minmax(150px,.9fr) auto;gap:16px;align-items:center;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink,#111) 2%,transparent)}
+.pz-row{display:grid;grid-template-columns:minmax(180px,240px) minmax(200px,1fr) minmax(180px,250px) 170px;gap:16px;align-items:center;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink,#111) 2%,transparent)}
 .pz-rl{display:flex;flex-direction:column;gap:4px;min-width:0}.pz-rl b{font-size:15px}.pz-rl span:last-child{font-size:12.5px;color:var(--muted);line-height:1.4}
 .pz-temp{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--pc);width:max-content}.pz-temp i{width:8px;height:8px;border-radius:50%;background:var(--pc)}
 .pz-bars{display:flex;flex-direction:column;gap:8px}.pz-b{display:grid;grid-template-columns:70px minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:12.5px}.pz-b span{color:var(--muted)}.pz-b b{text-align:right;font-variant-numeric:tabular-nums}
 .pz-tr{height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink,#111) 7%,transparent);overflow:hidden}.pz-tr i{display:block;height:100%;border-radius:999px;min-width:3px}.pz-tr i.pl{background:#9aa3b2}.pz-tr i.sp{background:linear-gradient(90deg,#ff8a2a,#f6b26b)}.pz-tr i.sp.bad{background:#e5484d}.pz-tr i.sp.ok{background:linear-gradient(90deg,#1e9e5a,#5fd39a)}
 .pz-eff{display:flex;flex-direction:column;gap:6px}.pz-eff div{display:flex;gap:8px;align-items:baseline}.pz-eff b{font-size:18px;min-width:26px}.pz-eff span{font-size:12.5px;color:var(--muted)}
-.pz-v{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--vc) 14%,transparent);color:var(--vc)}.pz-v.ok{--vc:#1e9e5a}.pz-v.bad{--vc:#e5484d}.pz-v.warn{--vc:#c7790d}.pz-v.mute{--vc:#7b8494}
+.pz-v{justify-self:end;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--vc) 14%,transparent);color:var(--vc)}.pz-v.ok{--vc:#1e9e5a}.pz-v.bad{--vc:#e5484d}.pz-v.warn{--vc:#c7790d}.pz-v.mute{--vc:#7b8494}
 .pz-ads{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px dashed var(--line)}.pz-ads span{display:inline-flex;gap:6px;font-size:12px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink,#111) 5%,transparent)}.pz-ads em{font-style:normal;font-weight:700}
-.pz-note{margin:12px 2px 0}
+.pz-note{margin:12px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.5}
 .pz-rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
 .pz-rc{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;border:1px solid var(--line);opacity:.82}.pz-rc.on{opacity:1;border-color:color-mix(in srgb,#1e9e5a 40%,var(--line));background:color-mix(in srgb,#1e9e5a 5%,transparent)}
 .pz-rc>div{display:flex;flex-direction:column;gap:4px;min-width:0}.pz-rc b{font-size:14.5px}.pz-rc p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}.pz-rc a{font-size:12.5px;font-weight:600}
 .pz-rs{font-size:11.5px;font-weight:700;color:#7b8494}.pz-rs.on{color:#1e9e5a}
 .pz-ini{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--ink,#111) 8%,transparent);flex:none}
-.pz-det{margin-top:22px;display:flex;flex-direction:column;gap:12px}.pz-sec{margin:0;font:700 22px/1.2 var(--display,inherit)}.pz-det>.hint{margin:-6px 0 4px}
+.pz-det{margin-top:22px;display:flex;flex-direction:column;gap:12px}.pz-sec{margin:0;font:700 22px/1.2 var(--display,inherit)}.pz-det>.pz-note{margin:-6px 0 4px}
 @media (max-width:900px){.pz-g{grid-template-columns:1fr}.pz-tiles,.pz-steps{grid-template-columns:1fr}.pz-row{grid-template-columns:1fr}}
 `;document.head.appendChild(st)}
 })();
