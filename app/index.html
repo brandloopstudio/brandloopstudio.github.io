@@ -8201,7 +8201,7 @@ const A={
   range:b=>{S.range=b.dataset.v;render()},
   enter:()=>{S.welcome=false;try{sessionStorage.setItem("bl-in","1")}catch(e){}render();window.scrollTo({top:0})},
   pendingPosts:()=>{S.view="posts";S.sf="pending";S.menu=false;render();window.scrollTo({top:0})},
-  client:b=>{if(S.meet&&b.dataset.id!==S.meet)return;S.menu=false;S.view=S.view==="newclient"?"home":S.view;selectClient(b.dataset.id);render()},
+  client:b=>{if(S.meet&&b.dataset.id!==S.meet)return;S.menu=false;const nueva=b.dataset.id!==S.cid;if(nueva||S.view==="newclient"){S.view="home";try{history.pushState({bl:"home"},"","#home")}catch(e){}window.scrollTo({top:0})}selectClient(b.dataset.id);render()},
   copyIdea:b=>blCopy(b.dataset.t||"").then(()=>toast("Texto del correo copiado")).catch(()=>{}),
   meet:()=>{S.meet=S.meet?null:S.cid;lsSet("bl-meet",S.meet||"");S.menu=false;toast(S.meet?"Modo reunión activado: solo se ve esta marca":"Modo reunión desactivado");render()},
   themeFlip:()=>{if(window._blTgBusy&&Date.now()-(window._blTgT||0)<1500)return;window._blTgT=Date.now();const to=effTheme()==="dark"?"light":"dark",rm=matchMedia("(prefers-reduced-motion: reduce)").matches,D=rm?0:640,R=document.documentElement;window._blTgBusy=true;
@@ -8582,7 +8582,7 @@ function startData(){
 <script src="vistas/audiencia.js?v=20261222c"></script>
 <script src="vistas/archivos.js?v=20261222bw"></script>
 <script src="vistas/brandbook.js?v=20261222pv"></script>
-<script src="vistas/cargas.js?v=20261222quieta"></script>
+<script src="vistas/cargas.js?v=20261222marca"></script>
 <script src="vistas/documentos.js?v=20261222dm"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/menu.js?v=20261222rp"></script>

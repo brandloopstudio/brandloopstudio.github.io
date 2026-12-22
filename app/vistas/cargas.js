@@ -71,13 +71,35 @@ function cube(label){if(busy||document.hidden)return;cubeCSS();
 function planLoad(v){const p=PLAN[v];if(!p||!window.BLMES||!BLMES.flash)return false;
   let title=p[0];if(!title){const n=BLMES.mName?BLMES.mName(new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")):"";title="Preparando tu plan de "+n}
   BLMES.flash(title,p[1]);return true}
-let last="";
+/* cambio de marca (Lu, 22 dic: al pasarse a otra cuenta salía «Abriendo Contenidos del próximo mes»):
+   se abre la marca elegida en su Inicio y la transición, breve, muestra solo el logo sin fondo y el nombre de esa marca */
+function brandFlash(c){if(!c||document.hidden)return;
+  if(!document.getElementById("blb-css")){const st=document.createElement("style");st.id="blb-css";st.textContent=`
+.blb{position:fixed;inset:0;z-index:420;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .22s ease;background:rgba(246,246,248,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-theme=dark] .blb{background:rgba(14,14,18,.88)}
+.blb.on{opacity:1}.blb.off{opacity:0;transition-duration:.28s}
+.blb-in{display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(10px) scale(.96);opacity:0;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .4s ease}
+.blb.on .blb-in{transform:none;opacity:1}
+.blb-in img{max-width:min(240px,60vw);max-height:96px;object-fit:contain}
+.blb-in b{font:600 22px/1.2 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;letter-spacing:-.01em;color:#111}
+html[data-theme=dark] .blb-in b{color:#fff}
+@media (prefers-reduced-motion:reduce){.blb,.blb-in{transition:none}}`;document.head.appendChild(st)}
+  document.querySelectorAll(".blb,.bp,.blr").forEach(x=>x.remove());
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";let L=null;try{L=typeof logoFor==="function"?logoFor(c,dark):null}catch(e){}
+  const el=document.createElement("div");el.className="blb";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+  el.innerHTML=`<div class="blb-in">${L&&L.url?`<img src="${E(L.url)}" alt="" style="${L.f?`filter:${E(L.f)}`:""}">`:""}<b>${E(c.name||"")}</b></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("on"));let gone=false;
+  const end=()=>{if(gone)return;gone=true;el.classList.add("off");setTimeout(()=>el.remove(),300)};
+  el.addEventListener("click",end);setTimeout(end,RM()?350:850)}
+let last="",lastCid="";
 function onRender(){try{
   if(S.gate||S.tour||S.uiTour||!S.cid)return;
   if(typeof V!=="undefined"&&V.enabled&&!V.user)return;
   if(document.querySelector(".blm:not(.blm-flash)"))return;
   const v=String(S.view||"home");const key=S.cid+"|"+v.split(":")[0];
   if(key===last)return;const first=!last;last=key;
+  const nueva=lastCid&&lastCid!==S.cid;lastCid=S.cid;
+  if(nueva){brandFlash(typeof client==="function"?client():null);return}
   if(first&&v==="home")return;
   if(OWN.has(v))return;
   if(PLAN[v]){planLoad(v);return}
