@@ -7485,8 +7485,8 @@ function viewDocs(c){
     <div class="filters" role="group" aria-label="Tipo">${Object.entries(DOC_K).map(([v,[l]])=>`<button data-act="docKind" data-v="${v}" aria-pressed="${k===v}">${l}</button>`).join("")}</div>
     ${k==="doc"?`<div class="filters" role="group" aria-label="Tamaño de hoja" style="margin-top:10px">${[["carta","Carta"],["a4","A4"]].map(([v,l])=>`<button data-act="docSize" data-v="${v}" aria-pressed="${(S.docSize||"carta")===v}">${l}</button>`).join("")}</div>`:""}
     <p class="hint" style="margin:8px 0 14px">${esc(DOC_K[k][1])}</p>
-    <label class="docdrop${f?" has":""}" id="doc-drop" for="doc-in" tabindex="0" role="button">${f?`<b>${esc(f.name)}</b><span>${(f.size/1024/1024).toFixed(1)} MB · listo para darle formato</span>`:`<b>Arrastre aquí el archivo o haga clic para elegirlo</b><span>.docx, .pptx, .pdf, .txt o .md · hasta 10 MB</span>`}</label>
-    <input type="file" id="doc-in" accept=".docx,.pptx,.pdf,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,text/plain" hidden>
+    ${window.BLUP?`<div class="docpill">${BLUP.pill({id:"doc-in",label:f?f.name:"Sube tu PowerPoint, PDF o Word",accept:".docx,.pptx,.pdf,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,text/plain",block:true})}<span class="hint">${f?`${(f.size/1024/1024).toFixed(1)} MB · listo para darle formato`:".docx, .pptx, .pdf, .txt o .md · hasta 10 MB · también puedes arrastrarlo"}</span></div>`:`<label class="docdrop${f?" has":""}" id="doc-drop" for="doc-in" tabindex="0" role="button">${f?`<b>${esc(f.name)}</b><span>${(f.size/1024/1024).toFixed(1)} MB · listo para darle formato</span>`:`<b>Arrastre aquí el archivo o haga clic para elegirlo</b><span>.docx, .pptx, .pdf, .txt o .md · hasta 10 MB</span>`}</label>
+    <input type="file" id="doc-in" accept=".docx,.pptx,.pdf,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,text/plain" hidden>`}
     ${f?`<div class="row" style="margin-top:8px"><button class="btn sm" data-act="docClear">Quitar archivo</button></div>`:`<div class="field" style="margin-top:14px"><label for="doc-text">O pegue el texto</label><textarea id="doc-text" data-draft="doc-text" rows="5" placeholder="Use # para títulos y - para listas si quiere marcarlos; si no, se reconocen solos.">${esc(S.drafts["doc-text"]||"")}</textarea></div>`}
     <div class="field"><label for="doc-title">Título de la portada <span class="hint">(opcional; si lo deja vacío se toma del documento)</span></label><input type="text" id="doc-title" data-draft="doc-title" value="${esc(S.drafts["doc-title"]||"")}"></div>
     <div class="row"><button class="btn ink" data-act="docMake" ${R.running||!S.canWrite?"disabled":""}>Darle formato de ${esc(c.name)}</button></div>
@@ -8545,6 +8545,7 @@ function startData(){
 <script src="loopi.js?v=1"></script>
 <script src="conexiones.js?v=20261222cx"></script>
 <script src="feed.js?v=20261222rp"></script>
+<script src="vistas/subida.js?v=20261222up"></script>
 <script src="vistas/base.js"></script>
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
