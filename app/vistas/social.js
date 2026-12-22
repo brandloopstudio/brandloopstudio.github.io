@@ -495,7 +495,8 @@ function trendChart(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==
   const P=vals.map((v,i)=>[X(i),Y(v)]);const path=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
   const ticks=[0,.5,1].map(t=>mx/1.15*t);const tk=v=>mx>=1.15e4?(v/1000).toFixed(1).replace(/\.0$/,"")+" mil":nf(v);const lab=i=>{const d=new Date(now-(W-1-i)*7*DAY);return `${d.getDate()} ${MES[d.getMonth()]}`};
   return `<svg class="so-line" viewBox="0 0 ${w} ${h}" role="img" aria-label="Personas alcanzadas por semana, últimas 12 semanas">${ticks.map(t=>`<line x1="${pl}" x2="${w-pr}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/><text x="${pl-8}" y="${Y(t)+4}" text-anchor="end">${tk(t)}</text>`).join("")}
-    <path d="${path}L${P[W-1][0]},${h-pb}L${P[0][0]},${h-pb}Z" class="ar" style="--nc:${netHi(net)}"/><path d="${path}" class="ln" style="--nc:${netHi(net)}"/>
+    <defs><linearGradient id="nxLn" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5b2bff"/><stop offset=".5" stop-color="#ff3d8b"/><stop offset="1" stop-color="#ffb36b"/></linearGradient><linearGradient id="nxAr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff3d8b" stop-opacity=".38"/><stop offset="1" stop-color="#5b2bff" stop-opacity="0"/></linearGradient></defs>
+    <path d="${path}L${P[W-1][0]},${h-pb}L${P[0][0]},${h-pb}Z" class="ar nx" style="--nc:${netHi(net)}"/><path d="${path}" class="ln nx" style="--nc:${netHi(net)}"/>
     ${P.map((p,i)=>`<g class="pt"><title>Semana del ${lab(i)}: ${nf(vals[i])} personas alcanzadas · ${wk[i].n} ${plural(wk[i].n,"pieza")}${wk[i].e.length?" · "+pc(avg(wk[i].e))+" de interacción":""}</title><rect x="${p[0]-14}" y="${pt}" width="28" height="${h-pt-pb}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${i===W-1?4.5:3}" style="--nc:${netHi(net)}"/></g>`).join("")}
     ${[0,4,8,11].map(i=>`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${lab(i)}</text>`).join("")}</svg>
   <div class="so-fig3 t"><div><b>${nk(Math.max(...vals))}</b><span>mejor semana (${lab(vals.indexOf(Math.max(...vals)))})</span></div><div><b>${nk(avg(vals))}</b><span>promedio semanal</span></div><div><b>${(wk.reduce((a,w)=>a+w.n,0)/W).toFixed(1)}</b><span>piezas por semana</span></div></div>`}
@@ -522,7 +523,9 @@ viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].f
   const okG=G=>G.filter(g=>g.n>=2);const bf=okG(A.fmt)[0],bt=okG(A.tema)[0],wt=okG(A.tema).slice(-1)[0];
   const lead=bf&&bt?`En ${NETS[net].name} funcionan mejor las piezas de formato «${bf.k.toLowerCase()}» y el tema ${bt.k.toLowerCase()}: ${(bt.er/A.er).toFixed(1)} veces la interacción promedio. Lo que menos le gusta a la gente: ${wt?wt.k.toLowerCase():"—"} (${wt?pc(wt.er):"—"}).`:`Todavía hay pocas publicaciones en ${NETS[net].name} para sacar conclusiones.`;
   const s=orgSum(net);const dR=A.reachP?(A.reach-A.reachP)/A.reachP:null;const dE=A.erP!=null?(A.er-A.erP)*100:null;
-  const fig=(l,v,d,u,note)=>`<div><span>${l}</span><b>${v}</b>${d==null?`<em class="mu">${note||`últimos ${A.days} días`}</em>`:`<em class="${d>=0?"up":"dn"}" title="Comparado con los ${A.days} días anteriores">${d>=0?I.up:I.down} ${u==="pts"?Math.abs(d).toFixed(1)+" pts":Math.round(Math.abs(d)*100)+" %"}<i>vs. ${A.days} días antes</i></em>`}</div>`;
+  /* cápsula de neón (pin de Lu, 22 dic): este periodo contra el anterior; solo con los dos números reales */
+  const cap=(m,l)=>{if(!m||m[0]==null||m[1]==null||!isFinite(m[0])||!isFinite(m[1])||!(m[0]>0||m[1]>0))return "";const mx=Math.max(m[0],m[1])||1;return `<span class="nx-cap" role="img" aria-label="${E(l)}: este periodo contra el anterior" style="--f:${Math.max(.06,m[0]/mx).toFixed(3)};--pv:${(m[1]/mx).toFixed(3)}"><i class="fl"></i><i class="pv"></i><i class="kb"></i></span>`};
+  const fig=(l,v,d,u,note,m)=>`<div${cap(m,l)?' class="nx"':""}>${cap(m,l)}<span>${l}</span><b>${v}</b>${d==null?`<em class="mu">${note||`últimos ${A.days} días`}</em>`:`<em class="${d>=0?"up":"dn"}" title="Comparado con los ${A.days} días anteriores">${d>=0?I.up:I.down} ${u==="pts"?Math.abs(d).toFixed(1)+" pts":Math.round(Math.abs(d)*100)+" %"}<i>vs. ${A.days} días antes</i></em>`}</div>`;
   const R=recs(A,net);const nm=new Date();nm.setMonth(nm.getMonth()+1);
   /* Lu (22 dic): todo resultado tiene que llevar a la publicación real, para poder verla y demostrarlo */
   const lnk=x=>/^https:\/\/[^\s"'<>]+$/.test(String(x.url||""))?String(x.url):"";
@@ -542,7 +545,7 @@ viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].f
      <div class="so-seg" role="group" aria-label="Periodo"><button data-act="soPer" data-v="30" aria-pressed="${per===30}">Últimos 30 días</button><button data-act="soPer" data-v="90" aria-pressed="${per===90}">Últimos 90 días</button></div></section>
    <div class="so-org" style="--nc:${netHi(net)}">
    <div class="so-ncs" role="tablist" aria-label="Red social">${nets.map(card).join("")}</div>
-   <section class="so-leadbox org so-dk" style="--nc:${netHi(net)}"><div class="so-orgl"><div class="so-orb" aria-hidden="true"><span class="rg"></span>${chip(net,"xl")}</div><div><span class="so-eb">${E(NETS[net].name)} · últimos ${A.days} días</span><p>${E(lead)}</p></div></div><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR)}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null)}${fig("Tasa de interacción",pc(A.er),dE,"pts")}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días")}</div></section>
+   <section class="so-leadbox org so-dk" style="--nc:${netHi(net)}"><div class="so-orgl"><div class="so-orb" aria-hidden="true"><span class="rg"></span>${chip(net,"xl")}</div><div><span class="so-eb">${E(NETS[net].name)} · últimos ${A.days} días</span><p>${E(lead)}</p></div></div><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR,null,null,[A.reach,A.reachP])}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null)}${fig("Tasa de interacción",pc(A.er),dE,"pts",null,[A.er,A.erP])}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días")}</div></section>
    <div class="so-otabs" role="tablist" aria-label="Qué ver">${otab("best","Lo que funcionó")}${otab("likes","Qué le gusta a la gente")}${otab("trend","Tendencia y qué hacer")}</div>
    ${body}
    </div><p class="so-foot">${A.n} publicaciones de ${E(NETS[net].name)} en los últimos ${A.days} días. Tasa de interacción = (me gusta + comentarios + guardados + compartidos) ÷ personas alcanzadas.${window.BL_DEMO?" Datos de ejemplo.":" Se actualiza sola dos veces al día."}</p>`};
@@ -1079,6 +1082,18 @@ img.lgo{width:68%!important;height:68%!important;object-fit:contain!important}
 .so-org .so-line circle{stroke:#07090d}
 .so-org .so-line .ln{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--nc) 60%,transparent))}
 .so-org .so-line .ar{opacity:.16}
+/* ---- pin de neón (Lu, 22 dic): barras con luz de atardecer y perilla blanca, línea con degradado ---- */
+.so-org .so-hbr .b{height:12px;border-radius:99px;background:#07060b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.so-org .so-hbr .b i{border-radius:99px;background:linear-gradient(90deg,#5b2bff,#c13bff 45%,#ff3d8b 80%,#ffb36b);box-shadow:0 0 14px rgba(255,61,139,.55);animation:nxW .9s cubic-bezier(.23,1,.32,1) both;transform-origin:left}
+.so-org .so-hbr .b i:after{content:"";position:absolute;right:-6px;top:50%;width:20px;height:16px;margin-top:-8px;border-radius:99px;background:#fff;box-shadow:0 0 10px #fff,0 0 22px #ff3d8b}
+.so-org .so-hbr .b u{border-left:2px solid #9fd0ff;box-shadow:0 0 8px #9fd0ff}
+.so-org .so-hg .c{background:color-mix(in srgb,#ff3d8b var(--t),#0b0912);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.so-org .so-line .ln.nx{stroke:url(#nxLn);stroke-width:2.6;filter:drop-shadow(0 0 7px rgba(255,61,139,.6))}
+.so-org .so-line .ar.nx{fill:url(#nxAr);opacity:1}
+.so-org .so-line circle{fill:#fff;stroke:#ff3d8b;filter:drop-shadow(0 0 5px #fff)}
+.so-org .so-figs>div.nx{position:relative;padding-right:38px}
+@keyframes nxW{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.so-org .so-hbr .b i{animation:none}}
 @media (max-width:980px){.so-leadbox.so-dk{grid-template-columns:minmax(0,1fr)!important}.so-orb{width:96px;height:96px}.so-chip.xl{width:64px;height:64px}}
 `;
 if(!document.getElementById("so-css")){const st=document.createElement("style");st.id="so-css";st.textContent=css;document.head.appendChild(st)}

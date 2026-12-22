@@ -191,15 +191,20 @@ function emptyHTML(c,n){const N=NET[n];
 /* ---------- resumen general: lo más importante de la red elegida ---------- */
 function bestOf(n,keyFn){const G={};win(n,0,90).forEach(x=>{const k=keyFn(x);if(k==null||k==="")return;(G[k]=G[k]||[]).push(x)});
   const R=Object.entries(G).filter(([,L])=>L.length>=2).map(([k,L])=>[k,agg(n,L).er]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);return R.length>=2?R[0]:null}
+/* cápsula de neón del pin de Lu (22 dic): la luz llena la cápsula hasta este mes y la raya marca el mes anterior.
+   Solo sale cuando hay los dos números reales para comparar. */
+const capOk=m=>!!(m&&has(m[0])&&has(m[1])&&(+m[0]>0||+m[1]>0));
+function capHTML(m,l){if(!capOk(m))return "";const a=+m[0],b=+m[1],mx=Math.max(a,b)||1,f=Math.max(.06,a/mx),pv=b/mx;
+  return `<span class="nx-cap" role="img" aria-label="${E(l)}: este mes contra el mes anterior" style="--f:${f.toFixed(3)};--pv:${pv.toFixed(3)}"><i class="fl"></i><i class="pv"></i><i class="kb"></i></span>`}
 function sumHTML(c,n){const N=NET[n];if(!hasData(n))return emptyHTML(c,n);
   const s=sumOf(n)||{},C=agg(n,win(n,0,30)),P=agg(n,win(n,30,60)),fol=has(s.followers)?+s.followers:null;
   const last=lastSync(n),old=last&&Date.now()-last>2*DAY,handle=n==="ig"?(O().find(x=>x.id==="sum_ig")||{}).text:"";
   const seenW=n==="ig"?"alcance":"impresiones",seenL=n==="ig"?"Alcance de publicaciones":"Impresiones de publicaciones";
   const big=[
     ["Seguidores",nf(fol),has(s.newF30)?`<span class="rd-d up">+${nf(s.newF30-(+s.lostF30||0))} netos en 30 días</span>`:""],
-    [seenL,nk(C.seen),delta(C.seen,P.seen)],
-    ["Tasa de interacción",p1(C.er),delta(C.er,P.er,"pts")],
-    ["Publicaciones del mes",nf(C.n),delta(C.n,P.n)]];
+    [seenL,nk(C.seen),delta(C.seen,P.seen),[C.seen,P.seen]],
+    ["Tasa de interacción",p1(C.er),delta(C.er,P.er,"pts"),[C.er,P.er]],
+    ["Publicaciones del mes",nf(C.n),delta(C.n,P.n),[C.n,P.n]]];
   const B=[];
   if(P.seen>0&&C.n){const d=(C.seen-P.seen)/P.seen;B.push([d>=0?"up":"dn",`${n==="ig"?"El alcance de las publicaciones "+(d>=0?"subió":"bajó"):"Las impresiones de las publicaciones "+(d>=0?"subieron":"bajaron")} ${Math.round(Math.abs(d)*100)} % frente a los 30 días anteriores: ${nk(C.seen)} contra ${nk(P.seen)}.`])}
   else if(C.n)B.push(["eq",`Las ${C.n} publicaciones del mes sumaron ${nk(C.seen)} de ${seenW}.`]);
@@ -213,7 +218,7 @@ function sumHTML(c,n){const N=NET[n];if(!hasData(n))return emptyHTML(c,n);
   return `<div class="rd-sum">
     <div class="rd-sh"><span class="rd-chip"><i class="gl" style="background-image:${N.gr}"></i>${LOGO[n]}</span><div class="rd-hid"><h2>${E(N.name)}</h2><span>${handle?"@"+E(handle)+" · ":""}${E(c.name)}</span></div>
       <div class="rd-src ${old?"old":""}"><i></i>${last?`Última lectura ${E(fts(last))}`:"Sin fecha de lectura"}${old?" · sin actualizar desde entonces":""}</div></div>
-    <div class="rd-big">${big.map(([l,v,d],i)=>`<div class="rd-bg" style="animation-delay:${80+i*60}ms"><span>${E(l)}</span><b>${v}</b>${d||""}</div>`).join("")}</div>
+    <div class="rd-big">${big.map(([l,v,d,m],i)=>`<div class="rd-bg${capOk(m)?" nx":""}" style="animation-delay:${80+i*60}ms"><span>${E(l)}</span><b>${v}</b>${d||""}${capHTML(m,l)}</div>`).join("")}</div>
     ${B.length?`<div class="rd-imp"><h3>Lo más importante</h3><ul>${B.slice(0,4).map(([t,x],i)=>`<li class="${t}" style="animation-delay:${260+i*70}ms"><i aria-hidden="true">${ico[t]}</i><span>${E(x)}</span></li>`).join("")}</ul></div>`:""}</div>`}
 /* ---------- todas las redes de un vistazo ---------- */
 function allHTML(n){const R=ORDER.map(k=>{const s=sumOf(k)||{},C=agg(k,win(k,0,30));return {k,ok:hasData(k),s,C}});
@@ -426,6 +431,15 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-sh .rd-hid{flex:1 1 140px}
 .rd-big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .rd-bg{display:grid;gap:3px;padding:16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--ckl)}
+/* ---- pin de neón (Lu, 22 dic): cápsula con luz y perilla blanca, líneas finas, degradado atardecer ---- */
+.rd-bg.nx{position:relative;padding-right:40px;background:#07060b;border-color:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.nx-cap{position:absolute;right:14px;top:16px;bottom:16px;width:14px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--nc) 70%,#fff);box-shadow:0 0 12px color-mix(in srgb,var(--nc) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--nc) 35%,transparent);overflow:hidden}
+.nx-cap .fl{position:absolute;left:0;right:0;bottom:0;height:calc(var(--f)*100%);background:linear-gradient(0deg,#5b2bff,#c13bff 45%,#ff3d8b 80%,#ffb36b);box-shadow:0 0 16px #ff3d8b;transform-origin:bottom;animation:nxUp .9s cubic-bezier(.23,1,.32,1) both}
+.nx-cap .pv{position:absolute;left:-2px;right:-2px;bottom:calc(var(--pv)*100%);height:2px;background:#9fd0ff;box-shadow:0 0 8px #9fd0ff;opacity:.9}
+.nx-cap .kb{position:absolute;left:1px;right:1px;height:12px;border-radius:99px;bottom:calc(var(--f)*100% - 7px);background:#fff;box-shadow:0 0 12px #fff,0 0 26px color-mix(in srgb,var(--nc) 80%,#fff);animation:nxKb .9s cubic-bezier(.23,1,.32,1) both}
+@keyframes nxUp{from{transform:scaleY(0)}}
+@keyframes nxKb{from{bottom:-9px}}
+@media (prefers-reduced-motion:reduce){.nx-cap .fl,.nx-cap .kb{animation:none}}
 .rd-bg span{font-size:12.5px;font-weight:600;color:var(--ckm)}
 .rd-bg b{font:700 34px/1.05 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--nc) 40%,transparent)}
 .rd-sumw[data-st="ok"] .rd-bg{animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
