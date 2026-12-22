@@ -14,8 +14,8 @@ const ORDER=[
   ["social","Contenido","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["people","Perfiles de LinkedIn"],["email","Email marketing"]]],
   ["res","Resultados","track",[["redes","Métricas por red"],["organic","Resultados en redes"]]],
   ["sales","Pauta y ventas","pipe",[["pauta","Estrategia de pauta"],["ads","Resultados de pauta"],["pipe","Pipeline de ventas"],["funnel","Embudo de ventas"],["track","Indicadores"]]],
-  ["ads","Gremios y actividades","people",[["events","Eventos y gremiales"],["campaigns","Actividades"],["mc","Masterclass"]]],
-  ["docs","Presentaciones y documentos","deck",[["docs","Presentaciones"],["export","Documentos de ventas"]]],
+  ["ads","Gremios","people",[["events","Eventos y gremiales"],["campaigns","Actividades"],["mc","Masterclass"]]],
+  ["docs","Presentaciones","deck",[["docs","Presentaciones"],["export","Documentos de ventas"]]],
   ["ai","Equipo de IA","spark",[["office","Oficina de agentes"],["loop","Pregúntale"]]]
 ];
 /* lo que el menú anterior ya había quitado a propósito sigue fuera */
@@ -34,5 +34,5 @@ function rebuild(G,only){
 try{rebuild(GROUPS_ALL,null)}catch(e){console.warn("menú",e)}
 try{if(typeof CLIENT_GROUPS!=="undefined"){const all=new Set();GROUPS_ALL.forEach(g=>g[3].forEach(([k])=>all.add(k)));CLIENT_GROUPS.splice(0,CLIENT_GROUPS.length,...GROUPS_ALL.map(g=>[g[0],g[1],g[2],g[3].filter(([k])=>CLIENT.has(k)&&all.has(k)).map(x=>x.slice())]).filter(g=>g[3].length))}}catch(e){console.warn("menú cliente",e)}
 /* títulos de las tres partes del menú */
-window.NAV_SECS=[["Marca y estrategia",["home","brandg","mkt","market"]],["Contenido y resultados",["social","res"]],["Ventas, actividades y equipo",["sales","ads","docs","ai"]]];
+window.NAV_SECS=[["Marca y estrategia",["home","brandg","mkt","market"]],["Contenido y resultados",["social","res"]],["Ventas y equipo",["sales","ads","docs","ai"]]];
 })();
