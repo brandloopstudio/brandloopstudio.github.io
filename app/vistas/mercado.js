@@ -631,9 +631,10 @@ viewEscucha=function(c){const h=_oEsc(c).replace(/(\d) %/g,"$1&nbsp;%");if(escGa
   const blk=`<article class="panel mk-fade"><div class="ph"><div class="t"><h2>Tú frente a tu competencia, red por red</h2><span class="s">${esc(escVsTitle(x,c))}</span></div><button class="btn sm ghost" data-act="view" data-v="escComp">Ver comparación</button></div>${escNetMatrix(x,c)}</article>`;
   const i=h.indexOf('<section class="dx-g2">');return i<0?h+blk:h.slice(0,i)+blk+h.slice(i)};
 /* logo real de cada marca (sin fondo); si no hay, sus iniciales */
-function escLg(r,c,s){s=s||24;if(r.me){const u=c.logoUrl||c.logoOnDark;return u?`<span class="cl-lg wide" style="height:${s}px;max-width:${s*3}px"><img src="${esc(u)}" alt="${esc(c.name)}" loading="lazy"${c.logoUrl?"":` style="filter:brightness(0)"`}></span>`:`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${esc(ini(c.name))}</span>`}
+function escLg(r,c,s){s=s||24;if(r.me){const u=c.logoUrl||c.logoOnDark;return u?`<span class="cl-lg wide" style="height:${s}px;max-width:${s*3}px"><img src="${esc(u)}" alt="${esc(c.name)}"${c.logoUrl?"":` style="filter:brightness(0)"`}></span>`:`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${esc(ini(c.name))}</span>`}
   const L=(S.comps||[]),k=L.find(q=>q.id===r.id)||L.find(q=>{const a=normC(q.name||""),b=normC(r.n||"");return a&&b&&(a===b||a.startsWith(b+" ")||b.startsWith(a+" ")||normC(q.short||"")===b)});
   return compLogo(k||{name:r.n,short:r.n},s)}
+try{window.escLg=escLg}catch(e){}
 /* sin menciones en 30 días: lo último que se encontró de cada marca, con su fecha */
 function escUltimas(x,c){const hoy=Date.parse((x.hasta||escDay(0))+"T12:00:00Z");
   const rows=[{me:true,n:c.name,l:x.all.filter(m=>m.origen!=="propio")},...x.riv.map(r=>({id:r.id,n:r.nombre,l:(r.menciones||[]).map(escRivM).filter(Boolean),u:r.ultima}))];
@@ -654,7 +655,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="esc-ult-css">
 window.BL_COMP_LOGOS=Object.assign({},window.BL_COMP_LOGOS||{},{
   "servirsa.com":"https://servirsa.com/wp-content/uploads/2026/07/Logotipo-Servir.png",
   "owwny.com":"https://owwny-b2b-base-files.nyc3.digitaloceanspaces.com/websites/owwnyB2b/OwwnyPinkV2026.png",
-  "sinco.co":"https://20592539.fs1.hubspotusercontent-na1.net/hubfs/20592539/sinco-site/logo-sinco-erp-dark.webp",
+  "sinco.co":"https://www.sinco.co/hubfs/sinco-site/logo-sinco-erp-light.webp",
   "sperant.com":{src:"https://sperant.com/brand/sperant.png",tone:"white"},
   "planok.com":"https://www.planok.com/hubfs/logo-corporativo-planok.png"});
 const _oEscComp=viewEscComp;
