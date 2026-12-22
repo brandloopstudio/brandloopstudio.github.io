@@ -176,6 +176,8 @@ svg.i{width:19px;height:19px;flex:none}
 .oc .nets .net{width:20px;height:20px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .oc .nets .net svg{width:11px;height:11px}
 .oc:hover .post,.oc:focus-visible .post{box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 0 2px var(--acc),0 0 26px rgba(255,122,26,.5)}
+.spimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.oc .ocb{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--acc);color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.3)}
 .ohint{text-align:center;font-size:13px;color:var(--muted);margin-top:6px}
 .done{display:none;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:30px 10px}
 .done.on{display:flex;animation:up .5s var(--ease)}
@@ -1103,17 +1105,27 @@ let orbT=0,orbRun=false,orbPause=false,orbVis=true,orbLast=0;
 function orbit(){
  const b=B[S.b],l=pending();$('#apN').textContent=l.length;$('#apN').style.display=l.length?'':'none';
  $('#goApT').textContent=l.length?`Revisar ${l.length} ${l.length===1?'pieza':'piezas'}`:'Todo al día';
- $('#orbit').style.display=l.length?'':'none';$('#ohint').style.display=l.length?'':'none';$('#apGo').style.display=l.length?'':'none';$('#done').classList.toggle('on',!l.length);
- $('#ocs').innerHTML=l.map((x,j)=>`<button class="oc" type="button" data-i="${items.indexOf(x)}" aria-label="Abrir ${esc(b.posts[x.p])}">${post(x.p,'4/5')}<span class="nets">${x.nets.map(netIc).join('')}</span></button>`).join('');
+ /* Lu (22 dic, 8:43 AM): que sigan girando los posts en el Inicio. Giran las piezas por aprobar y, con ellas,
+    las demás del mes y lo ya publicado de verdad (solo la portada de cada carrusel). */
+ let sp=[];try{sp=BL&&BL.spin?BL.spin():[]}catch(e){sp=[]}const pids=new Set(l.map(x=>x.pid).filter(Boolean));sp=sp.filter(x=>!(x.pid&&pids.has(x.pid))).slice(0,Math.max(0,12-l.length));
+ const tot=l.length+sp.length,mes=MN[new Date().getMonth()];
+ $('#apT').textContent=l.length?'Necesitamos tu aprobación':'Tus posts del mes';$('#apT').nextElementSibling.textContent=l.length?'Nada se publica sin tu visto bueno.':'Lo que ya salió y lo que viene. Toca uno para abrirlo.';
+ $('#orbit').style.display=tot?'':'none';$('#ohint').style.display=tot?'':'none';$('#ohint').textContent=l.length?'Toca una pieza para abrirla con su copy por red.':'Toca un post para abrirlo · arrastra para girar';$('#apGo').style.display=l.length?'':'none';$('#done').classList.toggle('on',!tot);
+ $('#ocs').innerHTML=l.map((x,j)=>`<button class="oc pend" type="button" data-i="${items.indexOf(x)}" aria-label="Revisar ${esc(b.posts[x.p])}">${post(x.p,'4/5')}<span class="nets">${x.nets.map(netIc).join('')}</span><span class="ocb">Por aprobar</span></button>`).join('')
+  +sp.map(x=>`<button class="oc sp" type="button" data-k="${esc(x.k)}" aria-label="Abrir ${esc(x.title)}">${spinArt(x)}<span class="nets">${(x.nets.length?x.nets:['ig']).filter(n=>n!=='tt').slice(0,3).map(netIc).join('')}</span></button>`).join('');
+ if(BL&&!sp.length&&(orbit.tries=(orbit.tries||0)+1)<5)setTimeout(orbit,1600);
  placeOrbit();if(!orbRun&&!RM){orbRun=true;requestAnimationFrame(tick)}
 }
-function placeOrbit(){const el=$('#orbit'),cs=$$('#ocs .oc'),n=cs.length;if(!n)return;const rg=el.querySelector('.ringl'),rx=(rg?rg.offsetWidth:el.clientWidth*.84)/2,ry=(rg?rg.offsetHeight:rx/1.6)/2;el.style.setProperty('--ocw',(n>8?92:n>6?112:136)+'px');
+function spinArt(x){const b=B[S.b];if(x.img)return `<div class="post real" style="aspect-ratio:4/5"><img class="spimg" src="${esc(x.img)}" alt="" loading="lazy" draggable="false"></div>`;
+ const sl=x.pid?slideOf(x.pid):null;if(sl)return `<div class="post real" style="aspect-ratio:${sl.w}/${sl.h}"><div class="dzh" data-pid="${esc(x.pid)}"></div></div>`;
+ return `<div class="post real nod" style="--pb:${b.bg};--pf:${b.fg};--pa:${b.ac};aspect-ratio:4/5"><span class="t">${esc(x.title)}</span><span class="lg">${esc(b.name)}</span></div>`}
+function placeOrbit(){const el=$('#orbit'),cs=$$('#ocs .oc'),n=cs.length;if(!n)return;orbN=n;const rg=el.querySelector('.ringl'),rx=(rg?rg.offsetWidth:el.clientWidth*.84)/2,ry=(rg?rg.offsetHeight:rx/1.6)/2;el.style.setProperty('--ocw',(n>8?92:n>6?112:136)+'px');
  cs.forEach((c,j)=>{const a=orbT+j*2*Math.PI/n,z=Math.cos(a),f=(z+1)/2,x=Math.sin(a)*rx,y=z*ry,s=.56+.44*f,ry2=(-Math.sin(a)*28).toFixed(1);
   c.style.transform=`translate(-50%,-62%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)}) rotateY(${ry2}deg)`;c.style.zIndex=String(10+Math.round(f*40));
   c.style.filter=`brightness(${(.62+.38*f).toFixed(2)}) blur(${((1-f)*1.6).toFixed(2)}px)`;c.style.opacity=(.6+.4*f).toFixed(2);c.classList.toggle('front',f>.92)})}
 
-let orbV=0,orbDrag=null;
-function tick(ts){if(!orbRun)return;const dt=orbLast?Math.min(50,ts-orbLast):16;orbLast=ts;if(orbVis&&!orbDrag){if(Math.abs(orbV)>.00002){orbT+=orbV*dt;orbV*=.94}else if(!orbPause)orbT+=dt*.00022;placeOrbit()}requestAnimationFrame(tick)}
+let orbV=0,orbDrag=null,orbN=1;
+function tick(ts){if(!orbRun)return;const dt=orbLast?Math.min(50,ts-orbLast):16;orbLast=ts;if(orbVis&&!orbDrag){if(Math.abs(orbV)>.00002){orbT+=orbV*dt;orbV*=.94}else if(!orbPause)orbT+=dt*.00024*(1-.45*Math.cos((orbN||1)*orbT));/* velocidad media con ease in/out: frena al pasar al frente */placeOrbit()}requestAnimationFrame(tick)}
 
 /* pantalla de carga con tarjetas */
 function loader(cb){
@@ -1305,7 +1317,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#fcX')){S.sel=null;ma
 $('#rgSave').addEventListener('click',()=>{const b=B[S.b];b.ops=[];b.exp=[];$$('#ctys select').forEach(s=>{if(s.value==='op')b.ops.push(s.dataset.k);if(s.value==='ex')b.exp.push(s.dataset.k)});if(!b.ops.length)b.ops=['gt'];S.sel=null;$('#dlgReg').close();head();mapDraw();card();growth();toast('Guardado. Investigaremos esos países y verás sus oportunidades en el mapa.')});
 $('#raMode').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S.rm=t.dataset.v;S.rmSet=true;$$('#raMode button').forEach(b=>b.setAttribute('aria-pressed',b===t));radar()});
 /* aprobación */
-$('#ocs').addEventListener('click',e=>{if(window.__orbMoved&&performance.now()-window.__orbMoved<300)return;const c=e.target.closest('.oc');if(c)openReview(+c.dataset.i)});
+$('#ocs').addEventListener('click',e=>{if(window.__orbMoved&&performance.now()-window.__orbMoved<300)return;const c=e.target.closest('.oc');if(!c)return;if(c.dataset.k){try{BL&&BL.openPost&&BL.openPost(c.dataset.k)}catch(_){}return}openReview(+c.dataset.i)});
 const orb=$('#orbit');orb.addEventListener('pointerenter',()=>orbPause=true);orb.addEventListener('pointerdown',e=>{orbDrag={x:e.clientX,t:orbT,lx:e.clientX,lt:performance.now(),moved:false}});addEventListener('pointermove',e=>{if(!orbDrag)return;const dx=e.clientX-orbDrag.x;if(Math.abs(dx)>4)orbDrag.moved=true;orbT=orbDrag.t+dx*.006;const now=performance.now();orbV=(e.clientX-orbDrag.lx)*.006/Math.max(8,now-orbDrag.lt);orbDrag.lx=e.clientX;orbDrag.lt=now;placeOrbit()});addEventListener('pointerup',()=>{if(orbDrag&&orbDrag.moved){window.__orbMoved=performance.now()}orbDrag=null});orb.addEventListener('pointerleave',()=>orbPause=false);orb.addEventListener('focusin',()=>orbPause=true);orb.addEventListener('focusout',()=>orbPause=false);
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{orbVis=es[0].isIntersecting}).observe(orb);
 $('#apOpen').addEventListener('click',()=>{const l=pending();if(l.length)openReview(items.indexOf(l[0]))});
