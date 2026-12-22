@@ -711,8 +711,8 @@ function monthPlan(c){
     cal+=`<div class="d ${cls}"><b>${d}</b>${its.slice(0,3).map(x=>`<button class="gp" style="--kc:${colOf(x)}" data-act="pvOpen" data-v="${E(x.id)}" title="${E((x.ch?x.ch+" · ":"")+x.title)}"><i></i><span>${E(x.title)}</span></button>`).join("")}${its.length>3?`<span class="mr">+${its.length-3} más</span>`:""}</div>`}
   const undated=all.filter(x=>!x.day);
   const wk=`<div class="pv-wk">${Array.from({length:nW},(_,i)=>{const r=wRange(i),ac=L(W[i]?.actions);return `<div class="${i===w?"on":sel?"dim":""}"><b>${E(W[i]?.name&&!/^semana\s*\d+$/i.test(W[i].name)?W[i].name:"Semana "+(i+1))}<em>${r[0]}–${r[1]} ${E(MESC[mm-1])}${i===wi?" · hoy":""}</em></b>${ac.length?`<ul>${ac.map(a=>`<li>${E(a)}</li>`).join("")}</ul>`:`<span style="font-size:13px;color:#8d94a1">${perW[i].length} en el calendario</span>`}</div>`}).join("")}</div>`;
-  const calH=panel({t:"Calendario de "+mn,ic:"cal",d:100,s:"Cada día con lo que sale. Toca una pieza para ver su detalle.",r:seg("pvM",[{t:"Todo el mes"},...Array.from({length:nW},(_,i)=>({t:"Semana "+(i+1),now:i===wi?"hoy":""}))],sel)},
-    `${chans.length?`<div style="margin:-6px 0 12px">${legend([...chans.map((ch,i)=>[ch,chCol(ch,i)]),...(all.some(x=>x.kind==="activacion"||x.kind==="campana")?[["Activación o campaña","#ff8a3d"]]:[])])}</div>`:""}<div class="pv-cal">${cal}</div>${undated.length?`<p style="margin:10px 0 0;font-size:13px;color:#a9afba">Sin fecha: ${E(andJoin(undated.map(x=>x.title)))}</p>`:""}${wk}`);
+  /* el calendario de publicaciones vive en la parrilla (Lu, 22 dic: aquí era repetido); aquí solo qué toca cada semana */
+  const calH=panel({t:"Qué se hace cada semana",ic:"cal",d:100,s:`${all.length} piezas y activaciones este mes. El calendario día por día, con cada post, está en la parrilla.`,r:`<button class="btn sm" data-act="view" data-v="cal">Ver en la parrilla</button>`},wk);
 
   /* 4) mezcla de canales y qué se hace en cada uno */
   const mix=p.mix&&typeof p.mix==="object"?Object.entries(p.mix).filter(([,v])=>+v>0):[];
@@ -758,6 +758,9 @@ function monthPlan(c){
   const pair=(a,b)=>a&&b?`<div class="pv-two">${a}${b}</div>`:(a||b);
   return top+`<div class="pv">${old}${hero}${obsH}${opsH}${calH}${pair(mixH,tacH)}${adsH}${pair(stoH,oppH)}${pair(depH,salH)}${cutH}</div>${drawer(dr)}`;
 }
+
+/* piezas para plananual.js (Plan del año editable) */
+window.PVX={css,I,E,L,panel,seg,ring,donut,drawer,mini,stPill,legend,bt,kpis,kindOf,head,fm,fmk,fu,fs,MES,MESC,cap,norm,andJoin,clamp,evMatch,dRange};
 
 /* ================= conectar con las vistas ================= */
 const wrap=(name,fn,orig)=>function(c){let h=null;try{h=fn(c)}catch(e){console.error("planclaro",name,e)}return h==null?orig(c):h};
