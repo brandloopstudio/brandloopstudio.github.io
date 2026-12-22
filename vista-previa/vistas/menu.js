@@ -8,7 +8,7 @@ if(typeof GROUPS_ALL==="undefined")return;
 /* [id del grupo, nombre, icono, [[vista, nombre en el menú], …]] */
 const ORDER=[
   ["home","Inicio","home",[["home","Inicio"]]],
-  ["brandg","Marca","brand",[["compass","Brújula de marca"],["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["prodstory","Historias por producto"],["web","Página web"]]],
+  ["brandg","Marca","brand",[["book","Brand book"],["compass","Brújula de marca"],["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["prodstory","Historias por producto"],["web","Página web"]]],
   ["mkt","Plan y estrategia","plan",[["plan","Plan 2027"],["mes","Plan del mes"],["strategy","Estrategia del trimestre"],["audience","Audiencia"]]],
   ["market","Mercado","trends",[["comp","Competencia"],["trends:sector","Tendencias"],["escucha","Social listening"],["geo","Visibilidad en IA"],["innovation","Oportunidades de negocio"]]],
   ["social","Contenido","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["people","Perfiles de LinkedIn"],["email","Email marketing"]]],
