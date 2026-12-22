@@ -33,7 +33,7 @@ function viewLabel(v){try{for(const g of (typeof GROUPS_ALL!=="undefined"?GROUPS
 function cubeCSS(){if(document.getElementById("blr-css"))return;const st=document.createElement("style");st.id="blr-css";st.textContent=`
 .blr{position:fixed;inset:0;z-index:410;display:grid;place-items:center;background:radial-gradient(60% 55% at 50% 45%,rgba(255,122,26,.16),transparent 70%),rgba(11,10,10,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .22s ease;cursor:pointer}
 .blr.on{opacity:1}.blr.off{opacity:0;transition-duration:.28s}
-.blr-in{display:flex;flex-direction:column;align-items:center;gap:30px}
+.blr-in{display:flex;flex-direction:column;align-items:center;gap:26px}.blr-in .blr-scene{margin-bottom:34px}
 .blr-scene{width:132px;height:132px;perspective:640px}
 .blr-cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-28deg) rotateY(-38deg);animation:blrSpin 1.05s cubic-bezier(.55,.08,.25,1) forwards}
 @keyframes blrSpin{0%{transform:rotateX(-28deg) rotateY(-38deg) scale(.86)}35%{transform:rotateX(-38deg) rotateY(-200deg) rotateZ(8deg) scale(1)}70%{transform:rotateX(-14deg) rotateY(-330deg) scale(1)}100%{transform:rotateX(0deg) rotateY(-360deg) scale(1.08)}}
@@ -46,12 +46,12 @@ function cubeCSS(){if(document.getElementById("blr-css"))return;const st=documen
 .blr.lg .blr-f.f1{background:#1a1410;gap:0;padding:0;box-shadow:0 0 0 1px rgba(255,122,26,.25),0 20px 60px -10px rgba(255,122,26,.45)}
 .blr.lg .blr-f.f1 .blr-s{border-radius:0}
 .blr-t{margin:0;font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:rgba(246,239,231,.62);letter-spacing:.01em;text-align:center;min-height:20px}
-.blr-t b{display:block;margin-top:6px;font:600 22px/1.2 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:#fff;letter-spacing:-.01em;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1)}
-.blr.lg .blr-t b{opacity:1;transform:none}
+.blr-t b{display:block;margin-top:6px;font:600 22px/1.2 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:#fff;letter-spacing:-.01em;animation:blrUp .5s .15s cubic-bezier(.22,1,.36,1) both}
+@keyframes blrUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .blr-dots{display:flex;gap:7px}.blr-dots i{width:7px;height:7px;border-radius:50%;background:#ff7a1a;opacity:.25;animation:blrDot 1s ease-in-out infinite}.blr-dots i:nth-child(2){animation-delay:.15s;background:#ffb057}.blr-dots i:nth-child(3){animation-delay:.3s;background:#ffd2a8}
 @keyframes blrDot{50%{opacity:1;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.blr-cube{animation:none;transform:none}.blr.lg .blr-f.f1 .blr-s,.blr-dots i{animation:none}}`;document.head.appendChild(st)}
-const PAL=["#ff7a1a","#ffb057","#fff3e6","#ff9a4a","#2a1d14","#ffd2a8","#e5520f"];
+const PAL=["#ff7a1a","#ffb057","#ff9a4a","#2a1d14","#ffc48a","#e5520f","#c94407"];
 const LGURL="url(\"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -20 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffb057'/><stop offset='1' stop-color='#ff6a00'/></linearGradient></defs><path d='${LOOP}' fill='none' stroke='url(#g)' stroke-width='4' stroke-linecap='round'/></svg>`)+"\")";
 let busy=null;
 function cube(label){if(busy||document.hidden)return;cubeCSS();
