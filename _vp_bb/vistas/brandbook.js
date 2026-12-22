@@ -186,6 +186,11 @@ let tx=null;document.addEventListener("touchstart",e=>{tx=e.target.closest&&e.ta
 document.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60)bkStep(dx<0?1:-1)},{passive:true});
 
 /* ---------- PDF directo: cada pliego en una hoja horizontal ---------- */
+/* html2canvas 1.4 no entiende color-mix(): en la copia que captura, cada color se pasa a rgb() */
+const BK_PROPS=["color","background-color","background-image","border-top-color","border-right-color","border-bottom-color","border-left-color","outline-color","box-shadow","text-decoration-color","fill","stroke","caret-color"];
+function bkRgb(v){return String(v).replace(/color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([-\d.e%]+))?\)/g,(m,r,g,b,a)=>{const k=x=>Math.max(0,Math.min(255,Math.round(parseFloat(x)*255)));let al=a==null?1:(String(a).endsWith("%")?parseFloat(a)/100:parseFloat(a));return `rgba(${k(r)},${k(g)},${k(b)},${isNaN(al)?1:al})`})}
+function bkFixColors(doc){try{const w=doc.defaultView;const st=doc.createElement("style");st.textContent="*::before,*::after{background-image:none!important;box-shadow:none!important}";doc.head.appendChild(st);
+  doc.querySelectorAll(".bkm-pdfhost *, .bkm-pdfhost").forEach(el=>{const cs=w.getComputedStyle(el);for(const p of BK_PROPS){const v=cs.getPropertyValue(p);if(v&&/color\(|oklab|oklch|color-mix/.test(v))el.style.setProperty(p,bkRgb(v).replace(/okl(ab|ch)\([^)]*\)/g,"rgba(0,0,0,0)"),"important")}})}catch(e){}}
 async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{S.bkPdfMsg=t;document.querySelectorAll(".bkm-dl span").forEach(x=>{x.textContent=t});document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=true)};
   if(S._bkPdf)return;S._bkPdf=1;document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=true);set("Preparando…");
   let host=null;
@@ -198,7 +203,7 @@ async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{S.bkPdfMsg
     const shot=async(pg)=>{host.innerHTML=`<section class="bkm-pg bkm-pdfpg ${pg[0]}">${pg[1]}</section>`;const el=host.firstElementChild;
       el.style.width=W+"px";if(!/\bbody\b/.test(pg[0]))el.style.height=H+"px";
       await new Promise(r=>setTimeout(r,40));const bg=getComputedStyle(el).backgroundColor;
-      const cv=await window.html2canvas(el,{scale:SC,useCORS:true,logging:false,backgroundColor:bg&&bg!=="rgba(0, 0, 0, 0)"?bg:"#fbfaf7",width:W,height:el.offsetHeight,windowWidth:1400});return {cv,bg}};
+      const cv=await window.html2canvas(el,{scale:SC,useCORS:true,logging:false,onclone:bkFixColors,backgroundColor:bg&&bg!=="rgba(0, 0, 0, 0)"?bg:"#fbfaf7",width:W,height:el.offsetHeight,windowWidth:1400});return {cv,bg}};
     const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"px",format:[2*W,H],hotfixes:["px_scaling"],compress:true});
     const S2=P.length/2;
     for(let i=0;i<S2;i++){set(`Hoja ${i+1} de ${S2}…`);
@@ -251,9 +256,9 @@ Object.assign(A,{
 .bkm-cmeta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:rgba(255,255,255,.68);font-size:13px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14)}
 .bkm-dots{display:flex}.bkm-dots i{width:24px;height:24px;border-radius:50%;border:2px solid var(--bkD);margin-left:-6px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}.bkm-dots i:first-child{margin-left:0}
 /* índice */
-.bkm-h{margin:6px 0 6px;font-size:28px;line-height:1.12;letter-spacing:-.02em;font-weight:700}
+.bkm-h{margin:4px 0 4px;font-size:26px;line-height:1.12;letter-spacing:-.02em;font-weight:700}
 .bkm-toc{display:flex;flex-direction:column;border-top:1px solid var(--line);overflow:auto;min-height:0}
-.bkm-toc button{all:unset;cursor:pointer;display:grid;grid-template-columns:36px 1fr auto;column-gap:12px;align-items:baseline;padding:9px 6px;border-bottom:1px solid var(--line);transition:padding .25s ease,background .25s ease}
+.bkm-toc button{all:unset;cursor:pointer;display:grid;grid-template-columns:36px 1fr auto;column-gap:12px;align-items:baseline;padding:7px 6px;font-size:14px;border-bottom:1px solid var(--line);transition:padding .25s ease,background .25s ease}
 .bkm-toc button:hover,.bkm-toc button:focus-visible{padding-left:14px;background:var(--inner)}
 .bkm-toc span{font:700 13px/1.6 var(--display);color:var(--bkP)}.bkm-toc b{font-size:15px;font-weight:600}.bkm-toc em{display:none}.bkm-toc i{grid-row:1;grid-column:3;font-style:normal;font-size:12px;color:var(--muted)}
 /* apertura de capítulo */
