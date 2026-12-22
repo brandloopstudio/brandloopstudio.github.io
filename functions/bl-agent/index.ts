@@ -532,12 +532,21 @@ async function mystery(cid: string) {
   const web = String(c.website || "");
   const speed = await velocidad(web);
   const prev = (await getDoc(`clients/${cid}/docs/mystery`)) || {};
+  // perfiles oficiales que la marca ya conectó en Brandloop (página de Facebook e Instagram); solo nombres públicos, nada secreto
+  const soc: any = (await getRaw(`clients/${cid}/docs/social`)) || {};
+  const known: string[] = [];
+  for (const pg of (Array.isArray(soc?.meta?.pages) ? soc.meta.pages : [])) {
+    if (/^\d{5,}$/.test(String(pg?.id || ""))) known.push(`Facebook: https://www.facebook.com/${pg.id} (${String(pg.name || "").slice(0, 60)})`);
+    if (/^[A-Za-z0-9_.]{2,40}$/.test(String(pg?.igUser || ""))) known.push(`Instagram: https://www.instagram.com/${pg.igUser}/`);
+  }
+  const li = String(soc?.linkedin?.vanity || soc?.linkedin?.org || "");
+  if (/^[A-Za-z0-9_-]{2,60}$/.test(li)) known.push(`LinkedIn: https://www.linkedin.com/company/${li}/`);
   const prompt = `Eres el agente Mystery Shopper de Brandloop. Hoy es ${today}. Actúas como un cliente potencial que llega a la marca por su cuenta.
 ${brief(c)}
-
+${known.length ? "Perfiles oficiales confirmados de la marca (revísalos todos):\n" + known.join("\n") + "\n" : ""}
 Tu trabajo: revisar SOLO lo público de esta marca, como lo ve un cliente: su sitio web y cada una de sus redes (Instagram, Facebook, LinkedIn, TikTok, YouTube, perfil de Google/Maps y reseñas públicas, si existen).
 Abre el sitio y busca sus perfiles OFICIALES de marca: los enlaces del pie o del menú de su sitio, y búsquedas como «${c.name} Instagram», «${c.name} Facebook», «site:linkedin.com/company ${c.name}», «${c.name} TikTok», «${c.name} reseñas Google». Mira sus publicaciones recientes.
-Si una red no se deja abrir, usa lo que muestran los resultados de búsqueda de ese perfil (bio, seguidores, publicaciones recientes) y dilo así. Pon un canal por cada perfil oficial que encuentres, no solo el sitio. Nunca uses perfiles personales de empleados ni de otras marcas. Revisa: si queda claro qué vende y para quién, si hay precios o cómo cotizar,
+Si una red no se deja abrir, usa lo que muestran los resultados de búsqueda de ese perfil (bio, seguidores, publicaciones recientes) y dilo así. Pon un canal por cada perfil oficial que encuentres, no solo el sitio. Si de un perfil no pudiste ver nada (ni el perfil ni resultados con su contenido), NO lo pongas en "channels": no se califica lo que no se vio. Nunca uses perfiles personales de empleados ni de otras marcas. Revisa: si queda claro qué vende y para quién, si hay precios o cómo cotizar,
 si hay una llamada a la acción visible (WhatsApp, formulario, teléfono) y si funciona el enlace, qué tan seguido publica, si responde los comentarios que se ven en sus publicaciones,
 la biografía y sus enlaces, las reseñas (calificación y qué dicen), y señales de confianza (casos, clientes, certificaciones, dirección).
 Compara lo que la marca PROMETE (en su sitio y bio) con lo que un cliente realmente encuentra.
@@ -557,7 +566,8 @@ Responde SOLO con un JSON:
   const L = (x: any) => Array.isArray(x) ? x : [];
   const okUrl = (u: any) => /^https:\/\//.test(String(u || "")) && !/linkedin\.com\/in\//i.test(String(u)) ? String(u).slice(0, 500) : "";
   const clamp = (n: any) => Math.max(0, Math.min(100, Math.round(+n || 0)));
-  const channels = L(r.channels).filter((x: any) => x && okUrl(x.url)).slice(0, 8).map((x: any) => ({ key: String(x.key || "").toLowerCase().slice(0, 20), name: String(x.name || x.key || "").slice(0, 40), url: okUrl(x.url), score: clamp(x.score), seen: String(x.seen || "").slice(0, 240), good: L(x.good).slice(0, 3).map((t: any) => String(t).slice(0, 160)), bad: L(x.bad).slice(0, 3).map((t: any) => String(t).slice(0, 160)), lastPost: /^\d{4}-\d\d-\d\d$/.test(String(x.lastPost || "")) ? x.lastPost : "", replies: String(x.replies || "").slice(0, 30) }));
+  const noVio = (x: any) => /no pude (abrir|ver)|no lo encontr|no la encontr|no apareci/i.test(String(x?.seen || ""));
+  const channels = L(r.channels).filter((x: any) => x && okUrl(x.url) && !noVio(x)).slice(0, 8).map((x: any) => ({ key: String(x.key || "").toLowerCase().slice(0, 20), name: String(x.name || x.key || "").slice(0, 40), url: okUrl(x.url), score: clamp(x.score), seen: String(x.seen || "").slice(0, 240), good: L(x.good).slice(0, 3).map((t: any) => String(t).slice(0, 160)), bad: L(x.bad).slice(0, 3).map((t: any) => String(t).slice(0, 160)), lastPost: /^\d{4}-\d\d-\d\d$/.test(String(x.lastPost || "")) ? x.lastPost : "", replies: String(x.replies || "").slice(0, 30) }));
   if (speed && speed.score != null) { const w = channels.find((x: any) => x.key === "web"); if (w) (w as any).speed = speed; }
   const findings = L(r.findings).filter((x: any) => x && okUrl(x.url) && x.title).slice(0, 10).map((x: any) => ({ channel: String(x.channel || "").toLowerCase().slice(0, 20), kind: x.kind === "mal" ? "mal" : "bien", title: String(x.title).slice(0, 90), detail: String(x.detail || "").slice(0, 300), url: okUrl(x.url) }));
   const promise = L(r.promise).filter((x: any) => x && x.claim).slice(0, 4).map((x: any) => ({ claim: String(x.claim).slice(0, 160), found: String(x.found || "").slice(0, 220), ok: ["si", "parcial", "no"].includes(x.ok) ? x.ok : "parcial", url: okUrl(x.url) }));

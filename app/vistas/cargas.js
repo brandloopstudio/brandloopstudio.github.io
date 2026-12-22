@@ -184,7 +184,7 @@ window.blMystery=myLoader;
 const MYN={web:["Sitio web","Sitios y blogs"],instagram:["Instagram","Instagram"],facebook:["Facebook","Facebook"],linkedin:["LinkedIn","LinkedIn"],tiktok:["TikTok","TikTok"],youtube:["YouTube","YouTube"],google:["Google y reseñas","Prensa"],x:["X","X"]};
 const myCol=v=>v>=75?"var(--ok,#1f9d55)":v>=50?"var(--warn,#d97706)":"var(--bad,#dc2626)";
 const myLg=k=>{const n=(MYN[k]||[])[1];const d=typeof DX_NET!=="undefined"&&n?DX_NET[n]:null;return `<span class="lg">${d?d.s:""}</span>`};
-const myName=x=>(MYN[x.key]||[])[0]||x.name||x.key;
+const myName=(x,d)=>d&&x.name?x.name:(MYN[x.key]||[])[0]||x.name||x.key;
 const fmtD=d=>{const m=String(d||"").match(/^(\d{4})-(\d\d)-(\d\d)/);if(!m)return "";const M=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];return `${+m[3]} de ${M[+m[2]-1]}`};
 const mesN=mm=>{const M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];const m=String(mm||"").match(/^(\d{4})-(\d\d)/);return m?M[+m[2]-1]:""};
 function nextRun(){const d=new Date();const y=d.getFullYear(),m=d.getMonth();const last=new Date(y,m+1,0);const t=d.getDate()>=last.getDate()?new Date(y,m+2,0):last;return fmtD(t.toISOString().slice(0,10))}
@@ -195,7 +195,7 @@ function runBar(c){if(!adm()||!window.BL_FN)return "";const busy=S.myRun===c.id;
 function viewMystery(c){myCSS();myLoad();const d=MY.cid===c.id?MY.doc:undefined;
   if(d===undefined)return `<div class="my">${runBar(c)}<section class="my-sc my-wait">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><b>Entrando como cliente…</b><span>Leyendo la última revisión de ${E(c.name)}.</span></div></section></div>`;
   if(!d||!(d.channels||[]).length)return `<div class="my">${runBar(c)}<section class="my-sc my-wait">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><span class="my-k">Mystery Shopper</span><b>La primera revisión está en camino</b><span>Un agente entra como cliente a ${E(c.name)}: su sitio, sus redes y sus reseñas. Lo hace solo, al cierre de cada mes. La próxima revisión es el ${E(nextRun())}.</span></div></section></div>`;
-  const ch=d.channels||[],on=ch.find(x=>x.key===S.myCh)||ch[0];
+  const ch=d.channels||[],on=ch[+S.myCh||0]||ch[0];const dup=k=>ch.filter(x=>x.key===k).length>1;
   const good=(d.findings||[]).filter(x=>x.kind==="bien"),bad=(d.findings||[]).filter(x=>x.kind==="mal");
   const sp=d.speed&&d.speed.score!=null?d.speed:null;
   const hero=`<section class="my-sc my-hero">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}
@@ -205,9 +205,9 @@ function viewMystery(c){myCSS();myLoad();const d=MY.cid===c.id?MY.doc:undefined;
   const det=on?`<div class="my-det" style="--dc:${myCol(on.score)}"><div class="seen">${myLg(on.key)}<p>${E(on.seen||"")}</p></div>
     <div><h4>Lo que encontró bien</h4>${(on.good||[]).length?`<ul style="--dc:var(--ok,#1f9d55)">${on.good.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="hint" style="margin:0">Nada que destacar.</p>`}</div>
     <div><h4>Lo que le estorbó</h4>${(on.bad||[]).length?`<ul style="--dc:var(--bad,#dc2626)">${on.bad.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="hint" style="margin:0">Nada le estorbó.</p>`}</div>
-    <div class="facts"><span>Puntaje <b>${on.score}/100</b></span>${on.lastPost?`<span>Última publicación <b>${E(fmtD(on.lastPost))}</b></span>`:""}${on.replies?`<span>Comentarios <b>${E(on.replies)}</b></span>`:""}${on.speed&&on.speed.score!=null?`<span>Velocidad en celular <b>${on.speed.score}/100</b>${on.speed.lcp?` · carga en ${E(on.speed.lcp)}`:""} · <a href="${E(on.speed.url)}" target="_blank" rel="noopener">Google</a></span>`:""}<a href="${E(on.url)}" target="_blank" rel="noopener" style="margin-left:auto">Ver ${E(myName(on))}</a></div></div>`:"";
+    <div class="facts"><span>Puntaje <b>${on.score}/100</b></span>${on.lastPost?`<span>Última publicación <b>${E(fmtD(on.lastPost))}</b></span>`:""}${on.replies?`<span>Comentarios <b>${E(on.replies)}</b></span>`:""}${on.speed&&on.speed.score!=null?`<span>Velocidad en celular <b>${on.speed.score}/100</b>${on.speed.lcp?` · carga en ${E(on.speed.lcp)}`:""} · <a href="${E(on.speed.url)}" target="_blank" rel="noopener">Google</a></span>`:""}<a href="${E(on.url)}" target="_blank" rel="noopener" style="margin-left:auto">Ver ${E(myName(on,dup(on.key)))}</a></div></div>`:"";
   const chans=`<section class="my-sec"><div class="my-sh"><h2>Canal por canal</h2><p>Toca un canal para ver qué vio el cliente.</p></div>
-   <div class="my-tabs" role="tablist" aria-label="Canales">${ch.map(x=>`<button class="my-tab" role="tab" aria-selected="${on&&x.key===on.key}" data-act="myCh" data-v="${E(x.key)}">${myLg(x.key)}<span><span class="nm">${E(myName(x))}</span><span class="my-bar"><i style="width:${x.score}%;background:${myCol(x.score)}"></i></span></span><span class="sc">${x.score}</span></button>`).join("")}</div>${det}</section>`;
+   <div class="my-tabs" role="tablist" aria-label="Canales">${ch.map((x,i)=>`<button class="my-tab" role="tab" aria-selected="${on===x}" data-act="myCh" data-v="${i}">${myLg(x.key)}<span><span class="nm">${E(myName(x,dup(x.key)))}</span><span class="my-bar"><i style="width:${x.score}%;background:${myCol(x.score)}"></i></span></span><span class="sc">${x.score}</span></button>`).join("")}</div>${det}</section>`;
   const IMP={alto:["Impacto alto","var(--bad,#dc2626)"],medio:["Impacto medio","var(--warn,#d97706)"],bajo:["Impacto bajo","var(--muted)"]};
   const fixes=(d.fixes||[]).length?`<article class="my-card"><h3>Qué arreglar primero</h3><ol class="my-fx">${d.fixes.map((x,i)=>`<li><span class="n">${i+1}</span><div><b>${E(x.title)}</b><span>${E(x.why||"")}${x.channel&&MYN[x.channel]?` · ${E(MYN[x.channel][0])}`:""}</span></div><span class="my-imp" style="--ic:${(IMP[x.impact]||IMP.medio)[1]}">${(IMP[x.impact]||IMP.medio)[0]}</span></li>`).join("")}</ol></article>`:"";
   const OK={si:["✓","var(--ok,#1f9d55)","Se cumple"],parcial:["~","var(--warn,#d97706)","A medias"],no:["✕","var(--bad,#dc2626)","No se cumple"]};
@@ -217,7 +217,7 @@ function viewMystery(c){myCSS();myLoad();const d=MY.cid===c.id?MY.doc:undefined;
   const H=(d.hist||[]).filter(h=>h&&h.month);const hist=H.length>1?`<article class="my-card"><h3>Cómo va mes a mes</h3><div class="my-hist">${H.map(h=>`<div><b style="color:var(--fg)">${h.overall}</b><i style="height:${Math.max(6,h.overall*.6)}px"></i>${mesN(h.month)}</div>`).join("")}</div></article>`:"";
   return `<div class="my">${runBar(c)}${hero}${chans}${fixes||prom?`<section class="my-g2">${fixes}${prom}</section>`:""}${fds}${hist}</div>`};
 if(typeof A!=="undefined"){
-  A.myCh=b=>{S.myCh=b.dataset.v;render()};
+  A.myCh=b=>{S.myCh=+b.dataset.v||0;render()};
   A.myRun=async()=>{const c=typeof client==="function"?client():null;if(!adm()||!c||S.myRun||!window.BL_FN)return;
     if(typeof pausaDe==="function"&&pausaDe(c.id)){toast&&toast(typeof pauseMsg==="function"?pauseMsg():"Marca en pausa");return}
     S.myRun=c.id;render();
