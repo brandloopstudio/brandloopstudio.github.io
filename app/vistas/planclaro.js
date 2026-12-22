@@ -143,6 +143,7 @@ function css(){
 .pv-gl .l{font-size:13.5px;font-weight:600;color:#c3c8d1;line-height:1.35}
 .pv-gl .nb{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .pv-gl .nb b{font:700 28px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+.pv-gl .nb b.sm{font-size:19px;line-height:1.2}
 .pv-gl .nb span{font-size:13px;color:var(--ckm)}
 .pv-bar{position:relative;height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:visible}
 .pv-bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#e85d0c,#ffb347)}
@@ -176,6 +177,7 @@ function css(){
 .pv-rows{display:grid;gap:0}
 .pv-rows>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--ckl);font-size:14px}
 .pv-rows>div:first-child{border-top:0}
+.pv-rows.two>div{grid-template-columns:minmax(120px,220px) minmax(0,1fr)}.pv-rows.two em{display:none}
 .pv-rows b{color:#fff;font-weight:600}
 .pv-rows span{color:#a9afba}
 .pv-rows em{font-style:normal;color:#ffd2b0;font-weight:600;text-align:right;white-space:nowrap}
@@ -229,7 +231,7 @@ const cards=(title,lead,list,empty)=>`<section class="pv-g"><h3>${esc(title)}</h
 const acc=(id,icon,t,s,body)=>body?`<details class="pv-acc" id="${id}"${S.pvAcc&&S.pvAcc[id]?" open":""} data-pvacc="${id}"><summary><span class="ic">${I(icon,19)}</span><span class="tt"><b>${esc(t)}</b>${s?`<span>${esc(s)}</span>`:""}</span><span class="ar">${I("down")}</span></summary><div class="bd">${body}</div></details>`:"";
 const more=(title,list)=>{const h=list.filter(Boolean).join("");return h?`<section class="pv-g"><h3>${esc(title)}</h3><div class="pv-more">${h}</div></section>`:""};
 const box=(t,items,col)=>L(items).length?`<div class="pv-box" style="--bc:${col||"#8d94a1"}"><h5><i></i>${esc(t)}</h5><ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"";
-const rows3=list=>list.length?`<div class="pv-rows">${list.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1]||"")}</span><em>${esc(r[2]||"")}</em></div>`).join("")}</div>`:"";
+const rows3=list=>list.length?`<div class="pv-rows${list.every(r=>!r[2])?" two":""}">${list.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1]||"")}</span><em>${esc(r[2]||"")}</em></div>`).join("")}</div>`:"";
 const hbars=(list,cur)=>{const mx=Math.max(1,...list.map(r=>r.v));return `<div class="pv-hb">${list.map(r=>`<div style="--bc:${r.c||"#ff7a1a"}"><span>${esc(r.l)}</span><span class="tr"><i style="width:${(r.v/mx*100).toFixed(1)}%"></i></span><b>${esc(r.t||fm(r.v,cur))}</b></div>`).join("")}</div>`};
 /* ficha lateral */
 function drawer(d){if(!d)return "";const K=kindOf(d.kind);
@@ -291,13 +293,13 @@ function plan27(c){
     else if(risk.length)I1.push(["dn",`${risk.length===1?"Una meta necesita":risk.length+" metas necesitan"} atención: ${esc(andJoin(risk.map(g=>String(g.label).toLowerCase())))}.`]);
     else if(G.some(g=>g.pj!=null))I1.push(["up","Al ritmo de hoy, todas las metas se cumplen."]);
     sum={badge:String(yr),title:"El año completo",line:P.headline||"",st,
-      tiles:[g0?[g0.label,esc(fu(g0.target,g0.unit)),"meta a diciembre · hoy "+fu(g0.base,g0.unit)]:["Metas","—","todavía sin metas"],["Inversión del año",K.total?esc(fmk(K.total,cur)):"—",K.total?fmk(K.total/12,cur)+" al mes en promedio":"falta la facturación"],["Acciones del año",String(items.length),"en "+(qs.length||12)+(qs.length?" trimestres":" meses")],["Eventos y premios",String(ev),ev?"con su ficha":"ninguno todavía"]],imp:I1};
+      tiles:[g0?[g0.label,esc(fs(g0.target,g0.unit)),"meta a diciembre · hoy "+fu(g0.base,g0.unit)]:["Metas","—","todavía sin metas"],["Inversión del año",K.total?esc(fmk(K.total,cur)):"—",K.total?fmk(K.total/12,cur)+" al mes en promedio":"falta la facturación"],["Acciones del año",String(items.length),"en "+(qs.length||12)+(qs.length?" trimestres":" meses")],["Eventos y premios",String(ev),ev?"con su ficha":"ninguno todavía"]],imp:I1};
   }else{
     const ev=list.filter(isEv),biggest=list.slice().sort((a,b)=>(+b.cost||0)-(+a.cost||0))[0];
     const I1=G.slice(0,3).map(g=>["",`${esc(cap(g.label))}: llegar a <b>${esc(fu(L(g.plan)[q]??g.target,g.unit))}</b> al cierre de ${esc(MES[q*3+2])}${q===0?` (hoy ${esc(fu(g.base,g.unit))})`:""}.`]);
     if(biggest)I1.unshift(["star",`Lo más grande del trimestre: <b>${esc(biggest.title)}</b> en ${esc(MES[biggest.m])}${+biggest.cost?`, ${esc(fm(+biggest.cost,cur))}`:""}.`]);
     sum={badge:"T"+(q+1),title:"T"+(q+1)+" · "+qName(q),line:qs[q]?.focus||"",st,
-      tiles:[g0?[g0.label,esc(fu(L(g0.plan)[q]??g0.target,g0.unit)),"meta al cierre de "+MES[q*3+2]]:["Meses",MESC[q*3]+"–"+MESC[q*3+2],""],["Inversión del trimestre",K.qt[q]?esc(fmk(K.qt[q],cur)):"—",K.qt[q]?Math.round(K.qt[q]/(K.total||1)*100)+" % del año":""],["Acciones",String(list.length),"en "+MES[q*3]+", "+MES[q*3+1]+" y "+MES[q*3+2]],["Eventos y premios",String(ev.length),ev.length?ev.map(e=>MESC[e.m]).join(", "):"ninguno este trimestre"]],imp:I1};
+      tiles:[g0?[g0.label,esc(fs(L(g0.plan)[q]??g0.target,g0.unit)),"meta al cierre de "+MES[q*3+2]]:["Meses",MESC[q*3]+"–"+MESC[q*3+2],""],["Inversión del trimestre",K.qt[q]?esc(fmk(K.qt[q],cur)):"—",K.qt[q]?Math.round(K.qt[q]/(K.total||1)*100)+" % del año":""],["Acciones",String(list.length),"en "+MES[q*3]+", "+MES[q*3+1]+" y "+MES[q*3+2]],["Eventos y premios",String(ev.length),ev.length?ev.map(e=>MESC[e.m]).join(", "):"ninguno este trimestre"]],imp:I1};
   }
   /* tarjetas */
   const C=list.map((i,k)=>{const ev=isEv(i)||i.type==="gremial"?evMatch(i.title):null;
@@ -386,13 +388,13 @@ function strategy(c){
   /* tarjetas: campañas ancla (trimestre) o acciones del mes */
   const KN={lanzamiento:"Lanzamiento",temporada:"Promo de temporada",alianza:"Alianza",contenido:"Contenido y SEO",embudo:"Mejora del embudo"};
   let C;
-  if(sel===0){C=AN.map((a,k)=>({id:"a"+k,kind:String(a.kind||"").toLowerCase(),kl:KN[String(a.kind).toLowerCase()]||"Campaña",title:a.title,line:a.what||"",d1:M.filter((_,x)=>L(a.months)[x]).map(cap).join(" · ")||"",foot:a.moves?"Mueve: "+esc(a.moves):""}));
+  if(sel===0){C=AN.map((a,k)=>({id:"a"+k,kind:String(a.kind||"").toLowerCase(),kl:KN[String(a.kind).toLowerCase()]||"Campaña",title:a.title,line:a.what||"",foot:"Corre en "+esc(andJoin(M.filter((_,x)=>L(a.months)[x]).map(m=>mFull(M.indexOf(m)))))}));
     if(!C.length)C=rows.map(r=>({id:"o"+r._i,kind:"accion",kl:r.A[1],col:r.A[2],title:r.title,line:r.objective||"",foot:`Meta: <b>${esc(r.target||"—")}</b>`}))}
   else{const m=mKey(j);C=rows.flatMap(r=>L((r.months||{})[m]).map((a,k)=>({id:"m"+r._i+"-"+k,kind:"accion",kl:r.A[1],col:r.A[2],title:a,line:"Para: "+r.title})))}
   const cardsH=cards(sel===0?(AN.length?"Las campañas del trimestre":"Los objetivos del trimestre"):"Qué se hace en "+mFull(j),sel===0?"Lo grande que sostiene el trimestre. Toca una para ver qué es, en qué meses corre y qué objetivo mueve.":"Cada tarjeta es una acción del mes y el objetivo al que ayuda. Tócala para ver el detalle.",C,"No hay acciones para este mes.");
   /* objetivos */
   const objH=rows.length?`<section class="pv-g"><h3>Objetivos de ${esc(Q.label)}</h3><p class="lead">${T.future?"Cada objetivo con su número de hoy y su meta al cierre del trimestre.":"La raya blanca marca dónde deberíamos ir hoy. Si la barra no la alcanza, ese objetivo necesita atención."}</p><div class="pv-goals">${rows.map((r,k)=>`<button class="pv-gl pv-a" style="animation-delay:${k*40}ms" data-act="pvOpen" data-v="o${r._i}"><span class="l" style="color:${r.A[2]}">${esc(r.A[1])}</span><span style="font:600 16px/1.3 var(--display);color:#fff">${esc(r.title)}</span>
-     <span class="nb"><b>${esc(r.target||"—")}</b><span>meta · hoy ${esc(r.baseline||"sin dato")}</span></span>
+     <span class="nb"><b class="${String(r.target||"").length>12?"sm":""}">${esc(r.target||"—")}</b><span>meta · hoy ${esc(r.baseline||"sin dato")}</span></span>
      <div class="pv-bar"><i style="width:${r.p}%"></i>${T.future?"":`<u style="left:${elp}%"></u>`}</div>
      <span class="stt" style="--sc:${T.future?"#8d94a1":r.s[1]}"><i></i>${T.future?"Empieza con el trimestre":esc(r.s[0])+" · "+r.p+" %"}</span></button>`).join("")}</div></section>`:"";
   /* lo demás */
@@ -457,7 +459,7 @@ function monthPlan(c){
     const I1=[];if(p.message?.key)I1.push(["star",`<b>Mensaje del mes:</b> ${esc(p.message.key)}`]);
     if(S.month===cur)I1.push([behind.length?"":"up",`Ya pasó el ${tPct} % del mes y el avance promedio de los objetivos es ${avg} %.${behind.length?"":" Todos van al ritmo del mes."}`]);
     if(behind.length)I1.push(["dn",`Necesita${behind.length>1?"n":""} atención: ${esc(andJoin(behind.map(x=>"«"+x.text+"»")))}.`]);
-    const DP=L(p.deps);if(DP.length)I1.push(["",`Lo que ${esc(c.name)} tiene que dar: ${esc(andJoin(DP.slice(0,3).map(d=>String(d.what).toLowerCase()+(d.by?" ("+d.by+")":""))))}.`]);
+    const DP=L(p.deps);if(DP.length)I1.push(["",`${esc(c.name)} tiene que dar ${DP.length===1?"una cosa":DP.length+" cosas"} para que el plan salga a tiempo. ${DP.length===1?"Es":"La primera"}: ${esc(String(DP[0].what).replace(/\.$/,""))}${DP[0].by?` <b>(${esc(DP[0].by)})</b>`:""}. Están en «Lo que la marca tiene que dar».`]);
     sum={badge:cap(MESC[mm-1]),title:cap(ml),line:p.focus||"",st:stt,
       tiles:[["Objetivos",String(o.length),behind.length?behind.length+" necesitan atención":"del mes",behind.length?"mid":""],["En el calendario",String(all.length),pb.max?pb.max+" ya publicadas":"publicaciones y activaciones"],k.budget?["Inversión",esc(fmk(k.budget,f.currency)),"para marketing este mes"]:["Pauta",String(L(p.ads?.segments).length),"segmentos"],S.month===cur?["Quedan",(dim-now.getDate())+"<small>días</small>","del mes"]:["Días",String(dim),"tiene "+mn]],imp:I1};
   }else{
@@ -469,7 +471,7 @@ function monthPlan(c){
   const C=list.map(x=>({id:x.id,kind:x.kind,kl:x.kl,title:x.title,line:[x.ch,x.fmt&&x.kl!==cap(x.fmt)?x.fmt:""].filter(Boolean).join(" · "),d1:String(x.day||"—"),d2:MESC[mm-1],foot:x.src==="post"?esc(x.st==="published"?"Publicada":"Programada"):""}));
   const cardsH=cards(sel===0?"El calendario de "+mn:"Qué sale en la "+String(periods[sel].t).toLowerCase(),"Cada tarjeta es una publicación, activación o campaña con su fecha. Tócala para ver el detalle.",C,"No hay nada en el calendario para esta semana.");
   const objH=o.length?`<section class="pv-g"><h3>Objetivos de ${esc(mn)}</h3><p class="lead">${S.month===cur?"La raya blanca marca dónde deberíamos ir hoy.":"Cada objetivo con su meta del mes."}</p><div class="pv-goals">${o.map((x,i)=>{const pc=pct(x),bh=pc<tPct-25,ms=objMeasure(x);return `<button class="pv-gl pv-a" style="animation-delay:${i*40}ms" data-act="pvOpen" data-v="j${i}"><span style="font:600 16px/1.3 var(--display);color:#fff">${esc(x.text)}</span>
-     <span class="nb"><b>${esc(x.target||"—")}</b><span>${esc(x.kpi||"meta")}</span></span><div class="pv-bar"><i style="width:${pc}%"></i>${S.month===cur?`<u style="left:${tPct}%"></u>`:""}</div>
+     <span class="nb"><b class="${String(x.target||"").length>12?"sm":""}">${esc(x.target||"—")}</b><span>${esc(x.kpi||"meta")}</span></span><div class="pv-bar"><i style="width:${pc}%"></i>${S.month===cur?`<u style="left:${tPct}%"></u>`:""}</div>
      <span class="stt" style="--sc:${bh?"#f5c542":"#3ddc84"}"><i></i>${pc} %${ms?" · llevamos "+esc(ms.v.toLocaleString("es-GT")):""}${bh?" · va detrás del ritmo":""}</span></button>`}).join("")}</div></section>`:"";
   /* lo demás */
   const OP=L(p.ops),AD=L(p.ads?.segments),DP=L(p.deps),SA=p.sales||{},CU=L(p.cut?.rules),ME=L(p.measure),rv=p.review||{};
