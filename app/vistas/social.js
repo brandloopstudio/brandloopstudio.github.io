@@ -561,7 +561,7 @@ const css=`
 .so-licover{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #e0dfdc}
 .so-licv{height:110px;background:linear-gradient(100deg,color-mix(in srgb,var(--bc2) 85%,#000),var(--bc2))}
 .so-lihead{padding:0 24px 12px;display:flex;flex-direction:column;gap:4px}
-.so-lilogo{width:92px;height:92px;margin-top:-46px;background:#fff;border-radius:6px;box-shadow:0 0 0 1px #e0dfdc;display:grid;place-items:center;overflow:hidden}.so-lilogo img{width:76%;height:76%;object-fit:contain}
+.so-lilogo{width:92px;height:92px;margin-top:-46px;background:none;border-radius:0;box-shadow:none;display:grid;place-items:center;overflow:hidden}.so-lilogo img{width:76%;height:76%;object-fit:contain}
 .so-lihead h3{margin:8px 0 0;font:600 24px/1.2 -apple-system,"Segoe UI",sans-serif}.so-lihead p{margin:0;font-size:15px}.so-lim{color:#666;font-size:13.5px}
 .so-liacts{display:flex;gap:8px;margin-top:10px}.so-libtn{border:1px solid #0a66c2;color:#0a66c2;border-radius:999px;padding:6px 16px;font-weight:600;font-size:14.5px}.so-libtn.blue{background:#0a66c2;color:#fff}
 .so-litabs{display:flex;gap:4px;border-top:1px solid #e8e8e8;padding:0 16px}.so-litabs span{padding:13px 10px;font-weight:600;font-size:14px;color:#666}.so-litabs .on{color:#01754f;box-shadow:inset 0 -2px 0 #01754f}
