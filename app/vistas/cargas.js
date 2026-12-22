@@ -112,9 +112,9 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 .my-sc.on3d .my-man{display:none}
 .my-man{position:absolute;left:54%;bottom:-2%;width:min(34%,300px);transform:translateX(-50%);transform-style:preserve-3d}
 .my-man .body{display:block;width:100%;height:auto;filter:drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 14px rgba(255,255,255,.35))}
-.my-head{position:absolute;left:50%;bottom:91%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d;animation:myTurn 9s cubic-bezier(.45,0,.55,1) infinite}
+.my-head{position:absolute;left:50%;bottom:91%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d}
 .my-head svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 0 12px rgba(255,255,255,.4))}
-.my-head .q{font:700 64px/1 Georgia,"Times New Roman",serif;fill:#fff;transform-box:fill-box;transform-origin:center;animation:myQ 3.2s ease-in-out infinite,myQs 9s cubic-bezier(.45,0,.55,1) infinite}
+.my-head .q{font:700 64px/1 Georgia,"Times New Roman",serif;fill:#fff;transform-box:fill-box;transform-origin:center;animation:myQ 3.2s ease-in-out infinite}
 .my-dust{position:absolute;width:4px;height:8px;border-radius:50%;background:#fff;filter:blur(.6px);opacity:0;box-shadow:0 0 8px rgba(255,255,255,.8);animation:myDust 11s linear infinite}
 @keyframes myTurn{0%,12%{transform:translateX(-50%) rotateY(-34deg)}40%,58%{transform:translateX(-50%) rotateY(6deg)}86%,100%{transform:translateX(-50%) rotateY(-34deg)}}
 @keyframes myQs{0%,12%{transform:translateX(-7px)}40%,58%{transform:translateX(3px)}86%,100%{transform:translateX(-7px)}}
@@ -186,7 +186,7 @@ function myScene(cls){const D=[[16,62,0],[24,30,3.1],[72,24,5.6],[80,58,1.8],[38
     <path d="M50 2C24 2 8 22 8 50c0 20 6 36 16 48 6 8 10 14 12 24h28c2-10 6-16 12-24 10-12 16-28 16-48C92 22 76 2 50 2z" fill="url(#myH)" stroke="rgba(255,255,255,.65)" stroke-width=".9"/><text class="q" x="47" y="78" text-anchor="middle" filter="url(#myGl)">?</text></svg></div></div>
   <div class="my3d"></div><div class="vig"></div><div class="grain"></div></div>`}
 /* el busto 3D del pin se monta sobre cada escena; si el navegador no tiene WebGL, queda la silueta dibujada */
-const MY3URL=new URL("mystery3d.js",(document.currentScript&&document.currentScript.src)||location.href.replace(/[^/]*$/,"vistas/")).href;
+const MY3URL=new URL("mystery3d.js?v=20261222quieta",(document.currentScript&&document.currentScript.src)||location.href.replace(/[^/]*$/,"vistas/")).href;
 let MY3=null,MYP=null,MYPok=false;
 function myMount(){const ph=document.querySelector(".my-sc:not(.myl-sc) .my3d:not([data-on])");
   /* la escena de la página usa un solo busto que se reutiliza entre renders (no se crea uno nuevo cada vez) */
