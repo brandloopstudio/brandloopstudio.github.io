@@ -269,7 +269,16 @@ function viewBookHtml(c){
   <div class="bbh-wrap">${er?`<div class="bbh-msg"><p>No se pudo abrir el brand book. Prueba otra vez en un momento.</p><button class="btn sm" data-act="bhRetry">Intentar de nuevo</button></div>`:
     t==null?`<div class="bbh-msg"><span class="bbh-spin" aria-hidden="true"></span><p>Abriendo el brand book…</p></div>`:`<div id="bbh-slot" class="bbh-slot" role="region" aria-label="Brand book de ${esc(c.name)}"></div>`}</div>`}
 
-function viewBook(c){if(c&&c.bookHtml&&c.bookHtml.url)return viewBookHtml(c);if(c&&c.bookPdf&&c.bookPdf.url)return viewBookPdf(c);return viewBookMag(c)}
+/* Lu (22 dic): marcas cuyo brand book lo da ella. Mientras no esté subido, la marca no ve el libro automático
+   (no es el suyo): ve un aviso con su logo. La administradora ve la barra para subirlo (PDF hasta 300 MB). */
+const BH_OWN=new Set(["bex"]);
+function viewBookWait(c){const th=document.documentElement.dataset.theme;const dk=th==="dark"||(th!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);const lf=typeof logoFor==="function"?logoFor(c,dk):null;
+  return `<section class="greet"><div class="hello" style="flex:1 1 0;min-width:260px"><h1>Brand book</h1><p class="sub">El manual de ${esc(c.name)}.</p></div></section>
+  ${bhAdmBar(c)}
+  <div class="bbh-wait"><span class="bbh-wait-lg">${lf?`<img src="${esc(lf.url)}" alt="${esc(c.name)}" style="${lf.f?"filter:"+lf.f:""}">`:`<b>${esc(c.name)}</b>`}</span>
+   <h2>${bhAdm()?`Sube aquí el brand book de ${esc(c.name)}`:`Tu brand book está en camino`}</h2>
+   <p>${bhAdm()?`Mientras no lo subas, ${esc(c.name)} ve este aviso y no el libro automático. El PDF puede pesar hasta 300 MB y se ve como revista.`:`Aquí vas a ver el brand book de ${esc(c.name)} en cuanto esté listo, con descarga en PDF, HTML o PowerPoint.`}</p></div>`}
+function viewBook(c){if(c&&c.bookHtml&&c.bookHtml.url)return viewBookHtml(c);if(c&&c.bookPdf&&c.bookPdf.url)return viewBookPdf(c);if(c&&BH_OWN.has(c.id))return viewBookWait(c);return viewBookMag(c)}
 window.viewBook=viewBook;
 
 async function bhLoad(url){if(BH["p"+url])return;BH["p"+url]=1;
@@ -306,7 +315,7 @@ async function bhUpload(file){const c=client();if(!c||!bhAdm())return;
   const isPdf=/\.pdf$/i.test(file.name||"")||/pdf/.test(file.type||"");const isHtml=/\.html?$/i.test(file.name||"")||/html/.test(file.type||"");
   if(!isPdf&&!isHtml){toast("Elige un archivo .html o .pdf");return}
   if(isHtml&&file.size>BH_MAX){toast("El archivo pesa más de 15 MB. Pon las imágenes como enlaces o comprímelas.");return}
-  if(isPdf&&file.size>50e6){toast("El PDF pesa más de 50 MB. Expórtalo en calidad para pantalla y vuelve a subirlo.");return}
+  if(isPdf&&file.size>300e6){toast("El PDF pesa más de 300 MB. Expórtalo en calidad para pantalla y vuelve a subirlo.");return}
   if(!S.assets&&!window.blUpBrand){toast("Vuelve a entrar a Brandloop para subir archivos.");return}
   let text="";if(isHtml){try{text=await file.text()}catch(e){toast("No se pudo leer el archivo.");return}
     if(!/<(html|body|head|!doctype|section|div|main)[\s>]/i.test(text)){toast("Ese archivo no parece una página HTML.");return}}
@@ -585,6 +594,7 @@ Object.assign(A,{
 .of-open .bbh-layer{display:none!important}
 @media (max-width:700px){.bbh-adm{flex-wrap:wrap}.bbh-adm-a{width:100%;justify-content:flex-start}.bbh-slot{height:calc(100vh - 200px)}.bbh-dlm{right:auto;left:0}}
 @media (prefers-reduced-motion:reduce){.bbh-dlm{animation:none}.bbh-spin{animation-duration:2s}}
+.bbh-wait{margin-top:18px;border-radius:24px;padding:56px 24px;text-align:center;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:12px}.bbh-wait-lg img{height:46px;width:auto}.bbh-wait-lg b{font:700 26px var(--display)}.bbh-wait h2{margin:10px 0 0;font:700 22px var(--display);letter-spacing:-.01em}.bbh-wait p{margin:0;max-width:52ch;color:var(--muted);font-size:14.5px;line-height:1.5}
 .bbh-adm .btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
 .bpf{display:flex;flex-direction:column;gap:14px}
 .bpf-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center}
