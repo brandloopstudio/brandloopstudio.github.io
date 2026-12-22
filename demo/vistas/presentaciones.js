@@ -301,6 +301,18 @@ const APP_CSS=`
 .prx-ed>div{outline:2px dashed rgba(127,127,127,.6);outline-offset:.35cqw;border-radius:.4cqw;cursor:text;white-space:pre-wrap}
 .prx-ed>div:focus{outline:2px solid #3B82F6;background:rgba(59,130,246,.1)}
 .prx-edhint{margin:0 24px 14px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);font-size:14px}
+.prx-up{border-radius:24px;padding:28px;background:radial-gradient(110% 120% at 100% 0%,color-mix(in srgb,var(--bc) 30%,transparent),transparent 60%),var(--bd);color:#fff;margin-bottom:26px}
+.prx-uph{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:28px;align-items:end;margin-bottom:22px}
+.prx-k{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.prx-uph h2{margin:10px 0 8px;font-family:var(--display);font-size:clamp(24px,2.4vw,32px);line-height:1.12;letter-spacing:-.02em;color:#fff}
+.prx-uph p{margin:0;color:rgba(255,255,255,.72);max-width:56ch;line-height:1.5}
+.prx-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.prx-steps li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:14px}
+.prx-steps b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bc);color:#fff;font-size:13px}
+.prx-upb{color:var(--ink)}.prx-upb>.panel{margin:0 0 14px}.prx-upb>.panel:last-child,.prx-upb>.empty:last-child{margin-bottom:0}
+.prx-upb>.empty{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#fff}.prx-upb>.empty span{color:rgba(255,255,255,.7)}
+.prx-sec{font-family:var(--display);font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+@media (max-width:900px){.prx-uph{grid-template-columns:1fr}}
 .prx-more{margin-top:18px}
 .prx-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .prx-more>summary::-webkit-details-marker{display:none}
@@ -364,9 +376,16 @@ viewDocs=function(c){
   const thumbs=scs.map((sc,j)=>`<button class="prx-th" data-act="prxTo" data-i="${j}" aria-current="${j===i}" aria-label="Ver lámina ${j+1}: ${E(SLIDE_N[j]||"")}">${slideHTML(sc,T,ctxOf(c))}<span>${E(SLIDE_N[j]||"")}</span></button>`).join("");
   const sw=[[T.P,"Principal"],[T.D,"Fondo"],[T.L,"Claro"],[T.A,"Acento"]];
   const dlb=(v,fx,col,t,s)=>`<button class="prx-dlb" data-act="prxDl" data-v="${v}" ${busy?"disabled":""}><span class="fx">${fx}</span><span><b>${busy===v?"Preparando…":t}</b><small>${s}</small></span></button>`;
+  if(!S.docKind)S.docKind="deck";
   const orig=_origDocs?_origDocs(c).replace(/^\s*<section class="greet">[\s\S]*?<\/section>/,""):"";
-  return `<section class="greet"><div class="hello"><h1>Documentos con la marca</h1><p class="sub">Presentaciones con el logo, los colores y las letras de ${esc(c.name)}. Se cambian los textos y el diseño se queda; se bajan en PDF, HTML y PowerPoint.</p></div>
+  const up=`<section class="prx-up" style="--bc:${T.P};--bd:${T.D}">
+    <div class="prx-uph"><div><span class="prx-k">Automático, sin esperar</span><h2>Sube tus láminas y salen con la base de ${esc(c.name)}</h2><p>Brandloop les pone el logo, los colores y las letras de la marca y deja todo limpio y alineado. El texto no se cambia.</p></div>
+     <ol class="prx-steps"><li><b>1</b><span>Subes el PowerPoint, PDF o Word en borrador</span></li><li><b>2</b><span>Se arma con la base de ${esc(c.name)}, en menos de un minuto</span></li><li><b>3</b><span>Lo bajas en HTML, PDF y PowerPoint</span></li></ol></div>
+    <div class="prx-upb">${orig}</div></section>`;
+  return `<section class="greet"><div class="hello"><h1>Presentaciones</h1><p class="sub">Todo lo que ${esc(c.name)} presenta sale con su marca: subes el borrador o usas el plan que Brandloop arma solo, y lo bajas en HTML, PDF y PowerPoint.</p></div>
 </section>
+   ${up}
+   <h2 class="prx-sec">Plan de marketing, armado solo</h2>
    <article class="panel prx-wrap" style="--bc:${T.P}">
     <div class="prx-head"><div><h2>${esc(C.title||"Presentación")} ${esc(C.year||"")}</h2><p>${P.saved?"Textos ya trabajados para "+esc(c.name)+".":"Armada sola con los datos de "+esc(c.name)+": números, competencia, recorrido del cliente y contacto."}</p></div>
      <div class="prx-tools">${S.canWrite?`<button class="btn sm${P.edit?" ink":""}" data-act="prxEdit" aria-pressed="${P.edit}">${P.edit?"Listo, ver diseño":"Editar textos"}</button>`:""}${ai?`<button class="btn sm" data-act="prxAI" ${busy?"disabled":""}>${ic("spark")} ${busy==="ai"?"Reescribiendo…":"Reescribir con IA"}</button>`:""}${P.saved&&S.canWrite&&c.id!=="brandloop"?`<button class="btn sm" data-act="prxReset">Volver a los datos de la marca</button>`:""}<button class="btn sm ink" data-act="prxShow">Presentar</button></div></div>
@@ -381,7 +400,7 @@ viewDocs=function(c){
      </aside></div>
     <div class="prx-strip" aria-label="Láminas">${thumbs}</div>
    </article>
-   <details class="panel prx-more"${S.docOpen||S.docFile||(S.docRun&&S.docRun.running)?" open":""}><summary><div><h2>Dar formato a un documento propio</h2><p>Suba un Word, PowerPoint, PDF o texto y vuelve con el diseño de ${esc(c.name)}.</p></div><span class="prx-chev" aria-hidden="true">${svgI.chev}</span></summary>${orig}</details>`;
+   `;
 };
 
 function refreshStage(){const c=client();if(!c)return;const box=document.getElementById("prx-stage");if(!box){render();return}
@@ -492,4 +511,16 @@ async function download(kind){const P=st();if(P.busy)return;P.busy=kind;render()
   finally{P.busy="";render()}}
 /* para pruebas: los mismos archivos sin pasar por los botones */
 window.BLPres={files,theme,gen};
+
+/* ---------- láminas subidas: también en PowerPoint ----------
+   bl-documento arma el mismo deck en PowerPoint (documento.pptx) junto al PDF y al HTML.
+   Los decks subidos antes de esto no lo tienen: se avisa que hay que subirlo otra vez. */
+try{
+ if(typeof docCard==="function"){const _dc=docCard;docCard=function(d){let h=_dc(d);if(d&&d.kind==="deck")h=h.replace(/(data-act="docGet" data-id="[^"]*" data-v="html">[\s\S]*?<\/button>)/,`$1<button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pptx">${ic("export")} PowerPoint</button>`);return h}}
+ if(typeof docPreview==="function"){const _dp=docPreview;docPreview=function(d){let h=_dp(d);if(d&&d.kind==="deck")h=h.replace(/(data-v="pdf">[\s\S]*?Descargar PDF<\/button>)/,`$1<button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pptx">${ic("export")} PowerPoint</button><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="html">${ic("export")} HTML</button>`);return h}}
+ if(typeof docGet==="function"){const _dg=docGet;docGet=async function(id,kind){if(kind!=="pptx")return _dg(id,kind);const c=client();const d=(S.documents||[]).find(x=>x.id===id);if(!c||!d)return;
+   try{const r=await window.BL_FN("bl-documento",{cid:c.id,mode:"enlaces",id,title:d.title||"Presentación"});const u=r&&r.pptx_bajar;
+     if(!u){toast("Esta presentación se subió antes de que Brandloop la armara en PowerPoint. Súbela otra vez y sale en los tres formatos.");return}
+     const a=document.createElement("a");a.href=u;a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}catch(e){toast("No se pudo descargar. Intenta otra vez.")}}}
+}catch(e){console.warn("docs pptx",e)}
 })();
