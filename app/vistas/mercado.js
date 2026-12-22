@@ -535,13 +535,13 @@ viewInnovation=function(c){const d=S.innovation,g=S.innRun,ai=S.sample&&!S.sampl
    ===================================================================== */
 const compByName=n=>{const a=norm(n||""),b=norm(short(n||""));return S.comps.find(k=>norm(k.name)===a||norm(k.short||"")===b||norm(short(k.name))===b||(b.length>3&&norm(k.name).startsWith(b)))||null};
 function meAv(c,s){const u=c.logoDark||c.logoOnDark||c.logoUrl||"",f=(c.logoDark||c.logoOnDark)?"":"brightness(0) invert(1)";
-  return u?`<span class="cl-lg wide dsh-me" style="height:${s}px;max-width:${s*3.2}px"><img src="${esc(u)}" alt="${esc(c.name)}" style="${f?"filter:"+f:""}"></span>`:`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${ini(c.name)}</span>`}
+  return u?`<span class="cl-lg wide wh dsh-me" style="height:${s}px;max-width:${s*3.2}px"><img src="${esc(u)}" alt="${esc(c.name)}" style="${f?"filter:"+f:""}"></span>`:`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${ini(c.name)}</span>`}
 function brandAv(c,n,s,me){if(me)return meAv(c,s);const k=compByName(n);return k?compLogo(k,s,k.short||short(n)):`<span class="cl-lg ini" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.24)}px;font-size:${Math.round(s*.4)}px">${ini(n)}</span>`}
 function tbRing(p,big,sub,col){const r=56,C=2*Math.PI*r,v=Math.max(0,Math.min(1,p||0));
   return `<div class="dsh-ring" style="--rc:${col||"var(--hue)"}"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="${r}" class="bg"/>${[0,.25,.5,.75].map(t=>`<line class="tk" x1="70" y1="8" x2="70" y2="14" transform="rotate(${t*360} 70 70)"/>`).join("")}${v>0?`<circle cx="70" cy="70" r="${r}" class="val" stroke-dasharray="${(C*v).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/>`:""}</svg><div class="dsh-rv"><b>${big}</b><span>${sub}</span></div></div>`}
 function tbRows(rows){const mx=Math.max(1,...rows.map(r=>r.v||0));
   return `<div class="dsh-rows">${rows.map((r,i)=>`<div class="dsh-row ${r.me?"me":""} ${r.off?"off":""}" ${r.tip?tip(r.tip):""}>${r.av}<span class="nm">${esc(r.n)}${r.me?"<em>Tú</em>":""}</span><span class="bar"><i style="width:${r.off?0:Math.max(r.v?3:0,(r.v||0)/(r.max||mx)*100).toFixed(1)}%;--bc:${r.col||"var(--hue)"};animation-delay:${i*60}ms"></i></span><b>${r.lbl}</b></div>`).join("")}</div>`}
-const tbPts=L=>`<ul class="dsh-pts">${L.filter(Boolean).map(x=>`<li>${x}</li>`).join("")}</ul>`;
+const tbPts=L=>`<ul class="dsh-pts">${L.filter(Boolean).map(x=>`<li><span>${x}</span></li>`).join("")}</ul>`;
 const tbHero=o=>`<section class="dsh mk-fade" style="--hue:${o.hue||"#ff7a1a"}"><div class="dsh-h"><div><span class="dsh-kick">${o.kicker}</span><h2>${o.title}</h2>${o.sub?`<p>${o.sub}</p>`:""}</div>${o.side||""}</div><div class="dsh-g"><div class="dsh-l">${o.left}</div><div class="dsh-r">${o.right}</div></div>${o.foot?`<div class="dsh-f">${o.foot}</div>`:""}</section>`;
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 
@@ -553,7 +553,7 @@ function escHero(c){const x=escCtx(c);if(!x)return "";const rows=escRows(x,c),to
   const top=rows.slice().sort((a,b)=>b.l.length-a.l.length)[0];
   const right=tbRows(rows.map(r=>({av:brandAv(c,r.n,26,r.me),n:r.me?c.name:short(r.n),v:r.l.length,max:tot,me:r.me,col:r.me?"var(--hue)":"#8fa3c7",lbl:`${pct(r.l.length,tot)}%`,tip:`<b>${esc(short(r.n))}</b>${r.l.length} menciones en 30 días · tono neto ${escNsr(r.l)==null?"sin dato":(escNsr(r.l)>0?"+":"")+escNsr(r.l)}`})));
   return tbHero({hue:"#7c6cff",kicker:"Social listening · últimos 30 días",title:top.me?`${esc(c.name)} es la marca de la que más se habla`:`De ${esc(short(top.n))} se habla más que de ${esc(c.name)}`,
-    left:tbRing(pct(me.l.length,tot)/100,`${pct(me.l.length,tot)}%`,"de lo que se habla<br>de tu categoría es tuyo")+tbPts([
+    left:tbRing(pct(me.l.length,tot)/100,`${pct(me.l.length,tot)}%`,`de las menciones entre<br>tú y ${rows.length-1} competidores`)+tbPts([
       `<b>${me.l.length}</b> menciones de ${esc(c.name)}${prev?` <span class="${dl>=0?"up":"dn"}">${dl>=0?"▲ +":"▼ "}${dl}</span> contra el mes anterior`:""}`,
       nsr!=null?`Tono neto <b class="${nsr>20?"up":nsr<0?"dn":""}">${nsr>0?"+":""}${nsr}</b>: ${nsr>20?"hablan bien de ti":nsr<0?"hay más críticas que elogios":"opiniones mezcladas"}`:"",
       risk?`<b class="dn">${risk}</b> ${risk===1?"mención puede volverse crisis":"menciones pueden volverse crisis"}`:"Ninguna mención con riesgo alto"]),
@@ -640,7 +640,8 @@ document.head.insertAdjacentHTML("beforeend",`<style id="dsh-css">
 .dsh .cl-lg.wide:not(.wh){background:#fff;padding:4px 8px}.dsh .cl-lg.wide.wh{background:transparent;padding:0}
 .dsh .cl-lg.ini{background:rgba(255,255,255,.1);color:#fff}
 .dsh .cl-lg.dsh-me{background:transparent;padding:0}
-.dsh .mk-lg{flex:none}
+.dsh .mk-lg{flex:none;display:inline-grid;place-items:center;overflow:hidden;border-radius:8px}.dsh .mk-lg svg{width:100%;height:100%;display:block}
+.dsh-pts li>span{display:inline}.dsh-pts li>span .cl-lg{vertical-align:middle;margin-right:6px}
 .dsh-f{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
 .dsh-nets,.dsh-brands{display:flex;flex-wrap:wrap;gap:10px}
 .dsh-nets span,.dsh-brands span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
