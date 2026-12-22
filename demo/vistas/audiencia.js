@@ -91,7 +91,7 @@ function personaCard(c,x,k,n){const p=x.p;
   ].filter(Boolean);
   return `<article class="aud-card aud-pc aud-in">
    <div class="aud-pc-top">
-    <div class="aud-ph" style="--av:${tone(c,x.i)}"><span>${E(inits(p.name))}</span><small>Buyer persona ${k+1} de ${n}</small></div>
+    <div class="aud-ph" style="--av:${tone(c,x.i)}"><span>${E(inits(p.name))}</span><small><em>Buyer persona </em>${k+1} de ${n}</small></div>
     <div class="aud-pc-body">
      <div class="aud-pc-head"><div><h2>${E(p.name)}</h2><p class="aud-sub"><b>${E(p.role||"")}</b>${p.company?" · "+E(p.company):""}</p></div>
       <div class="aud-acts">
@@ -110,7 +110,7 @@ function personaCard(c,x,k,n){const p=x.p;
 function summary(d){const m=d.market||{};
   const G=[["seg","Segmentos del mercado",L(m.segments),"lime"],["cur","Clientes actuales",L(d.current),"teal"],["fut","Futuros clientes",L(d.future),"pink"]];
   const open=G.find(g=>g[0]===S.auG);
-  return `<article class="aud-card aud-in">
+  return `<article class="aud-card aud-mk aud-in">
    <div class="aud-ch-head"><h2>Mercado y clientes</h2><span class="aud-pill">Actualizado ${E(fmtTs(d.updatedAt))}</span></div>
    ${m.summary?`<p class="aud-lead">${E(m.summary)}</p>`:""}
    <div class="aud-tiles">${G.map(([k,t,list,tn])=>`<button class="aud-tile${S.auG===k?" on":""}" style="--t:${TONE[tn]}" data-act="auG" data-v="${k}" aria-expanded="${S.auG===k}">
@@ -164,8 +164,9 @@ viewAudience=function(c){
    ${n?`<div class="aud-sec"><h2>Buyer personas <span class="aud-cnt">(${np})</span></h2><span>Elige una: su ficha y su historia van juntas.</span></div>`:""}
    ${picker(c,items,k)}
    <div class="aud-grid" data-k="${k}">
-    <div class="aud-main">${left}${summary(d)}</div>
+    ${left}
     ${x?feed(c,d,x):`<aside class="aud-card aud-feed">${emptyBox("Sin historias todavía","Al tocar «Actualizar» se arma la historia de cada persona.")}</aside>`}
+    ${summary(d)}
    </div>
    <p class="aud-note">Actualizado el ${E(fmtTs(d.updatedAt))}. Es una propuesta de trabajo: valídala con datos reales de ventas.</p></div>`;
 };
@@ -220,7 +221,10 @@ document.head.insertAdjacentHTML("beforeend",`<style id="aud-css">
 .aud-avt.sp{width:40px;height:40px;font-size:13px}
 .aud-avt.xs{width:28px;height:28px;font-size:10.5px;margin-left:auto}
 .aud-avi{background:var(--inner);color:var(--muted)}
-.aud-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:18px;align-items:start}
+/* ficha arriba a la izquierda, mercado debajo y la historia a la derecha; en celular: ficha, su historia y luego el mercado */
+.aud-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);grid-template-areas:"p f" "m f";grid-template-rows:auto 1fr;gap:18px;align-items:start}
+.aud-grid>.aud-pc{grid-area:p}.aud-grid>.aud-feed{grid-area:f}.aud-grid>.aud-mk{grid-area:m}
+.aud-grid>.aud-feed:nth-child(1){grid-area:auto}
 .aud-main{display:flex;flex-direction:column;gap:18px;min-width:0}
 .aud-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--au-r);padding:22px;box-shadow:var(--shadow);min-width:0}
 .aud-ch-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -236,7 +240,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .aud-pc-top{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:start}
 .aud-ph{border-radius:20px;height:180px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;background:radial-gradient(120% 120% at 20% 10%,color-mix(in srgb,var(--av) 60%,#fff),var(--av) 55%,color-mix(in srgb,var(--av) 75%,#000));box-shadow:0 14px 30px -18px var(--av)}
 .aud-ph span{font:600 52px/1 var(--display);letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.18)}
-.aud-ph small{font-size:11.5px;font-weight:600;color:#14171f;background:rgba(255,255,255,.92);padding:4px 10px;border-radius:999px}
+.aud-ph small{font-size:11.5px;font-weight:600;color:#14171f;background:rgba(255,255,255,.92);padding:4px 10px;border-radius:999px;white-space:nowrap}.aud-ph small em{font-style:normal}
 .aud-pc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .aud-pc-head h2{font-size:23px;font-weight:600;letter-spacing:-.01em}
 .aud-pc-head .aud-sub{margin-top:4px;line-height:1.4}
@@ -311,7 +315,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .aud-logo{display:block}
 /* entradas: fade in + slide up con ease, solo al abrir o cambiar de persona */
 .aud-anim .aud-in{animation:auUp .55s cubic-bezier(.2,.8,.2,1) both}
-.aud-anim .aud-main>.aud-in:nth-child(2){animation-delay:.06s}
+.aud-anim .aud-grid>.aud-in:nth-child(2){animation-delay:.06s}.aud-anim .aud-grid>.aud-in:nth-child(3){animation-delay:.12s}
 .aud-open.aud-in{animation:auUp .4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes auUp{from{opacity:0;transform:translateY(14px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.aud-in,.aud-fi,.aud-open{animation:none!important}.aud-tile{transition:none}}
@@ -320,11 +324,11 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 :root[data-theme="dark"] .aud-tile:hover{box-shadow:0 14px 28px rgba(0,0,0,.45)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .aud-tile{background:color-mix(in srgb,var(--t) 82%,#000)}}
 /* tablet y celular */
-@media (max-width:1100px){.aud-grid{grid-template-columns:minmax(0,1fr)}.aud-feed{position:static}}
+@media (max-width:1100px){.aud-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"p" "f" "m";grid-template-rows:auto}.aud-feed{position:static}}
 @media (max-width:700px){
  .aud-card{padding:16px;border-radius:18px}
  .aud-pc-top{grid-template-columns:96px minmax(0,1fr);gap:14px}
- .aud-ph{height:120px;gap:8px}.aud-ph span{font-size:34px}.aud-ph small{font-size:10px;padding:3px 7px}
+ .aud-ph{height:120px;gap:8px}.aud-ph span{font-size:34px}.aud-ph small{font-size:10.5px;padding:3px 8px}.aud-ph small em{display:none}
  .aud-pc-head{flex-direction:column}
  .aud-q{grid-column:1/-1}
  .aud-rows{grid-template-columns:1fr}
