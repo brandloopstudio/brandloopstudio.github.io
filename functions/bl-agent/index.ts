@@ -510,10 +510,13 @@ async function syncOrganic(cid: string) {
 }
 
 
-// ---------- Mystery Shopper (Lu, 22 dic: «tiene que ser un agente… una vez cada fin de mes») ----------
-// Recorre como un cliente lo PÚBLICO de la propia marca: sitio web, redes, reseñas. No escribe ni manda mensajes a nadie.
-// Cada hallazgo lleva el enlace donde se vio. La velocidad del sitio sale de PageSpeed Insights (Google), no se estima.
-// Guarda clients/<cid>/docs/mystery. El reloj corre el último día de cada mes, solo marcas Fija; las Demo se corren a mano.
+// ---------- Mystery Shopper (Lu, 22 dic: «tiene que ser un agente… una vez cada fin de mes»;
+// 10:50 AM: «tiene que ser con la competencia, no con nosotros») ----------
+// Cada mes el agente entra como cliente incógnito a los competidores principales de la marca (los de Competencia,
+// amenaza alta primero): su sitio, si muestra precios, si ofrece demo, qué pide su formulario (sin llenarlo),
+// qué tan claro queda qué venden, sus redes y sus reseñas públicas. Después compara cada uno contra la marca.
+// Solo información pública; NO escribe, no llena formularios ni manda mensajes (eso queda apagado hasta el sí de Lu).
+// Un competidor por llamada; guarda clients/<cid>/docs/mystery (v:2) con plan = los que faltan.
 function ultimoDiaMes() { const d = gtNow(); const n = new Date(d.getTime() + 864e5); return n.getUTCMonth() !== d.getUTCMonth(); }
 async function velocidad(url: string) {
   if (!/^https?:\/\//.test(url || "") || /instagram|facebook|linkedin|tiktok/.test(url)) return null;
@@ -522,63 +525,103 @@ async function velocidad(url: string) {
     const r = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&category=performance${k ? "&key=" + encodeURIComponent(k) : ""}`, { signal: AbortSignal.timeout(50000) });
     if (!r.ok) return null; const d = await r.json(); const a = d?.lighthouseResult?.audits || {};
     const sc = d?.lighthouseResult?.categories?.performance?.score;
-    return { score: sc == null ? null : Math.round(sc * 100), lcp: a["largest-contentful-paint"]?.displayValue || "", fcp: a["first-contentful-paint"]?.displayValue || "", source: "PageSpeed Insights (Google), celular", url: `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(url)}` };
+    return { score: sc == null ? null : Math.round(sc * 100), lcp: a["largest-contentful-paint"]?.displayValue || "", source: "PageSpeed Insights (Google), celular", url: `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(url)}` };
   } catch (_) { return null; }
 }
-async function mystery(cid: string) {
+const MS_MAX = 4;
+async function msRivales(cid: string) {
+  const { data } = await db.from("docs").select("path,data").eq("parent", `clients/${cid}/competitors`);
+  const T: Record<string, number> = { alta: 0, media: 1, vigilar: 2, baja: 3 };
+  return ((data || []) as any[]).map((r) => ({ id: String(r.path).split("/").pop(), ...(r.data || {}) }))
+    .filter((k: any) => k && k.name && /^https:\/\//.test(String(k.site || k.url || "")) && !/excel|whatsapp|sin software/i.test(String(k.name)) && k.threat && k.threat !== "baja")
+    .sort((a: any, b: any) => (T[a.threat] ?? 9) - (T[b.threat] ?? 9) || (b.mA ? 1 : 0) - (a.mA ? 1 : 0))
+    .filter((k: any, i: number, A: any[]) => { const n = (x: any) => String(x.short || x.name).toLowerCase().replace(/[^a-z0-9]/g, ""); return A.findIndex((y: any) => n(y) === n(k)) === i; })
+    .slice(0, MS_MAX);
+}
+async function mystery(cid: string, fresh = false) {
   const c = await clientOf(cid);
   if (!c || !c.name) throw new Error("marca sin datos públicos");
-  const today = gtNow().toISOString().slice(0, 10);
-  const web = String(c.website || "");
-  const speed = await velocidad(web);
-  const prev = (await getDoc(`clients/${cid}/docs/mystery`)) || {};
-  // perfiles oficiales que la marca ya conectó en Brandloop (página de Facebook e Instagram); solo nombres públicos, nada secreto
-  const soc: any = (await getRaw(`clients/${cid}/docs/social`)) || {};
-  const known: string[] = [];
-  for (const pg of (Array.isArray(soc?.meta?.pages) ? soc.meta.pages : [])) {
-    if (/^\d{5,}$/.test(String(pg?.id || ""))) known.push(`Facebook: https://www.facebook.com/${pg.id} (${String(pg.name || "").slice(0, 60)})`);
-    if (/^[A-Za-z0-9_.]{2,40}$/.test(String(pg?.igUser || ""))) known.push(`Instagram: https://www.instagram.com/${pg.igUser}/`);
+  const today = gtNow().toISOString().slice(0, 10), mes = today.slice(0, 7);
+  const prev: any = (await getDoc(`clients/${cid}/docs/mystery`)) || {};
+  let doc: any = prev.v === 2 && prev.month === mes && Array.isArray(prev.plan) && !(fresh && !prev.plan.length) ? prev : null;
+  if (!doc) {
+    const R = await msRivales(cid);
+    if (!R.length) throw new Error("la marca todavía no tiene competidores con sitio web en Competencia");
+    const L0 = (x: any) => Array.isArray(x) ? x : [];
+    doc = { v: 2, date: today, month: mes, at: now(), brand: c.name, plan: R.map((k: any) => k.id), comps: [], hist: L0(prev.v === 2 ? prev.hist : []).filter((h: any) => h && h.month !== mes).slice(-11), source: "agente" };
   }
-  const li = String(soc?.linkedin?.vanity || soc?.linkedin?.org || "");
-  if (/^[A-Za-z0-9_-]{2,60}$/.test(li)) known.push(`LinkedIn: https://www.linkedin.com/company/${li}/`);
-  const prompt = `Eres el agente Mystery Shopper de Brandloop. Hoy es ${today}. Actúas como un cliente potencial que llega a la marca por su cuenta.
-${brief(c)}
-${known.length ? "Perfiles oficiales confirmados de la marca (revísalos todos):\n" + known.join("\n") + "\n" : ""}
-Tu trabajo: revisar SOLO lo público de esta marca, como lo ve un cliente: su sitio web y cada una de sus redes (Instagram, Facebook, LinkedIn, TikTok, YouTube, perfil de Google/Maps y reseñas públicas, si existen).
-Abre el sitio y busca sus perfiles OFICIALES de marca: los enlaces del pie o del menú de su sitio, y búsquedas como «${c.name} Instagram», «${c.name} Facebook», «site:linkedin.com/company ${c.name}», «${c.name} TikTok», «${c.name} reseñas Google». Mira sus publicaciones recientes.
-Si una red no se deja abrir, usa lo que muestran los resultados de búsqueda de ese perfil (bio, seguidores, publicaciones recientes) y dilo así. Pon un canal por cada perfil oficial que encuentres, no solo el sitio. Si de un perfil no pudiste ver nada (ni el perfil ni resultados con su contenido), NO lo pongas en "channels": no se califica lo que no se vio. Nunca uses perfiles personales de empleados ni de otras marcas. Revisa: si queda claro qué vende y para quién, si hay precios o cómo cotizar,
-si hay una llamada a la acción visible (WhatsApp, formulario, teléfono) y si funciona el enlace, qué tan seguido publica, si responde los comentarios que se ven en sus publicaciones,
-la biografía y sus enlaces, las reseñas (calificación y qué dicen), y señales de confianza (casos, clientes, certificaciones, dirección).
-Compara lo que la marca PROMETE (en su sitio y bio) con lo que un cliente realmente encuentra.
-
-Reglas estrictas:
-- NO escribas, comentes ni mandes mensajes a nadie. Solo mira lo que es público.
-- No inventes nada: cada hallazgo lleva la URL exacta donde lo viste. Si no encontraste una red, no la pongas. Si no pudiste ver algo, no lo afirmes.
-- No midas velocidad: ya la medimos aparte.
-- Habla como un cliente que cuenta lo que vio, en español claro, sin tecnicismos.
-Responde SOLO con un JSON:
-{"verdict":"1 frase de máximo 28 palabras: cómo se siente llegar a ${c.name} como cliente",
- "channels":[{"key":"web|instagram|facebook|linkedin|tiktok|youtube|google","name","url","score":0-100,"seen":"1 frase de lo que vio el cliente","good":[1-3 frases cortas],"bad":[0-3 frases cortas],"lastPost":"YYYY-MM-DD o vacío","replies":"responde|a veces|no responde|sin comentarios|"}],
- "promise":[{"claim":"lo que promete, en sus palabras resumidas","found":"lo que encontró el cliente","ok":"si|parcial|no","url"}] (2-4),
- "findings":[{"channel":"web|instagram|…","kind":"bien|mal","title":"máx 8 palabras","detail":"1-2 frases","url"}] (4-10),
- "fixes":[{"title":"qué arreglar, máx 10 palabras","why":"1 frase","channel","impact":"alto|medio|bajo"}] (3-5, el más importante primero)}`;
-  const r = await claude(prompt, 18);
+  const id = doc.plan[0];
+  if (!id) return { cid, left: 0 };
+  const { data: kd } = await db.from("docs").select("data").eq("path", `clients/${cid}/competitors/${id}`).maybeSingle();
+  const k: any = kd?.data || {};
+  const site = String(k.site || k.url || "");
   const L = (x: any) => Array.isArray(x) ? x : [];
   const okUrl = (u: any) => /^https:\/\//.test(String(u || "")) && !/linkedin\.com\/in\//i.test(String(u)) ? String(u).slice(0, 500) : "";
   const clamp = (n: any) => Math.max(0, Math.min(100, Math.round(+n || 0)));
-  const noVio = (x: any) => /no pude (abrir|ver)|no lo encontr|no la encontr|no apareci/i.test(String(x?.seen || ""));
-  const channels = L(r.channels).filter((x: any) => x && okUrl(x.url) && !noVio(x)).slice(0, 8).map((x: any) => ({ key: String(x.key || "").toLowerCase().slice(0, 20), name: String(x.name || x.key || "").slice(0, 40), url: okUrl(x.url), score: clamp(x.score), seen: String(x.seen || "").slice(0, 240), good: L(x.good).slice(0, 3).map((t: any) => String(t).slice(0, 160)), bad: L(x.bad).slice(0, 3).map((t: any) => String(t).slice(0, 160)), lastPost: /^\d{4}-\d\d-\d\d$/.test(String(x.lastPost || "")) ? x.lastPost : "", replies: String(x.replies || "").slice(0, 30) }));
-  if (speed && speed.score != null) { const w = channels.find((x: any) => x.key === "web"); if (w) (w as any).speed = speed; }
-  const findings = L(r.findings).filter((x: any) => x && okUrl(x.url) && x.title).slice(0, 10).map((x: any) => ({ channel: String(x.channel || "").toLowerCase().slice(0, 20), kind: x.kind === "mal" ? "mal" : "bien", title: String(x.title).slice(0, 90), detail: String(x.detail || "").slice(0, 300), url: okUrl(x.url) }));
-  const promise = L(r.promise).filter((x: any) => x && x.claim).slice(0, 4).map((x: any) => ({ claim: String(x.claim).slice(0, 160), found: String(x.found || "").slice(0, 220), ok: ["si", "parcial", "no"].includes(x.ok) ? x.ok : "parcial", url: okUrl(x.url) }));
-  const fixes = L(r.fixes).filter((x: any) => x && x.title).slice(0, 5).map((x: any) => ({ title: String(x.title).slice(0, 110), why: String(x.why || "").slice(0, 240), channel: String(x.channel || "").toLowerCase().slice(0, 20), impact: ["alto", "medio", "bajo"].includes(x.impact) ? x.impact : "medio" }));
-  if (!channels.length) throw new Error("el agente no pudo ver ningún canal público");
-  const sc = channels.map((x: any) => x.score);
-  const overall = Math.round(sc.reduce((a: number, b: number) => a + b, 0) / sc.length);
-  const hist = [...L(prev.hist).filter((h: any) => h && h.month !== today.slice(0, 7)).slice(-11), { month: today.slice(0, 7), overall }];
-  const doc = { date: today, month: today.slice(0, 7), at: now(), overall, verdict: String(r.verdict || "").slice(0, 400), channels, findings, promise, fixes, speed: speed || null, hist, source: "agente" };
+  let item: any = null;
+  if (k.name && /^https:\/\//.test(site)) {
+    const speed = await velocidad(site);
+    const prompt = `Eres el agente Mystery Shopper de Brandloop. Hoy es ${today}. Actúas como un cliente incógnito que está comparando opciones.
+La marca para la que trabajas (no la revises a ella, solo úsala para comparar):
+${brief(c)}
+El competidor que vas a revisar como cliente: ${k.name}${k.short ? ` (${k.short})` : ""}. Sitio: ${site}${k.country ? `. País: ${k.country}` : ""}.
+Tu trabajo: entrar a lo PÚBLICO de ${k.name} como lo haría un cliente: su sitio web, si muestra precios o cómo cotizar, si ofrece demo o prueba gratis y cómo se pide, qué datos pide su formulario de contacto (míralo, NO lo llenes ni lo envíes), qué tan rápido se entiende qué vende y para quién, sus redes oficiales (Instagram, Facebook, LinkedIn, TikTok, YouTube) y sus reseñas públicas (Google, Capterra, G2 u otras).
+Busca sus perfiles oficiales desde los enlaces de su sitio y con búsquedas como «${k.name} Instagram», «site:linkedin.com/company ${k.name}», «${k.name} reseñas».
+Después compáralo con ${c.name}: en qué le gana a ${c.name} frente a un cliente y en qué ${c.name} está mejor, y qué debería hacer ${c.name} con eso.
+
+Reglas estrictas:
+- NO escribas, comentes, llenes formularios, pidas demos ni mandes mensajes a nadie. Solo mira lo público.
+- No inventes nada: cada hallazgo lleva la URL exacta donde lo viste. Si no pudiste ver algo, no lo afirmes; si un canal no se dejó ver, no lo pongas.
+- Las cifras que dice la empresa de sí misma se marcan como «según la empresa».
+- Habla como un cliente que cuenta lo que vio, en español claro, sin tecnicismos.
+Responde SOLO con un JSON:
+{"verdict":"1 frase de máximo 26 palabras: cómo se siente llegar a ${k.name} como cliente",
+ "score":0-100,
+ "price":{"shown":"si|no|parcial","what":"lo que muestra, máx 30 palabras","url"},
+ "demo":{"has":"si|no","how":"cómo se pide (prueba gratis, agenda, video…), máx 25 palabras","url"},
+ "form":{"has":"si|no","asks":"qué datos pide, corto","url"},
+ "clarity":{"score":0-100,"says":"qué entiende un cliente en 5 segundos"},
+ "reviews":{"rating":"solo de sitios de terceros (Google, Capterra, G2), ej. 4.6 de 5; vacío si solo hay testimonios en su propia web","count":"ej. 120 reseñas o vacío","where":"solo nombres de sitios, ej. Google, Capterra","says":"qué dicen, 1 frase","url"},
+ "channels":[{"key":"web|instagram|facebook|linkedin|tiktok|youtube|google","url","score":0-100,"seen":"1 frase","lastPost":"YYYY-MM-DD o vacío"}],
+ "vs":{"better":[0-3 frases de máx 25 palabras: en qué le gana a ${c.name}],"worse":[0-3 frases de máx 25 palabras: en qué ${c.name} está mejor],"take":"1 frase: qué debería hacer ${c.name}"},
+ "findings":[{"kind":"bien|mal","title":"máx 8 palabras","detail":"1-2 frases","url"}] (3-6)}`;
+    let r: any;
+    try { r = await claude(prompt, 14); }
+    catch (err) {
+      // si el mismo competidor falla dos veces, se salta y sigue con el siguiente (queda anotado para Lu, no para la marca)
+      const e = { ...(doc.errs || {}) }; e[id] = (e[id] || 0) + 1; doc.errs = e;
+      if (e[id] < 2) { doc.at = now(); await put(`clients/${cid}/docs/mystery`, doc); throw err; }
+      r = null;
+    }
+    if (r) {
+    const yn = (x: any, ok: string[]) => ok.includes(String(x)) ? String(x) : ok[ok.length - 1];
+    const channels = L(r.channels).filter((x: any) => x && okUrl(x.url)).slice(0, 7).map((x: any) => ({ key: String(x.key || "").toLowerCase().slice(0, 20), url: okUrl(x.url), score: clamp(x.score), seen: String(x.seen || "").slice(0, 220), lastPost: /^\d{4}-\d\d-\d\d$/.test(String(x.lastPost || "")) ? x.lastPost : "" }));
+    if (speed && speed.score != null) { const w: any = channels.find((x: any) => x.key === "web"); if (w) w.speed = speed; }
+    // corta en el último punto o espacio para no dejar palabras a medias
+    const s = (x: any, n: number) => { const t = String(x || "").trim(); if (t.length <= n) return t; const c = t.slice(0, n); const p = c.lastIndexOf(". "); return p > n * .6 ? c.slice(0, p + 1) : c.slice(0, c.lastIndexOf(" ")).replace(/[,;:]$/, "") + "…"; };
+    item = { id, name: String(k.short || k.name).slice(0, 60), full: String(k.name).slice(0, 120), url: site, threat: k.threat || "", logo: typeof k.logo === "string" ? k.logo : "",
+      verdict: s(r.verdict, 360), score: clamp(r.score),
+      price: { shown: yn(r.price?.shown, ["si", "parcial", "no"]), what: s(r.price?.what, 280), url: okUrl(r.price?.url) },
+      demo: { has: yn(r.demo?.has, ["si", "no"]), how: s(r.demo?.how, 240), url: okUrl(r.demo?.url) },
+      form: { has: yn(r.form?.has, ["si", "no"]), asks: s(r.form?.asks, 240), url: okUrl(r.form?.url) },
+      clarity: { score: clamp(r.clarity?.score), says: s(r.clarity?.says, 320) },
+      reviews: { rating: s(r.reviews?.rating, 40), count: s(r.reviews?.count, 40), where: s(r.reviews?.where, 80), says: s(r.reviews?.says, 300), url: okUrl(r.reviews?.url) },
+      channels, speed: speed || null,
+      vs: { better: L(r.vs?.better).slice(0, 3).map((t: any) => s(t, 240)), worse: L(r.vs?.worse).slice(0, 3).map((t: any) => s(t, 240)), take: s(r.vs?.take, 340) },
+      findings: L(r.findings).filter((x: any) => x && okUrl(x.url) && x.title).slice(0, 6).map((x: any) => ({ kind: x.kind === "mal" ? "mal" : "bien", title: s(x.title, 90), detail: s(x.detail, 300), url: okUrl(x.url) })),
+      at: now() };
+    }
+  }
+  doc.plan = doc.plan.slice(1);
+  if (item) doc.comps = [...L(doc.comps).filter((x: any) => x.id !== id), item];
+  doc.at = now(); doc.date = today;
+  if (!doc.plan.length) {
+    const sc = L(doc.comps).map((x: any) => x.score);
+    doc.overall = sc.length ? Math.round(sc.reduce((a: number, b: number) => a + b, 0) / sc.length) : null;
+    doc.hist = [...L(doc.hist).filter((h: any) => h && h.month !== mes).slice(-11), { month: mes, overall: doc.overall }];
+  }
   await put(`clients/${cid}/docs/mystery`, doc);
-  return { cid, overall, channels: channels.length, findings: findings.length };
+  return { cid, done: item ? item.name : null, left: doc.plan.length };
 }
 
 // La directora corre a mano desde la app (botón «Correr ahora»): solo admin, una marca, sin importar si es demo.
@@ -598,7 +641,7 @@ Deno.serve(async (req) => {
     if (await marcaEnPausa(cid)) return json({ error: { code: "paused", message: PAUSA_ADMIN } }, 423);
     try {
       if (run === "associations") return json({ ok: true, ...(await planStep(cid, { k: "associations", kind: "update" })) });
-      if (run === "mystery") return json({ ok: true, ...(await mystery(cid)) });
+      if (run === "mystery") return json({ ok: true, ...(await mystery(cid, !!b.fresh)) });
       return json({ ok: true, ...(await research(cid)) });
     } catch (err) {
       await merge(`clients/${cid}/docs/research`, { error: String((err as Error).message || err), errorAt: now() }).catch(() => {});
@@ -620,7 +663,7 @@ Deno.serve(async (req) => {
     let id = cid;
     if (!id) {
       const all = ((await db.from("docs").select("path").eq("parent", "clients")).data || []).map((r: any) => r.path.split("/")[1]).filter((x: string) => !SKIP.includes(x) && !pausadas.has(x) && !demo.has(x));
-      for (const x of all) { const m = await getDoc(`clients/${x}/docs/mystery`); if ((m?.month || "") !== mes && !(m?.failMonth === mes && (m?.fails || 0) >= 2)) { id = x; break; } }
+      for (const x of all) { const m = await getDoc(`clients/${x}/docs/mystery`); const falta = m?.v !== 2 || (m?.month || "") !== mes || (Array.isArray(m?.plan) && m.plan.length > 0); if (falta && !(m?.failMonth === mes && (m?.fails || 0) >= 2)) { id = x; break; } }
     }
     if (!id) return json({ done: true });
     try { return json({ ok: true, ...(await mystery(id)) }); }
