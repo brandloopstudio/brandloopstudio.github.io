@@ -94,7 +94,7 @@ function vInicio() {
       ${tile("ia", "IA funcionando", `${4 - c.iaMal.length}<span style="font-size:18px;color:var(--muted)">&nbsp;de 4</span>`, c.iaMal.length ? c.iaMal.map((x) => x.id).join(", ") + (c.iaMal.length === 1 ? " necesita atención" : " necesitan atención") : "Las cuatro responden", c.iaMal.length ? "var(--bad)" : "var(--ok)", c.iaMal.length > 0)}
       ${tile("alertas", "Emergencias", c.emergN.length, c.emergN.length ? (c.altas.length ? `${c.altas.length} de riesgo alto` : "Nuevas por revisar") : c.emerg.length ? "Todas revisadas" : "Sin menciones malas", c.altas.length ? "var(--bad)" : c.emergN.length ? "var(--warn)" : "var(--ok)", c.emergN.length > 0)}
       ${tile("posts", "Posts hoy", c.deHoy.length, c.atras.length ? `${c.atras.length} ${c.atras.length === 1 ? "atrasado" : "atrasados"} de esta semana` : c.manana.length ? `${c.manana.length} para mañana` : "Nada atrasado", c.atras.length ? "var(--bad)" : c.deHoy.length ? "var(--accent)" : "var(--ok)", c.deHoy.length + c.atras.length > 0)}
-      ${tile("comentarios", "Comentarios", c.comsN.length, c.comsN.length ? "Cambios pedidos nuevos" : c.coms.length ? "Todos leídos" : "Sin comentarios este mes", c.comsN.length ? "var(--info)" : "var(--ok)", c.comsN.length > 0)}
+      ${tile("comentarios", "Comentarios", c.comsN.length, c.comsN.length ? "Nuevos de tus marcas" : c.coms.length ? "Todos leídos" : "Sin comentarios", c.comsN.length ? "var(--info)" : "var(--ok)", c.comsN.length > 0)}
     </div>
   </section>
   ${pushCard()}
@@ -157,14 +157,20 @@ function vPosts() {
 }
 
 function vComentarios() {
-  const c = cuentas();
+  const c = cuentas(), f = S.f.marca || "";
+  const porMarca = {}; for (const x of c.coms) (porMarca[x.cid] = porMarca[x.cid] || []).push(x);
+  const ids = Object.keys(porMarca).sort((a, z) => marca(a).name.localeCompare(marca(z).name, "es"));
+  const L = f ? (porMarca[f] || []) : c.coms;
+  const nuevas = (l) => l.filter((x) => esNueva(x.id)).length;
   return `<div class="view">
-  <div class="hello"><h1>Comentarios</h1><p>Lo que tu equipo y tus clientes escriben dentro de Brandloop cuando piden cambios en un post. Últimos 30 días.</p></div>
-  ${c.coms.length ? `<div class="list">${c.coms.map((x) => `<article class="item${esNueva(x.id) ? " new" : ""}">${avatar(x.cid)}<div class="body">
-      <div class="meta"><span class="mk">${esc(marca(x.cid).name)}</span><span>${esc(hace(x.at))}</span></div>
-      <span class="ttl">${esc(x.quien)} pidió cambios en «${esc(x.post)}»</span>
+  <div class="hello"><h1>Comentarios</h1><p>Todo lo que tus marcas escriben dentro de Brandloop: cambios que piden en posts, ideas para el mes siguiente, LinkedIn, la oficina y «Así trabajamos». Separado por marca, últimos 60 días. Es la misma bandeja que ves en Brandloop.</p></div>
+  ${ids.length > 1 ? `<div class="seg" role="group" aria-label="Filtrar por marca"><button data-fm="" aria-pressed="${!f}">Todas <b>${c.coms.length}</b></button>${ids.map((k) => `<button data-fm="${esc(k)}" aria-pressed="${f === k}">${esc(marca(k).name)} <b>${nuevas(porMarca[k]) || porMarca[k].length}</b></button>`).join("")}</div>` : ""}
+  ${L.length ? `<div class="list">${L.map((x) => `<article class="item${esNueva(x.id) ? " new" : ""}">${avatar(x.cid)}<div class="body">
+      <div class="meta"><span class="mk">${esc(marca(x.cid).name)}</span>${pill(x.donde || "Parrilla", "var(--info)")}<span>${esc(hace(x.at))}</span></div>
+      <span class="ttl">${esc(x.quien)} · ${esc(x.titulo || ("Pidió cambios en «" + (x.post || "un post") + "»"))}</span>
       ${x.texto ? `<p class="quote" style="--q:var(--info)">${esc(x.texto)}</p>` : ""}
-    </div></article>`).join("")}</div>${c.comsN.length ? `<div style="margin-top:16px;text-align:center"><button class="btn ghost" data-leer="comentarios">${ic("check", 'style="width:18px;height:18px"')}Marcar todo como leído</button></div>` : ""}` : vacio("Sin comentarios", "Nadie ha pedido cambios en los posts en los últimos 30 días.", "chat")}
+      <div class="meta"><a class="link" style="padding:0;min-height:32px;display:inline-flex;align-items:center;gap:4px" href="${esc(APP_URL)}#bandeja" target="_blank" rel="noopener">Abrir en Brandloop</a></div>
+    </div></article>`).join("")}</div>${nuevas(L) ? `<div style="margin-top:16px;text-align:center"><button class="btn ghost" data-leer="comentarios">${ic("check", 'style="width:18px;height:18px"')}Marcar todo como leído</button></div>` : ""}` : vacio("Sin comentarios", "Ninguna marca ha escrito en Brandloop en los últimos 60 días.", "chat")}
   </div>`;
 }
 
@@ -284,11 +290,12 @@ async function salir(msg = "") { await sb.auth.signOut().catch(() => {}); try { 
 /* ---------- eventos ---------- */
 document.addEventListener("submit", (e) => { if (e.target.id === "f-login") { e.preventDefault(); const f = new FormData(e.target); entrar(f.get("u"), f.get("p")); } });
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-go],[data-act],[data-fa],[data-dia],[data-leer]"); if (!t) return;
+  const t = e.target.closest("[data-go],[data-act],[data-fa],[data-fm],[data-dia],[data-leer]"); if (!t) return;
   if (t.dataset.go) { location.hash = t.dataset.go; return; }
   if (t.dataset.fa) { S.f.alertas = t.dataset.fa; render(); return; }
+  if (t.dataset.fm !== undefined) { S.f.marca = t.dataset.fm; render(); return; }
   if (t.dataset.dia !== undefined) { S.f.dia = S.f.dia === t.dataset.dia ? "" : t.dataset.dia; render(); return; }
-  if (t.dataset.leer) { const c = cuentas(); marcarLeidas(t.dataset.leer === "alertas" ? c.emerg.map((x) => x.id) : c.coms.map((x) => x.id)); return; }
+  if (t.dataset.leer) { const c = cuentas(); marcarLeidas(t.dataset.leer === "alertas" ? c.emerg.map((x) => x.id) : c.coms.filter((x) => !S.f.marca || x.cid === S.f.marca).map((x) => x.id)); return; }
   const a = t.dataset.act;
   if (a === "reload") cargar(true);
   else if (a === "sheet") { S.sheet = true; render(); }
