@@ -320,6 +320,7 @@ details.tb-edit summary{cursor:pointer;font:600 13.5px var(--body);color:#ffa65a
 .wb-strip .now{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 10px #fff;border-radius:2px}
 .wb-strip .now em{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font:700 11px var(--body);font-style:normal;color:#fff;white-space:nowrap}
 .wb-hero{margin-bottom:6px}
+.tb .wish-mn{align-items:center;gap:10px}.tb .wish-mn .btn{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .wb-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:none}
 @media (max-width:860px){.wb-steps{grid-template-columns:1fr}}
 .wb-steps li{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
