@@ -96,7 +96,8 @@ function facesFor(ps){const used=new Set();return ps.map(p=>{const g=genderOf(p)
   const same=free.filter(x=>x.f[1]===st);const list=same.length?same:free;let h=2166136261;const k=String(p.name||"");for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}
   const pick=list[(h>>>0)%list.length];used.add(pick.i);return pick.f})}
 /* la cara al centro: zoom según el tamaño de la cara y posición con unidades del contenedor */
-const faceImg=(f,kind,alt)=>`<img class="aud-face" src="${E(f[2])}" alt="${E(alt||"")}" loading="lazy" style="--a:${f[3]};--fx:${f[4]};--fy:${f[5]};--z:${(kind==="tile"?.3:.62)/f[6]};--ty:${kind==="tile"?.36:.5}">`;
+const faceImg=(f,kind,alt)=>{const ty=kind==="tile"?.36:.5;const mx=(2*Math.min(f[4],1-f[4])).toFixed(3);const hy=Math.max(ty/f[5],(1-ty)/(1-f[5])).toFixed(3);
+  return `<img class="aud-face" src="${E(f[2])}" alt="${E(alt||"")}" loading="lazy" style="--a:${f[3]};--fx:${f[4]};--fy:${f[5]};--z:${((kind==="tile"?.3:.62)/f[6]).toFixed(3)};--ty:${ty};--mx:${mx};--hy:${hy}">`};
 let FACE=[];
 const avTone=i=>["var(--accent)","#2f9e8f","#c4566b","#7a8a2a"][i%4];
 const avatar=(p,i,cls)=>`<span class="aud-av ${cls||""}" style="--av:${avTone(i)}" aria-hidden="true">${FACE[i]?faceImg(FACE[i],"av"):E(inits(p.name))}</span>`;
@@ -262,7 +263,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .aud-av{overflow:hidden}
 .aud-av{position:relative;container-type:size}
 .aud-ph.has{container-type:size}
-.aud-face{position:absolute;max-width:none;display:block;--h:max(calc(var(--z) * 100cqh),calc(100cqw / var(--a)));--w:calc(var(--h) * var(--a));height:var(--h);width:var(--w);left:clamp(calc(100cqw - var(--w)),calc(50cqw - var(--fx) * var(--w)),0px);top:clamp(calc(100cqh - var(--h)),calc(var(--ty) * 100cqh - var(--fy) * var(--h)),0px)}
+.aud-face{position:absolute;max-width:none;display:block;--h:max(calc(var(--z) * 100cqh),calc(var(--hy) * 100cqh),calc(100cqw / (var(--a) * var(--mx))));--w:calc(var(--h) * var(--a));height:var(--h);width:var(--w);left:clamp(calc(100cqw - var(--w)),calc(50cqw - var(--fx) * var(--w)),0px);top:clamp(calc(100cqh - var(--h)),calc(var(--ty) * 100cqh - var(--fy) * var(--h)),0px)}
 .aud-ph span{font:600 54px/1 var(--display);letter-spacing:-.02em}
 .aud-ph small{font-size:11.5px;font-weight:600;color:var(--fg);background:var(--panel);padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(20,25,40,.08)}
 .aud-pc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
