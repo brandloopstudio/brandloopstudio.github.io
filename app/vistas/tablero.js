@@ -313,11 +313,11 @@ details.tb-edit summary{cursor:pointer;font:600 13.5px var(--body);color:#ffa65a
 .wb-ring .v2 b{font:700 54px/1 var(--display);letter-spacing:-.04em;color:#fff}.wb-ring .v2 b.sm{font-size:24px}
 .wb-ring .v2 span{font-size:12.5px;color:#8d94a1;max-width:110px;margin-top:4px}
 .wb-strip{position:relative;display:flex;gap:4px;margin-top:16px;padding-top:6px}
-.wb-strip>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;min-width:0}
+.wb-strip>div{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;min-width:0}.wb-strip .a{min-width:130px}
 .wb-strip .o{background:linear-gradient(90deg,rgba(255,122,26,.28),rgba(255,122,26,.12));border:1px solid rgba(255,122,26,.45)}
 .wb-strip .a{background:rgba(90,169,255,.12);border:1px solid rgba(90,169,255,.35)}
 .wb-strip b{font:700 13px var(--display);color:#fff;white-space:nowrap}.wb-strip span{font-size:12px;color:rgba(238,240,244,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wb-strip .now{position:absolute;top:-4px;bottom:-6px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 10px #fff;border-radius:2px}
+.wb-strip .now{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 10px #fff;border-radius:2px}
 .wb-strip .now em{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font:700 11px var(--body);font-style:normal;color:#fff;white-space:nowrap}
 .wb-hero{margin-bottom:6px}
 .wb-kinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -348,6 +348,7 @@ details.tb-edit summary{cursor:pointer;font:600 13.5px var(--body);color:#ffa65a
 .wb-card .x{margin-left:auto}
 .wb-card p{margin:0;font-size:14.5px;line-height:1.5;color:rgba(238,240,244,.9);white-space:pre-wrap}
 .wb-card .ft{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:12.5px}.wb-card .ft .ok{color:#5fe0a1;font-weight:600}.wb-card .ft .pend{color:#8d94a1}
+.wish-adm .wb-form{background:none;border:0;box-shadow:none;padding:14px 0 0}.wish-adm .wb-form::before{display:none}
 .tb .wish-bar{background:rgba(255,122,26,.1);border-color:rgba(255,122,26,.35);color:#eef0f4}
 @media (prefers-reduced-motion:reduce){.tb *,.tb-hero,.tb-tl *,.tb-parts *{animation:none!important}}
 </style>`);
