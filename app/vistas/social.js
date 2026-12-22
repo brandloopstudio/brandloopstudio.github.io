@@ -495,7 +495,8 @@ function trendChart(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==
   const P=vals.map((v,i)=>[X(i),Y(v)]);const path=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
   const ticks=[0,.5,1].map(t=>mx/1.15*t);const tk=v=>mx>=1.15e4?(v/1000).toFixed(1).replace(/\.0$/,"")+" mil":nf(v);const lab=i=>{const d=new Date(now-(W-1-i)*7*DAY);return `${d.getDate()} ${MES[d.getMonth()]}`};
   return `<svg class="so-line" viewBox="0 0 ${w} ${h}" role="img" aria-label="Personas alcanzadas por semana, últimas 12 semanas">${ticks.map(t=>`<line x1="${pl}" x2="${w-pr}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/><text x="${pl-8}" y="${Y(t)+4}" text-anchor="end">${tk(t)}</text>`).join("")}
-    <path d="${path}L${P[W-1][0]},${h-pb}L${P[0][0]},${h-pb}Z" class="ar" style="--nc:${netHi(net)}"/><path d="${path}" class="ln" style="--nc:${netHi(net)}"/>
+    <defs><linearGradient id="nxLn" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5b2bff"/><stop offset=".5" stop-color="#ff3d8b"/><stop offset="1" stop-color="#ffb36b"/></linearGradient><linearGradient id="nxAr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff3d8b" stop-opacity=".38"/><stop offset="1" stop-color="#5b2bff" stop-opacity="0"/></linearGradient></defs>
+    <path d="${path}L${P[W-1][0]},${h-pb}L${P[0][0]},${h-pb}Z" class="ar nx" style="--nc:${netHi(net)}"/><path d="${path}" class="ln nx" style="--nc:${netHi(net)}"/>
     ${P.map((p,i)=>`<g class="pt"><title>Semana del ${lab(i)}: ${nf(vals[i])} personas alcanzadas · ${wk[i].n} ${plural(wk[i].n,"pieza")}${wk[i].e.length?" · "+pc(avg(wk[i].e))+" de interacción":""}</title><rect x="${p[0]-14}" y="${pt}" width="28" height="${h-pt-pb}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${i===W-1?4.5:3}" style="--nc:${netHi(net)}"/></g>`).join("")}
     ${[0,4,8,11].map(i=>`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${lab(i)}</text>`).join("")}</svg>
   <div class="so-fig3 t"><div><b>${nk(Math.max(...vals))}</b><span>mejor semana (${lab(vals.indexOf(Math.max(...vals)))})</span></div><div><b>${nk(avg(vals))}</b><span>promedio semanal</span></div><div><b>${(wk.reduce((a,w)=>a+w.n,0)/W).toFixed(1)}</b><span>piezas por semana</span></div></div>`}
@@ -1079,6 +1080,17 @@ img.lgo{width:68%!important;height:68%!important;object-fit:contain!important}
 .so-org .so-line circle{stroke:#07090d}
 .so-org .so-line .ln{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--nc) 60%,transparent))}
 .so-org .so-line .ar{opacity:.16}
+/* ---- pin de neón (Lu, 22 dic): barras con luz de atardecer y perilla blanca, línea con degradado ---- */
+.so-org .so-hbr .b{height:12px;border-radius:99px;background:#07060b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.so-org .so-hbr .b i{border-radius:99px;background:linear-gradient(90deg,#5b2bff,#c13bff 45%,#ff3d8b 80%,#ffb36b);box-shadow:0 0 14px rgba(255,61,139,.55);animation:nxW .9s cubic-bezier(.23,1,.32,1) both;transform-origin:left}
+.so-org .so-hbr .b i:after{content:"";position:absolute;right:-6px;top:50%;width:20px;height:16px;margin-top:-8px;border-radius:99px;background:#fff;box-shadow:0 0 10px #fff,0 0 22px #ff3d8b}
+.so-org .so-hbr .b u{border-left:2px solid #9fd0ff;box-shadow:0 0 8px #9fd0ff}
+.so-org .so-hg .c{background:color-mix(in srgb,#ff3d8b var(--t),#0b0912);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.so-org .so-line .ln.nx{stroke:url(#nxLn);stroke-width:2.6;filter:drop-shadow(0 0 7px rgba(255,61,139,.6))}
+.so-org .so-line .ar.nx{fill:url(#nxAr);opacity:1}
+.so-org .so-line circle{fill:#fff;stroke:#ff3d8b;filter:drop-shadow(0 0 5px #fff)}
+@keyframes nxW{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.so-org .so-hbr .b i{animation:none}}
 @media (max-width:980px){.so-leadbox.so-dk{grid-template-columns:minmax(0,1fr)!important}.so-orb{width:96px;height:96px}.so-chip.xl{width:64px;height:64px}}
 `;
 if(!document.getElementById("so-css")){const st=document.createElement("style");st.id="so-css";st.textContent=css;document.head.appendChild(st)}
