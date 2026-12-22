@@ -830,3 +830,32 @@ document.head.insertAdjacentHTML("beforeend",`<style id="mk-rev22-css">
 </style>`);
 try{window.BL_compLogo=compLogo}catch(e){}
 })();
+
+/* ---------- Social listening: reporte de cada revisión, aunque no haya menciones (Lu, 22 dic: «no sonar = todo bien») ---------- */
+document.head.insertAdjacentHTML("beforeend",`<style id="esc-rep-css">
+article.panel.esc-rep{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
+.esc-rep .st{position:static;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.esc-rep .st.news{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.esc-rep .st svg{width:28px;height:28px}
+.esc-rep h2{font:600 19px/1.3 var(--display);margin:2px 0 4px;letter-spacing:-.01em;color:var(--fg)}
+.esc-rep p{margin:0;color:var(--muted);font-size:14px}
+.esc-src{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;grid-column:1/-1}
+.esc-src span{color:var(--fg);display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;background:var(--inner)}
+.esc-src span i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.esc-src span.off i{background:var(--faint)}.esc-src span.err i{background:var(--bad)}
+.esc-rep .ft{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:6px}
+@media (max-width:640px){article.panel.esc-rep{grid-template-columns:1fr}}
+</style>`);
+function escReporte(c){const x=escCtx(c),R=x&&x.d&&x.d.reporte;if(!R)return "";const adm=ofAdm(),n=Number(R.nuevas)||0;
+  const okI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  const newI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`;
+  const head=n?`Encontramos ${n} ${n===1?"mención nueva":"menciones nuevas"} de ${esc(c.name)}`:`Todo tranquilo: no hay menciones nuevas de ${esc(c.name)}`;
+  const sub=n?([R.positivas?`${R.positivas} ${R.positivas===1?"positiva":"positivas"}`:"",R.negativas?`${R.negativas} ${R.negativas===1?"negativa o con riesgo":"negativas o con riesgo"}`:"Ninguna negativa"].filter(Boolean).join(" · "))
+    :`Revisamos ${Number(R.leidas)||0} publicaciones y ninguna nueva habla de ${esc(c.name)}. Que no suene significa que no hay ruido sobre la marca.`;
+  const src=(R.fuentes||[]).filter(s=>s.ok||s.sin_conectar||adm).map(s=>`<span class="${s.ok?"":s.sin_conectar?"off":"err"}"><i></i>${esc(s.nombre)}${s.ok?"":s.sin_conectar?" · sin conectar":" · no respondió"}</span>`).join("");
+  const des=adm&&R.descartes&&Object.keys(R.descartes).length?`<span class="hint">Descartadas: ${Object.entries(R.descartes).map(([k,v])=>`${esc(k)} (${v})`).join(", ")}</span>`:"";
+  return `<article class="panel esc-rep" aria-label="Reporte de la última revisión"><span class="st ${n?"news":""}">${n?newI:okI}</span><div><span class="hint">Revisión ${R.tipo==="diaria"?"diaria":"completa"} del ${esc(fmtTs(R.at))} · del ${esc(dxDay(R.desde))} al ${esc(dxDay(R.hasta))}</span><h2>${head}</h2><p>${sub}</p></div>
+    <div class="esc-src">${src}</div><div class="ft">${des}${n?`<button class="btn sm" data-act="view" data-v="escMen">Ver menciones</button>`:""}</div></article>`}
+const _oEsc3=viewEscucha;
+viewEscucha=function(c){const h=_oEsc3(c);if(escGate(c,"Social listening","listen"))return h;const r=escReporte(c);if(!r)return h;
+  const a=h.indexOf("</section>"),b=a<0?-1:h.indexOf("</section>",a+10),i=b>0?b:a;return i<0?r+h:h.slice(0,i+10)+r+h.slice(i+10)};
