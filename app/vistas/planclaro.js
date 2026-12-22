@@ -578,7 +578,9 @@ function strategy(c){
   const mFull=j=>{const k=MESC.indexOf(String(M[j]||"").toLowerCase());return k>=0?MES[k]:String(M[j]||"")};
   if(S.pvS==null||S.pvS>M.length)S.pvS=0;const sel=S.pvS,j=sel-1;
   const stt=T.future?[`Empieza en ${T.starts} ${T.starts===1?"día":"días"}`,"#f5c542"]:["En curso","#3ddc84"];
-  const fq=finOf(),kq=finCalc(fq),qt=kq.budget>=100?kq.budget*3:0;
+  /* si el Plan 2027 está guardado, el dinero del trimestre es lo que el plan tiene planeado para esos 3 meses */
+  const fq0=finOf(),kq=finCalc(fq0),mq=/T([1-4])\s*(\d{4})/.exec(String(st&&st.quarter||"")),PQ=mq&&window.PANUAL&&PANUAL.spendQ?PANUAL.spendQ(c,+mq[2],+mq[1]-1):null;
+  const fq=PQ?{...fq0,currency:PQ.cur}:fq0,qt=PQ?PQ.v:(kq.budget>=100?kq.budget*3:0);
   const KN={lanzamiento:"Lanzamiento",temporada:"Promo de temporada",alianza:"Alianza",contenido:"Contenido",embudo:"Mejora del embudo"};
 
   /* 1) héroe */
@@ -625,7 +627,7 @@ function strategy(c){
   const audH=(U.persona||L(U.angles).length)?panel({t:"A quién le hablamos",ic:"user",d:160},`<div class="pv-stack">${U.persona?`<div class="pv-per"><span class="av">${I("user",28)}</span><div><small>Cliente que priorizamos</small><p>${E(U.persona)}</p></div></div>`:""}
      ${L(U.angles).length?`<div><span style="display:block;font-size:12.5px;font-weight:600;color:var(--ckm);margin-bottom:8px">Los temas con los que le hablamos</span><div class="pv-chips">${U.angles.map(a=>`<span>${E(a)}</span>`).join("")}</div></div>`:""}</div>`):"";
   const BB=L(BU.blocks);
-  const budH=BB.length?panel({t:"Presupuesto del trimestre",ic:"coin",d:180,s:qt?E(fm(qt,fq.currency))+" para los 3 meses.":"Cómo se reparte el dinero entre bloques."},`<div class="pv-stack">${donut(BB.map((b,k)=>({l:b.name,v:+b.pct||0,c:PAL[k%PAL.length],t:(qt?fmk(qt*(+b.pct||0)/100,fq.currency)+" · ":"")+(+b.pct||0)+" %",n:b.note||""})),{center:qt?`<b style="font-size:19px">${E(fmk(qt,fq.currency))}</b><span>3 meses</span>`:`<b>${BB.length}</b><span>bloques</span>`,label:"Presupuesto"})}
+  const budH=BB.length?panel({t:"Presupuesto del trimestre",ic:"coin",d:180,s:qt?E(fm(qt,fq.currency))+(PQ?" para los 3 meses, según el Plan 2027.":" para los 3 meses."):"Cómo se reparte el dinero entre bloques."},`<div class="pv-stack">${donut(BB.map((b,k)=>({l:b.name,v:+b.pct||0,c:PAL[k%PAL.length],t:(qt?fmk(qt*(+b.pct||0)/100,fq.currency)+" · ":"")+(+b.pct||0)+" %",n:b.note||""})),{center:qt?`<b style="font-size:19px">${E(fmk(qt,fq.currency))}</b><span>3 meses</span>`:`<b>${BB.length}</b><span>bloques</span>`,label:"Presupuesto"})}
      ${L(BU.rules).length?`<div><span style="display:block;font-size:12.5px;font-weight:600;color:var(--ckm);margin-bottom:8px">Cuándo se mueve el dinero</span>${rules(BU.rules)}</div>`:""}</div>`):"";
   const two=(audH||budH)?`<div class="pv-two">${audH}${budH}</div>`:"";
 
@@ -659,7 +661,8 @@ function monthPlan(c){
   css();
   const p=S.plan||null,o=L(p?.objectives);const now=new Date(),cur=monthKey(now);const [yy,mm]=S.month.split("-").map(Number);const dim=new Date(yy,mm,0).getDate();
   const tPct=S.month<cur?100:S.month>cur?0:Math.round(now.getDate()/dim*100);const ml=monthLabel(S.month),mn=ml.split(" ")[0].toLowerCase();
-  const f=finOf(),k0=finCalc(f),k={...k0,budget:k0.budget>=100?k0.budget:0};const canAI=S.sample&&!S.sampleOff&&S.canWrite;
+  /* si el Plan 2027 está guardado, la inversión del mes es la que el plan tiene para ese mes */
+  const f0=finOf(),PM=window.PANUAL&&PANUAL.spendM?PANUAL.spendM(c,S.month):null,f=PM?{...f0,currency:PM.cur}:f0,k0=finCalc(f0),k={...k0,budget:PM?PM.v:(k0.budget>=100?k0.budget:0)};const canAI=S.sample&&!S.sampleOff&&S.canWrite;
   const right=`<div class="row"><button class="btn accent" data-act="genPlan" ${canAI&&!S.planRun.running?"":"disabled"}>${ic("spark")} ${o.length?"Rehacer plan con IA":"Crear plan con IA"}</button><button class="btn round" data-act="month" data-n="-1" aria-label="Mes anterior">${ic("left")}</button><button class="btn round" data-act="month" data-n="1" aria-label="Mes siguiente">${ic("right")}</button></div>`;
   const top=head("Plan del mes",`${E(c.name)} · ${E(ml)}. Qué queremos lograr este mes, qué sale cada día y cómo sabemos si funciona.`,right)+
     `${S.planRun.running?`<div class="thinkrow thinking">${loopSvg()} Armando el plan con tendencias, competencia, audiencia y números…</div>`:""}${S.planRun.error?errLine(S.planRun.error):""}`;
@@ -688,7 +691,7 @@ function monthPlan(c){
      <div class="pv-tag"><span class="pv-bd">${E(cap(ml))}</span>${stPill(stt)}</div>
      <h2>${E(p.focus?"El foco de "+mn:cap(ml))}</h2>${p.focus?`<p class="q">${E(p.focus)}</p>`:""}
      ${p.message&&p.message.key?`<p class="pv-prom"><small>El mensaje del mes</small>${E(p.message.key)}</p>`:""}
-     ${mini([["Objetivos",String(o.length),behind.length?behind.length+" necesitan atención":"del mes"],["En el calendario",String(all.length),pb.max?pb.max+" ya publicadas":"piezas y activaciones"],k.budget?["Inversión",E(fmk(k.budget,f.currency)),"para marketing este mes"]:["Pauta",String(L(p.ads?.segments).length),"segmentos con anuncio"]])}
+     ${mini([["Objetivos",String(o.length),behind.length?behind.length+" necesitan atención":"del mes"],["En el calendario",String(all.length),pb.max?pb.max+" ya publicadas":"piezas y activaciones"],k.budget?["Inversión",E(fmk(k.budget,f.currency)),PM?"lo que el Plan 2027 tiene para este mes":"para marketing este mes"]:["Pauta",String(L(p.ads?.segments).length),"segmentos con anuncio"]])}
    </div><div class="pv-chart"><div class="pv-ct"><b>En qué va el mes</b><span>${S.month>cur?"Se mide desde el día 1":S.month<cur?"Mes cerrado":"Hoy, "+now.getDate()+" de "+mn}</span></div>
      <div class="pv-rings">${`<figure>${ring(tPct,{size:118,w:10,col:"#8d94a1",center:S.month>cur?`<b>${startsIn}</b><span>días para empezar</span>`:`<b>${tPct}<small>%</small></b><span>del mes</span>`,label:"Tiempo del mes"})}<figcaption>${S.month===cur?"Quedan "+(dim-now.getDate())+" días":dim+" días"}</figcaption></figure>`}
      <figure>${ring(avg,{size:118,w:10,mark:S.month===cur?tPct:null,center:`<b>${avg}<small>%</small></b><span>avance</span>`,label:"Avance de los objetivos"})}<figcaption>Avance de los objetivos</figcaption></figure></div>

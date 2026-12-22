@@ -292,7 +292,7 @@ function plan(c){
   const now=new Date(),y0=new Date(yr,0,1),y1=new Date(yr+1,0,1),fut=now<y0,past=now>=y1,frac=fut?0:past?1:(now-y0)/(y1-y0),days=Math.ceil((y0-now)/864e5);
   const EV=L(P.events).map((e,i)=>({...e,_i:i})),act=EV.filter(e=>e.status!=="descartado");
   const lines=lineAll(P);const mt=[...Array(12).keys()].map(m=>lines.reduce((a,l)=>a+(L(l.months).map(Number).includes(m)?+l.amount||0:0),0));const tot=mt.reduce((a,b)=>a+b,0);
-  const base=+(P.money&&P.money.monthly)||0,baseY=base*12;
+  const FB=finBase(P);const base=FB?FB.v:(+(P.money&&P.money.monthly)||0),baseY=base*12;
 
   const draftNote=P.draft?`<div class="pv-note">${I("flag")}<span><b>Borrador de Brandloop.</b> Lo armé con el texto del plan, los eventos de la marca y eventos sugeridos. ${W?"Cambia lo que quieras; con «Guardar el plan» queda como el plan de la marca.":"Todavía no está guardado."}</span>${W?`<button class="pa-ed pri" data-act="paSaveDraft" style="margin-left:auto;flex:none">Guardar el plan</button>`:""}</div>`:"";
 
@@ -374,7 +374,7 @@ function plan(c){
   if(base)svg+=`<line x1="${l}" x2="${Wd-r}" y1="${y(base).toFixed(1)}" y2="${y(base).toFixed(1)}" stroke="#fff" stroke-dasharray="4 5" opacity=".55"/><text x="${l-6}" y="${(y(base)+4).toFixed(1)}" text-anchor="end" class="v">${E(mk(base,cur))}</text>`;
   const byK=Object.keys(BK).map(k=>({l:BK[k][0],c:BK[k][1],v:lines.filter(ln=>(BK[ln.kind]?ln.kind:"reserva")===k).reduce((a,ln)=>a+(+ln.amount||0)*L(ln.months).length,0)})).filter(z=>z.v>0);
   const free=baseY-tot;
-  const budH=panel({id:"pa-pres",t:"Presupuesto del año",ic:"coin",d:210,s:(base?`Base de ${E(money(base,cur))} al mes, ${E(money(baseY,cur))} al año. ${tot?`El plan usa ${E(money(tot,cur))}`+(free>0?` y quedan ${E(money(free,cur))} sin asignar.`:free<0?`, ${E(money(-free,cur))} más que la base.`:", justo la base."):"Todavía no hay líneas de gasto."} La raya blanca es la base de cada mes.`:"Escribe cuánto hay al mes para marketing.")+" Se suma solo con lo que cuesta cada evento y cada campaña; aquí agregas lo demás.",r:`<div class="pa-hd">${ed("money",null,base?"Cambiar base":"Poner base mensual")}${ed("line",null,"Agregar gasto")}</div>`},
+  const budH=panel({id:"pa-pres",t:"Presupuesto del año",ic:"coin",d:210,s:(base?`Base de ${E(money(base,cur))} al mes, ${E(money(baseY,cur))} al año. ${tot?`El plan usa ${E(money(tot,cur))}`+(free>0?` y quedan ${E(money(free,cur))} sin asignar.`:free<0?`, ${E(money(-free,cur))} más que la base.`:", justo la base."):"Todavía no hay líneas de gasto."} La raya blanca es la base de cada mes.${FB?` La base sale de «Números e inversión»${FB.conv?" (convertida a 7.75 quetzales por dólar)":""}.`:""}`:"Escribe cuánto hay al mes para marketing.")+" Se suma solo con lo que cuesta cada evento y cada campaña; aquí agregas lo demás.",r:`<div class="pa-hd">${FB?`<button class="pa-ed" data-act="view" data-v="invest">${PEN()} Cambiar en Números e inversión</button>`:ed("money",null,base?"Cambiar base":"Poner base mensual")}${ed("line",null,"Agregar gasto")}</div>`},
     `${lines.length?`<div class="pa-bud"><div class="pa-bc"><svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Inversión de cada mes">${svg}</svg></div>${donut(byK.map(z=>({...z,t:mk(z.v,cur)+" · "+Math.round(z.v/(tot||1)*100)+" %"})),{center:`<b style="font-size:20px">${E(mk(tot,cur))}</b><span>en el plan</span>`,label:"Presupuesto por tipo"})}</div>
      <table class="pa-tb" style="margin-top:18px"><thead><tr><th>Gasto</th><th>Meses</th><th class="n">Cada mes</th><th class="n">En el año</th></tr></thead><tbody>${lines.map(ln=>`<tr class="rw" ${/^l\d+$/.test(ln.src)?(W?`data-act="paEdit" data-k="line" data-i="${ln.src.slice(1)}" tabindex="0"`:""):ln.src==="pop"?"":`data-act="pvOpen" data-v="${ln.src}" tabindex="0"`}><td><span class="pa-tg" style="--kc:${(BK[ln.kind]||BK.reserva)[1]}"><i></i>${E((BK[ln.kind]||BK.reserva)[0])}</span><br>${E(ln.name)}${ln.note?`<br><span style="font-size:12.5px;color:#8d94a1">${E(ln.note)}</span>`:""}</td><td>${E(L(ln.months).length===12?"Todo el año":andJoin(L(ln.months).map(m=>MESC[m])))}</td><td class="n">${E(money(ln.amount,cur))}</td><td class="n">${E(money((+ln.amount||0)*L(ln.months).length,cur))}</td></tr>`).join("")}</tbody></table>`:W?`<div class="pa-goals">${addCard("line","Agrega el primer gasto: pauta, un evento, una membresía o producción")}</div>`:`<div class="pv-empty">Sin presupuesto todavía.</div>`}`);
 
@@ -408,9 +408,27 @@ const _bg=A.pvBg;A.pvBg=function(b,e){if(S.paEd)return;return _bg.apply(this,arg
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.paEd){S.paEd=null;render()}},true);
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.matches&&e.target.matches("tr.rw[data-act]")){e.preventDefault();e.target.click()}});
 
+/* Números e inversión: arriba, lo que el Plan 2027 ya tiene planeado con esa base, para que las dos páginas cuenten lo mismo */
+if(typeof viewInvest==="function"){const _vi=viewInvest;viewInvest=function(c){const h=_vi(c);let P=null;try{P=savedP(c)}catch(e){}if(!P)return h;
+  try{css();css2();const ls=lineAll(P),tot=ls.reduce((a,l)=>a+(+l.amount||0)*L(l.months).length,0),pau=ls.filter(l=>l.kind==="pauta").reduce((a,l)=>a+(+l.amount||0)*L(l.months).length,0),ev=ls.filter(l=>l.kind==="eventos"||l.kind==="gremiales").reduce((a,l)=>a+(+l.amount||0)*L(l.months).length,0);
+    const cur=P.currency||"GTQ",FB=finBase(P),base=FB?FB.v:(+(P.money&&P.money.monthly)||0);const yr=+(P.year||2027);
+    const card=`<div class="pv" style="margin-bottom:18px">${panel({t:"Lo que ya está en el Plan "+yr,ic:"coin",s:(base?`Con ${E(money(base,cur))} al mes hay ${E(money(base*12,cur))} para el año. `:"")+(tot?`El plan tiene ${E(money(tot,cur))}: `+(base?(tot>base*12?`${E(money(tot-base*12,cur))} más de lo que da la base.`:`quedan ${E(money(base*12-tot,cur))} sin asignar.`):""):"El plan todavía no tiene gastos."),r:`<button class="pa-ed" data-act="view" data-v="plan">${I("layers",15)} Ver el Plan ${yr}</button>`},
+      mini([["Plan del año",tot?E(mk(tot,cur)):"—","eventos, campañas y material"],["Pauta",pau?E(mk(pau,cur)):"—","en olas, ver Estrategia de pauta"],["Eventos y gremiales",ev?E(mk(ev,cur)):"—",L(P.events).filter(e=>e.status!=="descartado").length+" eventos"]]))}</div>`;
+    const k=h.indexOf("</section>");return k>=0?h.slice(0,k+10)+card+h.slice(k+10):card+h}catch(e){console.error("plananual invest",e);return h}}}
+
 /* ---------------- conectar ---------------- */
 const BW=X().wrap;
 if(typeof viewPlan27==="function"){const o=viewPlan27;const fn=BW?(c=>BW("plan",plan)(c)):plan;
   viewPlan27=function(c){let h=null;try{h=fn(c)}catch(e){console.error("plananual",e)}return h==null?o(c):h}}
-window.PANUAL={draftFrom,compat,planOf,getP,save,edDrawer,lineAll,evMonth,css2,canW,money,mk,ROLE,PLUS,PEN};
+/* ---------------- una sola fuente para las otras páginas ----------------
+   El plan guardado (no el borrador) manda: el Plan del mes y la Estrategia del trimestre muestran lo que el
+   Plan 2027 tiene planeado gastar en ese mes o trimestre; Números e inversión muestra lo mismo. */
+function savedP(c){const PX=X();if(!PX.p27Load)return null;const d=PX.p27Load(c).data;return d&&d.ver===2&&!d.draft?d:null}
+function spendM(c,ym){const P=savedP(c);const m=/^(\d{4})-(\d{2})/.exec(String(ym||""));if(!P||!m||+m[1]!==+(P.year||2027))return null;const mi=+m[2]-1;
+  return {v:lineAll(P).reduce((a,l)=>a+(L(l.months).map(Number).includes(mi)?+l.amount||0:0),0),cur:P.currency||"GTQ",pauta:lineAll(P).filter(l=>l.kind==="pauta").reduce((a,l)=>a+(L(l.months).map(Number).includes(mi)?+l.amount||0:0),0)}}
+function spendQ(c,yr,q){let v=0,p=0,cur=null;for(let k=0;k<3;k++){const s=spendM(c,yr+"-"+String(q*3+k+1).padStart(2,"0"));if(!s)return null;v+=s.v;p+=s.pauta;cur=s.cur}return {v,cur,pauta:p}}
+/* la base mensual del plan es la misma de Números e inversión cuando ahí ya hay facturación */
+function finBase(P){try{if(typeof finOf!=="function"||typeof finCalc!=="function")return null;const f=finOf(),k=finCalc(f);if(!(k.budget>0))return null;
+  const cur=P.currency||"GTQ",fx=f.currency===cur?1:f.currency==="GTQ"&&cur==="USD"?1/7.75:f.currency==="USD"&&cur==="GTQ"?7.75:1;return {v:Math.round(k.budget*fx),fcur:f.currency,conv:fx!==1}}catch(e){return null}}
+window.PANUAL={spendM,spendQ,savedP,finBase,draftFrom,compat,planOf,getP,save,edDrawer,lineAll,evMonth,css2,canW,money,mk,ROLE,PLUS,PEN};
 })();
