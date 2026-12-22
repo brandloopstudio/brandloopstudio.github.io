@@ -209,7 +209,7 @@ async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{S.bkPdfMsg
       const gr=x.createLinearGradient(W*SC-40*SC,0,W*SC+40*SC,0);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(.5,"rgba(0,0,0,.14)");gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(W*SC-40*SC,0,80*SC,H*SC);
       if(i)doc.addPage([2*W,H],"landscape");doc.addImage(out.toDataURL("image/jpeg",0.9),"JPEG",0,0,2*W,H);await new Promise(r=>setTimeout(r,20))}
     await saveFile(`Brand book ${c.name}.pdf`,doc.output("blob"))}
-  catch(e){console.warn("bkPdf",e);toast("No se pudo armar el PDF. Prueba otra vez en un momento."+(window.BL_DEBUG_BK?" ["+(e&&(e.message||e))+"]":""))}
+  catch(e){console.warn("bkPdf",e);toast("No se pudo armar el PDF. Prueba otra vez en un momento."+((window.BL_DEBUG_BK||/bkdebug/.test(location.search))?" ["+(e&&(e.message||e))+"]":""))}
   finally{if(host)host.remove();S._bkPdf=0;S.bkPdfMsg="";document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=false);document.querySelectorAll(".bkm-dl span").forEach(x=>x.textContent="Descargar PDF")}}
 
 /* ruta: «book» no existe en el index; se atiende antes de caer en el Inicio */
