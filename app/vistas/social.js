@@ -343,7 +343,7 @@ function eyeOverlay(o){o=o||{};const rm=EYE_RM();const ms=o.ms||(rm?650:1700);
   if(document.querySelector(".ey-ov"))return Promise.resolve();
   const ov=document.createElement("div");ov.className="ey-ov"+(rm?" rm":"");ov.setAttribute("role","status");ov.setAttribute("aria-live","polite");
   const steps=o.steps||[];
-  ov.innerHTML=`<canvas class="ey-bg" aria-hidden="true"></canvas><div class="ey-c">${eyeSvg()}<p class="ey-t">${E(o.title||"Eye tracking predictivo")}</p>${o.sub||steps.length?`<p class="ey-s">${E(o.sub||steps[0])}</p>`:""}${o.bar?`<div class="ey-bar"><i></i></div>`:""}</div>`;
+  ov.innerHTML=`<canvas class="ey-bg" aria-hidden="true"></canvas><div class="ey-c"><div class="ey-tx"><p class="ey-t">${E(o.title||"Eye tracking predictivo")}</p>${o.sub||steps.length?`<p class="ey-s">${E(o.sub||steps[0])}</p>`:""}${o.bar?`<div class="ey-bar"><i></i></div>`:""}</div>${eyeSvg()}</div>`;
   document.body.appendChild(ov);if(!rm)ov.querySelector(".ey-lid").setAttribute("transform","scale(1 .03)");
   const cv=ov.querySelector(".ey-bg");const W=Math.max(320,Math.round(innerWidth/2)),H=Math.max(240,Math.round(innerHeight/2));
   const fr=[];const nF=rm?1:3;for(let i=0;i<nF;i++)fr.push(eyeGrain(W,H,1234+i*7919));
@@ -928,11 +928,12 @@ const css=`
 .ey-ov.out{animation:eyOut .42s cubic-bezier(.4,0,.2,1) both}
 .ey-ov.rm,.ey-ov.rm.out{animation-duration:.12s}
 .ey-bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.ey-c{position:relative;display:grid;justify-items:center;gap:10px;width:min(78vw,460px);margin-top:-4vh}
+.ey-c{position:relative;display:grid;justify-items:center;gap:34px;width:min(78vw,460px);margin-top:-6vh}
+.ey-tx{display:grid;justify-items:center;gap:6px;text-align:center}
 .ey-svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 18px 40px rgba(6,18,60,.45))}
-.ey-t{margin:14px 0 0;font:600 15px/1.2 var(--display,system-ui);letter-spacing:.02em;color:#fff}
+.ey-t{margin:0;font:600 15px/1.2 var(--display,system-ui);letter-spacing:.02em;color:#fff}
 .ey-s{margin:0;font-size:13px;color:rgba(255,255,255,.78);min-height:1.3em}
-.ey-bar{width:160px;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}.ey-bar i{display:block;height:100%;width:0;background:#f4b400;border-radius:2px}
+.ey-bar{width:160px;height:3px;border-radius:2px;background:rgba(255,255,255,.24);overflow:hidden;margin-top:8px}.ey-bar i{display:block;height:100%;width:0;background:#f4b400;border-radius:2px}
 @keyframes eyIn{from{opacity:0}to{opacity:1}}
 @keyframes eyOut{from{opacity:1}to{opacity:0;transform:scale(1.03);filter:blur(4px)}}
 @media (prefers-reduced-motion:reduce){.ey-ov,.ey-ov.out{animation-duration:.12s}.ey-ov.out{transform:none;filter:none}}
