@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vista de prueba · Brújula</title></head>
+<body><div id="root"></div>
+<script>
+/* Página de prueba (no se publica): trae los estilos reales de la app y pinta la Brújula con datos que llegan en el #hash. */
+const q=new URLSearchParams(location.search);
+if(q.get("t"))document.documentElement.setAttribute("data-theme",q.get("t"));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtTs=t=>t?new Date(t).toLocaleDateString("es",{day:"numeric",month:"short"}):"";
+const toast=m=>console.log(m);
+let viewCompass=null;
+const A={};
+let DATA={};try{DATA=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){}
+const S={canWrite:true,drafts:{},cid:q.get("c")||"t2d",
+ db:{doc:p=>({get:async()=>({exists:!!DATA.d,data:()=>DATA.d}),set:async d=>{DATA.d=d}})}};
+const C={id:S.cid,name:q.get("n")||"Marca",color:q.get("col")||"#f26a0a"};
+const client=()=>C;
+function mbK(){return {P:C.color,onP:"#fff",DF:"var(--display)"}}
+function mbLogo(c){return '<b style="font:700 26px var(--display);color:#fff">'+esc(c.name)+'</b>'}
+function mbCpModel(){return {}}
+function render(){const r=document.getElementById("root");r.innerHTML='<main class="main" style="padding:28px;max-width:1280px;margin:0 auto">'+viewCompass(C)+'</main>';r.querySelectorAll("[data-draft]").forEach(el=>{const k=el.dataset.draft;if(k in S.drafts)el.value=S.drafts[k]})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&A[b.dataset.act])A[b.dataset.act](b,e)});
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.draft;if(k)S.drafts[k]=e.target.value});
+fetch("../../app/index.html").then(r=>r.text()).then(h=>{
+ const st=[...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join("\n");
+ const el=document.createElement("style");el.textContent=st;document.head.appendChild(el);
+ const s=document.createElement("script");s.src="../../app/vistas/brujula.js?x="+Date.now();s.onload=()=>{if(q.get("ed")){S.bjEd=q.get("ed")}render()};document.body.appendChild(s)});
+</script></body></html>
