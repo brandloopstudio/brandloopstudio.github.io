@@ -100,7 +100,7 @@ svg.i{width:19px;height:19px;flex:none}
 .leg{position:absolute;left:0;top:12px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);z-index:2}
 .leg div{display:flex;align-items:center;gap:8px}
 .leg i{width:12px;height:12px;border-radius:4px}
-.fc{position:absolute;right:0;top:70px;width:min(330px,42%);background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 50px rgba(0,0,0,.35);padding:18px 18px 0;overflow:hidden;animation:pop .35s var(--ease);z-index:3}
+.fc{position:absolute;right:0;top:70px;width:min(330px,42%);background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 50px rgba(0,0,0,.35);padding:18px;overflow:hidden;animation:pop .35s var(--ease);z-index:3}
 .fc .x{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center}
 .fc .hd{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
 .fc h3{font:500 20px/1.15 var(--sans)}
@@ -112,7 +112,7 @@ svg.i{width:19px;height:19px;flex:none}
 .fc .row3 b{font-weight:600;font-size:13px;display:flex;gap:5px;align-items:center}
 .fc .row3 span{color:var(--faint)}
 .fc p.w{font-size:13.5px;color:var(--muted);margin-bottom:12px}
-.fc .mini{margin:0 -18px;background:var(--soft);height:110px;overflow:hidden}
+.p27e{margin:18px 0 8px;color:var(--muted);font-size:14px;line-height:1.5;max-width:560px}
 .fc .mini svg{width:100%;height:100%}
 .fc .ac{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 
@@ -756,7 +756,7 @@ dialog[open]{animation:pop .3s var(--ease)}
     <div class="alert" id="alert"></div>
    </article>
    <article class="c s3 half" id="t-best" aria-labelledby="hmT">
-    <div class="ch"><div><h2 id="hmT">Mejor momento</h2><p>Interacción por hora, de 100.</p></div></div>
+    <div class="ch"><div><h2 id="hmT">Mejor momento</h2><p id="hmS">Interacción por hora, de 100.</p></div></div>
     <div class="heatg" id="heatg"></div>
     <div class="hleg"><span>Poca</span><i></i><span>Mucha</span></div>
     <div class="bestl" id="bestT"></div>
@@ -928,10 +928,10 @@ window.BLHomeRefresh=()=>{for(const k in SLC)delete SLC[k];if(fromApp()){documen
 function mapDraw(){
  const b=B[S.b],P=MP().paths,t=TH();
  const ctr=ORDER.filter(k=>P[k]),others=Object.keys(P).filter(k=>!ctr.includes(k));
- const shape=k=>`<g class="ctry" data-k="${k}" ${ORDER.includes(k)?`tabindex="0" role="button" aria-label="${CN[k]}"`:''}><path d="${P[k]}" fill="${t.ex}" transform="translate(0,7)"/><path class="top" d="${P[k]}" fill="${colOf(k)}" stroke="${t.st}" stroke-width="1.2" stroke-linejoin="round" ${S.sel===k?'transform="translate(0,-7)"':''}/></g>`;
- const glowSel=S.sel&&P[S.sel]?`<path d="${P[S.sel]}" fill="${colOf(S.sel)}" opacity=".55" filter="url(#glow2)" transform="translate(0,-7)"/>`:'';
+ const shape=k=>`<g class="ctry" data-k="${k}" ${ORDER.includes(k)?`tabindex="0" role="button" aria-label="${CN[k]}"`:''}><path class="top" d="${P[k]}" fill="${colOf(k)}" stroke="${S.sel===k?(S.theme==='light'?'#1d1d1f':'#ffffff'):t.st}" stroke-width="${S.sel===k?2:1}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>`;
+ const glowSel=S.sel&&P[S.sel]?`<path d="${P[S.sel]}" fill="${colOf(S.sel)}" opacity=".45" filter="url(#glow2)"/>`:'';
  $('#map').innerHTML=`<defs><filter id="relief" x="-5%" y="-5%" width="110%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="5" seed="11" result="n"/><feDiffuseLighting in="n" surfaceScale="4" lighting-color="#ffffff" result="l"><feDistantLight azimuth="235" elevation="38"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="lit"/><feBlend in="SourceGraphic" in2="lit" mode="multiply" result="m"/><feComposite in="m" in2="SourceGraphic" operator="in"/></filter><filter id="ds" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#000" flood-opacity="${S.theme==='light'?.18:.5}"/></filter></defs>
- ${glowSel}<g filter="url(#ds)"><g filter="url(#relief)">${others.map(shape).join('')}${ctr.filter(k=>k!==S.sel).map(shape).join('')}${S.sel&&P[S.sel]?shape(S.sel):''}</g></g>`;
+ ${glowSel}<g>${others.map(shape).join('')}${ctr.filter(k=>k!==S.sel).map(shape).join('')}${S.sel&&P[S.sel]?shape(S.sel):''}</g>`;
  const wideNow=MP()===MAP_NA,all=[...b.ops,...b.exp];
  if(wideNow){const ca=all.filter(k=>CAK.includes(k)),rest=all.filter(k=>!CAK.includes(k));
   $('#pins').innerHTML=rest.map(k=>`<button class="pin named ${S.sel===k?'on':''} ${b.ops.includes(k)?'own':''}" type="button" data-k="${k}" aria-label="${CN[k]}"><span>${CN[k]}</span><b></b></button>`).join('')+(ca.length?`<button class="pin named clus" type="button" data-zoom="ca" aria-label="Acercar a Centroamérica"><span>Centroamérica · ${ca.length} ${ca.length===1?'país':'países'}</span><b></b></button>`:'');}
@@ -949,8 +949,7 @@ function card(){
  $('#fc').innerHTML=`<button class="x" type="button" id="fcX" aria-label="Cerrar ficha">${ic('x',2)}</button>
  <div class="hd"><h3>${CN[k]}<br><span style="font-size:13px;color:var(--muted);font-weight:500">${isOp?'Ya vendes aquí':'País por explorar'}</span></h3><div class="sc">Oportunidad<b>${d.op}<small>/100</small></b></div></div>
  <div class="row3"><div><b><i style="width:8px;height:8px;border-radius:50%;background:${lc};box-shadow:0 0 8px ${lc}"></i>${d.lev}</b><span>Potencial</span></div><div><b>${ic('users')}${d.comp}</b><span>Competencia</span></div><div><b style="color:${d.tr==='Sube'?'var(--acc)':'var(--muted)'}">${ic('up')}${d.tr}</b><span>Tendencia</span></div></div>
- <p class="w">${esc(d.w)}</p><div class="ac"><button class="btn acc sm" type="button" data-go="Mercado, en Oportunidades de negocio">Ver oportunidad</button><button class="btn sm" type="button" data-go="Mercado, en Competencia de ${CN[k]}">Competencia</button></div>
- <div class="mini">${mini}</div>`;
+ <p class="w">${esc(d.w)}</p><div class="ac"><button class="btn acc sm" type="button" data-go="Mercado, en Oportunidades de negocio">Ver oportunidad</button><button class="btn sm" type="button" data-go="Mercado, en Competencia de ${CN[k]}">Competencia</button></div>`;
 }
 function selectC(k){S.sel=k;mapDraw();card();growth()}
 
@@ -1073,15 +1072,23 @@ function review(anim){
 function decide(kind,txt){const l=pending(),it=l[RV.i];if(!it)return;it.gone=true;if(BL&&it.pid){try{BL.decide(it.pid,kind,txt)}catch(e){}}S.notifs.unshift({kind,b:B[S.b].name,t:B[S.b].posts[it.p],txt,at:Date.now()});toast(kind==='ok'?`Aprobada para ${it.nets.map(n=>NET[n][2]).join(', ')}. Se publica en su fecha.`:`Listo. ${AN[it.ag]} la rehace y te la vuelve a mandar.`);$('#chg').classList.remove('on');$('#tx').value='';$('#rvActs').style.display='';bell();review(true)}
 
 /* plan del año (hitos de ejemplo) */
-const CATS=[['ev','Eventos con stand','#ff7a1a','store'],['net','Networking','#2fb6a8','users'],['pr','Premiaciones','#e1b84c','trophy'],['mail','Correos','#8b6cf0','mail'],['ads','Pauta fuerte','#e8467c','bolt']];
-const PLAN=[[0.4,'mail','Correo de inicio de año','Recordamos a tus clientes lo nuevo de 2027.','up','Correo de inicio'],[1.3,'net','Desayuno de la gremial','Presentarte con 20 empresas del sector.','dn','Gremial'],[2.5,'ads','Campaña de lanzamiento','La pauta sube para el producto nuevo.','up','Lanzamiento'],[3.6,'ev','Feria del sector con stand','Stand con demo en vivo y captura de prospectos.','dn','Feria con stand'],[4.4,'mail','Caso de éxito por correo','Un caso con números reales para tu lista.','up','Caso de éxito'],[5.5,'pr','Postulación a premio','Postulamos tu marca a una premiación del sector.','dn','Premio'],[6.6,'net','Encuentro de socios','Networking con aliados de la región.','up','Socios'],[7.4,'ads','Pauta de temporada alta','Más presupuesto cuando más te buscan.','dn','Temporada alta'],[8.5,'ev','Congreso regional','Stand y una charla corta.','up','Congreso'],[9.6,'mail','Encuesta a clientes','Qué les gusta y qué mejorar.','dn','Encuesta'],[10.4,'pr','Gala de premiación','Si quedas finalista, vamos con todo.','up','Gala'],[11.4,'ads','Cierre del año','Última campaña para llegar a la meta.','dn','Cierre del año']];
+const CATS=[['ev','Eventos con stand','#ff7a1a','store'],['net','Networking','#2fb6a8','users'],['gre','Gremiales','#3c8ee8','users'],['pr','Premiaciones','#e1b84c','trophy'],['mail','Correos','#8b6cf0','mail'],['ads','Pauta fuerte','#e8467c','bolt'],['cont','Contenido','#5bd16f','edit']];
+let PLAN=EMBED?[]:[[0.4,'mail','Correo de inicio de año','Recordamos a tus clientes lo nuevo de 2027.','up','Correo de inicio'],[1.3,'net','Desayuno de la gremial','Presentarte con 20 empresas del sector.','dn','Gremial'],[2.5,'ads','Campaña de lanzamiento','La pauta sube para el producto nuevo.','up','Lanzamiento'],[3.6,'ev','Feria del sector con stand','Stand con demo en vivo y captura de prospectos.','dn','Feria con stand'],[4.4,'mail','Caso de éxito por correo','Un caso con números reales para tu lista.','up','Caso de éxito'],[5.5,'pr','Postulación a premio','Postulamos tu marca a una premiación del sector.','dn','Premio'],[6.6,'net','Encuentro de socios','Networking con aliados de la región.','up','Socios'],[7.4,'ads','Pauta de temporada alta','Más presupuesto cuando más te buscan.','dn','Temporada alta'],[8.5,'ev','Congreso regional','Stand y una charla corta.','up','Congreso'],[9.6,'mail','Encuesta a clientes','Qué les gusta y qué mejorar.','dn','Encuesta'],[10.4,'pr','Gala de premiación','Si quedas finalista, vamos con todo.','up','Gala'],[11.4,'ads','Cierre del año','Última campaña para llegar a la meta.','dn','Cierre del año']];
 const MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-function plan(){
+let PLAN_LD=false,PLAN_CID=null;
+/* dentro de Brandloop los hitos salen del Plan 2027 guardado de la marca (clients/<id>/docs/plan27data), nunca de ejemplo */
+function plan27Load(){if(!BL||!BL.plan27||!H||PLAN_CID===H.cid)return;PLAN_CID=H.cid;PLAN_LD=true;PLAN=[];
+ const TY={stand:'ev',networking:'net',gremial:'gre',premio:'pr',email:'mail',pauta:'ads',contenido:'cont'};
+ Promise.resolve(BL.plan27()).then(d=>{const L=(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.m>=0&&x.m<12&&x.title).sort((a,b)=>a.m-b.m);
+  PLAN=L.map((x,i)=>{const t=String(x.title);return [x.m+.5,TY[x.type]||'cont',t,String(x.why||x.mode||''),i%2?'dn':'up',t.length>22?t.slice(0,21)+'…':t]})}).catch(()=>{PLAN=[]}).finally(()=>{PLAN_LD=false;S.cats=null;try{plan()}catch(e){}})}
+function plan(){plan27Load();
  const b=B[S.b];if(!S.cats)S.cats=new Set(CATS.map(c=>c[0]));$('#goalV').textContent=b.goal[0];$('#goalL').textContent=b.goal[1];
  const today=new Date(),start=new Date(2027,0,1),days=Math.ceil((start-today)/864e5),pct=days>0?0:Math.min(100,(today-start)/(365*864e5)*100);
  $('#planS').textContent=days>0?`2027 mes a mes; empieza en ${days} días. Toca cada punto para ver el detalle.`:'Este año mes a mes. Toca cada punto para ver el detalle.';
- $('#cats').innerHTML=CATS.map(([k,l,c])=>`<button class="chip" type="button" data-c="${k}" aria-pressed="${S.cats.has(k)}"><i style="background:${c};box-shadow:0 0 6px ${c}"></i>${l}</button>`).join('');
+ const CU=CATS.filter(c=>PLAN.some(p=>p[1]===c[0]));
+ $('#cats').innerHTML=CU.map(([k,l,c])=>`<button class="chip" type="button" data-c="${k}" aria-pressed="${S.cats.has(k)}"><i style="background:${c};box-shadow:0 0 6px ${c}"></i>${l}</button>`).join('');
  const X=m=>(m/12*100).toFixed(2)+'%';
+ if(!PLAN.length){$('#trackIn').innerHTML=`<p class="p27e">${PLAN_LD?'Leyendo el Plan 2027…':'Aquí salen los hitos del Plan 2027 de la marca (eventos, gremiales, premiaciones, pauta). Todavía no tiene hitos cargados.'}</p>`;return}
  $('#trackIn').innerHTML=`<div class="line"><i id="lineFill"></i></div>`+MESES.map((m,i)=>`<span class="month" style="left:${X(i+.5)}"><b></b>${m}</span>`).join('')+`<span class="now" style="left:${days>0?'1%':X(pct/100*12)}">Hoy<i></i></span>`+PLAN.map(([m,c,t,d,pos,sh],i)=>{const C=CATS.find(x=>x[0]===c);return `<button class="ms ${pos} ${S.cats.has(c)?'':'off'}" type="button" data-i="${i}" style="left:${X(m)}" aria-expanded="false" aria-label="${esc(t)}"><span class="b" style="background:${C[2]};box-shadow:0 0 14px ${C[2]}66">${ic(C[3],2)}</span><span class="l">${esc(sh)}</span></button>`}).join('');
  requestAnimationFrame(()=>{$('#lineFill').style.transform=`scaleX(${Math.max(.02,pct/100)})`;$('#ringA').setAttribute('stroke-dasharray',`${Math.max(2,pct)} 100`)});
 }
@@ -1117,7 +1124,9 @@ function agenda(){const t=new Date();t.setHours(0,0,0,0);const b=B[S.b],pl=(H&&b
  const e=new Date(t);e.setDate(t.getDate()+b.ev[2]);$('#ev').innerHTML=`<div class="cal">${MN[e.getMonth()]}<b>${e.getDate()}</b></div><div><p>Próximo evento · faltan ${b.ev[2]} días · <span class="pill">Del plan</span></p><strong>${esc(b.ev[0])}</strong><p>${esc(b.ev[1])}</p></div>`}
 function feed(){if(!S.order)S.order=[0,1,2,3,4,5];$('#feed').innerHTML=S.order.map((p,j)=>post(p).replace('<div class="post','<div draggable="true" data-j="'+j+'" class="post')).join('');let from=null;
  $$('#feed .post').forEach(el=>{el.addEventListener('dragstart',e=>{from=+el.dataset.j;try{e.dataTransfer.setData('text/plain',String(from))}catch(_){}});el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over')});el.addEventListener('dragleave',()=>el.classList.remove('over'));el.addEventListener('drop',e=>{e.preventDefault();const to=+el.dataset.j;if(from===null||from===to)return;const o=S.order;[o[from],o[to]]=[o[to],o[from]];feed();toast('Orden cambiado. Así quedaría tu perfil.')})})}
-function pulse(){const b=B[S.b],sent=H&&H.esc&&H.esc.sent?[[H.esc.sent[0],'var(--grn)'],[H.esc.sent[1],'var(--faint)'],[H.esc.sent[2],'var(--red)']]:[[62,'var(--grn)'],[28,'var(--faint)'],[10,'var(--red)']];let off=0;
+function pulse(){if(BL&&!(H&&H.esc&&H.esc.n)){const b=B[S.b];$('#donut').innerHTML=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--soft)" stroke-width="5"/>`;$('#menN').textContent='0';
+  $('#sov').innerHTML=`<p class="p27e" style="margin:4px 0">Todavía no hay menciones de ${esc(b.name)} guardadas en los últimos 30 días. Cuando la escucha social encuentre menciones, aquí verás si son buenas o malas y cuánto se habla de ti contra tu competencia.</p>`;$('#alert').innerHTML='';$('#alert').style.display='none';return}
+ $('#alert').style.display='';const b=B[S.b],sent=H&&H.esc&&H.esc.sent?[[H.esc.sent[0],'var(--grn)'],[H.esc.sent[1],'var(--faint)'],[H.esc.sent[2],'var(--red)']]:[[62,'var(--grn)'],[28,'var(--faint)'],[10,'var(--red)']];let off=0;
  $('#donut').innerHTML=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--soft)" stroke-width="5"/>`+sent.map(([v,c],i)=>{const x=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 100" stroke-dashoffset="${-off}" pathLength="100" data-v="${v-2}" style="transition:stroke-dasharray 1s var(--ease);${i===0?'filter:drop-shadow(0 0 3px rgba(69,221,151,.7))':''}"/>`;off+=v;return x}).join('');
  requestAnimationFrame(()=>$$('#donut circle[data-v]').forEach(c=>c.setAttribute('stroke-dasharray',`${c.dataset.v} ${100-c.dataset.v}`)));
  $('#menN').textContent=H&&H.esc?H.esc.n:Math.round(148*(b.scale*.6+.4));
@@ -1126,10 +1135,22 @@ function pulse(){const b=B[S.b],sent=H&&H.esc&&H.esc.sent?[[H.esc.sent[0],'var(-
  if(S.theme==='light')$$('#sov i').forEach((i,j)=>{if(j)i.style.background=['#e1b84c','#9fb7c9','#c9ccd2'][j-1]});
  requestAnimationFrame(()=>$$('#sov i').forEach(i=>i.style.width=i.dataset.w+'%'));
  $('#alert').innerHTML=`<img src="img/1ed021.webp" alt=""><p><b>Sofía:</b> ${esc(b.alert)}</p>`}
-function heat(){const hs=['7am','10am','1pm','4pm','7pm','10pm'],dd=['L','M','M','J','V','S','D'],DL=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];let h='<span></span>'+dd.map(d=>`<span>${d}</span>`).join(''),best=[0,0,0];const V=[];
+function heat(){if(BL)return heatReal();const hs=['7am','10am','1pm','4pm','7pm','10pm'],dd=['L','M','M','J','V','S','D'],DL=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];let h='<span></span>'+dd.map(d=>`<span>${d}</span>`).join(''),best=[0,0,0];const V=[];
  hs.forEach((x,r)=>{dd.forEach((_,c)=>{let v=seed(r*7+c+3+S.b.length)*.6+(r===4?.25:0)+(c===1&&r===4?.35:0)-(c>4?.15:0);v=Math.max(.06,Math.min(1,v));if(v>best[0])best=[v,r,c];V.push(v)})});
  hs.forEach((x,r)=>{h+=`<span>${x}</span>`;dd.forEach((_,c)=>{const v=V[r*7+c],isB=r===best[1]&&c===best[2];h+=`<span class="q ${isB?'best':''}" style="background:rgba(255,122,26,${(.06+v*.85).toFixed(2)})" title="${DL[c]} ${x}">${Math.round(v*100)}</span>`})});
  $('#heatg').innerHTML=h;$('#bestT').innerHTML=`<b>${DL[best[2]]}, ${hs[best[1]]}</b>casi el doble de interacción`}
+/* dentro de Brandloop: de las publicaciones reales de cada red (últimos 90 días), interacción promedio por día de la semana.
+   Brandloop guarda solo el día de cada publicación, así que todavía no hay hora. */
+function heatReal(){const dd=['L','M','M','J','V','S','D'],DL=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'],NN={ig:'Instagram',fb:'Facebook',li:'LinkedIn',tt:'TikTok'};
+ const org=(H&&H.org)||[],lim=Date.now()-90*864e5,G={};
+ org.forEach(o=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(o.date||'');if(!m||!NN[o.net])return;const d=new Date(+m[1],+m[2]-1,+m[3]);if(d<lim)return;const c=(d.getDay()+6)%7;const g=G[o.net]=G[o.net]||Array.from({length:7},()=>[0,0]);g[c][0]+=+o.inter||0;g[c][1]++});
+ const nets=Object.keys(NN).filter(k=>G[k]);$('#hmS').textContent='Interacción promedio por publicación y día, de 100. Últimos 90 días.';
+ if(!nets.length){$('#heatg').innerHTML=`<p class="p27e" style="grid-column:1/-1">Todavía no hay publicaciones guardadas de tus redes en los últimos 90 días.</p>`;$('#bestT').innerHTML='';return}
+ const avg=(k,c)=>{const x=G[k][c];return x[1]?x[0]/x[1]:null};let mx=0,best=null;nets.forEach(k=>dd.forEach((_,c)=>{const v=avg(k,c);if(v!=null&&v>mx){mx=v;best=[k,c]}}));
+ let h='<span></span>'+dd.map(d=>`<span>${d}</span>`).join('');
+ nets.forEach(k=>{h+=`<span>${NN[k]}</span>`;dd.forEach((_,c)=>{const v=avg(k,c),n=G[k][c][1],sc=v==null||!mx?null:Math.round(v/mx*100),isB=best&&best[0]===k&&best[1]===c;h+=v==null?`<span class="q" style="background:var(--soft)" title="${NN[k]}, ${DL[c]}: sin publicaciones">·</span>`:`<span class="q ${isB?'best':''}" style="background:rgba(255,122,26,${(.06+sc/100*.85).toFixed(2)})" title="${NN[k]}, ${DL[c]}: ${Math.round(v)} interacciones en promedio (${n} ${n===1?'publicación':'publicaciones'})">${sc}</span>`})});
+ $('#heatg').innerHTML=h;$('#heatg').style.gridTemplateColumns='auto repeat(7,1fr)';
+ $('#bestT').innerHTML=best?`<b>${NN[best[0]]}, ${DL[best[1]]}</b>el día con más interacción por publicación. La hora sale cuando Brandloop guarde la hora de cada publicación.`:''}
 
 function bell(){const own=S.r==='cli',n=pending().length;$('#bellDot').hidden=own?!n:!S.notifs.length;const ago=d=>{const s=Math.round((Date.now()-d)/1000);return s<60?'ahora':s<3600?`hace ${Math.round(s/60)} min`:`hace ${Math.round(s/3600)} h`};
  $('#blS').textContent=own?'Lo nuevo de tu marca.':'Cada aprobación o cambio que piden tus clientes llega aquí, con fecha y hora.';const list=own?(n?[{kind:'new',t:`Tienes ${n} ${n===1?'pieza nueva':'piezas nuevas'} para revisar`,at:Date.now()}]:[]):S.notifs;

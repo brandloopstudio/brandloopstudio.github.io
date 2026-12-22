@@ -2087,7 +2087,9 @@ window.BLHome={
     put("eng",hmMetric(/interacci/i),"Tasa de interacción en Instagram.");put("web",hmMetric(/visitas/i),"Visitas a la página web.");put("msg",hmMetric(/mensaje/i),"Mensajes de interesados.");put("reach",hmMetric(/alcance|personas|seguidores/i),"Según tus métricas conectadas.");
     for(const id of ["cpl","ia"])if(!K[id])K[id]={v:"—",d:0,why:"Todavía no hay datos para medirlo."};
     const nm=(V.user&&V.user.name)||(S.me&&S.me.name)||"";
-    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,esc:esc_,kpis:K,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
+    const own=(S.organicCid==null||S.organicCid===S.cid)?(S.organic||[]):[],fakeO=x=>/not your real|real numbers/i.test(String(x.id||"")+" "+String(x.text||""));
+    const org=own.filter(x=>x.kind==="post"&&x.m&&x.date&&!fakeO(x)).map(x=>({net:x.net,date:String(x.date).slice(0,10),inter:(+x.m.likes||0)+(+x.m.comments||0)+(+x.m.shares||0)+(x.net==="ig"?(+x.m.saves||0):(+x.m.clicks||0))}));
+    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,esc:esc_,kpis:K,org,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
   decide(pid,kind,txt){if(!S.canWrite)return;const _p=S.posts.find(x=>x.id===pid);if(!_p)return;
     if(kind==="ok")write(()=>col("posts").doc(pid).update({status:"approved",decidedAt:Date.now(),decidedBy:myId()}),"Pieza aprobada");
     else{const h=Array.isArray(_p.changeLog)?_p.changeLog.slice(-30):[];h.push({txt:txt||"",at:Date.now(),by:myId()});write(()=>col("posts").doc(pid).update({status:"changes",comment:txt||"",changeLog:h,decidedAt:Date.now(),decidedBy:myId()}),"Cambios enviados")}},
@@ -2096,6 +2098,7 @@ window.BLHome={
   theme(t){S.theme=t;document.documentElement.dataset.theme=t;lsSet("bl-theme",t);render()},
   search(q){S.drafts["q"]=q;F.search()},
   slide(pid){const p=postV(pid),c=client();const D=dzOf(p,c);if(!D)return null;(D.fonts||[]).forEach(ensureFontLink);return {html:designSlideHTML(c,D,0),w:D.w||1080,h:D.h||1350,n:(D.slides||[]).length||1}},
+  plan27(){const c=client();if(!c||!S.db)return Promise.resolve(null);return S.db.doc(`clients/${c.id}/docs/plan27data`).get().then(d=>d.exists?d.data():null).catch(()=>null)},
   full(on){HM.full=!!on;document.documentElement.classList.toggle("hm-full",HM.full);if(!HM.raf)hmPlace()}
 };
 function hmLayer(k){let L=HM.layers[k];if(L)return L;const d=document.createElement("div");d.className="hm-layer";d.dataset.k=k;const f=document.createElement("iframe");f.setAttribute("aria-label",k==="home"?"Inicio":"Oficina de agentes");f.src="inicio.html?embed=1"+(k==="office"?"&solo=oficina":"");d.appendChild(f);document.body.appendChild(d);L=HM.layers[k]={d,f,sig:""};return L}
@@ -7540,7 +7543,7 @@ S.audRun={running:false,error:null,ctl:null};S.innRun={running:false,error:null,
   S.wishes={};S.wishMonth=null;S.wishImgs=[];S.wishCtry=null;S.wishKind=null;
   unsubs.push(S.db.collection(`clients/${id}/wishes`).onSnapshot(s=>{if(S.cid!==id)return;S.wishes=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(S.wishAll)S.wishAll={...S.wishAll,[id]:{...(S.wishAll[id]||{}),...S.wishes}};if(S.view==="wish"||S.view==="home")render()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/emailcamps`).onSnapshot(s=>{S.emailcamps=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.name);render()},dbErr));
-  unsubs.push(S.db.collection(`clients/${id}/organic`).onSnapshot(s=>{S.organic=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.net);S.organicCid=id;if(S.view==="organic"||S.view==="redes")render()},dbErr));
+  unsubs.push(S.db.collection(`clients/${id}/organic`).onSnapshot(s=>{S.organic=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.net);S.organicCid=id;if(S.view==="organic"||S.view==="redes")render();else if(S.view==="home")hmSync()},dbErr));
   unsubs.push(S.db.collection(`clients/${id}/ads`).onSnapshot(s=>{S.ads=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr));
   unsubs.push(S.db.doc(`clients/${id}/docs/strategy`).onSnapshot(d=>{S.strategy=d.exists?d.data():null;render()},dbErr));S.quote=null;S.gen={running:false,results:null,error:null,ctl:null};S.mail={running:false,error:null,ctl:null};S.changeFor=null;S.confirm=null;
   const base=`clients/${id}`;
