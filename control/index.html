@@ -139,6 +139,33 @@ h3{font-size:16px;line-height:1.3}
 .steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.45}
 .steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:rgba(255,122,26,.14);color:var(--accent-hi)}
 /* vacío */
+/* semáforo de marcas */
+.brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;padding:14px 8px 12px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer;transition:transform .15s,border-color .2s}
+.bk:active{transform:scale(.97)}
+.bk .bl{height:30px;display:grid;place-items:center;width:100%}
+.bk .bl img{max-width:82%;max-height:28px;object-fit:contain;display:block}
+.bk .bl b{font-size:18px;font-weight:800;color:#fff;letter-spacing:-.02em}
+.bk .bn{font-size:12.5px;font-weight:600;color:#fff;text-align:center;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk .bm{font-size:11px;color:var(--muted);text-align:center;line-height:1.25}
+.bk .bs{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.bk.amar .bs{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.bk.amar{border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.bk.pausa{opacity:.5}.bk.pausa .bs{background:var(--faint);box-shadow:none}
+.bk.rojo{background:radial-gradient(130% 100% at 50% 0%,rgba(255,72,72,.34),rgba(255,72,72,.09) 70%);border-color:rgba(255,96,96,.8);box-shadow:0 0 0 1px rgba(255,96,96,.3),0 10px 30px -12px rgba(255,60,60,.75)}
+.bk.rojo .bm{color:#ffc9c9;font-weight:600}
+.bk .bc{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--bad);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+@media (min-width:520px){.brands{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.filtro{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;border-radius:18px;background:var(--card);border:1px solid var(--line2)}
+.filtro b{display:block;color:#fff;font-size:15px}
+.item.salud.rojo{border-color:rgba(255,96,96,.55);background:linear-gradient(180deg,rgba(255,72,72,.1),var(--card) 60%)}
+.item.salud.amar{border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.av.sic{background:color-mix(in srgb,var(--av) 18%,transparent);box-shadow:none;color:var(--av)}
+.av.sic svg{width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;color:rgba(238,240,244,.85)}
+.chk svg{width:15px;height:15px;color:var(--ok)}
+.chk.mal{border-color:rgba(255,96,96,.6)}.chk.mal svg{color:var(--bad)}
 .empty{text-align:center;padding:34px 20px;border-radius:20px;border:1px dashed var(--line2);color:var(--muted)}
 .empty svg{width:34px;height:34px;color:var(--ok);margin-bottom:8px}
 .empty b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
@@ -182,6 +209,6 @@ nav.tabs .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;he
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="blg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d0540f"/><stop offset=".5" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs></svg>
 <div id="root" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js"></script><script src="demo.js"></script>
 </body>
 </html>

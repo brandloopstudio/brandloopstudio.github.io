@@ -24,6 +24,7 @@ const I = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   ext: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+  pulse: '<path d="M3 12h4l2.5-6 5 12 2.5-6H21"/>',
   share: '<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
 };
 const ic = (k, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[k]}</svg>`;
@@ -72,7 +73,32 @@ function cuentas() {
   const altas = emerg.filter((x) => x.riesgo === "alto");
   const subir = d.subir || [], deHoy = subir.filter((x) => x.fecha === hoy), atras = subir.filter((x) => x.atrasado), manana = subir.filter((x) => x.fecha === mas(hoy, 1));
   const coms = (d.comentarios || []).filter((c) => c.quien !== "Tú"), comsN = coms.filter((c) => esNueva(c.id));
-  return { iaMal, emerg, emergN, altas, subir, deHoy, atras, manana, coms, comsN, total: iaMal.length + emergN.length + deHoy.length + atras.length + comsN.length };
+  const sal = d.salud?.items || [], rojos = sal.filter((x) => x.nivel === "rojo"), amar = sal.filter((x) => x.nivel !== "rojo");
+  const rojosSinIA = rojos.filter((x) => !String(x.id).startsWith("s-ia-"));
+  return { iaMal, emerg, emergN, altas, subir, deHoy, atras, manana, coms, comsN, sal, rojos, amar, total: iaMal.length + rojosSinIA.length + emergN.length + deHoy.length + atras.length + comsN.length };
+}
+
+/* ---------- semáforo por marca ---------- */
+// rojo: comentario o mención mala sin revisar, o algo de esa marca que dejó de funcionar; ámbar: ya revisado (últimos 7 días) o algo a vigilar
+function estadoMarcas() {
+  const c = cuentas(), hoy = S.data?.hoy || hoyGT(), corte = mas(hoy, -7);
+  return (S.data?.marcas || []).map((m) => {
+    const em = c.emerg.filter((x) => x.cid === m.id), nuevas = em.filter((x) => esNueva(x.id));
+    const sr = c.rojos.filter((x) => x.cid === m.id), sa = c.amar.filter((x) => x.cid === m.id);
+    const recientes = em.filter((x) => String(x.fecha || "").slice(0, 10) >= corte);
+    const nivel = m.pausa ? "pausa" : nuevas.length || sr.length ? "rojo" : recientes.length || sa.length ? "amar" : "ok";
+    const motivo = m.pausa ? "En pausa" : nuevas.length ? `${nuevas.length} ${nuevas.length === 1 ? "comentario malo" : "comentarios malos"}` : sr.length ? "Algo dejó de funcionar" : recientes.length ? "Revisado esta semana" : sa.length ? "Algo para vigilar" : "Todo bien";
+    return { ...m, nivel, n: nuevas.length + sr.length, motivo };
+  }).sort((a, z) => ({ rojo: 0, amar: 1, ok: 2, pausa: 3 }[a.nivel] - { rojo: 0, amar: 1, ok: 2, pausa: 3 }[z.nivel]) || a.name.localeCompare(z.name, "es"));
+}
+function vMarcas() {
+  const L = estadoMarcas(); if (!L.length) return "";
+  const r = L.filter((x) => x.nivel === "rojo").length;
+  return `<div class="sec"><h2>Tus marcas</h2><span class="small muted">${r ? `${r} en rojo` : "Ninguna en rojo"}</span></div>
+  <div class="brands">${L.map((m) => `<button class="bk ${m.nivel}" data-marca="${esc(m.id)}" aria-label="${esc(m.name)}: ${esc(m.motivo)}">
+    ${m.nivel === "rojo" && m.n ? `<span class="bc">${m.n > 9 ? "9+" : m.n}</span>` : `<i class="bs" aria-hidden="true"></i>`}
+    <span class="bl">${m.logo ? `<img src="${esc(m.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${esc(inicial(m.name))}'}))">` : `<b>${esc(inicial(m.name))}</b>`}</span>
+    <span class="bn">${esc(m.name)}</span><span class="bm">${esc(m.motivo)}</span></button>`).join("")}</div>`;
 }
 
 /* ---------- vistas ---------- */
@@ -83,6 +109,8 @@ function vInicio() {
   const partes = [];
   if (c.altas.length) partes.push(`${c.altas.length} ${c.altas.length === 1 ? "emergencia de riesgo alto" : "emergencias de riesgo alto"}`);
   if (c.iaMal.length) partes.push(`${c.iaMal.map((x) => x.id).join(" y ")} sin funcionar`);
+  const fallas = c.rojos.filter((x) => !String(x.id).startsWith("s-ia-")).length;
+  if (fallas) partes.push(`${fallas} ${fallas === 1 ? "cosa del sistema que no está corriendo" : "cosas del sistema que no están corriendo"}`);
   if (c.deHoy.length) partes.push(`${c.deHoy.length} ${c.deHoy.length === 1 ? "post por subir hoy" : "posts por subir hoy"}`);
   const lead = c.total ? (partes.length ? partes.join(", ").replace(/, ([^,]*)$/, " y $1") + "." : "Tienes cosas nuevas por revisar.") : "Todo en orden. No hay nada urgente por ahora.";
   const prox = c.subir.filter((x) => !x.atrasado).slice(0, 3);
@@ -91,13 +119,14 @@ function vInicio() {
   <section class="card" aria-labelledby="h-hoy">
     <div class="hero"><div><span class="ey" id="h-hoy">Lo que te espera</span><p class="lead">${esc(lead)}</p></div><div class="big" aria-label="${c.total} pendientes">${c.total}</div></div>
     <div class="tiles">
-      ${tile("ia", "IA funcionando", `${4 - c.iaMal.length}<span style="font-size:18px;color:var(--muted)">&nbsp;de 4</span>`, c.iaMal.length ? c.iaMal.map((x) => x.id).join(", ") + (c.iaMal.length === 1 ? " necesita atención" : " necesitan atención") : "Las cuatro responden", c.iaMal.length ? "var(--bad)" : "var(--ok)", c.iaMal.length > 0)}
+      ${tile("sistema", "Sistema", c.rojos.length, c.rojos.length ? (c.iaMal.length ? c.iaMal.map((x) => x.id).join(", ") + " y más por revisar" : "No está corriendo todo") : c.amar.length ? `Todo corre · ${c.amar.length} para vigilar` : "Todo corre bien", c.rojos.length ? "var(--bad)" : c.amar.length ? "var(--warn)" : "var(--ok)", c.rojos.length > 0)}
       ${tile("alertas", "Emergencias", c.emergN.length, c.emergN.length ? (c.altas.length ? `${c.altas.length} de riesgo alto` : "Nuevas por revisar") : c.emerg.length ? "Todas revisadas" : "Sin menciones malas", c.altas.length ? "var(--bad)" : c.emergN.length ? "var(--warn)" : "var(--ok)", c.emergN.length > 0)}
       ${tile("posts", "Posts hoy", c.deHoy.length, c.atras.length ? `${c.atras.length} ${c.atras.length === 1 ? "atrasado" : "atrasados"} de esta semana` : c.manana.length ? `${c.manana.length} para mañana` : "Nada atrasado", c.atras.length ? "var(--bad)" : c.deHoy.length ? "var(--accent)" : "var(--ok)", c.deHoy.length + c.atras.length > 0)}
       ${tile("comentarios", "Comentarios", c.comsN.length, c.comsN.length ? "Nuevos de tus marcas" : c.coms.length ? "Todos leídos" : "Sin comentarios", c.comsN.length ? "var(--info)" : "var(--ok)", c.comsN.length > 0)}
     </div>
   </section>
   ${pushCard()}
+  ${vMarcas()}
   <div class="sec"><h2>Próximos posts</h2><button class="link" data-go="posts">Ver todos</button></div>
   ${prox.length ? `<div class="list">${prox.map(itemPost).join("")}</div>` : vacio("Sin posts próximos", "No hay posts con fecha en los próximos 14 días.")}
   ${c.emerg.length ? `<div class="sec"><h2>Última emergencia</h2><button class="link" data-go="alertas">Ver todas</button></div><div class="list">${itemAlerta(c.emerg[0])}</div>` : ""}
@@ -119,10 +148,11 @@ function itemAlerta(e) {
   </div></article>`;
 }
 function vAlertas() {
-  const c = cuentas(), f = S.f.alertas;
-  const L = c.emerg.filter((e) => f === "todas" || (f === "alto" && e.riesgo === "alto") || (f === "cuentas" && e.propio) || (f === "nuevas" && esNueva(e.id)));
+  const c = cuentas(), f = S.f.alertas, fm = S.f.marcaA || "";
+  const L = c.emerg.filter((e) => !fm || e.cid === fm).filter((e) => f === "todas" || (f === "alto" && e.riesgo === "alto") || (f === "cuentas" && e.propio) || (f === "nuevas" && esNueva(e.id)));
   return `<div class="view">
   <div class="hello"><h1>Emergencias</h1><p>Menciones negativas o de riesgo de los últimos 30 días, de todas tus marcas.${S.data?.porResponder ? ` Hay ${S.data.porResponder} ${S.data.porResponder === 1 ? "comentario" : "comentarios"} en las cuentas esperando respuesta.` : ""}</p></div>
+  ${fm ? `<div class="filtro">${avatar(fm)}<div style="flex:1;min-width:0"><b>${esc(marca(fm).name)}</b><span class="small muted">${L.length ? `${L.length} ${L.length === 1 ? "emergencia" : "emergencias"}` : "Sin comentarios malos en 30 días"}</span></div><button class="btn ghost" data-marca="">Ver todas</button></div>${c.sal.filter((x) => x.cid === fm).map(itemSalud).join("")}` : ""}
   <div class="seg" role="group" aria-label="Filtrar emergencias">${[["todas", "Todas", c.emerg.length], ["nuevas", "Nuevas", c.emergN.length], ["alto", "Riesgo alto", c.altas.length], ["cuentas", "En sus cuentas", c.emerg.filter((x) => x.propio).length]].map(([k, t, n]) => `<button data-fa="${k}" aria-pressed="${f === k}">${t} · ${n}</button>`).join("")}</div>
   ${L.length ? `<div class="list">${L.map(itemAlerta).join("")}</div>${c.emergN.length ? `<div style="margin-top:16px;text-align:center"><button class="btn ghost" data-leer="alertas">${ic("check", 'style="width:18px;height:18px"')}Marcar todo como visto</button></div>` : ""}` : vacio("Nada por aquí", f === "todas" ? "No hay menciones negativas ni de riesgo en los últimos 30 días." : "No hay emergencias con este filtro.")}
   <p class="muted small" style="margin:18px 4px 0">Los comentarios de riesgo alto te llegan como aviso al teléfono a cualquier hora. Para responder, abre la marca en <a href="${APP_URL}" target="_blank" rel="noopener">Brandloop</a>.</p>
@@ -174,13 +204,34 @@ function vComentarios() {
   </div>`;
 }
 
-function vIA() {
+function itemSalud(x) {
+  const rojo = x.nivel === "rojo";
+  return `<article class="item salud ${rojo ? "rojo" : "amar"}">${x.cid ? avatar(x.cid) : `<span class="av sic" style="--av:${rojo ? "#ff5c5c" : "#ffb84d"}">${ic(x.area === "IA" ? "chip" : "pulse")}</span>`}<div class="body">
+    <div class="meta"><span class="mk">${esc(x.area)}</span>${pill(rojo ? "No funciona" : "Para vigilar", rojo ? "var(--bad)" : "var(--warn)")}</div>
+    <span class="ttl">${esc(x.titulo)}</span>${x.texto ? `<p>${esc(x.texto)}</p>` : ""}
+    ${x.url ? `<div class="meta"><button class="link" style="padding:0;min-height:32px" data-go="${esc(x.url.replace("#", ""))}">Ver detalle</button></div>` : ""}
+  </div></article>`;
+}
+function vSistema() {
+  const c = cuentas(), s = S.data?.salud || { items: [], revisado: [] };
+  const lead = c.rojos.length ? `${c.rojos.length} ${c.rojos.length === 1 ? "cosa no está funcionando" : "cosas no están funcionando"}.` : "Todo lo de Brandloop está corriendo.";
+  return `<div class="view">
+  <div class="hello"><h1>Sistema</h1><p>${esc(lead)} Se revisa cada 10 minutos${s.at ? `, la última ${esc(hace(s.at))}` : ""}.</p></div>
+  ${c.rojos.length ? `<div class="list">${c.rojos.map(itemSalud).join("")}</div>` : vacio("Todo corre bien", "Relojes, funciones, escucha, eye tracking y publicación responden.")}
+  ${c.amar.length ? `<div class="sec"><h2>Para vigilar</h2><span class="small muted">${c.amar.length}</span></div><div class="list">${c.amar.map(itemSalud).join("")}</div>` : ""}
+  <div class="sec"><h2>Lo que se revisa</h2></div>
+  <div class="chips">${(s.revisado || []).map((r) => { const mal = c.sal.some((x) => x.nivel === "rojo" && (x.titulo.startsWith(r) || x.area === r)); return `<span class="chk${mal ? " mal" : ""}">${ic(mal ? "x" : "check")}${esc(r)}</span>`; }).join("")}</div>
+  <div id="ia" style="scroll-margin-top:80px">${vIA(true)}</div>
+  <p class="muted small" style="margin:18px 4px 0">Lo que está en rojo te llega como aviso al teléfono de 7 de la mañana a 10 de la noche, y otro aviso cuando se arregla.</p>
+  </div>`;
+}
+function vIA(dentro = false) {
   const d = S.data?.ia || { ias: [], dias: [] };
   const txt = (x) => x.ok ? "Funciona" : x.por === "saldo" ? "Sin saldo" : x.por === "llave" ? "Llave rechazada" : x.por === "modelo" ? "Modelo no encontrado" : "Con error";
   const que = (x) => x.ok ? "Respondió en el chequeo de anoche." : x.por === "saldo" ? "Recárgala. Mientras, esa medición se hace a mano en su página." : x.por === "llave" ? "Hay que revisar la llave de esa IA en Brandloop." : x.por === "modelo" ? "La IA respondió que el modelo configurado ya no existe." : "Falló en el chequeo de anoche.";
   const mal = d.ias.filter((x) => !x.ok);
-  return `<div class="view">
-  <div class="hello"><h1>Estado de las IA</h1><p>${mal.length ? `${mal.length} de 4 ${mal.length === 1 ? "necesita" : "necesitan"} atención.` : "Las cuatro responden."} Último chequeo ${d.revisado ? esc(hace(d.revisado)) + " (" + esc(hora(d.revisado)) + ")" : "sin datos"}.</p></div>
+  return `<div class="${dentro ? "" : "view"}">
+  ${dentro ? `<div class="sec"><h2>Estado de las IA</h2></div><p class="small muted" style="margin:-4px 2px 12px">${mal.length ? `${mal.length} de 4 ${mal.length === 1 ? "necesita" : "necesitan"} atención.` : "Las cuatro responden."} Último chequeo ${d.revisado ? esc(hace(d.revisado)) + " (" + esc(hora(d.revisado)) + ")" : "sin datos"}.</p>` : `<div class="hello"><h1>Estado de las IA</h1><p>${mal.length ? `${mal.length} de 4 ${mal.length === 1 ? "necesita" : "necesitan"} atención.` : "Las cuatro responden."} Último chequeo ${d.revisado ? esc(hace(d.revisado)) + " (" + esc(hora(d.revisado)) + ")" : "sin datos"}.</p></div>`}
   <div class="ias">${d.ias.map((x) => `<article class="ia${x.ok ? "" : " down"}" style="--rc:${x.ok ? "var(--ok)" : "var(--bad)"}">
     <div class="row" style="justify-content:space-between"><h3>${esc(x.id)}</h3><span class="ring" aria-hidden="true">${ic(x.ok ? "check" : "x")}</span></div>
     <div>${pill(txt(x) + (x.cod && !x.ok ? " · " + x.cod : ""), x.ok ? "var(--ok)" : "var(--bad)")}${x.desde ? `<p class="small muted" style="margin:8px 0 0">${x.desde === d.dias[0] ? "Desde hace más de dos semanas" : "Desde el " + esc(fDia(x.desde, { day: "numeric", month: "long" }))}</p>` : ""}</div>
@@ -227,13 +278,13 @@ async function apagarPush() {
 }
 
 /* ---------- armazón ---------- */
-const TABS = [["inicio", "Inicio", "home"], ["alertas", "Alertas", "alert"], ["posts", "Posts", "cal"], ["comentarios", "Comentarios", "chat"], ["ia", "IA", "chip"]];
+const TABS = [["inicio", "Inicio", "home"], ["alertas", "Alertas", "alert"], ["posts", "Posts", "cal"], ["comentarios", "Comentarios", "chat"], ["sistema", "Sistema", "pulse"]];
 function render() {
   if (!S.session) { root.innerHTML = vLogin(); return; }
   const c = S.data ? cuentas() : null;
-  const badge = { alertas: c?.emergN.length, posts: c ? c.deHoy.length + c.atras.length : 0, comentarios: c?.comsN.length, ia: c?.iaMal.length };
+  const badge = { alertas: c?.emergN.length, posts: c ? c.deHoy.length + c.atras.length : 0, comentarios: c?.comsN.length, sistema: c?.rojos.length };
   const cuerpo = !S.data ? `<div class="stack"><div class="skel" style="height:64px"></div><div class="skel" style="height:300px"></div><div class="skel"></div></div>`
-    : S.tab === "alertas" ? vAlertas() : S.tab === "posts" ? vPosts() : S.tab === "comentarios" ? vComentarios() : S.tab === "ia" ? vIA() : vInicio();
+    : S.tab === "alertas" ? vAlertas() : S.tab === "posts" ? vPosts() : S.tab === "comentarios" ? vComentarios() : S.tab === "sistema" ? vSistema() : vInicio();
   const y = window.scrollY;
   root.innerHTML = `<div class="app">
     <header class="top"><div class="brand">${wordmark()}<span class="tag">Control</span></div>
@@ -290,12 +341,13 @@ async function salir(msg = "") { await sb.auth.signOut().catch(() => {}); try { 
 /* ---------- eventos ---------- */
 document.addEventListener("submit", (e) => { if (e.target.id === "f-login") { e.preventDefault(); const f = new FormData(e.target); entrar(f.get("u"), f.get("p")); } });
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-go],[data-act],[data-fa],[data-fm],[data-dia],[data-leer]"); if (!t) return;
+  const t = e.target.closest("[data-go],[data-act],[data-fa],[data-fm],[data-dia],[data-leer],[data-marca]"); if (!t) return;
+  if (t.dataset.marca !== undefined) { S.f.marcaA = t.dataset.marca; S.f.alertas = "todas"; if (S.tab !== "alertas") location.hash = "alertas"; else { render(); window.scrollTo(0, 0); } return; }
   if (t.dataset.go) { location.hash = t.dataset.go; return; }
   if (t.dataset.fa) { S.f.alertas = t.dataset.fa; render(); return; }
   if (t.dataset.fm !== undefined) { S.f.marca = t.dataset.fm; render(); return; }
   if (t.dataset.dia !== undefined) { S.f.dia = S.f.dia === t.dataset.dia ? "" : t.dataset.dia; render(); return; }
-  if (t.dataset.leer) { const c = cuentas(); marcarLeidas(t.dataset.leer === "alertas" ? c.emerg.map((x) => x.id) : c.coms.filter((x) => !S.f.marca || x.cid === S.f.marca).map((x) => x.id)); return; }
+  if (t.dataset.leer) { const c = cuentas(); marcarLeidas(t.dataset.leer === "alertas" ? c.emerg.filter((x) => !S.f.marcaA || x.cid === S.f.marcaA).map((x) => x.id) : c.coms.filter((x) => !S.f.marca || x.cid === S.f.marca).map((x) => x.id)); return; }
   const a = t.dataset.act;
   if (a === "reload") cargar(true);
   else if (a === "sheet") { S.sheet = true; render(); }
@@ -306,7 +358,8 @@ document.addEventListener("click", (e) => {
   else if (a === "logout") salir();
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.sheet) { S.sheet = false; render(); } });
-function ruta() { const h = (location.hash || "#inicio").slice(1); S.tab = TABS.some((x) => x[0] === h) ? h : "inicio"; S.sheet = false; render(); window.scrollTo(0, 0);
+function ruta() { const h0 = (location.hash || "#inicio").slice(1), h = h0 === "ia" ? "sistema" : h0; S.tab = TABS.some((x) => x[0] === h) ? h : "inicio"; S.sheet = false; if (S.tab !== "alertas") S.f.marcaA = ""; render(); window.scrollTo(0, 0);
+  if (h0 === "ia") setTimeout(() => document.getElementById("ia")?.scrollIntoView({ block: "start" }), 60);
   // al abrir comentarios se dan por leídos; las emergencias se marcan a mano
   if (S.tab === "comentarios" && S.data) setTimeout(() => marcarLeidas(cuentas().coms.map((x) => x.id)), 2500); }
 window.addEventListener("hashchange", ruta);
@@ -316,7 +369,7 @@ setInterval(() => { if (document.visibilityState === "visible" && S.session) car
 /* ---------- inicio ---------- */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 (async () => {
-  const h = (location.hash || "#inicio").slice(1); S.tab = TABS.some((x) => x[0] === h) ? h : "inicio";
+  const h0 = (location.hash || "#inicio").slice(1), h = h0 === "ia" ? "sistema" : h0; S.tab = TABS.some((x) => x[0] === h) ? h : "inicio";
   const { data } = await sb.auth.getSession();
   if (data.session) await arrancar(data.session); else render();
   sb.auth.onAuthStateChange((ev, s) => { if (ev === "SIGNED_OUT" && S.session) { S.session = null; render(); } else if (s) S.session = s; });
