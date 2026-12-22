@@ -115,7 +115,7 @@ function bkPages(c){
   P.push(["paper note",`<div class="bkm-in"><span class="bkm-kick">Cierre</span><h2 class="bkm-h" style="font-family:${k.DF}">Un libro que se actualiza solo</h2>
     <p class="bkm-p">Este brand book se arma con lo que Brandloop sabe de ${esc(c.name)}. Cuando cambia la brújula, la paleta, los productos o la página web, el libro cambia con ellos.</p>
     <p class="bkm-p">Para compartirlo con un diseñador, una imprenta o alguien nuevo del equipo, descárgalo en PDF.</p>
-    <button class="btn bkm-dl2" data-act="bkPdf">${ic("export")} Descargar PDF</button>${foot(N)}</div>`]);
+    <button class="btn bkm-dl2" data-act="bkPdf" ${S._bkPdf?"disabled":""}>${ic("export")} Descargar PDF</button>${foot(N)}</div>`]);
   P.push(["dark back",`<div class="bkm-in"><div class="bkm-bmid">${mbLogo(c,"h","dark",c.id==="brandloop"?44:54)}${c.tagline?`<p style="font-family:${k.DF}">${esc(c.tagline)}</p>`:""}${host?`<span>${esc(host)}</span>`:""}</div></div>`]);
   return {P,k,m,chs}}
 
@@ -127,7 +127,7 @@ function viewBook(c){
   const spreads=[];for(let i=0;i<S2;i++)spreads.push(`<div class="bkm-sp${i===s?" on":""}" data-s="${i}">${[0,1].map(j=>{const q=2*i+j,pg=P[q];return `<section class="bkm-pg ${j?"R":"L"} ${pg[0]}${q===p?" cur":""}" data-p="${q}" aria-label="Página ${q+1} de ${N}">${pg[1]}</section>`}).join("")}</div>`);
   const strip=[["0","Portada"],...chs.map((ch,i)=>[String(2*(i+1)),p2(i+1)+" "+ch[1]]),[String(N-2),"Cierre"]];
   return `<section class="greet"><div class="hello" style="flex:1 1 0;min-width:280px"><h1>Brand book</h1><p class="sub">El manual de ${esc(c.name)}, hoja por hoja.${loading?" Leyendo la marca…":""}</p></div>
-   <div class="row"><button class="btn bkm-snd" data-act="bkSnd" aria-pressed="${snd}" title="Sonido al pasar la hoja">${bkSndIc(snd)}<span>${snd?"Sonido":"Sin sonido"}</span></button><button class="btn ink bkm-dl" data-act="bkPdf">${ic("export")} <span>Descargar PDF</span></button></div></section>
+   <div class="row"><button class="btn bkm-snd" data-act="bkSnd" aria-pressed="${snd}" title="Sonido al pasar la hoja">${bkSndIc(snd)}<span>${snd?"Sonido":"Sin sonido"}</span></button><button class="btn ink bkm-dl" data-act="bkPdf" ${S._bkPdf?"disabled":""}>${ic("export")} <span>${esc(S._bkPdf?(S.bkPdfMsg||"Preparando…"):"Descargar PDF")}</span></button></div></section>
   <div class="bk mb bkm" data-pages="${N}" style="${mbVars(k)};--bkD:${k.D};--bkP:${k.P};--bkL:${k.L};--bkA:${k.A};--bkOnP:${k.onP}">
    <div class="bkm-stage"><button class="bkm-arr prev" data-act="bkPrev" aria-label="Hoja anterior" ${p===0?"disabled":""}>${mbI("arrow",20)}</button>
     <div class="bkm-book" role="region" aria-roledescription="libro" aria-label="Brand book de ${esc(c.name)}">${spreads.join("")}</div>
@@ -186,7 +186,7 @@ let tx=null;document.addEventListener("touchstart",e=>{tx=e.target.closest&&e.ta
 document.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60)bkStep(dx<0?1:-1)},{passive:true});
 
 /* ---------- PDF directo: cada pliego en una hoja horizontal ---------- */
-async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{document.querySelectorAll(".bkm-dl span,.bkm-dl2").forEach(x=>{if(x.tagName==="SPAN")x.textContent=t})};
+async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{S.bkPdfMsg=t;document.querySelectorAll(".bkm-dl span").forEach(x=>{x.textContent=t});document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=true)};
   if(S._bkPdf)return;S._bkPdf=1;document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=true);set("Preparando…");
   let host=null;
   try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
@@ -210,7 +210,7 @@ async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{document.q
       if(i)doc.addPage([2*W,H],"landscape");doc.addImage(out.toDataURL("image/jpeg",0.9),"JPEG",0,0,2*W,H);await new Promise(r=>setTimeout(r,20))}
     await saveFile(`Brand book ${c.name}.pdf`,doc.output("blob"));toast("Listo: el brand book se descargó en PDF.")}
   catch(e){console.warn("bkPdf",e);toast("No se pudo armar el PDF. Prueba otra vez en un momento.")}
-  finally{if(host)host.remove();S._bkPdf=0;document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=false);document.querySelectorAll(".bkm-dl span").forEach(x=>x.textContent="Descargar PDF")}}
+  finally{if(host)host.remove();S._bkPdf=0;S.bkPdfMsg="";document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=false);document.querySelectorAll(".bkm-dl span").forEach(x=>x.textContent="Descargar PDF")}}
 
 /* ruta: «book» no existe en el index; se atiende antes de caer en el Inicio */
 if(typeof viewHome==="function"){const _home=viewHome;viewHome=function(c){if(S.view==="book")return viewBook(c);return _home.apply(this,arguments)}}
@@ -227,7 +227,7 @@ Object.assign(A,{
 });
 
 (function(){if(document.getElementById("bbk-css"))return;const st=document.createElement("style");st.id="bbk-css";st.textContent=`
-.bkm{gap:14px;--bh:clamp(560px,calc(100vh - 250px),820px)}
+.bkm{gap:14px;--bh:clamp(540px,calc(100vh - 300px),760px)}
 .bkm-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center}
 .bkm-book{position:relative;height:var(--bh);perspective:2600px;filter:drop-shadow(0 26px 40px rgba(20,16,12,.22))}
 .bkm-sp{position:absolute;inset:0;display:none}.bkm-sp.on,.bkm-sp.under{display:block}.bkm-sp.under{z-index:1}.bkm-sp.on{z-index:2}
@@ -253,7 +253,7 @@ Object.assign(A,{
 /* índice */
 .bkm-h{margin:6px 0 6px;font-size:28px;line-height:1.12;letter-spacing:-.02em;font-weight:700}
 .bkm-toc{display:flex;flex-direction:column;border-top:1px solid var(--line);overflow:auto;min-height:0}
-.bkm-toc button{all:unset;cursor:pointer;display:grid;grid-template-columns:36px 1fr auto;column-gap:12px;align-items:baseline;padding:12px 6px;border-bottom:1px solid var(--line);transition:padding .25s ease,background .25s ease}
+.bkm-toc button{all:unset;cursor:pointer;display:grid;grid-template-columns:36px 1fr auto;column-gap:12px;align-items:baseline;padding:9px 6px;border-bottom:1px solid var(--line);transition:padding .25s ease,background .25s ease}
 .bkm-toc button:hover,.bkm-toc button:focus-visible{padding-left:14px;background:var(--inner)}
 .bkm-toc span{grid-row:span 2;font:700 13px/1.6 var(--display);color:var(--bkP)}.bkm-toc b{font-size:15px;font-weight:600}.bkm-toc em{grid-column:2;font-style:normal;font-size:12.5px;color:var(--muted)}.bkm-toc i{grid-row:1;grid-column:3;font-style:normal;font-size:12px;color:var(--muted)}
 /* apertura de capítulo */
