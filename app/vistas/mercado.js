@@ -368,8 +368,8 @@ compMapView=function(m,c){const pais=geoCtry(c);
   if(self)P.unshift({id:"__me",me:true,n:c.name,x:self.x,y:self.y});
   /* las que comparten casi el mismo lugar se acomodan en un pequeño círculo alrededor de ese punto */
   const G={};P.forEach(p=>{const g=Math.round(p.x*2)/2+"_"+Math.round(p.y*2)/2;(G[g]=G[g]||[]).push(p)});
-  Object.values(G).forEach(g=>{const n=g.length;g.forEach((p,j)=>{const a=n>1?(2*Math.PI*j/n)-Math.PI/2:0,r=n>1?(n>4?5.2:4.2):0;
-    p.l=Math.max(4,Math.min(96,5+p.x*9+Math.cos(a)*r*.8));p.b=Math.max(5,Math.min(95,5+p.y*9+Math.sin(a)*r*1.1))})});
+  Object.values(G).forEach(g=>{const n=g.length;g.forEach((p,j)=>{const a=n>1?(2*Math.PI*j/n)-Math.PI/2:0,r=n>1?Math.min(8,3.4+n*.75):0;
+    const mx=p.me?88:93,my=p.me?84:90;p.l=Math.max(7,Math.min(mx,5+p.x*9+Math.cos(a)*r*.8));p.b=Math.max(9,Math.min(my,5+p.y*9+Math.sin(a)*r*1.1))})});
   const hi=p=>p.me||p.tk==="alta";
   const nT={};P.forEach(p=>{if(!p.me)nT[p.tk]=(nT[p.tk]||0)+1});
   const card=p=>{if(!p||p.me){return `<div class="pmx-c" data-pmx-card="__me"><span class="pmx-ey">${esc(c.name)}</span><h3>Cómo leer el mapa</h3><p>${esc(mp.read||`Cada marca está según ${String(mp.x).toLowerCase()} y ${String(mp.y).toLowerCase()}. Arriba a la derecha está la zona más valiosa.`)}</p>${self?`<div class="pmx-me"><span class="pmx-dot" style="--pc:${bc}"></span>${esc(c.name)} está en ${esc(mp.x)} ${self.x.toFixed(1)} de 10 y ${esc(mp.y)} ${self.y.toFixed(1)} de 10.</div>`:""}<p class="pmx-h">Pasa el cursor o toca una marca para ver su ficha.</p></div>`}
@@ -402,7 +402,7 @@ compMapView=function(m,c){const pais=geoCtry(c);
 A.pmF=b=>{S.pmF=b.dataset.v||"all";render()};
 function pmRun(){const el=document.querySelector("[data-pmx-root]");if(!el||el._on)return;el._on=1;
   const side=el.querySelector(".pmx-side"),tpl=el.querySelector("[data-pmx-tpl]");
-  const cardOf=id=>{const d=tpl&&tpl.content.querySelector(`[data-pmx-card="${CSS.escape(id)}"]`);return d?d.outerHTML:""};
+  const cardOf=id=>{const d=tpl&&tpl.content.querySelector(`[data-pmx-card="${String(id).replace(/["\\]/g,"\\$&")}"]`);return d?d.outerHTML:""};
   const showC=id=>{const cur=side.querySelector(".pmx-c");if(cur&&cur.dataset.pmxCard===id)return;const h=cardOf(id);if(!h)return;cur&&cur.remove();side.insertAdjacentHTML("afterbegin",h);
     el.querySelectorAll(".pmx-p").forEach(b=>b.classList.toggle("on",b.dataset.pmx===id&&id!=="__me"));el.classList.toggle("dim",id!=="__me")};
   let pin=S.pmOn||"__me";
@@ -426,7 +426,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="pmx-css">
 .pmx-area{position:relative;aspect-ratio:1.35;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--fg) 3%,transparent)}
 .pmx-q{position:absolute;width:50%;height:50%}
 .pmx-q.q1{right:0;top:0;background:radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,#2ecc8a 22%,transparent),color-mix(in srgb,#2ecc8a 6%,transparent) 70%)}
-.pmx-q.q1 b{position:absolute;right:14px;top:12px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1f9e6a}
+.pmx-q.q1 b{position:absolute;left:14px;top:12px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1f9e6a}
 .pmx-q.q2{left:0;top:0;background:color-mix(in srgb,#3d7dff 5%,transparent)}.pmx-q.q3{left:0;bottom:0}.pmx-q.q4{right:0;bottom:0;background:color-mix(in srgb,#f2994a 5%,transparent)}
 .pmx-ax{position:absolute;background:color-mix(in srgb,var(--fg) 22%,transparent)}.pmx-ax.v{left:50%;top:0;bottom:0;width:1px}.pmx-ax.h{top:50%;left:0;right:0;height:1px}
 .pmx-area::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--fg) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--fg) 6%,transparent) 1px,transparent 1px);background-size:25% 25%;border-radius:inherit}
