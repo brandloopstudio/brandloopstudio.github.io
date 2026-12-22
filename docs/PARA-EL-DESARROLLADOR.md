@@ -145,18 +145,22 @@ La conexión directa no tiene costo mensual por plataforma (salvo X y WhatsApp, 
 
 ## 5. Mystery Shopper
 
-**Lo que ya hace (22 dic, commits ffbb34e, 6839565, 5f292b1, e95130d):** es un agente, no un formulario. `bl-agent?mode=mystery` revisa lo público de la propia marca: sitio, redes oficiales (también la página de Facebook y el Instagram que la marca conectó) y reseñas. Cada hallazgo lleva el enlace donde se vio; no califica un canal que no pudo abrir y descarta perfiles personales. Guarda en `clients/{marca}/docs/mystery`. No escribe ni manda mensajes a nadie. La tarea `brandloop-mystery` corre de 6 a 10 a. m. (Guatemala) los días 28 a 31 y solo trabaja el último día del mes, una marca Fija por llamada; se salta las Demo y las pausadas. La pantalla sigue el pin de Lu (1066579124266746919): puntaje general, canal por canal, qué arreglar primero, promesa contra realidad e historial. «Correr ahora» y los errores solo los ve la dirección.
+**Lo que ya hace (22 dic):** es un agente, no un formulario. Desde el 22 dic 10:50 a. m. Lu pidió que revise a la **competencia**, no a la propia marca (commits 61d5915, 539a350, 1d60f6d, dce1600). Cada mes `bl-agent?mode=mystery` toma hasta 4 competidores principales de `clients/{marca}/competitors` (amenaza alta primero, con sitio https, sin «Excel + WhatsApp», sin repetir la misma empresa de otro país) y entra como cliente incógnito a cada uno: sitio, si muestra precios, si ofrece demo o prueba gratis, qué pide su formulario (lo mira, no lo llena), qué tan claro queda qué vende, sus redes oficiales y sus reseñas de terceros. Luego lo compara con la marca: en qué le gana, en qué la marca está mejor y qué debería hacer. Cada hallazgo lleva el enlace donde se vio; las cifras que dice la empresa de sí misma van marcadas «según la empresa». Revisa **un competidor por llamada** para no pasarse del tiempo de la función; guarda `clients/{marca}/docs/mystery` con `v: 2`, `plan` (los que faltan) y `comps` (los revisados). Si un competidor falla dos veces se salta. La tarea `brandloop-mystery` corre cada 10 minutos de 6 a 10 a. m. (Guatemala) los días 28 a 31 y solo trabaja el último día del mes; se salta las Demo y las pausadas. Costo aproximado: 4 llamadas a Claude con búsqueda web por marca Fija, unas 28 al mes para las 7 Fija. La pantalla conserva la escena del pin de Lu (busto de frente) y muestra un cuadro comparativo (precios, demo, formulario, reseñas, experiencia) y la ficha de cada competidor «Frente a la marca». «Correr ahora» (solo dirección) revisa uno por uno hasta terminar.
+
+**Escribirles, llenar formularios o pedir demos a la competencia sigue APAGADO** hasta que Lu diga que sí (ver sección 9).
+
+**El código desplegado** de `bl-agent` es un archivo de una línea que importa `functions/bl-agent/index.ts` de este repo fijado a un commit (raw.githubusercontent.com/…/<commit>/…). Para desplegar un cambio: subir el commit y cambiar el hash en ese archivo.
 
 **Qué falta construir:**
 
 | Parte | Detalle |
 |---|---|
-| Redes con las cuentas conectadas | Instagram y Facebook no se dejan leer desde afuera, así que BEX salió solo con su sitio. Leer los datos de las cuentas que la marca ya conectó (tokens cifrados) para calificar respuesta a comentarios, frecuencia y bio. |
+| Redes de la competencia | Instagram y Facebook muchas veces no se dejan leer desde afuera; el agente solo califica lo que pudo ver. |
 | Velocidad del sitio | PageSpeed de Google sale vacío: falta una llave de la API de PageSpeed como secreto. |
-| Tiempo de respuesta | Ver la sección 9: se quiere, pero manda mensajes afuera y aún no se sabe cómo hacerlo bien. |
+| Tiempo de respuesta de la competencia | Ver la sección 9: escribirles como cliente está apagado hasta el sí de Lu. |
 | Precios de la competencia | Registrar precios publicados de cada competidor con fecha y fuente, y avisar a Lu cuando uno cambie. |
 
-**Está terminado cuando** cada marca Fija tiene su revisión de fin de mes con sitio y redes calificados con fuente, y un cambio de precio de un competidor avisa a Lu.
+**Está terminado cuando** cada marca Fija tiene su revisión de fin de mes de sus competidores principales, con fuente en cada dato, y un cambio de precio de un competidor avisa a Lu.
 
 ---|---|
 | Registro | Por marca: empresas a revisar (la propia y la competencia de `clients/{marca}/competitors`), productos, precios con su fecha y su fuente, horarios, canales de contacto. Documento sugerido: `clients/{marca}/mystery/{empresa}`. |
@@ -254,7 +258,7 @@ Todo está en `main`. Para deshacer una parte, se revierte su commit.
 | Social listening | Perplexity + Bing de respaldo, reporte siempre, «Agregar mención», completo cada 15 días | d747af3, 3cb90e7, 41367ae, b51457b |
 | Audiencia | Look claro y ordenado, cada persona con su historia al lado | 47f030d |
 | Plan 2027 y dinero | Plan 2027 editable (metas, campañas, eventos, stand y POP); Pauta sale del plan (meta de prospectos, costo máximo, olas, embudo); una sola fuente de dinero para Plan del mes, trimestre y Números e inversión | b4b094f, 8154a2c, 7b7e08d |
-| Mystery Shopper | Agente mensual (sección 5) | ffbb34e, 6839565, 5f292b1, e95130d |
+| Mystery Shopper | Agente mensual que revisa a la competencia (sección 5) | ffbb34e, e95130d, 61d5915, dce1600 |
 | Comentarios de las marcas | Una sola bandeja para la directora (Inicio › «Comentarios de las marcas» y la app del celular), separada por marca; «Contenidos del próximo mes» explicado para la marca; `bl-control` modo `comentarios` | 99b0f2d |
 | Visibilidad en IA | Pantalla con el pin de Lu y la lupa mientras mide; las 4 IA siempre; Perplexity con su API nueva | 6f5d949, 250e0b5 |
 | Redes | Vista del feed en celular con scroll y posts que se abren; datos reales de BEX (posts, foto de perfil, portadas, seguidores en `app/data/redes/bex.json`); parrilla con el pin de Lu | 9107e2a |
@@ -271,7 +275,7 @@ Cosas que Lu quiere y que todavía no tienen una forma segura o clara de hacerse
 
 | Qué | Por qué no está hecho | Idea de Lu o pista |
 |---|---|---|
-| Mystery Shopper probando el tiempo de respuesta de la marca (escribirle por WhatsApp, chat o formulario como cliente) | Manda mensajes afuera en nombre de alguien; hoy está apagado | Lu propone conectarlo a su número de teléfono / WhatsApp. Definir cuenta, guion, quién aprueba cada envío y cómo se mide el tiempo. |
+| Mystery Shopper escribiendo a la competencia (WhatsApp, chat, formulario o pedir demo como cliente) | Manda mensajes afuera en nombre de alguien; hoy está apagado | Lu propone conectarlo a su número de teléfono / WhatsApp. Definir cuenta, guion, quién aprueba cada envío y cómo se mide el tiempo. |
 | Mystery Shopper leyendo Instagram y Facebook de la marca | Esas redes no se dejan ver desde afuera | Usar las cuentas que la marca ya conectó (tokens cifrados, pieza 2). |
 | Medición de Gemini mientras no haya saldo | `gemini.google.com` está bloqueado en el navegador de la nube; la regla pide ventana privada sin sesión | Que una persona la haga desde una computadora y la guarde con `bl-nightly` modo `manual`, o recargar el saldo de la API de Gemini. |
 | Volver a correr la medición de Visibilidad en IA de forma segura cuando Lu lo pida | Desde aquí no se puede disparar en lote sin un reloj temporal | Un botón de la directora («Medir ahora» por marca o todas) con tope de gasto. |
