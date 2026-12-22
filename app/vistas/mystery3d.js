@@ -59,15 +59,7 @@ function torso(mat) {
 }
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-/* giro: de frente, se voltea a tres cuartos, se queda, regresa (como el video, velocidad media) */
-function turn(t) {
-  const T = 9, p = (t % T) / T;
-  if (p < 0.22) return 0;
-  if (p < 0.42) return ease((p - 0.22) / 0.2);
-  if (p < 0.72) return 1;
-  if (p < 0.92) return 1 - ease((p - 0.72) / 0.2);
-  return 0;
-}
+/* la figura queda quieta y de frente (Lu, 22 dic: «que no gire la cabeza, se ve tétrico»); solo respira muy leve */
 
 export async function mount(host) {
   if (!host || host.dataset.on) return null; host.dataset.on = '1';
@@ -102,8 +94,8 @@ export async function mount(host) {
   fit(); const ro = new ResizeObserver(fit); ro.observe(host);
   let raf = 0, t0 = performance.now(), alive = true;
   const frame = (now) => { if (!alive) return; if (!host.isConnected || document.hidden) { raf = requestAnimationFrame(frame); return; }
-    const t = reduce ? 0 : (now - t0) / 1000, a = turn(t);
-    head.rotation.y = -0.95 * a; head.rotation.x = 0.04 * Math.sin(t * 0.6); bust.rotation.y = -0.12 * a; bust.position.y = 0.06 * Math.sin(t * 0.8);
+    const t = reduce ? 0 : (now - t0) / 1000;
+    bust.position.y = 0.025 * Math.sin(t * 0.9);
     hmat.uniforms.uQa.value = 0.88 + 0.12 * Math.sin(t * 2.1) - (Math.sin(t * 7.3) > 0.97 ? 0.25 : 0);
     renderer.render(scene, cam); raf = requestAnimationFrame(frame); };
   raf = requestAnimationFrame(frame); host.classList.add('on3d');

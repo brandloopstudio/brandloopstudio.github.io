@@ -85,6 +85,7 @@ if(typeof _model==="function"){
 .b5-t{margin:0;font-size:16.5px;line-height:1.55;color:var(--fg)}
 .b5-big{margin:0;font:600 20px/1.35 var(--display);letter-spacing:-.01em}
 .b5-p{display:inline-flex;align-self:flex-start;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--inner);color:var(--muted);border:1px solid var(--line)}
+.b5-p.pr{background:color-mix(in srgb,var(--bP) 10%,transparent);color:color-mix(in srgb,var(--bP) 70%,var(--fg));border-color:color-mix(in srgb,var(--bP) 30%,transparent)}.b5-hp{margin:0 0 12px;background:rgba(255,255,255,.08);color:rgba(246,242,236,.75);border-color:rgba(255,255,255,.16)}
 .b5-p.ck{background:color-mix(in srgb,var(--warn,#e0a100) 14%,transparent);color:color-mix(in srgb,var(--warn,#e0a100) 80%,var(--fg));border-color:color-mix(in srgb,var(--warn,#e0a100) 35%,transparent)}
 .b5-pe{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
 .b5-add{all:unset;cursor:pointer;align-self:flex-start;font-weight:600;font-size:14.5px;padding:9px 16px;border-radius:999px;background:var(--bP);color:var(--bOn)}
@@ -128,8 +129,8 @@ if(typeof _model==="function"){
 /* ---------- piezas ---------- */
 const canW=()=>!!S.canWrite;
 const edBtn=k=>canW()?`<button class="b5-ed" data-act="bjEd" data-v="${k}" aria-label="Editar ${E((PARTS.find(p=>p[0]===k)||[])[1]||"")}">${PEN}</button>`:"";
-const src=v=>{const s=v&&typeof v==="object"?v.src:"";return s?`<div class="b5-src">Fuente: ${E(s)}</div>`:""};
-const ckP=v=>v&&typeof v==="object"&&v.check?`<span class="b5-p ck">Por confirmar con la marca</span>`:"";
+const src=v=>{const s=v&&typeof v==="object"?String(v.src||""):"";if(!s)return "";const t=v.prop?s.replace(/^Propuesta de Brandloop\s*/i,"").replace(/^basada/,"Basada"):"Fuente: "+s;return `<div class="b5-src">${E(t)}</div>`};
+const ckP=v=>!v||typeof v!=="object"?"":v.prop?`<span class="b5-p pr">Propuesta</span>`:v.check?`<span class="b5-p ck">Por confirmar con la marca</span>`:"";
 const PEND={purpose:"La marca aún no tiene un propósito escrito.",mission:"La marca aún no tiene una misión escrita.",vision:"La marca aún no tiene una visión escrita.",
  promise:"Falta la frase de marca o la promesa.",values:"La marca aún no ha definido sus valores. Un valor es un principio, como transparencia o servicio; no es un producto ni un beneficio.",
  personality:"Falta describir cómo es la marca: su arquetipo y las palabras que la definen.",tone:"Falta definir cómo habla la marca y cómo no.",audience:"Falta escribir a quién le habla.",diff:"Falta escribir por qué elegirla."};
@@ -149,16 +150,16 @@ viewCompass=function(c){
  const pr=B.promise||{},pe=B.personality||{},to=B.tone||{},df=B.diff||{};
  const DF=`style="font-family:${k.DF}"`;
  const hero=`<section class="b5-hero"><div><div class="lg">${logo}${has(B,"purpose")&&canW()?`<button class="b5-ed b5-hed" data-act="bjEd" data-v="purpose" aria-label="Editar Purpose">${PEN}</button>`:""}</div><span class="b5-k">Purpose · para qué existe ${E(c.name)}</span>`+
-  (has(B,"purpose")?`<blockquote class="b5-q" ${DF}>${E(T(B.purpose))}</blockquote>`:`<p class="b5-q pend">Propósito pendiente de definir.</p>${canW()?`<button class="b5-add" style="margin-top:14px" data-act="bjEd" data-v="purpose">Escribir el propósito</button>`:""}`)+`</div>${ring(n,PARTS.length)}</section>`;
+  (has(B,"purpose")?`${B.purpose&&B.purpose.prop?`<span class="b5-p b5-hp">Propuesta</span>`:""}<blockquote class="b5-q" ${DF}>${E(T(B.purpose))}</blockquote>`:`<p class="b5-q pend">Propósito pendiente de definir.</p>${canW()?`<button class="b5-add" style="margin-top:14px" data-act="bjEd" data-v="purpose">Escribir el propósito</button>`:""}`)+`</div>${ring(n,PARTS.length)}</section>`;
  const txt=key=>()=>`${ckP(B[key])}<p class="b5-t">${E(T(B[key]))}</p>${src(B[key])}`;
  const BODY={
   mission:txt("mission"),
   vision:()=>`${ckP(B.vision)}<p class="b5-big" ${DF}>${E(T(B.vision))}</p>${src(B.vision)}`,
-  promise:()=>`${T(pr.tagline)?`<p class="b5-big" ${DF}>${E(T(pr.tagline))}</p>`:""}${T(pr.t)?`<p class="b5-t">${E(T(pr.t))}</p>`:""}${src(pr)}`,
+  promise:()=>`${ckP(pr)}${T(pr.tagline)?`<p class="b5-big" ${DF}>${E(T(pr.tagline))}</p>`:""}${T(pr.t)?`<p class="b5-t">${E(T(pr.t))}</p>`:""}${src(pr)}`,
   values:()=>{const vals=L(B.values.items).filter(v=>T(v.name));return `${ckP(B.values)}<div class="b5-vals">${vals.map((v,i)=>`<div class="b5-v"><span>${i+1}</span><b ${DF}>${E(T(v.name))}</b>${T(v.desc)?`<p>${E(T(v.desc))}</p>`:""}</div>`).join("")}</div>${src(B.values)}`},
-  personality:()=>`${T(pe.archetype)?`<div class="b5-arch"><small>Arquetipo</small><p class="b5-big" ${DF}>${E(T(pe.archetype))}</p>${T(pe.desc)?`<p class="b5-t">${E(T(pe.desc))}</p>`:""}</div>`:""}${L(pe.words).length?`<div class="b5-ch">${pe.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${src(pe)}`,
-  tone:()=>`${L(to.words).length?`<div class="b5-ch">${to.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${L(to.do).length||L(to.dont).length?`<div class="b5-yn">${L(to.do).length?`<div class="y"><b>Así sí</b><ul>${to.do.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}${L(to.dont).length?`<div class="n"><b>Así no</b><ul>${to.dont.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}</div>`:""}${src(to)}`,
-  audience:()=>`<div class="b5-ch">${L(B.audience.items).map(w=>`<span>${E(w)}</span>`).join("")}</div>${src(B.audience)}`,
+  personality:()=>`${ckP(pe)}${T(pe.archetype)?`<div class="b5-arch"><small>Arquetipo</small><p class="b5-big" ${DF}>${E(T(pe.archetype))}</p>${T(pe.desc)?`<p class="b5-t">${E(T(pe.desc))}</p>`:""}</div>`:""}${L(pe.words).length?`<div class="b5-ch">${pe.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${src(pe)}`,
+  tone:()=>`${ckP(to)}${L(to.words).length?`<div class="b5-ch">${to.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${L(to.do).length||L(to.dont).length?`<div class="b5-yn">${L(to.do).length?`<div class="y"><b>Así sí</b><ul>${to.do.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}${L(to.dont).length?`<div class="n"><b>Así no</b><ul>${to.dont.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}</div>`:""}${src(to)}`,
+  audience:()=>`${ckP(B.audience)}<div class="b5-ch">${L(B.audience.items).map(w=>`<span>${E(w)}</span>`).join("")}</div>${src(B.audience)}`,
   diff:()=>`${ckP(df)}${T(df.line)?`<p class="b5-big" ${DF}>${E(T(df.line))}</p>`:""}${L(df.items).length?`<ol class="b5-ol">${df.items.map(x=>`<li>${E(x)}</li>`).join("")}</ol>`:""}${src(df)}`};
  /* las partes completas en tarjetas; lo que falta, junto en una sola tarjeta para no llenar la pantalla de cajas vacías */
  const grp=(keys,span)=>{const f=keys.filter(x=>has(B,x));return f.map((x,i)=>card(B,x,BODY[x],"",span(f.length,i)))};
