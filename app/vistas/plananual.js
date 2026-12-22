@@ -257,15 +257,15 @@ A.paSave=()=>{const c=cl(),P=curP(),r=readForm();if(!c||!P||!r||!canW())return;c
     if(r.key==="event"){r.o.place=!r.o.country||norm(r.o.country)==="guatemala"?"gt":"out";if(r.o.date&&!r.o.end)r.o.end=""}
     const arr=getArr(P,sp.arr);if(r.idx>=0)arr[r.idx]=Object.assign({},arr[r.idx],r.o);else arr.push(Object.assign({id:uid()},r.o))}
   save(c,P)};
-A.paDel=b=>{const c=cl(),P=curP();if(!c||!P||!canW())return;const sp=SPEC[b.dataset.k];if(!sp||!sp.arr)return;const arr=getArr(P,sp.arr),i=+b.dataset.i;if(!(i>=0&&i<arr.length))return;
-  if(!confirm("¿Quitar «"+(arr[i].name||arr[i].title||arr[i].label||arr[i].item||arr[i].kpi||"esto")+"» del plan?"))return;arr.splice(i,1);save(c,P,"Quitado del plan.")};
+A.paDel=async b=>{const c=cl(),P=curP();if(!c||!P||!canW())return;const sp=SPEC[b.dataset.k];if(!sp||!sp.arr)return;const arr=getArr(P,sp.arr),i=+b.dataset.i;if(!(i>=0&&i<arr.length))return;
+  {const _q="¿Quitar «"+(arr[i].name||arr[i].title||arr[i].label||arr[i].item||arr[i].kpi||"esto")+"» del plan?";if(!(window.blConfirm?await blConfirm(_q,{ok:"Quitar",danger:true}):confirm(_q)))return}arr.splice(i,1);save(c,P,"Quitado del plan.")};
 A.paAddSug=b=>{const c=cl(),P=curP();if(!c||!P||!canW())return;const s=(S._paSugView||[])[+b.dataset.i];if(!s)return;P.events=L(P.events);P.events.push(Object.assign({id:uid(),status:"por decidir"},s));save(c,P,"Evento agregado al plan.")};
 A.paStatus=b=>{const c=cl(),P=curP();if(!c||!P||!canW())return;const e=L(P.events)[+b.dataset.i];if(!e)return;e.status=b.dataset.v;save(c,P,"Listo: "+STAT[b.dataset.v][0].toLowerCase()+".")};
 A.paSaveDraft=()=>{const c=cl(),P=curP();if(!c||!P||!canW())return;save(c,P,"El plan quedó guardado. Ya puedes cambiar cada parte.")};
 A.paFlt=b=>{S.paFlt=b.dataset.v;render()};
 A.paFile=b=>{const f=S._paFiles&&S._paFiles[+b.dataset.i];if(!f)return;S.pvDr="file:"+b.dataset.i;S.paPrev=null;render();
   if(f.kind==="html"){fetch(f.url).then(r=>r.text()).then(t=>{S.paPrev={i:+b.dataset.i,html:t};render()}).catch(()=>{S.paPrev={i:+b.dataset.i,err:1};render()})}};
-A.paDelFile=b=>{const c=cl(),P=curP();if(!c||!P||!canW())return;const arr=getArr(P,"stand.files"),i=+b.dataset.i;if(!arr[i]||!confirm("¿Quitar «"+arr[i].name+"» de las maquetas?"))return;arr.splice(i,1);save(c,P,"Maqueta quitada.")};
+A.paDelFile=async b=>{const c=cl(),P=curP();if(!c||!P||!canW())return;const arr=getArr(P,"stand.files"),i=+b.dataset.i;if(!arr[i])return;{const _q="¿Quitar «"+arr[i].name+"» de las maquetas?";if(!(window.blConfirm?await blConfirm(_q,{ok:"Quitar",danger:true}):confirm(_q)))return}arr.splice(i,1);save(c,P,"Maqueta quitada.")};
 document.addEventListener("change",async e=>{const el=e.target;if(!el||el.id!=="pa-file"||!el.files||!el.files[0])return;const f=el.files[0];el.value="";const c=cl(),P=curP();if(!c||!P||!canW()||!S.assets)return;
   if(f.size>15*1024*1024){if(typeof toast==="function")toast("El archivo pesa más de 15 MB.");return}
   const kind=/\.html?$/i.test(f.name)||f.type==="text/html"?"html":/^image\//.test(f.type)?"img":/pdf/.test(f.type)||/\.pdf$/i.test(f.name)?"pdf":"file";

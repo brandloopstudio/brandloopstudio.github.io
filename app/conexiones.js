@@ -200,7 +200,7 @@ Object.assign(A,{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.cx&&(S.cx.pick||S.cx.off)){A.cxPickClose()}});
 
 /* ---------- estilos ---------- */
-function cssOnce(){if(document.getElementById("cx-css"))return;const s=document.createElement("style");s.id="cx-css";s.textContent=`
+function cssOnce(){if(document.getElementById("cxn-css"))return;const s=document.createElement("style");s.id="cxn-css";s.textContent=`
 .cx-adm{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--warn) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line));font-size:13.5px;line-height:1.5}.cx-adm .i{width:18px;height:18px;flex:none;margin-top:2px}
 .cx-webc{max-width:720px;min-height:0}.cx-webf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cx-webf input{flex:1 1 260px;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--inner);color:var(--fg);font:inherit}
 .cx-webc .cx-logo svg{color:var(--fg)}
