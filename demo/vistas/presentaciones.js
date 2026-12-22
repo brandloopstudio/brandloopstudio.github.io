@@ -206,9 +206,9 @@ function scenes(c,C,T){
    Formato básico para cualquier marca: fondo oscuro con la cuadrícula fina de una pantalla, un brillo del color de la marca,
    textos que suben y se enfocan al entrar. Usa las mismas láminas y los mismos textos; solo cambia cómo se ven.
    Lo que era claro pasa a oscuro con los colores de la marca, así el HTML, el PDF y el PowerPoint siguen iguales entre sí. */
-const SKINS=[["tech","Tecnológica"],["clasica","Clásica"]];
-function skinOf(c){let v=null;try{v=localStorage.getItem("bl-prx-skin-"+(c&&c.id||""))}catch(e){}return v==="clasica"?"clasica":"tech"}
-function techScenes(scs,T){const mu=T.mu,rule=mix(T.D,T.W,.86);
+const SKINS=[["cm","Innovadora"],["tech","Tecnológica"],["clasica","Clásica"]];
+function skinOf(c){let v=null;try{v=localStorage.getItem("bl-prx-skin-"+(c&&c.id||""))}catch(e){}return v==="clasica"||v==="tech"?v:"cm"}
+function techScenes(scs,T,noGrid){const mu=T.mu,rule=mix(T.D,T.W,.86);
   const map=(h,txt)=>{if(!h)return h;const H=String(h).toUpperCase();
     if(H===String(T.D).toUpperCase())return T.L;if(H===String(mu).toUpperCase())return T.muD;if(H===String(rule).toUpperCase())return T.lnD;
     if(H===String(T.W).toUpperCase())return T.cardD;
@@ -216,12 +216,47 @@ function techScenes(scs,T){const mu=T.mu,rule=mix(T.D,T.W,.86);
     if(txt)return l<60&&x!=="#16110D"?mix(T.L,T.D,.08):h; /* tinta oscura → texto claro; el texto sobre barras de color no se toca */
     if(l>200)return mix(T.D,T.L,.07+(255-l)/255*.5);   /* fondos y barras claras → tarjetas oscuras */
     return h};
-  const grid=[];for(let x=160;x<W;x+=160)grid.push(Ln(x,0,x,H,{c:mix(T.D,T.L,.07),lw:1}));for(let y=120;y<H;y+=120)grid.push(Ln(0,y,W,y,{c:mix(T.D,T.L,.07),lw:1}));
+  const grid=[];if(!noGrid)for(let x=160;x<W;x+=160)grid.push(Ln(x,0,x,H,{c:mix(T.D,T.L,.07),lw:1}));for(let y=120;y<H;y+=120)grid.push(Ln(0,y,W,y,{c:mix(T.D,T.L,.07),lw:1}));
   return scs.map(sc=>{const els=sc.els.map(el=>{const o=Object.assign({},el);
       if(!sc.dark){if(o.t==="text"){o.c=map(o.c,1)}else if(o.t==="line")o.c=map(o.c);else if(o.t==="rect"||o.t==="ell"){if(o.fill)o.fill=(hx(o.fill)===hx(T.D)&&o.h>6&&o.w>6)?mix(T.D,T.L,.12):map(o.fill);if(o.line)o.line=map(o.line)}else if(o.t==="img"&&o.src==="logo")o.src="logoDark"}
       return o});
     return Object.assign({},sc,{dark:1,tech:1,els:[...grid,...els]})})}
-function sceneList(c,C,T){const scs=scenes(c,C,T);return skinOf(c)==="tech"?techScenes(scs,T):scs}
+
+/* ---------- línea gráfica «Innovadora» (Lu, 22 dic: la base para todas las marcas) ----------
+   Escenario oscuro de cine con dos brillos suaves de la marca (uno arriba a la derecha, otro abajo a la izquierda, que se alternan
+   de lámina a lámina), una etiqueta corta con su línea antes de cada título, títulos grandes y apretados, cifras con línea de acento
+   arriba, la idea central en un recuadro de acento y un cierre centrado. Los textos entran subiendo uno tras otro.
+   Son las mismas láminas y los mismos textos: el HTML, el PDF y el PowerPoint salen iguales entre sí. */
+function accOn(T){const ok=h=>h&&lu(h)>=88;return ok(T.P)?T.P:ok(T.A)?T.A:mix(T.P,"#FFFFFF",.55)}
+function cmScenes(scs,T,c,C){const K=accOn(T),P=hx(T.P),rule2=hx(T.L),N=scs.length;
+  const kick=(txt,x,y,w,acc)=>[Ln(x,y+12,x+26,y+12,{c:K,lw:1.5}),Tx(null,txt,x+38,y,w,24,13,{c:K,acc:acc||T.L,b:1,ls:2.6,va:"m"})];
+  return techScenes(scs,T,1).map((sc,j)=>{const out=[];
+    sc.els.forEach(el=>{const o=Object.assign({},el);
+      if(o.t==="text"){if(hx(o.c)===P&&lu(P)<88)o.c=K;if(!o.acc||hx(o.acc)===P||hx(o.acc)===hx(T.A))o.acc=K;
+        if(!o.k&&o.x===72&&o.y===46&&o.s===15){const m=String(o.txt).replace(/\*/g,"").split(/\s{2,}/);out.push(...kick("*"+(m[0]||"")+"*   "+String(m[1]||"").toUpperCase(),72,46,760,T.L));return}
+        if(!o.k&&o.x===72&&o.y===676){o.txt=String(o.txt).replace(/\s{2,}/,"  ·  ").toUpperCase();o.s=12;o.ls=1.8;o.b=1;o.y=677}
+        if(o.k&&/\.h$/.test(o.k)&&o.x===72&&o.y===86&&o.s===40){o.s=44;o.ls=-1.6;o.lh=1.08}
+        if(o.f==="d"&&o.s>=50&&o.k!=="cover.h"&&o.k!=="close.h")o.ls=Math.min(o.ls||0,-2.4);
+        if(o.k==="cover.h"){o.s=84;o.ls=-3.6;o.lh=.98}
+        if(o.k==="cover.date"){o.x=116;o.txt=String(o.txt).toUpperCase();o.s=13;o.ls=2.2}
+        if(sc.id==="close"){if(o.k==="close.h"){Object.assign(o,{x:140,y:236,w:1000,h:220,s:76,ls:-3,lh:1.02,al:"c",va:"m"})}
+          else if(o.k==="close.sub"){Object.assign(o,{x:240,y:470,w:800,h:70,al:"c"})}
+          else if(o.k==="close.contact"){Object.assign(o,{x:140,y:612,w:1000,al:"c",s:17,ls:.4,c:K})}}
+        out.push(o);return}
+      if(o.t==="rect"){
+        if(o.x===72&&o.y===186&&o.w===56&&o.h===4){ if(sc.id==="cover")out.push(...kick(String(c&&c.name||"").toUpperCase()+(C&&C.year?"   *"+C.year+"*":""),72,180,700));
+          else if(sc.id==="close")out.push(Ln(612,206,668,206,{c:K,lw:2}));return}
+        if(sc.id==="strat"&&o.x===72&&o.y===226&&o.w===6)return;
+        if(sc.id==="strat"&&o.x===72&&o.y===226&&o.w===1136){Object.assign(o,{fill:mix(T.D,K,.13),line:mix(T.D,K,.42),lw:1,r:18});out.push(o);return}
+        if(sc.id!=="next"&&o.h===2&&o.w>=200&&o.fill&&hx(o.fill)===rule2){o.fill=K;o.op=.85}
+        if(o.fill&&hx(o.fill)===P&&lu(P)<88)o.fill=K;
+        out.push(o);return}
+      if(o.t==="line"&&sc.id==="cover"&&o.y1===606){out.push(o,Rr(72,631,30,2,{fill:K}));return}
+      if(o.t==="line"&&sc.id==="close"&&o.y1===590){Object.assign(o,{x1:440,x2:840});out.push(o);return}
+      if(o.t==="img"&&sc.id==="close"){Object.assign(o,{x:490,y:96,w:300,h:52,al:"c"})}
+      out.push(o)});
+    return Object.assign({},sc,{tech:0,cm:1,alt:j%2,els:out})})}
+function sceneList(c,C,T){const scs=scenes(c,C,T),sk=skinOf(c);return sk==="cm"?cmScenes(scs,T,c,C):sk==="tech"?techScenes(scs,T):scs}
 
 /* ---------- HTML de una lámina ---------- */
 const runs=(t,acc)=>{const parts=String(t).split(/\*([^*]+)\*/);return parts.map((p,i)=>i%2?`<span style="color:${acc}">${E(p)}</span>`:E(p)).join("")};
@@ -249,8 +284,11 @@ function slideHTML(sc,T,ctx){
   const lines=sc.els.filter(e=>e.t==="line");
   const svg=lines.length?`<svg class="prx-ln${ctx.anim?" prx-a":""}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${lines.map(l=>`<line x1="${l.x1.toFixed(1)}" y1="${l.y1.toFixed(1)}" x2="${l.x2.toFixed(1)}" y2="${l.y2.toFixed(1)}" stroke="${l.c}" stroke-width="${l.lw||1}"${l.dash?' stroke-dasharray="6 7"':""} stroke-linecap="round"/>`).join("")}</svg>`:"";
   let i=0;const body=sc.els.filter(e=>e.t!=="line").map(e=>elHTML(e,T,ctx,i++,sc.dark)).join("");
-  const bg=sc.tech?`background:radial-gradient(60% 80% at 100% 0%,${mix(T.D,T.P,.22)} 0%,transparent 70%),radial-gradient(50% 70% at 0% 100%,${mix(T.D,T.A,.1)} 0%,transparent 70%),${T.D}`:slideBg(T,sc.dark);
-  return `<section class="prx-slide${sc.dark?" dk":""}${sc.tech?" tech":""}" data-id="${sc.id}" style="${bg}">${svg}${body}</section>`;
+  const K=sc.cm?accOn(T):null,b2=sc.cm?mix(T.D,T.L,.035):null,g2=sc.cm?mix(T.A,T.D,.2):null;
+  const bg=sc.cm?(sc.alt?`background:radial-gradient(ellipse 62% 70% at 0% 0%,${rgba(g2,.2)} 0%,transparent 70%),radial-gradient(ellipse 70% 60% at 100% 100%,${rgba(K,.1)} 0%,transparent 70%),${T.D}`
+    :`background:radial-gradient(ellipse 70% 60% at 88% 0%,${rgba(K,.13)} 0%,transparent 70%),radial-gradient(ellipse 60% 70% at 0% 100%,${rgba(g2,.22)} 0%,transparent 70%),${b2}`)
+    :sc.tech?`background:radial-gradient(60% 80% at 100% 0%,${mix(T.D,T.P,.22)} 0%,transparent 70%),radial-gradient(50% 70% at 0% 100%,${mix(T.D,T.A,.1)} 0%,transparent 70%),${T.D}`:slideBg(T,sc.dark);
+  return `<section class="prx-slide${sc.dark?" dk":""}${sc.tech?" tech":""}${sc.cm?" cm":""}" data-id="${sc.id}" style="${bg}">${svg}${body}</section>`;
 }
 /* CSS de las láminas: el mismo en el visor, el HTML y el PDF */
 const DECK_CSS=`.prx-slide{position:relative;display:block;width:100%;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;isolation:isolate;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -276,6 +314,13 @@ const DECK_CSS=`.prx-slide{position:relative;display:block;width:100%;aspect-rat
 @keyframes prxLn{from{opacity:0}to{opacity:1}}
 .prx-slide.tech.play .prx-t.prx-a{animation:prxTech .9s cubic-bezier(.16,.84,.24,1) both;animation-delay:var(--d,0ms)}
 .prx-slide.tech.play .prx-ln line{animation:prxLn 1.6s ease-out both .1s}
+.prx-slide.cm.play{animation:prxFade .45s ease both}
+.prx-slide.cm.play .prx-a{animation:prxRise .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0ms)*2.2)}
+.prx-slide.cm.play .prx-gy{animation:prxGy .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0ms)*2.2 + 160ms)}
+.prx-slide.cm.play .prx-gx{animation:prxGx .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0ms)*2.2 + 160ms)}
+.prx-slide.cm.play .prx-ln line{animation:prxLn 1.4s ease-out both .2s}
+@keyframes prxRise{from{opacity:0;transform:translateY(1.6cqw)}to{opacity:1;transform:none}}
+@keyframes prxFade{from{opacity:.4}to{opacity:1}}
 @keyframes prxTech{from{opacity:0;transform:translateY(1.6cqw);filter:blur(.5cqw)}to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.prx-slide.play *{animation:none!important}}`;
 
@@ -411,7 +456,7 @@ viewDocs=function(c){
   return `<section class="greet"><div class="hello"><h1>Presentaciones</h1><p class="sub">Todo lo que ${esc(c.name)} presenta sale con su marca: subes el borrador o usas el plan que Brandloop arma solo, y lo bajas en HTML, PDF y PowerPoint.</p></div>
 </section>
    ${up}
-   <h2 class="prx-sec">Plan de marketing, armado solo</h2><p class="prx-secp">Formato básico con los datos de ${esc(c.name)}. Elige la línea gráfica: «Tecnológica» o «Clásica».</p>
+   <h2 class="prx-sec">Plan de marketing, armado solo</h2><p class="prx-secp">Formato básico con los datos de ${esc(c.name)}. Elige la línea gráfica: «Innovadora», «Tecnológica» o «Clásica».</p>
    <article class="panel prx-wrap" style="--bc:${T.P}">
     <div class="prx-head"><div><h2>${esc(C.title||"Presentación")} ${esc(C.year||"")}</h2><p>${P.saved?"Textos ya trabajados para "+esc(c.name)+".":"Armada sola con los datos de "+esc(c.name)+": números, competencia, recorrido del cliente y contacto."}</p></div>
      <div class="prx-tools"><div class="filters" role="group" aria-label="Línea gráfica">${SKINS.map(([v,l])=>`<button data-act="prxSkin" data-v="${v}" aria-pressed="${skinOf(c)===v}">${l}</button>`).join("")}</div>${S.canWrite?`<button class="btn sm${P.edit?" ink":""}" data-act="prxEdit" aria-pressed="${P.edit}">${P.edit?"Listo, ver diseño":"Editar textos"}</button>`:""}${ai?`<button class="btn sm" data-act="prxAI" ${busy?"disabled":""}>${ic("spark")} ${busy==="ai"?"Reescribiendo…":"Reescribir con IA"}</button>`:""}${P.saved&&S.canWrite&&c.id!=="brandloop"?`<button class="btn sm" data-act="prxReset">Volver a los datos de la marca</button>`:""}<button class="btn sm ink" data-act="prxShow">Presentar</button></div></div>

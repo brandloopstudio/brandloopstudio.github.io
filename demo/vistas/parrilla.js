@@ -25,9 +25,11 @@ const netsOf=p=>{const v=(p.variants||[]).map(x=>x&&x.network).filter(Boolean);c
 const icoNet=n=>{try{return typeof chIco==="function"?chIco(n):""}catch(e){return ""}};
 const copyFor=(p,n)=>{const v=(p.variants||[]).find(x=>x&&x.network===n&&x.copy)||(p.variants||[]).find(x=>x&&x.copy);return {copy:v?v.copy:(p.caption||""),tags:v?(v.hashtags||[]):(p.hashtags||[])}};
 function designOf(p){try{const c=client();return c&&typeof dzOf==="function"?dzOf(p,c):null}catch(e){return null}}
-function sizeOf(p){const D=designOf(p);if(D)return [D.w||1080,D.h||1350,(D.slides||[]).length||1];let wh=[1080,1350];try{wh=dims(p)}catch(e){}return [wh[0],wh[1],1]}
+function sizeOf(p){if(Array.isArray(p.uploads)&&p.uploads.length)return [1080,1350,p.uploads.length];const D=designOf(p);if(D)return [D.w||1080,D.h||1350,(D.slides||[]).length||1];let wh=[1080,1350];try{wh=dims(p)}catch(e){}return [wh[0],wh[1],1]}
 /* lámina de la pieza dentro de una caja de proporción fija */
 function art(p,i,ratio,cls){const [W,H]=sizeOf(p);const D=designOf(p);
+  const up=Array.isArray(p.uploads)?p.uploads.filter(u=>/^https:\/\//.test(String(u))):[];
+  if(up.length){const u=up[Math.min(i||0,up.length-1)];return `<div class="pl-box ${cls||""}" style="aspect-ratio:1/${ratio||1.25}">${/\.(mp4|mov|webm)(\?|$)/i.test(u)?`<video class="pl-cv" src="${E(u)}" muted playsinline preload="metadata"></video>`:`<img class="pl-cv pl-upimg" src="${E(u)}" alt="" loading="lazy">`}</div>`}
   const inner=D?`<div class="dz pl-dz" data-pid="${E(p.id)}" data-slide="${i||0}" style="--dw:${W};--dh:${H}"></div>`
     :p.video&&/^https:\/\//.test(p.video)?`<video class="pl-cv" src="${E(p.video)}" muted playsinline preload="metadata"></video>`
     :`<canvas class="pv pl-cv" data-pid="${E(p.id)}" data-slide="${i||0}"></canvas>`;
@@ -119,16 +121,21 @@ function stagePieces(){const mf=typeof curMF==="function"?curMF():S.month;
   const ps=(S.posts||[]).filter(p=>!p.campaign&&(mf==="all"||(mf==="none"?!p.date:String(p.date||"").slice(0,7)===mf)));
   const rank={pending:0,changes:1,draft:2,approved:3,published:4};
   return ps.sort((a,b)=>(rank[a.status]??5)-(rank[b.status]??5)||String(a.date||"9").localeCompare(String(b.date||"9")))}
-function stage(c){const all=stagePieces();if(!all.length)return "";const show=all.slice(0,10);setList(all.map(p=>({k:"p:"+p.id,p})));
+/* Lu (22 dic): giran TODAS las piezas del mes, también las publicaciones reales que trajo la red; de cada carrusel solo la portada */
+function orgCard(g){const t=String(g.text||"Publicación").replace(/\s+/g," ");return `<button type="button" class="pl-oc st-pub" data-act="plOpen" data-k="${E(g.k)}" aria-label="Abrir publicación del ${E(fLong(g.d))}"><span class="pl-box pl-orgc" style="${typeof chVar==="function"?chVar(g.nets[0]):""}"><span class="pl-orgi">${icoNet(g.nets[0])}</span><span class="pl-orgt">${E(t.slice(0,90))}${t.length>90?"…":""}</span><span class="pl-orgd">${E(fLong(g.d))}</span></span><span class="pl-ocn">${g.nets.slice(0,3).map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</i>`).join("")}</span></button>`}
+function stage(c){const all=stagePieces();const mf0=typeof curMF==="function"?curMF():S.month;const om=/^\d{4}-\d{2}$/.test(mf0)?mf0:S.month;
+  let org=[];try{org=orgGroups(om,"all").sort((a,b)=>String(b.d).localeCompare(String(a.d)))}catch(e){org=[]}
+  if(!all.length&&!org.length)return "";const MAX=16;const show=all.slice(0,MAX),showO=org.slice(0,Math.max(0,MAX-show.length));
+  setList([...all.map(p=>({k:"p:"+p.id,p})),...org.map(g=>({k:g.k,g}))]);
   const cnt=s=>all.filter(p=>p.status===s).length;const pend=cnt("pending")+cnt("changes");const mf=typeof curMF==="function"?curMF():S.month;
   const mes=/^\d{4}-\d{2}$/.test(mf)?MES[+mf.slice(5)-1]:"todos los meses";
   return `<section class="pl-stage" aria-label="Piezas de ${E(mes)}">
-   <div class="pl-sl"><span class="pl-seb">Parrilla de ${E(mes)}</span><h2>${pend?`${pend} ${pend===1?"pieza espera":"piezas esperan"} tu visto bueno`:"Todo está al día"}</h2>
-    <ul class="pl-sk"><li><b>${all.length}</b><span>piezas</span></li><li><b>${cnt("approved")}</b><span>aprobadas</span></li><li><b>${cnt("published")}</b><span>publicadas</span></li><li><b>${cnt("draft")}</b><span>borradores</span></li></ul>
-    ${pend?`<button type="button" class="pl-go" data-act="plOpen" data-k="p:${E(all[0].id)}">Revisar ${pend} ${pend===1?"pieza":"piezas"} ${I.r}</button>`:""}
+   <div class="pl-sl"><span class="pl-seb">Parrilla de ${E(mes)}</span><h2>${pend?`${pend} ${pend===1?"pieza espera":"piezas esperan"} tu visto bueno`:all.length?"Todo está al día":`${org.length} ${org.length===1?"publicación":"publicaciones"} de ${E(mes)}`}</h2>
+    <ul class="pl-sk"><li><b>${all.length}</b><span>piezas</span></li><li><b>${cnt("approved")}</b><span>aprobadas</span></li><li><b>${cnt("published")}</b><span>publicadas</span></li><li><b>${cnt("draft")}</b><span>borradores</span></li>${org.length?`<li><b>${org.length}</b><span>ya en redes</span></li>`:""}</ul>
+    ${pend&&all[0]?`<button type="button" class="pl-go" data-act="plOpen" data-k="p:${E(all[0].id)}">Revisar ${pend} ${pend===1?"pieza":"piezas"} ${I.r}</button>`:""}
     <span class="pl-hint">Arrastra para girar · toca una pieza para abrirla</span></div>
-   <div class="pl-orbit" id="pl-orbit"><span class="pl-ring"></span><span class="pl-light"></span>
-    ${show.map((p,j)=>`<button type="button" class="pl-oc st-${E(p.status||"draft")}" data-act="plOpen" data-k="p:${E(p.id)}" aria-label="Abrir ${E(p.title||"pieza")}">${art(p,0,1.25,"oc")}<span class="pl-ocn">${netsOf(p).slice(0,3).map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</i>`).join("")}</span></button>`).join("")}</div></section>`}
+   <div class="pl-orbit" id="pl-orbit"><span class="pl-floor"></span>
+    ${show.map((p,j)=>`<button type="button" class="pl-oc st-${E(p.status||"draft")}" data-act="plOpen" data-k="p:${E(p.id)}" aria-label="Abrir ${E(p.title||"pieza")}">${art(p,0,1.25,"oc")}<span class="pl-ocn">${netsOf(p).slice(0,3).map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</i>`).join("")}</span></button>`).join("")}${showO.map(orgCard).join("")}</div></section>`}
 function placeOrbit(){const el=document.getElementById("pl-orbit");if(!el){orb.run=false;return false}const cs=[...el.querySelectorAll(".pl-oc")],n=cs.length;if(!n)return true;
   const rx=el.clientWidth*.42,ry=Math.min(84,rx*.3);
   cs.forEach((c,j)=>{const a=orb.t+j*2*Math.PI/n,z=Math.cos(a),f=(z+1)/2,x=Math.sin(a)*rx,y=z*ry,s=.55+.45*f,rot=(-Math.sin(a)*26).toFixed(1);
@@ -163,11 +170,40 @@ window.viewPosts=viewPosts=function(c){const html=_viewPosts(c);if(S.postView===
     if(st){const sl=LIST.slice();st=stage(c);const seen=new Set(LIST.map(x=>x.k));setList([...LIST,...calL.filter(x=>!seen.has(x.k))])}else setList(calL);
     const cut=html.indexOf("</section>");const head=cut<0?"":html.slice(0,cut+10),rest=cut<0?html:html.slice(cut+10);
     const n=(S.posts||[]).length;
-    return head+st+(cal?`<div class="pl-incal">${cal}</div>`:"")+`<details class="pl-all"${S.plAll?" open":""}><summary data-act="plAll"><b>Todas las piezas en lista</b><span>${n} ${n===1?"pieza":"piezas"} · para editar, aprobar, pedir cambios o crear una nueva</span></summary><div class="pl-allb">${rest}</div></details>`+viewer()}catch(e){console.warn("parrilla",e);return html}};
+    return head+upPanel()+st+(cal?`<div class="pl-incal">${cal}</div>`:"")+`<details class="pl-all"${S.plAll?" open":""}><summary data-act="plAll"><b>Todas las piezas en lista</b><span>${n} ${n===1?"pieza":"piezas"} · para editar, aprobar, pedir cambios o crear una nueva</span></summary><div class="pl-allb">${rest}</div></details>`+viewer()}catch(e){console.warn("parrilla",e);return html}};
+
+/* ============ subir posts a mano (Lu, 22 dic): solo la administradora; se ordenan solos por fecha ============ */
+const UPNETS=["Instagram","Facebook","LinkedIn","TikTok"];
+function upPanel(){if(!(typeof ofAdm==="function"&&ofAdm()))return "";const o=S.plUp;
+  const bar=`<div class="pl-upbar"><span>¿Un post no llegó solo? Súbelo aquí y se acomoda por su fecha en la parrilla y el calendario.</span><button type="button" class="pl-upbtn" data-act="plUp" aria-expanded="${!!o}">${o?"Cerrar":"Subir post a mano"}</button></div>`;
+  if(!o)return bar;const busy=S.busyX==="plup";const t=new Date();const d0=S.drafts["pu-date"]||`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+  return bar+`<section class="pl-up" aria-label="Subir post a mano"><div class="pl-upg">
+   <label class="pl-upf"><span>Imágenes o video del post</span><input type="file" id="pu-files" accept="image/*,video/mp4,video/quicktime,video/webm" multiple><small>Si es carrusel, elige las láminas en orden. La primera es la portada.</small></label>
+   <div class="pl-upc"><span class="pl-upl">Redes</span><div class="pl-upn">${UPNETS.map(n=>`<label><input type="checkbox" id="pu-n-${n}" ${n==="Instagram"?"checked":""}> ${E(n)}</label>`).join("")}</div>
+    <div class="pl-up2"><label><span class="pl-upl">Fecha</span><input type="date" id="pu-date" data-draft="pu-date" value="${E(d0)}"></label><label><span class="pl-upl">Hora</span><input type="time" id="pu-time" data-draft="pu-time" value="${E(S.drafts["pu-time"]||"")}"></label>
+    <label><span class="pl-upl">Estado</span><select id="pu-st" data-draft="pu-st">${[["published","Ya publicado"],["approved","Aprobado, por publicar"],["pending","Por aprobar"]].map(x=>`<option value="${x[0]}" ${(S.drafts["pu-st"]||"published")===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select></label></div>
+    <label><span class="pl-upl">Copy</span><textarea id="pu-cap" data-draft="pu-cap" rows="4" placeholder="El texto del post, con sus hashtags">${E(S.drafts["pu-cap"]||"")}</textarea></label>
+    <label><span class="pl-upl">Enlace al post (si ya está publicado)</span><input type="url" id="pu-url" data-draft="pu-url" placeholder="https://www.instagram.com/p/…" value="${E(S.drafts["pu-url"]||"")}"></label>
+    <button type="button" class="pl-go" data-act="plUpSave" ${busy?"disabled":""}>${busy?"Subiendo…":"Guardar post"}</button></div></div></section>`}
+async function plUpSave(){if(!(typeof ofAdm==="function"&&ofAdm()))return;const inp=document.getElementById("pu-files");const files=[...((inp&&inp.files)||[])];
+  const g=id=>{const el=document.getElementById(id);return el?String(el.value||"").trim():""};const nets=UPNETS.filter(n=>{const el=document.getElementById("pu-n-"+n);return el&&el.checked});
+  if(!files.length){toast("Elige al menos una imagen o un video.");return}if(!nets.length){toast("Elige al menos una red.");return}
+  if(files.some(f=>f.size>40e6)){toast("Un archivo pesa más de 40 MB.");return}if(!S.assets){toast("Necesitas permiso de Editor para subir archivos.");return}
+  const date=g("pu-date"),time=g("pu-time"),cap=g("pu-cap"),st=g("pu-st")||"published",url=g("pu-url");
+  S.busyX="plup";render();try{const urls=[];for(const f of files){const r=await S.assets.upload(f);urls.push(r.url)}
+    const tags=(cap.match(/#[\p{L}\p{N}_]+/gu)||[]).slice(0,30);const title=(cap.replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\s+/g," ").trim().slice(0,70))||"Post subido a mano";
+    const vid=urls.length===1&&/\.(mp4|mov|webm)(\?|$)/i.test(urls[0]);
+    const doc={title,channel:nets[0],format:vid?"Reel / video":urls.length>1?"Carrusel":"Post",caption:cap,hashtags:tags,visual:"",date,time,status:st,comment:"",source:"subido-a-mano",uploads:urls,
+      variants:nets.map(n=>({network:n,copy:cap,hashtags:tags})),createdAt:Date.now(),createdBy:typeof myId==="function"?myId():""};
+    if(vid)doc.video=urls[0];if(/^https:\/\//.test(url))doc.url=url;if(st==="published")doc.publishedAt=Date.now();
+    const ok=await write(()=>col("posts").add(doc),"Post guardado. Ya está en la parrilla por su fecha.");
+    if(ok){["pu-cap","pu-url","pu-time"].forEach(k=>delete S.drafts[k]);S.plUp=false}}catch(e){toast("No se pudo subir el post.")}finally{S.busyX=null;render()}}
 
 /* ============ acciones ============ */
 function mountLater(){setTimeout(()=>{try{mountDesigns();drawPreviews()}catch(e){}},20)}
 Object.assign(A,{
+  plUp:()=>{S.plUp=!S.plUp;render()},
+  plUpSave:()=>plUpSave(),
   plOpen:b=>{const k=b.dataset.k;const it=itemOf(k);if(!it)return;S.plV={k,slide:0,net:null,from:S.view};render();mountLater();setTimeout(()=>document.querySelector(".pl-x")?.focus({preventScroll:true}),40)},
   plClose:()=>{S.plV=null;render()},
   plAll:(b,e)=>{if(e&&e.preventDefault)e.preventDefault();S.plAll=!S.plAll;render()},
@@ -222,7 +258,7 @@ if(!document.getElementById("pl-css")){const st=document.createElement("style");
 .pl-sl{position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;align-self:center}
 .pl-seb{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#ffb27a}
 .pl-sl h2{margin:0;font-size:30px;line-height:1.08;letter-spacing:-.02em;color:#fff}
-.pl-sk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pl-sk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}
 .pl-sk li{padding:10px 10px 9px;border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .pl-sk b{display:block;font-size:22px;font-variant-numeric:tabular-nums;color:#fff}.pl-sk span{font-size:11.5px;color:#a99d93}
 .pl-go{all:unset;cursor:pointer;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:#ff7a1a;color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 30px -8px rgba(255,122,26,.7)}
@@ -239,6 +275,24 @@ if(!document.getElementById("pl-css")){const st=document.createElement("style");
 .pl-oc.st-pending::after,.pl-oc.st-changes::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 3px #16110e,0 0 12px #f59e0b}
 .pl-ocn{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);display:flex;gap:3px}
 .pl-ocn i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:#fff;color:var(--chc,#333);box-shadow:0 2px 6px rgba(0,0,0,.35)}.pl-ocn svg{width:11px;height:11px}
+.pl-ring,.pl-light{display:none}
+.pl-upimg{width:100%;height:100%;object-fit:cover;display:block}
+.pl-upbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;border:1px dashed var(--line);margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+.pl-upbtn{all:unset;cursor:pointer;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:999px;background:var(--fg);color:var(--panel)}
+.pl-up{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin:0 0 16px}
+.pl-upg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
+.pl-upf{display:flex;flex-direction:column;gap:8px;justify-content:center;align-items:flex-start;padding:22px;border-radius:16px;border:2px dashed color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 5%,transparent);font-weight:600}
+.pl-upf small{font-weight:400;color:var(--muted);font-size:12.5px}
+.pl-upc{display:flex;flex-direction:column;gap:12px}.pl-upc label{display:flex;flex-direction:column;gap:5px}.pl-upl{font-size:12.5px;color:var(--muted);font-weight:600}
+.pl-upn{display:flex;gap:14px;flex-wrap:wrap}.pl-upn label{flex-direction:row;align-items:center;gap:6px;font-size:14px}
+.pl-up2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pl-up input[type=date],.pl-up input[type=time],.pl-up input[type=url],.pl-up select,.pl-up textarea{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--inner,transparent);color:var(--fg);font:inherit}
+@media (max-width:860px){.pl-upg,.pl-up2{grid-template-columns:1fr}}
+.pl-floor{position:absolute;left:6%;right:6%;bottom:6%;height:90px;background:radial-gradient(50% 100% at 50% 100%,rgba(255,122,26,.16),transparent 75%);pointer-events:none}
+.pl-orgc{aspect-ratio:4/5;display:flex;flex-direction:column;gap:8px;padding:12px;background:linear-gradient(160deg,#241a14,#120d0a);color:#f6efe8;text-align:left;overflow:hidden}
+.pl-orgi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#fff;color:var(--chc,#333)}.pl-orgi svg{width:14px;height:14px}
+.pl-orgt{font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.pl-orgd{margin-top:auto;font-size:10.5px;color:#a99d93}
 @media (max-width:860px){.pl-stage{grid-template-columns:1fr;padding:20px}.pl-orbit{height:300px}.pl-oc{width:98px}}
 /* carga */
 .pl-ld{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:radial-gradient(600px 400px at 50% 45%,rgba(255,122,26,.22),transparent 70%),rgba(8,6,5,.94);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
