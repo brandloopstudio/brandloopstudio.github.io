@@ -41,6 +41,14 @@ async function marcaEnPausa(cid: string): Promise<boolean> {
   const { data } = await db.from("docs").select("data").eq("path", `pauses/${cid}`).maybeSingle();
   return (data?.data as any)?.paused === true;
 }
+// Lu (22 dic): marcas «Demo» (modos/<cid> {demo:true}, lo pone la directora en Usuarios y accesos):
+// nada corre solo para ellas; solo cuando la directora lo pide desde la app.
+async function marcasDemo(): Promise<Set<string>> {
+  try {
+    const { data } = await db.from("docs").select("path,data").like("path", "modos/%");
+    return new Set((data || []).filter((r: any) => r?.data?.demo === true).map((r: any) => String(r.path).slice(6)));
+  } catch (_) { return new Set<string>(); }
+}
 async function marcasEnPausa(): Promise<Set<string>> {
   const { data } = await db.from("docs").select("path,data").like("path", "pauses/%");
   return new Set((data || []).filter((r: any) => r?.data?.paused === true).map((r: any) => String(r.path).slice(7)));
@@ -173,7 +181,7 @@ function readsText(a, tasks) {
 }
 // ---- IA Search: medición real en cada IA con clave (Claude siempre; Gemini, ChatGPT y Perplexity si hay clave) ----
 const GEMINI = (Deno.env.get("GEMINI_API_KEY") || "").trim(), OPENAI = (Deno.env.get("OPENAI_API_KEY") || "").trim(), PPLX = (Deno.env.get("PERPLEXITY_API_KEY") || "").trim();
-const GEMINI_MODEL = Deno.env.get("BL_GEMINI_MODEL") || "gemini-2.5-flash", OPENAI_MODEL = Deno.env.get("BL_OPENAI_MODEL") || "gpt-5", PPLX_MODEL = Deno.env.get("BL_PPLX_MODEL") || "sonar";
+const GEMINI_MODEL = Deno.env.get("BL_GEMINI_MODEL") || "gemini-2.5-flash", OPENAI_MODEL = (() => { const v = String(Deno.env.get("BL_OPENAI_MODEL") || "").trim(); return !v || /^gpt-5-mini|^gpt-4o-mini/i.test(v) ? "gpt-5" : v; })(), PPLX_MODEL = Deno.env.get("BL_PPLX_MODEL") || "sonar";
 const T = (ms) => AbortSignal.timeout(ms);
 async function quick(prompt, search, maxTok) {
   const body = JSON.stringify({ model: MODEL, max_tokens: maxTok || 3000, output_config: { effort: "low" }, ...(search ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2 }] } : {}), messages: [{ role: "user", content: prompt }] });
@@ -339,6 +347,7 @@ async function night(only, force, onlyCid) {
   // marcas en pausa: fuera de la cola, del audio y de las rutinas (sus encargos quedan como están hasta reanudarla)
   const enPausa = await marcasEnPausa(); // una sola lectura por vuelta
   for (let i = cids.length - 1; i >= 0; i--) if (enPausa.has(cids[i])) cids.splice(i, 1);
+  if (!onlyCid) { const demo = await marcasDemo(); for (let i = cids.length - 1; i >= 0; i--) if (demo.has(cids[i])) cids.splice(i, 1); } // marcas demo: el reloj no las corre
   const teamOf = (off) => roster.filter((a) => !(off || []).includes(a.id)).map((a) => `${a.name} (${a.role})`).join(", ");
   const now = Date.now();
   if (only) {
