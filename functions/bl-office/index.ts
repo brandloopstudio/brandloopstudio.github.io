@@ -202,11 +202,13 @@ const ENGINES = {
     const d = await r.json(); if (!r.ok) throw new Error(d?.error?.message || "OpenAI " + r.status);
     await logUse("chatgpt", OPENAI_MODEL, d?.usage?.input_tokens, d?.usage?.output_tokens);
     return d.output_text || (d.output || []).flatMap((o) => o.content || []).map((c) => c.text || "").join("\n").trim(); } },
+  // Perplexity cambió su API: /chat/completions con «sonar» ya no responde; ahora es la Agent API (/v1/agent)
   perplexity: { name: "Perplexity", on: () => !!PPLX, ask: async (q) => {
-    const r = await fetch("https://api.perplexity.ai/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${PPLX}` }, body: JSON.stringify({ model: PPLX_MODEL, messages: [{ role: "user", content: q }] }), signal: T(60000) });
-    const d = await r.json(); if (!r.ok) throw new Error(d?.error?.message || "Perplexity " + r.status);
-    await logUse("perplexity", PPLX_MODEL, d?.usage?.prompt_tokens, d?.usage?.completion_tokens);
-    return d.choices?.[0]?.message?.content || ""; } },
+    const r = await fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${PPLX}` }, body: JSON.stringify({ effort: Deno.env.get("PERPLEXITY_EFFORT") || "low", input: q, tools: [{ type: "web_search" }] }), signal: T(90000) });
+    const d = await r.json(); if (!r.ok) throw new Error(d?.error?.message || d?.detail || "Perplexity " + r.status);
+    await logUse("perplexity", "agent", d?.usage?.input_tokens ?? d?.usage?.prompt_tokens, d?.usage?.output_tokens ?? d?.usage?.completion_tokens);
+    let t = typeof d.output_text === "string" ? d.output_text : ""; if (!t) for (const o of d.output || []) if (o?.type === "message") for (const c of o.content || []) if (c?.text) t += c.text;
+    return t.replace(/<think>[\s\S]*?<\/think>/g, "").trim(); } },
 };
 const esc_re = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function brandTerms(X) {

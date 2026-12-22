@@ -466,9 +466,12 @@ function iaModel(c){const pais=geoCtry(c),main=pais&&normC(pais)===normC(geoMain
   const put=(e,q,rank,pos,snip)=>{(M.eng[e]=M.eng[e]||{})[q]={rank:(rank||[]).slice(0,6),pos:pos||0,snip:snip||""};if(!M.prompts.includes(q))M.prompts.push(q)};
   const off=k=>d&&d.engines&&(d.engines[k]||{}).off;
   if(d&&Array.isArray(d.rows)&&d.rows.some(r=>Object.values(r.r||{}).some(v=>v&&Array.isArray(v.rank)))){
-    d.rows.forEach(r=>Object.entries(r.r||{}).forEach(([k,v])=>{if(v&&!off(k))put(engKey(k),r.q,v.rank,v.pos||(v.m?matches(v.rank,c.name)||-1:0),v.snip)}))}
-  else{const last=latestByEngine(geoRuns(c));Object.keys(last).forEach(en=>{const e=engKey(en);(last[en].results||[]).forEach(x=>put(e,x.prompt,x.ranking,x.brandPos||matches(x.ranking,c.name)))});
-    if(d&&d.rows)d.rows.forEach(r=>Object.entries(r.r||{}).forEach(([k,v])=>{const e=engKey(k);if(v&&!(M.eng[e]&&M.eng[e][r.q])&&!off(k))put(e,r.q,v.m?[c.name]:[],v.m?-1:0,v.snip)}))}
+    d.rows.forEach(r=>Object.entries(r.r||{}).forEach(([k,v])=>{if(v&&!v.err&&!off(k))put(engKey(k),r.q,v.rank,v.pos||(v.m?matches(v.rank,c.name)||-1:0),v.snip)}))}
+  else{const last=latestByEngine(geoRuns(c));const geoE=new Set();Object.keys(last).forEach(en=>{const e=engKey(en);(last[en].results||[]).filter(x=>!x.error).forEach(x=>{geoE.add(e);put(e,x.prompt,x.ranking,x.brandPos||matches(x.ranking,c.name))})});
+    geoE.forEach(e=>{M.eng[e+"__geo"]=1});
+    /* La medición rápida de la oficina (iasearch) solo se usa para una IA que no tenga medición completa; nunca sus errores */
+    if(d&&d.rows)d.rows.forEach(r=>Object.entries(r.r||{}).forEach(([k,v])=>{const e=engKey(k);if(v&&!v.err&&!M.eng[e+"__geo"]&&!(M.eng[e]&&M.eng[e][r.q])&&!off(k))put(e,r.q,v.m?[c.name]:(v.comp||[]),v.m?-1:0,v.snip)}))}
+  Object.keys(M.eng).filter(k=>/__geo$/.test(k)).forEach(k=>delete M.eng[k]);
   M.keys=EKEYS.filter(e=>M.eng[e]).concat(Object.keys(M.eng).filter(e=>!EKEYS.includes(e)));
   M.brands=brands.map(n=>{const by={};let hits=0,tot=0;M.keys.forEach(e=>{let h=0,t=0,best=0;const ps=[];M.prompts.forEach(q=>{const x=M.eng[e][q];if(!x)return;t++;const p=n===c.name?x.pos:matches(x.rank,n);if(p){h++;if(p>0){ps.push(p);if(!best||p<best)best=p}}});
     by[e]={h,t,best,avg:ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:0};hits+=h;tot+=t});return {n,me:n===c.name,by,hits,tot}}).sort((a,b)=>b.hits-a.hits||(a.me?-1:b.me?1:0));
@@ -496,14 +499,15 @@ viewGeo=function(c){
    <article class="panel"><div class="ph"><div class="t"><h2>Búsquedas a medir en ${esc(geoCtry(c))}</h2><span class="s">Las preguntas que haría tu cliente ideal. Una por línea.</span></div>${S.canWrite?`<button class="btn sm" data-act="geoManual">${S.geoManual?"Cerrar":"Registrar otra IA a mano"}</button>`:""}</div>
     ${S.geoManual?geoManualForm(c,prompts):""}
     ${S.canWrite?`<form data-form="geoPrompts" style="display:flex;flex-direction:column;gap:10px"><textarea id="geo-prompts" data-draft="geo-prompts-${esc(c.id)}-${esc(geoCtry(c))}" style="min-height:140px">${esc(prompts.join("\n"))}</textarea><div class="mk-row"><button class="btn ink sm">Guardar búsquedas</button><button type="button" class="btn sm" data-act="ask" data-q="${esc("Con base en mi visibilidad en IA y mi competencia, dame un plan de 5 acciones para que "+c.name+" aparezca más en respuestas de ChatGPT, Gemini, Claude y Perplexity.")}">Plan para subir en IA con Loop</button></div></form>`:`<div class="inner">${prompts.map(esc).join("<br>")}</div>`}</article></div></details>`;
-  if(!M.keys.length||!M.prompts.length)return head+emptyBox("Todavía no hay mediciones en "+geoCtry(c),"Pulsa «Medir en las IA ahora» y aquí verás qué IA te recomienda y en qué lugar, frente a tu competencia.")+setup;
+  if(!M.keys.length||!M.prompts.length)return head+(gr.running?"":iaPending(c,prompts))+setup;
   const eng=M.keys.map(e=>({e,...(me.by[e]||{h:0,t:0,best:0})})),rate=x=>x.t?x.h/x.t:0,best=eng.slice().sort((a,b)=>rate(b)-rate(a))[0],worst=eng.slice().sort((a,b)=>rate(a)-rate(b))[0];
+  const wait=EKEYS.filter(e=>!M.keys.includes(e));
   const rival=M.brands.find(b=>!b.me),EN=e=>(ENG[e]||{n:e}).n;
   const hl=`${EN(best.e)} te recomienda en ${best.h} de ${best.t} búsquedas${worst.e!==best.e?`; ${EN(worst.e)} ${worst.h?"solo en "+worst.h:"todavía no te nombra"}`:""}.${rival&&rival.hits>me.hits?` ${short(rival.n)} aparece en ${rival.hits} de ${rival.tot} respuestas.`:""}`;
   const qi=Math.max(0,Math.min(M.prompts.length-1,+S.mkIaQ||0)),q=M.prompts[qi];
   const cards=`<section class="mk-eng">${eng.map(x=>{const p=rate(x),pv=M.prev[x.e],d=pv!=null?x.h-pv:null;return `<div class="mk-ec mk-fade"><div class="hd">${engLogo(x.e,46)}${ring(p,p>=.6?"var(--ok)":p>=.3?"var(--warn)":"var(--bad)")}</div>
     <div class="big">${x.h?`Te nombra en ${x.h} de ${x.t} búsquedas`:"Todavía no te nombra"}<em>${x.best?`Mejor lugar: #${x.best}`:"Ninguna respuesta te menciona"}${d?` · <span class="${d>0?"mk-up":"mk-dn"}">${d>0?"▲ +":"▼ "}${d}</span> desde la medición anterior`:""}</em></div>
-    <div class="mk-pdots" aria-label="Tu lugar en cada búsqueda">${M.prompts.map(qq=>{const z=(M.eng[x.e]||{})[qq];const ps=z?z.pos:0;return `<span class="${ps<0?"p3":posCls(ps)}" ${tip(`<b>${esc(qq)}</b>${ps>0?"Lugar #"+ps:ps<0?"Te menciona":"No apareces"}`)}>${ps>0?"#"+ps:ps<0?"✓":"–"}</span>`}).join("")}</div></div>`}).join("")}</section>`;
+    <div class="mk-pdots" aria-label="Tu lugar en cada búsqueda">${M.prompts.map(qq=>{const z=(M.eng[x.e]||{})[qq];const ps=z?z.pos:0;return `<span class="${ps<0?"p3":posCls(ps)}" ${tip(`<b>${esc(qq)}</b>${ps>0?"Lugar #"+ps:ps<0?"Te menciona":"No apareces"}`)}>${ps>0?"#"+ps:ps<0?"✓":"–"}</span>`}).join("")}</div></div>`}).join("")}${wait.map(e=>`<div class="mk-ec mk-fade ia-wait"><div class="hd">${engLogo(e,46)}<span class="ia-mini" aria-hidden="true"><i></i></span></div><div class="big">${esc((ENG[e]||{n:e}).n)} se está midiendo<em>Sus respuestas aparecen aquí en cuanto termine</em></div></div>`).join("")}</section>`;
   const matrix=`<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${M.keys.map(e=>`<th>${engLogo(e,32)}</th>`).join("")}</tr></thead><tbody>${M.brands.map((b,i)=>`<tr class="${b.me?"mk-me":""}"><td><span class="nm">${brandAv(c,b.n,28,b.me)}${esc(cut(short(b.n),22))}${b.me?"<em>Tú</em>":""}</span></td>${M.keys.map(e=>{const z=b.by[e]||{};return `<td>${z.h?`<span class="mk-pos ${z.avg?posCls(z.avg):"p3"}" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>Aparece en ${z.h} de ${z.t} búsquedas${z.avg?" · lugar promedio "+(Math.round(z.avg*10)/10).toLocaleString("es"):""}${z.best?" · mejor lugar #"+z.best:""}`)}>${z.avg?"#"+Math.round(z.avg):"✓"}<small>${z.h} de ${z.t}</small></span>`:`<span class="mk-pos p0" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>No aparece`)}>—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const pod=`<div class="mk-g2" style="grid-template-columns:minmax(240px,.75fr) minmax(0,2fr)"><div class="mk-qs" role="group" aria-label="Búsquedas">${M.prompts.map((qq,i)=>`<button class="mk-q" ${sel("mkIaQ",i)} aria-pressed="${i===qi}"><span>${esc(qq)}</span><span class="mk-dts" aria-label="IA que te nombran">${M.keys.map(e=>`<i class="${(M.eng[e]||{})[qq]&&M.eng[e][qq].pos?"y":""}"></i>`).join("")}</span></button>`).join("")}</div>
    <div class="mk-pod mk-fade">${M.keys.map(e=>{const z=(M.eng[e]||{})[q];return `<div class="mk-pc"><div class="hd">${engLogo(e,32)}<span>${z&&z.pos>0?`Estás en el lugar #${z.pos}`:z&&z.pos<0?"Te menciona":"No apareces"}</span></div>${z&&z.rank.length?`<ol>${z.rank.slice(0,5).map((n,i)=>`<li class="${norm(n)===norm(c.name)?"mk-me":""}" ${z.snip?tip(`<b>${EN(e)} respondió</b>${esc(z.snip)}`):""}><span>${i+1}</span>${esc(cut(short(n),22))}</li>`).join("")}</ol>${z.pos?"":`<div class="no">${esc(c.name)} no aparece</div>`}`:`<div class="no">Sin respuesta medida</div>`}</div>`}).join("")}</div></div>`;
@@ -588,16 +592,17 @@ viewEscucha=function(c){const h=_oEsc2(c);if(escGate(c,"Social listening","liste
   const i=h.indexOf("</section>");return i<0?hero+h:h.slice(0,i+10)+hero+h.slice(i+10)};
 
 /* ---------- Visibilidad en IA ---------- */
-function iaHero(c,M){const me=M.brands.find(b=>b.me)||{hits:0,tot:0,by:{}};const E=(S.iaS&&S.iaS.engines)||{},EN=e=>(ENG[e]||{n:e}).n;
-  const keys=[...new Set([...M.keys,...Object.keys(E).map(engKey)])].filter(e=>ENG[e]);
-  const rows=keys.map(e=>{const z=me.by[e]||{h:0,t:0},raw=Object.entries(E).find(([k])=>engKey(k)===e),st=raw?raw[1]:null,off=!!(st&&!st.asked&&st.failed);
-    return {av:engLogo(e,26),n:EN(e),v:z.h,max:z.t||1,off,col:"var(--hue)",lbl:off?"No respondió":`${z.h} de ${z.t||st&&st.asked||0}`,tip:off?`<b>${EN(e)}</b>No se le pudo preguntar en la última medición`:`<b>${EN(e)}</b>Te nombra en ${z.h} de ${z.t} búsquedas${z.best?" · mejor lugar #"+z.best:""}`}});
-  const offs=rows.filter(r=>r.off).map(r=>r.n),riv=M.brands.filter(b=>!b.me&&b.hits).slice(0,6),lead=riv[0];
+/* Lu (22 dic): siempre salen las 4 IA; si a una le falta medición se ve «Midiendo», y el motivo solo lo ve la directora */
+function iaHero(c,M){const me=M.brands.find(b=>b.me)||{hits:0,tot:0,by:{}};const EN=e=>(ENG[e]||{n:e}).n,adm=typeof ofAdm==="function"&&ofAdm();
+  const keys=[...new Set([...EKEYS,...M.keys])].filter(e=>ENG[e]);
+  const rows=keys.map(e=>{const z=me.by[e]||{h:0,t:0},off=!M.keys.includes(e);
+    return {av:engLogo(e,26),n:EN(e),v:z.h,max:z.t||1,off,col:"var(--hue)",lbl:off?"Midiendo…":`${z.h} de ${z.t}`,tip:off?`<b>${EN(e)}</b>${adm?"Solo lo ves tú: a esta IA le falta la medición de este país; Brandloop la mide en la próxima vuelta.":"Brandloop la está midiendo"}`:`<b>${EN(e)}</b>Te nombra en ${z.h} de ${z.t} búsquedas${z.best?" · mejor lugar #"+z.best:""}`}});
+  const offs=adm?rows.filter(r=>r.off).map(r=>r.n):[],riv=M.brands.filter(b=>!b.me&&b.hits).slice(0,6),lead=riv[0];
   const p=me.tot?me.hits/me.tot:0;
   return tbHero({hue:"#2fb8ff",kicker:`Visibilidad en IA · ${esc(geoCtry(c)||"")}`,title:me.hits?`Las IA nombran a ${esc(c.name)} en ${me.hits} de ${me.tot} respuestas`:`Las IA todavía no nombran a ${esc(c.name)}`,
     left:tbRing(p,`${Math.round(p*100)}%`,"de las respuestas<br>te nombran")+tbPts([
       lead?`${brandAv(c,lead.n,22)} <span>Más nombrada: <b>${esc(short(lead.n))}</b>, en ${lead.hits} de ${lead.tot}</span>`:"",
-      offs.length?`<b class="dn">${esc(offs.join(" y "))}</b> no ${offs.length>1?"respondieron":"respondió"} en la última medición; ${offs.length>1?"faltan":"falta"} sus datos`:"",
+      offs.length?`Solo lo ves tú: <b class="dn">${esc(offs.join(" y "))}</b> ${offs.length>1?"están":"está"} por medirse en este país`:"",
       M.at?`Medido el ${esc(fmtTs(M.at))}`:""]),
     right:`<span class="dsh-cap">Cuántas veces te nombra cada IA</span>${tbRows(rows)}`,
     foot:riv.length?`<span class="dsh-cap">Marcas que las IA recomiendan en tu lugar</span><div class="dsh-brands">${riv.map(b=>`<span ${tip(`<b>${esc(short(b.n))}</b>Aparece en ${b.hits} de ${b.tot} respuestas`)}>${brandAv(c,b.n,26)}<em>${esc(short(b.n))}</em><b>${b.hits}</b></span>`).join("")}</div>`:""})}
@@ -732,30 +737,16 @@ function iaIntro(c){const T=S.iaIntro||(S.iaIntro={}),now=Date.now();if(T[c.id]&
   setTimeout(()=>blLupaOv(c,`Preguntando a las IA por ${c.name}`,1800,{src,dec:["Recomendaciones","Comparativas","Rankings","Reseñas","Alternativas","Opiniones","Mejores marcas","Respuestas","Citas","Precios"],verb:"Preguntando a",sub:"ChatGPT, Claude, Gemini y Perplexity: a quién recomiendan cuando alguien busca lo que vendes"}),0)}
 const iaEngSt=k=>{const E=(S.iaS&&S.iaS.engines)||{};const raw=Object.entries(E).find(([x])=>engKey(x)===k);return raw?raw[1]:null};
 const _mkGeo3=viewGeo;
-viewGeo=function(c){if(geoCtry(c))iaIntro(c);let h=_mkGeo3(c);if(!geoCtry(c))return h;const M=iaModel(c);if(!M.keys.length||!M.prompts.length)return h;
-  const i0=h.indexOf('<div class="mk dshk">');if(i0<0)return h;const head=h.slice(0,i0);
-  const hs=h.indexOf('<section class="dsh'),he=hs<0?-1:h.indexOf("</section>",hs),hero=hs>=0&&he>0?h.slice(hs,he+10):"";
-  const ds=h.indexOf('<details class="mk-more">'),de=h.lastIndexOf("</details>"),setup=ds>=0&&de>ds?h.slice(ds,de+10):"";
-  const hint=M.at?`<p class="hint" style="margin:0">Última medición: ${esc(fmtTs(M.at))}. Se mide sola cada 15 días.</p>`:"";
-  const EN=e=>(ENG[e]||{n:e}).n,me=M.brands.find(b=>b.me)||{hits:0,tot:0,by:{}};
-  const keys=[...new Set([...M.keys,...EKEYS.filter(k=>{const st=iaEngSt(k);return st&&(st.failed||st.asked)})])];
-  const T=S.mkIaT&&(S.mkIaT==="all"||keys.includes(S.mkIaT))?S.mkIaT:"all";
-  const adm=V.user&&V.user.role==="admin";
-  const tabs=`<div class="ia-tabs" role="tablist" aria-label="Ver por IA"><button role="tab" ${sel("mkIaT","all")} aria-selected="${T==="all"}"><span class="ia-ti">${mkIaAllIc}</span>Resumen</button>${keys.map(e=>{const z=me.by[e],off=!M.keys.includes(e);return `<button role="tab" ${sel("mkIaT",e)} aria-selected="${T===e}">${engLogo(e,24)}<span>${EN(e)}</span><em class="${off?"off":z&&z.h?"y":"n"}">${off?"Sin respuesta":z?z.h+" de "+z.t:"—"}</em></button>`}).join("")}</div>`;
-  let body="";
-  if(T==="all"){
-    const cards=`<div class="ia-cards">${keys.map(e=>{const z=me.by[e]||{h:0,t:0,best:0},off=!M.keys.includes(e),p=z.t?z.h/z.t:0;return `<button class="ia-card" ${sel("mkIaT",e)}><div class="hd">${engLogo(e,38)}<b>${EN(e)}</b></div>${off?`<div class="ia-off">No respondió en la última medición</div>`:`${ring(p,p>=.6?"var(--ok)":p>=.3?"var(--warn)":"var(--bad)")}<span class="ia-cs">${z.h?`Te nombra en ${z.h} de ${z.t}`:"Todavía no te nombra"}</span><span class="ia-cb">${z.best?"Mejor lugar #"+z.best:"Sin lugar todavía"}</span>`}<span class="ia-go">Ver respuestas →</span></button>`}).join("")}</div>`;
-    const matrix=`<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${M.keys.map(e=>`<th>${engLogo(e,30)}</th>`).join("")}</tr></thead><tbody>${M.brands.slice(0,8).map(b=>`<tr class="${b.me?"mk-me":""}"><td><span class="nm">${brandAv(c,b.n,26,b.me)}${esc(cut(short(b.n),22))}${b.me?"<em>Tú</em>":""}</span></td>${M.keys.map(e=>{const z=b.by[e]||{};return `<td>${z.h?`<span class="mk-pos ${z.avg?posCls(z.avg):"p3"}">${z.avg?"#"+Math.round(z.avg):"✓"}<small>${z.h} de ${z.t}</small></span>`:`<span class="mk-pos p0">—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
-    body=`${cards}<div class="mk-g2">${panel("Quién se lleva las recomendaciones","Parte de todas las menciones en las respuestas de las IA.",iaDonut(M,c))}${panel("Tú frente a tu competencia","Tu lugar promedio en cada IA; #1 es la primera marca que nombra.",matrix)}</div>`}
-  else{const e=T,z=me.by[e]||{h:0,t:0,best:0},off=!M.keys.includes(e),st=iaEngSt(e);
-    if(off)body=`<section class="ia-eng"><div class="ia-eh">${engLogo(e,48)}<div><h2>${EN(e)}</h2><p>No respondió en la última medición, así que todavía no sabemos cómo te recomienda.</p></div></div>${adm&&st?`<p class="ia-adm">Solo lo ves tú: ${EN(e)} falló en ${st.failed||0} de ${(st.failed||0)+(st.asked||0)} búsquedas. Brandloop lo vuelve a intentar en la próxima medición.</p>`:""}</section>`;
-    else{const all=!!S.mkIaAll,Q=all?M.prompts:M.prompts.slice(0,6);
-      body=`<section class="ia-eng"><div class="ia-eh">${engLogo(e,48)}<div><h2>${EN(e)} ${z.h?`te nombra en ${z.h} de ${z.t} búsquedas`:"todavía no te nombra"}</h2><p>${z.best?`Tu mejor lugar es el #${z.best}. `:""}Cada tarjeta es una pregunta que haría tu cliente y las marcas que ${EN(e)} recomendó, en orden.</p></div></div>
-       <div class="ia-qs">${Q.map(q=>{const x=(M.eng[e]||{})[q],ps=x?x.pos:0;return `<article class="ia-q"><div class="ia-qh"><span class="ia-st ${ps>0?(ps<=3?"y":"m"):ps<0?"y":"n"}">${ps>0?"Lugar #"+ps:ps<0?"Te menciona":"No apareces"}</span></div><p>${esc(q)}</p>${x&&x.rank.length?`<ol>${x.rank.slice(0,3).map(n=>`<li class="${norm(n)===norm(c.name)?"mk-me":""}">${esc(cut(short(n),26))}</li>`).join("")}</ol>`:`<span class="hint">Sin marcas en la respuesta</span>`}</article>`}).join("")}</div>
-       ${M.prompts.length>6?`<button class="btn sm" style="align-self:center" data-act="mkIaAll">${all?"Ver menos":"Ver las "+M.prompts.length+" búsquedas"}</button>`:""}</section>`}}
-  return head+`<div class="mk dshk ia-wrap">${hero}${tabs}${body}${setup}${hint}</div>`};
-const mkIaAllIc=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-A.mkIaAll=()=>{S.mkIaAll=!S.mkIaAll;render()};
+/* Lu (22 dic): «esa no es la interfaz que habíamos creado». Vuelve el tablero con la lupa: al entrar, la lupa recorre
+   ChatGPT, Claude, Gemini y Perplexity; abajo, el resumen, las 4 IA, el ranking y búsqueda por búsqueda. Sin pestañas. */
+viewGeo=function(c){if(geoCtry(c))iaIntro(c);return _mkGeo3(c)};
+function iaPending(c,prompts){const src=EKEYS.filter(k=>ENG[k]).map(k=>({t:ENG[k].n,h:ENG[k].s})),pais=geoCtry(c);
+  const cap=`Preguntando a ChatGPT, Claude, Gemini y Perplexity por ${c.name} en ${pais}`;
+  return `<section class="ia-pend mk-fade"><div class="ia-pend-l">${lupaLoader(c,cap,{src,dec:["Recomendaciones","Comparativas","Rankings","Reseñas","Alternativas","Opiniones","Mejores marcas","Respuestas","Citas","Precios"],verb:"Preguntando a"})}</div>
+   <div class="ia-pend-r"><span class="dsh-cap">Visibilidad en IA · ${esc(pais)}</span><h2>Brandloop está midiendo a ${esc(c.name)} en ${esc(pais)}</h2><p>Les hace a las cuatro IA las preguntas que haría tu cliente y anota a quién recomiendan. Los resultados aparecen aquí solos en cuanto terminen.</p>
+   <div class="ia-pend-e">${EKEYS.filter(k=>ENG[k]).map(k=>`<span>${engLogo(k,30)}<b>${esc(ENG[k].n)}</b></span>`).join("")}</div>
+   ${prompts.length?`<span class="dsh-cap">Lo que se les pregunta</span><ol class="ia-pend-q">${prompts.slice(0,6).map(q=>`<li>${esc(q)}</li>`).join("")}</ol>`:""}</div></section>`}
+
 
 /* ---------- Oportunidades de negocio ---------- */
 const _mkInn3=viewInnovation;
@@ -824,6 +815,18 @@ document.head.insertAdjacentHTML("beforeend",`<style id="mk-rev22-css">
 .op-ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .op-idea{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.op-idea p{margin:0;font-size:14px;line-height:1.5}
 @media(max-width:700px){.ia-tabs button span{display:none}.ia-tabs button em{display:none}}
+/* Visibilidad en IA: medición en camino con la lupa, y la IA que falta medir */
+.ia-pend{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:26px;align-items:center;padding:22px;border-radius:28px;background:#07090d;color:#eef0f4;border:1px solid color-mix(in srgb,#2fb8ff 26%,transparent);box-shadow:0 24px 60px rgba(0,0,0,.22)}
+.ia-pend .bl-lupa{min-height:300px}.ia-pend .bl-lupa-cap{color:#aab1bd}
+.ia-pend-r{display:flex;flex-direction:column;gap:12px;min-width:0}.ia-pend-r h2{margin:0;font:700 clamp(21px,2.2vw,27px)/1.2 var(--display);color:#fff}.ia-pend-r p{margin:0;color:#aab1bd;font-size:14.5px;line-height:1.5}
+.ia-pend .dsh-cap{color:#8d94a1}
+.ia-pend-e{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ia-pend-e span{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.ia-pend-e b{font-size:14px;font-weight:600}
+.ia-pend-q{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:#dfe3ea;font-size:13.5px;line-height:1.4}
+.mk-ec.ia-wait{border-style:dashed}
+.ia-mini{position:relative;width:46px;height:46px}.ia-mini i{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:50%;border:3px solid var(--muted);animation:iaMini 2.4s cubic-bezier(.45,0,.55,1) infinite}.ia-mini i::after{content:"";position:absolute;right:-9px;bottom:-9px;width:12px;height:3px;border-radius:2px;background:var(--muted);transform:rotate(45deg)}
+@keyframes iaMini{0%,100%{transform:translate(0,0)}33%{transform:translate(10px,4px)}66%{transform:translate(3px,10px)}}
+@media(prefers-reduced-motion:reduce){.ia-mini i{animation:none}}
+@media(max-width:860px){.ia-pend{grid-template-columns:1fr}}
 </style>`);
 try{window.BL_compLogo=compLogo}catch(e){}
 })();
