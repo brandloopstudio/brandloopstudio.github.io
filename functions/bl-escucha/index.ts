@@ -131,6 +131,9 @@ const unx = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g,
 const tag = (it: string, t: string) => { const m = it.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? unx(m[1]) : ""; };
 // conteos de la corrida (sin textos ni autores): se guardan en escucha/<cid> para saber dónde se pierden las menciones
 let DX: any = null;
+// reloj de la corrida: Supabase corta la función a los 400 s, así que cada paso mira cuánto queda
+const LIMITE = 340e3; let T0 = Date.now();
+const queda = () => LIMITE - (Date.now() - T0);
 const dxNuevo = () => ({ pplx: { consultas: 0, ok: 0, items: 0, error: "" }, google: { consultas: 0, ok: 0, items: 0, fallos: {} as Record<string, number> }, redes: { items: 0, error: "" }, propios: 0, recogidas: 0, candidatas: 0, nuevas: 0, motivos: {} as Record<string, number> });
 async function noticias(q: string, gl: string) {
   if (DX) DX.google.consultas++;
@@ -221,7 +224,7 @@ No incluyas páginas del sitio propio de la empresa${brand.website ? ` (${brand.
   const body = { effort, instructions: "Responde en español. Devuelve solo el objeto JSON con la forma pedida.", input,
     tools: [{ type: "web_search", ...(cc ? { user_location: { country: cc } } : {}) }],
     response_format: { type: "json_schema", json_schema: { name: "bl_menciones", schema: P_MEN } } };
-  const r = await fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${P_KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(170000) });
+  const r = await fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${P_KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(Math.max(30e3, Math.min(150e3, queda() - 150e3))) });
   const d: any = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Perplexity ${r.status}: ${String(d?.error?.message || d?.detail || "").slice(0, 160)}`);
   const t = pTexto(d).replace(/<think>[\s\S]*?<\/think>/g, "");
@@ -310,7 +313,7 @@ async function clasificar(brand: any, lote: any[], nombre = brand.name) {
     model: C_MODEL, max_tokens: 16000, output_config: { format: { type: "json_schema", schema: CLS } },
     system: `Clasificas menciones públicas de la empresa «${nombre}»${nombre === brand.name ? `${brand.industry ? `, del sector ${brand.industry}` : ""}${brand.website ? ` (${brand.website})` : ""}` : `, competidora de ${brand.name}${brand.industry ? ` en el sector ${brand.industry}` : ""}`}, que opera en ${brand.countries.join(", ")}. Para cada mención: es_marca = true solo si habla de esa empresa (no de otra con nombre parecido, ni de otro sector); un comentario en la cuenta de la propia empresa siempre es de la empresa. pais = código ISO de dos letras del país del que trata, o "" si no se sabe. sentimiento hacia la empresa. riesgo para su reputación. asunto: de qué trata en 3 a 6 palabras, iguales para menciones del mismo hecho. emocion: una palabra (confianza, interés, enojo, miedo, desconfianza, tristeza, alegría). resumen: una línea con lo que dice el texto, sin agregar nada ni nombrar personas. responder = true solo si es un comentario en la cuenta de la empresa con una pregunta, queja, reclamo o pedido que espera respuesta. duda = true si ese comentario hace una pregunta o pide información. Solo cuando responder = true, escribe dos borradores en español, en nombre de la empresa, cordiales y sin emojis de más: resp_comentario, una respuesta pública de una o dos frases para contestar en el mismo comentario (si es una duda o una queja, invita a seguir por mensaje directo y no pidas datos personales en público); y resp_mensaje, un mensaje directo más personal de dos a cuatro frases que responda la duda o atienda la queja y haga una pregunta para dar seguimiento. No inventes precios, fechas, enlaces ni datos que el comentario o la empresa no den: si la respuesta necesita un dato que no tienes, di que el equipo lo confirma y pide lo necesario. Cuando responder = false, deja resp_comentario y resp_mensaje vacíos.`,
     messages: [{ role: "user", content: lote.map((m, i) => `${i}. [${m.fecha}] ${m.origen === "propio" ? `COMENTARIO en la cuenta de la empresa en ${m.canal} (publicación: «${m.sobre || ""}»)` : `${m.medio || ""} ${m.url_fuente || m.url}`}\n${m.titulo || ""} ${m.texto || ""}`.slice(0, 800)).join("\n\n") }],
-  }, 150000);
+  }, Math.max(20e3, Math.min(150e3, queda() - 25e3)));
   const j = jsonOf(textOf(d)) || { r: [] }, u = d.usage || {};
   return { r: j.r || [], cost: usd(u.input_tokens, u.output_tokens, PRICE.x_in, PRICE.x_out) };
 }
@@ -323,7 +326,7 @@ async function sintesis(brand: any, men: any[], sv: any) {
     model: C_MODEL, max_tokens: 3000, output_config: { format: { type: "json_schema", schema: SINT } },
     system: `Eres analista de reputación de «${brand.name}». Con la lista de menciones (id, fecha, país, canal, sentimiento, riesgo, tema, título) y el share of voice frente a su competencia, escribe de 3 a 5 hallazgos y de 2 a 4 recomendaciones. Cada título lleva el dato concreto (cuántas, cuándo, dónde), sin eslóganes. Los comentarios en las cuentas de la marca están marcados como «propio»: no los cuentes como prensa. Solo afirmas lo que está en la lista y citas en evidencia los id exactos que lo respaldan. No nombres a ninguna IA ni herramienta.`,
     messages: [{ role: "user", content: `Share of voice en prensa y sitios, últimos ${sv.dias} días: ${sv.total ? sv.filas.map((f: any) => `${f.nombre} ${f.pct} % (${f.n})`).join(", ") : "sin datos"}\n\n` + men.slice(0, 250).map((m) => `${m.id} | ${m.fecha} | ${m.paises.join(",") || "-"} | ${m.canal}${m.origen === "propio" ? " propio" : ""} | ${m.c.sentimiento} | riesgo ${m.c.riesgo} | ${m.c.asunto} | ${m.titulo || String(m.texto || "").slice(0, 120)}`).join("\n") }],
-  }, 90000);
+  }, Math.max(15e3, Math.min(90e3, queda() - 15e3)));
   const j = jsonOf(textOf(d)) || {}, u = d.usage || {}, ids = new Set(men.map((m) => m.id));
   const ok = (l: any[]) => (Array.isArray(l) ? l : []).map((x) => ({ ...x, evidencia: (x.evidencia || []).filter((e: string) => ids.has(e)) })).filter((x) => x.evidencia.length);
   return { hallazgos: ok(j.hallazgos), recomendaciones: ok(j.recomendaciones), cost: usd(u.input_tokens, u.output_tokens, PRICE.x_in, PRICE.x_out) };
@@ -363,7 +366,10 @@ async function rivales(b: any, desde: string, hasta: string, prev: any[]) {
 async function correr(cid: string, b: any, prev: any, pulso = false) {
   const hoy = gtNow(), hasta = dkey(hoy);
   const desde = pulso ? dkey(new Date(hoy.getTime() - 3 * 864e5)) : prev?.hasta ? dkey(new Date(Math.min(Date.parse(prev.hasta) - 3 * 864e5, hoy.getTime() - 14 * 864e5))) : dkey(new Date(hoy.getTime() - PRIMERA_DIAS * 864e5));
-  let cost = 0; const crudo: any[] = []; DX = dxNuevo();
+  let cost = 0; const crudo: any[] = []; DX = dxNuevo(); T0 = Date.now();
+  // competencia (solo la completa) y comentarios propios corren a la vez que la búsqueda, para no pasarse de tiempo
+  const rvP = !pulso && b.rivales.length ? rivales(b, prev?.hasta ? desde : dkey(new Date(hoy.getTime() - 90 * 864e5)), hasta, prev?.competencia || []).catch(() => null) : Promise.resolve(null);
+  const prP = propios(cid, pulso ? desde : prev?.hasta ? desde : dkey(new Date(hoy.getTime() - 60 * 864e5))); prP.catch(() => {});
   // prensa y sitios: la marca sola y con el nombre de cada país; un tramo por mes la primera vez
   // Google Noticias: una búsqueda por nombre y país para todo el periodo (antes era por mes y la corrida se pasaba de tiempo)
   const gn = (async () => { for (const clave of b.claves.slice(0, 3)) for (const p of [null, ...b.countries.slice(0, 4)]) {
@@ -380,7 +386,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   let redesOk = !!P_KEY && DX.pplx.ok > 0, redesErr = P_KEY && !DX.pplx.ok ? pplxErr : "";
   if (!pulso && REDES && A_KEY && !P_KEY) { try { const r = await redes(b, desde, hasta); crudo.push(...r.items); cost += r.cost; redesOk = true; DX.redes.items = r.items.length; } catch (e) { redesErr = String((e as Error).message).slice(0, 140); DX.redes.error = redesErr; } }
   // comentarios en las cuentas de la marca: desde la última corrida (la primera vez, 60 días)
-  const pr = await propios(cid, pulso ? desde : prev?.hasta ? desde : dkey(new Date(hoy.getTime() - 60 * 864e5)));
+  const pr = await prP;
   crudo.push(...pr.items); DX.propios = pr.items.length;
   // filtro
   const motivos: Record<string, number> = {}, vistos = new Set((prev?.menciones || []).map((m: any) => m.url + "|" + (m.cid_meta || ""))), titulos = new Set<string>(), cand: any[] = [];
@@ -403,8 +409,12 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   DX.recogidas = crudo.length; DX.candidatas = cand.length;
   // clasificar en lotes de 40; Claude también descarta homónimos y otros países
   const nuevas: any[] = [], isos = new Set(b.countries.map((p: string) => PAIS[normC(p)]?.iso).filter(Boolean)), principal = PAIS[normC(b.countries[0])]?.iso || "";
-  for (let i = 0; i < cand.length; i += 40) {
-    const lote = cand.slice(i, i + 40); const { r, cost: c } = await clasificar(b, lote); cost += c;
+  cand.sort((x, z) => (z.consulta === "búsqueda web (Perplexity)" ? 1 : 0) - (x.consulta === "búsqueda web (Perplexity)" ? 1 : 0)); // primero lo de la búsqueda web (prensa, premios)
+  const lotes: any[][] = []; for (let i = 0; i < Math.min(cand.length, 160); i += 40) lotes.push(cand.slice(i, i + 40));
+  if (cand.length > 160) motivos["sin revisar por tiempo"] = cand.length - 160;
+  const cls = await Promise.all(lotes.map((lote) => clasificar(b, lote).catch(() => ({ r: [], cost: 0, fallo: true }))));
+  for (let k = 0; k < lotes.length; k++) {
+    const lote = lotes[k], { r, cost: c } = cls[k] as any; cost += c; if ((cls[k] as any).fallo) { motivos["sin revisar por tiempo"] = (motivos["sin revisar por tiempo"] || 0) + lote.length; continue; }
     for (const x of r) { const m = lote[x.i]; if (!m) continue;
       const propio = m.origen === "propio";
       if (!x.es_marca && !propio) { no("otra empresa con el mismo nombre"); continue; }
@@ -414,7 +424,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
       if (!paises.length && isos.size === 1) paises.push(principal);
       nuevas.push({ id: "m" + await hash(m.url + (m.cid_meta || "")), fecha: m.fecha, titulo: m.titulo, texto: (m.texto || m.titulo || "").slice(0, 500), url: m.url, medio: m.medio, paises, origen: propio ? "propio" : "organico", canal: m.canal, formato: m.formato,
         ...(m.cid_meta ? { cid_meta: m.cid_meta, sobre: m.sobre, ...(m.cuenta ? { cuenta: m.cuenta } : {}) } : {}),
-        traza: propio ? "Comentario en la cuenta de la marca (Meta)" : m.consulta === "búsqueda pública en redes" ? "Búsqueda pública en redes" : `Google Noticias «${m.consulta}»`,
+        traza: propio ? "Comentario en la cuenta de la marca (Meta)" : m.consulta === "búsqueda pública en redes" ? "Búsqueda pública en redes" : m.consulta === "búsqueda web (Perplexity)" ? "Búsqueda web en medios, premios y redes" : `Google Noticias «${m.consulta}»`,
         c: { sentimiento: x.sentimiento, riesgo: x.riesgo, asunto: x.asunto, emocion: x.emocion, resumen: x.resumen, responder: propio && !!x.responder,
           ...(propio && x.responder ? { duda: !!x.duda, rc: String(x.resp_comentario || "").slice(0, 400), rm: String(x.resp_mensaje || "").slice(0, 900) } : {}) } });
     }
@@ -427,10 +437,11 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   const prop = menciones.filter((m) => m.origen === "propio"); if (prop.length > MAX_PROPIOS) { const fuera = new Set(prop.slice(MAX_PROPIOS).map((m) => m.id)); menciones = menciones.filter((m) => !fuera.has(m.id)); }
   // competencia: solo en la corrida semanal
   let competencia = prev?.competencia || [];
-  if (!pulso && b.rivales.length) { const rv = await rivales(b, prev?.hasta ? desde : dkey(new Date(hoy.getTime() - 90 * 864e5)), hasta, prev?.competencia || []); competencia = rv.out; cost += rv.cost; }
+  if (!pulso && b.rivales.length) { const rv = await Promise.race([rvP, new Promise((r) => setTimeout(() => r(null), Math.max(0, queda() - 60e3)))]) as any; if (rv) { competencia = rv.out; cost += rv.cost; } }
   else if (!b.rivales.length) competencia = [];
   const sv = sov(menciones, competencia, hasta, 30, b.name);
-  const s = pulso ? { hallazgos: prev?.hallazgos || [], recomendaciones: prev?.recomendaciones || [], cost: 0 } : await sintesis(b, menciones, sv); cost += s.cost;
+  const viejo = { hallazgos: prev?.hallazgos || [], recomendaciones: prev?.recomendaciones || [], cost: 0 };
+  const s = pulso || queda() < 30e3 ? viejo : await sintesis(b, menciones, sv).catch(() => viejo); cost += s.cost; DX.segundos = Math.round((Date.now() - T0) / 1000);
   const n = "Búsqueda pública: solo lo que los buscadores muestran con fecha.";
   const pOk = DX.pplx.ok > 0, gFallo = DX.google.consultas > 0 && DX.google.ok === 0 && !pOk, gParcial = !pOk && DX.google.ok > 0 && DX.google.ok < DX.google.consultas;
   const gNota = gFallo ? "Google Noticias no respondió esta vez (" + Object.keys(DX.google.fallos).join(", ") + "). No se revisó prensa ni sitios." : gParcial ? `Google Noticias respondió ${DX.google.ok} de ${DX.google.consultas} búsquedas.` : "";
