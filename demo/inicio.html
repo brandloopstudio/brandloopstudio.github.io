@@ -916,7 +916,7 @@ function fromApp(){
   const pend=H.posts.filter(p=>p.status==='pending'),rest=H.posts.filter(p=>p.status!=='pending');
   const all=[...pend,...rest];b.posts=all.length?all.map(p=>p.title):['Sin piezas todavía'];b.pids=all.map(p=>p.id);b.pmeta=all;b.npend=pend.length;
  }
- if(b&&H.mascot&&H.mascot.img){b.mn=H.mascot.name||b.name;b.mimg=H.mascot.img;b.mav=H.mascot.av||H.mascot.img}
+ if(b&&H.mascot&&H.mascot.img){b.mn=H.mascot.name||b.name;b.mimg=H.mascot.img;b.mav=H.mascot.av||H.mascot.img;b.msh=H.mascot.sheet||null}
  S.b=H.cid;S.r=H.admin?'dir':'cli';if(H.theme)S.theme=H.theme;
  return true;
 }
@@ -1125,12 +1125,13 @@ function kpis(){const b=B[S.b];if(BL&&H){const K=H.kpis||{};for(const k of KP){c
 
 /* oficina tecnológica */
 const AG=[{a:'lia',t:'Diseñando un carrusel',st:'Listo',c:'#e8467c',x:24,y:34,z:[17,26,16,16]},{a:'nico',t:'Editando un reel',st:'12 min',c:'#8b6cf0',x:58,y:70,z:[51,63,15,14]},{a:'maya',t:'Escribiendo textos',st:'Listo',c:'#f2a33a',x:15,y:74,z:[6,62,20,18]},{a:'elena',t:'Revisando la pauta',st:'31 min',c:'#2fb6a8',x:70,y:32,z:[62,22,18,18]},{a:'iris',t:'Midiendo la visibilidad en IA',st:'58 min',c:'#3c8ee8',x:85,y:58,z:[78,51,14,16]},{a:'dani',t:'Buscando eventos del plan',st:'1 h',c:'#5bd16f',x:42,y:24,z:[35,14,14,16]}];
-const LUFIG={"bruno":["",541,172,0],"lia":["",640,172,0],"victoria":["",478,181,0],"dani":["",415,200,0],"maya":["",355,236,0],"renata":["",278,281,0],"iris":["",960,371,0],"tomas":["",987,436,0],"loop":["",470,443,0],"mateo":["",905,494,0],"elena":["",807,544,0],"nico":["",690,589,0]};
+const LUFIG={"loop":["",609,357,0],"maya":["",411,368,0],"dani":["",553,458,0],"victoria":["",317,473,0],"renata":["",472,602,0],"bruno":["",182,624,0],"iris":["",991,357,0],"tomas":["",1189,368,0],"mateo":["",1047,458,0],"elena":["",1283,473,0],"nico":["",1128,602,0],"lia":["",1418,624,0]};
 /* la mascota de la marca (p. ej. Bexter) ocupa el lugar del robot blanco, igual que en la oficina */
-const MSC={};function luMsc(){const b=B[S.b],u=b&&b.mimg;if(!u||!/^m\/[a-z0-9]{6,40}\.(webp|png)$/.test(u))return'';const r=MSC[u];if(r===undefined){MSC[u]=null;const im=new Image();im.onload=()=>{const a=im.naturalWidth/im.naturalHeight;MSC[u]={s:a>2.4,a:a>2.4?a/4:a};luOffice()};im.src=u;return''}if(!r)return'';
- const dk=document.documentElement.dataset.theme!=='light',h=104,w=h*r.a;
- return `<img class="luvac" src="m/vacio-loop${dk?'-noche':''}.webp" alt="" style="left:${437/12.8}%;top:${372/7.2}%;width:${90/12.8}%;height:${87/7.2}%"><span class="lumsc" style="left:${(470-w*(r.s?.6:.5))/12.8}%;top:${(443-h+2)/7.2}%;width:${w/12.8}%;height:${h/7.2}%;background-image:url(${u});background-size:${r.s?'400% 100%':'contain'};background-position:${r.s?'33.333% 100%':'center bottom'};${dk?'filter:brightness(.8) saturate(.92) drop-shadow(0 4px 4px rgba(0,0,0,.3))':''}"></span>`}
-function luOffice(){const box=document.getElementById('lufigs');if(!box)return;const W=1280,H=720,ST={};const im=document.querySelector('#t-of .luwrap>img');if(im){const u=document.documentElement.dataset.theme==='light'?'m/oficina-iso.webp':'m/oficina-iso-noche.webp';if(im.getAttribute('src')!==u)im.src=u}AG.forEach(g=>{ST[g.a]=g});
+const MSC={};function luMsc(){const b=B[S.b],u=b&&(b.msh||b.mimg);if(!u||!/^m\/[a-z0-9]{6,40}\.(webp|png)$/.test(u))return'';const r=MSC[u];if(r===undefined){MSC[u]=null;const im=new Image();im.onload=()=>{const a=im.naturalWidth/im.naturalHeight,s=a>2.4;MSC[u]={s,a:s?a/4:a,ok:s||a<=.85};luOffice()};im.src=u;return''}if(!r||!r.ok)return'';
+ /* la mascota se sienta en el escritorio de la jefa, de frente como todos */
+ const dk=document.documentElement.dataset.theme!=='light',h=Math.round((440-301)*1.55),w=h*r.a;
+ return `<span class="lumsc" style="left:${(609-w*.47)/16}%;top:${(440-h+22)/9}%;width:${w/16}%;height:${h/9}%;background-image:url(${u});background-size:${r.s?'400% 100%':'contain'};background-position:${r.s?'0 0':'center bottom'};${dk?'filter:brightness(.8) saturate(.92) drop-shadow(0 4px 4px rgba(0,0,0,.3))':''}"></span><img class="luvac" src="m/of/frente${dk?'-noche':''}.webp" alt="" style="left:5.625%;top:33.889%;width:88.75%;height:58.111%">`}
+function luOffice(){const box=document.getElementById('lufigs');if(!box)return;const W=1600,H=900,ST={};const im=document.querySelector('#t-of .luwrap>img');if(im){const bb=B[S.b],u='m/of/vista'+(bb&&(bb.msh||bb.mimg)&&MSC[bb.msh||bb.mimg]&&MSC[bb.msh||bb.mimg].ok?'-sin':'')+(document.documentElement.dataset.theme==='light'?'':'-noche')+'.webp';if(im.getAttribute('src')!==u)im.src=u}AG.forEach(g=>{ST[g.a]=g});
  box.innerHTML=luMsc()+Object.entries(LUFIG).map(([id,f])=>{const g=ST[id];const done=g&&/listo/i.test(g.st);return `<span class="lufig ${g&&!done?'work':''} ${S.ag===id?'on':''}" style="left:${f[1]/W*100}%;top:${f[2]/H*100}%;${f[0]?`background-image:url(${f[0]});background-position:${f[3]*100/3}% 0`:''}">${g?`<i class="dot" style="background:${done?'#F2620A':'#1F9A62'}"></i><span class="nm">${AN[id]} · ${esc(g.t)}</span>`:''}</span>`}).join('')+'<span class="luhint">Entrar a la oficina →</span>';
  if(!box.dataset.k){box.dataset.k=1;try{new MutationObserver(luOffice).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}document.querySelector('#t-of .stage').addEventListener('click',()=>{try{if(window.parent!==window&&window.parent.blOfficeOpen){window.parent.blOfficeOpen();return}}catch(e){}toast('En la app esto abre la oficina de agentes.')})}}
 function office(){setTimeout(luOffice,0);setTimeout(luOffice,0);

@@ -2111,7 +2111,7 @@ window.BLHome={
     const radar={tot:rTot,res:rRes,mix:(S.plan&&S.plan.mix)||{}};
     const lob=(S.plan&&S.plan.objectives||[]).find(ob=>/lead|contacto|prospect|oportunidad|interesad/i.test(norm((ob.kpi||"")+" "+(ob.text||"")))&&parseFloat(String(ob.target||"").replace(/,/g,"").replace(/[^0-9.]/g,"")));
     const leads={ts:(S.deals||[]).map(dTs).filter(Boolean),goal:lob?parseFloat(String(lob.target).replace(/,/g,"").replace(/[^0-9.]/g,"")):null};
-    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,esc:esc_,kpis:K,org,geo,inn,radar,leads,mascot:S.mascot?{name:S.mascot.name||"",img:S.mascot.img,av:S.mascot.av||S.mascot.img}:null,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
+    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,esc:esc_,kpis:K,org,geo,inn,radar,leads,mascot:S.mascot?{name:S.mascot.name||"",img:S.mascot.img,av:S.mascot.av||S.mascot.img,sheet:S.mascot.sheet||null}:null,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
   decide(pid,kind,txt){if(!S.canWrite)return;const _p=S.posts.find(x=>x.id===pid);if(!_p)return;
     if(kind==="ok")write(()=>col("posts").doc(pid).update({status:"approved",decidedAt:Date.now(),decidedBy:myId()}),"Pieza aprobada");
     else{const h=Array.isArray(_p.changeLog)?_p.changeLog.slice(-30):[];h.push({txt:txt||"",at:Date.now(),by:myId()});write(()=>col("posts").doc(pid).update({status:"changes",comment:txt||"",changeLog:h,decidedAt:Date.now(),decidedBy:myId()}),"Cambios enviados")}},
