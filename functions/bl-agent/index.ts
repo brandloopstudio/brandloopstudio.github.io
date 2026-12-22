@@ -532,9 +532,18 @@ async function mystery(cid: string) {
   const web = String(c.website || "");
   const speed = await velocidad(web);
   const prev = (await getDoc(`clients/${cid}/docs/mystery`)) || {};
+  // perfiles oficiales que la marca ya conectó en Brandloop (página de Facebook e Instagram); solo nombres públicos, nada secreto
+  const soc: any = (await getRaw(`clients/${cid}/docs/social`)) || {};
+  const known: string[] = [];
+  for (const pg of (Array.isArray(soc?.meta?.pages) ? soc.meta.pages : [])) {
+    if (/^\d{5,}$/.test(String(pg?.id || ""))) known.push(`Facebook: https://www.facebook.com/${pg.id} (${String(pg.name || "").slice(0, 60)})`);
+    if (/^[A-Za-z0-9_.]{2,40}$/.test(String(pg?.igUser || ""))) known.push(`Instagram: https://www.instagram.com/${pg.igUser}/`);
+  }
+  const li = String(soc?.linkedin?.vanity || soc?.linkedin?.org || "");
+  if (/^[A-Za-z0-9_-]{2,60}$/.test(li)) known.push(`LinkedIn: https://www.linkedin.com/company/${li}/`);
   const prompt = `Eres el agente Mystery Shopper de Brandloop. Hoy es ${today}. Actúas como un cliente potencial que llega a la marca por su cuenta.
 ${brief(c)}
-
+${known.length ? "Perfiles oficiales confirmados de la marca (revísalos todos):\n" + known.join("\n") + "\n" : ""}
 Tu trabajo: revisar SOLO lo público de esta marca, como lo ve un cliente: su sitio web y cada una de sus redes (Instagram, Facebook, LinkedIn, TikTok, YouTube, perfil de Google/Maps y reseñas públicas, si existen).
 Abre el sitio y busca sus perfiles OFICIALES de marca: los enlaces del pie o del menú de su sitio, y búsquedas como «${c.name} Instagram», «${c.name} Facebook», «site:linkedin.com/company ${c.name}», «${c.name} TikTok», «${c.name} reseñas Google». Mira sus publicaciones recientes.
 Si una red no se deja abrir, usa lo que muestran los resultados de búsqueda de ese perfil (bio, seguidores, publicaciones recientes) y dilo así. Pon un canal por cada perfil oficial que encuentres, no solo el sitio. Nunca uses perfiles personales de empleados ni de otras marcas. Revisa: si queda claro qué vende y para quién, si hay precios o cómo cotizar,
