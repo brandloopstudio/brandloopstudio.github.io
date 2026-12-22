@@ -187,8 +187,8 @@ async function bandeja(ms: any[], miembros: Record<string, any>) {
 // Solo lee. Lo único que escribe fuera de control/* es nightly/alerts cuando vuelve a probar una IA caída (mismo formato que el chequeo nocturno).
 const BILL = /credit balance|insufficient_quota|exceeded your current quota|billing|payment required|insufficient (credits|funds|balance)|out of credits|\b402\b/i;
 const BADKEY = /\b401\b|\b403\b|invalid[ _-]?(api[ _-]?)?key|incorrect api key|unauthorized/i;
-// mismo criterio que bl-nightly, bl-geo y bl-office: si la variable trae un modelo que OpenAI retiró, se usa gpt-5
-const okModel = (m: string | undefined) => { const v = String(m || "").trim(); return !v || /^gpt-5-mini|^gpt-4o-mini|^gpt-4\.1-mini/i.test(v) ? "gpt-5" : v; };
+// mismo criterio que bl-nightly, bl-geo, bl-audit y bl-office: si la variable trae un modelo que OpenAI retiró, se usa gpt-6.1-terra
+const okModel = (m: string | undefined) => { const v = String(m || "").trim(); return !v || /^gpt-[45]/i.test(v) ? "gpt-6.1-terra" : v; };
 const K = (n: string) => (Deno.env.get(n) || "").trim();
 function pruebaIA(n: string): (() => Promise<Response>) | null {
   const T = () => AbortSignal.timeout(30000);
@@ -211,7 +211,7 @@ async function reprobarIAs(est: any) {
       res = r.ok || (r.status === 429 && !BILL.test(body)) ? null : { why: BILL.test(body) || r.status === 402 ? "saldo" : r.status === 401 || r.status === 403 ? "clave" : "error", msg: `${n} ${r.status}: ${body}` };
       if (n === "ChatGPT" && r.status === 404 && K("OPENAI_API_KEY")) { // modelo inexistente: anota qué modelos sí tiene la cuenta (solo nombres)
         const lm = await fetch("https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${K("OPENAI_API_KEY")}` }, signal: AbortSignal.timeout(20000) }).then((x) => x.json()).catch(() => ({}));
-        out.openaiModelos = ((lm?.data || []) as any[]).map((x) => String(x.id)).filter((x) => /^gpt-|^o\d/.test(x)).sort().slice(-40);
+        out.openaiModelos = ((lm?.data || []) as any[]).map((x) => String(x.id)).filter((x) => /^gpt-\d|^o\d/.test(x) && !/audio|image|realtime|live|transcribe|tts|healthcare|search|\d{4}-\d\d-\d\d/.test(x)).sort().slice(-40);
       }
     } catch (e) { res = { why: "error", msg: `${n}: ${String((e as Error)?.message || e)}` }; }
     out[n] = res ? (String(res.msg).match(/\b(\d{3})\b/)?.[1] || "error") : "ok";
