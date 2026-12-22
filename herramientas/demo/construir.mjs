@@ -51,6 +51,8 @@ if (existsSync(join(APP, "vendor"))) cpSync(join(APP, "vendor"), join(OUT, "vend
 if (existsSync(join(APP, "vistas"))) cpSync(join(APP, "vistas"), join(OUT, "vistas"), {recursive: true});
 if (EXTRAS.length) cpSync(join(AQUI, "extras"), join(OUT, "extras"), {recursive: true});
 if (existsSync(join(APP, "img"))) cpSync(join(APP, "img"), join(OUT, "img"), {recursive: true});
+// app/data/: perfiles y publicaciones reales tomados de las redes públicas de cada marca (vista del feed, parrilla)
+if (existsSync(join(APP, "data"))) cpSync(join(APP, "data"), join(OUT, "data"), {recursive: true});
 // los .js y .json que la app carga a su lado (Loopi, Conexiones, Feed, reglas de composición)
 for (const f of readdirSync(APP)) if (/\.(js|json)$/.test(f)) cpSync(join(APP, f), join(OUT, f));
 // m/: imágenes de agentes y maquetas; las mascotas de marcas reales (masc*) no se copian
