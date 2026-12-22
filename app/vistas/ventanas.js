@@ -19,9 +19,9 @@
   .ofsheet .ofs-in h2,.bl-sheet-h h2,.tour-in h1{letter-spacing:-.01em}
 
   /* los cajones laterales se abren al centro, como la ventana del eye tracking */
-  .cx-dr,.vp-dr{inset:0!important;margin:auto!important;width:min(640px,calc(100vw - 32px))!important;height:fit-content!important;max-height:min(88vh,900px)!important;overflow:auto}
+  .cx-dr,.vp-dr{position:fixed!important;inset:0!important;margin:auto!important;width:min(640px,calc(100vw - 32px))!important;height:fit-content!important;max-height:min(88vh,900px)!important;overflow:auto}
   .cx-dr .cx-drh{border-radius:var(--bw-r) var(--bw-r) 0 0}
-  .pv-dr{justify-content:center!important;align-items:center;padding:16px}
+  .pv-dr{position:fixed;inset:0;z-index:10050;display:flex;justify-content:center!important;align-items:center;padding:16px}
   .pv-dr .pn{width:min(640px,100%)!important;height:auto!important;max-height:min(88vh,900px);border:1px solid rgba(255,255,255,.08)!important}
 
   /* botón de cerrar: redondo, arriba a la derecha */
