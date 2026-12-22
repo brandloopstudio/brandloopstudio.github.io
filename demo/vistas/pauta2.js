@@ -115,7 +115,7 @@ function strategy(c){
     ["Costo por cliente",C&&C.from==="ventas"&&K.budget?fmt(K.budget/Math.max(1,Math.round(C.clients*K.share)),cur):"—","Gasto de pauta ÷ clientes que vinieron de anuncios"],["Retorno de la pauta",C&&C.from==="ventas"&&K.budget?(C.sales*K.share/K.budget).toFixed(1)+" veces":"—","Ventas de la pauta ÷ gasto de pauta"]];
   const medH=panel({t:"Metas de la pauta",ic:"flag",d:210,s:"Lo que se revisa cada semana contra lo real de Meta, LinkedIn y Google."},`<table class="pa-tb"><thead><tr><th>Indicador</th><th>Meta</th><th>Cómo se mide</th></tr></thead><tbody>${kp.map(r=>`<tr><td><b>${E(r[0])}</b></td><td>${E(r[1])}</td><td>${E(r[2])}</td></tr>`).join("")}</tbody></table>`);
 
-  return {html:`<div class="pv">${hero}${chainP}${wavesP}<div class="pv-two">${lvH.replace("pv-pn pv-a","pv-pn pv-a")}${chH}</div>${medH}${rulesH}</div>`,drawer:PA().edDrawer(P,yr),adsDef}}
+  return {html:`<div class="pv">${hero}${chainP}${wavesP}${lvH}<div class="pv-two">${chH}${medH}</div>${rulesH}</div>`,drawer:PA().edDrawer(P,yr),adsDef}}
 
 function verdict(K){const ok=K.leadsExp>=K.chain.pl;const diff=K.chain.pl-K.leadsExp;
   return `<div class="pv-note" style="border-color:color-mix(in srgb,${ok?"#3ddc84":"#f5c542"} 45%,transparent)">${I(ok?"check":"flag")}<span>${ok?`<b>El dinero alcanza.</b> Con el costo esperado salen unos ${K.leadsExp} prospectos, ${K.leadsExp-K.chain.pl} más de la meta.`:`<b>El dinero no alcanza.</b> Faltan unos ${diff} prospectos: hace falta bajar el costo por prospecto a ${E(fmt(K.cplMax,K.cur))} o sumar ${E(fmt(diff*K.cplExp,K.cur))} de pauta.`}</span></div>`}
