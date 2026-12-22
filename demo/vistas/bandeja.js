@@ -91,7 +91,7 @@ function viewBandeja(c){
   return `<section class="greet"><div class="hello"><h1>Comentarios de las marcas</h1><p class="sub">Lo que escriben tus clientes, en un solo lugar.</p></div></section>
    <div class="tb" style="display:flex;flex-direction:column;gap:18px">${BQ.err?`<p class="tb-empty">${E(BQ.err)}</p>`:""}${head}${tabs}${list}</div>`;
 }
-window.viewBandeja=viewBandeja;window.BQ_LOAD=cargar;
+window.viewBandeja=viewBandeja;window.BQ_LOAD=cargar;window.BQ_DATA=()=>BQ.data;
 
 const ACT={
  bqMarca:b=>{BQ.marca=b.dataset.v||"";render()},

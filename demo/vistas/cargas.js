@@ -102,17 +102,20 @@ function myLoad(force){const cid=S.cid;if(!cid||!S.db)return;if(!force&&(MY.busy
 function myCSS(){if(document.getElementById("my-css"))return;const st=document.createElement("style");st.id="my-css";st.textContent=`
 .my{display:flex;flex-direction:column;gap:26px}
 /* escena del pin: silueta a contraluz, niebla, rayos, polvo que flota y grano */
-.my-sc{position:relative;overflow:hidden;isolation:isolate;background:#151515;perspective:900px}
-.my-sc .fog{position:absolute;inset:-10%;background:radial-gradient(38% 46% at 54% 44%,#fafafa 0%,#cfcfcf 16%,#8d8d8d 38%,#3b3b3b 66%,#141414 100%);animation:myBreath 7s ease-in-out infinite}
-.my-sc .rays{position:absolute;left:54%;top:42%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.045) 0 5deg,transparent 5deg 17deg);-webkit-mask:radial-gradient(closest-side,#000 4%,transparent 52%);mask:radial-gradient(closest-side,#000 4%,transparent 52%);filter:blur(6px);animation:myRays 90s linear infinite;mix-blend-mode:screen}
+.my-sc{position:relative;overflow:hidden;isolation:isolate;background:#4a4a4a;perspective:900px}
+.my-sc .fog{position:absolute;inset:-10%;background:radial-gradient(48% 62% at 53% 36%,#ffffff 0%,#efefef 12%,#d3d3d3 30%,#ababab 55%,#8b8b8b 80%,#6c6c6c 100%);animation:myBreath 7s ease-in-out infinite}
+.my-sc .rays{display:none;position:absolute;left:54%;top:42%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.045) 0 5deg,transparent 5deg 17deg);-webkit-mask:radial-gradient(closest-side,#000 4%,transparent 52%);mask:radial-gradient(closest-side,#000 4%,transparent 52%);filter:blur(6px);animation:myRays 90s linear infinite;mix-blend-mode:screen}
 .my-sc .grain{position:absolute;inset:0;opacity:.28;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:myGrain .5s steps(4) infinite}
-.my-sc .vig{position:absolute;inset:0;background:radial-gradient(80% 90% at 54% 45%,transparent 45%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.my-sc .vig{position:absolute;inset:0;background:radial-gradient(90% 95% at 54% 40%,transparent 50%,rgba(0,0,0,.42) 100%);pointer-events:none;z-index:2}
+.my-sc .grain{z-index:2}.my-dust{z-index:2}
+.my3d{position:absolute;inset:0;z-index:1}.my3d-c{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85)) drop-shadow(0 0 16px rgba(255,255,255,.45))}
+.my-sc.on3d .my-man{display:none}
 .my-man{position:absolute;left:54%;bottom:-2%;width:min(34%,300px);transform:translateX(-50%);transform-style:preserve-3d}
 .my-man .body{display:block;width:100%;height:auto;filter:drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 14px rgba(255,255,255,.35))}
 .my-head{position:absolute;left:50%;bottom:91%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d;animation:myTurn 9s cubic-bezier(.45,0,.55,1) infinite}
 .my-head svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 0 12px rgba(255,255,255,.4))}
 .my-head .q{font:700 64px/1 Georgia,"Times New Roman",serif;fill:#fff;transform-box:fill-box;transform-origin:center;animation:myQ 3.2s ease-in-out infinite,myQs 9s cubic-bezier(.45,0,.55,1) infinite}
-.my-dust{position:absolute;width:5px;height:9px;border-radius:50%;background:#fff;filter:blur(.6px);opacity:0;box-shadow:0 0 8px rgba(255,255,255,.8);animation:myDust 11s linear infinite}
+.my-dust{position:absolute;width:4px;height:8px;border-radius:50%;background:#fff;filter:blur(.6px);opacity:0;box-shadow:0 0 8px rgba(255,255,255,.8);animation:myDust 11s linear infinite}
 @keyframes myTurn{0%,12%{transform:translateX(-50%) rotateY(-34deg)}40%,58%{transform:translateX(-50%) rotateY(6deg)}86%,100%{transform:translateX(-50%) rotateY(-34deg)}}
 @keyframes myQs{0%,12%{transform:translateX(-7px)}40%,58%{transform:translateX(3px)}86%,100%{transform:translateX(-7px)}}
 @keyframes myQ{0%,100%{opacity:1}45%{opacity:.78}50%{opacity:.95}55%{opacity:.7}}
@@ -120,7 +123,12 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 @keyframes myRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes myGrain{0%{transform:translate(0,0)}25%{transform:translate(-6px,4px)}50%{transform:translate(5px,-5px)}75%{transform:translate(-3px,-6px)}}
 @keyframes myDust{0%{opacity:0;transform:translate(0,30px) rotate(0)}12%{opacity:.85}80%{opacity:.6}100%{opacity:0;transform:translate(60px,-140px) rotate(160deg)}}
-.my-hero{border-radius:26px;min-height:400px;box-shadow:0 22px 54px -26px rgba(0,0,0,.65)}
+.my-hero{border-radius:26px;aspect-ratio:16/7.2;min-height:300px;box-shadow:0 22px 54px -26px rgba(0,0,0,.55)}
+.my-sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px 28px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 26px}
+.my-sum .my-ring{color:var(--fg)}.my-sum .my-ring span{color:var(--muted)}
+.my-sum h1{margin:6px 0 14px;font-size:clamp(22px,2.3vw,30px);line-height:1.18;letter-spacing:-.02em;font-weight:600}
+.my-sum .my-k{color:var(--muted)}
+.my-sum .my-st div{background:color-mix(in srgb,var(--fg) 5%,transparent);border-color:var(--line)}.my-sum .my-st span{color:var(--muted)}.my-sum .my-st b{color:var(--fg)}
 .my-hero .ov{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px;padding:28px 30px;background:linear-gradient(90deg,rgba(12,12,12,.86) 0%,rgba(12,12,12,.55) 34%,transparent 60%),linear-gradient(0deg,rgba(12,12,12,.7) 0%,transparent 45%)}
 .my-hero .tx{max-width:640px;display:flex;flex-direction:column;gap:12px;align-self:stretch;justify-content:space-between}
 .my-k{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.62);font-weight:600}
@@ -160,12 +168,12 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 .my-hist{display:flex;align-items:flex-end;gap:10px;height:90px}.my-hist div{flex:1;max-width:60px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}.my-hist i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(color-mix(in srgb,var(--fg) 85%,transparent),color-mix(in srgb,var(--fg) 30%,transparent))}
 .my-run{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:12px 16px;font-size:13.5px}.my-run .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.my-run p{margin:0;flex:1;min-width:220px;color:var(--muted)}.my-run p b{color:var(--fg)}
 .my-run button{border:0;border-radius:12px;background:#111;color:#fff;font:600 13.5px inherit;padding:9px 16px;cursor:pointer}.my-run button[disabled]{opacity:.55;cursor:default}
-.my-wait{border-radius:26px;min-height:420px}.my-wait .ov{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:30px;background:linear-gradient(0deg,rgba(12,12,12,.8),transparent 55%);color:#fff}
+.my-wait{border-radius:26px;aspect-ratio:16/8;min-height:340px}.my-wait .ov{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:30px;background:linear-gradient(0deg,rgba(12,12,12,.8),transparent 55%);color:#fff}
 .my-wait .ov b{font-size:22px;font-weight:600}.my-wait .ov span{color:rgba(255,255,255,.7);font-size:14.5px;max-width:54ch;line-height:1.5}
 /* carga al entrar a la sección: la misma escena a pantalla completa (en lugar del cubo) */
 .myl{position:fixed;inset:0;z-index:410;opacity:0;transition:opacity .3s ease;cursor:pointer}.myl.on{opacity:1}.myl.off{opacity:0;transition-duration:.35s}
 .myl .tx{position:absolute;left:0;right:0;bottom:9vh;z-index:3;text-align:center;color:rgba(255,255,255,.7);font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif}.myl .tx b{display:block;margin-top:6px;font-size:22px;font-weight:600;color:#fff}
-@media (max-width:900px){.my-hero{min-height:520px}.my-hero .ov{grid-template-columns:1fr;background:linear-gradient(0deg,rgba(12,12,12,.9) 0%,rgba(12,12,12,.6) 55%,transparent 80%)}.my-man{left:50%;width:46%;bottom:auto;top:30%}.my-det,.my-g2{grid-template-columns:1fr}.my-ring{width:120px;height:120px}}
+@media (max-width:900px){.my-hero{aspect-ratio:4/3.4;min-height:0}.my-wait{aspect-ratio:3/4}.my-sum{grid-template-columns:1fr;justify-items:start}.my-man{left:50%;width:46%;bottom:auto;top:30%}.my-det,.my-g2{grid-template-columns:1fr}.my-ring{width:120px;height:120px}}
 @media (prefers-reduced-motion:reduce){.my-sc *{animation:none!important}}`;document.head.appendChild(st)}
 /* la escena: cuerpo fijo + cabeza que gira en 3D con el signo encendido en la cara */
 function myScene(cls){const D=[[16,62,0],[24,30,3.1],[72,24,5.6],[80,58,1.8],[38,74,7.4],[62,82,4.2],[88,38,8.8]];
@@ -176,12 +184,22 @@ function myScene(cls){const D=[[16,62,0],[24,30,3.1],[72,24,5.6],[80,58,1.8],[38
    <div class="my-head"><svg viewBox="0 0 100 122"><defs><radialGradient id="myH" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#2c2c2c"/><stop offset=".7" stop-color="#0f0f0f"/><stop offset="1" stop-color="#060606"/></radialGradient>
     <filter id="myGl" filterUnits="userSpaceOnUse" x="-30" y="-30" width="160" height="180"><feGaussianBlur stdDeviation="1.2" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <path d="M50 2C24 2 8 22 8 50c0 20 6 36 16 48 6 8 10 14 12 24h28c2-10 6-16 12-24 10-12 16-28 16-48C92 22 76 2 50 2z" fill="url(#myH)" stroke="rgba(255,255,255,.65)" stroke-width=".9"/><text class="q" x="47" y="78" text-anchor="middle" filter="url(#myGl)">?</text></svg></div></div>
-  <div class="vig"></div><div class="grain"></div></div>`}
+  <div class="my3d"></div><div class="vig"></div><div class="grain"></div></div>`}
+/* el busto 3D del pin se monta sobre cada escena; si el navegador no tiene WebGL, queda la silueta dibujada */
+const MY3URL=new URL("mystery3d.js",(document.currentScript&&document.currentScript.src)||location.href.replace(/[^/]*$/,"vistas/")).href;
+let MY3=null,MYP=null,MYPok=false;
+function myMount(){const ph=document.querySelector(".my-sc:not(.myl-sc) .my3d:not([data-on])");
+  /* la escena de la página usa un solo busto que se reutiliza entre renders (no se crea uno nuevo cada vez) */
+  if(ph){if(!MYP){MYP=document.createElement("div");MYP.className="my3d";(MY3=MY3||import(MY3URL)).then(m=>m.mount(MYP)).then(stop=>{MYPok=!!stop;if(MYPok)MYP.closest(".my-sc")?.classList.add("on3d")}).catch(()=>{MY3=null})}
+    ph.replaceWith(MYP);if(MYPok)MYP.closest(".my-sc")?.classList.add("on3d")}}
+function myMountLoader(el){const h=el.querySelector(".my3d");if(!h)return null;let stop=null,dead=false;
+  (MY3=MY3||import(MY3URL)).then(m=>m.mount(h)).then(s=>{stop=s;if(dead&&s)s();else if(s)el.querySelector(".my-sc")?.classList.add("on3d")}).catch(()=>{});
+  return ()=>{dead=true;if(stop)stop()}}
 function myLoader(c){if(document.hidden)return;myCSS();const el=document.createElement("div");el.className="myl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
   el.innerHTML=myScene()+`<p class="tx">Entrando como cliente<b>Mystery Shopper${c&&c.name?" · "+E(c.name):""}</b></p>`;
-  el.firstElementChild.style.cssText="position:absolute;inset:0";document.body.appendChild(el);
-  let gone=false;const end=()=>{if(gone)return;gone=true;el.classList.add("off");setTimeout(()=>el.remove(),380)};
-  el.addEventListener("click",end);requestAnimationFrame(()=>el.classList.add("on"));setTimeout(end,RM()?500:1900)}
+  el.firstElementChild.style.cssText="position:absolute;inset:0";el.firstElementChild.classList.add("myl-sc");document.body.appendChild(el);const kill=myMountLoader(el);
+  let gone=false;const end=()=>{if(gone)return;gone=true;el.classList.add("off");setTimeout(()=>{el.remove();if(kill)kill()},380)};
+  el.addEventListener("click",end);requestAnimationFrame(()=>el.classList.add("on"));setTimeout(end,RM()?500:2600)}
 window.blMystery=myLoader;
 const MYN={web:["Sitio web","Sitios y blogs"],instagram:["Instagram","Instagram"],facebook:["Facebook","Facebook"],linkedin:["LinkedIn","LinkedIn"],tiktok:["TikTok","TikTok"],youtube:["YouTube","YouTube"],google:["Google y reseñas","Prensa"],x:["X","X"]};
 const myCol=v=>v>=75?"var(--ok,#1f9d55)":v>=50?"var(--warn,#d97706)":"var(--bad,#dc2626)";
@@ -190,20 +208,19 @@ const myName=(x,d)=>d&&x.name?x.name:(MYN[x.key]||[])[0]||x.name||x.key;
 const fmtD=d=>{const m=String(d||"").match(/^(\d{4})-(\d\d)-(\d\d)/);if(!m)return "";const M=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];return `${+m[3]} de ${M[+m[2]-1]}`};
 const mesN=mm=>{const M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];const m=String(mm||"").match(/^(\d{4})-(\d\d)/);return m?M[+m[2]-1]:""};
 function nextRun(){const d=new Date();const y=d.getFullYear(),m=d.getMonth();const last=new Date(y,m+1,0);const t=d.getDate()>=last.getDate()?new Date(y,m+2,0):last;return fmtD(t.toISOString().slice(0,10))}
-function ring(v){const r=64,C=2*Math.PI*r,p=Math.max(0,Math.min(100,v||0))/100;return `<div class="my-ring" role="img" aria-label="Puntaje general ${v} de 100"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)" style="filter:drop-shadow(0 0 6px rgba(255,255,255,.7))"/></svg><div><b>${v}</b><span>de 100</span></div></div>`}
+function ring(v){const r=64,C=2*Math.PI*r,p=Math.max(0,Math.min(100,v||0))/100;return `<div class="my-ring" role="img" aria-label="Puntaje general ${v} de 100"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="${myCol(v)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)"/></svg><div><b>${v}</b><span>de 100</span></div></div>`}
 function runBar(c){if(!adm()||!window.BL_FN)return "";const busy=S.myRun===c.id;const d=MY.doc;
   const err=d&&d.error&&(!d.at||d.errorAt>d.at)?`<br><b>La última corrida falló:</b> ${E(String(d.error).slice(0,160))}`:"";
   return `<div class="my-run" role="region" aria-label="Correr a mano"><span class="tag">Solo dirección</span><p>${busy?"El agente está revisando la marca como cliente. Tarda un par de minutos.":"El agente corre solo el último día de cada mes en las marcas fijas. Puedes correrlo ahora para esta marca."}${err}</p><button data-act="myRun" ${busy||S.myRun?"disabled":""}>${busy?"Revisando…":"Correr ahora"}</button></div>`}
-function viewMystery(c){myCSS();myLoad();const d=MY.cid===c.id?MY.doc:undefined;
+function viewMystery(c){myCSS();myLoad();setTimeout(myMount,0);const d=MY.cid===c.id?MY.doc:undefined;
   if(d===undefined)return `<div class="my">${runBar(c)}<section class="my-sc my-wait">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><b>Entrando como cliente…</b><span>Leyendo la última revisión de ${E(c.name)}.</span></div></section></div>`;
   if(!d||!(d.channels||[]).length)return `<div class="my">${runBar(c)}<section class="my-sc my-wait">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}<div class="ov"><span class="my-k">Mystery Shopper</span><b>La primera revisión está en camino</b><span>Un agente entra como cliente a ${E(c.name)}: su sitio, sus redes y sus reseñas. Lo hace solo, al cierre de cada mes. La próxima revisión es el ${E(nextRun())}.</span></div></section></div>`;
   const ch=d.channels||[],on=ch[+S.myCh||0]||ch[0];const dup=k=>ch.filter(x=>x.key===k).length>1;
   const good=(d.findings||[]).filter(x=>x.kind==="bien"),bad=(d.findings||[]).filter(x=>x.kind==="mal");
   const sp=d.speed&&d.speed.score!=null?d.speed:null;
-  const hero=`<section class="my-sc my-hero">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}
-   <div class="ov"><div class="tx"><span class="my-k">Mystery Shopper · revisión del ${E(fmtD(d.date))}</span><div><h1>${E(d.verdict||"Así se ve "+c.name+" cuando llega un cliente")}</h1></div>
-    <div class="my-st"><div><span>Canales revisados</span><b>${ch.length}</b></div><div><span>Lo que está bien</span><b>${good.length}</b></div><div><span>Por mejorar</span><b>${bad.length}</b></div>${sp?`<div><span>Velocidad del sitio</span><b>${sp.score}/100</b></div>`:""}<div><span>Próxima revisión</span><b>${E(nextRun())}</b></div></div></div>
-    ${ring(d.overall||0)}</div></section>`;
+  const hero=`<section class="my-sc my-hero" aria-hidden="true">${myScene().replace(/^<div class="my-sc "[^>]*>/,"").replace(/<\/div>$/,"")}</section>
+   <section class="my-sum">${ring(d.overall||0)}<div><span class="my-k">Mystery Shopper · revisión del ${E(fmtD(d.date))}</span><h1>${E(d.verdict||"Así se ve "+c.name+" cuando llega un cliente")}</h1>
+    <div class="my-st"><div><span>Canales revisados</span><b>${ch.length}</b></div><div><span>Lo que está bien</span><b>${good.length}</b></div><div><span>Por mejorar</span><b>${bad.length}</b></div>${sp?`<div><span>Velocidad del sitio</span><b>${sp.score}/100</b></div>`:""}<div><span>Próxima revisión</span><b>${E(nextRun())}</b></div></div></div></section>`;
   const det=on?`<div class="my-det" style="--dc:${myCol(on.score)}"><div class="seen">${myLg(on.key)}<p>${E(on.seen||"")}</p></div>
     <div><h4>Lo que encontró bien</h4>${(on.good||[]).length?`<ul style="--dc:var(--ok,#1f9d55)">${on.good.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="hint" style="margin:0">Nada que destacar.</p>`}</div>
     <div><h4>Lo que le estorbó</h4>${(on.bad||[]).length?`<ul style="--dc:var(--bad,#dc2626)">${on.bad.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="hint" style="margin:0">Nada le estorbó.</p>`}</div>

@@ -2020,6 +2020,15 @@ window.BLHome={
     const nm=(V.user&&V.user.name)||(S.me&&S.me.name)||"";
     const own=(S.organicCid==null||S.organicCid===S.cid)?(S.organic||[]):[],fakeO=x=>/not your real|real numbers/i.test(String(x.id||"")+" "+String(x.text||""));
     const org=own.filter(x=>x.kind==="post"&&x.m&&x.date&&!fakeO(x)).map(x=>({net:x.net,date:String(x.date).slice(0,10),inter:(+x.m.likes||0)+(+x.m.comments||0)+(+x.m.shares||0)+(x.net==="ig"?(+x.m.saves||0):(+x.m.clicks||0))}));
+    /* resumen ejecutivo del Inicio: lo que pide atención hoy y las redes en los últimos 30 días */
+    const att={pend:(S.posts||[]).filter(p=>p.status==="pending").length,chg:(S.posts||[]).filter(p=>p.status==="changes").length,off:(S.ofTasks||[]).filter(t=>t.id!=="plan2027"&&t.st==="revisar").length,cm:null,neg:null,brand:null};
+    try{const x=escCtx(c);if(x){att.cm=escCmList(x).pend.length;att.neg=(x.r30||[]).filter(m=>m.c&&m.c.sentimiento==="negativo").length}}catch(e){}
+    try{if(ofAdm()&&window.BQ_DATA){const bd=window.BQ_DATA();if(bd){const le=bd.leidas||{};att.brand=(bd.comentarios||[]).filter(x=>x.cid===c.id&&!le[x.id]&&!x.hecho).length}else if(!S._hmBQ&&window.BQ_LOAD){S._hmBQ=1;Promise.resolve(window.BQ_LOAD()).then(()=>hmSync()).catch(()=>{})}}}catch(e){}
+    const sumN=n=>((own.find(x=>x.id==="sum_"+n)||{}).m)||null,ageN=x=>(Date.now()-Date.parse(String(x.date).slice(0,10)+"T12:00:00"))/864e5;
+    const nets=["ig","fb","li","tt"].map(k=>{const s=sumN(k),P=own.filter(x=>x.net===k&&x.kind==="post"&&x.m&&x.date&&!fakeO(x)),L=P.filter(x=>{const g=ageN(x);return g>=0&&g<30});
+      const seen=L.reduce((a,x)=>a+(k==="ig"?(+x.m.reach||0):(+x.m.impressions||+x.m.reach||0)),0),inter=L.reduce((a,x)=>a+(+x.m.likes||0)+(+x.m.comments||0)+(+x.m.shares||0)+(k==="ig"?(+x.m.saves||0):(+x.m.clicks||0)),0);
+      return {k,ok:!!s||P.length>0,followers:s&&s.followers!=null&&s.followers!==""?+s.followers:null,seen,er:seen>0?inter/seen:null,n:L.length}});
+    const won=(S.deals||[]).filter(d=>d.stage==="won").map(d=>({at:+(d.updatedAt||d.createdAt)||0,v:+d.value||0}));
     /* países: competidores registrados y estudios de mercado guardados por país */
     const CCX={guatemala:"gt","el salvador":"sv",honduras:"hn",nicaragua:"ni","costa rica":"cr",panama:"pa",belice:"bz",mexico:"mx","estados unidos":"us"};const main=normC(geoMain(c));
     const geo={};const gk=x=>CCX[normC(x||"")||main];const G=k=>geo[k]||(geo[k]={comps:0,direct:0,high:0,study:null});
@@ -2031,7 +2040,7 @@ window.BLHome={
     const radar={tot:rTot,res:rRes,mix:(S.plan&&S.plan.mix)||{}};
     const lob=(S.plan&&S.plan.objectives||[]).find(ob=>/lead|contacto|prospect|oportunidad|interesad/i.test(norm((ob.kpi||"")+" "+(ob.text||"")))&&parseFloat(String(ob.target||"").replace(/,/g,"").replace(/[^0-9.]/g,"")));
     const leads={ts:(S.deals||[]).map(dTs).filter(Boolean),goal:lob?parseFloat(String(lob.target).replace(/,/g,"").replace(/[^0-9.]/g,"")):null};
-    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,live,agn:AGN,esc:esc_,kpis:K,org,geo,inn,radar,leads,mascot:S.mascot?{name:S.mascot.name||"",img:S.mascot.img,av:S.mascot.av||S.mascot.img,sheet:S.mascot.sheet||null}:null,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
+    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,live,agn:AGN,esc:esc_,kpis:K,org,geo,inn,radar,leads,att,nets,won,mascot:S.mascot?{name:S.mascot.name||"",img:S.mascot.img,av:S.mascot.av||S.mascot.img,sheet:S.mascot.sheet||null}:null,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
   decide(pid,kind,txt){if(!S.canWrite)return;const _p=S.posts.find(x=>x.id===pid);if(!_p)return;
     if(kind==="ok")write(()=>col("posts").doc(pid).update({status:"approved",decidedAt:Date.now(),decidedBy:myId()}),"Pieza aprobada");
     else{const h=Array.isArray(_p.changeLog)?_p.changeLog.slice(-30):[];h.push({txt:txt||"",at:Date.now(),by:myId()});write(()=>col("posts").doc(pid).update({status:"changes",comment:txt||"",changeLog:h,decidedAt:Date.now(),decidedBy:myId()}),"Cambios enviados")}},
@@ -2041,6 +2050,8 @@ window.BLHome={
   search(q){S.drafts["q"]=q;F.search()},
   slide(pid){const p=postV(pid),c=client();const D=dzOf(p,c);if(!D)return null;(D.fonts||[]).forEach(ensureFontLink);return {html:designSlideHTML(c,D,0),w:D.w||1080,h:D.h||1350,n:(D.slides||[]).length||1}},
   plan27(){const c=client();if(!c||!S.db)return Promise.resolve(null);return S.db.doc(`clients/${c.id}/docs/plan27data`).get().then(d=>d.exists?d.data():null).catch(()=>null)},
+  spin(){try{return typeof window.blSpin==="function"?window.blSpin():[]}catch(e){return []}},
+  openPost(k){if(HM.full){HM.full=false;document.documentElement.classList.remove("hm-full")}if(typeof window.blSpinOpen==="function")window.blSpinOpen(k)},
   full(on){HM.full=!!on;document.documentElement.classList.toggle("hm-full",HM.full);if(!HM.raf)hmPlace()}
 };
 function hmLayer(k){let L=HM.layers[k];if(L)return L;const d=document.createElement("div");d.className="hm-layer";d.dataset.k=k;const f=document.createElement("iframe");f.setAttribute("aria-label",k==="home"?"Inicio":"Oficina de agentes");f.src="inicio.html?embed=1"+(k==="office"?"&solo=oficina":"")+"&v="+Math.floor(Date.now()/6e5);d.appendChild(f);document.body.appendChild(d);L=HM.layers[k]={d,f,sig:""};return L}
@@ -2899,7 +2910,7 @@ function meshCard(kind,label,big,sub,v,icon){
 }
 function upcomingCard(c){
   const t=todayStr();const ps=S.posts.filter(p=>p.date&&p.date>=t).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,4);
-  const evs=S.events.filter(e=>e.date&&e.date>=t&&e.status!=="descartar").sort((a,b)=>a.date.localeCompare(b.date)).slice(0,Math.max(1,4-ps.length));
+  const evs=(window.BL_events?window.BL_events():S.events).filter(e=>e.date&&e.date>=t&&e.status!=="descartar").sort((a,b)=>a.date.localeCompare(b.date)).slice(0,Math.max(1,4-ps.length));
   const rows=[...ps.map(p=>`<li><div class="what"><span class="up-when">${esc(dShort(p.date))}${p.time?" · "+esc(p.time):""}</span><b title="${esc(p.title)}">${esc(p.title)}</b><span style="${chVar(p.channel)}">${chIco(p.channel)}${p.format?" · "+esc(p.format):""}</span></div><button class="icbtn sm ghost" data-act="goPost" data-id="${esc(p.id)}" aria-label="Abrir ${esc(p.title)}">${ic("arrow")}</button></li>`),
     ...evs.map(e=>`<li><div class="what"><span class="up-when">${esc(dShort(e.date))} · ${daysTo(e.date)===0?"Hoy":"en "+daysTo(e.date)+" días"}</span><b title="${esc(e.name)}">${esc(e.name)}</b><span><i class="dot" style="background:var(--warn)"></i>Evento${e.country?" · "+esc(e.country):""}</span></div><button class="icbtn sm ghost" data-act="view" data-v="events" aria-label="Ver evento ${esc(e.name)}">${ic("arrow")}</button></li>`)];
   return `<article class="card d3 r2 upcoming"><div class="ph"><h2 class="t">Próximo en agenda</h2><button class="icbtn sm" data-act="view" data-v="cal" aria-label="Abrir calendario">${calIc()}</button></div>
@@ -3025,7 +3036,7 @@ function ofContext(id){
   if(id==="sofia")L.push(escAgentText());
   if(id==="bruno"&&S.ads&&S.ads.length)L.push("Campañas pagadas de la marca (datos reales):\n"+S.ads.filter(a=>a&&a.name).slice(0,20).map(a=>`- ${a.name} · ${a.platform||""} · objetivo: ${a.objective||"sin dato"} · estado: ${a.status||"sin dato"} · ${a.period||""}: gastado ${v(a.spent)} ${a.currency||""}${a.budget?" de un presupuesto de "+a.budget:""}, impresiones ${v(a.impressions)}, alcance ${v(a.reach)}, clics al enlace ${v(a.clicks)}, leads ${v(a.leads)}, conversaciones ${v(a.messages)}`).join("\n"));
   if(S.trends&&S.trends.length)L.push("Tendencias guardadas (con fuente):\n"+S.trends.slice(0,8).map(t=>`- ${t.title}: ${t.summary||""} (${t.source||"sin fuente"}${t.url?", "+t.url:""})`).join("\n"));
-  const today=new Date().toISOString().slice(0,10),ev=(S.events||[]).filter(e=>e.date&&e.date>=today).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,6);
+  const today=new Date().toISOString().slice(0,10),ev=(window.BL_events?window.BL_events():(S.events||[])).filter(e=>e.date&&e.date>=today).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,6);
   if(ev.length)L.push("Próximos eventos:\n"+ev.map(e=>`- ${e.date} · ${e.name}`).join("\n"));
   return L.join("\n\n");
 }
@@ -3186,7 +3197,7 @@ function promoCard(c){
     <ellipse cx="96" cy="236" rx="80" ry="64" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3.5" transform="rotate(28 96 236) translate(-4 -9)"/></svg></button>`;
 }
 function marketBand(c){
-  const t=todayStr();const evs=S.events.filter(e=>e.date&&e.date>=t&&e.status!=="descartar").sort((a,b)=>a.date.localeCompare(b.date));
+  const t=todayStr();const evs=(window.BL_events?window.BL_events():S.events).filter(e=>e.date&&e.date>=t&&e.status!=="descartar").sort((a,b)=>a.date.localeCompare(b.date));
   const soon=evs.filter(e=>e.date<=addDays(t,120));const nx=evs[0];
   const typ=k=>/indirect/i.test(k.type||"")?"i":"d";const dir=S.comps.filter(k=>typ(k)==="d").length;
   const tr=S.trends.slice(0,2);const tints=["t1","t2","t3"];
@@ -8425,8 +8436,8 @@ function startData(){
 <script src="vistas/base.js"></script>
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
-<script src="vistas/mercado.js?v=20261222comp"></script>
-<script src="vistas/campanas.js"></script>
+<script src="vistas/mercado.js?v=20261222ipn"></script>
+<script src="vistas/campanas.js?v=20261222e"></script>
 <script src="vistas/marca.js"></script>
 <script src="vistas/presentaciones.js?v=20261222pv"></script>
 <script src="vistas/ventas.js"></script>
@@ -8437,14 +8448,14 @@ function startData(){
 <script src="vistas/audiencia.js?v=20261222c"></script>
 <script src="vistas/archivos.js?v=20261222a"></script>
 <script src="vistas/brandbook.js?v=20261222bp"></script>
-<script src="vistas/cargas.js?v=20261222rp"></script>
+<script src="vistas/cargas.js?v=20261222mp"></script>
 <script src="vistas/documentos.js?v=20261222dm"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/menu.js?v=20261222rp"></script>
-<script src="vistas/parrilla.js?v=20261222cal2"></script>
+<script src="vistas/parrilla.js?v=20261222gira"></script>
 <script src="vistas/pauta.js"></script>
 <script src="vistas/planclaro.js?v=20261222d"></script>
-<script src="vistas/plananual.js?v=20261222c"></script>
+<script src="vistas/plananual.js?v=20261222e"></script>
 <script src="vistas/pauta2.js?v=20261222b"></script>
 <script src="vistas/modos.js?v=20261222"></script>
 <script src="vistas/ventanas.js?v=20261222"></script>
