@@ -361,7 +361,7 @@ function recs(A,net){const out=[];const ok=g=>g&&g.n>=2;const f=A.fmt.filter(ok)
   const nm=new Date();nm.setMonth(nm.getMonth()+1);const mes=MESL[nm.getMonth()];
   if(f[0]&&t[0])out.push([`Haz más piezas de formato «${f[0].k.toLowerCase()}» con tema ${t[0].k.toLowerCase()}: al menos ${net==="li"?2:3} por semana en ${mes}.`,`Son lo que mejor funciona: ${pc(f[0].er)} y ${pc(t[0].er)} de interacción, contra ${pc(A.er)} del promedio.`]);
   const days=A.dayG.filter(ok).slice(0,2),sl=A.slotG.filter(ok)[0],wd=A.dayG.filter(ok).slice(-1)[0];
-  if(days.length&&sl)out.push([`Publica los ${days.map(d=>DIAS[+d.k]).join(" y los ")}, ${sl.k==="Mañana"?"en la mañana":sl.k==="Mediodía"?"al mediodía":sl.k==="Tarde"?"en la tarde":"en la noche"}.`,`Son los días y la franja con más interacción (${pc(days[0].er)} y ${pc(sl.er)}).${wd&&days.indexOf(wd)<0?` El ${DIAS[+wd.k]} es el día más flojo.`:""}`]);
+  if(days.length&&sl)out.push([`Publica los ${days.map(d=>{const n=DIAS[+d.k]||"";return /s$/.test(n)?n:n+"s"}).join(" y los ")}, ${sl.k==="Mañana"?"en la mañana":sl.k==="Mediodía"?"al mediodía":sl.k==="Tarde"?"en la tarde":"en la noche"}.`,`Son los días y la franja con más interacción (${pc(days[0].er)} y ${pc(sl.er)}).${wd&&days.indexOf(wd)<0?` El ${DIAS[+wd.k]} es el día más flojo.`:""}`]);
   const q=A.copy.find(g=>g.k==="Pregunta al final"),base=avg(A.L.map(x=>+x.m.comments||0));
   if(cp[0])out.push([`Escribe más textos del tipo «${cp[0].k.toLowerCase()}».`,q&&base&&q.com>base?`Las piezas que cierran con una pregunta reciben ${(q.com/base).toFixed(1)} veces los comentarios del promedio.`:`Tienen ${pc(cp[0].er)} de interacción.`]);
   const w=t[t.length-1],wc=cp[cp.length-1];if(w&&t.length>2)out.push([`Baja «${w.k.toLowerCase()}» a una de cada cinco piezas y acompáñalo de un dato útil.`,`Hoy es el tema que menos interesa: ${pc(w.er)} de interacción${wc&&wc.k==="Directo a la venta"?`; los textos que van directo a la venta se quedan en ${pc(wc.er)}`:""}.`]);
@@ -385,7 +385,7 @@ viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].f
      <div class="so-seg" role="group" aria-label="Periodo"><button data-act="soPer" data-v="30" aria-pressed="${per===30}">Últimos 30 días</button><button data-act="soPer" data-v="90" aria-pressed="${per===90}">Últimos 90 días</button></div></section>
    <div class="so-org" style="--nc:${netHi(net)}">
    <div class="so-ncs" role="tablist" aria-label="Red social">${nets.map(card).join("")}</div>
-   <section class="so-leadbox org so-dk"><div class="so-orgl"><div class="so-orb" aria-hidden="true"><span class="rg"></span>${chip(net,"xl")}</div><div><span class="so-eb">${E(NETS[net].name)} · últimos ${A.days} días</span><p>${E(lead)}</p></div></div><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR)}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null)}${fig("Tasa de interacción",pc(A.er),dE,"pts")}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días")}</div></section>
+   <section class="so-leadbox org so-dk" style="--nc:${netHi(net)}"><div class="so-orgl"><div class="so-orb" aria-hidden="true"><span class="rg"></span>${chip(net,"xl")}</div><div><span class="so-eb">${E(NETS[net].name)} · últimos ${A.days} días</span><p>${E(lead)}</p></div></div><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR)}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null)}${fig("Tasa de interacción",pc(A.er),dE,"pts")}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días")}</div></section>
    <h2 class="so-h2">Qué le gusta más a la gente</h2>
    <section class="so-g2"><article class="so-card"><h3>Por formato</h3><p class="so-cap">Tasa de interacción promedio. La línea punteada es el promedio de la red (${pc(A.er)}).</p>${hbars(A.fmt,A,"Por formato")}</article>
     <article class="so-card"><h3>Por tema</h3><p class="so-cap">El mismo cálculo, agrupado por el tema de cada pieza.</p>${hbars(A.tema,A,"Por tema")}</article>
@@ -797,6 +797,7 @@ const css=`
 .so-chip.xl{width:84px;height:84px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 46px color-mix(in srgb,var(--c) 60%,transparent)}
 .so-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .so-eb .so-chip,.so-mm .so-chip{vertical-align:-5px;margin-right:6px}
+.so-chip>i,.so-nc .nm .so-chip>i{position:absolute;inset:0;width:auto;height:auto;border-radius:0}
 .so-gg{position:relative;width:170px;aspect-ratio:1}
 .so-gg svg{width:100%;height:100%;display:block;overflow:visible}
 .so-gg .bg{fill:none;stroke:rgba(255,255,255,.09);stroke-width:12;stroke-linecap:round}
