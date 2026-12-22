@@ -741,6 +741,28 @@ button.card{cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}b
 .nv[aria-current="page"]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
 .nv[aria-current="page"] .ic{color:var(--accent)!important}
 .nv .badge{position:static!important;margin:0!important;border:0!important}
+/* botón Inicio brillante (Lu, 22 dic: «el botón de inicio no es el que pusimos brillante»). Botón Inicio de vidrio líquido (pin de referencia de Lu): píldora de vidrio, esfera con la casita plateada y un anillo de luz de colores que gira */
+@property --lq{syntax:"<angle>";inherits:false;initial-value:0deg}
+.nv[data-v="home"]{isolation:isolate;padding:6px 12px 6px 6px!important;border-radius:999px;margin:2px 0 6px;color:#f4f4f6!important;font-size:15px!important;font-weight:500!important;
+ background:linear-gradient(180deg,#2a2a2e,#17171a);border:1px solid rgba(255,255,255,.10);box-shadow:0 0 0 4px rgba(255,255,255,.035),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -8px 18px rgba(0,0,0,.35),0 10px 24px -10px rgba(0,0,0,.6)}
+.nv[data-v="home"]:hover{background:linear-gradient(180deg,#303035,#19191c);color:#fff!important}
+.nv[data-v="home"]::before{display:none!important}
+.nv[data-v="home"] .ic{width:38px!important;height:38px!important;border-radius:50%!important;position:relative;display:grid!important;place-items:center;color:#e9e9ee!important;flex:none;
+ background:radial-gradient(circle at 50% 30%,#3a3a40,#141417 70%)!important;box-shadow:inset 0 2px 4px rgba(255,255,255,.12),inset 0 -6px 10px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.6)}
+.nv[data-v="home"] .ic::before{content:"";position:absolute;inset:-2.5px;border-radius:50%;padding:2.6px;
+ background:conic-gradient(from var(--lq),rgba(255,255,255,.18) 0deg,#ff6a1a 30deg,#ffd36b 60deg,#ffffff 85deg,#ffffff 100deg,#8fdcff 125deg,#5a6cff 160deg,#ff4fb0 195deg,rgba(255,255,255,.22) 240deg,rgba(255,255,255,.10) 300deg,rgba(255,255,255,.18) 360deg);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:saturate(1.3);animation:lqSpin 4.2s linear infinite}
+.nv[data-v="home"] .ic::after{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from var(--lq),transparent 30deg,rgba(255,170,90,.6) 60deg,rgba(255,255,255,.9) 92deg,rgba(140,200,255,.55) 130deg,transparent 190deg);filter:blur(8px);opacity:.8;animation:lqSpin 4.2s linear infinite;z-index:-1}
+.nv[data-v="home"] .ic svg{width:19px!important;height:19px!important;position:relative;z-index:1;fill:#d9dae0;stroke:#f2f2f5;stroke-width:1.2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7)) drop-shadow(0 0 4px rgba(255,255,255,.25))}
+.nv[data-v="home"][aria-current="page"]{color:#fff!important;font-weight:600!important;background:linear-gradient(180deg,#313137,#1a1a1e)}
+.nv[data-v="home"][aria-current="page"] .ic::after{opacity:1;inset:-9px}
+.nv[data-v="home"] .chv{color:rgba(255,255,255,.45)}
+:root[data-theme="light"] .nv[data-v="home"]{color:#16161a!important;background:linear-gradient(180deg,#ffffff,#eceef2);border-color:rgba(0,0,0,.08);box-shadow:0 0 0 4px rgba(0,0,0,.03),inset 0 1px 0 #fff,inset 0 -6px 14px rgba(0,0,0,.05),0 8px 20px -10px rgba(20,20,40,.25)}
+:root[data-theme="light"] .nv[data-v="home"] .ic{background:radial-gradient(circle at 50% 30%,#ffffff,#d9dbe2 75%)!important;color:#55565e!important;box-shadow:inset 0 2px 3px #fff,inset 0 -5px 9px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.08)}
+:root[data-theme="light"] .nv[data-v="home"] .ic svg{fill:#8b8c95;stroke:#7a7b84;filter:drop-shadow(0 1px 0 #fff)}
+:root[data-theme="light"] .nv[data-v="home"] .chv{color:rgba(0,0,0,.35)}
+@keyframes lqSpin{to{--lq:360deg}}
+@media(prefers-reduced-motion:reduce){.nv[data-v="home"] .ic::before,.nv[data-v="home"] .ic::after{animation:none}}
 .chv{color:var(--faint);display:grid}.chv svg{width:15px;height:15px}.chv.r{opacity:0}.nv:hover .chv.r{opacity:1}
 .subs{padding:2px 0 6px 32px!important;gap:0!important}
 .subs button{width:100%;text-align:left;border:0;background:none;padding:6px 10px;border-radius:9px;font-size:13px;color:var(--muted);cursor:pointer;position:relative}
@@ -8445,7 +8467,7 @@ function startData(){
 }
 </script>
 <script src="loopi.js?v=1"></script>
-<script src="conexiones.js?v=1"></script>
+<script src="conexiones.js?v=2"></script>
 <script src="feed.js?v=1"></script>
 <script src="vistas/base.js"></script>
 <script src="vistas/tablero.js?v=20261222"></script>
@@ -8458,8 +8480,9 @@ function startData(){
 <script src="vistas/social.js"></script>
 <script src="vistas/redes.js"></script>
 <script src="vistas/mes.js?v=20261222"></script>
-<script src="vistas/audiencia.js"></script>
+<script src="vistas/audiencia.js?v=20261222b"></script>
 <script src="vistas/brandbook.js"></script>
+<script src="vistas/cargas.js"></script>
 <script src="vistas/menu.js"></script>
 <script src="vistas/parrilla.js"></script>
 <script src="vistas/pauta.js"></script>
