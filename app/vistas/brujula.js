@@ -72,7 +72,7 @@ if(typeof _model==="function"){
 .b5-tag{display:inline-flex;margin-top:16px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:14.5px;font-weight:600;color:#fff}
 .b5-ring{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .b5-ring svg{display:block}.b5-ring b{font:700 30px/1 var(--display);color:#fff}.b5-ring span{font-size:14px;color:rgba(246,242,236,.7);max-width:20ch;line-height:1.35}
-.b5-ring .bar{stroke:rgba(255,255,255,.12)}.b5-ring .val{stroke:var(--bP);transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)}
+.b5-ring circle{fill:none!important}.b5-ring .bar{stroke:rgba(255,255,255,.12)}.b5-ring .val{stroke:var(--bP);transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)}
 .b5-grid{display:grid;gap:16px}.b5-g3{grid-template-columns:repeat(3,minmax(0,1fr))}.b5-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .b5-c{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--shadow)}
 .b5-c.pend{background:transparent;border-style:dashed;box-shadow:none}
@@ -102,6 +102,14 @@ if(typeof _model==="function"){
 .b5-ol li:before{content:counter(b5);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--display);background:color-mix(in srgb,var(--bP) 14%,var(--inner));color:var(--fg)}
 .b5-src-l{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.6;color:var(--muted)}.b5-src-l a{color:inherit}
 .b5-det{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 20px}.b5-det summary{cursor:pointer;font-weight:600;font-size:15px}
+.b5-flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:start}
+.b5-miss{border-style:dashed;box-shadow:none;background:transparent}
+.b5-mchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.b5-mchips>*{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.b5-mchips div{cursor:default}.b5-mchips button:hover,.b5-mchips button:focus-visible{border-color:var(--bP);transform:translateY(-1px)}
+.b5-mchips b{font:600 16px/1.2 var(--display)}.b5-mchips span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.b5-hed{color:rgba(246,242,236,.7);border-color:rgba(255,255,255,.18);margin-top:12px}.b5-hed:hover{background:rgba(255,255,255,.1);color:#fff}
+@media (max-width:900px){.b5-flow>*{grid-column:1/-1!important}}
 .b5-dr{position:fixed;inset:0;z-index:10050;display:flex;justify-content:flex-end;background:rgba(5,6,9,.5);backdrop-filter:blur(3px)}
 .b5-dr .pn{width:min(500px,100%);height:100%;overflow-y:auto;background:var(--panel);color:var(--fg);padding:26px 24px 30px;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 80px rgba(0,0,0,.35);animation:b5in .32s cubic-bezier(.23,1,.32,1) both}
 @keyframes b5in{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
@@ -125,11 +133,11 @@ const ckP=v=>v&&typeof v==="object"&&v.check?`<span class="b5-p ck">Por confirma
 const PEND={purpose:"La marca aún no tiene un propósito escrito.",mission:"La marca aún no tiene una misión escrita.",vision:"La marca aún no tiene una visión escrita.",
  promise:"Falta la frase de marca o la promesa.",values:"La marca aún no ha definido sus valores. Un valor es un principio, como transparencia o servicio; no es un producto ni un beneficio.",
  personality:"Falta describir cómo es la marca: su arquetipo y las palabras que la definen.",tone:"Falta definir cómo habla la marca y cómo no.",audience:"Falta escribir a quién le habla.",diff:"Falta escribir por qué elegirla."};
-function card(B,k,body,cls){const p=PARTS.find(x=>x[0]===k);const ok=has(B,k);
- return `<article class="b5-c${ok?"":" pend"}${cls?" "+cls:""}" id="b5-${k}"><header class="b5-h"><h2><i></i>${p[1]}</h2>${edBtn(k)}</header><p class="b5-sub">${p[2]}</p>`+
+function card(B,k,body,cls,span){const p=PARTS.find(x=>x[0]===k);const ok=has(B,k);
+ return `<article class="b5-c${ok?"":" pend"}${cls?" "+cls:""}" id="b5-${k}"${span?` style="grid-column:span ${span}"`:""}><header class="b5-h"><h2><i></i>${p[1]}</h2>${edBtn(k)}</header><p class="b5-sub">${p[2]}</p>`+
   (ok?body():`<span class="b5-p">Pendiente</span><p class="b5-pe">${PEND[k]}</p>${canW()?`<button class="b5-add" data-act="bjEd" data-v="${k}">Completar</button>`:""}`)+`</article>`}
 function ring(n,tot){const r=46,C=2*Math.PI*r,off=C*(1-n/tot);
- return `<div class="b5-ring"><svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="${n} de ${tot} partes completas"><circle class="bar" cx="56" cy="56" r="${r}" fill="none" stroke-width="9"/><circle class="val" cx="56" cy="56" r="${r}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 56 56)"/><text x="56" y="64" text-anchor="middle" style="font:700 26px var(--display);fill:#fff">${n}/${tot}</text></svg><span>${n===tot?"La brújula está completa.":"partes definidas. Lo pendiente se completa con el lápiz."}</span></div>`}
+ return `<div class="b5-ring"><svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="${n} de ${tot} partes completas"><circle class="bar" cx="56" cy="56" r="${r}" fill="none" stroke-width="9"/><circle class="val" cx="56" cy="56" r="${r}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 56 56)"/><text x="56" y="64" text-anchor="middle" style="font:700 26px var(--display);fill:#fff">${n}/${tot}</text></svg><span>${n===tot?"La brújula está completa.":n+" de "+tot+" partes definidas"}</span></div>`}
 
 /* ---------- vista ---------- */
 viewCompass=function(c){
@@ -141,24 +149,28 @@ viewCompass=function(c){
  const pr=B.promise||{},pe=B.personality||{},to=B.tone||{},df=B.diff||{};
  const DF=`style="font-family:${k.DF}"`;
  const hero=`<section class="b5-hero"><div><div class="lg">${logo}</div><span class="b5-k">Purpose · para qué existe ${E(c.name)}</span>`+
-  (has(B,"purpose")?`<blockquote class="b5-q" ${DF}>${E(T(B.purpose))}</blockquote>`:`<p class="b5-q pend">Propósito pendiente de definir.</p>`)+
+  (has(B,"purpose")?`<blockquote class="b5-q" ${DF}>${E(T(B.purpose))}</blockquote>${canW()?`<button class="b5-ed b5-hed" data-act="bjEd" data-v="purpose" aria-label="Editar Purpose">${PEN}</button>`:""}`:`<p class="b5-q pend">Propósito pendiente de definir.</p>${canW()?`<button class="b5-add" style="margin-top:14px" data-act="bjEd" data-v="purpose">Escribir el propósito</button>`:""}`)+
   (T(pr.tagline)?`<div class="b5-tag">${E(T(pr.tagline))}</div>`:"")+`</div>${ring(n,PARTS.length)}</section>`;
  const txt=key=>()=>`${ckP(B[key])}<p class="b5-t">${E(T(B[key]))}</p>${src(B[key])}`;
- const row1=`<div class="b5-grid b5-g3">`+
-  card(B,"mission",txt("mission"))+card(B,"vision",()=>`${ckP(B.vision)}<p class="b5-big" ${DF}>${E(T(B.vision))}</p>${src(B.vision)}`)+
-  card(B,"promise",()=>`${T(pr.tagline)?`<p class="b5-big" ${DF}>${E(T(pr.tagline))}</p>`:""}${T(pr.t)?`<p class="b5-t">${E(T(pr.t))}</p>`:""}${src(pr)}`)+`</div>`;
- const vals=L(B.values&&B.values.items).filter(v=>T(v.name));
- const vcard=card(B,"values",()=>`${ckP(B.values)}<div class="b5-vals">${vals.map((v,i)=>`<div class="b5-v"><span>${i+1}</span><b ${DF}>${E(T(v.name))}</b>${T(v.desc)?`<p>${E(T(v.desc))}</p>`:""}</div>`).join("")}</div>${src(B.values)}`);
- const row2=`<div class="b5-grid b5-g2">`+
-  card(B,"personality",()=>`${T(pe.archetype)?`<div class="b5-arch"><small>Arquetipo</small><p class="b5-big" ${DF}>${E(T(pe.archetype))}</p>${T(pe.desc)?`<p class="b5-t">${E(T(pe.desc))}</p>`:""}</div>`:""}${L(pe.words).length?`<div class="b5-ch">${pe.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${src(pe)}`)+
-  card(B,"tone",()=>`${L(to.words).length?`<div class="b5-ch">${to.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${L(to.do).length||L(to.dont).length?`<div class="b5-yn">${L(to.do).length?`<div class="y"><b>Así sí</b><ul>${to.do.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}${L(to.dont).length?`<div class="n"><b>Así no</b><ul>${to.dont.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}</div>`:""}${src(to)}`)+`</div>`;
- const row3=`<div class="b5-grid b5-g2">`+
-  card(B,"audience",()=>`<div class="b5-ch">${L(B.audience.items).map(w=>`<span>${E(w)}</span>`).join("")}</div>${src(B.audience)}`)+
-  card(B,"diff",()=>`${ckP(df)}${T(df.line)?`<p class="b5-big" ${DF}>${E(T(df.line))}</p>`:""}${L(df.items).length?`<ol class="b5-ol">${df.items.map(x=>`<li>${E(x)}</li>`).join("")}</ol>`:""}${src(df)}`)+`</div>`;
+ const BODY={
+  mission:txt("mission"),
+  vision:()=>`${ckP(B.vision)}<p class="b5-big" ${DF}>${E(T(B.vision))}</p>${src(B.vision)}`,
+  promise:()=>`${T(pr.tagline)?`<p class="b5-big" ${DF}>${E(T(pr.tagline))}</p>`:""}${T(pr.t)?`<p class="b5-t">${E(T(pr.t))}</p>`:""}${src(pr)}`,
+  values:()=>{const vals=L(B.values.items).filter(v=>T(v.name));return `${ckP(B.values)}<div class="b5-vals">${vals.map((v,i)=>`<div class="b5-v"><span>${i+1}</span><b ${DF}>${E(T(v.name))}</b>${T(v.desc)?`<p>${E(T(v.desc))}</p>`:""}</div>`).join("")}</div>${src(B.values)}`},
+  personality:()=>`${T(pe.archetype)?`<div class="b5-arch"><small>Arquetipo</small><p class="b5-big" ${DF}>${E(T(pe.archetype))}</p>${T(pe.desc)?`<p class="b5-t">${E(T(pe.desc))}</p>`:""}</div>`:""}${L(pe.words).length?`<div class="b5-ch">${pe.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${src(pe)}`,
+  tone:()=>`${L(to.words).length?`<div class="b5-ch">${to.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${L(to.do).length||L(to.dont).length?`<div class="b5-yn">${L(to.do).length?`<div class="y"><b>Así sí</b><ul>${to.do.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}${L(to.dont).length?`<div class="n"><b>Así no</b><ul>${to.dont.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}</div>`:""}${src(to)}`,
+  audience:()=>`<div class="b5-ch">${L(B.audience.items).map(w=>`<span>${E(w)}</span>`).join("")}</div>${src(B.audience)}`,
+  diff:()=>`${ckP(df)}${T(df.line)?`<p class="b5-big" ${DF}>${E(T(df.line))}</p>`:""}${L(df.items).length?`<ol class="b5-ol">${df.items.map(x=>`<li>${E(x)}</li>`).join("")}</ol>`:""}${src(df)}`};
+ /* las partes completas en tarjetas; lo que falta, junto en una sola tarjeta para no llenar la pantalla de cajas vacías */
+ const grp=(keys,span)=>{const f=keys.filter(x=>has(B,x));return f.map((x,i)=>card(B,x,BODY[x],"",span(f.length,i)))};
+ const cards=[].concat(grp(["mission","vision","promise"],n=>6/n),grp(["values"],()=>6),grp(["personality","tone","audience","diff"],(n,i)=>n%2&&i===n-1?6:3));
+ const miss=PARTS.filter(p=>p[0]!=="purpose"&&!has(B,p[0]));
+ const pend=miss.length?`<article class="b5-c b5-miss"><header class="b5-h"><h2><i></i>Por completar</h2></header><p class="b5-pe">${miss.length===1?"Falta esta parte":"Faltan estas "+miss.length+" partes"}. ${canW()?"Tócala para completarla.":"Las completa el equipo con la marca."}${miss.some(p=>p[0]==="values")?" Un valor es un principio, como transparencia o servicio; no es un producto ni un beneficio.":""}</p><div class="b5-mchips">${miss.map(p=>canW()?`<button data-act="bjEd" data-v="${p[0]}"><b>${p[1]}</b><span>${E(p[2])}</span></button>`:`<div><b>${p[1]}</b><span>${E(p[2])}</span></div>`).join("")}</div></article>`:"";
+ const body=`<div class="b5-flow">${cards.join("")}</div>${pend}`;
  const srcs=L(B.sources);
  const foot=srcs.length?`<details class="b5-det"><summary>De dónde sale cada dato (${srcs.length})</summary><ul class="b5-src-l">${srcs.map(s=>`<li>${/^https:\/\//.test(s.url||"")?`<a href="${E(s.url)}" target="_blank" rel="noopener">${E(s.label)}</a>`:E(s.label)}</li>`).join("")}</ul></details>`:"";
  const upd=B.updatedAt?`<p class="hint">Actualizado ${E(typeof fmtTs==="function"?fmtTs(B.updatedAt):"")}</p>`:"";
- return hd+`<div class="b5" style="--bP:${E(k.P)};--bOn:${E(k.onP)}">${hero}${row1}${vcard}${row2}${row3}${foot}${upd}</div>`+drawer(c,B)};
+ return hd+`<div class="b5" style="--bP:${E(k.P)};--bOn:${E(k.onP)}">${hero}${body}${foot}${upd}</div>`+drawer(c,B)};
 
 /* ---------- edición ---------- */
 const lines=v=>String(v||"").split("\n").map(s=>s.trim()).filter(Boolean);
