@@ -666,4 +666,5 @@ document.head.insertAdjacentHTML("beforeend",`<style id="dsh-css">
 @media(max-width:860px){.dsh-g{grid-template-columns:1fr}.dsh-row{grid-template-columns:auto minmax(0,1fr) auto}.dsh-row .bar{grid-column:1/-1;order:3}}
 @media(prefers-reduced-motion:reduce){.dsh-ring .val,.dsh-row .bar i{animation:none}}
 </style>`);
+try{window.BL_compLogo=compLogo}catch(e){}
 })();
