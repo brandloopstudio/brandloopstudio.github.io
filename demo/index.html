@@ -1128,6 +1128,9 @@ fieldset.field{border:0;padding:0;margin:0}
 .ofc-vis .s{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
 .p27 h2{font-size:17px;margin:0 0 10px}.p27 ul{margin:0;padding-left:18px;display:grid;gap:9px}.p27 li,.p27 p{font-size:14.5px;line-height:1.5}.p27 p{margin:0 0 6px}.p27 p:last-child{margin:0}.p27 a{color:inherit;text-decoration:underline;word-break:break-word}
 #of-layer{position:fixed;inset:0;z-index:9990;background:#D3CEE0}
+.ofp{display:block;position:relative;width:100%;border:0;padding:0;margin:0 0 14px;border-radius:18px;overflow:hidden;cursor:pointer;background:#CDC8D8;aspect-ratio:16/9}[data-theme=dark] .ofp{background:#463F76}
+.ofp img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.23,1,.32,1)}.ofp:hover img{transform:scale(1.02)}
+.ofp-go{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.92);color:#16110D;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(40,30,70,.18)}.ofp-go svg{width:16px;height:16px}
 [data-theme=dark] #of-layer{background:#17161D}
 #of-layer iframe{width:100%;height:100%;border:0;display:block}
 html.of-open,html.of-open body{overflow:hidden}
@@ -2140,6 +2143,7 @@ function body(){
   if(PORTAL&&!S.clients.length) return emptyBox("Tu portal se está preparando","Tu equipo de Brandloop está cargando la información de tu marca. Vuelve a abrir esta página en unos minutos.");
   if(S.view==="newclient"||!S.clients.length) return viewNewClient();
   const c=client(); if(!c) return "";
+  if(S.view!=="office"&&S.view!=="agents")S._ofAuto=0;
   if(S.view==="home")return `<div class="hm-slot" id="hm-slot-home" aria-label="Inicio"></div>`;
   const rb=["comp","geo","escucha","escMen","escComp","escAlert","escCom","events","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
   return rb+(S.view==="home"&&window.cxNudge?cxNudge(c):"")+bodyView(c);
@@ -2994,8 +2998,10 @@ function officeCard(c){
 function viewOffice(c){
   if(!officeOn(c))return `<section class="dash-head"><div><h1>Oficina de agentes</h1><p class="sub">La oficina de ${esc(c.name)} todavía no está abierta.</p></div></section>`;
   const adm=ofAdm(),shown=(((S.officeCfg||{}).on)||[]).includes(c.id);
+  /* al entrar a la sección se abre la oficina de robots; al cerrarla queda la vista previa */
+  if(!S._ofAuto&&!S.gate){S._ofAuto=1;setTimeout(()=>{if((S.view==="office"||S.view==="agents")&&!OF.layer)openOffice()},40)}
   return `<section class="dash-head"><div><h1>Oficina de agentes</h1><p class="sub">El equipo de ${esc(c.name)}: quién hace qué y en qué va cada encargo. Toca a cada agente para ver su trabajo.</p></div></section>
-  <div class="hm-slot of" id="hm-slot-office" aria-label="Oficina de agentes"></div>
+  <button class="ofp" data-act="officeOpen" aria-label="Entrar a la oficina de agentes"><img src="m/oficina-iso${effTheme()==="dark"?"-noche":""}.webp" alt=""><span class="ofp-go">Entrar a la oficina ${ic("arrow")}</span></button>
   ${adm?`<div class="card ofc-vis" style="margin-top:4px"><div><b>Quién ve esta oficina</b><span class="s">${shown?`El equipo de ${esc(c.name)} ve a los agentes y en qué va cada uno. Las entregas solo las ves tú.`:`Solo tú. El equipo de ${esc(c.name)} todavía no la ve.`}</span></div><button class="btn sm" data-act="officeVis">${shown?"Ocultarla":"Mostrársela"}</button></div>`:""}`;
 }
 
