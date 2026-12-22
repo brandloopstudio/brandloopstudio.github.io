@@ -5977,6 +5977,8 @@ function audStory(c,d){
 }
 async function genAud(){
   const c=client();S.audRun={running:true,error:null,ctl:new AbortController()};render();
+  /* si la IA no contesta en 4 minutos, se corta y se avisa, para que no se quede pegado «Armando…» */
+  const slow=setTimeout(()=>{if(S.audRun.running){S.audRun.slow=true;S.audRun.ctl?.abort()}},240000);
   const prompt=`Eres estratega de marketing y research de audiencias B2B en Latinoamérica.\n\n${aiCtx(c)}\n\nLo que sabemos de los clientes: ${c.audCtx||"(nada adicional)"}\n\nEntrega:\n1) market: resumen del mercado de la marca (3 frases) y 3-4 segmentos (name, description, approach).\n2) current: 2-3 tipos de clientes actuales probables (name, description, approach).\n3) future: 2-3 tipos de clientes futuros o nichos a conquistar (name, description, approach).\n4) personas: 3 buyer personas con nombre ficticio, género del personaje (gender: f o m), nivel socioeconómico de la persona en su país (stratum: AB, C+, C o DE, según su ingreso y estilo de vida), cargo, tipo de empresa, segmento, frase típica (quote), 3 objetivos, 3 dolores, 2-3 objeciones con cómo responder, canales donde se informa (Instagram, Facebook, LinkedIn, TikTok, Web, Email, WhatsApp) y qué lo hace comprar (trigger).\n5) stories: storytelling por nicho (uno por segmento, máx 4) con estructura StoryBrand: niche, hook, villain (problema), hero (cliente), guide (cómo ayuda la marca), plan (3 pasos en una frase), success (resultado) y message (mensaje clave).\nNo inventes cifras, porcentajes ni tamaños de mercado. Español.\nResponde SOLO con JSON: {"market":{"summary":"...","segments":[{"name":"","description":"","approach":""}]},"current":[...],"future":[...],"personas":[{"name":"","gender":"f","stratum":"C+","role":"","company":"","segment":"","quote":"","goals":[],"pains":[],"objections":[],"channels":[],"trigger":""}],"stories":[{"niche":"","hook":"","villain":"","hero":"","guide":"","plan":"","success":"","message":""}]}`;
   try{const r=await S.sample.json(prompt,{signal:S.audRun.ctl.signal,cache:false,modelTier:"default"});
     const seg=x=>(Array.isArray(x)?x:[]).slice(0,5).map(v=>({name:String(v.name||""),description:String(v.description||""),approach:String(v.approach||"")})).filter(v=>v.name);
@@ -5985,8 +5987,8 @@ async function genAud(){
       stories:(Array.isArray(r?.stories)?r.stories:[]).slice(0,4).map(s=>({niche:String(s.niche||""),hook:String(s.hook||""),villain:String(s.villain||""),hero:String(s.hero||""),guide:String(s.guide||""),plan:String(s.plan||""),success:String(s.success||""),message:String(s.message||"")})),updatedAt:Date.now()};
     if(!doc.personas.length)throw {code:"invalid_json"};
     await write(()=>S.db.doc(`clients/${c.id}/docs/audience`).set(doc),"Audiencia actualizada");
-  }catch(e){if(e&&e.code!=="cancelled")S.audRun.error=sampleMsg(e.code);if(e&&HIDE.includes(e.code))S.sampleOff=true}
-  finally{S.audRun.running=false;S.audRun.ctl=null;render()}
+  }catch(e){if(S.audRun.slow)S.audRun.error="Tardó demasiado y se detuvo. Vuelve a tocar «Actualizar».";else if(e&&e.code!=="cancelled")S.audRun.error=sampleMsg(e.code);if(e&&HIDE.includes(e.code))S.sampleOff=true}
+  finally{clearTimeout(slow);S.audRun.running=false;S.audRun.ctl=null;render()}
 }
 
 /* ---------- innovation & business opportunities ---------- */
@@ -8480,7 +8482,7 @@ function startData(){
 <script src="vistas/social.js"></script>
 <script src="vistas/redes.js"></script>
 <script src="vistas/mes.js?v=20261222"></script>
-<script src="vistas/audiencia.js?v=20261222b"></script>
+<script src="vistas/audiencia.js?v=20261222c"></script>
 <script src="vistas/brandbook.js?v=20261222bh"></script>
 <script src="vistas/cargas.js?v=20261222cm"></script>
 <script src="vistas/menu.js"></script>
