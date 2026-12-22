@@ -432,11 +432,11 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .rd-bg{display:grid;gap:3px;padding:16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--ckl)}
 /* ---- pin de neón (Lu, 22 dic): cápsula con luz y perilla blanca, líneas finas, degradado atardecer ---- */
-.rd-bg.nx{position:relative;padding-right:58px;background:#07060b;border-color:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
-.nx-cap{position:absolute;right:16px;top:14px;bottom:14px;width:22px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--nc) 70%,#fff);box-shadow:0 0 12px color-mix(in srgb,var(--nc) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--nc) 35%,transparent);overflow:hidden}
+.rd-bg.nx{position:relative;padding-right:40px;background:#07060b;border-color:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.nx-cap{position:absolute;right:14px;top:16px;bottom:16px;width:14px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--nc) 70%,#fff);box-shadow:0 0 12px color-mix(in srgb,var(--nc) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--nc) 35%,transparent);overflow:hidden}
 .nx-cap .fl{position:absolute;left:0;right:0;bottom:0;height:calc(var(--f)*100%);background:linear-gradient(0deg,#5b2bff,#c13bff 45%,#ff3d8b 80%,#ffb36b);box-shadow:0 0 16px #ff3d8b;transform-origin:bottom;animation:nxUp .9s cubic-bezier(.23,1,.32,1) both}
 .nx-cap .pv{position:absolute;left:-2px;right:-2px;bottom:calc(var(--pv)*100%);height:2px;background:#9fd0ff;box-shadow:0 0 8px #9fd0ff;opacity:.9}
-.nx-cap .kb{position:absolute;left:2px;right:2px;height:16px;border-radius:99px;bottom:calc(var(--f)*100% - 9px);background:#fff;box-shadow:0 0 12px #fff,0 0 26px color-mix(in srgb,var(--nc) 80%,#fff);animation:nxKb .9s cubic-bezier(.23,1,.32,1) both}
+.nx-cap .kb{position:absolute;left:1px;right:1px;height:12px;border-radius:99px;bottom:calc(var(--f)*100% - 7px);background:#fff;box-shadow:0 0 12px #fff,0 0 26px color-mix(in srgb,var(--nc) 80%,#fff);animation:nxKb .9s cubic-bezier(.23,1,.32,1) both}
 @keyframes nxUp{from{transform:scaleY(0)}}
 @keyframes nxKb{from{bottom:-9px}}
 @media (prefers-reduced-motion:reduce){.nx-cap .fl,.nx-cap .kb{animation:none}}
