@@ -47,7 +47,7 @@ async function readState(st: string) {
 /* ---------- conexión con Meta ---------- */
 async function authUrl(cid: string, uname: string, kind: string) {
   const state = await makeState({ cid, u: uname, k: kind, t: Date.now() });
-  const scope = (kind === "ads" ? ["ads_read", "business_management"] : ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "instagram_basic", "instagram_content_publish", "business_management"]).join(",");
+  const scope = (kind === "ads" ? ["ads_read", "business_management"] : ["pages_show_list", "pages_read_engagement", "pages_read_user_content", "pages_manage_posts", "instagram_basic", "instagram_manage_comments", "instagram_content_publish", "business_management"]).join(",");
   return `https://www.facebook.com/v21.0/dialog/oauth?client_id=${APP_ID}&redirect_uri=${encodeURIComponent(SELF + "?mode=cb")}&state=${encodeURIComponent(state)}&scope=${scope}&response_type=code`;
 }
 async function callback(u: URL) {
