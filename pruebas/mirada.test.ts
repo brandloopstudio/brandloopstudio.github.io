@@ -36,7 +36,18 @@ test("reparto, recorrido y semáforo de un diseño donde el botón casi no se ve
   assert.equal(L.orden[0].rol, "titular");
   assert.equal(L.reparto.reduce((a: number, r: any) => a + r.antes, 0), 100);
   assert.ok(L.problemas.length > 0 && L.consejos.length > 0);
-  assert.match(L.titular, /botón/);
+  assert.match(L.titular, /logo casi no se ve/, "el logo no recibe ninguna mirada: es lo peor de la pieza");
+});
+
+test("un logo chico al que la mirada sí llega no sale como «casi nadie lo ve»", () => {
+  const [tx, ty] = centro(els[0].caja), [bx, by] = centro(els[1].caja), [lx, ly] = centro(els[2].caja);
+  const p = mapaCon(mw, mh, [[tx, ty, 30, 1], [bx, by, 14, 0.5], [lx, ly, 5, 0.12]]);
+  const A = medir(p, mw, mh, W, H, els);
+  assert.ok(A.primera.logo >= 0, "la mirada llega al logo en los primeros 3 s");
+  const L = lectura(A, null, "feed_4x5", []);
+  const logo = L.semaforo.find((s: any) => s.rol === "logo");
+  assert.notEqual(logo.estado, "mal", "si la mirada llega, el semáforo no puede decir que casi nadie lo ve");
+  assert.ok(logo.llega && logo.llega !== "casi no llega");
 });
 
 test("elige la versión ajustada que sube el botón sin estropear el titular", () => {

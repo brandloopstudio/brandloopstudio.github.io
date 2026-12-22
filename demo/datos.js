@@ -232,9 +232,9 @@ var LITAGS={"cafe-volcan":["#CaféDeEspecialidad","#RegalosCorporativos","#Biene
   return out;
 }
 function mirada(k){
-  var lect={semaforo:[{rol:"logo",nombre:"El logo",frase:"Se ve tarde; con el ajuste aparece antes.",estado:"regular",antes:3+k,despues:7+k},{rol:"titular",nombre:"El titular",frase:"Es lo primero que se mira.",estado:"bien",antes:18+k,despues:31},{rol:"cta",nombre:"El botón",frase:"Casi no se ve; con el ajuste gana contraste.",estado:"mal",antes:6,despues:12}],
-    orden:[{rol:"titular",n:1,nombre:"Titular",cuando:"al primer segundo"},{rol:"imagen",n:2,nombre:"Imagen",cuando:"al segundo 1"},{rol:"cta",n:3,nombre:"Botón",cuando:"al segundo 2"},{rol:"logo",n:4,nombre:"Logo",cuando:"al segundo 3"}],
-    reparto:[{rol:"titular",nombre:"Titular",antes:18,despues:31},{rol:"logo",nombre:"Logo",antes:4,despues:8},{rol:"cta",nombre:"Botón",antes:6,despues:12},{rol:"_resto",nombre:"El resto",antes:72,despues:49}],
+  var lect={semaforo:[{rol:"logo",nombre:"El logo",frase:"Se ve poco y la mirada no llega en los primeros 3 segundos; con el ajuste aparece antes.",estado:"regular",antes:3+k,despues:7+k},{rol:"titular",nombre:"El titular",frase:"Es lo primero que se mira.",estado:"bien",antes:18+k,despues:31},{rol:"cta",nombre:"El botón",frase:"Casi no se ve; con el ajuste gana contraste.",estado:"mal",antes:4,despues:12}],
+    orden:[{rol:"titular",n:1,nombre:"Titular",cuando:"en el primer segundo"},{rol:"imagen",n:2,nombre:"Imagen",cuando:"al segundo 1"}],
+    reparto:[{rol:"titular",nombre:"Titular",antes:18,despues:31},{rol:"logo",nombre:"Logo",antes:4,despues:8},{rol:"cta",nombre:"Botón",antes:4,despues:12},{rol:"_resto",nombre:"El resto",antes:74,despues:49}],
     problemas:[{texto:"El logo queda en una esquina con poco contraste."},{texto:"El botón compite con la foto."}],
     consejos:["Subir el logo al cuadro central.","Dar más aire al titular.","Usar el color de acento en el botón."],
     cambios:["Logo más grande y dentro de la zona segura","Botón con color de acento"],formato:"1080×1350"};
