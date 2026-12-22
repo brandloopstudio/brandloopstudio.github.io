@@ -218,7 +218,7 @@ function techScenes(scs,T){const mu=T.mu,rule=mix(T.D,T.W,.86);
     return h};
   const grid=[];for(let x=160;x<W;x+=160)grid.push(Ln(x,0,x,H,{c:mix(T.D,T.L,.07),lw:1}));for(let y=120;y<H;y+=120)grid.push(Ln(0,y,W,y,{c:mix(T.D,T.L,.07),lw:1}));
   return scs.map(sc=>{const els=sc.els.map(el=>{const o=Object.assign({},el);
-      if(!sc.dark){if(o.t==="text"){o.c=map(o.c,1)}else if(o.t==="line")o.c=map(o.c);else if(o.t==="rect"||o.t==="ell"){if(o.fill)o.fill=map(o.fill);if(o.line)o.line=map(o.line)}else if(o.t==="img"&&o.src==="logo")o.src="logoDark"}
+      if(!sc.dark){if(o.t==="text"){o.c=map(o.c,1)}else if(o.t==="line")o.c=map(o.c);else if(o.t==="rect"||o.t==="ell"){if(o.fill)o.fill=(hx(o.fill)===hx(T.D)&&o.h>6&&o.w>6)?mix(T.D,T.L,.12):map(o.fill);if(o.line)o.line=map(o.line)}else if(o.t==="img"&&o.src==="logo")o.src="logoDark"}
       return o});
     return Object.assign({},sc,{dark:1,tech:1,els:[...grid,...els]})})}
 function sceneList(c,C,T){const scs=scenes(c,C,T);return skinOf(c)==="tech"?techScenes(scs,T):scs}
