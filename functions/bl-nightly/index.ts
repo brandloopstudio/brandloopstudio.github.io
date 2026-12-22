@@ -59,8 +59,8 @@ async function marcasDemo(): Promise<Set<string>> {
     return new Set((data || []).filter((r: any) => r?.data?.demo === true).map((r: any) => String(r.path).slice(6)));
   } catch (_) { return new Set<string>(); }
 }
-// gpt-5-mini lo retiró OpenAI: si la variable sigue con un modelo retirado, se usa gpt-5
-const okModel = (m: string | undefined) => { const v = String(m || "").trim(); return !v || /^gpt-5-mini|^gpt-4o-mini|^gpt-4\.1-mini/i.test(v) ? "gpt-5" : v; };
+// OpenAI retiró gpt-5-mini y gpt-5 (dic 2026): si la variable sigue con un modelo de las series 4 o 5, se usa gpt-6.1-terra
+const okModel = (m: string | undefined) => { const v = String(m || "").trim(); return !v || /^gpt-[45]/i.test(v) ? "gpt-6.1-terra" : v; };
 async function marcasEnPausa(): Promise<Set<string>> {
   const { data } = await db.from("docs").select("path,data").like("path", "pauses/%");
   return new Set((data || []).filter((r: any) => r?.data?.paused === true).map((r: any) => String(r.path).slice(7)));
