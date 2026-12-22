@@ -139,6 +139,9 @@ async function posts(ms: any[], miembros: Record<string, any>) {
 // La usan la app Brandloop Control (pestaña Comentarios) y la bandeja de la directora dentro de Brandloop, con los mismos «leídos» (control/leidas).
 // Fuentes: cambios pedidos en posts (changeLog), ideas de «Contenidos del próximo mes» (wishes), cambios pedidos en posts de LinkedIn de personas (lposts),
 // pedidos de cambiar idioma o trato («Así trabajamos con su marca», docs/howwork) y cambios pedidos a la oficina (office/<cid>/tasks).
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const mesN = (k: string) => MESES[Number(String(k).slice(5, 7)) - 1] || k;
+const fechaN = (f: string) => { const [, mm, dd] = String(f).split("-"); return dd && MESES[Number(mm) - 1] ? `${Number(dd)} de ${MESES[Number(mm) - 1]}` : String(f); };
 const KIND_WISH: Record<string, string> = { lanzamiento: "Lanzamiento o promo", tema: "Tema o idea", fecha: "Fecha importante", producto: "Producto o servicio", ejemplo: "Ejemplo que le gusta" };
 async function bandeja(ms: any[], miembros: Record<string, any>) {
   const corte = Date.now() - 60 * 864e5, out: any[] = [];
@@ -157,9 +160,9 @@ async function bandeja(ms: any[], miembros: Record<string, any>) {
       const w = await abrir(m.id, r.data, `clients/${m.id}/wishes`); if (!w) continue; const mes = r.path.split("/").pop()!;
       for (const x of (Array.isArray(w.items) ? w.items : [])) { if (!x || !(Number(x.at) > corte) || x.role === "admin") continue;
         const t = [String(x.text || ""), x.link ? String(x.link) : "", (x.imgs || []).length ? `${x.imgs.length} ${x.imgs.length === 1 ? "imagen" : "imágenes"} de referencia` : ""].filter(Boolean).join(" · ");
-        out.push({ id: `w-${m.id}-${mes}-${x.id}`, cid: m.id, tipo: "idea", donde: "Contenidos del próximo mes", vista: "wish", mes, titulo: `Idea para ${mes}: ${KIND_WISH[String(x.kind)] || "Idea"}${x.date ? " · " + String(x.date) : ""}`, texto: t.slice(0, 600), at: Number(x.at), hecho: !!x.done, ...quien(x.by) }); }
-      if (w.notesAt && Number(w.notesAt) > corte && w.notesRole !== "admin" && (w.avoid || w.goal || w.material)) out.push({ id: `wn-${m.id}-${mes}-${w.notesAt}`, cid: m.id, tipo: "idea", donde: "Contenidos del próximo mes", vista: "wish", mes, titulo: `Notas para ${mes}`, texto: [w.avoid ? "No mencionar: " + w.avoid : "", w.goal ? "Meta: " + w.goal : "", w.material ? "Material que puede dar: " + w.material : ""].filter(Boolean).join(" · ").slice(0, 600), at: Number(w.notesAt), ...quien(w.notesBy) });
-      if (w.sentAt && Number(w.sentAt) > corte) out.push({ id: `ws-${m.id}-${mes}-${w.sentAt}`, cid: m.id, tipo: "idea", donde: "Contenidos del próximo mes", vista: "wish", mes, titulo: `Terminó su ficha de ideas para ${mes}`, texto: `${(w.items || []).filter(Boolean).length} ideas en total.`, at: Number(w.sentAt), ...quien(w.sentBy || w.by) });
+        out.push({ id: `w-${m.id}-${mes}-${x.id}`, cid: m.id, tipo: "idea", donde: "Contenidos del próximo mes", vista: "wish", mes, titulo: `Idea para ${mesN(mes)}: ${KIND_WISH[String(x.kind)] || "Idea"}${x.date ? " · " + fechaN(String(x.date)) : ""}`, texto: t.slice(0, 600), at: Number(x.at), hecho: !!x.done, ...quien(x.by) }); }
+      if (w.notesAt && Number(w.notesAt) > corte && w.notesRole !== "admin" && (w.avoid || w.goal || w.material)) out.push({ id: `wn-${m.id}-${mes}-${w.notesAt}`, cid: m.id, tipo: "idea", donde: "Contenidos del próximo mes", vista: "wish", mes, titulo: `Notas para ${mesN(mes)}`, texto: [w.avoid ? "No mencionar: " + w.avoid : "", w.goal ? "Meta: " + w.goal : "", w.material ? "Material que puede dar: " + w.material : ""].filter(Boolean).join(" · ").slice(0, 600), at: Number(w.notesAt), ...quien(w.notesBy) });
+      if (w.sentAt && Number(w.sentAt) > corte) out.push({ id: `ws-${m.id}-${mes}-${w.sentAt}`, cid: m.id, tipo: "idea", donde: "Contenidos del próximo mes", vista: "wish", mes, titulo: `Terminó su ficha de ideas para ${mesN(mes)}`, texto: `${(w.items || []).filter(Boolean).length} ideas en total.`, at: Number(w.sentAt), ...quien(w.sentBy || w.by) });
     }
     // 3) posts de LinkedIn de las personas de la marca
     for (const r of await lista(`clients/${m.id}/lposts`)) {
