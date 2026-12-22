@@ -23,6 +23,18 @@ const I={
   up:SV('<path d="M12 19V5M5 12l7-7 7 7"/>',13),down:SV('<path d="M12 5v14M19 12l-7 7-7-7"/>',13),
   link:SV('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',15),
   eye:SV('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',15),
+  heart:SV('<path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.4c0 6.1-8.5 11.2-8.5 11.2z"/>',22),
+  bubble:SV('<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.3A8.5 8.5 0 1 1 20.5 12z"/>',22),
+  plane:SV('<path d="M21 3 10 14M21 3l-6.5 18-4-8-8-4z"/>',22),
+  mark:SV('<path d="M6 3.5h12v17l-6-4.5-6 4.5z"/>',22),
+  home:SV('<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/>',24),
+  search:SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',24),
+  plus:SV('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/>',24),
+  dots:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>',
+  back:SV('<path d="m15 5-7 7 7 7"/>',24),
+  bell:SV('<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',22),
+  people:SV('<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.5c2.3.2 3.7 1.6 4 4"/>',24),
+  bag:SV('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',24),
   code:SV('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',18)
 };
 const NETS={ig:{name:"Instagram",key:"Instagram",col:"var(--ch-ig)"},fb:{name:"Facebook",key:"Facebook",col:"var(--ch-fb)"},li:{name:"LinkedIn",key:"LinkedIn",col:"var(--ch-li)"},tt:{name:"TikTok",key:"TikTok",col:"var(--ch-tt)"}};
@@ -62,7 +74,7 @@ const sched=()=>setTimeout(paintAll,30);
 /* =====================================================================
    1. VISTA DEL FEED
    ===================================================================== */
-const FS=()=>S.soFeed||(S.soFeed={net:"ig",states:true,crop:false,open:null,slide:0,hl:null});
+const FS=()=>S.soFeed||(S.soFeed={net:"ig",states:true,crop:true,open:null,slide:0,hl:null,dev:"cel",igm:"perfil"});
 function feedPieces(c,net){const mf=curMF();const key=NETS[net].key;
   let ps=(S.posts||[]).filter(p=>!p.campaign&&isFeedPiece(p)&&p.date&&(mf==="all"||String(p.date).startsWith(mf)));
   const on=ps.filter(p=>onNet(p,key));if(on.length)ps=on;
@@ -103,6 +115,57 @@ function liFrame(c,list,F){const s=orgSum("li");const L=logoImg(c,false);
       <div class="so-liacts"><span class="so-libtn blue">+ Seguir</span><span class="so-libtn">Visitar sitio web</span></div></div>
      <nav class="so-litabs"><span>Inicio</span><span>Acerca de</span><span class="on">Publicaciones</span><span>Empleos</span><span>Personas</span></nav></div>
     <div class="so-lifeed">${list.map(post).join("")||`<p class="so-empty">No hay piezas para LinkedIn en este mes.</p>`}</div></div>`}
+/* ---------- marcos de celular: así se ven las piezas en la app de cada red ---------- */
+const avatar=(c,cls)=>`<span class="ph-av ${cls||""}">${logoImg(c,false)||`<b>${E(String(c.name||"?").slice(0,1))}</b>`}</span>`;
+const tagsTxt=t=>t&&t.length?` <span class="ph-tag">${E(t.slice(0,4).join(" "))}</span>`:"";
+const stChip=(p,F)=>F.states?`<span class="ph-st">${stDot(p.status)}${E(STATUS[p.status]||"")}${p.time?" · "+E(p.time):""}</span>`:"";
+function phMedia(p,c,ratio){const [W,H,n]=sizeOf(p,c);const r=ratio||Math.min(H/W,1.25);
+  return `<div class="ph-media">${piece(p,c,0,r)}${n>1?`<span class="ph-cnt">1/${Math.min(n,10)}</span>`:""}</div>${n>1?`<div class="ph-dots">${Array.from({length:Math.min(n,10)},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}`}
+function phone(inner,net,bar){return `<div class="phn ${net}"><div class="ph-scr"><div class="ph-sb"><b>9:41</b><span class="ph-isl"></span><span class="ph-sig"><i></i><i></i><i></i><i></i><svg viewBox="0 0 26 12" width="24" height="11" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".45"/></svg></span></div>
+   <div class="ph-body">${inner}</div>${bar||""}<span class="ph-home"></span></div></div>`}
+function igPhone(c,list,F){const s=orgSum("ig");const h=handle(c);const mode=F.igm==="inicio"?"inicio":"perfil";
+  const top=`<div class="ph-igtop">${mode==="perfil"?`<span class="ph-ic">${I.back}</span><b>${E(h)}</b><span class="ph-ic">${I.bell}</span><span class="ph-ic">${I.dots}</span>`:`<b class="ph-igwm">Instagram</b><span class="ph-ic">${I.heart}</span><span class="ph-ic">${I.plane}</span>`}</div>`;
+  const bar=`<nav class="ph-igbar"><span class="${mode==="inicio"?"on":""}">${I.home}</span><span>${I.search}</span><span>${I.plus}</span><span>${I.reel.replace(/width="14" height="14"/,'width="24" height="24"')}</span><span class="ph-me ${mode==="perfil"?"on":""}">${avatar(c,"xs")}</span></nav>`;
+  if(mode==="inicio"){
+    const post=p=>{const {copy,tags}=copyFor(p,"Instagram");const hl=F.hl&&F.hl.includes(p.id);return `<article class="ph-igp${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
+      <header>${avatar(c,"sm ring")}<div><b>${E(h)}</b>${F.states?`<span>${stDot(p.status)}${E(STATUS[p.status]||"")}</span>`:""}</div><span class="ph-ic">${I.dots}</span></header>
+      ${phMedia(p,c)}
+      <div class="ph-igact"><span>${I.heart}</span><span>${I.bubble}</span><span>${I.plane}</span><span class="r">${I.mark}</span></div>
+      <p class="ph-cap"><b>${E(h)}</b> ${E(cut(copy,120))}${copy.length>120?`<span class="ph-more">… más</span>`:""}${copy.length<=120?tagsTxt(tags):""}</p>
+      <span class="ph-date">${E(fd(p.date))}</span></article>`};
+    return phone(top+`<div class="ph-stories">${[c.name,...list.slice(0,4).map(p=>p.title)].slice(0,5).map((t,i)=>`<span class="ph-story">${i===0?avatar(c,"lg ring"):`<span class="ph-av lg ring blank"></span>`}<em>${E(i===0?"Tu historia":"")}</em></span>`).join("")}</div>`+(list.map(post).join("")||`<p class="ph-empty">No hay piezas para Instagram en este mes.</p>`),"ig",bar)}
+  const tile=p=>{const n=sizeOf(p,c)[2];const k=kindP(p);const hl=F.hl&&F.hl.includes(p.id);
+    return `<button type="button" class="so-igt ph-t${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" aria-label="${E((p.title||"Pieza")+", "+fd(p.date))}">${piece(p,c,0,F.crop?4/3:5/4)}
+      ${n>1?`<span class="so-badge">${I.multi}</span>`:k==="video"||k==="motion"?`<span class="so-badge">${I.play}</span>`:""}
+      ${F.states?`<span class="so-when">${stDot(p.status)}${E(fd(p.date))}</span>`:""}</button>`};
+  const web=String(c.website||"").replace(/^https?:\/\//,"").replace(/\/$/,"");
+  return phone(top+`<div class="ph-igpro">${avatar(c,"xl ring")}<div class="ph-igst"><b>${E(c.name)}</b><div><span><b>${nf((s.media||0)+list.length)}</b>publicaciones</span><span><b>${nk(s.followers)}</b>seguidores</span><span><b>${nk(Math.round((s.followers||900)*.06))}</b>seguidos</span></div></div></div>
+    <div class="ph-igbio">${c.industry?`<span class="ph-cat">${E(c.industry)}</span>`:""}${c.tagline?`<span>${E(c.tagline)}</span>`:""}${web?`<a>${I.link} ${E(web)}</a>`:""}</div>
+    <div class="ph-igbt"><span class="blue">Seguir</span><span>Mensaje</span><span>Contacto</span></div>
+    <nav class="ph-igtabs"><span class="on">${I.grid.replace(/width="14" height="14"/,'width="22" height="22"')}</span><span>${I.reel.replace(/width="14" height="14"/,'width="22" height="22"')}</span><span>${I.tag.replace(/width="14" height="14"/,'width="22" height="22"')}</span></nav>
+    <div class="ph-iggrid">${list.map(tile).join("")}</div>`,"ig",bar)}
+function fbPhone(c,list,F){const s=orgSum("fb");
+  const post=p=>{const {copy}=copyFor(p,"Facebook");const hl=F.hl&&F.hl.includes(p.id);return `<article class="ph-fbp${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
+    <header>${avatar(c,"sm")}<div><b>${E(c.name)}</b><span>${E(fd(p.date))} · ${I.globe}</span></div>${stChip(p,F)}<span class="ph-ic">${I.dots}</span></header>
+    <p>${E(cut(copy,150))}${copy.length>150?`<span class="ph-more">… Ver más</span>`:""}</p>${phMedia(p,c)}
+    <footer><span>${I.like} Me gusta</span><span>${I.com} Comentar</span><span>${I.share} Compartir</span></footer></article>`};
+  const top=`<div class="ph-fbtop"><b>facebook</b><span class="ph-ic r">${I.plus}</span><span class="ph-ic">${I.search}</span><span class="ph-ic">${I.bubble}</span></div>`;
+  const bar=`<nav class="ph-fbbar"><span>${I.home}</span><span>${I.reel.replace(/width="14" height="14"/,'width="24" height="24"')}</span><span>${I.people}</span><span>${I.bag}</span><span>${I.bell}</span><span class="on">${avatar(c,"xs")}</span></nav>`;
+  return phone(top+`<div class="ph-fbcv" style="--bc2:${E(c.color||"#333")}">${logoImg(c,true,"ph-cvl")}</div>
+    <div class="ph-fbhd">${avatar(c,"xl")}<h3>${E(c.name)}</h3><span>${nk(s.followers)} seguidores${c.industry?" · "+E(c.industry):""}</span><div class="ph-fbbt"><span class="blue">${I.like} Me gusta</span><span>${I.com} Mensaje</span></div></div>
+    <nav class="ph-fbtabs"><span class="on">Publicaciones</span><span>Información</span><span>Fotos</span></nav>
+    <div class="ph-fbfeed">${list.map(post).join("")||`<p class="ph-empty">No hay piezas para Facebook en este mes.</p>`}</div>`,"fb",bar)}
+function liPhone(c,list,F){const s=orgSum("li");
+  const post=p=>{const {copy,tags}=copyFor(p,"LinkedIn");const hl=F.hl&&F.hl.includes(p.id);return `<article class="ph-lip${hl?" hl":""}" data-act="soOpen" data-id="${E(p.id)}" role="button" tabindex="0">
+    <header>${avatar(c,"sm sq")}<div><b>${E(c.name)}</b><span>${nf(s.followers)} seguidores</span><span>${E(fd(p.date))} · ${I.globe}</span></div>${stChip(p,F)}<span class="ph-ic">${I.dots}</span></header>
+    <p>${E(cut(copy,140))}${copy.length>140?`<span class="ph-more">…más</span>`:tagsTxt(tags)}</p>${phMedia(p,c)}
+    <footer><span>${I.like}<em>Recomendar</em></span><span>${I.com}<em>Comentar</em></span><span>${I.share}<em>Compartir</em></span><span>${I.send}<em>Enviar</em></span></footer></article>`};
+  const top=`<div class="ph-litop">${avatar(c,"xs")}<span class="ph-lis">${I.search.replace(/width="24" height="24"/,'width="16" height="16"')} Buscar</span><span class="ph-ic">${I.bubble}</span></div>`;
+  const bar=`<nav class="ph-libar"><span>${I.home}<em>Inicio</em></span><span>${I.people}<em>Red</em></span><span>${I.plus}<em>Publicar</em></span><span>${I.bell}<em>Avisos</em></span><span>${I.bag}<em>Empleos</em></span></nav>`;
+  return phone(top+`<div class="ph-licv" style="--bc2:${E(c.color||"#333")}"></div>
+    <div class="ph-lihd">${avatar(c,"xl sq")}<h3>${E(c.name)}</h3>${c.tagline?`<p>${E(c.tagline)}</p>`:""}<span>${E(c.industry||"")}${c.industry?" · ":""}${E(c.country||"Guatemala")} · ${nk(s.followers)} seguidores</span><div class="ph-libt"><span class="blue">+ Seguir</span><span>Visitar sitio web</span></div></div>
+    <nav class="ph-litabs"><span>Inicio</span><span>Acerca de</span><span class="on">Publicaciones</span></nav>
+    <div class="ph-lifeed">${list.map(post).join("")||`<p class="ph-empty">No hay piezas para LinkedIn en este mes.</p>`}</div>`,"li",bar)}
 function feedLightbox(c,F){const p=(typeof postV==="function"?postV(F.open):null)||(S.posts||[]).find(x=>x.id===F.open);if(!p)return "";
   const [W,H,n]=sizeOf(p,c);const i=Math.max(0,Math.min(F.slide||0,n-1));const {copy,tags}=copyFor(p,NETS[F.net].key);const w=S.canWrite;
   return `<div class="so-lb" role="dialog" aria-modal="true" aria-label="${E(p.title||"Pieza")}" data-solb>
@@ -124,7 +187,7 @@ function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.ne
   const lead=!list.length?`No hay piezas de feed en ${E(mesTxt)}.`
     :`${list.length} ${plural(list.length,"pieza")} en el ${E(NETS[net].name)} de ${E(mesTxt)}: ${pub} ${plural(pub,"publicada")}${pend?`, ${pend} ${pend===1?"espera":"esperan"} aprobación`:""}. ${R.some(r=>r.k==="same")?"Hay portadas con el mismo diseño juntas; conviene separarlas.":"Las portadas no se repiten seguidas."}`;
   const tab=k=>`<button type="button" role="tab" aria-selected="${net===k}" data-act="soNet" data-v="${k}"><i style="background:${NETS[k].col}"></i>${NETS[k].name}</button>`;
-  const frame=net==="fb"?fbFrame(c,list,F):net==="li"?liFrame(c,list,F):igFrame(c,list,F);
+  const cel=F.dev!=="pc";const frame=cel?(net==="fb"?fbPhone(c,list,F):net==="li"?liPhone(c,list,F):igPhone(c,list,F)):net==="fb"?fbFrame(c,list,F):net==="li"?liFrame(c,list,F):igFrame(c,list,F);
   const url=net==="ig"?"instagram.com/"+handle(c):net==="fb"?"facebook.com/"+handle(c):"linkedin.com/company/"+handle(c);
   const tog=(k,l)=>`<label class="so-tg"><input type="checkbox" data-sotog="${k}" ${F[k]?"checked":""}><span></span>${l}</label>`;
   sched();
@@ -132,10 +195,10 @@ function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.ne
     <div class="so-month">${mk.length>1?`<button class="so-ib" data-act="mf" data-v="${E(mk[Math.max(0,mi-1)])}" ${mi>0?"":"disabled"} aria-label="Mes anterior">${I.left}</button>`:""}<b>${E(/^\d{4}-\d{2}$/.test(mf)?monthLabel(mf):"Todos los meses")}</b>${mk.length>1?`<button class="so-ib" data-act="mf" data-v="${E(mk[Math.min(mk.length-1,mi+1)])}" ${mi>=0&&mi<mk.length-1?"":"disabled"} aria-label="Mes siguiente">${I.right}</button>`:""}</div></section>
    <div class="so-tabs" role="tablist" aria-label="Red social">${tab("ig")}${tab("fb")}${tab("li")}</div>
    <p class="so-lead">${lead}</p>
-   <section class="so-feedwrap"><div class="so-win"><div class="so-bar"><i></i><i></i><i></i><span>${E(url)}</span></div><div class="so-scr ${net}">${frame}</div></div>
+   <section class="so-feedwrap${cel?" cel":""}">${cel?`<div class="ph-stage">${frame}</div>`:`<div class="so-win"><div class="so-bar"><i></i><i></i><i></i><span>${E(url)}</span></div><div class="so-scr ${net}">${frame}</div></div>`}
     <aside class="so-side">
      <div class="so-card"><h3>Este mes en ${E(NETS[net].name)}</h3><div class="so-fig3"><div><b>${list.length}</b><span>piezas</span></div><div><b>${pub}</b><span>publicadas</span></div><div><b>${pend}</b><span>por aprobar</span></div></div>
-      <div class="so-tgs">${tog("states","Mostrar fecha y estado")}${net==="ig"?tog("crop","Ver el recorte del perfil (3:4)"):""}</div>
+      <div class="ph-seg" role="group" aria-label="Pantalla"><button type="button" data-act="soDev" data-v="cel" aria-pressed="${cel}">Celular</button><button type="button" data-act="soDev" data-v="pc" aria-pressed="${!cel}">Computadora</button></div>${net==="ig"&&cel?`<div class="ph-seg" role="group" aria-label="Qué ver"><button type="button" data-act="soIgm" data-v="perfil" aria-pressed="${F.igm!=="inicio"}">Perfil</button><button type="button" data-act="soIgm" data-v="inicio" aria-pressed="${F.igm==="inicio"}">Inicio</button></div>`:""}<div class="so-tgs">${tog("states","Mostrar fecha y estado")}${net==="ig"?tog("crop","Ver el recorte del perfil (3:4)"):""}</div>
       <p class="so-note">${net==="ig"?"Las piezas son 4:5. En la cuadrícula del perfil Instagram las recorta a 3:4; por eso el titular y el logo van en el cuadro central.":net==="fb"?"Facebook muestra el texto arriba (unas 3 líneas) y la pieza completa hasta 4:5.":"LinkedIn corta el texto en unas 3 líneas; lo importante va al inicio. Los carruseles se suben como PDF."}</p></div>
      <div class="so-card"><h3>Revisión del feed</h3><ul class="so-rev">${R.map(r=>`<li><button type="button" data-act="soHl" data-k="${E(r.k)}" ${r.ids.length?"":"disabled"} aria-pressed="${F.hlk===r.k}"><i class="t-${E(r.tone)}"></i><span><b>${E(r.t)}</b><em>${E(r.s)}</em></span></button></li>`).join("")}</ul></div>
      <div class="so-card"><h3>Orden de publicación</h3><ol class="so-ord">${[...list].reverse().map(p=>`<li><button type="button" data-act="soOpen" data-id="${E(p.id)}"><span class="d">${E(fd(p.date))}</span><span class="t">${E(p.title||"Sin título")}</span>${stDot(p.status)}</button></li>`).join("")}</ol></div>
@@ -377,6 +440,8 @@ viewPeople=function(c){const ps=[...(S.people||[])].sort((a,b)=>(a.order||0)-(b.
 Object.assign(A,{
   soNet:b=>{const F=FS();F.net=b.dataset.v;F.hl=null;F.hlk=null;render()},
   soOpen:b=>{const F=FS();F.open=b.dataset.id;F.slide=0;render()},
+  soDev:b=>{FS().dev=b.dataset.v;render()},
+  soIgm:b=>{FS().igm=b.dataset.v;render()},
   soClose:()=>{FS().open=null;render()},
   soSlide:b=>{const F=FS();F.slide=(F.slide||0)+Number(b.dataset.n||0);render()},
   soHl:b=>{const F=FS();if(F.hlk===b.dataset.k){F.hl=null;F.hlk=null}else{F.hlk=b.dataset.k}render()},
@@ -639,6 +704,73 @@ const css=`
 .so-ppx .pp-hb{margin-top:-46px}.so-ppx .pp-ht h2{font-weight:600;letter-spacing:-.01em}
 .so-ppx .li-card,.so-ppx .panel{border-radius:12px;box-shadow:none;border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.so-lb{animation:none}}
+/* celular */
+.so-feedwrap.cel{grid-template-columns:minmax(0,1fr) 300px}
+.ph-stage{display:grid;place-items:center;padding:26px 10px 30px;border-radius:24px;background:radial-gradient(420px 300px at 50% 40%,color-mix(in srgb,var(--accent,#ff7a1a) 12%,transparent),transparent 70%),color-mix(in srgb,var(--ink,#111) 3%,transparent)}
+.phn{display:block;width:min(390px,100%);aspect-ratio:390/812;max-height:min(84vh,812px);padding:11px;border-radius:56px;background:linear-gradient(145deg,#2b2b2e,#0d0d0f 40%,#1c1c1f);box-shadow:0 0 0 1.5px #3a3a3e inset,0 40px 80px -30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4);position:relative}
+.ph-scr{position:relative;height:100%;border-radius:46px;overflow:hidden;background:#fff;color:#0c0c0d;display:flex;flex-direction:column;font:14px/1.36 -apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.ph-sb{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 34px;font-size:15px;position:relative;z-index:3;background:inherit}
+.ph-sb b{font-weight:600}.ph-isl{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:118px;height:34px;border-radius:20px;background:#000}
+.ph-sig{display:flex;align-items:flex-end;gap:2px}.ph-sig i{width:3px;background:currentColor;border-radius:1px}.ph-sig i:nth-child(1){height:4px}.ph-sig i:nth-child(2){height:6px}.ph-sig i:nth-child(3){height:8px}.ph-sig i:nth-child(4){height:10px;margin-right:6px}
+.ph-body{flex:1;overflow:auto;scrollbar-width:none}.ph-body::-webkit-scrollbar{display:none}
+.ph-home{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#0c0c0d;opacity:.85;z-index:4}
+.ph-ic{display:inline-grid;place-items:center;color:inherit}
+.ph-av{display:inline-grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08);overflow:hidden;flex:none}
+.ph-av img{width:78%;height:78%;object-fit:contain}.ph-av b{font-size:14px}
+.ph-av.xs{width:26px;height:26px}.ph-av.sm{width:34px;height:34px}.ph-av.lg{width:62px;height:62px}.ph-av.xl{width:78px;height:78px}.ph-av.sq{border-radius:6px}
+.ph-av.ring{box-shadow:0 0 0 2px #fff,0 0 0 4px #d62976;background:#fff}.ph-av.blank{background:#efefef}
+.ph-more{color:#737373}.ph-tag{color:#00376b}.ph-empty{padding:30px 20px;text-align:center;color:#737373}
+.ph-media{position:relative}.ph-media .so-box{background:#111}
+.ph-cnt{position:absolute;top:10px;right:10px;padding:3px 8px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}
+.ph-dots{display:flex;justify-content:center;gap:4px;padding:8px 0 0}.ph-dots i{width:6px;height:6px;border-radius:50%;background:#c7c7c7}.ph-dots i.on{background:#0095f6}
+.ph-st{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#555;background:#f2f2f2;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.hl{outline:3px solid var(--accent,#ff7a1a);outline-offset:-3px}
+/* instagram */
+.ph-igtop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:16px;padding:6px 14px 10px}.ph-igtop b{flex:1;font-size:17px}
+.ph-igwm{font-family:"Billabong","Snell Roundhand","Segoe Script",cursive!important;font-weight:400!important;font-size:27px!important;letter-spacing:.01em}
+.ph-igpro{display:flex;align-items:center;gap:16px;padding:6px 14px 10px}
+.ph-igst{flex:1;min-width:0}.ph-igst>b{display:block;font-size:14px;margin-bottom:4px}.ph-igst>div{display:flex;justify-content:space-between;gap:8px}
+.ph-igst span{display:flex;flex-direction:column;font-size:11.5px;line-height:1.25;color:#262626;min-width:0}.ph-igst span b{font-size:16px}
+.ph-igbio{display:flex;flex-direction:column;gap:1px;padding:0 16px 10px;font-size:13.5px}.ph-cat{color:#737373}.ph-igbio a{color:#00376b;display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.ph-igbt{display:flex;gap:6px;padding:0 16px 12px}.ph-igbt span{flex:1;text-align:center;padding:7px 0;border-radius:8px;background:#efefef;font-weight:600;font-size:13.5px}.ph-igbt .blue{background:#0095f6;color:#fff}
+.ph-igtabs{display:flex;border-top:1px solid #dbdbdb}.ph-igtabs span{flex:1;display:grid;place-items:center;padding:10px 0;color:#a8a8a8}.ph-igtabs .on{color:#0c0c0d;box-shadow:inset 0 -1.5px 0 #0c0c0d}
+.ph-iggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding-bottom:70px}
+.ph-t .so-when{font-size:10px}
+.ph-igbar,.ph-fbbar,.ph-libar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-around;align-items:center;padding:8px 6px 24px;background:rgba(255,255,255,.97);border-top:1px solid #efefef}
+.ph-igbar span{display:grid;place-items:center;color:#0c0c0d}.ph-me .ph-av{box-shadow:0 0 0 1px #dbdbdb}.ph-me.on .ph-av{box-shadow:0 0 0 1.5px #0c0c0d}
+.ph-stories{display:flex;gap:12px;padding:4px 12px 12px;border-bottom:1px solid #efefef;overflow:hidden}.ph-story{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}.ph-story em{font-style:normal;color:#262626}
+.ph-igp{cursor:pointer;padding-bottom:14px}.ph-igp:last-child{padding-bottom:80px}
+.ph-igp header{display:flex;align-items:center;gap:10px;padding:10px 12px}.ph-igp header div{flex:1;display:flex;flex-direction:column;font-size:13px}.ph-igp header span{font-size:11.5px;color:#737373;display:inline-flex;align-items:center;gap:4px}
+.ph-igact{display:flex;gap:16px;padding:10px 12px 6px}.ph-igact .r{margin-left:auto}
+.ph-cap{margin:0;padding:0 12px;font-size:13.5px}.ph-date{display:block;padding:4px 12px 0;font-size:11px;color:#737373;text-transform:uppercase;letter-spacing:.02em}
+/* facebook */
+.phn.fb .ph-scr{background:#f0f2f5}.phn.fb .ph-sb{background:#fff}
+.ph-fbtop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:10px;padding:4px 14px 10px}.ph-fbtop b{flex:1;color:#1877f2;font:700 27px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.04em}
+.ph-fbtop .ph-ic{width:36px;height:36px;border-radius:50%;background:#e4e6eb}.ph-fbtop .ph-ic svg{width:19px;height:19px}
+.ph-fbcv{height:120px;background:linear-gradient(135deg,var(--bc2),color-mix(in srgb,var(--bc2) 55%,#000));display:grid;place-items:center}.ph-cvl{max-height:44px;max-width:60%;opacity:.95}
+.ph-fbhd{background:#fff;padding:0 16px 12px;display:flex;flex-direction:column;gap:3px}.ph-fbhd .ph-av{margin-top:-44px;box-shadow:0 0 0 4px #fff}.ph-fbhd h3{margin:6px 0 0;font-size:21px}.ph-fbhd>span{color:#65676b;font-size:13px}
+.ph-fbbt{display:flex;gap:8px;margin-top:10px}.ph-fbbt span{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 0;border-radius:8px;background:#e4e6eb;font-weight:600;font-size:14px}.ph-fbbt .blue{background:#1877f2;color:#fff}
+.ph-fbtabs{display:flex;gap:6px;background:#fff;padding:0 12px 10px;border-bottom:1px solid #ddd}.ph-fbtabs span{padding:7px 12px;border-radius:999px;font-weight:600;font-size:13.5px;color:#65676b}.ph-fbtabs .on{background:#e7f3ff;color:#1877f2}
+.ph-fbfeed{display:flex;flex-direction:column;gap:8px;padding:8px 0 80px}
+.ph-fbp{background:#fff;cursor:pointer}.ph-fbp header{display:flex;align-items:center;gap:9px;padding:12px 12px 6px}.ph-fbp header div{flex:1;display:flex;flex-direction:column;font-size:14px}.ph-fbp header span{font-size:12px;color:#65676b;display:inline-flex;align-items:center;gap:4px}
+.ph-fbp p{margin:0;padding:0 12px 10px;font-size:14px}
+.ph-fbp footer,.ph-lip footer{display:flex;justify-content:space-around;border-top:1px solid #e4e6eb;margin:8px 12px 0;padding:8px 0;color:#65676b;font-size:13px;font-weight:600}.ph-fbp footer span,.ph-lip footer span{display:inline-flex;align-items:center;gap:5px}
+.ph-fbbar span{color:#65676b;display:grid;place-items:center}.ph-fbbar .on .ph-av{box-shadow:0 0 0 2px #1877f2}
+/* linkedin */
+.phn.li .ph-scr{background:#f4f2ee}.phn.li .ph-sb{background:#fff}
+.ph-litop{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;gap:10px;padding:4px 14px 10px}
+.ph-lis{flex:1;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;background:#edf3f8;color:#5e5e5e;font-size:14px}
+.ph-licv{height:90px;background:linear-gradient(120deg,var(--bc2),color-mix(in srgb,var(--bc2) 50%,#0a66c2))}
+.ph-lihd{background:#fff;padding:0 16px 14px;display:flex;flex-direction:column;gap:3px}.ph-lihd .ph-av{margin-top:-40px;box-shadow:0 0 0 3px #fff}.ph-lihd h3{margin:8px 0 0;font-size:20px}.ph-lihd p{margin:0;font-size:14px}.ph-lihd>span{font-size:12.5px;color:#666}
+.ph-libt{display:flex;gap:8px;margin-top:10px}.ph-libt span{flex:1;text-align:center;padding:7px 0;border-radius:999px;box-shadow:inset 0 0 0 1px #0a66c2;color:#0a66c2;font-weight:600;font-size:14px}.ph-libt .blue{background:#0a66c2;color:#fff}
+.ph-litabs{display:flex;background:#fff;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8}.ph-litabs span{flex:1;text-align:center;padding:11px 0;font-weight:600;font-size:13.5px;color:#666}.ph-litabs .on{color:#01754f;box-shadow:inset 0 -2px 0 #01754f}
+.ph-lifeed{display:flex;flex-direction:column;gap:8px;padding:8px 0 80px}
+.ph-lip{background:#fff;cursor:pointer}.ph-lip header{display:flex;align-items:flex-start;gap:9px;padding:12px 12px 6px}.ph-lip header div{flex:1;display:flex;flex-direction:column;font-size:14px;line-height:1.3}.ph-lip header span{font-size:12px;color:#666;display:inline-flex;align-items:center;gap:4px}
+.ph-lip p{margin:0;padding:0 12px 10px;font-size:14px}.ph-lip footer span{flex-direction:column;gap:2px}.ph-lip footer em{font-style:normal;font-size:11.5px}
+.ph-libar span{display:flex;flex-direction:column;align-items:center;gap:2px;color:#666}.ph-libar em{font-style:normal;font-size:10.5px}
+.ph-seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--inner,#f2f2f2);margin:0 6px 10px 0}
+.ph-seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font:600 12.5px inherit;color:var(--muted);cursor:pointer}.ph-seg button[aria-pressed=true]{background:var(--panel,#fff);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+@media (max-width:980px){.so-feedwrap.cel{grid-template-columns:1fr}}
 `;
 if(!document.getElementById("so-css")){const st=document.createElement("style");st.id="so-css";st.textContent=css;document.head.appendChild(st)}
 /* estrategia por producto: selector de línea o producto (ver plan.js) */
