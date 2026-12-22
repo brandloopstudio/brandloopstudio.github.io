@@ -324,12 +324,27 @@ function compSumMk(c){const m=S.compSum||{},R=rivals(c),mp0=(m.maps||[])[0],sp0=
   let lose=null;if(self&&self.nets){lose=Object.keys(NK).filter(k=>+self.nets[k]>0).map(k=>{const best=Math.max(0,...R.map(r=>+(r.mk&&r.mk.nets&&r.mk.nets[k])||0));return [k,best/Math.max(1,+self.nets[k]||0)]}).sort((a,b)=>b[1]-a[1])[0]}
   const hl=m.verdict||`${c.name} compite con ${R.length} marcas; ${hiL.length} son una amenaza alta.`;
   const extra=(m.eco||[]).length||(m.points||[]).length;const nm=netMatrix(c,R,self),pl=priceLadder(c,R),cm=ctryMatrix(c,R,self);
-  return `<div class="mk">${lead("La conclusión",hl,m.verdictSub||"",[[hiL.length,"Con amenaza alta",hiL.map(r=>r.n).join(", ")],...(cheap?[[esc(cheap.mk.price.replace(/^Desde /,"").split(" ·")[0]),"El más barato",cheap.n]]:[]),...(lose?[[netLogo(NK[lose[0]],32),"Donde más te ganan",NK[lose[0]]+", en seguidores"]]:[])])}
-   <div class="mk-riv">${R.map(r=>`<button class="mk-rv ${on&&on.k.id===r.k.id?"on":""}" style="--rc:${r.col};--thc:${r.th[1]}" ${sel("mkRiv",r.k.id)}><span class="hd">${compLogo(r.k,30,r.n)}<b>${esc(r.n)}</b></span><span class="mk-th" aria-label="${r.th[0]}">${[1,2,3].map(i=>`<i class="${i<=r.th[2]?"on":""}"></i>`).join("")}</span><span class="p">${r.th[0]}${r.mk&&r.mk.price?" · "+esc(r.mk.price.split(" ·")[0]):""}</span></button>`).join("")}</div>
-   <div class="mk-g2">${panel("Mapa de posicionamiento","Dónde está cada marca en la mente del cliente. Toca un punto para ver a ese competidor.",compMapMk(c,R,on&&on.k.id,self,ax))}${rivDetail(on,c)}</div>
-   ${nm?panel("Quién gana en cada red","Seguidores de cada marca por red. La corona marca al que más tiene en cada una.",nm):""}
-   ${pl||cm?`<div class="mk-g2 eq">${pl?panel("Precios de entrada","Lo que cuesta empezar con cada uno, por mes.",pl):""}${cm?panel("Dónde compite cada uno","Países donde cada marca tiene presencia.",cm):""}</div>`:""}
-   ${(m.win||[]).length||(m.threats||[]).length||(m.actions||[]).length?`<section class="mk-g3">${[["Dónde puedes ganar",m.win,"var(--ok)"],["Cuidado con",m.threats,"var(--bad)"],["Qué hacer ahora",m.actions,"var(--accent)"]].filter(x=>(x[1]||[]).length).map(([h,l,col])=>`<article class="panel" style="border-top:4px solid ${col}"><h2 style="font-size:17px;margin:0">${h}</h2><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.45">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></article>`).join("")}</section>`:""}
+  /* Lu, 22 dic: «el resumen se ve desordenado, demasiada información». Ahora: tablero arriba con la conclusión y qué hacer,
+     luego el mapa con la ficha del competidor elegido, y los números (redes, precios, países) en un solo bloque con pestañas. */
+  const thrP=R.length?hiL.length/R.length:0;
+  const acts=(m.actions||[]).slice(0,3),win=(m.win||[]).slice(0,3),thr=(m.threats||[]).slice(0,3);
+  const hero=tbHero({hue:"#ff7a1a",kicker:`Competencia · ${esc(ctryName(c))}`,title:esc(cut(hl,150)),
+    left:tbRing(thrP,`${hiL.length}`,`de ${R.length} ${R.length===1?"competidor es":"competidores son"}<br>amenaza alta`,"#ff6b6b")+tbPts([
+      hiL.length?`Amenaza alta: <b>${esc(hiL.map(r=>r.n).join(", "))}</b>`:"Ningún competidor es amenaza alta",
+      cheap?`El más barato: <b>${esc(cheap.n)}</b>, ${esc(cheap.mk.price.replace(/^Desde /,"").split(" ·")[0])}`:"",
+      lose?`Donde más te ganan: <b>${esc(NK[lose[0]])}</b>, en seguidores`:""]),
+    right:acts.length?`<span class="dsh-cap">Qué hacer ahora</span><ol class="dsh-top">${acts.map((x,i)=>`<li><span class="dsh-tag" style="--ic:#ff7a1a">${i+1}</span><span>${esc(cut(x,170))}</span></li>`).join("")}</ol>`:
+      `<span class="dsh-cap">Tus competidores</span><ol class="dsh-top">${R.slice(0,5).map(r=>`<li><span class="dsh-tag" style="--ic:${r.th[1]}">${esc(r.th[0])}</span><span>${esc(r.n)}</span></li>`).join("")}</ol>`});
+  const nt=[["nets","Quién gana en cada red","Seguidores de cada marca por red. La corona marca al que más tiene.",nm],["price","Precios de entrada","Lo que cuesta empezar con cada uno, por mes.",pl],["ctry","Dónde compite cada uno","Países donde cada marca tiene presencia.",cm]].filter(x=>x[3]);
+  const ntOn=nt.find(x=>x[0]===S.mkNum)||nt[0];
+  const nums=nt.length?`<article class="panel mk-num"><div class="ph"><div class="t"><h2>${esc(ntOn[1])}</h2><span class="s">${esc(ntOn[2])}</span></div>${nt.length>1?`<div class="mk-tabs sm" role="tablist" aria-label="Números de la competencia">${nt.map(x=>`<button role="tab" ${sel("mkNum",x[0])} aria-selected="${x[0]===ntOn[0]}">${x[0]==="nets"?"Redes":x[0]==="price"?"Precios":"Países"}</button>`).join("")}</div>`:""}</div>${ntOn[3]}</article>`:"";
+  const wt=[["Dónde puedes ganar",win,"var(--ok)"],["Cuidado con",thr,"var(--bad)"]].filter(x=>x[1].length);
+  return `<div class="mk mk-sum">${hero}
+   <section class="mk-blk"><div class="mk-bh"><h2>Dónde está cada uno</h2><p>Toca una marca o un punto del mapa para ver su ficha.</p></div>
+   <div class="mk-riv">${R.map(r=>`<button class="mk-rv ${on&&on.k.id===r.k.id?"on":""}" style="--rc:${r.col};--thc:${r.th[1]}" ${sel("mkRiv",r.k.id)}><span class="hd">${compLogo(r.k,30,r.n)}<b>${esc(r.n)}</b></span><span class="mk-th" aria-label="${r.th[0]}">${[1,2,3].map(i=>`<i class="${i<=r.th[2]?"on":""}"></i>`).join("")}</span><span class="p">${r.th[0]}</span></button>`).join("")}</div>
+   <div class="mk-g2">${panel("Mapa de posicionamiento","",compMapMk(c,R,on&&on.k.id,self,ax))}${rivDetail(on,c)}</div></section>
+   ${nums?`<section class="mk-blk"><div class="mk-bh"><h2>Los números</h2><p>Redes, precios y países, uno a la vez.</p></div>${nums}</section>`:""}
+   ${wt.length?`<section class="mk-blk"><div class="mk-bh"><h2>Oportunidades y riesgos</h2></div><div class="mk-g2 eq">${wt.map(([h,l,col])=>`<article class="panel mk-wt" style="--wc:${col}"><h3>${h}</h3><ul>${l.map(x=>`<li>${esc(cut(x,180))}</li>`).join("")}</ul></article>`).join("")}</div></section>`:""}
    ${extra?`<details class="mk-more"><summary>Más detalle: diagnóstico por frente y marcador de diferenciadores</summary><div class="mk">${typeof ecoPanel==="function"?ecoPanel(m,c):""}${typeof compPointsPanel==="function"?compPointsPanel(m,c):""}</div></details>`:""}</div>`}
 viewComp=function(c){
   const t=(S.compTab&&S.compTab!=="inv")?S.compTab:"sum";const up=S.comps.length?Math.max(...S.comps.map(k=>k.updatedAt||0)):0;
@@ -367,6 +382,15 @@ function compCardsMk(c){
    <p class="hint"><b>Directa:</b> ofrece lo mismo al mismo cliente. <b>Indirecta:</b> otra forma de resolver la misma necesidad. Ordenadas de mayor a menor amenaza.</p></div>
    ${compAppBar()}<div class="cl-grid">${L.map(card).join("")}</div>`}
 
+document.head.insertAdjacentHTML("beforeend",`<style id="mk-sum-css">
+.mk-sum{gap:30px}
+.mk-blk{display:flex;flex-direction:column;gap:14px}
+.mk-bh h2{margin:0;font:700 21px/1.2 var(--display);letter-spacing:-.01em}.mk-bh p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.mk-tabs.sm{margin:0}.mk-tabs.sm button{font-size:13px;padding:6px 12px}
+.mk-wt{border-top:4px solid var(--wc);display:flex;flex-direction:column;gap:12px}.mk-wt h3{margin:0;font:700 17px var(--display)}
+.mk-wt ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px;font-size:14.5px;line-height:1.5}
+.mk-num .ph{align-items:flex-start;flex-wrap:wrap;gap:12px}
+</style>`);
 document.head.insertAdjacentHTML("beforeend",`<style id="cl-css">
 .cl-lg{display:inline-grid;place-items:center;flex:none;overflow:hidden;vertical-align:middle}
 .cl-lg.img img{width:100%;height:100%;object-fit:contain;display:block}

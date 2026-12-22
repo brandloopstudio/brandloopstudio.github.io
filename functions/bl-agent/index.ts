@@ -92,17 +92,21 @@ async function research(cid: string) {
   const comps = await listCol(`clients/${cid}/competitors`);
   const events = await listCol(`clients/${cid}/events`);
   const today = new Date().toISOString().slice(0, 10);
+  // Lu (22 dic): al cambiar de país en la app deben verse las tendencias de ese país, no solo las de Guatemala.
+  const paises: string[] = (Array.isArray(c.countries) && c.countries.length ? c.countries : [String(c.country || "Guatemala").split(/[(,;]/)[0].trim()]).map((x: any) => String(x).trim()).filter(Boolean).slice(0, 4);
+  const nS = paises.length > 1 ? 3 : 4, nR = paises.length > 1 ? 2 : 4;
   const prompt = `Eres el agente de investigación de Brandloop, una plataforma de marketing en Guatemala. Hoy es ${today}.
 ${brief(c)}${notasBloque(await notasLuisa(cid))}
 
+Países donde la marca trabaja: ${paises.join(", ")}. Investiga cada país por separado: las tendencias de cada uno deben venir de fuentes de ese país.
 Investiga en la web (varias búsquedas, prioriza lo publicado en los últimos 14 días y fuentes de su país y región). Abre su sitio web para entender qué vende.
 Competidores que ya tenemos (no los repitas como nuevos): ${comps.map((x: any) => x.name).join("; ") || "ninguno"}.
 Eventos que ya tenemos: ${events.map((x: any) => x.name).join("; ") || "ninguno"}.
 
 Reglas: no inventes datos, cifras, eventos ni URLs; todo debe venir de una fuente que hayas visto. Parafrasea. Español.
 Responde SOLO con un JSON con esta forma:
-{"sector":[{"title","summary","why","idea","source","url"}x4],
- "social":[{"title","summary","why","idea","source","url","platform"}x4],
+{"sector":[{"title","summary","why","idea","source","url","country"}] (${nS} por cada país de la lista; "country" es el nombre exacto del país tal como está en la lista),
+ "social":[{"title","summary","why","idea","source","url","platform","country"}] (${nR} por cada país de la lista),
  "tags":{"es":[8-15 hashtags vistos en su nicho],"en":[8-15]},
  "newCompetitors":[{"name","type":"directa|indirecta","url","country","does":[2-4],"doesnt":[2-4],"channels":["Instagram","Facebook","LinkedIn","TikTok","YouTube","Web"],"channelsNote","opportunity"}] (0-4, solo importantes y reales),
  "events":[{"name","type","date":"YYYY-MM-DD","end","date_confirmed":true|false,"city","country","url","audience","why","play","cost"}] (próximos 12 meses, 0-6, solo nuevos o con datos actualizados),
@@ -110,8 +114,12 @@ Responde SOLO con un JSON con esta forma:
   const r = await claude(prompt);
   const t = now();
   const writes: Promise<unknown>[] = [];
-  (r.sector || []).slice(0, 4).forEach((x: any, i: number) => writes.push(put(`clients/${cid}/trends/s${i + 1}`, { ...x, kind: "sector", order: i + 1, updatedAt: t })));
-  (r.social || []).slice(0, 4).forEach((x: any, i: number) => writes.push(put(`clients/${cid}/trends/r${i + 1}`, { ...x, kind: "social", order: 10 + i, updatedAt: t })));
+  const paisDe = (x: any) => { const k = String(x?.country || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); return paises.find((p) => p.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === k) || paises[0]; };
+  const sec = (r.sector || []).slice(0, nS * paises.length), soc = (r.social || []).slice(0, nR * paises.length), nuevos = new Set<string>();
+  sec.forEach((x: any, i: number) => { nuevos.add(`s${i + 1}`); writes.push(put(`clients/${cid}/trends/s${i + 1}`, { ...x, country: paisDe(x), kind: "sector", order: i + 1, updatedAt: t })); });
+  soc.forEach((x: any, i: number) => { nuevos.add(`r${i + 1}`); writes.push(put(`clients/${cid}/trends/r${i + 1}`, { ...x, country: paisDe(x), kind: "social", order: 10 + i, updatedAt: t })); });
+  // las de corridas anteriores que ya no vienen se retiran (la app no las muestra); las que tienen otro id (p. ej. la medición de IA) no se tocan
+  if (sec.length || soc.length) for (const o of await listCol(`clients/${cid}/trends`)) { if (/^[sr]\d+$/.test(String(o.id)) && !nuevos.has(String(o.id)) && !o.retired) writes.push(put(`clients/${cid}/trends/${o.id}`, { ...o, retired: true, updatedAt: t })); }
   if (r.tags) writes.push(merge(`clients/${cid}`, { trendTags: r.tags }));
   let k = comps.reduce((m: number, x: any) => Math.max(m, Number(String(x.id).replace(/\D/g, "")) || 0), 0);
   const have = new Set(comps.map((x: any) => String(x.name || "").toLowerCase().replace(/[^a-z0-9]/g, "")));
