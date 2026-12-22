@@ -273,7 +273,7 @@ function cxSame(a,b){var ka=normC(cxEvShortName(a)),kb=normC(cxEvShortName(b));i
   if(!a.date||a.date!==b.date||(a.end||a.date)!==(b.end||b.date)||normC(a.country)!==normC(b.country))return false;
   var ta=cxToks(a.name),tb=cxToks(b.name);return ta.filter(function(w){return tb.indexOf(w)>=0}).length>=1}
 function cxEvList(){var t=todayStr();var out=[];
-  (S.events||[]).filter(function(e){return e&&!(e.date&&(e.end||e.date)<t)&&!/hito regulatorio|fecha l[ií]mite/i.test((e.type||"")+" "+(e.name||""))}).forEach(function(e){var cv=cxCityOf(e);
+  (S.events||[]).filter(function(e){return e&&!(e.date&&(e.end||e.date)<t)&&!/hito regulatorio|fecha l[ií]mite/i.test((e.type||"")+" "+(e.name||""))&&!(!e.date&&(/ya pas[oó]/i.test(e.name||"")||Number((/\b(20\d\d)\b/.exec(e.name||"")||[])[1]||9999)<Number(addDays(t,30).slice(0,4))))}).forEach(function(e){var cv=cxCityOf(e);
     var x=Object.assign({},e,{kind:cxKindOf(e),name:cxNoNotes(e.name)||e.name,city:cv.city,venue:cv.venue,country:cv.country});
     var i=out.findIndex(function(o){return cxSame(o,x)});if(i<0)out.push(x);else if(cxScore(x)>cxScore(out[i]))out[i]=x});
   return out}
