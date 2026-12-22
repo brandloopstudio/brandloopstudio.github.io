@@ -376,6 +376,8 @@ const BCH=[["pauta","Pauta digital","var(--c1)"],["eventos","Eventos, stands y p
 const noun1=l=>{let w=String(l).trim().split(/\s+/)[0].toLowerCase();w=/(or|ón|al|ar)es$/.test(w)?w.slice(0,-2):w.replace(/s$/,"");return w+(/a$/.test(w)?" nueva":" nuevo")};
 const andJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 
+/* encabezado numerado: con el tablero (window.TB) toma el estilo de Métricas por red */
+const sh2=(num,ey,h2,p,extra)=>window.TB?`<div class="tb-phd"><span class="n">${num}</span><div class="t"><span class="tb-ey" style="display:block;margin-bottom:4px">${ey}</span><h2>${h2}</h2>${p?`<p>${p}</p>`:""}</div>${extra||""}</div>`:sh(num,ey,h2,p,extra);
 function p27Load(c){
   const st=S._pl27;if(st&&st.cid===c.id)return st;
   const o={cid:c.id,loaded:false,data:null};S._pl27=o;
@@ -424,12 +426,24 @@ viewPlan27=function(c){
   if(!P)return head+`<div class="plx${an}"><div class="box"><div class="thinkrow thinking">${loopSvg()} Cargando el plan…</div></div></div>`;
   const K=p27Calc(P);
   const empty=!K.items.length&&!L(P.allYear).length&&!K.goals.length;
-  if(empty)return head+`<div class="plx${an}">${p27Exec(c,P,K,txt)}${p27Road(c,P,K)}</div>${ofSheet(c)}`;
+  if(empty)return head+`<div class="plx${window.TB?" tb":""}${an}">${window.TB?p27Hero(c,P,K,txt):p27Exec(c,P,K,txt)}${p27Road(c,P,K)}</div>${ofSheet(c)}`;
   const note=stt==="revisar"?`<div class="pl-verdict" style="--vc:var(--warn);margin:0">${si("flag")}<span><b>Borrador para tu revisión.</b> Revísalo y apruébalo, o pide cambios y el equipo lo rehace esta madrugada.</span></div>`:"";
-  return head+`<div class="plx${an}">${note}${p27Exec(c,P,K,txt)}${K.goals.length?p27Goals(c,P,K):""}${p27Road(c,P,K)}${P.budget?p27Budget(c,P,K):p27NoBudget()}${p27Measure(c,P,K)}
+  const top=window.TB?p27Hero(c,P,K,txt):p27Exec(c,P,K,txt);
+  return head+`<div class="plx${window.TB?" tb":""}${an}">${note}${top}${K.goals.length?p27Goals(c,P,K):""}${p27Road(c,P,K)}${P.budget?p27Budget(c,P,K):p27NoBudget()}${p27Measure(c,P,K)}
    <div class="pl-foot"><span>${P.derived?"Armado con el texto del equipo, la estrategia y los números de la marca.":`Actualizado ${esc(fmtTs(P.updatedAt||Date.now()))}. El sistema recalcula la proyección cada semana.`}</span></div></div>${ofSheet(c)}`;
 };
 
+/* ---------- encabezado del plan del año con el estilo de Métricas por red ---------- */
+function p27Hero(c,P,K,txt){const X=window.TB,g=K.goals,cur=K.cur,qs=L(P.quarters),yr=+(P.year||2027),now=new Date();
+  const y0=new Date(yr,0,1),y1=new Date(yr+1,0,1),fut=now<y0,el=fut?0:Math.min(1,(now-y0)/(y1-y0));
+  const pr=g.filter(x=>x.pj!=null);const avg=pr.length?Math.round(pr.reduce((a,x)=>a+Math.max(0,Math.min(100,(x.pj-x.base)/((x.target-x.base)||1)*100)),0)/pr.length):0;
+  const g0=g[0];const lead=P.headline||(g0?`La meta principal de ${yr} es pasar de ${fu(g0.base,g0.unit)} a ${fu(g0.target,g0.unit)} en ${String(g0.label).toLowerCase()}.`:`El plan de ${c.name} para ${yr}.`);
+  const days=Math.ceil((y0-now)/864e5);
+  const tiles=[g0?[g0.label,esc(fu(g0.target,g0.unit)),"meta a diciembre"]:null,K.total?["Inversión del año",esc(fmk(K.total,cur)),fmk(K.total/12,cur)+" al mes"]:["Inversión del año","—","falta la facturación"],["Acciones",String(K.items.length),qs.length?"en "+qs.length+" etapas":"en 12 meses"],fut?["Empieza en",days+"<small>días</small>","el 1 de enero"]:["Mes",cap(MES[now.getMonth()]),"del plan"]].filter(Boolean);
+  const hero=X.hero({p:avg,t:Math.round(el*100),label:pr.length?"de las metas al ritmo de hoy":"del año",ey:yr+" · plan del año",lead,notes:[["El camino:",qs.length?qs.map((q,i)=>"T"+(i+1)+" "+String(q.theme).toLowerCase()).join(" · "):""],["Para medir:",(L(P.measures).length||DEF_MEASURES.length)+" indicadores revisados con datos reales"]],tiles});
+  const nav=X.parts({ey:"Qué lleva el plan del año",title:"Las 4 partes del plan "+yr,sub:"Hacia dónde vamos, cómo llegamos mes a mes, con cuánto dinero y cómo sabremos si funciona. Toca una para ir a ella.",
+    items:[{id:"pl-metas",t:"Metas del año",d:"Punto de partida, meta por trimestre y proyección",ok:g.length>0},{id:"pl-ano",t:"Hoja de ruta",d:"Qué se hace cada mes: eventos, pauta, contenido",ok:K.items.length>0},{id:"pl-dinero",t:"Presupuesto",d:"Cuánto va a cada canal y cada mes",ok:!!P.budget},{id:"pl-medir",t:"Medición",d:"Indicadores y reglas de revisión",ok:true}]});
+  return hero+nav}
 /* ---------- resumen ejecutivo ---------- */
 function p27Exec(c,P,K,txt){
   const g=K.goals,cur=K.cur,qs=L(P.quarters);
@@ -481,7 +495,7 @@ function p27Goals(c,P,K){
   const side=`<div><h3>${esc(g.label)}</h3><p class="muted" style="font-size:13.5px;line-height:1.5">${g.pj==null?"La meta se repartió en partes iguales por trimestre. Cuando haya datos reales, aquí aparece la proyección.":gap>0?`Al ritmo de hoy faltarían ${esc(fu(gap,g.unit))} para la meta. Lo que cierra la diferencia está en la hoja de ruta: los eventos con stand y la temporada fuerte de pauta.`:"Al ritmo de hoy la meta se cumple. El sistema avisa si un trimestre queda debajo de la línea."}</p>
    <div class="p7-nums" style="margin-top:10px"><div><span>Punto de partida</span><b>${esc(fu(g.base,g.unit))}</b></div><div><span>Meta a diciembre</span><b style="color:var(--bc)">${esc(fu(g.target,g.unit))}</b></div>${g.pj!=null?`<div><span>Al ritmo de hoy</span><b>${esc(fu(g.pj,g.unit))}</b></div><div><span>Diferencia</span><b style="color:${gap>0?g.st[1]:"var(--ok)"}">${gap>0?"−"+esc(fu(gap,g.unit)):"Se cumple"}</b></div>`:""}</div></div>`;
   const risk=gs.filter(x=>x.st[2]==="bad"||x.st[2]==="mid");
-  return `<section class="box rise" id="pl-metas">${sh("01","Metas del año",gs.length===4?"Cuatro metas, repartidas por trimestre":"Las metas, repartidas por trimestre",`Cada meta tiene su punto de partida, lo que toca lograr cada trimestre y a dónde llegamos si seguimos al ritmo de hoy.${risk.length?` ${risk.length===1?"Una necesita":risk.length+" necesitan"} atención.`:""} Toca una meta para ver su curva.`)}
+  return `<section class="box rise tb-part" id="pl-metas">${sh2("01","Metas del año",gs.length===4?"Cuatro metas, repartidas por trimestre":"Las metas, repartidas por trimestre",`Cada meta tiene su punto de partida, lo que toca lograr cada trimestre y a dónde llegamos si seguimos al ritmo de hoy.${risk.length?` ${risk.length===1?"Una necesita":risk.length+" necesitan"} atención.`:""} Toca una meta para ver su curva.`)}
    ${table}<div class="p7-gsplit"><div class="p7-svg">${svg}<div class="lgd" style="margin-top:8px"><span><i style="background:var(--bc)"></i>Meta por trimestre</span>${g.proj?`<span><i style="background:var(--fg)"></i>Lo que proyecta el sistema con los datos de hoy</span>`:""}</div></div>${side}</div></section>`;
 }
 
@@ -507,7 +521,7 @@ function p27Road(c,P,K){
      <div class="p7-mb"><span class="ey">Inversión del mes</span><span class="tot">${esc(fm(tot,cur))}</span>${mb.length?`<div class="p7-stack">${mb.map(x=>`<i style="width:${x[2]/tot*100}%;background:${x[1]}" data-tip="${tip(`<b>${esc(x[0])}</b>${esc(fm(x[2],cur))}`)}"></i>`).join("")}</div><div class="p7-leg">${mb.map(x=>`<div><i style="background:${x[1]}"></i>${esc(x[0])}<b>${esc(fm(x[2],cur))}</b></div>`).join("")}</div>`:`<p class="muted" style="font-size:13px">Suma de los costos de las acciones del mes.</p>`}</div></div>`;
   const ally=L(P.allYear).length?`<div class="p7-ally"><b>Todo el año:</b>${P.allYear.map(i=>{const ln=LANES.find(l=>l[0]===laneOf(i.type));return `<span style="--lc:${ln[2]}" data-tip="${tip(esc(i.why||i.title))}"><i></i>${esc(i.title)}</span>`}).join("")}</div>`:"";
   const seg=`<div class="seg" role="group" aria-label="Trimestre"><button data-act="plQ" data-v="all" aria-pressed="${q==="all"}">Todo el año</button>${[0,1,2,3].map(i=>`<button data-act="plQ" data-v="${i}" aria-pressed="${String(q)===String(i)}">T${i+1}</button>`).join("")}</div>`;
-  return `<section class="box rise" id="pl-ano">${sh("02","Hoja de ruta",qs.length?"El año en cuatro etapas":"El año, mes a mes",q==="all"?"Cada fila es un tipo de acción y cada columna un trimestre. Arriba, lo que se invierte cada mes. Toca un mes o una acción para ver el detalle.":"Cada fila es un tipo de acción y cada columna un mes. Toca un mes o una acción para ver el detalle.",seg)}
+  return `<section class="box rise tb-part" id="pl-ano">${sh2("02","Hoja de ruta",qs.length?"El año en cuatro etapas":"El año, mes a mes",q==="all"?"Cada fila es un tipo de acción y cada columna un trimestre. Arriba, lo que se invierte cada mes. Toca un mes o una acción para ver el detalle.":"Cada fila es un tipo de acción y cada columna un mes. Toca un mes o una acción para ver el detalle.",seg)}
    ${ally}<div style="overflow-x:auto">${grid}</div>${detail}</section>`;
 }
 
@@ -520,17 +534,17 @@ function p27Budget(c,P,K){
   const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Inversión por mes y canal">${ticks.map(v=>`<line class="gl" x1="${pl}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${esc(fmk(v,cur))}</text>`).join("")}
    ${mt.map((v,m)=>{let y0=H-pb;const x=pl+m*cw+cw*.22,w=cw*.56;return `<g class="col ${sel===m?"on":""}" data-act="plMonth" data-v="${m}" data-tip="${tip(`<b>${cap(MES[m])}: ${esc(fm(v,cur))}</b>${order.filter(r=>r.m[m]>0).map(r=>esc(r.l)+": "+esc(fmk(r.m[m],cur))).join("<br>")}`)}"><rect class="bgc" x="${pl+m*cw}" y="${pt}" width="${cw}" height="${H-pb-pt}" rx="4" fill="transparent"/>${order.map(r=>{const h=r.m[m]/mx*(H-pb-pt);if(h<=0)return "";y0-=h;return `<rect x="${x}" y="${(y0+1).toFixed(1)}" width="${w}" height="${Math.max(0,h-2).toFixed(1)}" rx="1.5" style="fill:${r.col}"/>`}).join("")}<text class="ax mlab" x="${pl+m*cw+cw/2}" y="${H-9}" text-anchor="middle">${MESC[m]}</text></g>`}).join("")}</svg>`;
   const qs=L(P.quarters);
-  return `<section class="box rise" id="pl-dinero">${sh("03","Presupuesto",`${esc(fm(K.total,cur))} para el año`,`El ${Math.round(rows[0].t/total*100)} % va a ${esc(rows[0].l.toLowerCase())}.${flat?"":` Los meses más fuertes son ${andJoin(top.map(m=>MES[m]))}, que coinciden con los eventos y la temporada de pauta de la hoja de ruta.`} Toca una columna para ver ese mes en la hoja de ruta.`)}
+  return `<section class="box rise tb-part" id="pl-dinero">${sh2("03","Presupuesto",`${esc(fm(K.total,cur))} para el año`,`El ${Math.round(rows[0].t/total*100)} % va a ${esc(rows[0].l.toLowerCase())}.${flat?"":` Los meses más fuertes son ${andJoin(top.map(m=>MES[m]))}, que coinciden con los eventos y la temporada de pauta de la hoja de ruta.`} Toca una columna para ver ese mes en la hoja de ruta.`)}
    <div class="p7-budget"><table class="p7-bt"><thead><tr><th>Canal</th><th>En el año</th><th>%</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="nm"><i style="background:${r.col}"></i>${esc(r.l)}</span><span class="br"><i style="width:${r.t/rows[0].t*100}%;background:${r.col}"></i></span></td><td>${esc(fm(r.t,cur))}</td><td>${Math.round(r.t/total*100)} %</td></tr>`).join("")}</tbody>
     <tfoot><tr><td>Total</td><td>${esc(fm(K.total,cur))}</td><td>100 %</td></tr></tfoot></table>
    <div class="p7-cols p7-svg">${svg}<div class="p7-qsum">${K.qt.map((v,i)=>`<div><span>T${i+1}${qs[i]?" · "+esc(qs[i].theme):""}</span><b>${esc(fm(v,cur))}</b></div>`).join("")}</div></div></div></section>`;
 }
-function p27NoBudget(){return `<section class="box" id="pl-dinero">${sh("03","Presupuesto","Falta la facturación para calcular el presupuesto","Con la facturación en Números e inversión, el sistema reparte la inversión del año por canal y por mes.",`<button class="btn" data-act="view" data-v="invest">Ir a Números e inversión</button>`)}</section>`}
+function p27NoBudget(){return `<section class="box tb-part" id="pl-dinero">${sh2("03","Presupuesto","Falta la facturación para calcular el presupuesto","Con la facturación en Números e inversión, el sistema reparte la inversión del año por canal y por mes.",`<button class="btn" data-act="view" data-v="invest">Ir a Números e inversión</button>`)}</section>`}
 
 /* ---------- 04 medición ---------- */
 function p27Measure(c,P,K){
   const ms=L(P.measures).length?P.measures:DEF_MEASURES;const res=K.rows.find(r=>r.k==="reserva");
-  return `<section class="box rise" id="pl-medir">${sh("04","Medición","Cómo sabemos si el plan funciona","Cada indicador se revisa con datos reales y se compara contra la meta del mes. Si algo se separa, se corrige el mes siguiente, no al final del año.",`<button class="btn" data-act="view" data-v="track">Ver los indicadores ${si("arrow")}</button>`)}
+  return `<section class="box rise tb-part" id="pl-medir">${sh2("04","Medición","Cómo sabemos si el plan funciona","Cada indicador se revisa con datos reales y se compara contra la meta del mes. Si algo se separa, se corrige el mes siguiente, no al final del año.",`<button class="btn" data-act="view" data-v="track">Ver los indicadores ${si("arrow")}</button>`)}
    <div style="overflow-x:auto"><table class="p7-mt"><thead><tr><th>Indicador</th><th>Cómo se calcula</th><th>Meta</th><th>Cada cuánto se revisa</th></tr></thead><tbody>${ms.map(m=>`<tr><td><b>${esc(m.kpi)}</b></td><td>${esc(m.how||"")}</td><td class="m">${esc(m.target||"")}</td><td class="f">${esc(m.freq||"")}</td></tr>`).join("")}</tbody></table></div>
    <div class="p7-rules"><div><em>Regla 1</em><b>Revisión semanal</b>Cada lunes se comparan los indicadores contra la meta del mes y se ajusta la pauta.</div>
     <div><em>Regla 2</em><b>Mover la reserva</b>${res?`La reserva de ${esc(fm(res.t,K.cur))} se mueve al canal que mejor esté funcionando si un trimestre queda debajo de la meta.`:"Si un trimestre queda debajo de la meta, se mueve dinero al canal que mejor esté funcionando."}</div>
@@ -547,6 +561,8 @@ if(!A.p27Toggle)A.p27Toggle=()=>{S.p27Text=!S.p27Text;render()};
    ====================================================================== */
 function qElapsed(st){
   const now=new Date();const Q=quarterOf();
+  /* trimestre que todavía no empieza (ej. la estrategia de T1 2027 armada en diciembre) */
+  const fq=/T([1-4])\s*(\d{4})/.exec(String(st?.quarter||""));if(fq){const q0=new Date(+fq[2],(+fq[1]-1)*3,1);if(q0>now){const q1=new Date(q0.getFullYear(),q0.getMonth()+3,1);return {el:0,left:Math.ceil((q1-q0)/864e5),cm:-1,future:true,starts:Math.ceil((q0-now)/864e5)}}}
   const mi=MESC.indexOf(String((st?.months||[])[0]||"").toLowerCase());
   if(mi<0||(st?.quarter&&st.quarter!==Q.label)){const q0=new Date(now.getFullYear(),Math.floor(now.getMonth()/3)*3,1),q1=new Date(q0.getFullYear(),q0.getMonth()+3,1);return {el:(now-q0)/(q1-q0),left:Math.ceil((q1-now)/864e5),cm:now.getMonth()%3}}
   let q0=new Date(now.getFullYear(),mi,1);if(q0>now)q0=new Date(now.getFullYear()-1,mi,1);const q1=new Date(q0.getFullYear(),q0.getMonth()+3,1);
@@ -567,13 +583,13 @@ viewStrategy=function(c){
   const rows=list.map((x,i)=>{const p=Math.max(0,Math.min(100,Number(x.progress)||0));return {...x,_i:i,p,s:stState(p,T.el),A:areaOf(x.area)}});
   const late=rows.filter(r=>r.s[2]==="late"),mid=rows.filter(r=>r.s[2]==="mid"),ok=rows.filter(r=>r.s[2]==="ok");
   const elp=Math.round(T.el*100);
-  const verdict=`Ya pasó el ${elp} % del trimestre y el avance promedio es ${avg} %. ${ok.length} de ${rows.length} objetivos van bien${late.length?`; ${late.length===1?"el que necesita atención es":"necesitan atención"} ${andJoin(late.map(r=>"«"+r.title+"»"))}`:""}${mid.length?`; ${andJoin(mid.map(r=>"«"+r.title+"»"))} ${mid.length===1?"va":"van"} justo`:""}.`;
+  const verdict=T.future?`${Q.label} empieza en ${T.starts} ${T.starts===1?"día":"días"}. Son ${rows.length} objetivos; desde el primer día Brandloop mide cada uno contra su meta.`:`Ya pasó el ${elp} % del trimestre y el avance promedio es ${avg} %. ${ok.length} de ${rows.length} objetivos van bien${late.length?`; ${late.length===1?"el que necesita atención es":"necesitan atención"} ${andJoin(late.map(r=>"«"+r.title+"»"))}`:""}${mid.length?`; ${andJoin(mid.map(r=>"«"+r.title+"»"))} ${mid.length===1?"va":"van"} justo`:""}.`;
   const ruler=`<div class="st2-ruler" role="img" aria-label="Avance de cada objetivo comparado con el tiempo que ya pasó"><div class="bar"><span class="past" style="width:${elp}%"></span></div>
     ${(Q.months||[]).map((m,i)=>`<span class="mo" style="left:calc(14px + (100% - 28px)*${(i+.5)/3})">${esc(m)}</span>`).join("")}
     <div class="trk"><span class="today" style="left:${elp}%"><span>Hoy · ${elp} %</span></span>
     ${rows.map((r,k)=>{const ord=[...rows].sort((x,y)=>x.p-y.p).indexOf(r);const off=[0,-15,15,-30,30,-45,45][ord%7];return `<button class="dot" style="left:${r.p}%;--dc:${r.s[1]};top:calc(50% + ${off}px)" data-act="stOpen" data-v="${r._i}" data-tip="${tip(`<b>${esc(r.title)}</b>${r.p} % de avance · ${esc(r.s[0])}`)}" aria-label="${esc(r.title)}: ${r.p} %">${k+1}</button>`}).join("")}</div></div>`;
   const heroOld=`<section class="box hero one rise"><div><span class="ey">${si("target")} Cómo vamos</span><p class="lead">${esc(verdict)}</p>${st.positioning?`<p class="sub2"><b style="color:var(--fg)">Posicionamiento:</b> ${esc(st.positioning)}</p>`:""}</div><div>${ruler}<div class="lgd"><span><i style="background:var(--ok)"></i>Va bien</span><span><i style="background:var(--warn)"></i>Va justo</span><span><i style="background:var(--bad)"></i>Atrasado</span><span class="muted">Cada número es un objetivo; la raya rayada es el tiempo que ya pasó</span></div></div></section>`;
-  const hero=window.TB?TB.hero({p:avg,t:elp,label:"avance promedio",ey:Q.label+" · cómo vamos",lead:verdict,notes:[["Posicionamiento:",st.positioning||""]],tiles:[["Van bien",String(ok.length),"objetivos","ok"],["Van justo",String(mid.length),"objetivos","mid"],["Atrasados",String(late.length),"objetivos","late"],["Quedan",T.left+"<small>días</small>","del trimestre"]],extra:""}):heroOld;
+  const hero=window.TB?TB.hero({p:avg,t:elp,label:"avance promedio",ey:Q.label+" · cómo vamos",lead:verdict,notes:[["Posicionamiento:",st.positioning||""]],tiles:T.future?[["Objetivos",String(rows.length),"del trimestre"],["Campañas ancla",String(L(st.anchors).length),"planeadas"],["KPIs macro",String(L(st.board?.kpis).length),"en el tablero"],["Empieza en",T.starts+"<small>días</small>","el 1 de "+((Q.months||[])[0]||"")]]:[["Van bien",String(ok.length),"objetivos","ok"],["Van justo",String(mid.length),"objetivos","mid"],["Atrasados",String(late.length),"objetivos","late"],["Quedan",T.left+"<small>días</small>","del trimestre"]],extra:""}):heroOld;
   const open=S.stOpen;
   const ring=p=>{const r=31,C=2*Math.PI*r;return `<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" fill="none" stroke="color-mix(in srgb,var(--fg) 9%,transparent)" stroke-width="7"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--ac)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(p/100*C).toFixed(1)} ${C.toFixed(1)}"/></svg>`};
   const objs=`<section class="box rise${X?" tb-part":""}" id="st2-objs">${X?X.phead(2,"Objetivos SMART de "+Q.label,"Metas concretas de ventas, leads, tráfico o retención: cada una con su número de hoy, su meta al cierre y su avance. Toca «¿Por qué este objetivo?» para ver de dónde salió."):bh("flag","Objetivos",`Lo que queremos lograr en ${esc(Q.label)}`,"Cada objetivo tiene su número de hoy, su meta y su avance. Toca «¿Por qué este objetivo?» para ver de dónde salió y qué se hace cada mes.")}
