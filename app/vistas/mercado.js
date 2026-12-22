@@ -404,7 +404,7 @@ function pmRun(){const el=document.querySelector("[data-pmx-root]");if(!el||el._
   const side=el.querySelector(".pmx-side"),tpl=el.querySelector("[data-pmx-tpl]");
   const cardOf=id=>{const d=tpl&&tpl.content.querySelector(`[data-pmx-card="${String(id).replace(/["\\]/g,"\\$&")}"]`);return d?d.outerHTML:""};
   const showC=id=>{const cur=side.querySelector(".pmx-c");if(cur&&cur.dataset.pmxCard===id)return;const h=cardOf(id);if(!h)return;cur&&cur.remove();side.insertAdjacentHTML("afterbegin",h);
-    el.querySelectorAll(".pmx-p").forEach(b=>b.classList.toggle("on",b.dataset.pmx===id&&id!=="__me"));el.classList.toggle("dim",id!=="__me")};
+    el.querySelectorAll(".pmx-p").forEach(b=>b.classList.toggle("on",b.dataset.pmx===id&&id!=="__me"));el.classList.toggle("pmx-dim",id!=="__me")};
   let pin=S.pmOn||"__me";
   el.querySelectorAll(".pmx-p").forEach(b=>{const id=b.dataset.pmx;
     b.addEventListener("mouseenter",()=>showC(id));b.addEventListener("focus",()=>showC(id));
@@ -439,7 +439,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="pmx-css">
 .pmx-p:not(.hi):not(.on):not(:hover):not(:focus-visible) .pmx-n{opacity:0;transform:translateY(-4px)}.pmx-n{transition:opacity .2s,transform .2s}
 .pmx-p:hover .pmx-b,.pmx-p:focus-visible .pmx-b,.pmx-p.on .pmx-b{transform:scale(1.14);box-shadow:0 0 0 3px var(--pc),0 12px 26px rgba(0,0,0,.18)}
 .pmx-p:focus-visible{outline:none}.pmx-p:hover,.pmx-p.on{z-index:5}
-.pmx.dim .pmx-p:not(.on):not(.me):not(:hover){filter:saturate(.4) opacity(.55)}
+.pmx.pmx-dim .pmx-p:not(.on):not(.me):not(:hover){filter:saturate(.4) opacity(.55)}
 .pmx-p.off{opacity:.12!important;pointer-events:none}
 .pmx-p.me{z-index:4}.pmx-p.me .pmx-b{min-width:64px;height:64px;padding:0 12px;box-shadow:0 0 0 3px var(--pc),0 10px 26px color-mix(in srgb,var(--pc) 40%,transparent)}
 .pmx-p.me .pmx-b img{max-width:84px;max-height:26px;object-fit:contain}.pmx-p.me .pmx-b b{font-size:18px;color:var(--pc)}
