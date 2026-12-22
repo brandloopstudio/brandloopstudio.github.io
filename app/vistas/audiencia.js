@@ -56,25 +56,26 @@ function kindOf(d,niche){if(L(d.current).some(x=>same(x.name,niche)))return ["cu
 const personasOf=(d,niche)=>L(d.personas).map((p,i)=>({p,i})).filter(x=>same(x.p.segment,niche)||same(x.p.company,niche));
 /* Fotos de referencia para las buyer personas: fotos de stock de Freepik con licencia gratuita (piden crédito, va al pie
    de la página). Las personas son personajes de trabajo, no gente real: la foto solo les da cara.
-   Cada una con género (f/m) y etapa (jr, mid, sr) para que la foto cuadre con el cargo. */
+   Cada una con género (f/m), etapa (jr, mid, sr) para que cuadre con el cargo, proporción de la foto y dónde está la cara
+   (centro x, y y alto, en fracción de la foto) para centrarla en cualquier recorte. */
 const FP="https://img.magnific.com/free-photo/";
 const FACES=[
- ["f","mid",FP+"middle-aged-hispanic-business-woman_23-2151020315.jpg"],
- ["f","sr",FP+"happy-ethnic-businesswoman-table-office_1098-21290.jpg"],
- ["f","jr",FP+"portrait-smiling-young-businesswoman-sitting-office-desk_23-2147943712.jpg"],
- ["f","mid",FP+"confident-adult-businesswoman-smiling-camera_1098-21298.jpg"],
- ["f","jr",FP+"confident-cheerful-young-businesswoman_1262-20881.jpg"],
- ["f","jr",FP+"young-female-glasses-workplace_1301-980.jpg"],
- ["f","sr",FP+"front-view-business-woman-office_23-2148411848.jpg"],
- ["f","sr",FP+"middle-aged-hispanic-business-person_23-2151099232.jpg"],
- ["m","mid",FP+"portrait-good-looking-hispanic-businessman-standing-arms-crossed-outside-office_662251-2067.jpg"],
- ["m","jr",FP+"portrait-smiling-corporate-manager-sitting-with-hands-clasped-outside-office_662251-2057.jpg"],
- ["m","mid",FP+"positive-confident-businessman-posing-outside_74855-1183.jpg"],
- ["m","sr",FP+"smiling-middle-aged-man-posing-camera-standing-park_1262-20437.jpg"],
- ["m","jr",FP+"young-attractive-smiling-man-sitting-co-working-open-office-holding-laptop_285396-9047.jpg"],
- ["m","sr",FP+"portrait-businessman-working-his-office-businessperson-professional-environment_482257-32745.jpg"],
- ["m","sr",FP+"face-happy-male-executive-looking-camera-smiling_1262-14920.jpg"],
- ["m","jr",FP+"modern-young-stylish-smiling-man-co-working-office-startup-freelancer-holding-using-tablet_285396-1777.jpg"]
+ ["f","mid",FP+"middle-aged-hispanic-business-woman_23-2151020315.jpg",0.667,0.42,0.25,0.14],
+ ["f","sr",FP+"happy-ethnic-businesswoman-table-office_1098-21290.jpg",0.667,0.55,0.35,0.15],
+ ["f","jr",FP+"portrait-smiling-young-businesswoman-sitting-office-desk_23-2147943712.jpg",0.667,0.68,0.35,0.16],
+ ["f","mid",FP+"confident-adult-businesswoman-smiling-camera_1098-21298.jpg",0.667,0.56,0.27,0.15],
+ ["f","jr",FP+"confident-cheerful-young-businesswoman_1262-20881.jpg",0.667,0.43,0.3,0.15],
+ ["f","jr",FP+"young-female-glasses-workplace_1301-980.jpg",0.667,0.52,0.18,0.16],
+ ["f","sr",FP+"front-view-business-woman-office_23-2148411848.jpg",0.667,0.41,0.34,0.14],
+ ["f","sr",FP+"middle-aged-hispanic-business-person_23-2151099232.jpg",0.667,0.38,0.4,0.12],
+ ["m","mid",FP+"portrait-good-looking-hispanic-businessman-standing-arms-crossed-outside-office_662251-2067.jpg",1.5,0.55,0.22,0.16],
+ ["m","jr",FP+"portrait-smiling-corporate-manager-sitting-with-hands-clasped-outside-office_662251-2057.jpg",1.5,0.52,0.16,0.17],
+ ["m","mid",FP+"positive-confident-businessman-posing-outside_74855-1183.jpg",1.5,0.63,0.31,0.25],
+ ["m","sr",FP+"smiling-middle-aged-man-posing-camera-standing-park_1262-20437.jpg",1.5,0.63,0.16,0.16],
+ ["m","jr",FP+"young-attractive-smiling-man-sitting-co-working-open-office-holding-laptop_285396-9047.jpg",0.667,0.52,0.32,0.1],
+ ["m","sr",FP+"portrait-businessman-working-his-office-businessperson-professional-environment_482257-32745.jpg",0.667,0.37,0.38,0.13],
+ ["m","sr",FP+"face-happy-male-executive-looking-camera-smiling_1262-14920.jpg",1.5,0.33,0.28,0.25],
+ ["m","jr",FP+"modern-young-stylish-smiling-man-co-working-office-startup-freelancer-holding-using-tablet_285396-1777.jpg",0.667,0.42,0.28,0.1]
 ];
 const RF=/\b(directora|gerenta|administradora|coordinadora|jefa|due[ñn]a|doctora|dra|abogada|contadora|ingeniera|licenciada|propietaria|fundadora|emprendedora|compradora|encargada|asesora|supervisora|socia|presidenta|vendedora|medica|enfermera|odontologa|maestra|profesora|arquitecta|disenadora|mam[aá]|madre|se[ñn]ora)\b/;
 const RM=/\b(director|administrador|coordinador|due[ñn]o|doctor|dr|abogado|contador|ingeniero|licenciado|propietario|fundador|emprendedor|comprador|encargado|asesor|supervisor|socio|presidente|vendedor|medico|enfermero|odontologo|maestro|profesor|arquitecto|disenador|pap[aá]|padre|se[ñn]or)\b/;
@@ -93,10 +94,12 @@ function facesFor(ps){const used=new Set();return ps.map(p=>{const g=genderOf(p)
   const order=[...pool.filter(x=>x.f[1]===st),...pool.filter(x=>x.f[1]!==st)];
   const free=order.filter(x=>!used.has(x.i));if(!free.length)return null;
   const same=free.filter(x=>x.f[1]===st);const list=same.length?same:free;let h=2166136261;const k=String(p.name||"");for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}
-  const pick=list[(h>>>0)%list.length];used.add(pick.i);return pick.f[2]})}
+  const pick=list[(h>>>0)%list.length];used.add(pick.i);return pick.f})}
+/* la cara al centro: zoom según el tamaño de la cara y posición con unidades del contenedor */
+const faceImg=(f,kind,alt)=>`<img class="aud-face" src="${E(f[2])}" alt="${E(alt||"")}" loading="lazy" style="--a:${f[3]};--fx:${f[4]};--fy:${f[5]};--z:${(kind==="tile"?.3:.62)/f[6]};--ty:${kind==="tile"?.36:.5}">`;
 let FACE=[];
 const avTone=i=>["var(--accent)","#2f9e8f","#c4566b","#7a8a2a"][i%4];
-const avatar=(p,i,cls)=>`<span class="aud-av ${cls||""}" style="--av:${avTone(i)}" aria-hidden="true">${FACE[i]?`<img src="${E(FACE[i])}" alt="" loading="lazy">`:E(inits(p.name))}</span>`;
+const avatar=(p,i,cls)=>`<span class="aud-av ${cls||""}" style="--av:${avTone(i)}" aria-hidden="true">${FACE[i]?faceImg(FACE[i],"av"):E(inits(p.name))}</span>`;
 const clamp=(i,n)=>n?((i%n)+n)%n:0;
 
 /* ---------- tarjeta de la persona (como la ficha del agente del pin) ---------- */
@@ -111,7 +114,7 @@ function personaCard(c,d,ps){const n=ps.length;if(!n)return "";const pi=clamp(S.
   ].filter(Boolean);
   return `<article class="aud-card aud-pc aud-in">
    <div class="aud-pc-top">
-    <div class="aud-ph${FACE[pi]?" has":""}" style="--av:${avTone(pi)}">${FACE[pi]?`<img src="${E(FACE[pi])}" alt="Foto de referencia de ${E(p.name)}" title="Foto de referencia (Freepik)">`:`<span>${E(inits(p.name))}</span>`}<small>Buyer persona ${pi+1} de ${n}</small></div>
+    <div class="aud-ph${FACE[pi]?" has":""}" style="--av:${avTone(pi)}">${FACE[pi]?faceImg(FACE[pi],"tile","Foto de referencia de "+p.name):`<span>${E(inits(p.name))}</span>`}<small>Buyer persona ${pi+1} de ${n}</small></div>
     <div class="aud-pc-body">
      <div class="aud-pc-head"><div><h2>${E(p.name)}</h2><p class="aud-sub"><b>${E(p.role||"")}</b>${p.company?" · "+E(p.company):""}</p></div>
       <div class="aud-acts">
@@ -185,7 +188,7 @@ viewAudience=function(c){
   const head=`<section class="greet aud-head">
     <div class="hello aud-hl"><h1>Audiencia</h1><p class="aud-sub">Mercado, buyer personas y la historia que le contamos a cada cliente de ${E(c.name)}.</p></div>
     <div class="aud-hr">
-     ${n?`<div class="aud-online"><span>Buyer personas <span class="aud-cnt">(${n})</span></span><span class="aud-stack">${ps.map((p,i)=>`<button class="aud-av${i===pi?" on":""}" style="--av:${avTone(i)}" data-act="auP" data-to="${i}" aria-pressed="${i===pi}" title="${E(p.name)}" aria-label="Ver a ${E(p.name)}">${FACE[i]?`<img src="${E(FACE[i])}" alt="">`:E(inits(p.name))}</button>`).join("")}</span></div>`:""}
+     ${n?`<div class="aud-online"><span>Buyer personas <span class="aud-cnt">(${n})</span></span><span class="aud-stack">${ps.map((p,i)=>`<button class="aud-av${i===pi?" on":""}" style="--av:${avTone(i)}" data-act="auP" data-to="${i}" aria-pressed="${i===pi}" title="${E(p.name)}" aria-label="Ver a ${E(p.name)}">${FACE[i]?faceImg(FACE[i],"av"):E(inits(p.name))}</button>`).join("")}</span></div>`:""}
      <button class="aud-ai" data-act="genAud" ${ai&&!g.running?"":"disabled"}>${I.spark} ${d?"Actualizar con IA":"Generar con IA"}</button>
     </div></section>`;
   const top=`${S.canWrite?`<form class="aud-ctx aud-in" data-form="audCtx"><label for="au-ctx">Lo que sabes de tus clientes</label><input type="text" id="au-ctx" data-draft="au-ctx-${E(c.id)}" value="${E(c.audCtx||"")}" placeholder="Ej. hoy nos compran desarrolladoras medianas; queremos llegar a inmobiliarias del interior"><button class="aud-save">Guardar</button></form>`:""}
@@ -255,10 +258,11 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .aud-pc-top{display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px}
 .aud-ph{border-radius:18px;min-height:168px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--av);background:linear-gradient(160deg,color-mix(in srgb,var(--av) 16%,var(--panel)),color-mix(in srgb,var(--av) 7%,var(--panel)));border:1px solid color-mix(in srgb,var(--av) 18%,var(--line))}
 .aud-ph.has{padding:0;justify-content:flex-end}
-.aud-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 .aud-ph.has small{position:relative;margin-bottom:12px}
 .aud-av{overflow:hidden}
-.aud-av img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block;transform:scale(1.7);transform-origin:50% 18%}
+.aud-av{position:relative;container-type:size}
+.aud-ph.has{container-type:size}
+.aud-face{position:absolute;max-width:none;display:block;--h:max(calc(var(--z) * 100cqh),calc(100cqw / var(--a)));--w:calc(var(--h) * var(--a));height:var(--h);width:var(--w);left:clamp(calc(100cqw - var(--w)),calc(50cqw - var(--fx) * var(--w)),0px);top:clamp(calc(100cqh - var(--h)),calc(var(--ty) * 100cqh - var(--fy) * var(--h)),0px)}
 .aud-ph span{font:600 54px/1 var(--display);letter-spacing:-.02em}
 .aud-ph small{font-size:11.5px;font-weight:600;color:var(--fg);background:var(--panel);padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(20,25,40,.08)}
 .aud-pc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
@@ -360,11 +364,6 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
  .aud-card{padding:16px;border-radius:18px}
  .aud-pc-top{grid-template-columns:1fr;gap:14px}
  .aud-ph{min-height:120px;flex-direction:row;justify-content:flex-start;padding:0 18px}
- .aud-ph.has{padding:0;justify-content:flex-end}
-.aud-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-.aud-ph.has small{position:relative;margin-bottom:12px}
-.aud-av{overflow:hidden}
-.aud-av img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block;transform:scale(1.7);transform-origin:50% 18%}
 .aud-ph span{font-size:40px}
  .aud-rows{grid-template-columns:1fr}
  .aud-tiles{grid-template-columns:1fr}
@@ -378,6 +377,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
  .aud-scard{flex:0 0 78%;scroll-snap-align:start}
  .aud-ch-head .aud-pill{display:none}
  .aud-ph{min-height:96px}
+ .aud-ph.has{min-height:210px;align-items:flex-end;padding:0 0 0 14px}
 }
 </style>`);
 })();
