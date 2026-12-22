@@ -1747,6 +1747,7 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="datos.js"></script>
+<script src="extras/bandeja.js"></script>
 <script src="extras/base.js"></script>
 <script src="extras/campanas.js"></script>
 <script src="extras/marca.js"></script>
@@ -4865,7 +4866,7 @@ function viewEscucha(c){const g=escGate(c,"Social listening","listen");if(g)retu
   const ins=(x.d.hallazgos||[]).length||(x.d.recomendaciones||[]).length?`<section class="dx-g2e"><article class="panel"><div class="ph"><div class="t"><h2>Lo que encontramos</h2><span class="s">Cada punto cita menciones reales</span></div></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">${(x.d.hallazgos||[]).map(h=>`<li><b>${esc(h.titulo)}</b><div>${esc(h.detalle||"")}</div><div>${ev(h.evidencia)}</div></li>`).join("")||`<li class="hint">Sin hallazgos todavía.</li>`}</ul></article>
     <article class="panel"><div class="ph"><div class="t"><h2>Qué te recomendamos</h2></div></div><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">${(x.d.recomendaciones||[]).map(r=>`<li><b>${esc(r.texto)}</b>${r.estrategia?`<div class="hint">${esc(r.estrategia)}</div>`:""}<div>${ev(r.evidencia)}</div></li>`).join("")||`<li class="hint">Sin recomendaciones todavía.</li>`}</ul></article></section>`:"";
   const lastInf=inf?(()=>{const t=escInfTxt(inf);return `<article class="panel"><div class="ph"><div class="t"><h2>Lo más importante de la semana</h2><span class="s">Del informe del ${esc(fmtTs(inf.ua))}</span></div></div><div class="dx-sof"><span class="dx-av">${ic("listen")}</span><div><b>${esc(t.h)}</b><p class="hint" style="margin-top:4px">${esc(t.p)}</p></div></div><button class="btn sm" data-act="ofOpen" data-id="${esc(inf.id)}" style="align-self:flex-start">Leer el informe</button></article>`})():"";
-  return dxHero("Social listening · corte "+dxDay(x.hasta,{day:"numeric",month:"long"}),"listen",title+(tem&&!crisis?`; el tema que más se repite es «${tem[0]}»`:""),`Qué se dice de ${c.name} en prensa, sitios, redes y en sus propias cuentas, y cómo se compara con su competencia.`,escActs(c),`<div class="dx-ag"><span class="dx-av">S</span><span><b>Sofía</b> revisa las alertas cada día y deja el informe completo cada domingo.</span></div>`)
+  return dxHero("Social listening · corte "+dxDay(x.hasta,{day:"numeric",month:"long"}),"listen",title+(tem&&!crisis?`; el tema que más se repite es «${tem[0]}»`:""),`Qué se dice de ${c.name} en prensa, sitios, redes y en sus propias cuentas, y cómo se compara con su competencia.`,escActs(c),`<div class="dx-ag"><span class="dx-av">S</span><span><b>Sofía</b> revisa todos los días y hace el análisis completo cada 15 días.</span></div>`)
    +escMsg(c)+escAlertCards(x)+kpis
    +`<section class="dx-g2"><article class="panel"><div class="ph"><div class="t"><h2>Menciones por semana</h2><span class="s">Por sentimiento. Pasa el cursor por cada semana.</span></div><div class="seg2" role="group" aria-label="Periodo"><button data-act="escR" data-v="6" aria-pressed="${(S.escR||12)===6}">6 semanas</button><button data-act="escR" data-v="12" aria-pressed="${(S.escR||12)===12}">12 semanas</button></div></div><div class="inner">${dxWeekChart(wk)}</div></article>
     <div class="stack"><article class="panel"><div class="ph"><div class="t"><h2>Share of voice</h2><span class="s">Qué parte de la conversación del sector es tuya · 30 días</span></div>${x.riv.length?`<button class="btn sm ghost" data-act="view" data-v="escComp">Ver más</button>`:""}</div>${x.riv.length?dxSovBar(sh):`<p class="hint">Agrega competidores en Mercado → Competencia para compararte.</p>`}</article></div></section>
@@ -6405,7 +6406,16 @@ function viewWishTB(c){
     ${items.length?`<div class="wb-grid">${items.slice().sort((p,q)=>String(p.date||"9").localeCompare(String(q.date||"9"))||p.at-q.at).map(x=>wishCardTB(x,c,month,edit)).join("")}</div>`:""}</section>`;
   const form=edit?(adm?`<details class="box wish-adm"${S.wishAdmOpen?" open":""}><summary>${ic("plus")}<b>Agregar una idea por el cliente</b><span class="hint">Por ejemplo, si se la dijo por teléfono</span></summary>${wishFormTB(c)}</details>`:wishFormTB(c)):"";
   return `<section class="greet"><div class="hello"><h1>${adm?"Contenidos del próximo mes":`Contenidos para ${esc(mn)}`}</h1><p class="sub">${esc(c.name)} · se llena del 1 al ${WISH_CLOSE} de cada mes</p></div></section>
-   <div class="tb" style="display:flex;flex-direction:column;gap:18px">${nav}${head}${how}${form}${list}${monthPanel(c,month,edit)}${month===W.target||!adm?howPanel(c):""}</div>`;
+   <div class="tb" style="display:flex;flex-direction:column;gap:18px">${wishHowTo(c,adm,W,mn)}${nav}${head}${how}${form}${list}${(()=>{const mp=monthPanel(c,month,edit);if(!mp)return "";const d=wishDoc(month)||{};const has=d.avoid||d.goal||d.material;return `<details class="box wb-more"${has?" open":""}><summary><b>${adm?"Notas de la marca para "+esc(mn):"¿Algo más para "+esc(mn)+"? (opcional)"}</b><span>${adm?"Lo que no hay que mencionar, la meta del mes y el material que pueden dar.":"Un tema que no debemos tocar, la meta del mes o fotos y videos que nos puede dar."}</span></summary>${mp}</details>`})()}${month===W.target||!adm?howPanel(c):""}</div>`;
+}
+/* «Cómo funciona», arriba de todo, para que quien entre por primera vez entienda para qué es esta sección (pedido de Lu, 22 dic). */
+function wishHowTo(c,adm,W,mn){
+  const st=[["1",adm?`${c.name} cuenta sus ideas`:"Cuéntenos sus ideas",adm?`Del 1 al ${WISH_CLOSE} de cada mes la marca escribe aquí lo que quiere publicar en ${mn}: un lanzamiento, una fecha, un producto o un ejemplo que le gusta.`:`Del 1 al ${WISH_CLOSE} de cada mes escriba aquí lo que quiere que publiquemos en ${mn}: un lanzamiento, una fecha, un producto o un ejemplo que le gusta. No hace falta que esté perfecto.`],
+    ["2",adm?"Tú la revisas":"Su equipo lo revisa",adm?`Del ${WISH_CLOSE+1} al fin de mes conviertes esas ideas en posts. Marca «Pasar a la parrilla» en cada una cuando ya esté.`:`Del ${WISH_CLOSE+1} al fin de mes su equipo de Brandloop convierte sus ideas en posts.`],
+    ["3",adm?"La marca la ve en su parrilla":"La ve en su parrilla",adm?"La marca aprueba o pide cambios en cada post de la parrilla.":`Sus ideas aparecen como posts en la parrilla de ${mn}. Ahí los aprueba o pide cambios.`]];
+  return `<section class="box rise wb-howto" aria-label="Cómo funciona esta sección"><div class="tb-phd"><span class="n">?</span><div class="t"><h2>${adm?"Para qué es esta sección":"¿Para qué es esta sección?"}</h2><p>${adm?`Aquí ${esc(c.name)} deja ideas o pide contenido específico para el mes siguiente. Así lo vive la marca:`:"Es su espacio para decirnos qué contenido quiere ver el mes que viene. Todo lo que escriba queda guardado y le llega a su equipo."}</p></div></div>
+   <ol class="wb-steps">${st.map(([n,t,d])=>`<li><span class="k">${n}</span><b>${esc(t)}</b><p>${esc(d)}</p></li>`).join("")}</ol>
+   ${adm?`<div class="wb-inbox"><span>Lo que escribe cada marca aquí, y en cualquier otra parte donde pueda comentar, te llega a <b>Comentarios de las marcas</b>, separado por marca.</span><button type="button" class="btn sm accent" data-act="view" data-v="bandeja">Ver comentarios de las marcas</button></div>`:""}</section>`;
 }
 function viewWish(c){
   if(window.TB&&TB.tiles)return viewWishTB(c);
@@ -7956,7 +7966,7 @@ const A={
   wishDone:b=>{const id=b.dataset.id;wishMutate(b.dataset.m,a=>a.map(x=>x.id===id?{...x,done:!x.done,doneAt:Date.now()}:x))},
   wishMonth:b=>{const W=wishWin();const v=Number(b.dataset.v);if(!v){S.wishMonth=null}else{const[y,m]=(S.wishMonth||W.target).split("-").map(Number);S.wishMonth=mKey(y,m+v)}render()},
   wishCopy:async b=>{const c=client();try{await blCopy(wishText(c,b.dataset.m));toast("Copiado: péguelo donde arma la parrilla")}catch(e){toast("No se pudo copiar")}},
-  wishSent:async()=>{const W=wishWin();const n=wishItems(W.target).length;const cid=S.cid;const ok=await write(async()=>{const ref=S.db.doc(`clients/${cid}/wishes/${W.target}`);const d=await ref.get();const cur=d.exists?d.data():{month:W.target,items:[]};const next={...cur,sentAt:Date.now(),updatedAt:Date.now()};await ref.set(next);if(S.cid===cid){S.wishes={...(S.wishes||{}),[W.target]:next};render()}},"Listo: su equipo ya sabe que terminó");if(ok)logAct("ficha",`Envió ${n} ${n===1?"idea":"ideas"} para ${mName(W.target)}`)},
+  wishSent:async()=>{const W=wishWin();const n=wishItems(W.target).length;const cid=S.cid;const ok=await write(async()=>{const ref=S.db.doc(`clients/${cid}/wishes/${W.target}`);const d=await ref.get();const cur=d.exists?d.data():{month:W.target,items:[]};const next={...cur,sentAt:Date.now(),sentBy:(V.user&&V.user.uname)||"",updatedAt:Date.now()};await ref.set(next);if(S.cid===cid){S.wishes={...(S.wishes||{}),[W.target]:next};render()}},"Listo: su equipo ya sabe que terminó");if(ok)logAct("ficha",`Envió ${n} ${n===1?"idea":"ideas"} para ${mName(W.target)}`)},
   wishGo:b=>{const id=b.dataset.id;S.menu=false;if(id!==S.cid)selectClient(id);S.view="wish";try{history.pushState({bl:"wish"},"","#wish")}catch(e){}render();window.scrollTo({top:0})},
   officeOpen:()=>openOffice(),
   officeToggle:()=>officeToggle(),
@@ -8259,7 +8269,7 @@ const splitLines=s=>String(s||"").split("\n").map(x=>x.replace(/^[-•*]\s*/,"")
 const F={
   how:async()=>{const ok=await howSave(howFromDrafts(),"Guardado");if(ok){Object.keys(S.drafts).filter(k=>k.startsWith("hw-")).forEach(k=>delete S.drafts[k]);render()}},
   wishMonth:async()=>{const W=wishWin();const month=ofAdm()?(S.wishMonth||W.target):W.target;if(!wishCanEdit())return;const g=k=>String(S.drafts["wm-"+k]??(wishDoc(month)||{})[k]??"").trim().slice(0,800);const cid=S.cid;const patch={avoid:g("avoid"),goal:g("goal"),material:g("material")};
-    const ok=await write(async()=>{const ref=S.db.doc(`clients/${cid}/wishes/${month}`);const d=await ref.get();const next={...(d.exists?d.data():{month,items:[]}),...patch,month,updatedAt:Date.now()};await ref.set(next);if(S.cid===cid){S.wishes={...(S.wishes||{}),[month]:next}}},"Guardado");if(ok){["avoid","goal","material"].forEach(k=>delete S.drafts["wm-"+k]);render()}},
+    const ok=await write(async()=>{const ref=S.db.doc(`clients/${cid}/wishes/${month}`);const d=await ref.get();const next={...(d.exists?d.data():{month,items:[]}),...patch,month,updatedAt:Date.now(),notesAt:Date.now(),notesBy:(V.user&&V.user.uname)||"",notesRole:(V.user&&V.user.role)||""};await ref.set(next);if(S.cid===cid){S.wishes={...(S.wishes||{}),[month]:next}}},"Guardado");if(ok){["avoid","goal","material"].forEach(k=>delete S.drafts["wm-"+k]);render()}},
   wish:()=>wishAdd(),
   person:f=>savePerson(f),
   lpEdit:async f=>{const id=f.dataset.id;const t=(S.drafts["lpe-"+id]??"").trim();if(!t){toast("El texto está vacío.");return}const ok=await write(()=>col("lposts").doc(id).update({text:t.slice(0,3000),updatedAt:Date.now()}),"Publicación guardada");if(ok){delete S.drafts["lpe-"+id];S.lpEdit=null;render()}},
@@ -8409,12 +8419,12 @@ function startData(){
 }
 </script>
 <script src="loopi.js?v=1"></script>
-<script src="conexiones.js?v=2"></script>
+<script src="conexiones.js?v=20261222cx"></script>
 <script src="feed.js?v=1"></script>
 <script src="vistas/base.js"></script>
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
-<script src="vistas/mercado.js"></script>
+<script src="vistas/mercado.js?v=20261222esc"></script>
 <script src="vistas/campanas.js"></script>
 <script src="vistas/marca.js"></script>
 <script src="vistas/presentaciones.js?v=20261222pv"></script>
@@ -8426,6 +8436,7 @@ function startData(){
 <script src="vistas/archivos.js?v=20261222a"></script>
 <script src="vistas/brandbook.js?v=20261222bp"></script>
 <script src="vistas/cargas.js?v=20261222ms"></script>
+<script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/menu.js"></script>
 <script src="vistas/parrilla.js"></script>
 <script src="vistas/pauta.js"></script>

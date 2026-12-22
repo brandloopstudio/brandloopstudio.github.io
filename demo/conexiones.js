@@ -110,13 +110,13 @@ function confirmOff(it,c){
 function overview(){const x=X();if(!x.all&&!x.allBusy&&!x.allErr)setTimeout(loadAll,0);
   if(x.allErr)return `<div class="cx-empty">${E(x.allErr)} <button class="btn sm" data-act="cxAllReload">Reintentar</button></div>`;
   if(!x.all)return `<div class="thinkrow thinking">Revisando las conexiones de todas las marcas…</div>`;
-  const keys=CX_GROUPS.flatMap(g=>g[2]).filter(k=>k!=="lipersonal");const nm=cid=>(S.clients.find(k=>k.id===cid)||{}).name||cid;
+  const keys=["facebook","instagram","metaads","linkedin","tiktok"];const nm=cid=>(S.clients.find(k=>k.id===cid)||{}).name||cid;
   const rows=x.all.filter(b=>S.clients.some(k=>k.id===b.cid)).sort((a,b)=>{const s=b=>b.items.filter(i=>i.state==="reconectar").length*10+b.items.filter(i=>i.state==="por_vencer"||i.state==="falta_elegir").length;return s(b)-s(a)});
   const need=rows.reduce((n,b)=>n+b.items.filter(i=>i.state==="reconectar"||i.state==="por_vencer"||i.state==="falta_elegir").length,0);
   return `<article class="panel cx-all"><div class="ph"><div class="t"><h2>Todas las marcas</h2><span class="s">${need?`${need} conexion${need===1?"":"es"} necesita${need===1?"":"n"} atención. `:"Todo en orden. "}Toca una marca para abrir sus conexiones.</span></div><button class="btn sm" data-act="cxAllReload">Actualizar</button></div>
    <div class="cx-tbl-w"><table class="cx-tbl"><thead><tr><th scope="col">Marca</th>${keys.map(k=>`<th scope="col" title="${E(k)}"><span class="cx-logo sm" role="img" aria-label="${E(k)}">${CX_LOGO[k]||""}</span></th>`).join("")}</tr></thead>
    <tbody>${rows.map(b=>{const k0=S.clients.find(k=>k.id===b.cid);return `<tr><th scope="row"><button class="cx-brand" data-act="cxGoBrand" data-id="${E(b.cid)}">${k0&&typeof monoHTML==="function"?monoHTML(k0,""):""}<span>${E(nm(b.cid))}</span></button></th>${keys.map(k=>{const i=b.items.find(z=>z.key===k)||{state:"pronto"};const [t,cl]=CX_ST[i.state]||[i.state,"off"];return `<td><span class="cx-dot ${cl}" title="${E(t)}${i.account?" · "+E(i.account):""}" aria-label="${E(k)}: ${E(t)}"></span></td>`}).join("")}</tr>`}).join("")}</tbody></table></div>
-   <div class="cx-leg">${["conectada","falta_elegir","reconectar","sin_conectar","pronto"].map(s=>{const [t,cl]=CX_ST[s];return `<span><i class="cx-dot ${cl}"></i>${E(s==="falta_elegir"?"Falta elegir o vence pronto":t)}</span>`}).join("")}</div></article>`}
+   <div class="cx-leg">${["conectada","falta_elegir","reconectar","sin_conectar"].map(s=>{const [t,cl]=CX_ST[s];return `<span><i class="cx-dot ${cl}"></i>${E(s==="falta_elegir"?"Falta elegir o vence pronto":t)}</span>`}).join("")}</div></article>`}
 
 /* Lu (22 dic): un lugar para la página web de la marca (la usan la publicación y el análisis) */
 function webBox(c){const w=S.canWrite;const host=String(c.website||"").replace(/^https?:\/\//,"").replace(/\/$/,"");
@@ -131,32 +131,69 @@ function peopleBox(c){const ps=[...(S.people||[])].sort((a,b)=>(a.order||0)-(b.o
    ${ps.length?`<div class="cx-grid">${ps.map(p=>{const st=stOf(p);return `<article class="cx-card cx-pro"><header class="cx-h"><span class="cx-ini" aria-hidden="true">${p.photo&&/^https:\/\//.test(p.photo)?`<img src="${E(p.photo)}" alt="">`:E(ini(p.name))}</span><span class="cx-nm"><b>${E(p.name||"Persona")}</b>${pill(st)}</span></header>${p.role?`<p class="cx-what">${E(p.role)}</p>`:""}
      <footer class="cx-f"><button class="btn ${st==="conectada"?"ghost":"ink"} sm" data-act="cxPerson" data-id="${E(p.id)}">${st==="conectada"?"Ver perfil":st==="sin_conectar"?"Conectar su LinkedIn":"Renovar"}</button></footer></article>`}).join("")}</div>`
    :`<div class="cx-empty">Todavía no hay profesionales de ${E(c.name)}. <button class="btn ink sm" data-act="view" data-v="people">Agregar personas</button></div>`}</section>`}
+/* Lu (22 dic, 2.ª vuelta): «tiene que ser más pequeño y fácil de entender». Solo las redes que se usan:
+   LinkedIn empresa, LinkedIn personales (5 espacios: LinkedIn da acceso a 5 perfiles como máximo), Meta Ads, Instagram,
+   Facebook y TikTok. Nada de «muy pronto». Las fuentes de Google solo aparecen, plegadas, si alguna ya está conectada. */
+const CX_MAIN=["facebook","instagram","metaads","linkedin","tiktok"];
+const CX_GOOG=["googleads","analytics","searchconsole","business"];
+const LI_MAX=5;
+const SHORT={facebook:"Facebook",instagram:"Instagram",metaads:"Meta Ads",linkedin:"LinkedIn empresa",tiktok:"TikTok",googleads:"Google Ads",analytics:"Google Analytics",searchconsole:"Search Console",business:"Perfil de Google"};
+const HELP={facebook:"Publica en la página y lee sus resultados",instagram:"Se conecta junto con Facebook",metaads:"Lee y ordena tus campañas y leads",linkedin:"Publica en la página de la empresa",tiktok:"Publica videos y lee sus vistas",googleads:"Campañas de búsqueda",analytics:"Visitas de la página web",searchconsole:"Cómo te encuentran en Google",business:"Ficha en Google Maps"};
+function rowAct(it){const x=X(),busy=x.busy[it.key],st=it.state;
+  if(it.with&&st!=="conectada"&&st!=="por_vencer"&&st!=="reconectar")return `<span class="cxr-note">${E(st==="sin_conectar"?"Con Facebook":"Sin cuenta profesional")}</span>`;
+  if(st==="pronto")return `<span class="cxr-note">${E(V.user&&V.user.role==="admin"?"La activa el equipo técnico":"La activa Brandloop")}</span>`;
+  if(st==="falta_elegir")return it.options&&it.options.length?`<button class="btn accent sm" data-act="cxPick" data-k="${it.key}">Elegir</button>`:`<span class="cxr-note">Falta elegir la cuenta</span>`;
+  if(st==="sin_conectar")return `<button class="btn ink sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Conectar"}</button>`;
+  if(st==="reconectar")return `<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Reconectar"}</button>`;
+  if(st==="por_vencer")return `<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>Renovar</button>`;
+  return ""}
+function rowMenu(it){const st=it.state;const canOff=(st!=="pronto"&&st!=="sin_conectar"&&!it.with);const canChange=(st==="conectada"||st==="por_vencer")&&it.options&&it.options.length>1;
+  if(!canOff&&!canChange)return "";
+  return `<details class="cxr-more"><summary aria-label="Más opciones de ${E(SHORT[it.key]||it.name)}">···</summary><div>${canChange?`<button data-act="cxPick" data-k="${it.key}">Cambiar cuenta</button>`:""}${canOff?`<button class="cx-off" data-act="cxOff" data-k="${it.key}">Desconectar</button>`:""}</div></details>`}
+function row(it){const [t,cl]=CX_ST[it.state]||[it.state,"off"];const acc=it.account&&it.account.name;
+  const exp=it.exp&&(it.state==="conectada"||it.state==="por_vencer")?(()=>{const d=daysTo(it.exp);return d<=30?` · vence ${d<0?"ya":"en "+d+" día"+(d===1?"":"s")}`:""})():"";
+  return `<li class="cxr st-${it.state}"><span class="cx-logo">${CX_LOGO[it.key]||""}</span>
+   <span class="cxr-nm"><b>${E(SHORT[it.key]||it.name)}</b><span>${acc?E(acc):E(HELP[it.key]||"")}${E(exp)}</span></span>
+   <span class="cx-pill ${cl}"><i aria-hidden="true"></i>${E(CX_SHORT[it.state]||t)}</span>
+   <span class="cxr-a">${rowAct(it)}${rowMenu(it)}</span></li>`}
+function liSlots(c){const ps=[...(S.people||[])].sort((a,b)=>(a.order||0)-(b.order||0));const now=Date.now();
+  const stOf=p=>{const l=p.li||{};if(l.status!=="connected")return "sin_conectar";if(l.exp&&l.exp<now)return "reconectar";if(l.exp&&l.exp-now<15*864e5)return "por_vencer";return "conectada"};
+  const rank=p=>({conectada:0,por_vencer:1,reconectar:2,sin_conectar:3})[stOf(p)];
+  const list=ps.slice().sort((a,b)=>rank(a)-rank(b)).slice(0,LI_MAX);const on=ps.filter(p=>stOf(p)==="conectada"||stOf(p)==="por_vencer").length;
+  const ini=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join("");
+  const slot=p=>{const st=stOf(p);const [t,cl]=CX_ST[st];return `<button class="cxl ${cl}" data-act="cxPerson" data-id="${E(p.id)}" title="${E(p.name||"")}: ${E(t)}"><span class="cxl-av">${p.photo&&/^https:\/\//.test(p.photo)?`<img src="${E(p.photo)}" alt="">`:E(ini(p.name))}<i aria-hidden="true"></i></span><b>${E(String(p.name||"Persona").split(" ").slice(0,2).join(" "))}</b><span>${E(st==="sin_conectar"?"Conectar":st==="conectada"?"Conectado":CX_SHORT[st]||t)}</span></button>`};
+  const empty=n=>Array.from({length:n},()=>`<button class="cxl empty" data-act="view" data-v="people"><span class="cxl-av">+</span><b>Libre</b><span>Agregar</span></button>`).join("");
+  return `<section class="cxr-box" aria-labelledby="cx-lip"><div class="cxr-h"><span class="cx-logo">${CX_LOGO.lipersonal||""}</span><div><h2 id="cx-lip">LinkedIn personales</h2><span>${on} de ${LI_MAX} perfiles conectados. LinkedIn permite ${LI_MAX} por marca.</span></div></div>
+   <div class="cxl-row">${list.map(slot).join("")}${empty(Math.max(0,LI_MAX-list.length))}</div>
+   ${ps.length>LI_MAX?`<p class="cxr-foot">${E(c.name)} tiene ${ps.length} personas; aquí van las ${LI_MAX} con LinkedIn. Cambia cuáles en Equipo.</p>`:""}</section>`}
+function webRow(c){const w=S.canWrite;const host=String(c.website||"").replace(/^https?:\/\//,"").replace(/\/$/,"");
+  return `<section class="cxr-box" aria-labelledby="cx-web"><div class="cxr-h"><span class="cx-logo cxr-globe"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6 20h28M20 6c4.3 4 6.2 8.8 6.2 14S24.3 30 20 34M20 6c-4.3 4-6.2 8.8-6.2 14S15.7 30 20 34" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span><div><h2 id="cx-web">Página web</h2><span>${host?E(host):"Sin página guardada"}</span></div></div>
+    <form class="cxr-web" data-form="website"><label class="sr" for="wb-url">Dirección de la página</label><input type="url" id="wb-url" data-draft="wb-url-${E(c.id)}" value="${E(c.website||"")}" placeholder="https://www.tumarca.com" ${w?"":"disabled"}>${w?`<button class="btn ink sm">Guardar</button>`:""}${host?`<a class="btn ghost sm" href="${E(/^https?:\/\//.test(c.website)?c.website:"https://"+host)}" target="_blank" rel="noopener">Abrir</a>`:""}</form></section>`}
 window.viewConexiones=function(c){
   cssOnce();const x=X();const d=x.byCid[c.id];if(!d)load(c.id);
   const admin=V.user&&V.user.role==="admin";
-  const items0=(d&&d.items)||[];const items=d&&d.items?withPersonal(items0,c):items0;const k=counts(items);
-  const att=items.filter(i=>i.state==="reconectar"||i.state==="por_vencer");
-  const lf=typeof logoFor==="function"?logoFor(c,true):null;
-  const strip=CX_GROUPS.flatMap(g=>g[2]).map(key=>items.find(i=>i.key===key)).filter(Boolean);
-  const head=`<section class="cx-dsh">
-    <div class="cx-dsh-t"><span class="cx-hero-logo">${lf?`<img src="${E(lf.url)}" alt="${E(c.name)}" style="${lf.f?"filter:"+lf.f:""}">`:typeof monoHTML==="function"?monoHTML(c,""):""}</span>
-     <div><span class="cx-kick">Conexiones</span><h1>Las redes de ${E(c.name)}</h1><p>Conecta cada cuenta una sola vez. Brandloop publica, mide y revisa la pauta solo en las cuentas de ${E(c.name)}, y te avisa antes de que algo venza.</p></div>
-     ${d&&d.items?`<div class="cx-hero-n">${ring(k.ok,k.total)}<ul class="cx-chips"><li class="ok"><b>${k.ok}</b> conectadas</li><li class="warn"><b>${k.warn}</b> por completar</li><li class="bad"><b>${k.bad}</b> por reconectar</li></ul></div>`:""}</div>
-    ${strip.length?`<div class="cx-strip">${strip.map(i=>{const [t,cl]=CX_ST[i.state]||[i.state,"off"];return `<div class="cx-sn ${cl}" title="${E(i.name)}: ${E(t)}"><span class="cx-logo">${CX_LOGO[i.key]||""}</span><b>${E(i.key==="lipersonal"?"LinkedIn personal":i.key==="linkedin"?"LinkedIn empresa":i.key==="x"?"X":i.name.replace("Perfil de Negocio de Google","Google Maps").replace("Google Analytics","Analytics"))}</b><span class="cx-pill ${cl}"><i aria-hidden="true"></i>${E(CX_SHORT[i.state]||t)}</span></div>`}).join("")}</div>`:""}
-  </section>`;
+  const items0=(d&&d.items)||[];const items=d&&d.items?withPersonal(items0,c):items0;
+  const main=CX_MAIN.map(k=>items.find(i=>i.key===k)).filter(Boolean);
+  const goog=CX_GOOG.map(k=>items.find(i=>i.key===k)).filter(i=>i&&i.state!=="pronto"&&i.state!=="sin_conectar");
+  const ps=S.people||[];const liOn=ps.filter(p=>p.li&&p.li.status==="connected"&&!(p.li.exp&&p.li.exp<Date.now())).length;
+  const okN=main.filter(i=>i.state==="conectada"||i.state==="por_vencer").length+Math.min(liOn,LI_MAX),tot=main.length+LI_MAX;
+  const att=main.concat(goog).filter(i=>i.state==="reconectar"||i.state==="por_vencer"||(i.state==="falta_elegir"&&i.options&&i.options.length));
+  const head=`<section class="cxr-hd"><div><span class="cx-kick">Conexiones</span><h1>Las redes de ${E(c.name)}</h1><p>Conecta cada cuenta una vez y Brandloop publica y mide solo en las de ${E(c.name)}.</p></div>
+    ${d&&d.items?`<div class="cxr-n" role="img" aria-label="${okN} de ${tot} conectadas"><b>${okN}</b><span>de ${tot} conectadas</span><i style="--p:${tot?Math.round(okN/tot*100):0}%"></i></div>`:""}</section>`;
   const tabs=admin?`<div class="cx-tabs" role="tablist" aria-label="Vista"><button role="tab" aria-selected="${x.tab!=="todas"}" data-act="cxTab" data-v="marca">${E(c.name)}</button><button role="tab" aria-selected="${x.tab==="todas"}" data-act="cxTab" data-v="todas">Todas las marcas</button></div>`:"";
   if(admin&&x.tab==="todas")return head+tabs+overview();
   let bodyH;
-  if(!d||(!d.items&&d.loading))bodyH=`<div class="cx-grid">${Array.from({length:6},()=>`<div class="cx-card cx-skel" aria-hidden="true"></div>`).join("")}</div><p class="hint" role="status">Revisando qué tiene conectado ${E(c.name)}…</p>`;
+  if(!d||(!d.items&&d.loading))bodyH=`<section class="cxr-box"><ul class="cxr-l">${CX_MAIN.map(()=>`<li class="cxr cx-skel" aria-hidden="true"></li>`).join("")}</ul></section><p class="hint" role="status">Revisando qué tiene conectado ${E(c.name)}…</p>`;
   else if(!d.items)bodyH=admin?`<div class="cx-empty" role="alert">No pude revisar las conexiones: ${E(d.err||"")} <button class="btn sm" data-act="cxReload">Reintentar</button></div>`:"";
-  else bodyH=(d.local&&admin?`<p class="cx-adm">${LOCK}<span><b>Solo tú ves esto:</b> el servidor de conexiones (bl-conexiones) no respondió${d.err?" ("+E(d.err)+")":""}. Se muestra lo que Brandloop ya sabe: Meta por la publicación automática y LinkedIn por los perfiles. Lo demás se activa cuando el desarrollador publique la función y registre cada app (ver docs/PARA-EL-DESARROLLADOR.md).</span></p>`:"")+(att.length?`<div class="cx-alert" role="status"><b>${att.length===1?"Una conexión necesita":att.length+" conexiones necesitan"} tu atención</b><span>${att.map(i=>`${E(i.name)}: ${E((CX_ST[i.state]||[""])[0].toLowerCase())}`).join(" · ")}</span></div>`:"")
-    +CX_GROUPS.map(([g,s,keys])=>{const its=keys.map(k=>items.find(i=>i.key===k)).filter(Boolean);if(!its.length)return"";return `<section class="cx-sec" aria-labelledby="cx-${E(g)}"><div class="cx-sec-h"><h2 id="cx-${E(g)}">${E(g)}</h2><span class="hint">${E(s)}</span></div><div class="cx-grid">${its.map(i=>card(i,c)).join("")}</div></section>`}).join("")
-    +webBox(c)+peopleBox(c)
-    +`<p class="cx-trust">${LOCK}<span>Nunca vemos tu contraseña: entras directo con cada plataforma y le das permiso a Brandloop. El permiso queda guardado y cifrado solo para ${E(c.name)}, y puedes quitarlo cuando quieras desde aquí o desde la plataforma.</span></p>`;
+  else bodyH=(d.local&&admin?`<p class="cx-adm">${LOCK}<span><b>Solo tú ves esto:</b> el servidor de conexiones no respondió${d.err?" ("+E(d.err)+")":""}. Se muestra lo que Brandloop ya sabe.</span></p>`:"")
+    +(att.length?`<div class="cx-alert" role="status"><b>${att.length===1?"Una conexión necesita":att.length+" conexiones necesitan"} tu atención</b><span>${att.map(i=>`${E(SHORT[i.key]||i.name)}: ${E((CX_ST[i.state]||[""])[0].toLowerCase())}`).join(" · ")}</span></div>`:"")
+    +`<div class="cxr-grid"><section class="cxr-box" aria-labelledby="cx-redes"><div class="cxr-h"><div><h2 id="cx-redes">Redes y pauta</h2><span>Facebook e Instagram se conectan juntos con Meta.</span></div></div><ul class="cxr-l">${main.map(row).join("")}</ul>
+      ${goog.length?`<details class="cxr-g"><summary>Web y Google · ${goog.length} conectada${goog.length===1?"":"s"}</summary><ul class="cxr-l">${goog.map(row).join("")}</ul></details>`:""}</section>
+     <div class="cxr-col">${liSlots(c)}${webRow(c)}</div></div>`
+    +`<p class="cx-trust">${LOCK}<span>Nunca vemos tu contraseña: entras directo con cada plataforma y le das permiso a Brandloop. El permiso queda guardado y cifrado solo para ${E(c.name)}, y puedes quitarlo cuando quieras.</span></p>`;
   const pk=x.pick&&items.find(i=>i.key===x.pick);const off=x.off&&items.find(i=>i.key===x.off);
   return head+tabs+bodyH+(pk?picker(pk,c):"")+(off?confirmOff(off,c):"");
 };
-
 /* aviso en Inicio cuando la marca no tiene nada conectado */
 window.cxNudge=function(c){if(!c)return"";const x=X();const d=x.byCid[c.id];if(!d){load(c.id);return""}if(!d.items)return"";
   const k=counts(d.items);const bad=d.items.filter(i=>i.state==="reconectar"||i.state==="por_vencer"||i.state==="falta_elegir");
@@ -291,5 +328,49 @@ function cssOnce(){if(document.getElementById("cx-css"))return;const s=document.
 .cx-leg{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--muted)}.cx-leg span{display:inline-flex;align-items:center;gap:8px}
 @media (max-width:640px){.cx-hero-n{width:100%}.cx-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cx-card,.cx-sheet,.cx-sheet-in,.cx-skel{animation:none}.cx-card:hover{transform:none}.cx-ring-f{transition:none}}
+/* compacto (Lu, 22 dic): encabezado corto, una lista de redes y 5 espacios de LinkedIn personales */
+.cxr-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin:4px 2px 18px}
+.cxr-hd h1{margin:4px 0 4px;font:700 clamp(24px,2.4vw,30px)/1.12 var(--display);letter-spacing:-.02em}
+.cxr-hd p{margin:0;color:var(--muted);font-size:14px;max-width:62ch}
+.cxr-hd .cx-kick{color:var(--accent,#ff7a1a)}
+.cxr-n{display:grid;grid-template-columns:auto auto;align-items:baseline;gap:2px 8px;min-width:170px}
+.cxr-n b{font:700 30px/1 var(--display);letter-spacing:-.02em}.cxr-n span{font-size:13px;color:var(--muted)}
+.cxr-n i{grid-column:1/-1;display:block;height:6px;border-radius:99px;background:var(--inner);position:relative;overflow:hidden;margin-top:8px}
+.cxr-n i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:inherit;background:var(--ok)}
+.cxr-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.cxr-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cxr-box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.cxr-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}.cxr-h .cx-logo{width:32px;height:32px}
+.cxr-h h2{margin:0;font:650 15px/1.3 var(--body)}.cxr-h span{font-size:12.5px;color:var(--muted)}
+.cxr-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cxr{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line);min-height:56px}
+.cxr:first-child{border-top:0}.cxr .cx-logo{width:34px;height:34px}
+.cxr.cx-skel{height:56px;border-radius:12px;margin:4px 0;border:0}
+.cxr-nm{display:flex;flex-direction:column;min-width:0}.cxr-nm b{font-size:14px;font-weight:600}
+.cxr-nm span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxr .cx-pill{font-size:12px;white-space:nowrap}
+.cxr-a{display:flex;align-items:center;gap:6px;justify-content:flex-end;min-width:96px}
+.cxr-note{font-size:12px;color:var(--muted);white-space:nowrap}
+.cxr-more{position:relative}.cxr-more>summary{list-style:none;cursor:pointer;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--muted);font-weight:800;letter-spacing:1px}
+.cxr-more>summary::-webkit-details-marker{display:none}.cxr-more>summary:hover,.cxr-more[open]>summary{background:var(--inner);color:var(--fg)}
+.cxr-more>div{position:absolute;right:0;top:34px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 16px 40px -14px rgba(0,0,0,.35);display:flex;flex-direction:column;min-width:160px}
+.cxr-more>div button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;font-size:13px}.cxr-more>div button:hover{background:var(--inner)}.cxr-more>div .cx-off{color:var(--bad)}
+.cxr-g{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.cxr-g>summary{cursor:pointer;font-size:13px;color:var(--muted);padding:6px 2px}
+.cxl-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cxl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 4px 10px;border-radius:14px;background:var(--inner);border:1px solid transparent;min-width:0;transition:border-color .2s,transform .2s}
+.cxl:hover{border-color:var(--line);transform:translateY(-1px)}.cxl:focus-visible{outline:2px solid var(--accent,#ff7a1a);outline-offset:2px}
+.cxl-av{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-weight:700;font-size:13px;margin-bottom:4px}
+.cxl-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.cxl-av i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--inner);background:var(--muted)}
+.cxl.ok .cxl-av i{background:var(--ok)}.cxl.warn .cxl-av i{background:var(--warn)}.cxl.bad .cxl-av i{background:var(--bad)}
+.cxl b{font-size:12px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxl>span:last-child{font-size:11px;color:var(--muted)}
+.cxl.empty{background:transparent;border:1px dashed var(--line)}.cxl.empty .cxl-av{background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:18px;font-weight:400}
+.cxr-foot{margin:10px 2px 0;font-size:12px;color:var(--muted)}
+.cxr-globe{color:var(--fg)}
+.cxr-web{display:flex;gap:8px;align-items:center}.cxr-web input{flex:1;min-width:0}
+@media (max-width:980px){.cxr-grid{grid-template-columns:1fr}}
+@media (max-width:560px){.cxr{grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"l n a" "l p a";row-gap:2px}.cxr .cx-logo{grid-area:l;width:30px;height:30px}.cxr-nm{grid-area:n}.cxr .cx-pill{grid-area:p}.cxr-a{grid-area:a;min-width:0}
+ .cxl-row{grid-template-columns:repeat(3,minmax(0,1fr))}.cxr-box{padding:14px}.cxr-web{flex-wrap:wrap}}
 `;document.head.appendChild(s)}
 })();
