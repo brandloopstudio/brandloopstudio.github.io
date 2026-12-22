@@ -114,20 +114,21 @@ function bkPages(c){
   const N=2*(chs.length+1)+1;
   P.push(["paper note",`<div class="bkm-in"><span class="bkm-kick">Cierre</span><h2 class="bkm-h" style="font-family:${k.DF}">Un libro que se actualiza solo</h2>
     <p class="bkm-p">Este brand book se arma con lo que Brandloop sabe de ${esc(c.name)}. Cuando cambia la brújula, la paleta, los productos o la página web, el libro cambia con ellos.</p>
-    <p class="bkm-p">Para compartirlo con un diseñador, una imprenta o alguien nuevo del equipo, descárgalo en PDF.</p>
-    <button class="btn bkm-dl2" data-act="bkPdf" ${S._bkPdf?"disabled":""}>${ic("export")} Descargar PDF</button>${foot(N)}</div>`]);
+    <p class="bkm-p">Para compartirlo con un diseñador, una imprenta o alguien nuevo del equipo, descárgalo en PDF o en PowerPoint.</p>
+    <button class="btn bkm-dl2" data-act="bkExp" data-v="pdf" ${S._bkPdf?"disabled":""}>${ic("export")} Descargar PDF</button>${foot(N)}</div>`]);
   P.push(["dark back",`<div class="bkm-in"><div class="bkm-bmid">${mbLogo(c,"h","dark",c.id==="brandloop"?44:54)}${c.tagline?`<p style="font-family:${k.DF}">${esc(c.tagline)}</p>`:""}${host?`<span>${esc(host)}</span>`:""}</div></div>`]);
   return {P,k,m,chs}}
 
 function bkLabel(chs,p){const s=Math.floor(p/2);if(s===0)return "Portada e índice";if(s>chs.length)return "Cierre";return `Capítulo ${p2(s)} · ${chs[s-1][1]}`}
-function viewBook(c){
+function viewBookMag(c){
   const {P,k,chs}=bkPages(c);const N=P.length,S2=N/2;
   let p=Math.max(0,Math.min(N-1,+S.bkPage||0));S.bkPage=p;const s=Math.floor(p/2);
   const snd=bkSndOn();const loading=!S.compass&&!S.compassSeen;
   const spreads=[];for(let i=0;i<S2;i++)spreads.push(`<div class="bkm-sp${i===s?" on":""}" data-s="${i}">${[0,1].map(j=>{const q=2*i+j,pg=P[q];return `<section class="bkm-pg ${j?"R":"L"} ${pg[0]}${q===p?" cur":""}" data-p="${q}" aria-label="Página ${q+1} de ${N}">${pg[1]}</section>`}).join("")}</div>`);
   const strip=[["0","Portada"],...chs.map((ch,i)=>[String(2*(i+1)),p2(i+1)+" "+ch[1]]),[String(N-2),"Cierre"]];
   return `<section class="greet"><div class="hello" style="flex:1 1 0;min-width:280px"><h1>Brand book</h1><p class="sub">El manual de ${esc(c.name)}, hoja por hoja.${loading?" Leyendo la marca…":""}</p></div>
-   <div class="row"><button class="btn bkm-snd" data-act="bkSnd" aria-pressed="${snd}" title="Sonido al pasar la hoja">${bkSndIc(snd)}<span>${snd?"Sonido":"Sin sonido"}</span></button><button class="btn ink bkm-dl" data-act="bkPdf" ${S._bkPdf?"disabled":""}>${ic("export")} <span>${esc(S._bkPdf?(S.bkPdfMsg||"Preparando…"):"Descargar PDF")}</span></button></div></section>
+   <div class="row"><button class="btn bkm-snd" data-act="bkSnd" aria-pressed="${snd}" title="Sonido al pasar la hoja">${bkSndIc(snd)}<span>${snd?"Sonido":"Sin sonido"}</span></button>${bhDlMenu([["bkExp","pdf","PDF","Para compartir o imprimir"],["bkExp","pptx","PowerPoint","Una hoja por diapositiva"]],S._bkPdf,S.bkPdfMsg)}</div></section>
+  ${bhAdmBar(c)}
   <div class="bk mb bkm" data-pages="${N}" style="${mbVars(k)};--bkD:${k.D};--bkP:${k.P};--bkL:${k.L};--bkA:${k.A};--bkOnP:${k.onP}">
    <div class="bkm-stage"><button class="bkm-arr prev" data-act="bkPrev" aria-label="Hoja anterior" ${p===0?"disabled":""}>${mbI("arrow",20)}</button>
     <div class="bkm-book" role="region" aria-roledescription="libro" aria-label="Brand book de ${esc(c.name)}">${spreads.join("")}</div>
@@ -135,7 +136,7 @@ function viewBook(c){
    <div class="bkm-bar"><span class="bkm-cnt" aria-live="polite">${esc(bkLabel(chs,p))}<em>${bkCount(p,N)}</em></span></div>
    <nav class="bkm-strip" aria-label="Ir a una parte del libro">${strip.map(x=>`<button data-act="bkPage" data-v="${x[0]}" aria-current="${Math.floor(+x[0]/2)===s}">${esc(x[1])}</button>`).join("")}</nav>
   </div>`}
-window.viewBook=viewBook;
+/* viewBook: si la administradora subió un brand book en HTML se ve ese; si no, el libro tipo revista (abajo, «Brand book en HTML») */
 function bkCount(p,N){const mob=bkMob();if(mob)return `Página ${p+1} de ${N}`;const a=2*Math.floor(p/2);return `Páginas ${a+1} y ${a+2} de ${N}`}
 const bkMob=()=>{try{return window.matchMedia("(max-width:900px)").matches}catch(e){return false}};
 const bkReduced=()=>{try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
@@ -191,10 +192,10 @@ const BK_PROPS=["color","background-color","background-image","border-top-color"
 function bkRgb(v){return String(v).replace(/color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([-\d.e%]+))?\)/g,(m,r,g,b,a)=>{const k=x=>Math.max(0,Math.min(255,Math.round(parseFloat(x)*255)));let al=a==null?1:(String(a).endsWith("%")?parseFloat(a)/100:parseFloat(a));return `rgba(${k(r)},${k(g)},${k(b)},${isNaN(al)?1:al})`})}
 function bkFixColors(doc){try{const w=doc.defaultView;const st=doc.createElement("style");st.textContent="*::before,*::after{background-image:none!important;box-shadow:none!important}";doc.head.appendChild(st);
   doc.querySelectorAll(".bkm-pdfhost *, .bkm-pdfhost").forEach(el=>{const cs=w.getComputedStyle(el);for(const p of BK_PROPS){const v=cs.getPropertyValue(p);if(v&&/color\(|oklab|oklch|color-mix/.test(v))el.style.setProperty(p,bkRgb(v).replace(/okl(ab|ch)\([^)]*\)/g,"rgba(0,0,0,0)"),"important")}})}catch(e){}}
-async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{S.bkPdfMsg=t;document.querySelectorAll(".bkm-dl span").forEach(x=>{x.textContent=t});document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=true)};
-  if(S._bkPdf)return;S._bkPdf=1;document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=true);set("Preparando…");
+async function bkPdf(kind){kind=kind==="pptx"?"pptx":"pdf";const c=client();if(!c)return;const set=t=>{S.bkPdfMsg=t;document.querySelectorAll(".bbh-dl>summary span").forEach(x=>{x.textContent=t});document.querySelectorAll(".bbh-dl>summary,.bkm-dl2,.bbh-dlm button").forEach(b=>{b.disabled=true;b.setAttribute("aria-disabled","true")})};
+  if(S._bkPdf)return;S._bkPdf=1;document.querySelectorAll(".bbh-dl").forEach(d=>d.open=false);set("Preparando…");
   let host=null;
-  try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");if(kind==="pdf")await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");else await loadScript(BH_PPTX);
     try{await document.fonts.ready}catch(e){}
     const {P,k}=bkPages(c);const W=800,H=1000,SC=1.5;
     host=document.createElement("div");host.className="bk mb bkm bkm-pdfhost";host.setAttribute("aria-hidden","true");
@@ -204,7 +205,7 @@ async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{S.bkPdfMsg
       el.style.width=W+"px";if(!/\bbody\b/.test(pg[0]))el.style.height=H+"px";
       await new Promise(r=>setTimeout(r,40));const bg=getComputedStyle(el).backgroundColor;
       const cv=await window.html2canvas(el,{scale:SC,useCORS:true,logging:false,onclone:bkFixColors,backgroundColor:bg&&bg!=="rgba(0, 0, 0, 0)"?bg:"#fbfaf7",width:W,height:el.offsetHeight,windowWidth:1400});return {cv,bg}};
-    const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"px",format:[2*W,H],hotfixes:["px_scaling"],compress:true});
+    const doc=kind==="pdf"?new window.jspdf.jsPDF({orientation:"landscape",unit:"px",format:[2*W,H],hotfixes:["px_scaling"],compress:true}):null;let pp=null;if(kind==="pptx"){pp=new window.PptxGenJS();pp.defineLayout({name:"BKM",width:16,height:10});pp.layout="BKM";pp.title="Brand book "+c.name}
     const S2=P.length/2;
     for(let i=0;i<S2;i++){set(`Hoja ${i+1} de ${S2}…`);
       const out=document.createElement("canvas");out.width=2*W*SC;out.height=H*SC;const x=out.getContext("2d");
@@ -212,10 +213,153 @@ async function bkPdf(btn){const c=client();if(!c)return;const set=t=>{S.bkPdfMsg
         const r=Math.min(1,(H*SC)/cv.height),w=cv.width*r,h=cv.height*r;x.drawImage(cv,j*W*SC+(W*SC-w)/2,0,w,h)}
       /* sombra del lomo */
       const gr=x.createLinearGradient(W*SC-40*SC,0,W*SC+40*SC,0);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(.5,"rgba(0,0,0,.14)");gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(W*SC-40*SC,0,80*SC,H*SC);
-      if(i)doc.addPage([2*W,H],"landscape");doc.addImage(out.toDataURL("image/jpeg",0.9),"JPEG",0,0,2*W,H);await new Promise(r=>setTimeout(r,20))}
-    await saveFile(`Brand book ${c.name}.pdf`,doc.output("blob"))}
-  catch(e){console.warn("bkPdf",e);toast("No se pudo armar el PDF. Prueba otra vez en un momento.")}
-  finally{if(host)host.remove();S._bkPdf=0;S.bkPdfMsg="";document.querySelectorAll(".bkm-dl,.bkm-dl2").forEach(b=>b.disabled=false);document.querySelectorAll(".bkm-dl span").forEach(x=>x.textContent="Descargar PDF")}}
+      const jp=out.toDataURL("image/jpeg",0.9);if(doc){if(i)doc.addPage([2*W,H],"landscape");doc.addImage(jp,"JPEG",0,0,2*W,H)}else{const sl=pp.addSlide();sl.addImage({data:jp,x:0,y:0,w:16,h:10})}await new Promise(r=>setTimeout(r,20))}
+    if(doc)await saveFile(`Brand book ${c.name}.pdf`,doc.output("blob"));else{set("Armando el PowerPoint…");await saveFile(`Brand book ${c.name}.pptx`,await pp.write({outputType:"blob"}))}}
+  catch(e){console.warn("bkPdf",e);toast(kind==="pdf"?"No se pudo armar el PDF. Prueba otra vez en un momento.":"No se pudo armar el PowerPoint. Prueba otra vez en un momento.")}
+  finally{if(host)host.remove();S._bkPdf=0;S.bkPdfMsg="";document.querySelectorAll(".bbh-dl>summary,.bkm-dl2,.bbh-dlm button").forEach(b=>{b.disabled=false;b.removeAttribute("aria-disabled")});document.querySelectorAll(".bbh-dl>summary span").forEach(x=>x.textContent="Descargar")}}
+
+
+/* =================== Brand book en HTML (Lu, 22 dic 2026: «que yo en el perfil de administrador pueda subir el HTML y ese es el que se vea… y que se pueda descargar en PDF, HTML o PowerPoint») ===================
+   La administradora sube un archivo .html por marca desde esta misma pantalla (barra «Solo tú ves esto»). Se guarda en el
+   almacenamiento de Brandloop (bucket assets, como texto) y la ficha de la marca guarda {url,name,size,at} en clients/<cid>.bookHtml.
+   Mientras exista, la marca ve ese archivo en lugar del libro tipo revista.
+   Seguridad: el HTML se muestra en un iframe con sandbox SIN allow-same-origin, así que su código no puede tocar la sesión ni los
+   datos de la app. Para PDF y PowerPoint se vuelve a dibujar en un iframe aparte SIN scripts y se captura por secciones:
+   cada [data-bb-page] o cada <section> de primer nivel es una hoja; si no hay secciones, se corta la página en hojas 16:9.
+   El iframe vive en una capa fija fuera de #root (como el Inicio) para que render() no lo recargue. */
+const BH={text:{},err:{},raf:0,layer:null,url:"",full:false};
+const BH_PPTX="vistas/vendor/pptxgen.bundle.js";
+const BH_MAX=15e6;
+const bhAdm=()=>typeof ofAdm==="function"?ofAdm():false;
+const bhKb=n=>n>=1e6?(n/1e6).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1e3))+" KB";
+const bhIc={
+  up:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+  code:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>',
+  full:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  shut:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+  lock:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  file:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+  dl:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'};
+
+/* menú «Descargar»: [acción, formato, nombre, ayuda] */
+function bhDlMenu(items,busy,msg){
+  return `<details class="bbh-dl"><summary class="btn ink" ${busy?'aria-disabled="true"':""}>${bhIc.dl}<span>${esc(busy?(msg||"Preparando…"):"Descargar")}</span></summary>
+   <div class="bbh-dlm" role="menu">${items.map(x=>`<button role="menuitem" data-act="${x[0]}" data-v="${x[1]}" ${busy?"disabled":""}><b>${esc(x[2])}</b><span>${esc(x[3])}</span></button>`).join("")}</div></details>`}
+
+/* barra de la administradora (la marca no la ve) */
+function bhAdmBar(c){
+  if(!bhAdm())return "";const B=c.bookHtml&&c.bookHtml.url?c.bookHtml:null;const busy=S._bhUp===c.id;
+  const txt=busy?"Subiendo el archivo…":B?`${B.name||"brand-book.html"} · ${bhKb(B.size||0)}${B.at?" · subido "+fmtTs(B.at):""}. ${c.name} ve este archivo.`:`Sube el brand book de ${c.name} en un archivo .html y es el que verá la marca, en lugar del libro automático.`;
+  return `<section class="bbh-adm${B?" on":""}" aria-label="Brand book en HTML">
+   <span class="bbh-adm-ic">${bhIc.code}</span>
+   <div class="bbh-adm-t"><b>Brand book en HTML <em>${bhIc.lock} Solo tú ves esto</em></b><span>${esc(txt)}</span></div>
+   <div class="bbh-adm-a">${S._bhRm===c.id?`<span class="bbh-ask">¿Volver al libro automático?</span><button class="btn sm" data-act="bhRmNo">No</button><button class="btn sm danger" data-act="bhRmYes">Sí, quitar el HTML</button>`:
+    `${B?`<button class="btn sm" data-act="bhRm" ${busy?"disabled":""}>Quitar</button>`:""}<label class="btn sm ${B?"":"ink"}" for="bbh-file" ${busy?'aria-disabled="true"':""}>${bhIc.up} ${B?"Cambiar HTML":"Subir HTML"}</label><input type="file" id="bbh-file" accept=".html,.htm,text/html" hidden ${busy?"disabled":""}>`}</div>
+  </section>`}
+
+/* lo que ve la marca cuando hay HTML */
+function viewBookHtml(c){
+  const B=c.bookHtml;const t=BH.text[B.url];const er=BH.err[B.url];
+  if(t==null&&!er)bhLoad(B.url);
+  const busy=S._bkPdf;
+  return `<section class="greet"><div class="hello" style="flex:1 1 0;min-width:260px"><h1>Brand book</h1><p class="sub">El manual de ${esc(c.name)}.</p></div>
+   <div class="row"><button class="btn" data-act="bhFull" ${t==null?"disabled":""}>${bhIc.full}<span>Pantalla completa</span></button>
+   ${bhDlMenu([["bhExp","pdf","PDF","Una hoja por sección"],["bhExp","pptx","PowerPoint","Una diapositiva por sección"],["bhExp","html","HTML","El archivo original, interactivo"]],busy||t==null,S.bkPdfMsg)}</div></section>
+  ${bhAdmBar(c)}
+  <div class="bbh-wrap">${er?`<div class="bbh-msg"><p>No se pudo abrir el brand book. Prueba otra vez en un momento.</p><button class="btn sm" data-act="bhRetry">Intentar de nuevo</button></div>`:
+    t==null?`<div class="bbh-msg"><span class="bbh-spin" aria-hidden="true"></span><p>Abriendo el brand book…</p></div>`:`<div id="bbh-slot" class="bbh-slot" role="region" aria-label="Brand book de ${esc(c.name)}"></div>`}</div>`}
+
+function viewBook(c){if(c&&c.bookHtml&&c.bookHtml.url)return viewBookHtml(c);return viewBookMag(c)}
+window.viewBook=viewBook;
+
+async function bhLoad(url){if(BH["p"+url])return;BH["p"+url]=1;
+  try{const r=await fetch(url,{cache:"force-cache"});if(!r.ok)throw new Error("http "+r.status);BH.text[url]=await r.text();delete BH.err[url]}
+  catch(e){console.warn("bhLoad",e);BH.err[url]=1}
+  finally{delete BH["p"+url];if(S.view==="book")render()}}
+
+/* el HTML se muestra tal cual, más dos ayudas: enlaces externos en pestaña nueva y anclas (#capítulo) que se mueven dentro del libro */
+const BH_INJ='<base target="_blank"><script>(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();var id=decodeURIComponent(a.getAttribute("href").slice(1));var t=id?(document.getElementById(id)||document.getElementsByName(id)[0]):null;if(t)t.scrollIntoView({behavior:"smooth",block:"start"});else window.scrollTo({top:0,behavior:"smooth"})},true)})();<\/script>';
+function bhDoc(html,extra){const inj=extra||BH_INJ;const m=/<head[^>]*>/i.exec(html);if(m)return html.slice(0,m.index+m[0].length)+inj+html.slice(m.index+m[0].length);const h=/<html[^>]*>/i.exec(html);if(h)return html.slice(0,h.index+h[0].length)+"<head>"+inj+"</head>"+html.slice(h.index+h[0].length);return "<!doctype html><head>"+inj+"</head>"+html}
+
+/* capa fija con el iframe, encima de #bbh-slot */
+function bhLayer(){if(BH.layer)return BH.layer;const d=document.createElement("div");d.className="bbh-layer";
+  d.innerHTML=`<iframe title="Brand book" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads" referrerpolicy="no-referrer" allow="fullscreen"></iframe><button class="bbh-x" data-act="bhFull" aria-label="Salir de pantalla completa">${bhIc.shut}<span>Salir</span></button>`;
+  document.body.appendChild(d);BH.layer=d;return d}
+function bhPlace(){const s=document.getElementById("bbh-slot");const c=client();const B=c&&c.bookHtml;
+  if(!s||S.gate||!B||BH.text[B.url]==null){if(BH.layer)BH.layer.style.display="none";if(!s&&BH.full)bhSetFull(false);BH.raf=0;return}
+  const L=bhLayer(),f=L.querySelector("iframe");
+  if(BH.url!==B.url){BH.url=B.url;f.srcdoc=bhDoc(BH.text[B.url])}
+  L.style.visibility=!BH.full&&document.querySelector(".bbh-dl[open]")?"hidden":"";
+  if(BH.full){Object.assign(L.style,{display:"block",top:"0px",left:"0px",width:innerWidth+"px",height:innerHeight+"px",clipPath:"none"})}
+  else{const r=s.getBoundingClientRect(),m=(document.querySelector("main.main")||s).getBoundingClientRect();
+    Object.assign(L.style,{display:"block",top:r.top+"px",left:r.left+"px",width:r.width+"px",height:r.height+"px",clipPath:`inset(${Math.max(0,m.top-r.top)}px 0 ${Math.max(0,r.bottom-innerHeight)}px 0 round 18px)`})}
+  BH.raf=requestAnimationFrame(bhPlace)}
+function bhSync(){if(!BH.raf)bhPlace()}
+function bhSetFull(on){BH.full=!!on;document.documentElement.classList.toggle("bbh-full",BH.full);if(BH.layer)BH.layer.classList.toggle("full",BH.full);bhSync()}
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(BH.full)bhSetFull(false);document.querySelectorAll(".bbh-dl[open]").forEach(d=>d.open=false)});
+/* el menú «Descargar» se cierra al tocar fuera */
+document.addEventListener("click",e=>{document.querySelectorAll(".bbh-dl[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})},true);
+if(typeof render==="function"){const _r=render;render=function(){const out=_r.apply(this,arguments);try{bhSync()}catch(e){}return out}}
+
+/* subir */
+async function bhUpload(file){const c=client();if(!c||!bhAdm())return;
+  if(!/\.html?$/i.test(file.name||"")&&!/html/.test(file.type||"")){toast("Elige un archivo .html");return}
+  if(file.size>BH_MAX){toast("El archivo pesa más de 15 MB. Pon las imágenes como enlaces o comprímelas.");return}
+  if(!S.assets){toast("Vuelve a entrar a Brandloop para subir archivos.");return}
+  let text="";try{text=await file.text()}catch(e){toast("No se pudo leer el archivo.");return}
+  if(!/<(html|body|head|!doctype|section|div|main)[\s>]/i.test(text)){toast("Ese archivo no parece una página HTML.");return}
+  S._bhUp=c.id;render();
+  try{const name=String(file.name||"brand-book.html").slice(0,80);
+    const up=await S.assets.upload(new File([text],name.replace(/\.htm$/i,".html"),{type:"text/plain"}));
+    BH.text[up.url]=text;
+    await write(()=>S.db.doc("clients/"+c.id).update({bookHtml:{url:up.url,name,size:file.size,at:Date.now(),by:(V.user&&V.user.uname)||""},updatedAt:Date.now()}),"Listo: "+c.name+" ya ve este brand book")}
+  catch(e){console.warn("bhUpload",e);toast("No se pudo subir el archivo. Prueba otra vez en un momento.")}
+  finally{S._bhUp=null;render()}}
+document.addEventListener("change",e=>{const el=e.target;if(el&&el.id==="bbh-file"&&el.files&&el.files[0]){const f=el.files[0];el.value="";bhUpload(f)}});
+
+/* ---------- descargar el HTML subido: HTML, PDF o PowerPoint ---------- */
+const bhWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function bhRender(html){const W=1280,H=720;const f=document.createElement("iframe");
+  f.setAttribute("sandbox","allow-same-origin");f.setAttribute("aria-hidden","true");f.tabIndex=-1;
+  f.style.cssText=`position:fixed;left:-30000px;top:0;width:${W}px;height:${H}px;border:0;pointer-events:none`;
+  const css='<style>*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style>';
+  await new Promise(res=>{f.onload=res;f.srcdoc=bhDoc(html,css);document.body.appendChild(f);setTimeout(res,8000)});
+  const d=f.contentDocument;try{d.documentElement.classList.add("bb-export")}catch(e){}
+  try{await Promise.race([d.fonts.ready,bhWait(4000)])}catch(e){}
+  await Promise.race([Promise.all([...d.images].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r}))),bhWait(6000)]);
+  await bhWait(150);return {f,d,W,H}}
+function bhPages(d){const ok=e=>e.offsetHeight>=160&&e.offsetWidth>=300;
+  let els=[...d.querySelectorAll("[data-bb-page]")].filter(ok);
+  if(els.length<2)els=[...d.querySelectorAll("body > section, body > main > section, body > div > section, body > main > div > section, body > article > section")].filter(ok);
+  return els.length>=2?els:null}
+function bhBg(el,d){let e=el;while(e){const v=getComputedStyle(e).backgroundColor;if(v&&v!=="rgba(0, 0, 0, 0)"&&v!=="transparent")return v;e=e.parentElement}return "#ffffff"}
+async function bhExport(kind){const c=client();if(!c||!c.bookHtml)return;const B=c.bookHtml;const text=BH.text[B.url];if(text==null)return;
+  const base=`Brand book ${c.name}`;
+  if(kind==="html"){await saveFile(base+".html",new Blob([text],{type:"text/html"}));return}
+  if(S._bkPdf)return;S._bkPdf=1;const set=t=>{S.bkPdfMsg=t;document.querySelectorAll(".bbh-dl>summary span").forEach(x=>x.textContent=t);document.querySelectorAll(".bbh-dl").forEach(x=>x.open=false);document.querySelectorAll(".bbh-dlm button").forEach(b=>b.disabled=true)};
+  set("Preparando…");let R=null;
+  try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+    if(kind==="pdf")await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");else await loadScript(BH_PPTX);
+    R=await bhRender(text);const {d,W,H}=R;const SC=1.5;const els=bhPages(d);const shots=[];
+    if(els){for(let i=0;i<els.length;i++){set(`Hoja ${i+1} de ${els.length}…`);const el=els[i];const bg=bhBg(el,d);
+        const cv=await window.html2canvas(el,{scale:SC,useCORS:true,logging:false,backgroundColor:bg,windowWidth:W,windowHeight:H,scrollX:0,scrollY:0});shots.push({cv,bg})}}
+    else{set("Preparando las hojas…");const bd=d.body;const bg=bhBg(bd,d);const fullH=Math.max(bd.scrollHeight,d.documentElement.scrollHeight);
+      const cv=await window.html2canvas(bd,{scale:SC,useCORS:true,logging:false,backgroundColor:bg,windowWidth:W,windowHeight:fullH,height:fullH,width:W,scrollX:0,scrollY:0});
+      const ph=Math.round(H*SC);for(let y=0;y<cv.height;y+=ph){const h=Math.min(ph,cv.height-y);if(h<ph*.12&&shots.length)break;const o=document.createElement("canvas");o.width=cv.width;o.height=ph;const x=o.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,o.width,o.height);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);shots.push({cv:o,bg})}}
+    if(!shots.length)throw new Error("sin hojas");
+    if(kind==="pdf"){const J=window.jspdf.jsPDF;let doc=null;
+      shots.forEach((s,i)=>{const w=s.cv.width/SC,h=s.cv.height/SC;const o=w>=h?"landscape":"portrait";if(!doc)doc=new J({orientation:o,unit:"px",format:[w,h],hotfixes:["px_scaling"],compress:true});else doc.addPage([w,h],o);doc.addImage(s.cv.toDataURL("image/jpeg",0.9),"JPEG",0,0,w,h)});
+      await saveFile(base+".pdf",doc.output("blob"))}
+    else{set("Armando el PowerPoint…");const pp=new window.PptxGenJS();pp.layout="LAYOUT_WIDE";pp.title=base;const SW=13.333,SH=7.5,R169=SH/SW;
+      const hex=v=>{const m=String(v).match(/\d+(\.\d+)?/g);if(!m)return "FFFFFF";return m.slice(0,3).map(n=>Math.round(+n).toString(16).padStart(2,"0")).join("").toUpperCase()};
+      for(const s of shots){const cv=s.cv;const chunks=[];
+        if(cv.height/cv.width>R169*1.3){const ch=Math.round(cv.width*R169);for(let y=0;y<cv.height;y+=ch){const h=Math.min(ch,cv.height-y);if(h<ch*.15&&chunks.length)break;const o=document.createElement("canvas");o.width=cv.width;o.height=ch;const x=o.getContext("2d");x.fillStyle=s.bg;x.fillRect(0,0,o.width,o.height);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);chunks.push(o)}}
+        else chunks.push(cv);
+        for(const k of chunks){const sl=pp.addSlide();sl.background={color:hex(s.bg)};const r=Math.min(SW/k.width,SH/k.height);const w=k.width*r,h=k.height*r;sl.addImage({data:k.toDataURL("image/jpeg",0.9),x:(SW-w)/2,y:(SH-h)/2,w,h})}}
+      await saveFile(base+".pptx",await pp.write({outputType:"blob"}))}}
+  catch(e){console.warn("bhExport",e);toast(kind==="pdf"?"No se pudo armar el PDF. Prueba otra vez en un momento.":"No se pudo armar el PowerPoint. Prueba otra vez en un momento.")}
+  finally{if(R&&R.f)R.f.remove();S._bkPdf=0;S.bkPdfMsg="";document.querySelectorAll(".bbh-dl>summary span").forEach(x=>x.textContent="Descargar");document.querySelectorAll(".bbh-dlm button").forEach(b=>b.disabled=false);document.querySelectorAll(".bbh-dl>summary").forEach(b=>b.removeAttribute("aria-disabled"))}}
+
 
 /* ruta: «book» no existe en el index; se atiende antes de caer en el Inicio */
 if(typeof viewHome==="function"){const _home=viewHome;viewHome=function(c){if(S.view==="book")return viewBook(c);return _home.apply(this,arguments)}}
@@ -226,7 +370,14 @@ Object.assign(A,{
   bkNext:()=>bkStep(1),
   bkPrev:()=>bkStep(-1),
   bkSnd:b=>{const on=!bkSndOn();try{localStorage.setItem("bl-bk-snd",on?"1":"0")}catch(e){}b.setAttribute("aria-pressed",on);b.innerHTML=bkSndIc(on)+`<span>${on?"Sonido":"Sin sonido"}</span>`;if(on)bkSound()},
-  bkPdf:b=>bkPdf(b),
+  bkPdf:()=>bkPdf("pdf"),
+  bkExp:b=>{document.querySelectorAll(".bbh-dl").forEach(x=>x.open=false);bkPdf(b.dataset.v)},
+  bhExp:b=>{document.querySelectorAll(".bbh-dl").forEach(x=>x.open=false);bhExport(b.dataset.v)},
+  bhFull:()=>bhSetFull(!BH.full),
+  bhRetry:()=>{const c=client();if(c&&c.bookHtml){delete BH.err[c.bookHtml.url];render()}},
+  bhRm:()=>{const c=client();if(c){S._bhRm=c.id;render()}},
+  bhRmNo:()=>{S._bhRm=null;render()},
+  bhRmYes:async()=>{const c=client();S._bhRm=null;if(!c||!bhAdm())return render();await write(()=>S.db.doc("clients/"+c.id).update({bookHtml:null,updatedAt:Date.now()}),"Listo: "+c.name+" vuelve a ver el libro automático");BH.url="";render()},
   bkProd:b=>{S.spSel=b.dataset.v;S.view="prodstory";render()},
   bkPrint:()=>{try{document.body.classList.add("bbk-printing");setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove("bbk-printing"),800)},60)}catch(e){toast("Esta vista no deja imprimir.")}}
 });
@@ -234,7 +385,10 @@ Object.assign(A,{
 (function(){if(document.getElementById("bbk-css"))return;const st=document.createElement("style");st.id="bbk-css";st.textContent=`
 .bkm{gap:14px;--bh:clamp(540px,calc(100vh - 300px),760px)}
 .bkm-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center}
-.bkm-book{position:relative;height:var(--bh);perspective:2600px;filter:drop-shadow(0 26px 40px rgba(20,16,12,.22))}
+.bkm-book{position:relative;height:var(--bh);perspective:2600px}
+.bkm-sp{border-radius:16px;box-shadow:0 26px 40px -12px rgba(20,16,12,.28)}
+.bkm-pg{contain:layout paint}
+.bkm-leaf{will-change:transform;contain:layout}.bkm-face{contain:layout paint}
 .bkm-sp{position:absolute;inset:0;display:none}.bkm-sp.on,.bkm-sp.under{display:block}.bkm-sp.under{z-index:1}.bkm-sp.on{z-index:2}
 .bkm-sp.hideR .R,.bkm-sp.hideL .L{visibility:hidden}
 .bkm-pg{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
@@ -315,7 +469,7 @@ Object.assign(A,{
 @media (max-width:900px){
  .bkm{--bh:min(78vh,680px)}
  .bkm-stage{grid-template-columns:1fr;position:relative}.bkm-arr{position:absolute;bottom:-58px;z-index:6}.bkm-arr.prev{left:0}.bkm-arr.next{right:0}
- .bkm-book{filter:drop-shadow(0 14px 24px rgba(20,16,12,.2))}
+ .bkm-sp{box-shadow:none}.bkm-pg{box-shadow:0 14px 24px -8px rgba(20,16,12,.24)}
  .bkm-pg{display:none;width:100%;left:0!important;border-radius:16px!important}.bkm-pg:after{display:none}
  .bkm-pg.cur{display:block}
  .bkm-pg.in-f{animation:bkmF .36s cubic-bezier(.2,.8,.2,1)}.bkm-pg.in-b{animation:bkmB .36s cubic-bezier(.2,.8,.2,1)}
@@ -330,6 +484,40 @@ Object.assign(A,{
  body.bbk-printing .bkm-pg{display:block!important;position:relative;left:auto!important;width:100%;min-height:100vh;break-after:page;page-break-after:always;border-radius:0}
  body.bbk-printing .bkm-scroll{overflow:visible}
  body.bbk-printing *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* ---------- Brand book en HTML ---------- */
+.bbh-dl{position:relative}
+.bbh-dl>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px}.bbh-dl>summary::-webkit-details-marker{display:none}
+.bbh-dl>summary[aria-disabled=true]{pointer-events:none;opacity:.7}
+.bbh-dlm{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:248px;padding:6px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 40px -12px rgba(15,12,8,.28);display:flex;flex-direction:column;gap:2px;animation:bbhIn .18s cubic-bezier(.2,.8,.2,1)}
+.bbh-dlm button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:11px}
+.bbh-dlm button b{font-size:14px;font-weight:600;color:var(--fg)}.bbh-dlm button span{font-size:12.5px;color:var(--muted)}
+.bbh-dlm button:hover,.bbh-dlm button:focus-visible{background:var(--inner)}.bbh-dlm button:disabled{opacity:.5;cursor:default}
+@keyframes bbhIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.bbh-adm{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;border:1px dashed var(--line);background:var(--panel);margin:0 0 16px}
+.bbh-adm.on{border-style:solid}
+.bbh-adm-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--inner);color:var(--accent,#ff7a1a)}
+.bbh-adm-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bbh-adm-t b{font-size:14.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bbh-adm-t em{font-style:normal;font-weight:600;font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--inner)}.bbh-adm-t em .i{width:12px;height:12px}
+.bbh-adm-t>span{font-size:13px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.bbh-adm-a{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bbh-adm-a label{cursor:pointer;display:inline-flex;align-items:center;gap:6px}.bbh-adm-a label[aria-disabled=true]{pointer-events:none;opacity:.6}
+.bbh-ask{font-size:13px;font-weight:600}
+.bbh-wrap{position:relative}
+.bbh-slot{height:clamp(520px,calc(100vh - 230px),1200px);border-radius:18px;background:var(--inner);box-shadow:0 1px 0 var(--line),0 24px 48px -28px rgba(15,12,8,.35)}
+.bbh-msg{height:clamp(360px,calc(100vh - 260px),760px);border-radius:18px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);text-align:center;padding:24px}
+.bbh-msg p{margin:0;font-size:15px}
+.bbh-spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent,#ff7a1a);animation:bbhSpin .8s linear infinite}
+@keyframes bbhSpin{to{transform:rotate(360deg)}}
+.bbh-layer{position:fixed;z-index:40;display:none;border-radius:18px;overflow:hidden;background:#fff}
+.bbh-layer iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.bbh-layer.full{z-index:100001;border-radius:0}
+.bbh-x{display:none;position:absolute;top:14px;right:14px;z-index:2;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:0;cursor:pointer;font:600 13px/1 var(--body,system-ui);color:#fff;background:rgba(17,14,12,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.bbh-x .i{width:16px;height:16px}.bbh-layer.full .bbh-x{display:inline-flex}
+.bbh-full #loopi,.bbh-full #bl-demo-bar{display:none!important}
+.of-open .bbh-layer{display:none!important}
+@media (max-width:700px){.bbh-adm{flex-wrap:wrap}.bbh-adm-a{width:100%;justify-content:flex-start}.bbh-slot{height:calc(100vh - 200px)}.bbh-dlm{right:auto;left:0}}
+@media (prefers-reduced-motion:reduce){.bbh-dlm{animation:none}.bbh-spin{animation-duration:2s}}
 .bbk-body{min-width:0;display:flex;flex-direction:column;gap:16px}
 .bbk-h3{margin:10px 0 0;font-size:15px}
 .bbk-lb{display:block;font:600 12px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
