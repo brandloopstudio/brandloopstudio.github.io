@@ -55,52 +55,53 @@ function kindOf(d,niche){if(L(d.current).some(x=>same(x.name,niche)))return ["cu
   if(L(d.future).some(x=>same(x.name,niche)))return ["fut","Futuro cliente"];return ["seg","Segmento"]}
 const personasOf=(d,niche)=>L(d.personas).map((p,i)=>({p,i})).filter(x=>same(x.p.segment,niche)||same(x.p.company,niche));
 /* Fotos de referencia para las buyer personas: fotos de stock de Freepik con licencia gratuita (piden crédito, va al pie
-   de la página). Las personas son personajes de trabajo, no gente real: la foto solo les da cara.
+   de la página), guardadas en app/img/personas. Las personas son personajes de trabajo, no gente real: la foto solo les da cara.
    Cada una con género (f/m), etapa (jr, mid, sr) para que cuadre con el cargo, proporción de la foto, dónde está la cara
    (centro x, y y alto, en fracción de la foto) para centrarla en cualquier recorte, y su bandeja por nivel socioeconómico:
    ab alto, cm medio alto (C+), c medio (C y C-), de popular (D y E). Al crearse las personas, la IA marca su nivel
    (stratum) y la foto sale sola de esa bandeja. */
-const FP="https://img.magnific.com/free-photo/";
+/* las fotos viven dentro de Brandloop (app/img/personas), para no depender de otro sitio */
+const FP="img/personas/";
 const FACES=[
  /* alto (AB) y medio alto (C+): ropa de oficina */
- ["f","mid",FP+"middle-aged-hispanic-business-woman_23-2151020315.jpg",0.667,0.42,0.25,0.14,"ab"],
- ["f","sr",FP+"happy-ethnic-businesswoman-table-office_1098-21290.jpg",0.667,0.55,0.35,0.15,"cm"],
- ["f","jr",FP+"portrait-smiling-young-businesswoman-sitting-office-desk_23-2147943712.jpg",0.667,0.68,0.35,0.16,"cm"],
- ["f","mid",FP+"confident-adult-businesswoman-smiling-camera_1098-21298.jpg",0.667,0.56,0.27,0.15,"ab"],
- ["f","jr",FP+"confident-cheerful-young-businesswoman_1262-20881.jpg",0.667,0.43,0.3,0.15,"cm"],
- ["f","jr",FP+"young-female-glasses-workplace_1301-980.jpg",0.667,0.52,0.18,0.16,"cm"],
- ["f","sr",FP+"front-view-business-woman-office_23-2148411848.jpg",0.667,0.41,0.34,0.14,"ab"],
- ["f","sr",FP+"middle-aged-hispanic-business-person_23-2151099232.jpg",0.667,0.38,0.4,0.12,"ab"],
- ["m","mid",FP+"portrait-good-looking-hispanic-businessman-standing-arms-crossed-outside-office_662251-2067.jpg",1.5,0.55,0.22,0.16,"ab"],
- ["m","jr",FP+"portrait-smiling-corporate-manager-sitting-with-hands-clasped-outside-office_662251-2057.jpg",1.5,0.52,0.16,0.17,"ab"],
- ["m","mid",FP+"positive-confident-businessman-posing-outside_74855-1183.jpg",1.5,0.63,0.31,0.25,"cm"],
- ["m","sr",FP+"smiling-middle-aged-man-posing-camera-standing-park_1262-20437.jpg",1.5,0.63,0.16,0.16,"cm"],
- ["m","jr",FP+"young-attractive-smiling-man-sitting-co-working-open-office-holding-laptop_285396-9047.jpg",0.667,0.52,0.32,0.1,"cm"],
- ["m","sr",FP+"portrait-businessman-working-his-office-businessperson-professional-environment_482257-32745.jpg",0.667,0.37,0.38,0.13,"ab"],
- ["m","sr",FP+"face-happy-male-executive-looking-camera-smiling_1262-14920.jpg",1.5,0.33,0.28,0.25,"ab"],
- ["m","jr",FP+"modern-young-stylish-smiling-man-co-working-office-startup-freelancer-holding-using-tablet_285396-1777.jpg",0.667,0.42,0.28,0.1,"cm"],
+ ["f","mid",FP+"00.webp",0.665,0.42,0.250,0.140,"ab"],
+ ["f","sr",FP+"01.webp",0.665,0.55,0.350,0.150,"cm"],
+ ["f","jr",FP+"02.webp",0.667,0.68,0.350,0.160,"cm"],
+ ["f","mid",FP+"03.webp",0.665,0.56,0.270,0.150,"ab"],
+ ["f","jr",FP+"04.webp",0.665,0.43,0.300,0.150,"cm"],
+ ["f","jr",FP+"05.webp",0.667,0.52,0.180,0.160,"cm"],
+ ["f","sr",FP+"06.webp",0.665,0.41,0.340,0.140,"ab"],
+ ["f","sr",FP+"07.webp",0.665,0.38,0.400,0.120,"ab"],
+ ["m","mid",FP+"08.webp",1.504,0.55,0.220,0.160,"ab"],
+ ["m","jr",FP+"09.webp",1.506,0.52,0.160,0.170,"ab"],
+ ["m","mid",FP+"10.webp",1.504,0.63,0.310,0.250,"cm"],
+ ["m","sr",FP+"11.webp",1.506,0.63,0.160,0.160,"cm"],
+ ["m","jr",FP+"12.webp",0.667,0.52,0.320,0.100,"cm"],
+ ["m","sr",FP+"13.webp",0.665,0.37,0.380,0.130,"ab"],
+ ["m","sr",FP+"14.webp",1.504,0.33,0.280,0.250,"ab"],
+ ["m","jr",FP+"15.webp",0.665,0.42,0.280,0.100,"cm"],
  /* medio (C y C-) */
- ["f","mid",FP+"joyful-latin-black-haired-woman-standing-with-arms-folded-near-rack-with-dresses-clothes-shop-looking-camera-smiling-boutique-customer-shop-assistant-concept_74855-11848.jpg",1.5,0.47,0.27,0.25,"c"],
- ["f","sr",FP+"middle-aged-woman-nurse-wearing-uniform-with-stethoscope-looking-camera-positive-happy-smiling-friendly-standing-green-background_141793-21615.jpg",1.5,0.495,0.32,0.22,"c"],
- ["f","jr",FP+"portrait-pretty-medical-nurse-smiling-camera-hospital-office-wearing-blue-uniform-healthcare-practitioner-sitting-desk-using-computer-modern-clinic-looking-monitor-medicine_482257-15886.jpg",0.666,0.52,0.33,0.2,"c"],
- ["f","jr",FP+"portrait-young-female-entrepreneur-cafe-owner-standing-door-entrance-smiling-looking_1258-199348.jpg",1.5,0.54,0.21,0.18,"c"],
- ["m","sr",FP+"he-is-confident-small-business-owner_637285-9324.jpg",1.5,0.74,0.22,0.24,"c"],
- ["m","jr",FP+"young-hispanic-man-smiling-confident-standing-street_839833-15497.jpg",1.5,0.4,0.25,0.25,"c"],
- ["m","mid",FP+"young-latin-man-architect-smiling-confident-standing-with-arms-crossed-gesture-street_839833-2747.jpg",1.25,0.49,0.31,0.14,"c"],
- ["m","mid",FP+"cheerful-attractive-dark-haired-latin-man-posing-kitchen_74855-7991.jpg",1.5,0.49,0.25,0.27,"c"],
- ["m","sr",FP+"portrait-happy-car-service-owner-with-arms-crossed-his-workshop_637285-9434.jpg",1.5,0.69,0.22,0.25,"c"],
+ ["f","mid",FP+"16.webp",1.506,0.47,0.270,0.250,"c"],
+ ["f","sr",FP+"17.webp",1.504,0.495,0.320,0.220,"c"],
+ ["f","jr",FP+"18.webp",0.666,0.52,0.330,0.200,"c"],
+ ["f","jr",FP+"19.webp",1.506,0.54,0.210,0.180,"c"],
+ ["m","sr",FP+"20.webp",1.504,0.74,0.220,0.240,"c"],
+ ["m","jr",FP+"21.webp",1.506,0.4,0.250,0.250,"c"],
+ ["m","mid",FP+"22.webp",1.783,0.49,0.441,0.199,"c"],
+ ["m","mid",FP+"23.webp",1.506,0.49,0.250,0.270,"c"],
+ ["m","sr",FP+"24.webp",1.504,0.69,0.220,0.250,"c"],
  /* popular (D y E) */
- ["f","mid",FP+"business-owner-woman-crossing-arms_53876-128833.jpg",1.5,0.54,0.2,0.2,"de"],
- ["f","mid",FP+"portrait-woman-farmer-selling-healthy-food-local-marketplace-showing-seasonal-fresh-fruits-veggies-farmers-market-young-vendor-preparing-sell-eco-organic-products_482257-62279.jpg",0.666,0.68,0.29,0.12,"de"],
- ["f","jr",FP+"female-staff-standing-with-arms-crossed-super-market_107420-63707.jpg",1.5,0.34,0.25,0.24,"de"],
- ["f","sr",FP+"middle-aged-gardener-woman-apron-hat-holding-mattock-smiling-confident_141793-47096.jpg",1.315,0.6,0.3,0.21,"de"],
- ["f","jr",FP+"female-staff-standing-meat-counter_107420-63669.jpg",1.5,0.36,0.31,0.27,"de"],
- ["f","mid",FP+"smiling-mechanic-standing-with-arms-crossed_1170-2381.jpg",0.666,0.4,0.36,0.18,"de"],
- ["m","jr",FP+"smiling-auto-mechanic-with-wrench-standing-hands-folded-white-background_662251-2939.jpg",1.5,0.44,0.26,0.27,"de"],
- ["m","mid",FP+"happy-young-hispanic-man-holding-couple-jumper-cable-terminals-white-background_662251-3010.jpg",1.5,0.41,0.24,0.27,"de"],
- ["m","jr",FP+"front-view-male-builder-yellow-helmet-smiling-posing-cream-background_140725-27034.jpg",1.5,0.51,0.38,0.2,"de"],
- ["m","sr",FP+"smiling-middle-aged-delivery-man-uniform-cap-points-with-hands-isolated-pink-wall-with-copy-space_141793-83105.jpg",1.272,0.49,0.29,0.26,"de"],
- ["m","mid",FP+"portrait-smiling-car-mechanic-standing-auto-repair-shop-looking-camera_637285-6683.jpg",1.5,0.37,0.34,0.21,"de"]
+ ["f","mid",FP+"25.webp",1.506,0.54,0.200,0.200,"de"],
+ ["f","mid",FP+"26.webp",0.664,0.68,0.290,0.120,"de"],
+ ["f","jr",FP+"27.webp",1.504,0.34,0.250,0.240,"de"],
+ ["f","sr",FP+"28.webp",1.669,0.6,0.379,0.265,"de"],
+ ["f","jr",FP+"29.webp",1.504,0.36,0.310,0.270,"de"],
+ ["f","mid",FP+"30.webp",0.664,0.4,0.360,0.180,"de"],
+ ["m","jr",FP+"31.webp",1.506,0.44,0.260,0.270,"de"],
+ ["m","mid",FP+"32.webp",1.504,0.41,0.240,0.270,"de"],
+ ["m","jr",FP+"33.webp",1.506,0.51,0.380,0.200,"de"],
+ ["m","sr",FP+"34.webp",1.273,0.49,0.290,0.260,"de"],
+ ["m","mid",FP+"35.webp",1.506,0.37,0.340,0.210,"de"]
 ];
 const RF=/\b(directora|gerenta|administradora|coordinadora|jefa|due[ñn]a|doctora|dra|abogada|contadora|ingeniera|licenciada|propietaria|fundadora|emprendedora|compradora|encargada|asesora|supervisora|socia|presidenta|vendedora|medica|enfermera|odontologa|maestra|profesora|arquitecta|disenadora|mam[aá]|madre|se[ñn]ora)\b/;
 const RM=/\b(director|administrador|coordinador|due[ñn]o|doctor|dr|abogado|contador|ingeniero|licenciado|propietario|fundador|emprendedor|comprador|encargado|asesor|supervisor|socio|presidente|vendedor|medico|enfermero|odontologo|maestro|profesor|arquitecto|disenador|pap[aá]|padre|se[ñn]or)\b/;
@@ -181,13 +182,18 @@ function summary(d){const m=d.market||{};
    ${open?`<div class="aud-open aud-in" style="--t:${TONE[open[3]]}">${open[2].length?open[2].map(x=>`<div class="aud-oi"><b>${E(x.name)}</b>${x.description?`<p>${E(x.description)}</p>`:""}${x.approach?`<p class="aud-muted"><b>Cómo llegarle:</b> ${E(x.approach)}</p>`:""}</div>`).join(""):`<p class="aud-muted">Sin datos.</p>`}</div>`:""}
   </article>`}
 
+/* foto de una historia: la foto real de la marca; si la marca no tiene, la cara de su buyer persona; si no, el logo */
+function storyImg(c,d,s,u){if(u)return `<span class="aud-img"><img src="${E(u)}" alt="" loading="lazy">`;
+  const w=personasOf(d,s.niche).concat(L(d.personas).map((p,i)=>({p,i})).filter(x=>same(x.p.name,s.hero)));const f=w.map(x=>FACE[x.i]).find(Boolean);
+  if(f)return `<span class="aud-img has">${faceImg(f,"tile","")}`;
+  return `<span class="aud-img"><span class="aud-noimg" style="--c:${E(c.color||"#ff7a1a")}">${logoHTML(c,true)}</span>`}
 /* ---------- tarjetas de storytelling por cliente (como "New Objects" del pin) ---------- */
 function storyCards(c,d,st,ph){const n=st.length;if(!n)return "";const si=clamp(S.auS||0,n);
   return `<article class="aud-card aud-in">
    <div class="aud-ch-head"><h2>Storytelling por cliente <span class="aud-cnt">(${n})</span></h2><span class="aud-pill">Toca una para ver su historia</span></div>
    <div class="aud-sc">${st.map((s,i)=>{const [kk,kl]=kindOf(d,s.niche);const u=ph.length?ph[i%ph.length]:null;
      return `<button class="aud-scard${i===si?" on":""}" data-act="auS" data-v="${i}" aria-pressed="${i===si}">
-      <span class="aud-img">${u?`<img src="${E(u)}" alt="" loading="lazy">`:`<span class="aud-noimg" style="--c:${E(c.color||"#ff7a1a")}">${logoHTML(c,true)}</span>`}
+      ${storyImg(c,d,s,u)}
        <span class="aud-badge ${kk}">${kl}</span><span class="aud-rb aud-rb-s aud-rb-w" aria-hidden="true">${I.expand}</span></span>
       <span class="aud-sct"><b>${E(s.niche)}</b><span>${E(s.hook)}</span></span></button>`}).join("")}</div>
   </article>`}
@@ -201,7 +207,7 @@ function feed(c,d,st,ph){const n=st.length;if(!n)return "";const si=clamp(S.auS|
   const chip=(t,dark)=>`<span class="aud-chip${dark?" dk":""}">${E(t)}</span>`;
   const icoAv=(k)=>`<span class="aud-av aud-av-i">${I[k]}</span>`;
   const items=[];let k=0;
-  items.push(step("flag","Gancho",`<div class="aud-fc aud-fc-img"><span class="aud-img">${u?`<img src="${E(u)}" alt="" loading="lazy">`:`<span class="aud-noimg" style="--c:${E(c.color||"#ff7a1a")}">${logoHTML(c,true)}</span>`}<span class="aud-badge ${kk}">${kl}</span></span>
+  items.push(step("flag","Gancho",`<div class="aud-fc aud-fc-img">${storyImg(c,d,s,u)}<span class="aud-badge ${kk}">${kl}</span></span>
     <div class="aud-fct"><b>${E(s.niche)}</b></div><p class="aud-hook">${E(s.hook)}</p>
     <div class="aud-chips">${chip("Gancho")}${who.length?`<span class="aud-stack">${who.slice(0,3).map(x=>avatar(x.p,x.i,"sm")).join("")}${who.length>3?`<span class="aud-av sm aud-more">+${who.length-3}</span>`:""}</span>`:""}</div></div>`,k++));
   if(s.villain)items.push(step("storm","Problema",card(icoAv("storm"),"El problema","Lo que le quita el sueño",s.villain,chip("Villano")+chip(kl,1),s.villain),k++));
@@ -346,7 +352,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
 .aud-scard:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .aud-scard.on{box-shadow:0 0 0 2px var(--accent)}
 .aud-img{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-radius:16px;margin:8px 8px 0;background:var(--inner)}
-.aud-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.aud-img.has{container-type:size}.aud-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.aud-img img.aud-face{width:var(--w);height:var(--h)}
 .aud-scard:hover .aud-img img{transform:scale(1.04)}
 .aud-noimg{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(120% 120% at 20% 10%,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000))}
 .aud-noimg .aud-logo{max-width:46%;max-height:38%;object-fit:contain}
