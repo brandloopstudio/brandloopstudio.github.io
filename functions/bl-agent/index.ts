@@ -518,7 +518,8 @@ function ultimoDiaMes() { const d = gtNow(); const n = new Date(d.getTime() + 86
 async function velocidad(url: string) {
   if (!/^https?:\/\//.test(url || "") || /instagram|facebook|linkedin|tiktok/.test(url)) return null;
   try {
-    const r = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&category=performance`, { signal: AbortSignal.timeout(45000) });
+    const k = Deno.env.get("PAGESPEED_KEY") || Deno.env.get("GOOGLE_API_KEY") || "";
+    const r = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&category=performance${k ? "&key=" + encodeURIComponent(k) : ""}`, { signal: AbortSignal.timeout(50000) });
     if (!r.ok) return null; const d = await r.json(); const a = d?.lighthouseResult?.audits || {};
     const sc = d?.lighthouseResult?.categories?.performance?.score;
     return { score: sc == null ? null : Math.round(sc * 100), lcp: a["largest-contentful-paint"]?.displayValue || "", fcp: a["first-contentful-paint"]?.displayValue || "", source: "PageSpeed Insights (Google), celular", url: `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(url)}` };
@@ -535,7 +536,8 @@ async function mystery(cid: string) {
 ${brief(c)}
 
 Tu trabajo: revisar SOLO lo público de esta marca, como lo ve un cliente: su sitio web y cada una de sus redes (Instagram, Facebook, LinkedIn, TikTok, YouTube, perfil de Google/Maps y reseñas públicas, si existen).
-Abre el sitio, busca sus perfiles y mira sus publicaciones recientes. Revisa: si queda claro qué vende y para quién, si hay precios o cómo cotizar,
+Abre el sitio y busca sus perfiles OFICIALES de marca: los enlaces del pie o del menú de su sitio, y búsquedas como «${c.name} Instagram», «${c.name} Facebook», «site:linkedin.com/company ${c.name}», «${c.name} TikTok», «${c.name} reseñas Google». Mira sus publicaciones recientes.
+Si una red no se deja abrir, usa lo que muestran los resultados de búsqueda de ese perfil (bio, seguidores, publicaciones recientes) y dilo así. Pon un canal por cada perfil oficial que encuentres, no solo el sitio. Nunca uses perfiles personales de empleados ni de otras marcas. Revisa: si queda claro qué vende y para quién, si hay precios o cómo cotizar,
 si hay una llamada a la acción visible (WhatsApp, formulario, teléfono) y si funciona el enlace, qué tan seguido publica, si responde los comentarios que se ven en sus publicaciones,
 la biografía y sus enlaces, las reseñas (calificación y qué dicen), y señales de confianza (casos, clientes, certificaciones, dirección).
 Compara lo que la marca PROMETE (en su sitio y bio) con lo que un cliente realmente encuentra.
@@ -546,14 +548,14 @@ Reglas estrictas:
 - No midas velocidad: ya la medimos aparte.
 - Habla como un cliente que cuenta lo que vio, en español claro, sin tecnicismos.
 Responde SOLO con un JSON:
-{"verdict":"1 frase: cómo se siente llegar a ${c.name} como cliente",
+{"verdict":"1 frase de máximo 28 palabras: cómo se siente llegar a ${c.name} como cliente",
  "channels":[{"key":"web|instagram|facebook|linkedin|tiktok|youtube|google","name","url","score":0-100,"seen":"1 frase de lo que vio el cliente","good":[1-3 frases cortas],"bad":[0-3 frases cortas],"lastPost":"YYYY-MM-DD o vacío","replies":"responde|a veces|no responde|sin comentarios|"}],
  "promise":[{"claim":"lo que promete, en sus palabras resumidas","found":"lo que encontró el cliente","ok":"si|parcial|no","url"}] (2-4),
  "findings":[{"channel":"web|instagram|…","kind":"bien|mal","title":"máx 8 palabras","detail":"1-2 frases","url"}] (4-10),
  "fixes":[{"title":"qué arreglar, máx 10 palabras","why":"1 frase","channel","impact":"alto|medio|bajo"}] (3-5, el más importante primero)}`;
-  const r = await claude(prompt, 14);
+  const r = await claude(prompt, 18);
   const L = (x: any) => Array.isArray(x) ? x : [];
-  const okUrl = (u: any) => /^https:\/\//.test(String(u || "")) ? String(u).slice(0, 500) : "";
+  const okUrl = (u: any) => /^https:\/\//.test(String(u || "")) && !/linkedin\.com\/in\//i.test(String(u)) ? String(u).slice(0, 500) : "";
   const clamp = (n: any) => Math.max(0, Math.min(100, Math.round(+n || 0)));
   const channels = L(r.channels).filter((x: any) => x && okUrl(x.url)).slice(0, 8).map((x: any) => ({ key: String(x.key || "").toLowerCase().slice(0, 20), name: String(x.name || x.key || "").slice(0, 40), url: okUrl(x.url), score: clamp(x.score), seen: String(x.seen || "").slice(0, 240), good: L(x.good).slice(0, 3).map((t: any) => String(t).slice(0, 160)), bad: L(x.bad).slice(0, 3).map((t: any) => String(t).slice(0, 160)), lastPost: /^\d{4}-\d\d-\d\d$/.test(String(x.lastPost || "")) ? x.lastPost : "", replies: String(x.replies || "").slice(0, 30) }));
   if (speed && speed.score != null) { const w = channels.find((x: any) => x.key === "web"); if (w) (w as any).speed = speed; }
@@ -564,7 +566,7 @@ Responde SOLO con un JSON:
   const sc = channels.map((x: any) => x.score);
   const overall = Math.round(sc.reduce((a: number, b: number) => a + b, 0) / sc.length);
   const hist = [...L(prev.hist).filter((h: any) => h && h.month !== today.slice(0, 7)).slice(-11), { month: today.slice(0, 7), overall }];
-  const doc = { date: today, month: today.slice(0, 7), at: now(), overall, verdict: String(r.verdict || "").slice(0, 240), channels, findings, promise, fixes, speed: speed || null, hist, source: "agente" };
+  const doc = { date: today, month: today.slice(0, 7), at: now(), overall, verdict: String(r.verdict || "").slice(0, 400), channels, findings, promise, fixes, speed: speed || null, hist, source: "agente" };
   await put(`clients/${cid}/docs/mystery`, doc);
   return { cid, overall, channels: channels.length, findings: findings.length };
 }
