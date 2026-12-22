@@ -55,6 +55,7 @@ render=function(){const out=r0.apply(this,arguments);try{
 window.BLMKL={loader};
 })();
 
+/* Lu, 22 dic 2026 10:05 PM: «que sea la paleta de colores de Brandloop» (naranja #d0540f → #ff7a1a → #ffb057). */
 /* Lu, 22 dic 2026 (pin 857654322823600915): «en Competencia, Tendencias y Oportunidades de negocio este… y en vez del logo del final que sea el de Brandloop».
    Fondo crema, anillos de cuadritos azules que giran y se juntan en uno solo; ese estalla en un degradado pastel
    donde aparece el lazo de Brandloop en blanco; el fondo vuelve a crema y queda el lazo a color con el nombre. */
@@ -72,15 +73,15 @@ function css(){if(document.getElementById("mkq-css"))return;const s=document.cre
 .mkq-sw{width:0;height:0;animation:mkqGo 1.25s cubic-bezier(.55,0,.75,.2) forwards}
 .mkq-r{position:absolute;left:0;top:0;width:0;height:0;animation:mkqSpin var(--d) linear infinite}
 .mkq-r.b{animation-direction:reverse}
-.mkq-r i{position:absolute;left:0;top:0;width:calc(var(--s) * var(--u));aspect-ratio:1;margin:calc(var(--s) * var(--u) / -2);border-radius:34%;background:#4657f2;transform:rotate(var(--a)) translateX(calc(var(--r) * var(--u) / 100)) rotate(calc(var(--a) * -1 + var(--t)))}
-.mkq-one{width:calc(.12 * var(--u));aspect-ratio:1;border-radius:34%;background:linear-gradient(90deg,#ffb06b 0%,#c98bd6 35%,#4657f2 70%);opacity:0;scale:.2;animation:mkqOne .5s cubic-bezier(.34,1.56,.64,1) 1.05s forwards,mkqBurst .55s cubic-bezier(.7,0,.3,1) 1.6s forwards}
+.mkq-r i{position:absolute;left:0;top:0;width:calc(var(--s) * var(--u));aspect-ratio:1;margin:calc(var(--s) * var(--u) / -2);border-radius:34%;background:linear-gradient(135deg,#ffb057,#ff7a1a 55%,#d0540f);transform:rotate(var(--a)) translateX(calc(var(--r) * var(--u) / 100)) rotate(calc(var(--a) * -1 + var(--t)))}
+.mkq-one{width:calc(.12 * var(--u));aspect-ratio:1;border-radius:34%;background:linear-gradient(90deg,#ffb057 0%,#ff7a1a 50%,#d0540f 100%);opacity:0;scale:.2;animation:mkqOne .5s cubic-bezier(.34,1.56,.64,1) 1.05s forwards,mkqBurst .55s cubic-bezier(.7,0,.3,1) 1.6s forwards}
 .mkq-bg{inset:0;left:0;top:0;translate:none;opacity:0;animation:mkqBg .5s ease 1.7s forwards,mkqBgOut .6s ease 2.75s forwards}
 .mkq-bg i{position:absolute;border-radius:50%;filter:blur(calc(.08 * var(--u)))}
-.mkq-bg i:nth-child(1){left:-10%;top:-20%;width:70%;height:90%;background:#a7b7ff;animation:mkqDrift 3s ease-in-out infinite alternate}
-.mkq-bg i:nth-child(2){left:30%;top:10%;width:55%;height:80%;background:#ffc3b0;animation:mkqDrift 2.6s ease-in-out infinite alternate-reverse}
-.mkq-bg i:nth-child(3){left:55%;top:-10%;width:60%;height:90%;background:#6aa8ff;animation:mkqDrift 3.4s ease-in-out infinite alternate}
-.mkq-bg i:nth-child(4){left:5%;top:45%;width:70%;height:70%;background:#d7b8ff;animation:mkqDrift 2.8s ease-in-out infinite alternate-reverse}
-.mkq-bg{background:#eee8ff}
+.mkq-bg i:nth-child(1){left:-10%;top:-20%;width:70%;height:90%;background:#ffb057;animation:mkqDrift 3s ease-in-out infinite alternate}
+.mkq-bg i:nth-child(2){left:30%;top:10%;width:55%;height:80%;background:#ffd9b0;animation:mkqDrift 2.6s ease-in-out infinite alternate-reverse}
+.mkq-bg i:nth-child(3){left:55%;top:-10%;width:60%;height:90%;background:#ff7a1a;animation:mkqDrift 3.4s ease-in-out infinite alternate}
+.mkq-bg i:nth-child(4){left:5%;top:45%;width:70%;height:70%;background:#f29a5a;animation:mkqDrift 2.8s ease-in-out infinite alternate-reverse}
+.mkq-bg{background:#fff1e3}
 .mkq-mk{display:flex;flex-direction:column;align-items:center;gap:calc(.03 * var(--u));translate:-50% -50%}
 .mkq-lp{position:relative;width:calc(.16 * var(--u));aspect-ratio:2.1;scale:2.6;opacity:0;animation:mkqLogo .55s cubic-bezier(.34,1.4,.64,1) 1.95s forwards,mkqLogoIn .7s cubic-bezier(.65,0,.35,1) 2.75s forwards}
 .mkq-lp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -109,7 +110,7 @@ function loader(view,c){if(document.hidden||document.querySelector(".mkq,.mkl"))
   el.innerHTML=`<div class="mkq-sw" aria-hidden="true">${dots()}</div><div class="mkq-one" aria-hidden="true"></div>
    <div class="mkq-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
    <div class="mkq-mk"><div class="mkq-lp" aria-hidden="true"><svg class="w" viewBox="2.6 1.8 42.8 20.4"><path d="${LD}"/></svg>
-    <svg class="c" viewBox="2.6 1.8 42.8 20.4"><defs><linearGradient id="mkq-g" x1="0" x2="1"><stop offset="0" stop-color="#ff8a4c"/><stop offset=".45" stop-color="#c77de0"/><stop offset="1" stop-color="#4657f2"/></linearGradient></defs><path d="${LD}" stroke="url(#mkq-g)" style="stroke-dashoffset:0;animation:none"/></svg></div>
+    <svg class="c" viewBox="2.6 1.8 42.8 20.4"><defs><linearGradient id="mkq-g" x1="0" x2="1"><stop offset="0" stop-color="#d0540f"/><stop offset=".5" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs><path d="${LD}" stroke="url(#mkq-g)" style="stroke-dashoffset:0;animation:none"/></svg></div>
    <p class="mkq-tx">${wm}<span class="mkq-v">${esc(VIEWS[view])}${c&&c.name?" · "+esc(c.name):""}</span></p></div>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
   let gone=false;const end=()=>{if(gone)return;gone=true;el.classList.add("out");setTimeout(()=>el.remove(),420)};

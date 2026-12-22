@@ -4,7 +4,7 @@
    - Lo que la marca no ha definido queda «Pendiente», con botón para completarlo. Nada se inventa.
    - Lu y la marca editan cada parte desde su lápiz. Al guardar, el Brand book, el Perfil de marca y la
      Estrategia de pauta leen lo mismo (mbCpModel lee esta brújula).
-   Partes: Purpose, Mission, Vision, Brand promise, Values, Brand personality, Tone of voice, Target audience,
+   Partes: Propósito, Misión, Visión, Promesa de marca, Valores, Personalidad, Tono de voz, A quién le hablamos,
    Diferenciadores. Diseño claro y ordenado al estilo de «Métricas por red»: un tablero arriba y tarjetas. */
 (function(){
 "use strict";
@@ -25,20 +25,21 @@ window.bjLoad=bjLoad;
 
 /* ---------- partes ---------- */
 const PARTS=[
- ["purpose","Purpose","Para qué existe la marca, más allá de vender."],
- ["mission","Mission","Qué hace hoy, para quién y cómo."],
- ["vision","Vision","A dónde quiere llegar."],
- ["promise","Brand promise","Lo que promete y su frase de marca."],
- ["values","Values","Los principios que guían cómo trabaja."],
- ["personality","Brand personality","Cómo es la marca si fuera una persona."],
- ["tone","Tone of voice","Cómo habla y cómo no."],
- ["audience","Target audience","A quién le habla."],
+ ["purpose","Propósito","Para qué existe la marca, más allá de vender."],
+ ["mission","Misión","Qué hace hoy, para quién y cómo."],
+ ["vision","Visión","A dónde quiere llegar."],
+ ["promise","Promesa de marca","Lo que promete y su frase de marca."],
+ ["values","Valores","Los principios que guían cómo trabaja."],
+ ["personality","Personalidad","Cómo es la marca si fuera una persona."],
+ ["tone","Tono de voz","Cómo habla y cómo no."],
+ ["audience","A quién le hablamos","A quién le habla."],
  ["diff","Diferenciadores","Por qué elegirla y cómo lo demuestra."]];
+const AUD=x=>{const t=String(x||"");const j=t.indexOf(":");return j>0?{n:t.slice(0,j).trim(),d:(d=>d.charAt(0).toUpperCase()+d.slice(1))(t.slice(j+1).trim())}:{n:t.trim(),d:""}};
 const has=(B,k)=>{if(!B)return false;const v=B[k];if(!v)return false;
  if(k==="values")return L(v.items).some(x=>T(x.name));
  if(k==="personality")return !!(T(v.archetype)||L(v.words).length);
  if(k==="tone")return !!(L(v.words).length||L(v.do).length||L(v.dont).length);
- if(k==="audience")return L(v.items).length>0;
+ if(k==="audience")return L(v.items).length>0||!!T(v.t);
  if(k==="diff")return !!(T(v.line)||L(v.items).length);
  if(k==="promise")return !!(T(v.tagline)||T(v.t));
  return !!T(v)};
@@ -55,7 +56,7 @@ if(typeof _model==="function"){
    archetype:T(pe.archetype)?{name:T(pe.archetype),desc:T(pe.desc)}:null,traits:[],words:L(pe.words),
    values:L(B.values&&B.values.items).filter(v=>T(v.name)).map(v=>({name:T(v.name),desc:T(v.desc),proof:""})),
    tone:{words:L(to.words),channels:[],examples:dd.map((x,i)=>({no:x,yes:yy[i]||""})),voice:"",do:yy,dont:dd},
-   audience:L(B.audience&&B.audience.items).map(x=>({name:x,role:"",wants:[],pains:[],where:[]})),
+   audience:L(B.audience&&B.audience.items).map(x=>{const a=AUD(x);return {name:a.n,role:a.d,wants:[],pains:[],where:[]}}),
    diff:{line:T(df.line),items:L(df.items).map(x=>({t:x,d:""})),map:[]},
    steps:d?L(d.steps):[],essentials:d?L(d.essentials):[]}}}
 
@@ -103,6 +104,7 @@ if(typeof _model==="function"){
 .b5-ol li:before{content:counter(b5);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--display);background:color-mix(in srgb,var(--bP) 14%,var(--inner));color:var(--fg)}
 .b5-src-l{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.6;color:var(--muted)}.b5-src-l a{color:inherit}
 .b5-det{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 20px}.b5-det summary{cursor:pointer;font-weight:600;font-size:15px}
+.b5-au{display:flex;flex-direction:column;gap:12px;margin-top:4px}.b5-au>div{padding:12px 14px;border-radius:14px;background:var(--inner);border:1px solid var(--line)}.b5-au b{font:600 16px/1.25 var(--display);color:var(--fg)}.b5-au p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:var(--muted)}
 .b5-flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:start}
 .b5-miss{border-style:dashed;box-shadow:none;background:transparent}
 .b5-mchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
@@ -149,7 +151,7 @@ viewCompass=function(c){
  const logo=typeof mbLogo==="function"?mbLogo(c,"h","dark",c.id==="brandloop"?28:32):`<b>${E(c.name)}</b>`;
  const pr=B.promise||{},pe=B.personality||{},to=B.tone||{},df=B.diff||{};
  const DF=`style="font-family:${k.DF}"`;
- const hero=`<section class="b5-hero"><div><div class="lg">${logo}${has(B,"purpose")&&canW()?`<button class="b5-ed b5-hed" data-act="bjEd" data-v="purpose" aria-label="Editar Purpose">${PEN}</button>`:""}</div><span class="b5-k">Purpose · para qué existe ${E(c.name)}</span>`+
+ const hero=`<section class="b5-hero"><div><div class="lg">${logo}${has(B,"purpose")&&canW()?`<button class="b5-ed b5-hed" data-act="bjEd" data-v="purpose" aria-label="Editar Propósito">${PEN}</button>`:""}</div><span class="b5-k">Para qué existe ${E(c.name)}</span>`+
   (has(B,"purpose")?`${B.purpose&&B.purpose.prop?`<span class="b5-p b5-hp">Propuesta</span>`:""}<blockquote class="b5-q" ${DF}>${E(T(B.purpose))}</blockquote>`:`<p class="b5-q pend">Propósito pendiente de definir.</p>${canW()?`<button class="b5-add" style="margin-top:14px" data-act="bjEd" data-v="purpose">Escribir el propósito</button>`:""}`)+`</div>${ring(n,PARTS.length)}</section>`;
  const txt=key=>()=>`${ckP(B[key])}<p class="b5-t">${E(T(B[key]))}</p>${src(B[key])}`;
  const BODY={
@@ -159,7 +161,7 @@ viewCompass=function(c){
   values:()=>{const vals=L(B.values.items).filter(v=>T(v.name));return `${ckP(B.values)}<div class="b5-vals">${vals.map((v,i)=>`<div class="b5-v"><span>${i+1}</span><b ${DF}>${E(T(v.name))}</b>${T(v.desc)?`<p>${E(T(v.desc))}</p>`:""}</div>`).join("")}</div>${src(B.values)}`},
   personality:()=>`${ckP(pe)}${T(pe.archetype)?`<div class="b5-arch"><small>Arquetipo</small><p class="b5-big" ${DF}>${E(T(pe.archetype))}</p>${T(pe.desc)?`<p class="b5-t">${E(T(pe.desc))}</p>`:""}</div>`:""}${L(pe.words).length?`<div class="b5-ch">${pe.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${src(pe)}`,
   tone:()=>`${ckP(to)}${L(to.words).length?`<div class="b5-ch">${to.words.map(w=>`<span>${E(w)}</span>`).join("")}</div>`:""}${L(to.do).length||L(to.dont).length?`<div class="b5-yn">${L(to.do).length?`<div class="y"><b>Así sí</b><ul>${to.do.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}${L(to.dont).length?`<div class="n"><b>Así no</b><ul>${to.dont.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}</div>`:""}${src(to)}`,
-  audience:()=>`${ckP(B.audience)}<div class="b5-ch">${L(B.audience.items).map(w=>`<span>${E(w)}</span>`).join("")}</div>${src(B.audience)}`,
+  audience:()=>{const it=L(B.audience.items).map(AUD);const rows=it.some(a=>a.d);return `${ckP(B.audience)}${T(B.audience.t)?`<p class="b5-t">${E(T(B.audience.t))}</p>`:""}${it.length?(rows?`<div class="b5-au">${it.map(a=>`<div><b ${DF}>${E(a.n)}</b>${a.d?`<p>${E(a.d)}</p>`:""}</div>`).join("")}</div>`:`<div class="b5-ch">${it.map(a=>`<span>${E(a.n)}</span>`).join("")}</div>`):""}${src(B.audience)}`},
   diff:()=>`${ckP(df)}${T(df.line)?`<p class="b5-big" ${DF}>${E(T(df.line))}</p>`:""}${L(df.items).length?`<ol class="b5-ol">${df.items.map(x=>`<li>${E(x)}</li>`).join("")}</ol>`:""}${src(df)}`};
  /* las partes completas en tarjetas; lo que falta, junto en una sola tarjeta para no llenar la pantalla de cajas vacías */
  const grp=(keys,span)=>{const f=keys.filter(x=>has(B,x));return f.map((x,i)=>card(B,x,BODY[x],"",span(f.length,i)))};
@@ -183,7 +185,7 @@ function form(k,B){const v=B[k]||{};const s=fld("bjf-src","Fuente",v.src||"","D�
  if(k==="values")return fld("bjf-vals","Valores",L(v.items).map(x=>T(x.name)+(T(x.desc)?": "+T(x.desc):"")).join("\n"),"Uno por línea. Si tiene descripción, escríbela después de dos puntos. Ej.: Transparencia: decimos las cosas como son.",7)+s+ck;
  if(k==="personality")return fld("bjf-arch","Arquetipo",T(v.archetype),"Ej.: El Sabio, El Explorador, The Wise Guy.")+fld("bjf-desc","Cómo es",T(v.desc),"",3)+fld("bjf-words","Palabras que la definen",L(v.words).join("\n"),"Una por línea.",4)+s;
  if(k==="tone")return fld("bjf-words","Cómo suena",L(v.words).join("\n"),"Una palabra o frase por línea.",4)+fld("bjf-do","Así sí",L(v.do).join("\n"),"Una por línea.",3)+fld("bjf-dont","Así no",L(v.dont).join("\n"),"Una por línea.",3)+s;
- if(k==="audience")return fld("bjf-items","A quién le habla",L(v.items).join("\n"),"Un grupo por línea.",5)+s;
+ if(k==="audience")return fld("bjf-t","Texto",T(v.t),"A quién le habla la marca, en una o dos frases.",3)+fld("bjf-items","Grupos",L(v.items).join("\n"),"Uno por línea. Si quieres, escribe después de dos puntos lo que necesita. Ej.: Corredores: un socio que responda a tiempo.",6)+s;
  if(k==="diff")return fld("bjf-line","Posicionamiento",T(v.line),"Una frase.",2)+fld("bjf-items","Diferenciadores",L(v.items).join("\n"),"Uno por línea.",6)+s+ck;
  return ""}
 function drawer(c,B){const k=S.bjEd;if(!k||!canW())return "";const p=PARTS.find(x=>x[0]===k);if(!p)return "";
@@ -199,7 +201,7 @@ A.bjSave=async function(){const c=typeof client==="function"?client():null;const
  else if(k==="values")B.values={items:lines(val("bjf-vals")).map(x=>{const i=x.indexOf(":");return i>0?{name:x.slice(0,i).trim(),desc:x.slice(i+1).trim()}:{name:x,desc:""}}),src:s,check:ck};
  else if(k==="personality")B.personality={archetype:val("bjf-arch").trim(),desc:val("bjf-desc").trim(),words:lines(val("bjf-words")),src:s};
  else if(k==="tone")B.tone={words:lines(val("bjf-words")),do:lines(val("bjf-do")),dont:lines(val("bjf-dont")),src:s};
- else if(k==="audience")B.audience={items:lines(val("bjf-items")),src:s};
+ else if(k==="audience")B.audience={t:val("bjf-t").trim(),items:lines(val("bjf-items")),src:s};
  else if(k==="diff")B.diff={line:val("bjf-line").trim(),items:lines(val("bjf-items")),src:s,check:ck};
  B.ver=1;B.updatedAt=Date.now();B.updatedBy=(S.me&&(S.me.name||S.me.email))||"";
  try{await S.db.doc(`clients/${c.id}/docs/brujula`).set(B);ld.data=B;clrD();S.bjEd=null;S.bjErr=null;render();if(typeof toast==="function")toast("Guardado. El brand book y la pauta ya usan este cambio.")}

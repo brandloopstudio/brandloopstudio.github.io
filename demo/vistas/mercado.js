@@ -152,6 +152,10 @@ const CSS=`
 .mk-qw span{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--inner);font-size:14px;font-weight:600}
 .mk-qw span:before{content:"";width:14px;height:14px;border-radius:5px;border:2px solid var(--bc);flex:none}
 .mk-esc{overflow-x:auto}
+.mk-nocit{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--inner)}
+.mk-nocit .t{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.mk-nocit .lg{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mk-nocit .lg>span{display:inline-flex;opacity:.85}
 .mk-sent{display:flex;flex-direction:column;gap:10px}
 .mk-sr{display:grid;grid-template-columns:190px minmax(0,1fr) 54px;gap:12px;align-items:center;font-size:13.5px}
 .mk-sr .nm{display:flex;gap:8px;align-items:center;font-weight:600;min-width:0}.mk-sr .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -210,8 +214,8 @@ const compLogoOf=k=>{const L=window.BL_COMP_LOGOS||{};const v=k.logo||L[k.id]||L
 const compLogoSrc=k=>compLogoOf(k).src;
 function compLogo(k,s,n){s=s||32;const nm=n||k.short||short(k.name||""),r=Math.round(s*.24),fs=Math.round(s*.4),lg=compLogoOf(k),src=lg.src;
   const box=(cls,inner,extra)=>`<span class="cl-lg ${cls}" style="width:${s}px;height:${s}px;border-radius:${r}px;font-size:${fs}px" ${extra||""}>${inner}</span>`;
-  /* logo completo (palabra + símbolo): misma altura, ancho libre hasta 3 veces la altura */
-  if(src)return `<span class="cl-lg wide ${lg.tone==="white"?"wh":""}" style="height:${s}px;max-width:${s*3.2}px;border-radius:${r}px" title="${esc(nm)}"><img src="${esc(src)}" alt="${esc(nm)}" loading="lazy"></span>`;
+  /* logo completo (palabra + símbolo): recuadro fijo, misma altura y mismo ancho para todos, nunca se sale */
+  if(src)return `<span class="cl-lg wide ${lg.tone==="white"?"wh":""}" style="height:${s}px;width:${Math.round(s*1.9)}px;max-width:${Math.round(s*1.9)}px;border-radius:${r}px" title="${esc(nm)}"><img src="${esc(src)}" alt="${esc(nm)}" loading="lazy"></span>`;
   const st=compSite(k);
   if(st.own&&!window.BL_NO_REMOTE_LOGO)return box("img",`<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(st.d)}&amp;sz=128" alt="" loading="lazy" onerror="var p=this.parentNode;p.className='cl-lg ini';p.textContent=p.getAttribute('data-i')">`,`data-i="${ini(nm)}"`);
   return box("ini",ini(nm))}
@@ -478,7 +482,7 @@ function compTools(c){const R=S.comps.filter(k=>inCtry(c,k));const ord=(c.tools|
 function toolSum(c){const T=compTools(c);if(!T.length)return "";
   const on=T.find(t=>t.a===S.mkTool)||T[0];
   const cards=T.map(t=>{const d=t.L.filter(isDir).length,ind=t.L.length-d,pa=t.L.filter(adOn).length,top=t.L.slice().sort((a,b)=>thN(b)-thN(a));
-    return `<button class="ct-card ${t===on?"on":""}" ${sel("mkTool",t.a)} aria-pressed="${t===on}"><span class="ct-n">${esc(t.a)}</span><span class="ct-logos">${top.slice(0,5).map(k=>compLogo(k,28)).join("")}${t.L.length>5?`<em>+${t.L.length-5}</em>`:""}</span><span class="ct-st"><span><b>${d}</b> directos</span><span><b>${ind}</b> indirectos</span><span class="${pa?"pa":""}"><i></i><b>${pa}</b> pautando</span></span></button>`}).join("");
+    return `<button class="ct-card ${t===on?"on":""}" ${sel("mkTool",t.a)} aria-pressed="${t===on}"><span class="ct-n">${esc(t.a)}</span><span class="ct-logos">${top.slice(0,4).map(k=>`<span class="ct-lg">${compLogo(k,22)}</span>`).join("")}${t.L.length>4?`<em>+${t.L.length-4}</em>`:""}</span><span class="ct-st"><span><b>${d}</b> directos</span><span><b>${ind}</b> indirectos</span><span class="${pa?"pa":""}"><i></i><b>${pa}</b> pautando</span></span></button>`}).join("");
   const L=on.L.slice().sort((a,b)=>(thN(b)-thN(a))||(adOn(b)-adOn(a)));
   const row=k=>{const a=k.ads||{},msg=(a.messages||[])[0]||a.summary||"",th=THR[k.threat];
     const doing=adOn(k)&&msg?msg:((k.does||k.strengths||[])[0]||k.tagline||"");
@@ -535,7 +539,12 @@ document.head.insertAdjacentHTML("beforeend",`<style id="ct-css">
 .ct-card:hover{transform:translateY(-2px)}
 .ct-card.on{border-color:var(--bc);box-shadow:0 0 0 3px color-mix(in srgb,var(--bc) 22%,transparent),var(--shadow)}
 .ct-n{font-weight:700;font-size:15px}
-.ct-logos{display:flex;align-items:center;gap:6px;min-height:28px}
+.ct-logos{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;height:26px;min-width:0;overflow:hidden;position:relative;contain:paint}
+.ct-lg{flex:0 1 auto;min-width:0;height:22px;display:inline-flex;align-items:center;overflow:hidden;position:relative}
+.ct-lg .cl-lg{height:22px!important;max-height:22px;position:static!important;transform:none!important}
+.ct-lg .cl-lg.wide{background:transparent!important;padding:0!important;box-shadow:none!important}
+.ct-lg .cl-lg img{max-height:22px;max-width:100%;width:auto;height:100%;object-fit:contain;position:static!important}
+.ct-logos em{flex:none}
 .ct-logos em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}
 .ct-st{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted)}
 .ct-st b{color:var(--fg);font-size:14px;margin-right:3px}
@@ -572,7 +581,8 @@ document.head.insertAdjacentHTML("beforeend",`<style id="mk-sum-css">
 document.head.insertAdjacentHTML("beforeend",`<style id="cl-css">
 .cl-lg{display:inline-grid;place-items:center;flex:none;overflow:hidden;vertical-align:middle}
 .cl-lg.img img{width:100%;height:100%;object-fit:contain;display:block}
-.cl-lg.wide{width:auto;padding:0}.cl-lg.wide img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
+.cl-lg.wide{padding:0;flex:none}.cl-lg.wide img{height:100%;width:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;display:block}
+.mk-rv .hd{min-width:0}.mk-rv .hd b{min-width:0;overflow-wrap:anywhere}
 .cl-lg.wide.wh{background:none;padding:2px 0}.cl-lg.wide.wh img{filter:brightness(0)}:root[data-theme="dark"] .cl-lg.wide.wh img{filter:none}
 :root[data-theme=dark] .cl-lg.wide:not(.wh){background:none;padding:2px 0}
 .cl-lg.ini{background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);font-family:var(--display);font-weight:700}
@@ -718,7 +728,8 @@ viewGeo=function(c){
   const cards=`<section class="mk-eng">${eng.map(x=>{const p=rate(x),pv=M.prev[x.e],d=pv!=null?x.h-pv:null;return `<div class="mk-ec mk-fade"><div class="hd">${engLogo(x.e,46)}${ring(p,p>=.6?"var(--ok)":p>=.3?"var(--warn)":"var(--bad)")}</div>
     <div class="big">${x.h?`Te nombra en ${x.h} de ${x.t} búsquedas`:"Todavía no te nombra"}<em>${x.best?`Mejor lugar: #${x.best}`:"Ninguna respuesta te menciona"}${d?` · <span class="${d>0?"mk-up":"mk-dn"}">${d>0?"▲ +":"▼ "}${d}</span> desde la medición anterior`:""}</em></div>
     <div class="mk-pdots" aria-label="Tu lugar en cada búsqueda">${M.prompts.map(qq=>{const z=(M.eng[x.e]||{})[qq];const ps=z?z.pos:0;return `<span class="${ps<0?"p3":posCls(ps)}" ${tip(`<b>${esc(qq)}</b>${ps>0?"Lugar #"+ps:ps<0?"Te menciona":"No apareces"}`)}>${ps>0?"#"+ps:ps<0?"✓":"–"}</span>`}).join("")}</div></div>`}).join("")}${wait.map(e=>`<div class="mk-ec mk-fade ia-wait"><div class="hd">${engLogo(e,46)}<span class="ia-mini" aria-hidden="true"><i></i></span></div><div class="big">${esc((ENG[e]||{n:e}).n)} se está midiendo<em>Sus respuestas aparecen aquí en cuanto termine</em></div></div>`).join("")}</section>`;
-  const matrix=`<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${M.keys.map(e=>`<th>${engLogo(e,32)}</th>`).join("")}</tr></thead><tbody>${M.brands.map((b,i)=>`<tr class="${b.me?"mk-me":""}"><td><span class="nm">${brandAv(c,b.n,28,b.me)}${esc(cut(short(b.n),22))}${b.me?"<em>Tú</em>":""}</span></td>${M.keys.map(e=>{const z=b.by[e]||{};return `<td>${z.h?`<span class="mk-pos ${z.avg?posCls(z.avg):"p3"}" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>Aparece en ${z.h} de ${z.t} búsquedas${z.avg?" · lugar promedio "+(Math.round(z.avg*10)/10).toLocaleString("es"):""}${z.best?" · mejor lugar #"+z.best:""}`)}>${z.avg?"#"+Math.round(z.avg):"✓"}<small>${z.h} de ${z.t}</small></span>`:`<span class="mk-pos p0" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>No aparece`)}>—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const mxIn=M.brands.filter(b=>b.me||M.keys.some(e=>((b.by[e]||{}).h||0)>0)),mxOut=M.brands.filter(b=>!mxIn.includes(b));
+  const matrix=`<div class="mk-esc"><table class="mk-mx"><thead><tr><th>Marca</th>${M.keys.map(e=>`<th>${engLogo(e,32)}</th>`).join("")}</tr></thead><tbody>${mxIn.map((b,i)=>`<tr class="${b.me?"mk-me":""}"><td><span class="nm">${brandAv(c,b.n,28,b.me)}${esc(cut(short(b.n),22))}${b.me?"<em>Tú</em>":""}</span></td>${M.keys.map(e=>{const z=b.by[e]||{};return `<td>${z.h?`<span class="mk-pos ${z.avg?posCls(z.avg):"p3"}" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>Aparece en ${z.h} de ${z.t} búsquedas${z.avg?" · lugar promedio "+(Math.round(z.avg*10)/10).toLocaleString("es"):""}${z.best?" · mejor lugar #"+z.best:""}`)}>${z.avg?"#"+Math.round(z.avg):"✓"}<small>${z.h} de ${z.t}</small></span>`:`<span class="mk-pos p0" ${tip(`<b>${esc(short(b.n))} en ${EN(e)}</b>No aparece`)}>—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>${mxOut.length?`<div class="mk-nocit"><div class="t">No aparecen en ninguna IA</div><div class="lg">${mxOut.map(b=>`<span ${tip(`<b>${esc(short(b.n))}</b>Ninguna IA la nombra`)}>${brandAv(c,b.n,34,false)}</span>`).join("")}</div></div>`:""}`;
   const pod=`<div class="mk-g2" style="grid-template-columns:minmax(240px,.75fr) minmax(0,2fr)"><div class="mk-qs" role="group" aria-label="Búsquedas">${M.prompts.map((qq,i)=>`<button class="mk-q" ${sel("mkIaQ",i)} aria-pressed="${i===qi}"><span>${esc(qq)}</span><span class="mk-dts" aria-label="IA que te nombran">${M.keys.map(e=>`<i class="${(M.eng[e]||{})[qq]&&M.eng[e][qq].pos?"y":""}"></i>`).join("")}</span></button>`).join("")}</div>
    <div class="mk-pod mk-fade">${M.keys.map(e=>{const z=(M.eng[e]||{})[q];return `<div class="mk-pc"><div class="hd">${engLogo(e,32)}<span>${z&&z.pos>0?`Estás en el lugar #${z.pos}`:z&&z.pos<0?"Te menciona":"No apareces"}</span></div>${z&&z.rank.length?`<ol>${z.rank.slice(0,5).map((n,i)=>`<li class="${norm(n)===norm(c.name)?"mk-me":""}" ${z.snip?tip(`<b>${EN(e)} respondió</b>${esc(z.snip)}`):""}><span>${i+1}</span>${esc(cut(short(n),22))}</li>`).join("")}</ol>${z.pos?"":`<div class="no">${esc(c.name)} no aparece</div>`}`:`<div class="no">Sin respuesta medida</div>`}</div>`}).join("")}</div></div>`;
   return head+`<div class="mk">${lead("La conclusión",hl,"",[[me.tot?Math.round(me.hits/me.tot*100)+"%":"—","De las respuestas te nombran",M.keys.length+" IA × "+M.prompts.length+" búsquedas"],[engLogo(best.e,32),"Donde mejor te va",best.h+" de "+best.t+" búsquedas"],[engLogo(worst.e,32),"Donde más falta",worst.h?worst.h+" de "+worst.t+" búsquedas":"todavía no te nombra"]])}
