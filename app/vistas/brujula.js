@@ -129,7 +129,7 @@ if(typeof _model==="function"){
 /* ---------- piezas ---------- */
 const canW=()=>!!S.canWrite;
 const edBtn=k=>canW()?`<button class="b5-ed" data-act="bjEd" data-v="${k}" aria-label="Editar ${E((PARTS.find(p=>p[0]===k)||[])[1]||"")}">${PEN}</button>`:"";
-const src=v=>{const s=v&&typeof v==="object"?v.src:"";return s?`<div class="b5-src">Fuente: ${E(s)}</div>`:""};
+const src=v=>{const s=v&&typeof v==="object"?String(v.src||""):"";if(!s)return "";const t=v.prop?s.replace(/^Propuesta de Brandloop\s*/i,"").replace(/^basada/,"Basada"):"Fuente: "+s;return `<div class="b5-src">${E(t)}</div>`};
 const ckP=v=>!v||typeof v!=="object"?"":v.prop?`<span class="b5-p pr">Propuesta</span>`:v.check?`<span class="b5-p ck">Por confirmar con la marca</span>`:"";
 const PEND={purpose:"La marca aún no tiene un propósito escrito.",mission:"La marca aún no tiene una misión escrita.",vision:"La marca aún no tiene una visión escrita.",
  promise:"Falta la frase de marca o la promesa.",values:"La marca aún no ha definido sus valores. Un valor es un principio, como transparencia o servicio; no es un producto ni un beneficio.",
