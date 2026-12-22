@@ -876,7 +876,8 @@ document.head.insertAdjacentHTML("beforeend",`<style id="dsh-css">
 @keyframes tbbar{from{transform:scaleX(0)}}
 .dsh-row b{font-variant-numeric:tabular-nums;color:#fff;font-size:14px;min-width:44px;text-align:right}
 .dsh-row.off b{color:#ff6b6b;font-weight:600;font-size:12.5px}.dsh-row.off .nm{color:#8d94a1}
-.dsh .cl-lg.wide:not(.wh){background:#fff;padding:4px 8px}.dsh .cl-lg.wide.wh{background:transparent;padding:0}
+/* Lu, 22 dic: «todos los logos deben de ser sin fondo». En el tablero oscuro, sin caja: el logo va en blanco para que se lea */
+.dsh .cl-lg.wide,.dsh .cl-lg.wide.wh,.dsh .cl-lg.img{background:transparent!important;padding:0!important;box-shadow:none!important}.dsh .cl-lg.wide img{filter:brightness(0) invert(1)!important;opacity:.93}
 .dsh .cl-lg.ini{background:rgba(255,255,255,.1);color:#fff}
 .dsh .cl-lg.dsh-me{background:transparent;padding:0}
 .dsh .mk-lg{flex:none;display:inline-grid;place-items:center;overflow:hidden;border-radius:8px}.dsh .mk-lg svg{width:100%;height:100%;display:block}
