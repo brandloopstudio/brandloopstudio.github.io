@@ -154,16 +154,23 @@ function loader(list,mes){if(RM())return;const old=document.getElementById("pl-l
   requestAnimationFrame(()=>d.classList.add("on"));setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),320)},1750)}
 const _viewPosts=viewPosts;
 window.viewPosts=viewPosts=function(c){const html=_viewPosts(c);if(S.postView==="feed")return html;
-  try{const st=stage(c);const key=S.cid+"|"+(typeof curMF==="function"?curMF():"");
+  try{let st=stage(c);const key=S.cid+"|"+(typeof curMF==="function"?curMF():"");
     if(st&&S.plLd!==key){S.plLd=key;const all=stagePieces();const mf=typeof curMF==="function"?curMF():S.month;setTimeout(()=>loader(all,/^\d{4}-\d{2}$/.test(mf)?MES[+mf.slice(5)-1]:"todos los meses"),0)}
     setTimeout(startOrbit,40);
-    const cut=html.indexOf("</section>");return cut<0?st+html+viewer():html.slice(0,cut+10)+st+html.slice(cut+10)+viewer()}catch(e){console.warn("parrilla",e);return html}};
+    /* Lu (21 y 22 dic): arriba giran las piezas; abajo «solo el calendario», y al tocar una pieza abre ese post.
+       La lista larga de antes queda guardada al final, cerrada, para editar, aprobar o crear piezas. */
+    const V0=S.plV;S.plV=null;let cal="";try{cal=window.viewCal(c)}catch(e){cal=""}S.plV=V0;const calL=LIST.slice();
+    if(st){const sl=LIST.slice();st=stage(c);const seen=new Set(LIST.map(x=>x.k));setList([...LIST,...calL.filter(x=>!seen.has(x.k))])}else setList(calL);
+    const cut=html.indexOf("</section>");const head=cut<0?"":html.slice(0,cut+10),rest=cut<0?html:html.slice(cut+10);
+    const n=(S.posts||[]).length;
+    return head+st+(cal?`<div class="pl-incal">${cal}</div>`:"")+`<details class="pl-all"${S.plAll?" open":""}><summary data-act="plAll"><b>Todas las piezas en lista</b><span>${n} ${n===1?"pieza":"piezas"} · para editar, aprobar, pedir cambios o crear una nueva</span></summary><div class="pl-allb">${rest}</div></details>`+viewer()}catch(e){console.warn("parrilla",e);return html}};
 
 /* ============ acciones ============ */
 function mountLater(){setTimeout(()=>{try{mountDesigns();drawPreviews()}catch(e){}},20)}
 Object.assign(A,{
   plOpen:b=>{const k=b.dataset.k;const it=itemOf(k);if(!it)return;S.plV={k,slide:0,net:null,from:S.view};render();mountLater();setTimeout(()=>document.querySelector(".pl-x")?.focus({preventScroll:true}),40)},
   plClose:()=>{S.plV=null;render()},
+  plAll:(b,e)=>{if(e&&e.preventDefault)e.preventDefault();S.plAll=!S.plAll;render()},
   plStep:b=>{const V=S.plV;if(!V)return;const i=LIST.findIndex(x=>x.k===V.k)+(+b.dataset.n||0);if(i<0||i>=LIST.length)return;S.plV={...V,k:LIST[i].k,slide:0};render();mountLater()},
   plSlide:b=>{const V=S.plV;if(!V)return;V.slide=Math.max(0,(V.slide||0)+(+b.dataset.n||0));render();mountLater()},
   plNet:b=>{const V=S.plV;if(!V)return;V.net=b.dataset.v;render();mountLater()},
@@ -251,6 +258,11 @@ if(!document.getElementById("pl-css")){const st=document.createElement("style");
 /* visor */
 .pl-v{position:fixed;inset:0;z-index:8000;background:rgba(10,8,7,.82);backdrop-filter:blur(10px);display:grid;place-items:center;padding:20px;animation:pl-fade .2s ease}
 @keyframes pl-fade{from{opacity:0}}
+.pl-incal{margin-top:26px}
+.pl-all{margin-top:26px;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}
+.pl-all>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:16px 20px}.pl-all>summary::-webkit-details-marker{display:none}
+.pl-all>summary b{font:600 16px var(--display)}.pl-all>summary span{font-size:13px;color:var(--muted)}.pl-all[open]>summary{border-bottom:1px solid var(--line)}
+.pl-allb{padding:18px 20px}
 .pl-vin{position:relative;width:min(1180px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;gap:10px}
 .pl-vtop{display:flex;justify-content:space-between;align-items:center;color:#cfc6be;font-size:13px}
 .pl-x{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}.pl-x:hover{background:rgba(255,255,255,.18)}

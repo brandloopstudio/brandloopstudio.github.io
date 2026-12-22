@@ -92,17 +92,21 @@ async function research(cid: string) {
   const comps = await listCol(`clients/${cid}/competitors`);
   const events = await listCol(`clients/${cid}/events`);
   const today = new Date().toISOString().slice(0, 10);
+  // Lu (22 dic): al cambiar de país en la app deben verse las tendencias de ese país, no solo las de Guatemala.
+  const paises: string[] = (Array.isArray(c.countries) && c.countries.length ? c.countries : [String(c.country || "Guatemala").split(/[(,;]/)[0].trim()]).map((x: any) => String(x).trim()).filter(Boolean).slice(0, 4);
+  const nS = paises.length > 1 ? 3 : 4, nR = paises.length > 1 ? 2 : 4;
   const prompt = `Eres el agente de investigación de Brandloop, una plataforma de marketing en Guatemala. Hoy es ${today}.
 ${brief(c)}${notasBloque(await notasLuisa(cid))}
 
+Países donde la marca trabaja: ${paises.join(", ")}. Investiga cada país por separado: las tendencias de cada uno deben venir de fuentes de ese país.
 Investiga en la web (varias búsquedas, prioriza lo publicado en los últimos 14 días y fuentes de su país y región). Abre su sitio web para entender qué vende.
 Competidores que ya tenemos (no los repitas como nuevos): ${comps.map((x: any) => x.name).join("; ") || "ninguno"}.
 Eventos que ya tenemos: ${events.map((x: any) => x.name).join("; ") || "ninguno"}.
 
 Reglas: no inventes datos, cifras, eventos ni URLs; todo debe venir de una fuente que hayas visto. Parafrasea. Español.
 Responde SOLO con un JSON con esta forma:
-{"sector":[{"title","summary","why","idea","source","url"}x4],
- "social":[{"title","summary","why","idea","source","url","platform"}x4],
+{"sector":[{"title","summary","why","idea","source","url","country"}] (${nS} por cada país de la lista; "country" es el nombre exacto del país tal como está en la lista),
+ "social":[{"title","summary","why","idea","source","url","platform","country"}] (${nR} por cada país de la lista),
  "tags":{"es":[8-15 hashtags vistos en su nicho],"en":[8-15]},
  "newCompetitors":[{"name","type":"directa|indirecta","url","country","does":[2-4],"doesnt":[2-4],"channels":["Instagram","Facebook","LinkedIn","TikTok","YouTube","Web"],"channelsNote","opportunity"}] (0-4, solo importantes y reales),
  "events":[{"name","type","date":"YYYY-MM-DD","end","date_confirmed":true|false,"city","country","url","audience","why","play","cost"}] (próximos 12 meses, 0-6, solo nuevos o con datos actualizados),
@@ -110,8 +114,12 @@ Responde SOLO con un JSON con esta forma:
   const r = await claude(prompt);
   const t = now();
   const writes: Promise<unknown>[] = [];
-  (r.sector || []).slice(0, 4).forEach((x: any, i: number) => writes.push(put(`clients/${cid}/trends/s${i + 1}`, { ...x, kind: "sector", order: i + 1, updatedAt: t })));
-  (r.social || []).slice(0, 4).forEach((x: any, i: number) => writes.push(put(`clients/${cid}/trends/r${i + 1}`, { ...x, kind: "social", order: 10 + i, updatedAt: t })));
+  const paisDe = (x: any) => { const k = String(x?.country || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); return paises.find((p) => p.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === k) || paises[0]; };
+  const sec = (r.sector || []).slice(0, nS * paises.length), soc = (r.social || []).slice(0, nR * paises.length), nuevos = new Set<string>();
+  sec.forEach((x: any, i: number) => { nuevos.add(`s${i + 1}`); writes.push(put(`clients/${cid}/trends/s${i + 1}`, { ...x, country: paisDe(x), kind: "sector", order: i + 1, updatedAt: t })); });
+  soc.forEach((x: any, i: number) => { nuevos.add(`r${i + 1}`); writes.push(put(`clients/${cid}/trends/r${i + 1}`, { ...x, country: paisDe(x), kind: "social", order: 10 + i, updatedAt: t })); });
+  // las de corridas anteriores que ya no vienen se retiran (la app no las muestra); las que tienen otro id (p. ej. la medición de IA) no se tocan
+  if (sec.length || soc.length) for (const o of await listCol(`clients/${cid}/trends`)) { if (/^[sr]\d+$/.test(String(o.id)) && !nuevos.has(String(o.id)) && !o.retired) writes.push(put(`clients/${cid}/trends/${o.id}`, { ...o, retired: true, updatedAt: t })); }
   if (r.tags) writes.push(merge(`clients/${cid}`, { trendTags: r.tags }));
   let k = comps.reduce((m: number, x: any) => Math.max(m, Number(String(x.id).replace(/\D/g, "")) || 0), 0);
   const have = new Set(comps.map((x: any) => String(x.name || "").toLowerCase().replace(/[^a-z0-9]/g, "")));
@@ -435,7 +443,11 @@ async function win(connector: string, accounts: string[], preset: string, fields
   const t = await r.text();
   let d: any; try { d = JSON.parse(t); } catch { throw new Error(`Windsor ${connector}: ${t.slice(0, 120)}`); }
   if (!r.ok || d.error) throw new Error(`Windsor ${connector}: ${String(d.error || r.status).slice(0, 160)}`);
-  return (d.data || []) as any[];
+  // Windsor, cuando pausa las lecturas (plan gratis con más cuentas de las que incluye), devuelve filas con su aviso en cada campo.
+  // Esas filas no son datos: no se guardan (antes quedaban como «campañas» y publicaciones raras). El aviso va solo a la dirección.
+  const rows = (d.data || []) as any[];
+  if (rows.some((x) => Object.values(x || {}).some((v) => /not your real numbers|reads are paused/i.test(String(v))))) throw new Error(`Windsor ${connector}: lecturas en pausa por el plan de Windsor (más cuentas conectadas de las que incluye)`);
+  return rows;
 }
 async function syncOrganic(cid: string) {
   const acc = ORG[cid];
@@ -471,11 +483,13 @@ async function syncOrganic(cid: string) {
     const META_ST: Record<string, string> = { ACTIVE: "active", PAUSED: "paused", ARCHIVED: "ended", DELETED: "ended", IN_PROCESS: "active", WITH_ISSUES: "paused" };
     const META_OBJ: Record<string, string> = { OUTCOME_LEADS: "Leads / formularios", LEAD_GENERATION: "Leads / formularios", OUTCOME_TRAFFIC: "Tráfico a la web", LINK_CLICKS: "Tráfico a la web", OUTCOME_AWARENESS: "Reconocimiento de marca", REACH: "Reconocimiento de marca", OUTCOME_ENGAGEMENT: "Interacción", MESSAGES: "Mensajes" };
     const rows = await win("facebook", acc.facebook, "last_30dT", ["account_id", "account_currency", "campaign_id", "campaign", "campaign_status", "campaign_objective", "spend", "impressions", "reach", "clicks", "link_clicks", "actions_lead", "actions_onsite_conversion_messaging_conversation_started_7d", "campaign_start_time", "campaign_stop_time"]);
-    for (const x of rows.filter((r) => r.campaign_id)) {
+    for (const x of rows.filter((r) => /^\d+$/.test(String(r.campaign_id || "")))) {
       const id = "meta_" + String(x.campaign_id).replace(/[^0-9A-Za-z_-]/g, "");
       const prev = await readPriv(`clients/${cid}/ads/${id}`).catch(() => null);
       const st0 = dayOf(x.campaign_start_time), en0 = dayOf(x.campaign_stop_time);
-      ads.push({ id, name: String(x.campaign || "Campaña de Meta"), platform: "Meta (Facebook e Instagram)", objective: META_OBJ[x.campaign_objective] || String(x.campaign_objective || ""), budget: prev?.budget || 0, spent: nz(x.spend), impressions: nz(x.impressions), reach: nz(x.reach), clicks: nz(x.link_clicks) || nz(x.clicks), allClicks: nz(x.clicks), leads: nz(x.actions_lead) + nz(prev?.leadsExtra), leadsExtra: nz(prev?.leadsExtra), messages: nz(x.actions_onsite_conversion_messaging_conversation_started_7d), status: META_ST[x.campaign_status] || "paused", currency: x.account_currency === "USD" ? "USD" : "GTQ", source: "meta", metaId: String(x.campaign_id), period: "Últimos 30 días", start: st0, end: en0, audience: prev?.audience || "", createdAt: Date.parse(st0) || prev?.createdAt || now() });
+      ads.push({ id, name: String(x.campaign || "Campaña de Meta"), platform: "Meta (Facebook e Instagram)", objective: META_OBJ[x.campaign_objective] || String(x.campaign_objective || ""), budget: prev?.budget || 0, spent: nz(x.spend), impressions: nz(x.impressions), reach: nz(x.reach), clicks: nz(x.link_clicks) || nz(x.clicks), allClicks: nz(x.clicks), leads: nz(x.actions_lead) + nz(prev?.leadsExtra), leadsExtra: nz(prev?.leadsExtra), messages: nz(x.actions_onsite_conversion_messaging_conversation_started_7d), status: META_ST[x.campaign_status] || "paused", currency: x.account_currency === "USD" ? "USD" : "GTQ", source: "meta", metaId: String(x.campaign_id), period: "Últimos 30 días", start: st0, end: en0, audience: prev?.audience || "", createdAt: Date.parse(st0) || prev?.createdAt || now(),
+        // historial corto (una lectura por día, últimas 21) para ver si cada campaña sube o baja en leads
+        hist: [...(Array.isArray(prev?.hist) ? prev.hist : []).filter((h: any) => h && h.d !== dayOf(new Date().toISOString())).slice(-20), { d: dayOf(new Date().toISOString()), spent: nz(x.spend), res: nz(x.actions_lead) + nz(x.actions_onsite_conversion_messaging_conversation_started_7d) }] });
     }
   } catch (e) { errs.push("Pauta Meta: " + (e as Error).message); }
   const t = now();

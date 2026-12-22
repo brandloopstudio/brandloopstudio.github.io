@@ -19,7 +19,8 @@ const ORDER=[
   ["ai","Equipo de IA","spark",[["office","Oficina de agentes"],["loop","Pregúntale"]]]
 ];
 /* lo que el menú anterior ya había quitado a propósito sigue fuera */
-const HIDE=new Set(["mockups","email"]);
+/* «Actividades» (campañas) fuera del menú por pedido de Lu (22 dic); los datos se quedan */
+const HIDE=new Set(["mockups","email","campaigns"]);
 const CLIENT=new Set(["home","plan","mes","strategy","escucha","geo","cal","wish","posts","feed","mirada","redes","organic","ads","campaigns","events","mc","email"]);
 function rebuild(G,only){
   const had=new Map(),where=new Map();
