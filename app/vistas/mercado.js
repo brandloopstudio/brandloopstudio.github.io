@@ -846,13 +846,13 @@ const IPL_GRASS=(()=>{let r=7;const rn=()=>(r=(r*9301+49297)%233280)/233280;let 
     p+=`<path class="bl" style="--d:${(rn()*3).toFixed(2)}s" d="M${x.toFixed(1)} 200 Q${(x+b*.4).toFixed(1)} ${(200-h*.55).toFixed(1)} ${(x+b).toFixed(1)} ${(200-h).toFixed(1)} Q${(x+b*.4+w).toFixed(1)} ${(200-h*.5).toFixed(1)} ${(x+w).toFixed(1)} 200Z" fill="${c}"/>`}
   let f="";const fl=[[70,"#fff"],[140,"#ffd23f"],[250,"#fff"],[330,"#ffb3c6"],[690,"#ffd23f"],[760,"#fff"],[850,"#ffb3c6"],[930,"#fff"],[600,"#fff"],[40,"#ffd23f"]];
   fl.forEach(([x,c],i)=>{const y=95+rn()*70,s=4+rn()*5;f+=`<g class="fl" transform="translate(${x} ${y.toFixed(1)})"><path d="M0 0 L${(rn()*6-3).toFixed(1)} ${(200-y).toFixed(1)}" stroke="#3a8f2c" stroke-width="1.6"/>${[0,60,120,180,240,300].map(a=>`<ellipse rx="${s}" ry="${(s*.45).toFixed(1)}" transform="rotate(${a}) translate(${s} 0)" fill="${c}"/>`).join("")}<circle r="${(s*.6).toFixed(1)}" fill="${c==="#fff"?"#f6c51b":"#f39b1f"}"/></g>`});
-  return `<svg class="ipl-gr" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><rect y="120" width="1000" height="80" fill="#3d9a31"/>${p}${f}</svg>`})();
+  return `<svg class="ipl-gr" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="iplgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcf63"/><stop offset=".35" stop-color="#57ad3c"/><stop offset="1" stop-color="#2f7f26"/></linearGradient></defs><rect y="110" width="1000" height="90" fill="url(#iplgg)"/>${p}${f}</svg>`})();
 function iaoStage(c,M,pk){const seen=(S.iaoSeen||(S.iaoSeen={}))[c.id];S.iaoSeen[c.id]=1;
   const qs=M.prompts.length?M.prompts:geoP(c);const nm=String(c.name||"");
   return `<section class="ipl ${seen?"seen":""}" data-iao='${esc(JSON.stringify(qs.slice(0,12)))}'>
    <span class="ipl-cl a"></span><span class="ipl-cl b"></span><span class="ipl-cl c"></span>${IPL_GRASS}
    <div class="ipl-hd"><span class="ipl-k">Cómo apareces en la IA · ${esc(geoCtry(c))}</span>
-    <h3 class="ipl-t ${nm.length>12?"lg":""}">${esc(nm)} en la IA</h3>
+    <h3 class="ipl-t" style="--n:${nm.length+9}">${esc(nm)} en la IA</h3>
     <span class="ipl-q" data-iao-q>${esc(qs[0]||"")}</span></div>
    <div class="ipl-po" role="group" aria-label="Elige una IA"><i class="ipl-cap"></i><i class="ipl-pole"></i>
     ${IPL_K.map((e,i)=>`<button type="button" class="ipl-s ${i%2?"r":"l"} ${e===pk?"cur":""}" style="--i:${i}" data-ipl-k="${e}" aria-pressed="${e===pk}" aria-label="${esc(ENG[e].n)}">
@@ -911,10 +911,9 @@ document.head.insertAdjacentHTML("beforeend",`<style id="iao-css">
 .ipl-gr{position:absolute;left:0;right:0;bottom:0;width:100%;height:190px;z-index:1;pointer-events:none}
 .ipl-gr .bl{transform-box:fill-box;transform-origin:50% 100%;animation:iplsw 5s var(--d) ease-in-out infinite alternate}
 @keyframes iplsw{from{transform:skewX(-3deg)}to{transform:skewX(3deg)}}
-.ipl-hd{position:absolute;z-index:3;left:50%;top:34px;transform:translateX(-50%);width:min(560px,88%);text-align:center}
+.ipl-hd{position:absolute;z-index:3;left:50%;top:34px;transform:translateX(-50%);width:min(680px,88%);text-align:center;container-type:inline-size}
 .ipl-k{display:block;text-align:left;font-size:14px;font-weight:500;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 8px rgba(0,40,90,.25)}
-.ipl-t{margin:2px 0 4px;font:400 clamp(44px,6.2vw,84px)/.95 "Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;color:#f5f50f;letter-spacing:-.01em;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,40,90,.18);white-space:nowrap}
-.ipl-t.lg{font-size:clamp(30px,4.2vw,56px)}
+.ipl-t{margin:2px 0 4px;font:400 min(86px,calc(138cqw / var(--n)))/.95 "Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;color:#f5f50f;letter-spacing:-.01em;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,40,90,.18);white-space:nowrap}
 .ipl-q{display:block;text-align:right;font-size:13.5px;font-weight:500;color:#fff;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,40,90,.25)}
 .ipl-po{position:absolute;z-index:2;left:50%;top:176px;bottom:0;width:0}
 .ipl-pole{position:absolute;left:-17px;top:0;bottom:0;width:34px;background:linear-gradient(90deg,#8e939a,#e9ecef 30%,#ffffff 42%,#b9bdc3 70%,#7d8289)}
@@ -940,7 +939,8 @@ document.head.insertAdjacentHTML("beforeend",`<style id="iao-css">
 .ipl-s.cur .ipl-glow{opacity:.85}
 .ipl-s.cur .ipl-scr{box-shadow:inset 0 0 0 2px #050505,inset 0 0 18px rgba(0,0,0,.9),0 0 22px color-mix(in srgb,var(--gl) 55%,transparent)}
 .ipl-s.cur .ipl-scan{animation:iplscan 2.4s linear infinite}
-.ipl-s:not(.cur).on .ipl-dot{filter:brightness(.82) saturate(1.05)}
+.ipl-s:not(.cur).on .ipl-dot{filter:brightness(.8) saturate(1.05)}
+.ipl-s.cur .ipl-box{transform:scale(1.035);transition:transform 500ms cubic-bezier(.4,0,.2,1)}.ipl-box{transition:transform 500ms cubic-bezier(.4,0,.2,1)}
 .ipl-s.blink .ipl-dot{animation:iplon 600ms steps(1,end)}
 @keyframes iplon{0%{opacity:0}18%{opacity:1}30%{opacity:.15}44%{opacity:1}58%{opacity:.4}70%,100%{opacity:1}}
 @keyframes iplscan{to{transform:translateY(100%)}}
@@ -973,7 +973,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="iao-css">
 .ipg-dots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#c4c6ca;cursor:pointer;transition:background 300ms,transform 300ms}
 .ipg-dots button.cur{background:#111;transform:scale(1.25)}
 .ipg-dots button:focus-visible{outline:2px solid #111;outline-offset:3px}
-@media(max-width:760px){.ipl{height:650px}.ipl-hd{top:22px}.ipl-t{font-size:clamp(34px,10vw,52px)}.ipl-t.lg{font-size:clamp(24px,7vw,36px)}.ipl-po{top:150px}
+@media(max-width:760px){.ipl{height:650px}.ipl-hd{top:22px}.ipl-po{top:150px}
  .ipl-s{width:158px;height:104px;top:calc(12px + var(--i)*112px)}.ipl-scr{width:92px;height:82px;top:11px}.ipl-scr svg{width:56px;height:56px}.ipl-s.l{right:-18px}.ipl-s.r{left:-18px}
  .ipg-v.a{left:6%}.ipg-v.b{left:94%}.ipg-h.a{top:9%}.ipg-h.b{top:80%}.ipg-im,.ipg-tx{left:calc(6% + 1px);right:calc(6% + 1px);top:calc(9% + 1px);bottom:calc(20% + 1px)}.ipg-cta{left:calc(6% + 1px);right:calc(6% + 1px);top:calc(80% + 1px);font-size:13px}.ipg-dots{left:6%;right:6%;height:9%}}
 @media(prefers-reduced-motion:reduce){.ipl-cl,.ipl-gr .bl,.ipl-s.cur .ipl-scan{animation:none!important}.ipl-s,.ipg-m,.ipg-im,.ipg-tx{transition:none}.ipl-s.on .ipl-dot,.ipl-s.blink .ipl-dot{animation:none}}
