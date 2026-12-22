@@ -1,6 +1,6 @@
 // Brandloop · bl-documento: «sube el documento en sucio y sale bonito con la marca».
 // La app manda el archivo (Word, PowerPoint, PDF o texto) y los datos de la marca elegida; la función
-// reconoce la estructura, arma el HTML y dibuja el PDF con el mismo diseño, y los guarda en el bucket
+// reconoce la estructura, arma el HTML y dibuja el PDF con el mismo diseño (y el PowerPoint si es presentación), y los guarda en el bucket
 // privado «documentos» bajo {cid}/{id}/. Devuelve el HTML para verlo en la app y enlaces firmados.
 // Regla de Brandloop: nada inventado. El texto pasa tal cual; solo cambia la forma.
 // La función no escribe en la base: el registro de cada documento lo guarda la app (cifrado) en clients/{cid}/documents.
@@ -9,6 +9,8 @@ import { aDiapositivas, type Leido, leerDocx, leerPdf, leerPptx, leerTexto } fro
 import { bajarImagen, marca } from "./marca.ts";
 import { htmlDocumento, htmlPresentacion } from "./html.ts";
 import { pdfDocumento, pdfPresentacion } from "./pdf.ts";
+import PptxGenJS from "npm:pptxgenjs@3.12.0";
+import { pptxPresentacion } from "./pptx.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const BUCKET = "documentos", DIAS = 7 * 24 * 3600, MAX = 12 * 1024 * 1024;
@@ -29,7 +31,7 @@ const b64aBytes = (s: string) => { const bin = atob(s.replace(/^data:[^,]*,/, ""
 async function enlaces(paths: string[], titulo: string) {
   const out: Record<string, string> = {};
   for (const p of paths) {
-    const ext = p.endsWith(".pdf") ? ".pdf" : ".html";
+    const ext = p.endsWith(".pdf") ? ".pdf" : p.endsWith(".pptx") ? ".pptx" : ".html";
     const ver = await db.storage.from(BUCKET).createSignedUrl(p, DIAS);
     const baja = await db.storage.from(BUCKET).createSignedUrl(p, DIAS, { download: nombreArchivo(titulo) + ext });
     if (ver.data) out[ext.slice(1) + "_ver"] = ver.data.signedUrl;
@@ -60,7 +62,7 @@ Deno.serve(async (req) => {
 
   if (b.mode === "enlaces") {
     const id = clean(b.id, 60).replace(/[^a-z0-9-]/gi, ""); if (!id) return err("failed", "Falta el documento", 400);
-    return json(await enlaces([`${cid}/${id}/documento.pdf`, `${cid}/${id}/documento.html`], clean(b.title, 120) || "Documento"));
+    return json(await enlaces([`${cid}/${id}/documento.pdf`, `${cid}/${id}/documento.html`, `${cid}/${id}/documento.pptx`], clean(b.title, 120) || "Documento"));
   }
   if (b.mode === "html") { // el HTML guardado, para volver a verlo en la app
     const id = clean(b.id, 60).replace(/[^a-z0-9-]/gi, ""); if (!id) return err("failed", "Falta el documento", 400);
@@ -70,7 +72,7 @@ Deno.serve(async (req) => {
   }
   if (b.mode === "borrar") {
     const id = clean(b.id, 60).replace(/[^a-z0-9-]/gi, ""); if (!id) return err("failed", "Falta el documento", 400);
-    await db.storage.from(BUCKET).remove([`${cid}/${id}/documento.pdf`, `${cid}/${id}/documento.html`]);
+    await db.storage.from(BUCKET).remove([`${cid}/${id}/documento.pdf`, `${cid}/${id}/documento.html`, `${cid}/${id}/documento.pptx`]);
     return json({ ok: true });
   }
 
@@ -94,10 +96,12 @@ Deno.serve(async (req) => {
     const subtitle = typeof b.subtitle === "string" ? clean(b.subtitle, 300).trim() : L.subtitle;
     const avisos = [...L.avisos];
     if (!logoOk) avisos.push("La marca no tiene un logo para fondo oscuro que se pueda usar en el PDF: la portada lleva el nombre de la marca.");
-    let pdf: Uint8Array, html: string, paginas: number;
+    let pdf: Uint8Array, html: string, paginas: number, pptx: Uint8Array | null = null;
     if (kind === "deck") {
       const r = await pdfPresentacion(M, title, subtitle, aDiapositivas(L), logoOk, avisos);
       pdf = r.bytes; paginas = r.paginas; html = htmlPresentacion(M, title, subtitle, r.slides, { dark: logoHtml, light: M.logo });
+      // el mismo deck en PowerPoint editable; si falla, igual salen el PDF y el HTML
+      try { pptx = await pptxPresentacion(PptxGenJS, M, title, subtitle, r.slides, logoOk); } catch (e) { console.error("pptx", e); avisos.push("No se pudo armar el PowerPoint esta vez: el PDF y el HTML sí están listos."); }
     } else {
       const r = await pdfDocumento(M, title, subtitle, L.blocks, logoOk, avisos, tam);
       pdf = r.bytes; paginas = r.paginas; html = htmlDocumento(M, title, subtitle, L.blocks, { dark: logoHtml }, tam);
@@ -106,7 +110,8 @@ Deno.serve(async (req) => {
     const up1 = await db.storage.from(BUCKET).upload(`${cid}/${id}/documento.pdf`, pdf, { contentType: "application/pdf", upsert: true });
     const up2 = await db.storage.from(BUCKET).upload(`${cid}/${id}/documento.html`, new TextEncoder().encode(html), { contentType: "text/html; charset=utf-8", upsert: true });
     if (up1.error || up2.error) return err("failed", "No se pudo guardar: " + (up1.error?.message || up2.error?.message));
-    return json({ id, kind, size: kind === "deck" ? "16:9" : tam, title, subtitle, paginas, avisos: [...new Set(avisos)], html, ms: Date.now() - t0, ...(await enlaces([`${cid}/${id}/documento.pdf`, `${cid}/${id}/documento.html`], title)) });
+    if (pptx) { const up3 = await db.storage.from(BUCKET).upload(`${cid}/${id}/documento.pptx`, pptx, { contentType: "application/vnd.openxmlformats-officedocument.presentationml.presentation", upsert: true }); if (up3.error) { pptx = null; avisos.push("No se pudo guardar el PowerPoint: el PDF y el HTML sí están listos."); } }
+    return json({ id, kind, size: kind === "deck" ? "16:9" : tam, title, subtitle, paginas, pptx: !!pptx, avisos: [...new Set(avisos)], html, ms: Date.now() - t0, ...(await enlaces([`${cid}/${id}/documento.pdf`, `${cid}/${id}/documento.html`, ...(pptx ? [`${cid}/${id}/documento.pptx`] : [])], title)) });
   } catch (e: any) {
     if (e?.code) return err(e.code, e.message || "");
     const msg = String(e?.message || e);
