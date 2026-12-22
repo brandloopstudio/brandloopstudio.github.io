@@ -688,6 +688,60 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 :root[data-theme=light] .mapw .pin.named span{color:#fff}
 .under{margin-top:16px}
 @media(max-width:860px){.mapw{min-height:0;padding:12px}.leg{position:static;margin-bottom:10px}.fc{position:static;width:auto;margin-top:12px}}
+
+/* ===== Resumen ejecutivo dentro de Brandloop (Lu, 22 dic: «gráficas que no tienen sentido»).
+   Solo lo que responde una pregunta: qué necesita tu atención hoy, cómo vas contra la meta del Plan 2027,
+   qué evento viene y cómo van tus redes. El mapa, el radar y las demás gráficas salen del Inicio de la app. */
+html:not(.embed) .xs{display:none!important}
+.embed #ev,.embed #t-map,.embed #t-res,.embed #t-plan,.embed #t-kpi,.embed #kpis,.embed #t-pulse,.embed #t-best,.embed .sample{display:none!important}
+.x-att{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
+.x-a{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;border-radius:18px;background:radial-gradient(120% 90% at 0% 0%,rgba(255,122,26,.13),transparent 55%),linear-gradient(165deg,#131823,#07090d 70%);border:1px solid rgba(255,255,255,.085);color:#eef0f4;position:relative;transition:transform .2s,border-color .2s}
+.x-a:hover{transform:translateY(-2px);border-color:rgba(255,122,26,.4)}
+.x-a:focus-visible{outline:2px solid #ff8a2e;outline-offset:2px}
+.x-a b{font-size:34px;font-weight:300;line-height:1;text-shadow:0 0 22px rgba(255,122,26,.3)}
+.x-a.z b{color:#6f7682;text-shadow:none}
+.x-a .l{font-size:14px;font-weight:600}
+.x-a .s{font-size:12.5px;color:#9aa1ad;line-height:1.35}
+.x-a .go{position:absolute;top:14px;right:14px;font-size:12px;font-weight:600;color:#ffb057}
+.x-a.z .go{color:#45dd97}
+.x-a.hot{border-color:rgba(255,122,26,.45);box-shadow:0 0 0 1px rgba(255,122,26,.18),0 0 28px rgba(255,122,26,.14)}
+.x-row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;margin-top:16px}
+.x-goal .hl{font-size:15px;color:#d5d9e0;line-height:1.45;margin:0 0 14px}
+.x-gs{display:flex;flex-direction:column;gap:14px}
+.x-g .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:13.5px}
+.x-g .t b{font-weight:600;color:#eef0f4}
+.x-g .t span{color:#9aa1ad;white-space:nowrap}
+.x-g .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.07);margin-top:7px;overflow:hidden}
+.x-g .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,rgba(255,122,26,.35),#ff8a2e);box-shadow:0 0 12px rgba(255,122,26,.55);width:0;transition:width 1s cubic-bezier(.22,.7,.2,1)}
+.x-g .n{font-size:12.5px;color:#9aa1ad;margin-top:6px}
+.x-mini{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.x-mini div{flex:1 1 120px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+.x-mini span{display:block;font-size:11.5px;color:#9aa1ad}
+.x-mini b{font-size:18px;font-weight:500;color:#eef0f4}
+.x-e1{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:16px;background:rgba(255,122,26,.09);border:1px solid rgba(255,122,26,.28)}
+.x-cal{flex:none;width:58px;text-align:center;border-radius:12px;background:#07090d;border:1px solid rgba(255,255,255,.1);padding:6px 0;font-size:11px;text-transform:uppercase;color:#ffb057;font-weight:700}
+.x-cal b{display:block;font-size:24px;color:#fff;font-weight:500;line-height:1.1}
+.x-e1 h3{margin:0;font-size:16px;color:#fff}
+.x-e1 p{margin:4px 0 0;font-size:13px;color:#b9bfca;line-height:1.4}
+.x-e1 .dd{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#ffb057}
+.x-el{margin-top:10px;display:flex;flex-direction:column}
+.x-el div{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-top:1px solid rgba(255,255,255,.07);font-size:13.5px;color:#d5d9e0}
+.x-el div span{flex:none;width:60px;color:#9aa1ad;font-size:12.5px}
+.x-el div em{margin-left:auto;font-style:normal;color:#9aa1ad;font-size:12px;white-space:nowrap}
+.x-nets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.x-n{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--nc) 22%,transparent),transparent 60%),linear-gradient(165deg,#131823,#07090d 70%);border:1px solid rgba(255,255,255,.085);color:#eef0f4;transition:transform .2s,border-color .2s}
+.x-n:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--nc) 60%,transparent)}
+.x-n:focus-visible{outline:2px solid var(--nc);outline-offset:2px}
+.x-n .h{display:flex;align-items:center;gap:10px;font-weight:600}
+.x-chip{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;box-shadow:0 0 16px color-mix(in srgb,var(--nc) 45%,transparent)}
+.x-chip svg{width:19px;height:19px}
+.x-n .f{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.x-n .f span{display:block;font-size:11.5px;color:#9aa1ad}
+.x-n .f b{font-size:20px;font-weight:400}
+.x-n .na{font-size:13px;color:#9aa1ad}
+.x-empty{font-size:13.5px;color:#9aa1ad;line-height:1.45;margin:0}
+.x-empty button{margin-top:10px}
+@media(max-width:900px){.x-row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -721,6 +775,15 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
    <div><h1 id="hello">Hola, <em>tu marca</em></h1><p id="sub">Dónde vendes, dónde puedes crecer y cómo vas. El sistema analiza; tú solo revisas.</p></div>
    <div class="acts"><button class="btn" type="button" id="askBtn"><img id="askAv" src="img/loopi.webp" alt="" style="width:26px;height:26px;border-radius:50%;margin-left:-6px"><span id="askT">Pregúntale a Loopi</span></button><button class="btn acc" type="button" id="goAp"><span id="goApT">Revisar 5 piezas</span></button></div>
   </section>
+
+  <div class="sec xs"><div><h2 id="xAttT">Hoy necesita tu atención</h2><p id="xAttS">Toca una tarjeta para ir directo.</p></div></div>
+  <section class="x-att xs" id="xAtt" aria-live="polite"></section>
+  <section class="x-row xs">
+   <article class="c x-goal" aria-labelledby="xGT"><div class="ch"><div><h2 id="xGT">Tu meta del año</h2><p id="xGS">Del Plan 2027 que tienes guardado.</p></div><button class="lnk" type="button" data-v="plan">Abrir el plan</button></div><div id="xGoal"></div></article>
+   <article class="c" aria-labelledby="xET"><div class="ch"><div><h2 id="xET">Próximos eventos</h2><p>Con el tiempo que necesitas para prepararte.</p></div><button class="lnk" type="button" data-v="plan">Ver todos</button></div><div id="xEv"></div></article>
+  </section>
+  <div class="sec xs"><div><h2>Tus redes, últimos 30 días</h2><p>Lo mismo que ves en Métricas por red. Toca una red para el detalle.</p></div><button class="btn sm" type="button" data-v="redes">Ver métricas por red</button></div>
+  <section class="x-nets xs" id="xNets"></section>
 
   <section class="mapw" id="t-map" aria-label="Mapa de oportunidades por país">
    <div class="leg" id="leg"></div>
@@ -1167,10 +1230,10 @@ let PLAN=EMBED?[]:[[0.4,'mail','Correo de inicio de año','Recordamos a tus clie
 const MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 let PLAN_LD=false,PLAN_CID=null;
 /* dentro de Brandloop los hitos salen del Plan 2027 guardado de la marca (clients/<id>/docs/plan27data), nunca de ejemplo */
-function plan27Load(){if(!BL||!BL.plan27||!H||PLAN_CID===H.cid)return;PLAN_CID=H.cid;PLAN_LD=true;PLAN=[];
+function plan27Load(){if(!BL||!BL.plan27||!H||PLAN_CID===H.cid)return;PLAN_CID=H.cid;PLAN_LD=true;PLAN=[];P27=null;
  const TY={stand:'ev',networking:'net',gremial:'gre',premio:'pr',email:'mail',pauta:'ads',contenido:'cont'};
- Promise.resolve(BL.plan27()).then(d=>{const L=(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.m>=0&&x.m<12&&x.title).sort((a,b)=>a.m-b.m);
-  PLAN=L.map((x,i)=>{const t=String(x.title);return [x.m+.5,TY[x.type]||'cont',t,String(x.why||x.mode||''),i%2?'dn':'up',t.length>22?t.slice(0,21)+'…':t]})}).catch(()=>{PLAN=[]}).finally(()=>{PLAN_LD=false;S.cats=null;try{plan()}catch(e){}})}
+ Promise.resolve(BL.plan27()).then(d=>{P27=d||{};const L=(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.m>=0&&x.m<12&&x.title).sort((a,b)=>a.m-b.m);
+  PLAN=L.map((x,i)=>{const t=String(x.title);return [x.m+.5,TY[x.type]||'cont',t,String(x.why||x.mode||''),i%2?'dn':'up',t.length>22?t.slice(0,21)+'…':t]})}).catch(()=>{PLAN=[];P27={}}).finally(()=>{PLAN_LD=false;S.cats=null;try{plan()}catch(e){}try{execSum()}catch(e){}})}
 function plan(){plan27Load();
  const b=B[S.b];if(!S.cats)S.cats=new Set(CATS.map(c=>c[0]));$('#goalV').textContent=b.goal[0];$('#goalL').textContent=b.goal[1];
  const today=new Date(),start=new Date(2027,0,1),days=Math.ceil((start-today)/864e5),pct=days>0?0:Math.min(100,(today-start)/(365*864e5)*100);
@@ -1284,7 +1347,66 @@ function head(){
  $('#nav2').innerHTML=[['gear','Configuración'],...(S.r==='dir'?[['admin','Administración']]:[])].map(([k,l])=>`<a href="#${k}" data-go="${l}">${ic(k)}<span class="tip2">${l}</span><span class="sr">${l}</span></a>`).join('');
  const dark=S.theme!=='light';$('#theme').classList.toggle('on',dark);$('#theme').setAttribute('aria-checked',String(dark));$('#theme').title=dark?'Cambiar a tema claro':'Cambiar a tema oscuro';
 }
-function charts(anim){mapDraw();card();radar();growth();trend(anim);pulse();heat();kpis()}
+const XLOGO={
+  ig:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".9" fill="#fff" stroke="none"/></svg>',
+  fb:'<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13.3 21v-7.4h2.5l.4-2.9h-2.9V8.9c0-.8.2-1.4 1.4-1.4h1.6V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.6v2.9h2.5V21z"/></svg>',
+  li:'<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="5" y="9.4" width="3" height="9.6" rx=".3"/><circle cx="6.5" cy="5.9" r="1.8"/><rect x="10.3" y="9.4" width="2.9" height="9.6" rx=".3"/><path d="M12.9 12.6c.6-2 1.8-3.2 3.6-3.2s3.1 1.3 3.1 4.4V19h-3v-5.2c0-1.4-.5-2.2-1.6-2.2s-2 1-2 2.4z"/></svg>',
+  tt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.8a4.4 4.4 0 0 1-1-2.8h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z" fill="#25f4ee" transform="translate(-.6 -.4)"/><path d="M16.6 5.8a4.4 4.4 0 0 1-1-2.8h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z" fill="#fe2c55" transform="translate(.6 .4)"/><path d="M16.6 5.8a4.4 4.4 0 0 1-1-2.8h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6z" fill="#fff"/></svg>'
+};
+const XN={ig:['Instagram','#ff4f9a','linear-gradient(120deg,#fcaf45,#fa7e1e,#f05a4f,#e1306c,#d62976)'],fb:['Facebook','#5b8cff','linear-gradient(120deg,#0866ff,#4a90ff)'],li:['LinkedIn','#38bdf8','linear-gradient(120deg,#0a66c2,#38bdf8)'],tt:['TikTok','#25f4ee','linear-gradient(120deg,#111,#25f4ee,#fe2c55)']};
+let P27=null;
+const xnf=n=>n==null||!isFinite(n)?'—':Math.round(+n).toLocaleString('es-GT');
+const xnk=n=>{n=+n||0;return n>=1e4?(n/1e3).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+' mil':xnf(n)};
+const xmoney=(v,u)=>(u==='Q'?'Q ':u==='$'?'$':'')+xnf(v)+(u==='%'?' %':'');
+const xymd=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const XMES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const xfd=d=>`${d.getDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]}`;
+const XROLE={asistir:'Asistir',stand:'Stand',patrocinio:'Patrocinio',membresia:'Membresía',ponencia:'Ponencia'};
+function execSum(){if(!BL||!H)return;const b=B[S.b];
+ $('#sub').textContent='Lo que necesita tu atención hoy, cómo vas contra la meta del año y cómo van tus redes.';
+ /* 1) atención de hoy */
+ const a=H.att||{},T=[[a.pend,'Piezas por aprobar','Esperan tu visto bueno para publicarse','posts'],[a.chg,'Piezas con cambios pedidos','La marca pidió ajustes en la parrilla','posts'],
+  H.admin&&a.brand!=null?[a.brand,'Comentarios de la marca','Sin leer en Comentarios de las marcas','bandeja']:null,
+  a.cm!=null?[a.cm,'Comentarios por responder','En las cuentas de redes de la marca','escCom']:null,
+  a.neg!=null?[a.neg,'Menciones negativas','Últimos 30 días en escucha social','escMen']:null,
+  [a.off,'Entregas por revisar','De tu oficina de agentes','office']].filter(Boolean).map(x=>[+x[0]||0,x[1],x[2],x[3]]);
+ const tot=T.reduce((s,x)=>s+x[0],0);
+ $('#xAttT').textContent=tot?'Hoy necesita tu atención':'Hoy todo está al día';
+ $('#xAttS').textContent=tot?`${tot} ${tot===1?'cosa espera':'cosas esperan'} por ti. Toca una tarjeta para ir directo.`:'No hay nada esperando por ti. Igual puedes entrar a cada parte.';
+ $('#xAtt').innerHTML=T.map(([n,l,s,v])=>`<button type="button" class="x-a ${n?'hot':'z'}" data-v="${v}"><span class="go">${n?'Ver →':'Al día ✓'}</span><b>${n}</b><span class="l">${esc(l)}</span><span class="s">${esc(s)}</span></button>`).join('');
+ /* 2) meta del año: el mismo Plan 2027 que leen Plan y Pauta */
+ const P=P27,G=P&&Array.isArray(P.goals)?P.goals.filter(g=>g&&g.label&&+g.target):[];const yr=+((P&&P.year)||2027);
+ const y0=new Date(yr,0,1).getTime(),y1=new Date(yr+1,0,1).getTime(),now=Date.now(),fut=now<y0,days=Math.ceil((y0-now)/864e5);
+ $('#xGT').textContent='Tu meta de '+yr;
+ if(P===null){$('#xGoal').innerHTML='<p class="x-empty">Leyendo el Plan '+yr+'…</p>'}
+ else if(!G.length){$('#xGoal').innerHTML=`<p class="x-empty">El Plan ${yr} de ${esc(b.name)} todavía no tiene metas. Cuando las agregues en Plan y estrategia, aquí verás cuánto llevas contra cada una.<br><button class="btn sm" type="button" data-v="plan">Agregar metas</button></p>`}
+ else{const hl=(P.objective&&(P.objective.marketing||P.objective.business))||P.headline||'';
+  const cur=g=>{const u=g.unit||'';if(u==='$'||u==='Q')return (H.won||[]).filter(w=>w.at>=y0&&w.at<y1).reduce((s,w)=>s+w.v,0);if(!u&&/demo|lead|prospect|contact|cotiz|cita|reuni|interesad/i.test(g.label))return ((H.leads&&H.leads.ts)||[]).filter(t=>t>=y0&&t<y1).length;return null};
+  $('#xGoal').innerHTML=(hl?`<p class="hl">${esc(hl)}</p>`:'')+`<div class="x-gs">${G.slice(0,3).map(g=>{const u=g.unit||'',t=+g.target,c=cur(g),base=+g.base||0,v=c!=null?c:base,pc=Math.max(0,Math.min(100,t?v/t*100:0));
+   return `<div class="x-g"><div class="t"><b>${esc(g.label)}</b><span>meta ${esc(xmoney(t,u))}</span></div><div class="bar"><i data-w="${pc.toFixed(1)}"></i></div><div class="n">${fut?`Hoy: ${esc(xmoney(base,u))}. Se empieza a contar el 1 de enero.`:c!=null?`Llevas ${esc(xmoney(c,u))} (${Math.round(pc)} %) desde el 1 de enero.`:`Punto de partida: ${esc(xmoney(base,u))}. Este avance se anota en el plan.`}</div></div>`}).join('')}</div>`
+   +(()=>{let inv=0;if(P.budget&&typeof P.budget==='object')Object.values(P.budget).forEach(arr=>{if(Array.isArray(arr))arr.forEach(x=>inv+=+x||0)});const ev=(Array.isArray(P.events)?P.events:[]).filter(e=>e&&e.status!=='descartado').length;const cur$=P.currency==='USD'?'$':'Q';
+    return `<div class="x-mini"><div><span>${fut?'El año empieza en':'Avance del año'}</span><b>${fut?days+' '+(days===1?'día':'días'):Math.round((now-y0)/(y1-y0)*100)+' %'}</b></div><div><span>Inversión del plan</span><b>${inv?esc(xmoney(inv,cur$)):'—'}</b></div><div><span>Eventos en el plan</span><b>${ev}</b></div></div>`})();
+  requestAnimationFrame(()=>$$('#xGoal .bar i').forEach(i=>i.style.width=i.dataset.w+'%'))}
+ /* 3) próximos eventos: los del Plan 2027; si no hay, los del calendario de la app */
+ const td=new Date();td.setHours(0,0,0,0);
+ let E=(P&&Array.isArray(P.events)?P.events:[]).filter(e=>e&&e.name&&e.status!=='descartado').map(e=>({e,d:xymd(e.date)})).filter(o=>o.d&&o.d>=td).sort((x,y)=>x.d-y.d);
+ if(!E.length&&b.ev&&b.ev[1]!==undefined&&!/^Sin eventos/.test(b.ev[0])){const d=new Date(td);d.setDate(d.getDate()+(+b.ev[2]||0));E=[{e:{name:b.ev[0],city:b.ev[1]},d}]}
+ if(!E.length)$('#xEv').innerHTML=`<p class="x-empty">No hay eventos próximos con fecha. Cuando agregues eventos al Plan ${yr}, aquí verás cuántos días faltan y desde cuándo prepararte.<br><button class="btn sm" type="button" data-v="plan">Agregar eventos</button></p>`;
+ else{const o=E[0],e=o.e,dl=Math.round((o.d-td)/864e5),pw=+e.prepWeeks||0,pd=pw?new Date(o.d.getTime()-pw*7*864e5):null,where=[e.city,e.country].filter(Boolean).join(', ');
+  $('#xEv').innerHTML=`<div class="x-e1"><div class="x-cal">${XMES[o.d.getMonth()]}<b>${o.d.getDate()}</b></div><div><h3>${esc(e.name)}</h3><p>${esc([where,XROLE[e.role]||'',+e.cost?'inversión '+xmoney(+e.cost,P&&P.currency==='USD'?'$':'Q'):''].filter(Boolean).join(' · '))}</p>
+   <span class="dd">Faltan ${dl} ${dl===1?'día':'días'}${pd?(pd<=td?' · ya es tiempo de prepararlo':' · prepárate desde el '+xfd(pd)):''}</span></div></div>`
+   +(E.length>1?`<div class="x-el">${E.slice(1,4).map(x=>`<div><span>${x.d.getDate()} ${XMES[x.d.getMonth()]}</span>${esc(x.e.name)}<em>${esc(XROLE[x.e.role]||[x.e.city].filter(Boolean).join(''))}</em></div>`).join('')}</div>`:'')}
+ /* 4) redes, últimos 30 días: lo mismo que Métricas por red */
+ const NS=(H.nets||[]).filter(n=>n.ok);
+ $('#xNets').innerHTML=NS.length?NS.map(n=>{const N=XN[n.k];return `<button type="button" class="x-n" data-v="redes" style="--nc:${N[1]}"><span class="h"><span class="x-chip" style="background-image:${N[2]}">${XLOGO[n.k]||''}</span>${N[0]}</span>
+   <span class="f"><span><span>Seguidores</span><b>${xnf(n.followers)}</b></span><span><span>${n.k==='ig'?'Alcance':'Impresiones'}</span><b>${n.seen?xnk(n.seen):'—'}</b></span><span><span>Interacción</span><b>${n.er!=null?(n.er*100).toFixed(1)+' %':'—'}</b></span><span><span>Publicaciones</span><b>${xnf(n.n)}</b></span></span></button>`}).join('')
+  :`<article class="c"><p class="x-empty">Todavía no hay datos de las redes de ${esc(b.name)}. Cuando las conectes en Conexiones, aquí verás seguidores, alcance e interacción de cada una.<br><button class="btn sm" type="button" data-v="conexiones">Ir a Conexiones</button></p></article>`;
+ /* contenido: la parrilla que gira junto a los próximos 7 días */
+ const wk=$('#t-wk'),pl=$('#t-plan');if(wk&&pl&&wk.previousElementSibling!==pl){pl.after(wk);wk.classList.remove('s4','half');wk.classList.add('s7');}
+ const sh=document.querySelector('#t-ap')?.closest('.grid')?.previousElementSibling;if(sh&&sh.classList.contains('sec')){const h2=sh.querySelector('h2'),p=sh.querySelector('p');if(h2)h2.textContent='Tu contenido';if(p)p.textContent='Lo que espera tu visto bueno y lo que sale esta semana.'}
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(!t||!BL||t.closest('#raMode,#wkSeg,#days,#days *'))return;if(!/^(posts|bandeja|escCom|escMen|office|plan|redes|conexiones)$/.test(t.dataset.v))return;e.preventDefault();try{BL.go(t.dataset.v)}catch(x){}});
+function charts(anim){mapDraw();card();radar();growth();trend(anim);pulse();heat();kpis();try{execSum()}catch(e){console.warn(e)}}
 function render(full){if(full){const bb=B[S.b];items=(H&&bb&&bb.pmeta?bb.pmeta.slice(0,bb.npend||0).map((pm,p)=>{const nets=[...new Set([pm.channel,...(pm.variants||[]).map(v=>v.network)].map(n=>NETK[n]).filter(Boolean))].filter(n=>n!=='tt');return {p,k:/reel|video/i.test(pm.format||'')?'Reel':/carrusel/i.test(pm.format||'')?'Carrusel':'Post',nets:nets.length?nets:['ig'],ag:AGS[p%AGS.length],w:pm.ago||'',pid:pm.id}}):[0,1,2,3,4].map(p=>({p,k:KINDS[p],nets:NETS[p],ag:AGS[p],w:WHEN[p]})));S.order=null;S.day=0;S.sel=null;S.reg='all'}head();charts(true);orbit();plan();office();agenda();feed();bell();lpChips()}
 function setTheme(t){S.theme=t;document.documentElement.dataset.theme=t;store.set('bl-theme3',t);head();charts(false)}
 
@@ -1292,7 +1414,7 @@ function setTheme(t){S.theme=t;document.documentElement.dataset.theme=t;store.se
 const LQ=[['¿Dónde veo oportunidades por país?','Arriba, en el mapa: toca un país y verás su ficha. Todo el detalle está en Mercado, en Oportunidades de negocio.','#t-map'],['¿Cómo agrego países para investigar?','Toca «Países que investigamos» en el mapa. En la app está en Marca, en Perfil de marca.','#t-map'],['¿Dónde apruebo una pieza?','En «Necesitamos tu aprobación». Toca una pieza: verás el diseño y, al lado, el copy de cada red con Aprobar o Pedir cambios.','#t-ap'],['¿Qué es share of voice?','Es cuánto se habla de tu marca contra tu competencia. Lo ves en el Pulso del mercado.','#t-pulse']];
 let lpTarget=null;function lpChips(){$('#lpChips').innerHTML=LQ.map((q,i)=>`<button class="chip" type="button" data-q="${i}">${q[0]}</button>`).join('')}
 function hl(sel){const el=$(sel);if(el)el.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
-const TOUR=[['#t-map','eureka','Tu marca en la región','En verde, donde vendes hoy. En naranja, donde hay oportunidad. Toca un país para ver su ficha.'],['#t-res','work','Tus resultados','El radar compara tus canales con el plan. Al lado, en qué país conviene crecer y cómo vas contra tu meta.'],['#t-ap','joy','Necesitamos tu aprobación','Tus piezas giran alrededor de la luz. Toca una: verás el diseño y el copy de Instagram, Facebook y LinkedIn para aprobar o pedir cambios.'],['#t-plan','think','Tu plan del año','Cada punto es algo que haremos en 2027. Tócalo para ver el detalle.'],['#t-kpi','eureka','Tus métricas','Tú eliges qué números ver. Toca uno y te explicamos por qué cambió.'],['#t-of','work','Tu oficina','Tus agentes trabajando en vivo. Toca uno y la ruta te lleva a lo que hace.'],['#t-pulse','jump','Pulso del mercado','Qué dicen de ti, cuánto se habla de tu marca y a qué hora te conviene publicar.']];
+const TOUR=[['#t-map','eureka','Tu marca en la región','En verde, donde vendes hoy. En naranja, donde hay oportunidad. Toca un país para ver su ficha.'],['#t-res','work','Tus resultados','El radar compara tus canales con el plan. Al lado, en qué país conviene crecer y cómo vas contra tu meta.'],['#t-ap','joy','Necesitamos tu aprobación','Tus piezas giran alrededor de la luz. Toca una: verás el diseño y el copy de Instagram, Facebook y LinkedIn para aprobar o pedir cambios.'],['#t-plan','think','Tu plan del año','Cada punto es algo que haremos en 2027. Tócalo para ver el detalle.'],['#t-kpi','eureka','Tus métricas','Tú eliges qué números ver. Toca uno y te explicamos por qué cambió.'],['#t-of','work','Tu oficina','Tus agentes trabajando en vivo. Toca uno y la ruta te lleva a lo que hace.'],['#t-pulse','jump','Pulso del mercado','Qué dicen de ti, cuánto se habla de tu marca y a qué hora te conviene publicar.']];if(EMBED)for(let i=TOUR.length-1;i>=0;i--)if(['#t-map','#t-res','#t-plan','#t-kpi','#t-pulse'].includes(TOUR[i][0]))TOUR.splice(i,1);
 let ts=-1;function tour(i){if(i<0||i>=TOUR.length){ts=-1;$('#spot').classList.remove('on');$('#tbx').classList.remove('on');store.set('bl-tour3',1);return}ts=i;const [sel,img,t,p]=TOUR[i],el=$(sel);el.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
  setTimeout(()=>{const r=el.getBoundingClientRect(),sp=$('#spot'),tb=$('#tbx'),pad=8;sp.style.cssText=`top:${Math.max(6,r.top-pad)}px;left:${r.left-pad}px;width:${r.width+pad*2}px;height:${Math.min(r.height+pad*2,innerHeight-12)}px`;sp.classList.add('on');$('#tbImg').src=B[S.b].mimg||`img/loopi-${img}.webp`;$('#tbT').textContent=t;$('#tbN').textContent=`Paso ${i+1} de ${TOUR.length}`;$('#tbP').textContent=p;$('#tbDots').innerHTML=TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');$('#tbB').disabled=i===0;$('#tbF').textContent=i===TOUR.length-1?'Listo':'Siguiente';tb.classList.add('on');const tw=tb.offsetWidth,th=tb.offsetHeight;let top=r.bottom+14;if(top+th>innerHeight-10)top=Math.max(10,r.top-th-14);if(top+th>innerHeight-10)top=innerHeight-th-10;tb.style.top=top+'px';tb.style.left=Math.min(Math.max(12,r.left),innerWidth-tw-12)+'px';$('#tbF').focus({preventScroll:true})},RM?0:420)}
 
