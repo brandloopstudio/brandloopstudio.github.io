@@ -426,6 +426,7 @@ button.aud-rb:hover{background:var(--inner);transform:translateY(-1px)}
  .aud-ph{min-height:96px}
  .aud-ph.has{min-height:210px;align-items:flex-end;padding:0}
  .aud-pc-top>.aud-ph.has{height:260px}
+ .aud-pc-top>.aud-ph.has .aud-face{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:calc(var(--fx) * 100%) calc(var(--fy) * 100%)}
  .aud-ph.has small{margin:0 12px 12px 0}
 }
 </style>`);
