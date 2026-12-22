@@ -97,7 +97,8 @@ function realProf(net){const m=metaCfg();const pr=m?(m.profile||{}):{};const pg=
   let pic="",cover="",user="";
   if(net==="fb"){pic=httpsU(pr.fbPic)||(m&&/^\d+$/.test(String(m.page||""))?`https://graph.facebook.com/${m.page}/picture?type=large`:"");cover=httpsU(pr.fbCover)}
   if(net==="ig"){pic=httpsU(pr.igPic);user=pr.igUser||pg.igUser||""}
-  if(rp){if(!pic)pic=ru(rp.pic);if(!cover&&rp[net]&&rp[net].cover)cover=ru(rp[net].cover);if(!user&&rp.handle)user=rp.handle}
+  /* la foto guardada de las redes reales de la marca (app/data/redes) manda: la de la conexión puede venir vieja o ser el logo */
+  if(rp){if(rp.pic)pic=ru(rp.pic);if(!cover&&rp[net]&&rp[net].cover)cover=ru(rp[net].cover);if(!user&&rp.handle)user=rp.handle}
   return {pic,cover,user}}
 const handle=c=>{const so=(S.organic||[]).find(x=>x.id==="sum_ig");const u=realProf("ig").user||(so&&!fakeO(so)?so.text:"");return u?String(u).replace(/^@/,""):handle0(c)};
 const isAdm=()=>!!(typeof V!=="undefined"&&V&&V.user&&V.user.role==="admin");
@@ -253,7 +254,8 @@ function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.ne
   const lead=!list.length?`No hay piezas de feed en ${E(mesTxt)}.`
     :`${list.length} ${plural(list.length,"pieza")} en el ${E(NETS[net].name)} de ${E(mesTxt)}: ${pub} ${plural(pub,"publicada")}${pend?`, ${pend} ${pend===1?"espera":"esperan"} aprobación`:""}. ${R.some(r=>r.k==="same")?"Hay portadas con el mismo diseño juntas; conviene separarlas.":"Las portadas no se repiten seguidas."}`;
   const tab=k=>`<button type="button" role="tab" aria-selected="${net===k}" data-act="soNet" data-v="${k}"><i style="background:${NETS[k].col}"></i>${NETS[k].name}</button>`;
-  const cel=F.dev!=="pc";let frame=cel?(net==="fb"?fbPhone(c,list,F):net==="li"?liPhone(c,list,F):igPhone(c,list,F)):net==="fb"?fbFrame(c,list,F):net==="li"?liFrame(c,list,F):igFrame(c,list,F);
+  /* Lu, 22 dic 10:01 AM: la vista de celular se veía mal; queda solo la de computadora */
+  const cel=false;let frame=cel?(net==="fb"?fbPhone(c,list,F):net==="li"?liPhone(c,list,F):igPhone(c,list,F)):net==="fb"?fbFrame(c,list,F):net==="li"?liFrame(c,list,F):igFrame(c,list,F);
   const op=F.open?postOf(F.open):null;if(cel&&op)frame=frame.replace('<span class="ph-home"></span>',phPost(c,op,F,net)+'<span class="ph-home"></span>');
   const url=net==="ig"?"instagram.com/"+handle(c):net==="fb"?"facebook.com/"+handle(c):"linkedin.com/company/"+handle(c);
   const tog=(k,l)=>`<label class="so-tg"><input type="checkbox" data-sotog="${k}" ${F[k]?"checked":""}><span></span>${l}</label>`;
@@ -265,7 +267,7 @@ function socFeed(c){const F=FS();const net=["ig","fb","li"].includes(F.net)?F.ne
    <section class="so-feedwrap${cel?" cel":""}">${cel?`<div class="ph-stage">${frame}</div>`:`<div class="so-win"><div class="so-bar"><i></i><i></i><i></i><span>${E(url)}</span></div><div class="so-scr ${net}">${frame}</div></div>`}
     <aside class="so-side">
      <div class="so-card"><h3>Este mes en ${E(NETS[net].name)}</h3><div class="so-fig3"><div><b>${list.length}</b><span>piezas</span></div><div><b>${pub}</b><span>publicadas</span></div><div><b>${pend}</b><span>por aprobar</span></div></div>
-      <div class="ph-seg" role="group" aria-label="Pantalla"><button type="button" data-act="soDev" data-v="cel" aria-pressed="${cel}">Celular</button><button type="button" data-act="soDev" data-v="pc" aria-pressed="${!cel}">Computadora</button></div>${net==="ig"&&cel?`<div class="ph-seg" role="group" aria-label="Qué ver"><button type="button" data-act="soIgm" data-v="perfil" aria-pressed="${F.igm!=="inicio"}">Perfil</button><button type="button" data-act="soIgm" data-v="inicio" aria-pressed="${F.igm==="inicio"}">Inicio</button></div>`:""}<div class="so-tgs">${tog("states","Mostrar fecha y estado")}${net==="ig"?tog("crop","Ver el recorte del perfil (3:4)"):""}</div>
+      ${net==="ig"&&cel?`<div class="ph-seg" role="group" aria-label="Qué ver"><button type="button" data-act="soIgm" data-v="perfil" aria-pressed="${F.igm!=="inicio"}">Perfil</button><button type="button" data-act="soIgm" data-v="inicio" aria-pressed="${F.igm==="inicio"}">Inicio</button></div>`:""}<div class="so-tgs">${tog("states","Mostrar fecha y estado")}${net==="ig"?tog("crop","Ver el recorte del perfil (3:4)"):""}</div>
       <p class="so-note">${net==="ig"?"Las piezas son 4:5. En la cuadrícula del perfil Instagram las recorta a 3:4; por eso el titular y el logo van en el cuadro central.":net==="fb"?"Facebook muestra el texto arriba (unas 3 líneas) y la pieza completa hasta 4:5.":"LinkedIn corta el texto en unas 3 líneas; lo importante va al inicio. Los carruseles se suben como PDF."}</p></div>
      ${isAdm()?profCard(net):""}
      <div class="so-card"><h3>Revisión del feed</h3><ul class="so-rev">${R.map(r=>`<li><button type="button" data-act="soHl" data-k="${E(r.k)}" ${r.ids.length?"":"disabled"} aria-pressed="${F.hlk===r.k}"><i class="t-${E(r.tone)}"></i><span><b>${E(r.t)}</b><em>${E(r.s)}</em></span></button></li>`).join("")}</ul></div>
