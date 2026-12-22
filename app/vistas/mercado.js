@@ -366,8 +366,11 @@ compMapView=function(m,c){const pais=geoCtry(c);
   /* puntos en porcentaje; los que caen casi encima se separan un poco */
   const P=K.map((k,i)=>({k,id:k.id,n:cName(k),x:+k[kk].x,y:+k[kk].y,t:PMT[k.threat]||PMT.baja,tk:PMT[k.threat]?k.threat:"baja"}));
   if(self)P.unshift({id:"__me",me:true,n:c.name,x:self.x,y:self.y});
-  const cl=v=>Math.max(5,Math.min(95,v*10));
-  P.forEach((p,i)=>{p.l=cl(p.x);p.b=cl(p.y);for(let j=0;j<i;j++){const q=P[j];if(Math.abs(q.l-p.l)<6&&Math.abs(q.b-p.b)<7){p.l=cl((p.l+(i%2?6.5:-6.5))/10);p.b=cl((p.b+3)/10)}}});
+  /* las que comparten casi el mismo lugar se acomodan en un pequeño círculo alrededor de ese punto */
+  const G={};P.forEach(p=>{const g=Math.round(p.x*2)/2+"_"+Math.round(p.y*2)/2;(G[g]=G[g]||[]).push(p)});
+  Object.values(G).forEach(g=>{const n=g.length;g.forEach((p,j)=>{const a=n>1?(2*Math.PI*j/n)-Math.PI/2:0,r=n>1?(n>4?5.2:4.2):0;
+    p.l=Math.max(4,Math.min(96,5+p.x*9+Math.cos(a)*r*.8));p.b=Math.max(5,Math.min(95,5+p.y*9+Math.sin(a)*r*1.1))})});
+  const hi=p=>p.me||p.tk==="alta";
   const nT={};P.forEach(p=>{if(!p.me)nT[p.tk]=(nT[p.tk]||0)+1});
   const card=p=>{if(!p||p.me){return `<div class="pmx-c" data-pmx-card="__me"><span class="pmx-ey">${esc(c.name)}</span><h3>Cómo leer el mapa</h3><p>${esc(mp.read||`Cada marca está según ${String(mp.x).toLowerCase()} y ${String(mp.y).toLowerCase()}. Arriba a la derecha está la zona más valiosa.`)}</p>${self?`<div class="pmx-me"><span class="pmx-dot" style="--pc:${bc}"></span>${esc(c.name)} está en ${esc(mp.x)} ${self.x.toFixed(1)} de 10 y ${esc(mp.y)} ${self.y.toFixed(1)} de 10.</div>`:""}<p class="pmx-h">Pasa el cursor o toca una marca para ver su ficha.</p></div>`}
     const k=p.k,mk=k.mk||{},price=mk.price||k.priceLabel||k.pricing||"",str=pmArr(mk.str||k.strengths||k.does).slice(0,3);
@@ -378,7 +381,7 @@ compMapView=function(m,c){const pais=geoCtry(c);
       <div class="pmx-src">${compLink(k)||""}</div></div>`};
   const pt=(p,i)=>{const hid=!p.me&&fl!=="all"&&p.tk!==fl;
     const face=p.me?(L&&L.url?`<img src="${esc(L.url)}" alt="" style="${L.f?`filter:${esc(L.f)}`:""}">`:`<b>${esc(ini(p.n))}</b>`):compLogo(p.k,30,p.n);
-    return `<button type="button" class="pmx-p ${p.me?"me":""} ${hid?"off":""}" style="left:${p.l}%;bottom:${p.b}%;--d:${i*70}ms;--pc:${p.me?bc:p.t[1]}" data-pmx="${esc(p.id)}" aria-label="${esc(p.n)}"><span class="pmx-b">${face}</span><span class="pmx-n">${esc(cut(p.n,20))}</span></button>`};
+    return `<button type="button" class="pmx-p ${p.me?"me":""} ${hi(p)?"hi":""} ${hid?"off":""}" style="left:${p.l}%;bottom:${p.b}%;--d:${i*70}ms;--pc:${p.me?bc:p.t[1]}" data-pmx="${esc(p.id)}" aria-label="${esc(p.n)}"><span class="pmx-b">${face}</span><span class="pmx-n">${esc(cut(p.n,20))}</span></button>`};
   const chips=[["all","Todas",P.filter(p=>!p.me).length],...["alta","media","vigilar","baja"].filter(t=>nT[t]).map(t=>[t,PMT[t][0],nT[t]])];
   const seen=(S.pmSeen||(S.pmSeen={}))[c.id+kk];S.pmSeen[c.id+kk]=1;
   setTimeout(pmRun,0);
@@ -427,12 +430,13 @@ document.head.insertAdjacentHTML("beforeend",`<style id="pmx-css">
 .pmx-q.q2{left:0;top:0;background:color-mix(in srgb,#3d7dff 5%,transparent)}.pmx-q.q3{left:0;bottom:0}.pmx-q.q4{right:0;bottom:0;background:color-mix(in srgb,#f2994a 5%,transparent)}
 .pmx-ax{position:absolute;background:color-mix(in srgb,var(--fg) 22%,transparent)}.pmx-ax.v{left:50%;top:0;bottom:0;width:1px}.pmx-ax.h{top:50%;left:0;right:0;height:1px}
 .pmx-area::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--fg) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--fg) 6%,transparent) 1px,transparent 1px);background-size:25% 25%;border-radius:inherit}
-.pmx-p{position:absolute;z-index:2;transform:translate(-50%,50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;cursor:pointer;color:var(--fg);font:inherit;
+.pmx-p{position:absolute;z-index:2;transform:translate(-50%,50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;cursor:pointer;color:var(--fg);font:inherit;
  transition:left .9s cubic-bezier(.22,1,.36,1) var(--d),bottom .9s cubic-bezier(.22,1,.36,1) var(--d),opacity .5s var(--d),filter .25s}
 .pmx:not(.seen):not(.in) .pmx-p{left:50%!important;bottom:50%!important;opacity:0}
-.pmx-b{display:grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border-radius:999px;background:var(--panel);box-shadow:0 0 0 2px var(--pc),0 8px 18px rgba(0,0,0,.12);transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+.pmx-b{display:grid;place-items:center;min-width:40px;height:40px;padding:0 7px;border-radius:999px;background:var(--panel);box-shadow:0 0 0 2px var(--pc),0 8px 18px rgba(0,0,0,.12);transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s}
 .pmx-b .cl-lg{background:transparent!important;box-shadow:none!important;border:0!important}.pmx-b .cl-lg.wide{height:22px!important;max-width:74px!important}.pmx-b .cl-lg.wide img{height:100%;width:auto;object-fit:contain}
 .pmx-n{font-size:11.5px;font-weight:600;white-space:nowrap;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--panel) 85%,transparent)}
+.pmx-p:not(.hi):not(.on):not(:hover):not(:focus-visible) .pmx-n{opacity:0;transform:translateY(-4px)}.pmx-n{transition:opacity .2s,transform .2s}
 .pmx-p:hover .pmx-b,.pmx-p:focus-visible .pmx-b,.pmx-p.on .pmx-b{transform:scale(1.14);box-shadow:0 0 0 3px var(--pc),0 12px 26px rgba(0,0,0,.18)}
 .pmx-p:focus-visible{outline:none}.pmx-p:hover,.pmx-p.on{z-index:5}
 .pmx.dim .pmx-p:not(.on):not(.me):not(:hover){filter:saturate(.4) opacity(.55)}
