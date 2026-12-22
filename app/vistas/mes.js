@@ -89,6 +89,8 @@ function css(){if(document.getElementById("blm-css"))return;const st=document.cr
 .blm-obj{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .blm-obj li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07);align-items:start}
 .blm-obj li:first-child{border-top:0;padding-top:4px}
+.blm-obj.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}.blm-obj.two li:nth-child(2){border-top:0;padding-top:4px}
+@media (max-width:560px){.blm-obj.two{grid-template-columns:1fr}.blm-obj.two li:nth-child(2){border-top:1px solid rgba(255,255,255,.07);padding-top:12px}}
 .blm-obj .n{width:28px;height:28px;border-radius:9px;background:rgba(255,122,26,.14);color:#ffa65a;font-weight:700;font-size:13px;display:grid;place-items:center}
 .blm-obj b{display:block;font-weight:600;font-size:15px;line-height:1.4;color:#f6f2ee}
 .blm-obj span{display:block;font-size:13.5px;color:rgba(246,242,238,.58);margin-top:2px}
@@ -215,11 +217,11 @@ function showRes(st,data){
  const whyHtml=`<div class="blm-why-h blm-r" style="--dl:.32s"><h2>Por qué un plan cada mes</h2><span>El mercado cambia cada mes, y el plan también.</span></div>
   <div class="blm-why">${why.map((w,i)=>`<div class="blm-card blm-r" style="--dl:${(.38+i*.07).toFixed(2)}s"><span class="blm-ic">${w[0]}</span><h3>${E(w[1])}</h3><p>${E(w[2])}</p></div>`).join("")}</div>`;
  let main;
- if(has){main=`<div class="blm-card blm-r" style="--dl:.1s"><p class="blm-k">${I.flag} El enfoque de ${E(mn)}</p>${plan.focus?`<p class="blm-focus">${E(plan.focus)}</p>`:""}
+ if(has){main=`<div class="blm-card blm-r" style="--dl:.1s"><p class="blm-k">${I.flag} El enfoque de ${E(mn)}</p>${plan.focus?`<p class="blm-focus">${E(plan.focus)}</p>`:""}${plan.message&&plan.message.key?`<p class="blm-p" style="margin:-6px 0 16px"><b style="color:#ffa65a;font-weight:600">Mensaje clave:</b> ${E(plan.message.key)}</p>`:""}
    <ol class="blm-obj">${objs.map((o,i)=>`<li><span class="n">${i+1}</span><div><b>${E(o.text)}</b>${o.kpi||o.target?`<span>${E([o.kpi,o.target?"meta: "+o.target:""].filter(Boolean).join(" · "))}</span>`:""}</div></li>`).join("")}</ol></div>`}
- else{const parts=[["El enfoque del mes","La idea central que guía todo lo que se publica."],["De 5 a 6 objetivos medibles","Cada uno con su meta: contactos, reuniones, clientes."],["Las acciones de cada semana","Qué toca hacer cada semana para llegar a la meta."],["El reparto de la inversión","Cuánto va a pauta, eventos y contenido."]];
+ else{const parts=[["Cómo cerró el mes pasado","Resultados contra la meta y qué se aprendió."],["Objetivos SMART","Con KPI y meta: contactos, reuniones, clientes."],["Público y mensaje clave","A quién le hablamos y qué le decimos."],["Estrategia por canal","Qué se hace en cada canal y cada cuánto."],["Storytelling del mes","La historia de un producto o de un tipo de cliente."],["Oportunidades nuevas","Tendencias, fechas o formatos para aprovechar."],["Semanas y presupuesto","Las acciones de cada semana y cuánto se invierte."],["Medición automática","Brandloop mide solo y avisa si algo se separa."]];
   main=`<div class="blm-card blm-r" style="--dl:.1s"><p class="blm-k">${I.flag} El plan de ${E(mn)}</p><p class="blm-focus">${ctx.canCreate?`Brandloop lo arma con tendencias, competencia, audiencia y los números de la marca. Toma un par de minutos y después lo puedes ajustar.`:`Tu equipo está armando el plan de ${E(mn)}. Cuando esté listo lo vas a ver en el Inicio.`}</p>
-   <ol class="blm-obj">${parts.map((x,i)=>`<li><span class="n">${i+1}</span><div><b>${E(x[0])}</b><span>${E(x[1])}</span></div></li>`).join("")}</ol></div>`}
+   <ol class="blm-obj two">${parts.map((x,i)=>`<li><span class="n">${i+1}</span><div><b>${E(x[0])}</b><span>${E(x[1])}</span></div></li>`).join("")}</ol></div>`}
  const acts=has?`<button class="blm-b pri" type="button" data-blm="go">Ver mi plan del mes</button><button class="blm-b" type="button" data-blm="close">Ahora no</button>`
   :ctx.canCreate?`<button class="blm-b pri" type="button" data-blm="make">Crear el plan de ${E(mn)}</button><button class="blm-b" type="button" data-blm="close">Ahora no</button>`
   :`<button class="blm-b pri" type="button" data-blm="close">Entendido</button>`;
@@ -259,7 +261,7 @@ function appCtx(){
    const mi=+mk.slice(5)-1,yr=+mk.slice(0,4);const road=p27&&(+p27.year||yr)===yr?(p27.items||[]).filter(x=>+x.m===mi&&x.title):[];
    return {plan,prev,road}},
   create:async()=>{await genPlan();while(S.planRun&&S.planRun.running)await wait(400)},
-  onGo:()=>{if(S.view!=="home"){S.view="home";render()}setTimeout(()=>{const t=[...document.querySelectorAll("main h2")].find(h=>/Objetivos del mes|Plan de marketing/.test(h.textContent));if(t)t.scrollIntoView({behavior:"smooth",block:"center"})},250)}};
+  onGo:()=>{if(typeof A!=="undefined"&&A.view)A.view({dataset:{v:"mes"}});else{S.view="mes";render()}}};
 }
 /* se llama al final de cada render(): abre la pantalla una sola vez por persona y por mes */
 window.blMesSync=function(){
@@ -267,13 +269,13 @@ window.blMesSync=function(){
   if(cur||typeof S==="undefined"||!S.db||S.gate||S.tour||S.uiTour||S.offline)return;
   if(typeof V!=="undefined"&&V.enabled&&!V.user)return;
   if(document.querySelector(".welcome,#plan-gate"))return;
-  const force=/[#&?]mes\b/.test(location.hash+location.search);
+  const force=!window.__blMesF&&/[#&?]pantalla-del-mes\b/.test(location.hash+location.search);if(force)window.__blMesF=1;
   const mk=mKey(new Date());if(!force&&localStorage.getItem(seenKey(mk)))return;
   const ctx=appCtx();if(!ctx)return;
   localStorage.setItem(seenKey(mk),String(Date.now()));
   open(ctx);
  }catch(e){}
 };
-/* para volver a verla a mano desde la consola: blMesOpen() */
+/* para volver a verla a mano: blMesOpen() en la consola o #pantalla-del-mes en la dirección */
 window.blMesOpen=function(){const ctx=appCtx();if(ctx)open(ctx)};
 })();
