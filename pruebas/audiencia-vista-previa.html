@@ -18,7 +18,7 @@ window.viewAudience=null;
 window.client=()=>({id:'bex',name:'BEX',color:'#1f4fd1',audCtx:''});
 window.render=()=>{document.getElementById('m').innerHTML=viewAudience(client())};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b,e)});
-const src=await (await fetch('https://raw.githubusercontent.com/brandloopstudio/brandloopstudio.github.io/12b8921fb1ebe2627376618fdc840c4351bafe6e/app/vistas/audiencia.js')).text();
+const src=await (await fetch('https://raw.githubusercontent.com/brandloopstudio/brandloopstudio.github.io/a0577066e934a1dbbf935c7679a180f2c4c706f6/app/vistas/audiencia.js')).text();
 (0,eval)(src);render();
 
 
