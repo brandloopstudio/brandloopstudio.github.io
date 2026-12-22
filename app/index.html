@@ -8593,3 +8593,39 @@ function startData(){
 <script src="vistas/pauta2.js?v=20261222b"></script>
 <script src="vistas/modos.js?v=20261222"></script>
 <script src="vistas/ventanas.js?v=20261222"></script>
+<script>
+/* Versión nueva (22 dic 2026): GitHub Pages y el navegador guardan los archivos unos minutos, y Lu seguía viendo
+   la versión de antes después de publicar. Brandloop compara su index.html con el que está publicado; si cambió,
+   muestra «Hay una versión nueva de Brandloop · Actualizar». Al tocar Actualizar vuelve a pedir al servidor la página
+   y todos sus archivos (sin usar lo guardado) y recarga, así cada publicación se ve completa. */
+(function(){
+  if(window.BL_VER_ON)return;window.BL_VER_ON=1;
+  var url=location.pathname.replace(/[^/]*$/,"")+"index.html",base=null,shown=false;
+  function dig(t){try{if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).slice(0,12).join(".")})}catch(e){}
+    var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Promise.resolve(t.length+":"+h)}
+  function get(mode){return fetch(url,{cache:mode,credentials:"same-origin"}).then(function(r){return r.ok?r.text():null}).then(function(t){return t?dig(t):null}).catch(function(){return null})}
+  function files(){var L=[location.href.split("#")[0],url,location.pathname.replace(/[^/]*$/,"")+"inicio.html?embed=1"];
+    [].forEach.call(document.querySelectorAll("script[src],link[rel=stylesheet][href]"),function(s){var u=s.src||s.href;try{if(new URL(u,location.href).origin===location.origin)L.push(u)}catch(e){}});
+    try{(performance.getEntriesByType("resource")||[]).forEach(function(e){try{var u=new URL(e.name);if(u.origin===location.origin&&/\.(js|css|html|glb)(\?|$)/.test(u.pathname))L.push(e.name)}catch(x){}})}catch(e){}
+    return L.filter(function(u,i){return L.indexOf(u)===i})}
+  function update(btn){if(btn){btn.disabled=true;btn.textContent="Actualizando…"}
+    var L=files(),k=0,done=function(){location.reload()};
+    Promise.all(L.map(function(u){return fetch(u,{cache:"reload",credentials:"same-origin"}).catch(function(){})})).then(done,done);setTimeout(done,8000)}
+  function show(){if(shown)return;shown=true;var st=document.createElement("style");st.textContent=
+    ".blv{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:2147483000;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:999px;background:#141418;color:#fff;font:500 14px/1.2 'Plus Jakarta Sans','Figtree',system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.28);opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1)}"+
+    ".blv.on{opacity:1;transform:translate(-50%,0)}.blv button{border:0;cursor:pointer;border-radius:999px;padding:8px 14px;font:600 13.5px/1 inherit;font-family:inherit}"+
+    ".blv .go{background:#ff6a1a;color:#fff}.blv .x{background:transparent;color:rgba(255,255,255,.6);padding:8px 6px}.blv button:focus-visible{outline:2px solid #fff;outline-offset:2px}"+
+    "html[data-theme=dark] .blv{background:#fff;color:#141418}html[data-theme=dark] .blv .x{color:#6b6f76}";document.head.appendChild(st);
+    var el=document.createElement("div");el.className="blv";el.setAttribute("role","status");
+    el.innerHTML='<span>Hay una versión nueva de Brandloop</span><button type="button" class="go">Actualizar</button><button type="button" class="x" aria-label="Más tarde">Más tarde</button>';
+    document.body.appendChild(el);requestAnimationFrame(function(){el.classList.add("on")});
+    el.querySelector(".go").addEventListener("click",function(){update(this)});
+    el.querySelector(".x").addEventListener("click",function(){el.classList.remove("on");setTimeout(function(){el.remove();shown=false},400);setTimeout(check,15*60e3)})}
+  function check(){if(shown||document.hidden||base==null)return;get("no-cache").then(function(h){if(h&&h!==base)show()})}
+  /* la página tal como se abrió (lo guardado) contra la publicada ahora */
+  get("force-cache").then(function(h){base=h;setTimeout(check,4000)});
+  setInterval(check,4*60e3);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+  window.blVersion={check:check,update:update,show:show};
+})();
+</script>
