@@ -16,7 +16,9 @@ var BRANDS=["cafe-volcan","clinica-aurora","zero-risk","brandloop"];
 
 /* ---------- eye tracking ---------- */
 var META={logo:5,titular:25,cta:10};
-function est(rol,n){return n>=META[rol]?"bien":n>=META[rol]/2?"regular":"mal"}
+/* igual que el servidor (functions/bl-mirada/lectura.ts): cuenta cuánto se mira y si la mirada llega en los primeros 3 segundos */
+function visto(rol,n){return n>=META[rol]*.75}
+function est(rol,n){return n>=META[rol]||visto(rol,n)?"bien":n>=META[rol]/2?"regular":"mal"}
 var FR={logo:{bien:"Se reconoce la marca sin buscarla.",regular:"Se ve tarde: queda pequeño o en una esquina.",mal:"Casi nadie lo ve: falta tamaño o contraste."},
   titular:{bien:"Es lo primero que se lee.",regular:"Se lee, pero compite con la imagen.",mal:"La imagen se roba la mirada antes del mensaje."},
   cta:{bien:"El botón se encuentra rápido.",regular:"Se ve poco: le falta contraste.",mal:"Casi no se ve: se pierde junto a la foto."}};
@@ -27,16 +29,17 @@ function mirada(r,ageD,good){
   var need=!(L>=5&&T>=25&&C>=10);
   var Lb=need?Math.min(14,L+3+Math.round(r()*3)):null,Tb=need?Math.min(44,T+5+Math.round(r()*8)):null,Cb=need?Math.min(18,C+4+Math.round(r()*5)):null;
   var I=Math.round(18+r()*16),rest=Math.max(8,100-L-T-C-I);
-  var sem=[["logo","El logo",L,Lb],["titular","El titular",T,Tb],["cta","El botón",C,Cb]].map(function(x){var e=est(x[0],x[2]);return {rol:x[0],nombre:x[1],frase:FR[x[0]][e],estado:e,antes:x[2],despues:x[3]}});
+  var sem=[["logo","El logo",L,Lb],["titular","El titular",T,Tb],["cta","El botón",C,Cb]].map(function(x){var e=x[0]==="titular"&&T>=I?"bien":est(x[0],x[2]);return {rol:x[0],nombre:x[1],frase:FR[x[0]][e],estado:e,antes:x[2],despues:x[3]}});
   var top=T>=I?"titular":"imagen";
   var seq=top==="titular"?["titular","imagen","cta","logo"]:["imagen","titular","cta","logo"];if(L>C)seq=[seq[0],seq[1],"logo","cta"];
   var NM={titular:"Titular",imagen:"Imagen",cta:"Botón",logo:"Logo"},WH=["en el primer segundo","al segundo 1","al segundo 2","al segundo 3"];
+  var VAL={titular:T,imagen:I,cta:C,logo:L};var vis=seq.filter(function(rol){return rol==="imagen"||rol==="titular"&&seq[0]==="titular"||visto(rol,VAL[rol])});
   var ty=Math.round(120+r()*90),ly=r()<.5?1170:1120,cx=r()<.5?700:640;
   var box={titular:[90,ty,900,280],imagen:[90,ty+320,900,560],cta:[cx,1150,320,96],logo:[90,ly,210,80]};
-  var fx=[];seq.forEach(function(rol,i){var b=box[rol];var k=i===0?4:i===1?3:2;for(var j=0;j<k;j++)fx.push([Math.round(b[0]+b[2]*(.2+.6*r())),Math.round(b[1]+b[3]*(.25+.5*r()))])});
+  var fx=[];vis.forEach(function(rol,i){var b=box[rol];var k=i===0?4:i===1?3:2;for(var j=0;j<k;j++)fx.push([Math.round(b[0]+b[2]*(.2+.6*r())),Math.round(b[1]+b[3]*(.25+.5*r()))])});
   var weak=sem.filter(function(x){return x.estado!=="bien"});
   var lect={titular:weak.length?weak.map(function(x,i){return i?x.nombre.toLowerCase():x.nombre}).join(" y ")+(weak.length===1?" se ve poco":" se ven poco")+(need?"; con el ajuste la pieza mejora":""):"Lo importante se ve en los primeros segundos",
-    semaforo:sem,orden:seq.map(function(rol,i){return {rol:rol,n:i+1,nombre:NM[rol],cuando:WH[i]}}),
+    semaforo:sem,orden:vis.map(function(rol,i){return {rol:rol,n:i+1,nombre:NM[rol],cuando:WH[i]}}),
     reparto:[{rol:"titular",nombre:"Titular",antes:T,despues:Tb},{rol:"imagen",nombre:"Imagen",antes:I,despues:need?Math.max(10,I-4):null},{rol:"cta",nombre:"Botón",antes:C,despues:Cb},{rol:"logo",nombre:"Logo",antes:L,despues:Lb},{rol:"_resto",nombre:"El resto",antes:rest,despues:need?Math.max(6,rest-8):null}],
     problemas:weak.map(function(x){return {texto:PROB[x.rol],gravedad:x.estado==="mal"?"alta":"media"}}),consejos:weak.map(function(x){return CONS[x.rol]}),
     cambios:need?weak.map(function(x){return x.rol==="logo"?"Logo más grande y dentro de la zona segura":x.rol==="cta"?"Botón con color de acento y más aire":"Titular más grande y con más contraste"}):[],formato:"1080×1350",segundos:3};

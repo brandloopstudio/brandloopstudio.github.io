@@ -209,6 +209,15 @@ viewPosts=function(c){return S.postView==="feed"?socFeed(c):_viewPosts(c)};
 /* =====================================================================
    2. EYE TRACKING PREDICTIVO
    ===================================================================== */
+/* estilo de «Métricas por red»: logo de cada red en su círculo con el degradado real y medidor circular */
+const NK={Instagram:"ig",Facebook:"fb",LinkedIn:"li",TikTok:"tt"};
+const netK=n=>NK[n]||(NETS[n]?n:null);
+const netHi=n=>{const k=netK(n),B=window.BL_NETS;return B&&B.NET[k]?B.NET[k].hi:"#ff7a1a"};
+function chip(n,sz){const k=netK(n),B=window.BL_NETS;if(!B||!B.NET[k])return `<i class="so-dot" style="background:${k&&NETS[k]?NETS[k].col:"var(--faint)"}"></i>`;
+  return `<span class="so-chip${sz?" "+sz:""}" style="--g:${B.NET[k].gr};--c:${B.NET[k].hi}" aria-hidden="true"><i></i>${B.LOGO[k]}</span>`}
+const stCol=st=>st==="ok"?"#3ddc84":st==="mid"?"#ffb547":st==="low"?"#ff6b6b":"#8d94a1";
+function gauge(v,col,label,cls){const r=54,C=2*Math.PI*r,len=C*.75,f=v==null?0:Math.max(0,Math.min(100,v))/100*len;
+  return `<div class="so-gg${cls?" "+cls:""}" style="--gc:${col}"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="bg" cx="70" cy="70" r="${r}" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 70 70)"/><circle class="val" cx="70" cy="70" r="${r}" stroke-dasharray="${f.toFixed(1)} ${C.toFixed(1)}" transform="rotate(135 70 70)"/></svg><div class="v"><b>${v==null?"—":v}</b><span>${label}</span></div></div>`}
 const META=()=>typeof MIR_META==="object"?MIR_META:{logo:5,titular:25,cta:10};
 const pts=(L,l)=>typeof mirPts==="function"?mirPts(L,l):null;
 const stOf=s=>s==null?"none":s>=80?"ok":s>=55?"mid":"low";
@@ -235,19 +244,19 @@ function paintHeat(cv){if(cv.dataset.done===cv.dataset.heat)return;let H;try{H=J
   x.globalCompositeOperation="source-over";x.putImageData(d,0,0);cv.width=w*4;cv.height=h*4;const z=cv.getContext("2d");z.imageSmoothingEnabled=true;z.filter="blur(6px)";z.drawImage(o,0,0,w*4,h*4);cv.dataset.done=cv.dataset.heat}
 function paintAll(){document.querySelectorAll("canvas.so-heat").forEach(paintHeat)}
 let paintQ=0;new MutationObserver(()=>{if(paintQ)return;paintQ=requestAnimationFrame(()=>{paintQ=0;if(document.querySelector("canvas.so-heat"))paintAll()})}).observe(document.documentElement,{childList:true,subtree:true});
-function bullet(name,v,meta,b){const mx=Math.max(meta*2.2,v,b||0);const st=v>=meta?"ok":v>=meta/2?"mid":"low";
-  return `<div class="so-bul"><div class="so-bulh"><b>${E(name)}</b><span><em class="t-${st}">${v}</em> de cada 100 miradas${b!=null&&b!==v?` · con ajuste ${b}`:""}</span></div><div class="so-bulb"><i style="width:${Math.min(100,v/mx*100)}%" class="t-${st}"></i>${b!=null&&b>v?`<i class="aj" style="left:${v/mx*100}%;width:${(b-v)/mx*100}%"></i>`:""}<u style="left:${meta/mx*100}%" title="Lo ideal: ${meta} o más"></u></div></div>`}
+function bullet(name,v,meta,b,es){const mx=Math.max(meta*2.2,v,b||0);/* el estado que manda el servidor (cuenta también si la mirada llega a tiempo) gana sobre el cálculo solo con el porcentaje */const st=es==="bien"?"ok":es==="regular"?"mid":es==="mal"?"low":v>=meta?"ok":v>=meta/2?"mid":"low";
+  return `<div class="so-bul"><div class="so-bulh"><b>${E(name)}</b><span><em class="t-${st}">${v}</em> de cada 100 miradas${es==="bien"&&v<meta?" · la mirada llega a tiempo":""}${b!=null&&b!==v?` · con ajuste ${b}`:""}</span></div><div class="so-bulb"><i style="width:${Math.min(100,v/mx*100)}%" class="t-${st}"></i>${b!=null&&b>v?`<i class="aj" style="left:${v/mx*100}%;width:${(b-v)/mx*100}%"></i>`:""}<u style="left:${meta/mx*100}%" title="Lo ideal: ${meta} o más"></u></div></div>`}
 function mirDetail(it,c){const M=S.soMirV||"calor";const hasB=!!(it.a&&it.a.b);const lado=hasB&&S.soMirL==="b"?"b":"a";
-  if(!it.a)return `<aside class="so-mdet"><span class="so-eb">${E(it.net)} · ${E(fd(it.p.date))}</span><h3>${E(it.p.title||"Sin título")}</h3><div class="so-mfig">${piece(it.p,c,0,1.25)}</div><p class="so-note">Esta pieza todavía no está medida. La medición tarda unos segundos y no cambia nada del diseño.</p><div class="so-lba"><button class="btn ink" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir ahora</button></div></aside>`;
+  if(!it.a)return `<aside class="so-mdet so-dk" style="--nc:${netHi(it.net)}"><span class="so-eb">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))}</span><h3>${E(it.p.title||"Sin título")}</h3><div class="so-mfig">${piece(it.p,c,0,1.25)}</div><p class="so-note">Esta pieza todavía no está medida. La medición tarda unos segundos y no cambia nada del diseño.</p><div class="so-lba"><button class="btn ink" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir ahora</button></div></aside>`;
   const L=it.L,sc=lado==="b"?it.pb:it.pa,st=stOf(sc);const meta=META();
   const ov=M==="calor"?heatCanvas(it,lado):M==="orden"?orderSvg(it,lado):"";
-  return `<aside class="so-mdet"><span class="so-eb">${E(it.net)} · ${E(fd(it.p.date))} · medida el ${E(fts(it.a.at||Date.now()))}</span><h3>${E(it.p.title||"Sin título")}</h3>
-   <div class="so-score"><b>${sc==null?"—":sc}</b><span>de 100 · ${E(stTxt[st])}</span>${hasB?`<div class="so-seg sm" role="group" aria-label="Versión"><button data-act="soMirL" data-v="a" aria-pressed="${lado==="a"}">Original · ${it.pa}</button><button data-act="soMirL" data-v="b" aria-pressed="${lado==="b"}">Ajustada · ${it.pb}</button></div>`:""}</div>
+  return `<aside class="so-mdet so-dk" style="--nc:${netHi(it.net)}"><span class="so-eb">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))} · medida el ${E(fts(it.a.at||Date.now()))}</span><h3>${E(it.p.title||"Sin título")}</h3>
+   <div class="so-score">${gauge(sc,stCol(st),"de 100","sm")}<span class="so-stt" style="--tc:${stCol(st)}"><i></i>${E(stTxt[st])}</span>${hasB?`<div class="so-seg sm" role="group" aria-label="Versión"><button data-act="soMirL" data-v="a" aria-pressed="${lado==="a"}">Original · ${it.pa}</button><button data-act="soMirL" data-v="b" aria-pressed="${lado==="b"}">Ajustada · ${it.pb}</button></div>`:""}</div>
    <div class="so-seg" role="group" aria-label="Cómo ver la pieza">${[["calor","Mapa de calor"],["orden","Orden de lectura"],["diseno","Diseño"]].map(([k,l])=>`<button data-act="soMirV" data-v="${k}" aria-pressed="${M===k}">${l}</button>`).join("")}</div>
    <div class="so-mfig">${piece(it.p,c,0,1.25)}${ov}</div>
    <p class="so-cap">${M==="calor"?"Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí.":M==="orden"?"El recorrido de la mirada en los primeros 3 segundos.":"La pieza tal como está en la parrilla."}</p>
    <h4>En qué orden la leen</h4><ol class="so-steps">${(L.orden||[]).map(o=>`<li><b>${E(o.nombre)}</b><span>${E(o.cuando||"")}</span></li>`).join("")}</ol>
-   <h4>Qué tanto se ve cada cosa</h4>${(L.semaforo||[]).map(s=>bullet(s.nombre,s.antes,meta[s.rol]||10,s.despues)).join("")}
+   <h4>Qué tanto se ve cada cosa</h4>${(L.semaforo||[]).map(s=>bullet(s.nombre,s.antes,meta[s.rol]||10,s.despues,s.estado)).join("")}
    <p class="so-cap">La línea vertical marca lo ideal.${hasB?" La parte verde clara es lo que gana con el ajuste.":""}</p>
    <h4>Qué mejorar</h4>${(L.consejos||[]).length?`<ul class="so-todo">${L.consejos.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="so-note">Nada urgente: el logo, el titular y el botón se ven bien.</p>`}
    <div class="so-lba"><button class="btn sm" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir de nuevo</button>${!window.BL_DEMO?`<button class="btn ghost sm" data-act="miradaVer" data-id="${E(it.p.id)}">Abrir medición completa</button>`:""}</div></aside>`}
@@ -257,7 +266,7 @@ viewMirada=function(c){const all=mirList(c);const F=S.soMirF||"all",N=S.soMirN||
   if(!S.soMir||!all.some(it=>it.p.id===S.soMir))S.soMir=(its.find(it=>it.a&&stOf(it.pa)!=="ok")||its[0]||{p:{}}).p.id;
   const sel=all.find(it=>it.p.id===S.soMir);
   const meta=META();const roles=["logo","titular","cta"].map(rol=>{const v=med.map(it=>(it.L.semaforo||[]).find(s=>s.rol===rol)).filter(Boolean);
-    return {rol,nombre:(v[0]||{}).nombre||rol,a:Math.round(avg(v.map(s=>s.antes))),b:Math.round(avg(v.map(s=>s.despues!=null?s.despues:s.antes))),mal:v.filter(s=>s.antes<meta[rol]).length,n:v.length}});
+    return {rol,nombre:(v[0]||{}).nombre||rol,a:Math.round(avg(v.map(s=>s.antes))),b:Math.round(avg(v.map(s=>s.despues!=null?s.despues:s.antes))),mal:v.filter(s=>(s.estado?s.estado!=="bien":s.antes<meta[rol])).length,n:v.length}});
   const worst=[...roles].sort((x,y)=>y.mal-x.mal)[0];const sa=Math.round(avg(med.map(it=>it.cur).filter(v=>v!=null))),sb=Math.round(avg(med.map(it=>it.best).filter(v=>v!=null)));
   const low=med.filter(it=>stOf(it.cur)!=="ok").length,sin=all.length-med.length;
   const lead=!med.length?"Todavía no hay piezas medidas este mes. Mide una para ver dónde mira la gente.":
@@ -265,14 +274,18 @@ viewMirada=function(c){const all=mirList(c);const F=S.soMirF||"all",N=S.soMirN||
   const nets=[...new Set(all.map(it=>it.net))];
   const card=it=>{const cur=it.uso?it.pb:it.pa;const st=stOf(cur);const on=it.p.id===S.soMir;const V=S.soMirT==="calor";
     return `<button type="button" class="so-mc${on?" on":""}${it.a?"":" off"}" data-act="soMir" data-id="${E(it.p.id)}" aria-pressed="${on}"><div class="so-mth">${piece(it.p,c,0,1.25)}${V&&it.a?heatCanvas(it,"a"):""}</div>
-      <span class="so-mt">${E(it.p.title||"Sin título")}</span><span class="so-mm">${E(it.net)} · ${E(fd(it.p.date))}</span>
+      <span class="so-mt">${E(it.p.title||"Sin título")}</span><span class="so-mm">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))}</span>
       <span class="so-ms">${it.a?`<b>${cur}</b><em class="t-${st}"><i></i>${E(stTxt[st])}</em>`:`<em class="t-none"><i></i>Sin medir</em>`}</span></button>`};
   const segB=(act,cur,k,l)=>`<button data-act="${act}" data-v="${E(k)}" aria-pressed="${cur===k}">${E(l)}</button>`;
   sched();
-  return `<section class="greet so-greet"><div class="hello"><h1>Eye tracking predictivo</h1><p class="sub">Dónde mira la gente en los primeros 3 segundos de cada pieza de ${E(c.name)}, antes de publicarla o pautarla.</p></div>
-    <div class="so-kpis"><div><span>Puntaje promedio</span><b>${med.length?sa:"—"}<small>/100</small></b></div><div><span>Piezas medidas</span><b>${med.length}<small> de ${all.length}</small></b></div><div><span>Por mejorar</span><b>${low}</b></div></div></section>
-   <section class="so-leadbox"><p>${E(lead)}</p><div class="so-roles">${roles.filter(r=>r.n).map(r=>bullet(r.nombre,r.a,meta[r.rol],r.b)).join("")}<p class="so-cap">Promedio de las piezas medidas. La línea vertical marca lo ideal; la parte verde clara, lo que se gana con los ajustes.</p></div></section>
-   <div class="so-tools"><div class="so-seg" role="group" aria-label="Red">${segB("soMirN",N,"all","Todas las redes")}${nets.map(n=>segB("soMirN",N,n,n)).join("")}</div>
+  const sst=med.length?stOf(sa):"none";
+  return `<section class="greet so-greet"><div class="hello"><h1>Eye tracking predictivo</h1><p class="sub">Dónde mira la gente en los primeros 3 segundos de cada pieza de ${E(c.name)}, antes de publicarla o pautarla.</p></div></section>
+   <section class="so-dk mx-hero" style="--nc:${stCol(sst)}">
+    <div class="mx-orb">${gauge(med.length?sa:null,stCol(sst),"puntaje promedio")}<span class="so-stt" style="--tc:${stCol(sst)}"><i></i>${E(med.length?stTxt[sst]:"Sin medir")}</span></div>
+    <div class="mx-mid"><span class="so-eb">Los primeros 3 segundos de ${E(c.name)}</span><p class="mx-lead">${E(lead)}</p>
+     <div class="mx-mini"><div><b>${med.length}<small> de ${all.length}</small></b><span>piezas medidas</span></div><div><b>${low}</b><span>por mejorar</span></div>${med.length&&sb>sa?`<div><b class="up">${sb}</b><span>puntaje con los ajustes</span></div>`:""}</div></div>
+    <div class="so-roles"><h4>Qué tanto se ve cada cosa</h4>${roles.filter(r=>r.n).map(r=>bullet(r.nombre,r.a,meta[r.rol],r.b)).join("")}<p class="so-cap">Promedio de las piezas medidas. La línea blanca marca lo ideal; la parte verde clara, lo que se gana con los ajustes.</p></div></section>
+   <div class="so-tools"><div class="so-seg so-netseg" role="group" aria-label="Red">${segB("soMirN",N,"all","Todas las redes")}${nets.map(n=>`<button data-act="soMirN" data-v="${E(n)}" aria-pressed="${N===n}">${chip(n,"xs")}${E(n)}</button>`).join("")}</div>
     <div class="so-seg" role="group" aria-label="Estado">${segB("soMirF",F,"all","Todas")}${segB("soMirF",F,"low","Por mejorar")}${segB("soMirF",F,"ok","Se ven bien")}${sin?segB("soMirF",F,"none",`Sin medir · ${sin}`):""}</div>
     <div class="so-seg r" role="group" aria-label="Miniaturas">${segB("soMirT",S.soMirT||"diseno","diseno","Diseño")}${segB("soMirT",S.soMirT||"diseno","calor","Mapa de calor")}</div></div>
    <section class="so-mwrap"><div class="so-mgrid">${its.map(card).join("")||`<p class="so-empty">No hay piezas con este filtro.</p>`}</div>${sel?mirDetail(sel,c):""}</section>
@@ -280,13 +293,13 @@ viewMirada=function(c){const all=mirList(c);const F=S.soMirF||"all",N=S.soMirN||
 /* en la versión de prueba la medición se simula aquí (no hay servidor); fuera de la prueba usa la medición real */
 function demoMeasure(id){const p=(S.posts||[]).find(x=>x.id===id);if(!p)return null;let a=hashN(id+":"+Date.now());const r=()=>{a=(Math.imul(a,1664525)+1013904223)>>>0;return a/4294967296};
   const L=Math.round(3+r()*7),T=Math.round(16+r()*22),C=Math.round(5+r()*9),meta=META();const need=L<meta.logo||T<meta.titular||C<meta.cta;
-  const est=(rol,n)=>n>=meta[rol]?"bien":n>=meta[rol]/2?"regular":"mal";
+  /* igual que el servidor: «bien» si se mira lo suficiente o si la mirada llega a tiempo */const vis=(rol,n)=>n>=meta[rol]*.75;const est=(rol,n)=>n>=meta[rol]||vis(rol,n)?"bien":n>=meta[rol]/2?"regular":"mal";
   const sem=[["logo","El logo",L],["titular","El titular",T],["cta","El botón",C]].map(([rol,nm,v])=>({rol,nombre:nm,estado:est(rol,v),antes:v,despues:need?Math.min(rol==="titular"?44:16,v+4+Math.round(r()*6)):null,frase:""}));
   const box={titular:[90,160,900,280],imagen:[90,480,900,560],cta:[680,1150,320,96],logo:[90,1160,210,80]};
-  const fx=[];["titular","imagen","cta","logo"].forEach((rol,i)=>{const b=box[rol];for(let j=0;j<4-Math.min(i,2);j++)fx.push([Math.round(b[0]+b[2]*(.2+.6*r())),Math.round(b[1]+b[3]*(.3+.4*r()))])});
+  const fx=[];["titular","imagen","cta","logo"].filter(rol=>rol==="imagen"||vis(rol,{titular:T,cta:C,logo:L}[rol])).forEach((rol,i)=>{const b=box[rol];for(let j=0;j<4-Math.min(i,2);j++)fx.push([Math.round(b[0]+b[2]*(.2+.6*r())),Math.round(b[1]+b[3]*(.3+.4*r()))])});
   const weak=sem.filter(s=>s.estado!=="bien");
   const lect={titular:weak.length?weak.map((s,i)=>i?s.nombre.toLowerCase():s.nombre).join(" y ")+(weak.length===1?" se ve poco":" se ven poco"):"Lo importante se ve",semaforo:sem,
-    orden:[["titular","Titular","en el primer segundo"],["imagen","Imagen","al segundo 1"],["cta","Botón","al segundo 2"],["logo","Logo","al segundo 3"]].map(([rol,nm,w],i)=>({rol,n:i+1,nombre:nm,cuando:w})),
+    orden:[["titular","Titular"],["imagen","Imagen"],["cta","Botón"],["logo","Logo"]].filter(([rol])=>rol==="imagen"||vis(rol,{titular:T,cta:C,logo:L}[rol])).map(([rol,nm],i)=>({rol,n:i+1,nombre:nm,cuando:["en el primer segundo","al segundo 1","al segundo 2","al segundo 3"][i]})),
     reparto:[{rol:"titular",nombre:"Titular",antes:T},{rol:"imagen",nombre:"Imagen",antes:26},{rol:"cta",nombre:"Botón",antes:C},{rol:"logo",nombre:"Logo",antes:L},{rol:"_resto",nombre:"El resto",antes:Math.max(8,74-T-C-L)}],
     consejos:weak.map(s=>s.rol==="logo"?"Subir el logo al cuadro central y darle más tamaño.":s.rol==="cta"?"Usar el color de acento en el botón y separarlo de la foto.":"Hacer el titular más grande y con más contraste que la imagen."),
     problemas:weak.map(s=>({texto:s.nombre+" se ve poco.",gravedad:s.estado==="mal"?"alta":"media"})),formato:"1080×1350",segundos:3};
@@ -336,12 +349,12 @@ function trendChart(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==
   const P=vals.map((v,i)=>[X(i),Y(v)]);const path=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
   const ticks=[0,.5,1].map(t=>mx/1.15*t);const tk=v=>mx>=1.15e4?(v/1000).toFixed(1).replace(/\.0$/,"")+" mil":nf(v);const lab=i=>{const d=new Date(now-(W-1-i)*7*DAY);return `${d.getDate()} ${MES[d.getMonth()]}`};
   return `<svg class="so-line" viewBox="0 0 ${w} ${h}" role="img" aria-label="Personas alcanzadas por semana, últimas 12 semanas">${ticks.map(t=>`<line x1="${pl}" x2="${w-pr}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/><text x="${pl-8}" y="${Y(t)+4}" text-anchor="end">${tk(t)}</text>`).join("")}
-    <path d="${path}L${P[W-1][0]},${h-pb}L${P[0][0]},${h-pb}Z" class="ar" style="--nc:${NETS[net].col}"/><path d="${path}" class="ln" style="--nc:${NETS[net].col}"/>
-    ${P.map((p,i)=>`<g class="pt"><title>Semana del ${lab(i)}: ${nf(vals[i])} personas alcanzadas · ${wk[i].n} ${plural(wk[i].n,"pieza")}${wk[i].e.length?" · "+pc(avg(wk[i].e))+" de interacción":""}</title><rect x="${p[0]-14}" y="${pt}" width="28" height="${h-pt-pb}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${i===W-1?4.5:3}" style="--nc:${NETS[net].col}"/></g>`).join("")}
+    <path d="${path}L${P[W-1][0]},${h-pb}L${P[0][0]},${h-pb}Z" class="ar" style="--nc:${netHi(net)}"/><path d="${path}" class="ln" style="--nc:${netHi(net)}"/>
+    ${P.map((p,i)=>`<g class="pt"><title>Semana del ${lab(i)}: ${nf(vals[i])} personas alcanzadas · ${wk[i].n} ${plural(wk[i].n,"pieza")}${wk[i].e.length?" · "+pc(avg(wk[i].e))+" de interacción":""}</title><rect x="${p[0]-14}" y="${pt}" width="28" height="${h-pt-pb}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${i===W-1?4.5:3}" style="--nc:${netHi(net)}"/></g>`).join("")}
     ${[0,4,8,11].map(i=>`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${lab(i)}</text>`).join("")}</svg>
   <div class="so-fig3 t"><div><b>${nk(Math.max(...vals))}</b><span>mejor semana (${lab(vals.indexOf(Math.max(...vals)))})</span></div><div><b>${nk(avg(vals))}</b><span>promedio semanal</span></div><div><b>${(wk.reduce((a,w)=>a+w.n,0)/W).toFixed(1)}</b><span>piezas por semana</span></div></div>`}
 function spark(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==="post"&&x.m);const now=Date.now();const W=12,v=Array(W).fill(0);O.forEach(x=>{const a=Math.floor((now-pd(x.date))/DAY/7);if(a>=0&&a<W)v[W-1-a]+=+x.m.reach||0});
-  const mx=Math.max(...v,1);return `<svg viewBox="0 0 120 30" preserveAspectRatio="none" class="so-spk" aria-hidden="true"><path d="${v.map((y,i)=>(i?"L":"M")+(i*120/(W-1)).toFixed(1)+","+(28-y/mx*24).toFixed(1)).join("")}" style="--nc:${NETS[net].col}"/></svg>`}
+  const mx=Math.max(...v,1);return `<svg viewBox="0 0 120 30" preserveAspectRatio="none" class="so-spk" aria-hidden="true"><path d="${v.map((y,i)=>(i?"L":"M")+(i*120/(W-1)).toFixed(1)+","+(28-y/mx*24).toFixed(1)).join("")}" style="--nc:${netHi(net)}"/></svg>`}
 function thumbOf(x,c){const p=x.postId&&(S.posts||[]).find(q=>q.id===x.postId);if(p&&design(p,c))return piece(p,c,0,1.25,"so-th");
   const g=/video|reel/i.test(x.type||"")?I.reel:/carrusel|documento/i.test(x.type||"")?I.grid:/enlace/i.test(x.type||"")?I.link:I.tag;return `<div class="so-box so-th so-txtth" style="aspect-ratio:4/5" title="${E(x.type||"")}">${g}</div>`}
 function recs(A,net){const out=[];const ok=g=>g&&g.n>=2;const f=A.fmt.filter(ok),t=A.tema.filter(ok),cp=A.copy.filter(ok);
@@ -357,8 +370,8 @@ function recs(A,net){const out=[];const ok=g=>g&&g.n>=2;const f=A.fmt.filter(ok)
 viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].filter(n=>(S.organic||[]).some(x=>x.net===n&&x.kind==="post"));
   if(!nets.length)return `<section class="greet so-greet"><div class="hello"><h1>Resultados en redes</h1><p class="sub">Aún no hay redes conectadas para ${E(c.name)}. Cuando se conecten, aquí verás qué contenido funciona en cada una.</p></div></section>`;
   const net=nets.includes(S.soNet)?S.soNet:nets[0];const A=analyze(net,per);
-  const card=n=>{const B=analyze(n,per);const s=orgSum(n);const d=B.erP!=null?(B.er-B.erP)*100:null;return `<button type="button" role="tab" aria-selected="${n===net}" class="so-nc" data-act="soNetO" data-v="${n}">
-     <span class="nm"><i style="background:${NETS[n].col}"></i>${NETS[n].name}<em>${nk(s.followers)} seguidores</em></span>
+  const card=n=>{const B=analyze(n,per);const s=orgSum(n);const d=B.erP!=null?(B.er-B.erP)*100:null;return `<button type="button" role="tab" aria-selected="${n===net}" class="so-nc" data-act="soNetO" data-v="${n}" style="--nc:${netHi(n)}">
+     <span class="nm">${chip(n,"sm")}${NETS[n].name}<em>${nk(s.followers)} seguidores</em></span>
      <span class="er">${pc(B.er)}<em>interacción</em></span>${d==null?"":`<span class="dl ${d>=0?"up":"dn"}">${d>=0?I.up:I.down}${Math.abs(d).toFixed(1)} pts</span>`}${spark(n)}</button>`};
   const okG=G=>G.filter(g=>g.n>=2);const bf=okG(A.fmt)[0],bt=okG(A.tema)[0],wt=okG(A.tema).slice(-1)[0];
   const lead=bf&&bt?`En ${NETS[net].name} funcionan mejor las piezas de formato «${bf.k.toLowerCase()}» y el tema ${bt.k.toLowerCase()}: ${(bt.er/A.er).toFixed(1)} veces la interacción promedio. Lo que menos le gusta a la gente: ${wt?wt.k.toLowerCase():"—"} (${wt?pc(wt.er):"—"}).`:`Todavía hay pocas publicaciones en ${NETS[net].name} para sacar conclusiones.`;
@@ -370,8 +383,9 @@ viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].f
   sched();
   return `<section class="greet so-greet"><div class="hello"><h1>Resultados en redes</h1><p class="sub">Qué funciona y qué no en el contenido sin pauta de ${E(c.name)}, red por red: formatos, temas, textos, días y horas.</p></div>
      <div class="so-seg" role="group" aria-label="Periodo"><button data-act="soPer" data-v="30" aria-pressed="${per===30}">Últimos 30 días</button><button data-act="soPer" data-v="90" aria-pressed="${per===90}">Últimos 90 días</button></div></section>
+   <div class="so-org" style="--nc:${netHi(net)}">
    <div class="so-ncs" role="tablist" aria-label="Red social">${nets.map(card).join("")}</div>
-   <section class="so-leadbox org"><p>${E(lead)}</p><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR)}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null)}${fig("Tasa de interacción",pc(A.er),dE,"pts")}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días")}</div></section>
+   <section class="so-leadbox org so-dk"><div class="so-orgl"><div class="so-orb" aria-hidden="true"><span class="rg"></span>${chip(net,"xl")}</div><div><span class="so-eb">${E(NETS[net].name)} · últimos ${A.days} días</span><p>${E(lead)}</p></div></div><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR)}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null)}${fig("Tasa de interacción",pc(A.er),dE,"pts")}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días")}</div></section>
    <h2 class="so-h2">Qué le gusta más a la gente</h2>
    <section class="so-g2"><article class="so-card"><h3>Por formato</h3><p class="so-cap">Tasa de interacción promedio. La línea punteada es el promedio de la red (${pc(A.er)}).</p>${hbars(A.fmt,A,"Por formato")}</article>
     <article class="so-card"><h3>Por tema</h3><p class="so-cap">El mismo cálculo, agrupado por el tema de cada pieza.</p>${hbars(A.tema,A,"Por tema")}</article>
@@ -381,7 +395,7 @@ viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].f
     <article class="so-card"><h3>Qué hacer en ${MESL[nm.getMonth()]}</h3><ol class="so-recs">${R.map(r=>`<li><b>${E(r[0])}</b><span>${E(r[1])}</span></li>`).join("")}</ol></article></section>
    <section class="so-g2"><article class="so-card"><h3>Las que mejor funcionaron</h3><ul class="so-prl">${A.best.map(x=>row(x,true)).join("")}</ul></article>
     <article class="so-card"><h3>Las que menos funcionaron</h3><ul class="so-prl">${A.worst.map(x=>row(x,false)).join("")}</ul></article></section>
-   <p class="so-foot">${A.n} publicaciones de ${E(NETS[net].name)} en los últimos ${A.days} días. Tasa de interacción = (me gusta + comentarios + guardados + compartidos) ÷ personas alcanzadas.${window.BL_DEMO?" Datos de ejemplo.":" Se actualiza sola dos veces al día."}</p>`};
+   </div><p class="so-foot">${A.n} publicaciones de ${E(NETS[net].name)} en los últimos ${A.days} días. Tasa de interacción = (me gusta + comentarios + guardados + compartidos) ÷ personas alcanzadas.${window.BL_DEMO?" Datos de ejemplo.":" Se actualiza sola dos veces al día."}</p>`};
 
 /* =====================================================================
    4. PERFILES DE LINKEDIN (conexión de cada persona)
@@ -771,6 +785,96 @@ const css=`
 .ph-seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--inner,#f2f2f2);margin:0 6px 10px 0}
 .ph-seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font:600 12.5px inherit;color:var(--muted);cursor:pointer}.ph-seg button[aria-pressed=true]{background:var(--panel,#fff);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 @media (max-width:980px){.so-feedwrap.cel{grid-template-columns:1fr}}
+/* ===== estilo «Métricas por red» para Eye tracking y Resultados en redes (centro de control oscuro, logos de cada red) ===== */
+.so-dk{--panel:#0c0f15;--line:rgba(255,255,255,.09);--fg:#eef0f4;--muted:#9aa1ad;--inner:rgba(255,255,255,.07);--faint:rgba(255,255,255,.3);--ink:#fff;--on-ink:#0c0f15;--nc:#ff7a1a;color:var(--fg);background:radial-gradient(60% 80% at 0% 0%,color-mix(in srgb,var(--nc) 22%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%,#07090d!important;border:1px solid color-mix(in srgb,var(--nc) 26%,rgba(255,255,255,.08))!important;border-radius:26px!important;box-shadow:0 22px 56px rgba(0,0,0,.22)}
+.so-dk .so-cap,.so-dk .so-mm,.so-dk .so-eb{color:var(--muted)}
+.so-dk h3,.so-dk h4{color:#fff}
+.so-chip{position:relative;flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;overflow:hidden;isolation:isolate;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.so-chip>i{position:absolute;inset:0;z-index:-1;background:var(--g);background-size:140% 140%}
+.so-chip svg{width:56%;height:56%}
+.so-chip.xs{width:20px;height:20px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.so-chip.sm{width:28px;height:28px}
+.so-chip.xl{width:84px;height:84px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 46px color-mix(in srgb,var(--c) 60%,transparent)}
+.so-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.so-eb .so-chip,.so-mm .so-chip{vertical-align:-5px;margin-right:6px}
+.so-gg{position:relative;width:170px;aspect-ratio:1}
+.so-gg svg{width:100%;height:100%;display:block;overflow:visible}
+.so-gg .bg{fill:none;stroke:rgba(255,255,255,.09);stroke-width:12;stroke-linecap:round}
+.so-gg .val{fill:none;stroke:var(--gc);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--gc));animation:sogg 1100ms 120ms cubic-bezier(.23,1,.32,1) both}
+@keyframes sogg{from{stroke-dasharray:0 400}}
+.so-gg .v{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:2px;text-align:center}
+.so-gg .v b{font:700 46px/1 var(--display);letter-spacing:-.03em;color:#fff;text-shadow:0 0 24px color-mix(in srgb,var(--gc) 55%,transparent);font-variant-numeric:tabular-nums}
+.so-gg .v span{font-size:12px;color:var(--muted)}
+.so-gg.sm{width:104px}.so-gg.sm .v b{font-size:30px}.so-gg.sm .v span{font-size:11px}
+.so-stt{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--tc) 14%,transparent);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent);color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap}
+.so-stt i{width:7px;height:7px;border-radius:50%;background:var(--tc);box-shadow:0 0 8px var(--tc)}
+/* eye tracking: tablero */
+.mx-hero{display:grid;grid-template-columns:200px minmax(0,1.05fr) minmax(280px,1fr);gap:28px;align-items:center;padding:24px 28px}
+.mx-orb{display:grid;justify-items:center;gap:10px}
+.mx-mid{display:grid;gap:14px;min-width:0}
+.mx-lead{margin:0;font:500 21px/1.42 var(--display);letter-spacing:-.015em;color:#fff}
+.mx-mini{display:flex;gap:10px;flex-wrap:wrap}
+.mx-mini div{display:grid;gap:4px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);min-width:110px}
+.mx-mini b{font:700 24px/1 var(--display);color:#fff;letter-spacing:-.02em}.mx-mini b.up{color:#3ddc84}.mx-mini small{font-size:13px;color:var(--muted);font-weight:500}
+.mx-mini span{font-size:12px;color:var(--muted)}
+.mx-hero .so-roles{padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.mx-hero .so-roles h4{margin:0;font:600 14px var(--display)}
+.so-dk .so-bulh b{color:#fff}
+.so-dk .so-bulb{height:10px;border-radius:6px;background:rgba(255,255,255,.07)}
+.so-dk .so-bulb i:not(.aj){border-radius:6px;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 60%,transparent)}
+.so-dk .so-bulb u{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.6)}
+.so-dk{--ok:#3ddc84;--warn:#ffb547;--bad:#ff6b6b}
+.so-netseg button{display:inline-flex;align-items:center;gap:7px}
+.so-mdet.so-dk{padding:22px}
+.so-mdet.so-dk .so-score{align-items:center;gap:14px}
+.so-mdet.so-dk .so-score .so-seg{margin-left:0}
+.so-dk .so-seg{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.so-dk .so-seg button[aria-pressed="true"]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nc) 45%,rgba(255,255,255,.1))}
+.so-dk .so-steps li::before{background:var(--nc);color:#0c0f15;box-shadow:0 0 10px color-mix(in srgb,var(--nc) 60%,transparent)}
+.so-dk .so-mfig{border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.so-dk .btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)}
+.so-mc.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 26px color-mix(in srgb,var(--accent) 22%,transparent)}
+@media (max-width:1180px){.mx-hero{grid-template-columns:180px minmax(0,1fr)}.mx-hero .so-roles{grid-column:1/-1}}
+@media (max-width:640px){.mx-hero{grid-template-columns:minmax(0,1fr);padding:20px}.mx-orb{justify-self:center}}
+/* resultados en redes: tarjetas de cada red y tablero */
+.so-org{display:flex;flex-direction:column;gap:20px}
+.so-org .so-nc{background:#07090d;color:#eef0f4;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px 16px 12px;box-shadow:0 12px 30px rgba(0,0,0,.14);transition:border-color .2s,box-shadow .2s,transform .2s cubic-bezier(.23,1,.32,1)}
+.so-org .so-nc:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--nc) 45%,transparent)}
+.so-org .so-nc[aria-selected="true"]{border-color:var(--nc);box-shadow:0 0 0 1px var(--nc),0 14px 36px color-mix(in srgb,var(--nc) 30%,transparent);background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--nc) 22%,#07090d),#07090d 65%)}
+.so-org .so-nc .nm{gap:10px;color:#fff}
+.so-org .so-nc .nm em,.so-org .so-nc .er em{color:#9aa1ad}
+.so-org .so-nc .er{color:#fff}
+.so-org .so-nc .dl.up{color:#3ddc84}.so-org .so-nc .dl.dn{color:#ff6b6b}
+.so-org .so-spk path{stroke:var(--nc);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--nc) 60%,transparent))}
+.so-leadbox.so-dk{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;gap:28px;padding:26px 28px}
+.so-leadbox.so-dk>.so-orgl p,.so-leadbox.so-dk>p{margin:6px 0 0;font:500 21px/1.42 var(--display);letter-spacing:-.015em;color:#fff}
+.so-orgl{display:flex;align-items:center;gap:22px;min-width:0}
+.so-orb{position:relative;flex:none;width:124px;height:124px;display:grid;place-items:center}
+.so-orb .rg{position:absolute;inset:0;border-radius:50%;border:1px dashed color-mix(in srgb,var(--nc) 55%,transparent);animation:soorb 24s linear infinite}
+.so-orb .rg::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--nc);box-shadow:0 0 12px var(--nc)}
+@keyframes soorb{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.so-orb .rg,.so-gg .val{animation:none}}
+.so-leadbox.so-dk .so-figs{border-left:0;gap:10px}
+.so-leadbox.so-dk .so-figs>div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.so-leadbox.so-dk .so-figs>div+div{border-left:1px solid rgba(255,255,255,.08)}
+.so-leadbox.so-dk .so-figs b{color:#fff}
+.so-leadbox.so-dk .so-figs em.up{color:#3ddc84}.so-leadbox.so-dk .so-figs em.dn{color:#ff6b6b}
+.so-org .so-card{--panel:#0c0f15;--line:rgba(255,255,255,.08);--fg:#eef0f4;--muted:#9aa1ad;--inner:rgba(255,255,255,.07);--faint:rgba(255,255,255,.28);--bad:#ff6b6b;color:var(--fg);background:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/26px 100%,#07090d;border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:0 14px 36px rgba(0,0,0,.14)}
+.so-org .so-card h3{color:#fff}
+.so-org .so-cap,.so-org .so-card .so-mm{color:var(--muted)}
+.so-org .so-hbr .b{height:10px;border-radius:6px}
+.so-org .so-hbr .b i{background:rgba(255,255,255,.26);border-radius:6px}
+.so-org .so-hbr.top .b i{background:var(--nc);box-shadow:0 0 12px color-mix(in srgb,var(--nc) 60%,transparent)}
+.so-org .so-hbr .b u{border-left-color:rgba(255,255,255,.6)}
+.so-org .so-hg .c{background:color-mix(in srgb,var(--nc) var(--t),rgba(255,255,255,.04));color:#fff}
+.so-org .so-hg .c.dk{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.so-org .so-hg .c.best{box-shadow:0 0 0 2px #fff,0 0 16px var(--nc)}
+.so-org .so-recs li::before{color:var(--nc)}
+.so-org .so-prv b{color:#fff}.so-org .so-prv b.lo{color:#ff6b6b}
+.so-org .so-line circle{stroke:#07090d}
+.so-org .so-line .ln{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--nc) 60%,transparent))}
+.so-org .so-line .ar{opacity:.16}
+@media (max-width:980px){.so-leadbox.so-dk{grid-template-columns:minmax(0,1fr)!important}.so-orb{width:96px;height:96px}.so-chip.xl{width:64px;height:64px}}
 `;
 if(!document.getElementById("so-css")){const st=document.createElement("style");st.id="so-css";st.textContent=css;document.head.appendChild(st)}
 /* estrategia por producto: selector de línea o producto (ver plan.js) */

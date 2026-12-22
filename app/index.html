@@ -4956,7 +4956,7 @@ function viewEscInf(c){const L=escInformes();
 
 /* --- Eye tracking predictivo --- */
 const MIR_META={logo:5,titular:25,cta:10};
-function mirPts(L,lado){const v=((L&&L.semaforo)||[]).map(s=>{const n=lado==="b"?s.despues:s.antes,m=MIR_META[s.rol];return n==null||!m?null:Math.min(1,n/m)}).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100):null}
+function mirPts(L,lado){const v=((L&&L.semaforo)||[]).map(s=>{const n=lado==="b"?(s.despues??s.antes):s.antes,m=MIR_META[s.rol];if(n==null||!m)return null;/* si el servidor ya dijo que se ve bien (la mirada llega a tiempo), cuenta completo: así el puntaje no contradice al semáforo */if(s.estado==="bien"&&n>=s.antes)return 1;return Math.min(1,n/m)}).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100):null}
 function mirItems(){return (S.posts||[]).filter(p=>p.atencion&&p.atencion.lectura).map(p=>{const a=p.atencion,L=a.lectura,pa=mirPts(L,"a"),pb=a.b?mirPts(L,"b"):null;
   return {p,a,L,pa,pb,best:pb!=null&&pa!=null?Math.max(pa,pb):pa,uso:!!(p.design&&p.design.by==="atencion"&&p.design.rid===a.rid),at:a.at||0}}).sort((x,y)=>y.at-x.at)}
 const mirCol=s=>s==null?"var(--muted)":s>=80?"var(--ok)":s>=55?"var(--warn)":"var(--bad)";
@@ -4990,7 +4990,7 @@ function mirScoreChart(wk){if(wk.length<2)return `<p class="hint">La gráfica ap
    <line x1="${pl}" x2="${W}" y1="${y(80)}" y2="${y(80)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W}" y="${y(80)-6}" text-anchor="end">Todo se ve bien · 80</text>
    <path d="${dxSmooth(pts)}L${pts.at(-1)[0]},${H-pb}L${pts[0][0]},${H-pb}Z" fill="var(--bc,var(--accent))" opacity=".12"/><path d="${dxSmooth(pts)}" fill="none" stroke="var(--bc,var(--accent))" stroke-width="3" stroke-linecap="round"/>
    ${pts.map((p,i)=>`<g ${dxTip(`<b>Semana del ${esc(dxDay(wk[i][0]))}</b>Puntaje promedio ${wk[i][1]} de 100 · ${wk[i][2]} ${wk[i][2]===1?"medición":"mediciones"}`)}><circle cx="${p[0]}" cy="${p[1]}" r="12" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--bc,var(--accent))" stroke="var(--panel)" stroke-width="2"/><text x="${p[0]}" y="${H-8}" text-anchor="middle">${esc(dxDay(wk[i][0]))}</text></g>`).join("")}</svg>`}
-function mirRoles(items){const R={};for(const it of items)for(const s of it.L.semaforo||[]){const o=R[s.rol]||(R[s.rol]={rol:s.rol,nombre:s.nombre,vals:[],malos:0,ganA:[],ganB:[],its:[]});const n=s.despues??s.antes;o.vals.push(n);if(estadoMir(s.rol,s.antes)!=="bien"){o.malos++;o.its.push(it)}if(s.despues!=null){o.ganA.push(s.antes);o.ganB.push(s.despues)}}return R}
+function mirRoles(items){const R={};for(const it of items)for(const s of it.L.semaforo||[]){const o=R[s.rol]||(R[s.rol]={rol:s.rol,nombre:s.nombre,vals:[],malos:0,ganA:[],ganB:[],its:[]});const n=s.despues??s.antes;o.vals.push(n);if((s.estado||estadoMir(s.rol,s.antes))!=="bien"){o.malos++;o.its.push(it)}if(s.despues!=null){o.ganA.push(s.antes);o.ganB.push(s.despues)}}return R}
 const estadoMir=(rol,n)=>!(rol in MIR_META)?"bien":n>=MIR_META[rol]?"bien":n>=MIR_META[rol]/2?"regular":"mal";
 const dxAvg=l=>l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length):null;
 function mirGate(c,kick,icon,items){if(items.length)return null;
@@ -5034,7 +5034,7 @@ function viewMirHist(c){const its=mirItems(),g=mirGate(c,"Historial","track",its
 function viewMirRec(c){const its=mirItems(),g=mirGate(c,"Recomendaciones","bulb",its);if(g)return g;
   const R=mirRoles(its),recs=[];
   for(const o of Object.values(R)){if(!(o.rol in MIR_META)||!o.malos)continue;const cons=new Map();
-    for(const it of o.its){const sm=(it.L.semaforo||[]).filter(s=>s.rol in MIR_META&&estadoMir(s.rol,s.antes)!=="bien");const j=sm.findIndex(s=>s.rol===o.rol),t=(it.L.consejos||[])[j];if(t)cons.set(t,(cons.get(t)||0)+1)}
+    for(const it of o.its){const sm=(it.L.semaforo||[]).filter(s=>s.rol in MIR_META&&(s.estado||estadoMir(s.rol,s.antes))!=="bien");const j=sm.findIndex(s=>s.rol===o.rol),t=(it.L.consejos||[])[j];if(t)cons.set(t,(cons.get(t)||0)+1)}
     const con=[...cons.entries()].sort((a,b)=>b[1]-a[1])[0],gA=dxAvg(o.ganA),gB=dxAvg(o.ganB);
     recs.push({w:o.malos,ic:o.rol==="logo"?"brand":o.rol==="cta"?"arrow":"posts",t:`${o.nombre}: se ve poco en ${o.malos} de ${o.vals.length} ${o.vals.length===1?"pieza":"piezas"}`,p:`Recibe en promedio ${dxAvg(o.its.map(it=>(it.L.semaforo||[]).find(s=>s.rol===o.rol).antes))} de cada 100 miradas; lo ideal es ${MIR_META[o.rol]} o más.${con?" "+con[0]:""}`,imp:o.ganB.length&&gB>gA?`Con la versión ajustada subió de ${gA} a ${gB} miradas de cada 100`:"",its:o.its})}
   const tarde=its.filter(it=>(it.L.problemas||[]).some(p=>/llega primero a/.test(p.texto)));if(tarde.length)recs.push({w:tarde.length,ic:"eye",t:`La mirada llega al titular después de otra cosa en ${tarde.length} ${tarde.length===1?"pieza":"piezas"}`,p:"Lo primero que se ve es una imagen o un texto secundario. Conviene que el titular sea lo más grande o lo de más contraste.",imp:"",its:tarde});
