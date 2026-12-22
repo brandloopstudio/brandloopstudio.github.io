@@ -211,7 +211,7 @@ function cssOnce(){if(document.getElementById("cx-css"))return;const s=document.
 .cx-dsh-t{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.cx-dsh-t>div:not(.cx-hero-n){flex:1 1 360px;min-width:0}
 .cx-dsh h1{margin:4px 0 6px;font:700 clamp(24px,3vw,32px)/1.12 var(--display);letter-spacing:-.02em;color:#fff}.cx-dsh p{margin:0;color:#aab1bd;max-width:62ch;line-height:1.5}
 .cx-kick{font-size:12.5px;font-weight:600;color:color-mix(in srgb,var(--accent,#ff7a1a) 70%,#fff)}
-.cx-dsh .cx-hero-logo{background:none;box-shadow:none;border-radius:0;padding:0;width:auto;max-width:150px;height:60px}.cx-dsh .cx-hero-logo img{max-height:60px}
+.cx-dsh .cx-hero-logo{background:none;box-shadow:none;border-radius:0;padding:0;width:120px;height:56px;place-items:center start}.cx-dsh .cx-hero-logo img{width:120px;height:48px;max-width:none;max-height:none;object-fit:contain;object-position:left center}
 .cx-dsh .cx-ring-b{stroke:rgba(255,255,255,.1)}.cx-dsh .cx-ring b{color:#fff}.cx-dsh .cx-ring em,.cx-dsh .cx-chips{color:#8d94a1}.cx-dsh .cx-chips b{color:#fff}
 .cx-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
 .cx-sn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
