@@ -104,7 +104,7 @@ window.viewCal=viewCal=function(c){try{
      <div class="field"><span class="lbl" style="font-size:12px">Días de publicación</span><div class="chips">${DL.map(([n,l])=>`<button data-act="distDow" data-v="${n}" aria-pressed="${dw.includes(n)}">${l}</button>`).join("")}</div></div>
      <ul class="dist-l">${pl.slice(0,12).map(([p,ds])=>`<li><span>${E(typeof dShort==="function"?dShort(ds):ds)}</span><b>${E(p.title)}</b></li>`).join("")}${pl.length>12?`<li class="hint">y ${pl.length-12} más…</li>`:""}</ul>
      <button class="btn ink sm" data-act="distGo">Repartir ${pl.length} piezas</button></div></details>`})():"";
-  return (typeof smHead==="function"?smHead(c):"")+`<section class="pl-calh"><div><h2>Calendario de ${E(MES[m-1])}</h2><p>${E(c.name)}${net!=="all"?" · "+E(net):""} · ${pub} ${pub===1?"publicada":"publicadas"} · ${prog} ${prog===1?"programada":"programadas"}${pend?` · <b>${pend} por aprobar</b>`:""}</p></div>
+  return `<section class="pl-calh"><div><h2>Calendario de ${E(MES[m-1])}</h2><p>${E(c.name)}${net!=="all"?" · "+E(net):""} · ${pub} ${pub===1?"publicada":"publicadas"} · ${prog} ${prog===1?"programada":"programadas"}${pend?` · <b>${pend} por aprobar</b>`:""}</p></div>
     <div class="pl-calc"><div class="pl-fil" role="group" aria-label="Red"><button data-act="calNet" data-v="all" aria-pressed="${net==="all"}">Todas</button>${NETS.map(n=>`<button data-act="calNet" data-v="${n}" aria-pressed="${net===n}" aria-label="${n}" style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</button>`).join("")}</div>
      <div class="pl-mnav"><button class="pl-ib" data-act="month" data-n="-1" aria-label="Mes anterior">${I.l}</button><b>${E(typeof monthLabel==="function"?monthLabel(S.month):S.month)}</b><button class="pl-ib" data-act="month" data-n="1" aria-label="Mes siguiente">${I.r}</button></div></div></section>
    ${dist}
@@ -179,8 +179,8 @@ if(!document.getElementById("pl-css")){const st=document.createElement("style");
 .pl-box .pl-dz{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%}
 .pl-box .pl-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* calendario */
-.pl-calh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:26px 0 14px}
-.pl-calh h2{margin:0;font-size:26px;letter-spacing:-.02em}.pl-calh p{margin:4px 0 0;color:var(--muted);font-size:14px}.pl-calh p b{color:#c2410c;font-weight:600}
+.pl-calh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 16px}
+.pl-calh h2{margin:0;font-size:40px;line-height:1.05;letter-spacing:-.03em}.pl-calh p{margin:4px 0 0;color:var(--muted);font-size:14px}.pl-calh p b{color:#c2410c;font-weight:600}
 .pl-calc{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pl-fil{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--panel,#fff);box-shadow:0 0 0 1px var(--line,rgba(0,0,0,.08))}
 .pl-fil button{height:32px;min-width:32px;padding:0 12px;border-radius:999px;border:0;background:none;color:var(--muted);font:600 13px inherit;cursor:pointer;display:inline-grid;place-items:center}
