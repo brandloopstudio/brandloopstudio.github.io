@@ -131,10 +131,11 @@ const unx = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g,
 const tag = (it: string, t: string) => { const m = it.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? unx(m[1]) : ""; };
 // conteos de la corrida (sin textos ni autores): se guardan en escucha/<cid> para saber dónde se pierden las menciones
 let DX: any = null;
+function host(u: string) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } }
 // reloj de la corrida: Supabase corta la función a los 400 s, así que cada paso mira cuánto queda
 const LIMITE = 340e3; let T0 = Date.now();
 const queda = () => LIMITE - (Date.now() - T0);
-const dxNuevo = () => ({ pplx: { consultas: 0, ok: 0, items: 0, error: "" }, google: { consultas: 0, ok: 0, items: 0, fallos: {} as Record<string, number> }, redes: { items: 0, error: "" }, propios: 0, recogidas: 0, candidatas: 0, nuevas: 0, motivos: {} as Record<string, number> });
+const dxNuevo = () => ({ pplx: { consultas: 0, ok: 0, items: 0, crudos: 0, fuentes: 0, reintentos: 0, error: "" }, bing: { consultas: 0, ok: 0, items: 0, error: "" }, google: { consultas: 0, ok: 0, items: 0, fallos: {} as Record<string, number> }, redes: { items: 0, error: "" }, propios: 0, recogidas: 0, candidatas: 0, nuevas: 0, motivos: {} as Record<string, number> });
 async function noticias(q: string, gl: string) {
   if (DX) DX.google.consultas++;
   let ultimo = "sin respuesta";
@@ -157,7 +158,22 @@ async function noticias(q: string, gl: string) {
     await sleep(2500); // Google pide bajar el ritmo: un reintento corto, no más (antes la corrida se pasaba de tiempo)
   }
   if (DX) DX.google.fallos[ultimo] = (DX.google.fallos[ultimo] || 0) + 1;
-  return [];
+  return await bingNoticias(q); // Google bloquea seguido al servidor: Bing Noticias como respaldo
+}
+// Bing Noticias (RSS): sin operadores de fecha, así que el periodo se filtra después por la fecha de cada nota
+async function bingNoticias(q0: string) {
+  const q = q0.replace(/\s*(after|before):\S+/g, "").trim();
+  if (DX) DX.bing.consultas++;
+  const r = await fetch("https://www.bing.com/news/search?" + new URLSearchParams({ q, format: "rss", setlang: "es", count: "50" }), { headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" }, signal: AbortSignal.timeout(15000) }).catch(() => null);
+  if (!r || !r.ok) { if (DX) DX.bing.error = r ? "código " + r.status : "sin respuesta"; return []; }
+  const xml = await r.text(); if (!/<rss[\s>]/.test(xml)) { if (DX) DX.bing.error = "respuesta que no es de noticias"; return []; }
+  const out = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => {
+    const it = m[1]; let url = tag(it, "link"); try { const u = new URL(url); if (u.hostname.endsWith("bing.com") && u.searchParams.get("url")) url = u.searchParams.get("url") || url; } catch (_) { /* tal cual */ }
+    const medio = tag(it, "News:Source") || host(url);
+    return { url, titulo: tag(it, "title"), texto: tag(it, "description").replace(/<[^>]+>/g, "").slice(0, 600), medio, url_fuente: url, fecha: dkey(new Date(tag(it, "pubDate") || 0)), consulta: q };
+  }).filter((x) => /^https?:\/\//.test(x.url));
+  if (DX) { DX.bing.ok++; DX.bing.items += out.length; }
+  return out;
 }
 
 function paisesDe(m: any, brand: any) {
@@ -211,7 +227,7 @@ function pFuentes(d: any) {
   for (const o of d?.output || []) if (Array.isArray(o?.results)) for (const s of o.results) if (s?.url) out[String(s.url)] = String(s.date || s.last_updated || "");
   return out;
 }
-const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+
 async function perplexity(brand: any, foco: string, desde: string, hasta: string, effort: string) {
   if (DX) DX.pplx.consultas++;
   const cc = PAIS[normC(brand.countries[0])]?.iso || "";
@@ -224,12 +240,18 @@ No incluyas páginas del sitio propio de la empresa${brand.website ? ` (${brand.
   const body = { effort, instructions: "Responde en español. Devuelve solo el objeto JSON con la forma pedida.", input,
     tools: [{ type: "web_search", ...(cc ? { user_location: { country: cc } } : {}) }],
     response_format: { type: "json_schema", json_schema: { name: "bl_menciones", schema: P_MEN } } };
-  const r = await fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${P_KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(Math.max(30e3, Math.min(150e3, queda() - 150e3))) });
+  let r: Response = null as any;
+  for (let i = 0; ; i++) { // límite de peticiones por minuto: esperar y reintentar mientras alcance el tiempo
+    r = await fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${P_KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(Math.max(30e3, Math.min(150e3, queda() - 150e3))) });
+    if (r.status !== 429 || i >= 4 || queda() < 230e3) break;
+    if (DX) DX.pplx.reintentos++; await r.body?.cancel(); await sleep(8000 + i * 6000);
+  }
   const d: any = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Perplexity ${r.status}: ${String(d?.error?.message || d?.detail || "").slice(0, 160)}`);
   const t = pTexto(d).replace(/<think>[\s\S]*?<\/think>/g, "");
   let j: any = {}; try { j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch { j = {}; }
   const fuentes = pFuentes(d), hosts = new Set(Object.keys(fuentes).map(host));
+  if (DX) { DX.pplx.crudos += Array.isArray(j.menciones) ? j.menciones.length : 0; DX.pplx.fuentes += Object.keys(fuentes).length; }
   const pc = Number(d?.usage?.cost?.total_cost ?? d?.usage?.total_cost);
   const items = (Array.isArray(j.menciones) ? j.menciones : []).map((x: any) => {
     const url = String(x?.url || "").trim(), fecha = /^\d{4}-\d{2}-\d{2}/.test(String(x?.fecha || "")) ? String(x.fecha).slice(0, 10) : /^\d{4}-\d{2}-\d{2}/.test(fuentes[url] || "") ? fuentes[url].slice(0, 10) : "";
@@ -380,7 +402,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   } })();
   // Perplexity, en paralelo: la completa busca prensa, premios y gremiales, y redes; la diaria hace una búsqueda corta de todo
   let pplxErr = "";
-  const px = P_KEY ? Promise.allSettled((pulso ? ["todo"] : ["prensa", "premios", "redes"]).map((f) => perplexity(b, f, desde, hasta, pulso ? P_DIA : P_COMPLETA)))
+  const px = P_KEY ? Promise.allSettled((pulso ? ["todo"] : ["prensa", "premios", "redes"]).map((f, i) => sleep(i * 5000).then(() => perplexity(b, f, desde, hasta, pulso ? P_DIA : P_COMPLETA))))
     .then((rs) => { for (const r of rs) { if (r.status === "fulfilled") { crudo.push(...r.value.items); cost += r.value.cost; } else pplxErr = String((r.reason as Error)?.message || r.reason).slice(0, 160); } }) : Promise.resolve();
   await Promise.all([gn, px]); if (DX && pplxErr) DX.pplx.error = pplxErr;
   let redesOk = !!P_KEY && DX.pplx.ok > 0, redesErr = P_KEY && !DX.pplx.ok ? pplxErr : "";
