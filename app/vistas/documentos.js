@@ -398,7 +398,7 @@ const X=()=>(S.dm=S.dm||{list:{},busy:{},f:null,id:null,doc:null,pick:false,rm:n
 const col=cid=>`clients/${cid}/bdocs`;
 async function load(cid,force){const x=X();if(!S.db||x.busy[cid]||(x.list[cid]&&!force))return;x.busy[cid]=1;
   try{const s=await S.db.collection(col(cid)).get();x.list[cid]=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt||b.at||0)-(a.updatedAt||a.at||0))}
-  catch(e){console.warn("bdocs",e);x.list[cid]=x.list[cid]||[]}finally{delete x.busy[cid];if(S.view==="bdocs")render()}}
+  catch(e){console.warn("bdocs",e);x.list[cid]=x.list[cid]||[]}finally{delete x.busy[cid];if(S.view==="bdocs"||S.view==="docs")render()}}
 const rid=()=>Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString(16).padStart(2,"0")).join("");
 const today=()=>new Date().toISOString().slice(0,10);
 const plus=(days)=>new Date(Date.now()+days*864e5).toISOString().slice(0,10);
@@ -714,5 +714,5 @@ Object.assign(A,{
 document.addEventListener("keydown",e=>{if(S.view!=="bdocs")return;const x=X();if(x.libro==null)return;if(e.key==="Escape")A.dmBookX();if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const b=document.querySelector(`.dmb-nav[data-v="${e.key==="ArrowRight"?1:-1}"]`);if(b&&!b.disabled)A.dmBookGo(b)}});
 document.addEventListener("click",e=>{document.querySelectorAll(".dme-dl[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})},true);
 if(typeof render==="function"){const _r=render;render=function(){const o=_r.apply(this,arguments);if(S.view==="bdocs"){try{fit();bookFit()}catch(e){}}return o}}
-window.BLDOCS={pages,kit,parse,pdfText};
+window.BLDOCS={pages,kit,parse,pdfText,list:cid=>X().list[cid]||null,load:cid=>load(cid),count:(c,d)=>{try{return pages(c,d,true).length}catch(e){return 0}}};
 })();
