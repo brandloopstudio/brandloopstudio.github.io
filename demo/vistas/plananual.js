@@ -27,6 +27,8 @@ const money=(n,cur)=>(cur==="USD"?"$":"Q ")+Math.round(Number(n)||0).toLocaleStr
 const mk=(n,cur)=>fmk(Number(n)||0,cur==="USD"?"USD":"GTQ");
 const fU=(v,u)=>v==null||v===""?"—":u==="$"?"$"+Math.round(v).toLocaleString("en-US"):u==="Q"?"Q "+Math.round(v).toLocaleString("en-US"):u==="%"?Math.round(v)+" %":Math.round(v).toLocaleString("en-US");
 const canW=()=>!!S.canWrite;
+const PLUS=(z=15)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+const PEN=(z=15)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>`;
 const ROLE={asistir:["Asistir","#ffb347"],stand:["Stand","#ff8a3d"],patrocinio:["Patrocinio","#f5c542"],membresia:["Membresía","#4fd1c5"],ponencia:["Ponencia","#b78bff"]};
 const STAT={confirmado:["Confirmado","#3ddc84"],"por decidir":["Por decidir","#f5c542"],descartado:["Descartado","#8d94a1"]};
 const CK={siempre:["Siempre activa","#b78bff"],pauta:["Pauta","#6aa8ff"],eventos:["Eventos y gremiales","#ff8a3d"],lanzamiento:["Lanzamiento","#ff6b9a"],marca:["Marca y alianzas","#4fd1c5"]};
@@ -37,7 +39,7 @@ const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const evMonth=e=>{const d=ymd(e.date);return d?d.getMonth():(e.month!=null&&e.month!==""?+e.month:-1)};
 const isGt=e=>e.place?e.place==="gt":!e.country||norm(e.country)==="guatemala";
 const prepW=e=>e.prepWeeks!=null&&e.prepWeeks!==""?+e.prepWeeks:(e.role==="stand"||e.role==="patrocinio"?10:isGt(e)?3:8);
-const prepDate=e=>{const d=ymd(e.date)||(evMonth(e)>=0?new Date(+(e.year||2027),evMonth(e),1,12):null);if(!d)return null;return new Date(d.getTime()-prepW(e)*7*864e5)};
+const prepDate=e=>{if(e.role==="membresia")return null;const d=ymd(e.date)||(evMonth(e)>=0?new Date(+(e.year||2027),evMonth(e),15,12):null);if(!d)return null;return new Date(d.getTime()-prepW(e)*7*864e5)};
 const fd=d=>d?d.getDate()+" "+MESC[d.getMonth()]:"";
 const fdy=d=>d?d.getDate()+" de "+MES[d.getMonth()]+" de "+d.getFullYear():"";
 
@@ -52,7 +54,7 @@ function css2(){if(document.getElementById("pa-css"))return;const st=document.cr
 .pa-obj .big h2{margin:0;font:700 clamp(24px,2.6vw,32px)/1.15 var(--display);letter-spacing:-.015em;color:#fff}
 .pa-obj .big p{margin:0;font-size:15px;line-height:1.55;color:#c3c8d1}
 .pa-obj .big .lb{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffb37a}
-.pa-pos{display:grid;gap:10px}
+.pa-pos{display:grid;gap:10px;align-content:start}
 .pa-pos>div{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
 .pa-pos span{display:block;font-size:12px;font-weight:600;color:#8d94a1;margin-bottom:4px}
 .pa-pos b{font-size:15px;font-weight:600;color:#eef0f4;line-height:1.45}
@@ -269,8 +271,8 @@ function plan(c){
   if(S.p27Text&&txt)return top+`<div class="pv"><section class="pv-pn">${typeof ofMd==="function"?ofMd(txt):E(txt)}</section></div>${sheet}`;
   if(!P)return top+`<div class="pv"><div class="pv-empty">Cargando el plan…</div></div>${sheet}`;
   const cur=P.currency||"GTQ",ob=P.objective||{};
-  const ed=(k,i,lab)=>W?`<button class="pa-ed" data-act="paEdit" data-k="${k}"${i!=null?` data-i="${i}"`:""}>${I(i==null&&!SPEC[k].one?"up":"layers",15)} ${E(lab||(i==null&&!SPEC[k].one?"Agregar":"Editar"))}</button>`:"";
-  const addCard=(k,lab)=>W?`<button class="pa-add" data-act="paEdit" data-k="${k}">${I("up",20)}<span>${E(lab)}</span></button>`:"";
+  const ed=(k,i,lab)=>W?`<button class="pa-ed" data-act="paEdit" data-k="${k}"${i!=null?` data-i="${i}"`:""}>${i==null&&!SPEC[k].one?PLUS():PEN()} ${E(lab||(i==null&&!SPEC[k].one?"Agregar":"Editar"))}</button>`:"";
+  const addCard=(k,lab)=>W?`<button class="pa-add" data-act="paEdit" data-k="${k}">${PLUS(22)}<span>${E(lab)}</span></button>`:"";
   const now=new Date(),y0=new Date(yr,0,1),y1=new Date(yr+1,0,1),fut=now<y0,past=now>=y1,frac=fut?0:past?1:(now-y0)/(y1-y0),days=Math.ceil((y0-now)/864e5);
   const EV=L(P.events).map((e,i)=>({...e,_i:i})),act=EV.filter(e=>e.status!=="descartado");
   const lines=L(P.money&&P.money.lines);const mt=[...Array(12).keys()].map(m=>lines.reduce((a,l)=>a+(L(l.months).map(Number).includes(m)?+l.amount||0:0),0));const tot=mt.reduce((a,b)=>a+b,0);
@@ -307,19 +309,22 @@ function plan(c){
   /* 4) campañas en 12 meses */
   const CA=L(P.campaigns);const cm=fut||past?-1:now.getMonth();
   let gg=`<span></span>${MESC.map((m,i)=>`<span class="m${i===cm?" now":""}">${E(cap(m))}</span>`).join("")}`;
-  CA.forEach((x,i)=>{const K=CK[x.kind]||CK.siempre,f=Math.max(0,Math.min(11,+x.from||0)),to=Math.max(f,Math.min(11,+x.to||f));
-    gg+=`<button class="nm" style="--kc:${K[1]}" data-act="pvOpen" data-v="c${i}"><b>${E(x.title)}</b><small>${E(K[0])}${+x.budget?" · "+E(mk(x.budget,cur)):""}</small></button>`;
-    for(let m=0;m<f;m++)gg+=`<span class="tk"></span>`;
-    gg+=`<button class="bar" style="--kc:${K[1]};grid-column:span ${to-f+1}" data-act="pvOpen" data-v="c${i}" title="${E(x.title)}">${E(x.goal||x.channels||"")}</button>`;
-    for(let m=to+1;m<12;m++)gg+=`<span class="tk"></span>`;
-    if(x.kind==="eventos"&&act.length){gg+=`<span class="nm" style="--kc:${K[1]};cursor:default"><small>Cada punto es un evento</small></span>`;for(let m=0;m<12;m++){const em=act.filter(e=>evMonth(e)===m);gg+=`<span class="ev">${em.map(e=>`<button style="--kc:${(ROLE[e.role]||ROLE.asistir)[1]}" data-act="pvOpen" data-v="e${e._i}" title="${E(e.name)}" aria-label="${E(e.name)}"></button>`).join("")}</span>`}}});
+  const kinds=Object.keys(CK).filter(k=>CA.some(x=>(CK[x.kind]?x.kind:"siempre")===k));
+  kinds.forEach(k=>{const K=CK[k],its=CA.map((x,i)=>({x,i})).filter(o=>(CK[o.x.kind]?o.x.kind:"siempre")===k).map(o=>({...o,f:Math.max(0,Math.min(11,+o.x.from||0))})).map(o=>({...o,t:Math.max(o.f,Math.min(11,+o.x.to>=0?+o.x.to:o.f))})).sort((p,q)=>p.f-q.f);
+    const bud=its.reduce((a,o)=>a+(+o.x.budget||0),0);
+    gg+=`<button class="nm" style="--kc:${K[1]}" data-act="pvOpen" data-v="c${its[0].i}"><b>${E(its.length>1?K[0]:its[0].x.title)}</b><small>${E(its.length>1?its.length+" "+(k==="pauta"?"olas":"campañas"):K[0])}${bud?" · "+E(mk(bud,cur)):""}</small></button>`;
+    /* barras sin encimarse: si dos se cruzan, la segunda espera su turno en la misma fila */
+    let m=0;its.forEach(o=>{if(o.f<m)o.f=m;if(o.t<o.f)return;for(;m<o.f;m++)gg+=`<span class="tk"></span>`;const sp=o.t-o.f+1;
+      const lab=sp>=3?(o.x.goal||o.x.title):(+o.x.budget?mk(o.x.budget,cur):"");gg+=`<button class="bar" style="--kc:${K[1]};grid-column:span ${sp};justify-content:${sp>=3?"flex-start":"center"}" data-act="pvOpen" data-v="c${o.i}" title="${E(o.x.title)}" aria-label="${E(o.x.title)}">${E(lab)}</button>`;m=o.t+1});
+    for(;m<12;m++)gg+=`<span class="tk"></span>`;
+    if(k==="eventos"&&act.length){gg+=`<span class="nm" style="--kc:${K[1]};cursor:default"><small>Cada punto es un evento</small></span>`;for(let mm=0;mm<12;mm++){const em=act.filter(e=>evMonth(e)===mm);gg+=`<span class="ev">${em.map(e=>`<button style="--kc:${(ROLE[e.role]||ROLE.asistir)[1]}" data-act="pvOpen" data-v="e${e._i}" title="${E(e.name)}" aria-label="${E(e.name)}"></button>`).join("")}</span>`}}});
   const campH=panel({t:"Campañas del año",ic:"cal",d:120,s:"Qué campaña corre cada mes. Toca una para ver su objetivo, canales, presupuesto y por qué.",r:`<div class="pa-hd">${legend(Object.values(CK).filter(k=>CA.some(x=>(CK[x.kind]||CK.siempre)===k)))}${ed("campaign",null,"Agregar campaña")}</div>`},
     CA.length?`<div class="pa-gt"><div class="pa-gg">${gg}</div></div>`:`<div class="pa-goals">${addCard("campaign","Agrega la primera campaña del año")}</div>`);
 
   /* 5) eventos y gremiales */
   const flt=S.paFlt||"all";const evs=EV.filter(e=>flt==="all"||(flt==="gt"?isGt(e):!isGt(e))).sort((a,b)=>{const ma=evMonth(a),mb=evMonth(b);return (ma<0?99:ma)-(mb<0?99:mb)||String(a.date||"").localeCompare(String(b.date||""))});
   const evRow=e=>{const d=ymd(e.date),m=evMonth(e),R=ROLE[e.role]||ROLE.asistir,ST=STAT[e.status]||STAT["por decidir"],pd=prepDate(e);const dl=pd?Math.ceil((pd-now)/864e5):null;
-    const prep=pd?(dl<0?`<span class="late">Ya debió empezar a prepararse (${E(fd(pd))})</span>`:`<span class="${dl<=30?"soon":""}">Prepararse desde el ${E(fd(pd))}${dl<=60?` · en ${dl} días`:""}</span>`):"";
+    const prep=pd&&e.status!=="descartado"?(dl<=0?`<span class="soon">Ya toca prepararse${dl<0?" (desde el "+E(fd(pd))+")":""}</span>`:`<span class="${dl<=30?"soon":""}">Prepararse desde el ${E(fd(pd))}${dl<=60?` · en ${dl} ${dl===1?"día":"días"}`:""}</span>`):"";
     return `<button class="pa-ev pv-a${e.status==="descartado"?" off":""}" data-act="pvOpen" data-v="e${e._i}">
      <span class="dt"><b>${d?d.getDate():m>=0?"—":"?"}</b><em>${m>=0?E(MESC[m]):"sin mes"}</em></span>
      <span class="tx"><b>${E(e.name)}</b><span class="tags"><span class="pa-tg" style="--kc:${isGt(e)?"#3ddc84":"#6aa8ff"}">${I(isGt(e)?"pin":"globe",13)} ${E(isGt(e)?(e.city||"Guatemala"):[e.city,e.country].filter(Boolean).join(", ")||"Afuera")}</span><span class="pa-tg" style="--kc:${R[1]}"><i></i>${E(R[0])}</span><span class="pa-tg" style="--kc:${ST[1]}"><i></i>${E(ST[0])}</span>${!d&&m>=0?`<span class="pa-tg" style="--kc:#8d94a1">Fecha por confirmar</span>`:""}</span></span>
@@ -329,7 +334,7 @@ function plan(c){
   const inPlan=n=>EV.some(e=>norm(e.name)===norm(n)||(norm(e.name).length>6&&norm(n).includes(norm(e.name))));
   const sugs=[...L(S.events).filter(e=>/^2027/.test(String(e.date||""))).map(e=>({name:e.name,org:e.org||"",date:e.date,end:e.end||"",city:e.city||"",country:e.country||"Guatemala",role:/stand/i.test(e.play||"")?"stand":"asistir",cost:0,costTxt:e.price||"",why:e.why||"",url:/^https:\/\//.test(e.url||"")?e.url:""})),...L((S._paSug[c.id]||{}).list)].filter(s=>s&&s.name&&!inPlan(s.name));
   const seen=new Set();S._paSugView=sugs.filter(s=>{const k=norm(s.name);if(seen.has(k))return false;seen.add(k);return true}).slice(0,12);
-  const sugH=S._paSugView.length?`<p class="pa-mh" style="margin-top:20px">Más eventos que podrían servir</p><div class="pa-sug">${S._paSugView.map((s,i)=>{const m=evMonth(s);return `<div class="pa-sg"><div><b>${E(s.name)}</b><span>${E([m>=0?cap(MES[m]):"",isGt(s)?(s.city||"Guatemala"):[s.city,s.country].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}${s.why?" · "+E(s.why):""}</span></div>${W?`<button class="pa-ed" data-act="paAddSug" data-i="${i}">${I("up",14)} Agregar</button>`:""}</div>`}).join("")}</div>`:"";
+  const sugH=S._paSugView.length?`<p class="pa-mh" style="margin-top:20px">Más eventos que podrían servir</p><div class="pa-sug">${S._paSugView.map((s,i)=>{const m=evMonth(s);return `<div class="pa-sg"><div><b>${E(s.name)}</b><span>${E([m>=0?cap(MES[m]):"",isGt(s)?(s.city||"Guatemala"):[s.city,s.country].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}${s.why?" · "+E(s.why):""}</span></div>${W?`<button class="pa-ed" data-act="paAddSug" data-i="${i}">${PLUS(14)} Agregar</button>`:""}</div>`}).join("")}</div>`:"";
   const evH=panel({id:"pa-eventos",t:"Eventos y gremiales",ic:"pin",d:150,s:`Dónde es cada uno, cómo participamos y desde cuándo hay que prepararse. ${act.length} en el plan: ${gt} en Guatemala y ${out} afuera.`,r:`<div class="pa-hd">${seg("paFltSeg",[{t:"Todos"},{t:"En Guatemala"},{t:"Afuera"}],flt==="gt"?1:flt==="out"?2:0).replace(/data-act="pvSel" data-k="paFltSeg" data-v="0"/,'data-act="paFlt" data-v="all"').replace(/data-act="pvSel" data-k="paFltSeg" data-v="1"/,'data-act="paFlt" data-v="gt"').replace(/data-act="pvSel" data-k="paFltSeg" data-v="2"/,'data-act="paFlt" data-v="out"')}${ed("event",null,"Agregar evento")}</div>`},
     (evHtml?`<div class="pa-evs">${evHtml}</div>`:`<div class="pv-empty">No hay eventos ${flt==="gt"?"en Guatemala":flt==="out"?"afuera":""} en el plan todavía.</div>`)+sugH);
 
@@ -341,7 +346,7 @@ function plan(c){
      ${POP.length?`<table class="pa-tb" style="margin-top:18px"><thead><tr><th>Material POP</th><th class="n">Cantidad</th><th class="n">Cada una</th><th class="n">Total</th></tr></thead><tbody>${POP.map((p,i)=>`<tr class="rw" ${W?`data-act="paEdit" data-k="pop" data-i="${i}" tabindex="0"`:""}><td>${E(p.item)}${p.note?`<br><span style="font-size:12.5px;color:#8d94a1">${E(p.note)}</span>`:""}</td><td class="n">${+p.qty||"—"}</td><td class="n">${+p.cost?E(money(p.cost,cur)):"—"}</td><td class="n">${+p.qty&&+p.cost?E(money(p.qty*p.cost,cur)):"—"}</td></tr>`).join("")}<tr><td><b>Total</b></td><td></td><td></td><td class="n"><b>${E(money(popT,cur))}</b></td></tr></tbody></table>`:""}
      <p class="pa-mh" style="margin-top:20px">Maquetas del stand y del material</p>
      ${FL.length?`<div class="pa-files">${FL.map((f,i)=>`<button class="pa-fl" data-act="paFile" data-i="${i}"><span class="th">${f.kind==="img"?`<img src="${E(f.url)}" alt="" loading="lazy">`:I(f.kind==="html"?"globe":"layers",34)}</span><b>${E(f.name)}</b></button>`).join("")}</div>`:`<div class="pv-empty" style="margin-bottom:10px">Todavía no hay maquetas.</div>`}
-     ${W?(S.assets?`<label class="pa-ed" for="pa-file" style="margin-top:12px">${I("up",15)} ${S.paBusy?"Subiendo…":"Subir maqueta (HTML, imagen o PDF)"}</label><input type="file" id="pa-file" accept=".html,.htm,text/html,image/*,application/pdf" hidden>`:`<p class="hint" style="color:#8d94a1;font-size:13px">Para subir maquetas abre Brandloop con tu sesión.</p>`):""}`);
+     ${W?(S.assets?`<label class="pa-ed" for="pa-file" style="margin-top:12px">${PLUS()} ${S.paBusy?"Subiendo…":"Subir maqueta (HTML, imagen o PDF)"}</label><input type="file" id="pa-file" accept=".html,.htm,text/html,image/*,application/pdf" hidden>`:`<p class="hint" style="color:#8d94a1;font-size:13px">Para subir maquetas abre Brandloop con tu sesión.</p>`):""}`);
 
   /* 7) presupuesto */
   const mx=Math.max(...mt,base,1),Wd=640,H=220,l=46,r=10,tp=24,bb=30,iw=Wd-l-r,x=m=>l+iw*m/12,y=v=>tp+(H-bb-tp)*(1-v/mx),bw=iw/12*.6;
