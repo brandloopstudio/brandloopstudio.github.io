@@ -220,7 +220,7 @@ viewCampaigns=function(c){cxCSS();
   var show=items.filter(function(x){return f==="all"||x.st===f});
   var formOpen=S.canWrite&&(S.showCampForm||!S.camps.length||g.running);
   var goalP=past.length?Math.round(hit/past.length*100):(now1&&now1.kpi&&now1.kpi.target?Math.round(Math.min(1,(now1.kpi.actual||0)/now1.kpi.target)*100):0);
-  var btnC=S.canWrite?'<button class="btn '+(S.showCampForm?"":"ink")+' lg" data-act="toggleCampForm">'+(S.showCampForm?ic("x")+" Cerrar":ic("plus")+" Nueva campaña")+'</button>':"";
+  var btnC=S.canWrite?'<button class="btn lg" style="background:#fff;color:#16110D;border-color:#fff" data-act="toggleCampForm">'+(S.showCampForm?ic("x")+" Cerrar":ic("plus")+" Nueva campaña")+'</button>':"";
   return '<div class="cx">'+gxHero({title:"Actividades",sub:"Campañas, masterclass y los eventos a los que "+esc(c.name)+" decidió ir: para qué es cada una, cuándo corre, cuánto cuesta y cómo le fue.",pct:goalP,pctLabel:past.length?"metas cumplidas":"avance de la que corre",col:"#F26A0A",btn:btnC,
     stats:[["En curso",String(nNow)],["Próximas",String(nNext)],["Terminadas",String(nPast),past.length?hit+" de "+past.length+" llegaron a su meta":""],["Inversión",cxMoney(inv,cur),"en campañas"]],
     auto:["Los eventos marcados «Vamos» aparecen aquí solos"]})+
@@ -228,7 +228,7 @@ viewCampaigns=function(c){cxCSS();
    (lead.length?'<div class="cx-lead"><span class="cx-lead-i">'+ic("spark")+'</span><div>'+lead.join(" ")+'</div></div>':"")+
    '<div class="cx-how"><div><i>1</i><div><b>Mira la línea de tiempo</b><span>Qué campaña corre cada mes, cuál viene y cuáles ya terminaron.</span></div></div><div><i>2</i><div><b>Abre una campaña</b><span>Ves su objetivo, fases, piezas, presupuesto y el resultado contra la meta.</span></div></div><div><i>3</i><div><b>Crea una nueva</b><span>Cuéntale la idea a la IA y arma fases, piezas y pauta en minutos.</span></div></div></div>'+
    '<section class="cx-panel"><div class="cx-ph"><h2>Línea de tiempo</h2><div class="cx-legend"><span><i style="background:var(--accent)"></i>Campaña</span><span><i style="background:var(--ch-tt)"></i>Masterclass</span><span><i style="background:var(--info)"></i>Evento</span></div></div>'+(items.length?cxTimeline(items):emptyBox("Aún no hay campañas","Crea la primera con el botón Nueva campaña."))+'</section>'+
-   '<div class="cx-ph" style="margin-top:4px"><h2>Todas las campañas</h2><div class="filters" role="group" aria-label="Filtrar campañas">'+[["all","Todas",items.length],["now","En curso",nNow],["next","Próximas",nNext],["past","Terminadas",nPast]].map(function(o){return '<button data-act="cxCampF" data-v="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+' <em style="font-style:normal;opacity:.6">'+o[2]+'</em></button>'}).join("")+'</div></div>'+
+   '<div class="cx-ph" style="margin-top:4px"><h2>Todas las actividades</h2><div class="filters" role="group" aria-label="Filtrar campañas">'+[["all","Todas",items.length],["now","En curso",nNow],["next","Próximas",nNext],["past","Terminadas",nPast]].map(function(o){return '<button data-act="cxCampF" data-v="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+' <em style="font-style:normal;opacity:.6">'+o[2]+'</em></button>'}).join("")+'</div></div>'+
    (show.length?'<div class="cx-grid">'+show.map(cxCard).join("")+'</div>':emptyBox("Nada por aquí","No hay campañas en este grupo."))+'</div>'};
 
 function cxDetail(c,k){var cur=k.currency||cxCur(c),pl=k.plan||{},ph=pl.phases||[],a=k.start||k.date||"",b=k.dateEnd||k.date||a,t=todayStr();var st=cxState(a,b);
