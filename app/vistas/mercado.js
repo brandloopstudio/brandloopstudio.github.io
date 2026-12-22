@@ -214,8 +214,8 @@ const compLogoOf=k=>{const L=window.BL_COMP_LOGOS||{};const v=k.logo||L[k.id]||L
 const compLogoSrc=k=>compLogoOf(k).src;
 function compLogo(k,s,n){s=s||32;const nm=n||k.short||short(k.name||""),r=Math.round(s*.24),fs=Math.round(s*.4),lg=compLogoOf(k),src=lg.src;
   const box=(cls,inner,extra)=>`<span class="cl-lg ${cls}" style="width:${s}px;height:${s}px;border-radius:${r}px;font-size:${fs}px" ${extra||""}>${inner}</span>`;
-  /* logo completo (palabra + símbolo): misma altura, ancho libre hasta 3 veces la altura */
-  if(src)return `<span class="cl-lg wide ${lg.tone==="white"?"wh":""}" style="height:${s}px;max-width:${s*3.2}px;border-radius:${r}px" title="${esc(nm)}"><img src="${esc(src)}" alt="${esc(nm)}" loading="lazy"></span>`;
+  /* logo completo (palabra + símbolo): recuadro fijo, misma altura y mismo ancho para todos, nunca se sale */
+  if(src)return `<span class="cl-lg wide ${lg.tone==="white"?"wh":""}" style="height:${s}px;width:${Math.round(s*1.9)}px;max-width:${Math.round(s*1.9)}px;border-radius:${r}px" title="${esc(nm)}"><img src="${esc(src)}" alt="${esc(nm)}" loading="lazy"></span>`;
   const st=compSite(k);
   if(st.own&&!window.BL_NO_REMOTE_LOGO)return box("img",`<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(st.d)}&amp;sz=128" alt="" loading="lazy" onerror="var p=this.parentNode;p.className='cl-lg ini';p.textContent=p.getAttribute('data-i')">`,`data-i="${ini(nm)}"`);
   return box("ini",ini(nm))}
@@ -482,7 +482,7 @@ function compTools(c){const R=S.comps.filter(k=>inCtry(c,k));const ord=(c.tools|
 function toolSum(c){const T=compTools(c);if(!T.length)return "";
   const on=T.find(t=>t.a===S.mkTool)||T[0];
   const cards=T.map(t=>{const d=t.L.filter(isDir).length,ind=t.L.length-d,pa=t.L.filter(adOn).length,top=t.L.slice().sort((a,b)=>thN(b)-thN(a));
-    return `<button class="ct-card ${t===on?"on":""}" ${sel("mkTool",t.a)} aria-pressed="${t===on}"><span class="ct-n">${esc(t.a)}</span><span class="ct-logos">${top.slice(0,5).map(k=>compLogo(k,28)).join("")}${t.L.length>5?`<em>+${t.L.length-5}</em>`:""}</span><span class="ct-st"><span><b>${d}</b> directos</span><span><b>${ind}</b> indirectos</span><span class="${pa?"pa":""}"><i></i><b>${pa}</b> pautando</span></span></button>`}).join("");
+    return `<button class="ct-card ${t===on?"on":""}" ${sel("mkTool",t.a)} aria-pressed="${t===on}"><span class="ct-n">${esc(t.a)}</span><span class="ct-logos">${top.slice(0,4).map(k=>`<span class="ct-lg">${compLogo(k,22)}</span>`).join("")}${t.L.length>4?`<em>+${t.L.length-4}</em>`:""}</span><span class="ct-st"><span><b>${d}</b> directos</span><span><b>${ind}</b> indirectos</span><span class="${pa?"pa":""}"><i></i><b>${pa}</b> pautando</span></span></button>`}).join("");
   const L=on.L.slice().sort((a,b)=>(thN(b)-thN(a))||(adOn(b)-adOn(a)));
   const row=k=>{const a=k.ads||{},msg=(a.messages||[])[0]||a.summary||"",th=THR[k.threat];
     const doing=adOn(k)&&msg?msg:((k.does||k.strengths||[])[0]||k.tagline||"");
@@ -539,7 +539,12 @@ document.head.insertAdjacentHTML("beforeend",`<style id="ct-css">
 .ct-card:hover{transform:translateY(-2px)}
 .ct-card.on{border-color:var(--bc);box-shadow:0 0 0 3px color-mix(in srgb,var(--bc) 22%,transparent),var(--shadow)}
 .ct-n{font-weight:700;font-size:15px}
-.ct-logos{display:flex;align-items:center;gap:6px;min-height:28px}
+.ct-logos{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;height:26px;min-width:0;overflow:hidden;position:relative;contain:paint}
+.ct-lg{flex:0 1 auto;min-width:0;height:22px;display:inline-flex;align-items:center;overflow:hidden;position:relative}
+.ct-lg .cl-lg{height:22px!important;max-height:22px;position:static!important;transform:none!important}
+.ct-lg .cl-lg.wide{background:transparent!important;padding:0!important;box-shadow:none!important}
+.ct-lg .cl-lg img{max-height:22px;max-width:100%;width:auto;height:100%;object-fit:contain;position:static!important}
+.ct-logos em{flex:none}
 .ct-logos em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}
 .ct-st{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted)}
 .ct-st b{color:var(--fg);font-size:14px;margin-right:3px}
@@ -576,7 +581,8 @@ document.head.insertAdjacentHTML("beforeend",`<style id="mk-sum-css">
 document.head.insertAdjacentHTML("beforeend",`<style id="cl-css">
 .cl-lg{display:inline-grid;place-items:center;flex:none;overflow:hidden;vertical-align:middle}
 .cl-lg.img img{width:100%;height:100%;object-fit:contain;display:block}
-.cl-lg.wide{width:auto;padding:0}.cl-lg.wide img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
+.cl-lg.wide{padding:0;flex:none}.cl-lg.wide img{height:100%;width:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;display:block}
+.mk-rv .hd{min-width:0}.mk-rv .hd b{min-width:0;overflow-wrap:anywhere}
 .cl-lg.wide.wh{background:none;padding:2px 0}.cl-lg.wide.wh img{filter:brightness(0)}:root[data-theme="dark"] .cl-lg.wide.wh img{filter:none}
 :root[data-theme=dark] .cl-lg.wide:not(.wh){background:none;padding:2px 0}
 .cl-lg.ini{background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);font-family:var(--display);font-weight:700}
