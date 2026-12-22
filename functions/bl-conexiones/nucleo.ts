@@ -15,6 +15,7 @@ export const PLATFORMS: Record<string, { name: string; via: "meta" | "oauth" | "
   analytics: { name: "Google Analytics", via: "oauth", prov: "google", scope: "https://www.googleapis.com/auth/analytics.readonly", what: "Medir visitas y conversiones de tu página web" },
   searchconsole: { name: "Search Console", via: "oauth", prov: "google", scope: "https://www.googleapis.com/auth/webmasters.readonly", what: "Ver cómo te encuentran en Google" },
   business: { name: "Perfil de Negocio de Google", via: "oauth", prov: "google", scope: "https://www.googleapis.com/auth/business.manage", what: "Leer y responder reseñas de Google Maps" },
+  x: { name: "X (Twitter)", via: "soon", what: "Publicar posts y leer sus resultados" },
   whatsapp: { name: "WhatsApp Business", via: "soon", what: "Avisos, resumen semanal y aprobaciones por WhatsApp" },
 };
 export const PROV: Record<string, { env: [string, string]; auth: string; token: string; sep: string; idParam: string; missing: string }> = {
@@ -66,6 +67,7 @@ export function armarEstado(social: any, conn: any, m: { role: string; uname: st
     const exp = c ? (c.rexp || c.exp || null) : null; // con renovación cuenta el vencimiento de la renovación
     out.push({ key, ...base(key), state: !ready && !c ? "pronto" : stateOf(!!c, !!chosen, exp, !!h.bad || !!c?.bad, now), account: chosen ? { id: chosen.id, name: chosen.name } : null, options: c && seeAll(c.by) ? accounts.map((a: any) => ({ id: a.id, name: a.name, sub: a.sub || "" })) : [], at: c?.at || null, by: c?.by || null, exp, note: c?.note || null, setup: ready ? null : PROV[P.prov!].missing });
   }
+  out.push({ key: "x", ...base("x"), state: "pronto", account: null, options: [], at: null, by: null, exp: null, setup: "Falta registrar Brandloop en X (app y plan de la API)" });
   out.push({ key: "whatsapp", ...base("whatsapp"), state: "pronto", account: null, options: [], at: null, by: null, exp: null, setup: "Falta la cuenta de WhatsApp Business de Brandloop" });
 
   // quien no es admin no necesita saber qué trámite falta: solo ve «Muy pronto»

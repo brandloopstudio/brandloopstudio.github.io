@@ -65,20 +65,32 @@ export function medir(p: Float32Array, mw: number, mh: number, W: number, H: num
 /** Qué tan lejos queda cada cosa de su meta (0 = todo bien). Sirve para elegir la versión ajustada. */
 export function faltante(md: Medida): number {
   let f = 0;
-  for (const rol of Object.keys(META)) if (rol in md.reparto) f += Math.max(0, META[rol] - pct(md.reparto[rol])) / META[rol];
+  for (const rol of Object.keys(META)) {
+    if (!(rol in md.reparto)) continue; const n = pct(md.reparto[rol]);
+    if (estadoDe(rol, n, md.primera[rol] ?? -1) !== "bien") f += Math.max(0.05, META[rol] - n) / META[rol];
+  }
   return f;
 }
-export const estadoDe = (rol: string, n: number) => !(rol in META) ? "bien" : n >= META[rol] ? "bien" : n >= META[rol] / 2 ? "regular" : "mal";
+/** Semáforo de cada cosa importante. Se miran dos señales del mismo mapa: cuánta mirada se lleva (n, de cada 100)
+ *  y si la mirada llega a ella en los primeros 3 s (k = número de mirada, -1 si no llega).
+ *  Antes solo contaba n: un logo chico al que la mirada sí llega salía «casi nadie lo ve», y eso chocaba con el orden
+ *  de la mirada que se mostraba al lado (revisión de Lu, 21 dic 2026). */
+export function estadoDe(rol: string, n: number, k = -1): "bien" | "regular" | "mal" {
+  if (!(rol in META)) return "bien";
+  const visto = k >= 0, mitad = n >= META[rol] / 2;
+  if (n >= META[rol] || (visto && mitad) || (rol === "titular" && k === 0)) return "bien";
+  return visto || mitad ? "regular" : "mal";
+}
 const pct = (x: number) => Math.round(x * 100);
 
 /** Elige la mejor variante: la que más reduce lo que falta sin bajar de su meta algo que ya se veía bien. */
 export function elegir(A: Medida, variantes: { clave: string; md: Medida }[]): string | null {
   const fA = faltante(A); if (fA === 0) return null;
-  const bienes = (md: Medida) => Object.keys(META).filter((rol) => rol in md.reparto && estadoDe(rol, pct(md.reparto[rol])) === "bien").length;
+  const bienes = (md: Medida) => Object.keys(META).filter((rol) => rol in md.reparto && estadoDe(rol, pct(md.reparto[rol]), md.primera[rol] ?? -1) === "bien").length;
   const bA = bienes(A);
   let mejor: string | null = null, fm = Infinity;
   for (const v of variantes) {
-    const rompe = Object.keys(META).some((rol) => rol in A.reparto && estadoDe(rol, pct(A.reparto[rol])) === "bien" && estadoDe(rol, pct(v.md.reparto[rol] || 0)) !== "bien");
+    const rompe = Object.keys(META).some((rol) => rol in A.reparto && estadoDe(rol, pct(A.reparto[rol]), A.primera[rol] ?? -1) === "bien" && estadoDe(rol, pct(v.md.reparto[rol] || 0), v.md.primera[rol] ?? -1) !== "bien");
     const f = faltante(v.md);
     // tiene que mejorar de verdad: algo pasa a «se ve bien», o lo que falta baja de forma clara
     const mejora = bienes(v.md) > bA || f < fA - 0.15;
@@ -126,9 +138,10 @@ export function lectura(A: Medida, B: Medida | null, formato: string, cambios: s
 
   const semaforo = roles.filter((r) => r in META).map((rol) => {
     const antes = ra[rol], despues = rb ? rb[rol] : null; const n = despues ?? antes;
-    const estado = estadoDe(rol, n);
-    const o: any = { rol, nombre: nombre(rol), estado, frase: FRASE[rol][estado], antes, despues };
-    if (despues != null) o.frase_antes = FRASE[rol][estadoDe(rol, antes)];
+    const kA = A.primera[rol] ?? -1, k = B ? (B.primera[rol] ?? -1) : kA;
+    const estado = estadoDe(rol, n, k);
+    const o: any = { rol, nombre: nombre(rol), estado, frase: FRASE[rol][estado], antes, despues, llega: cuando(k) };
+    if (despues != null) o.frase_antes = FRASE[rol][estadoDe(rol, antes, kA)];
     return o;
   });
   const md = B || A;
@@ -143,14 +156,15 @@ export function lectura(A: Medida, B: Medida | null, formato: string, cambios: s
   // problemas del diseño original y consejos a mano
   const problemas: { texto: string; gravedad: string }[] = []; const consejos: string[] = [];
   for (const rol of roles.filter((r) => r in META)) {
-    const e = estadoDe(rol, ra[rol]); if (e === "bien") continue;
-    problemas.push({ texto: `${nombre(rol)}: ${ra[rol]} de cada 100 miradas. ${FRASE[rol][e]} Lo ideal es ${META[rol]} o más.`, gravedad: e === "mal" ? "alta" : "media" });
+    const kA = A.primera[rol] ?? -1; const e = estadoDe(rol, ra[rol], kA); if (e === "bien") continue;
+    problemas.push({ texto: `${nombre(rol)}: ${ra[rol]} de cada 100 miradas${kA >= 0 ? ` y la mirada llega ${cuando(kA)}` : " y la mirada no llega en los primeros 3 segundos"}. ${FRASE[rol][e]} Lo ideal es ${META[rol]} o más.`, gravedad: e === "mal" ? "alta" : "media" });
     consejos.push(CONSEJO[rol]);
   }
   const primero = orden0(A, roles);
   if (primero && "titular" in A.reparto && primero !== "titular" && primero !== "logo")
     problemas.push({ texto: `La mirada llega primero a «${nombre(primero)}» y después al titular.`, gravedad: "media" });
-  if (ra._resto >= 45) problemas.push({ texto: `${ra._resto} de cada 100 miradas caen en partes sin mensaje (fondo, adornos o espacios).`, gravedad: ra._resto >= 60 ? "media" : "baja" });
+  // «resto» es todo lo que no es titular, texto, botón, logo ni imagen medida: si la foto ocupa toda la pieza, la foto cae aquí
+  if (ra._resto >= 45) problemas.push({ texto: `${ra._resto} de cada 100 miradas caen fuera del titular, el logo y el botón (${roles.includes("imagen") ? "fondo, adornos o espacios" : "la foto de fondo, adornos o espacios"}).`, gravedad: ra._resto >= 60 ? "media" : "baja" });
 
   const malos = semaforo.filter((s) => s.estado !== "bien");
   let titular: string;
