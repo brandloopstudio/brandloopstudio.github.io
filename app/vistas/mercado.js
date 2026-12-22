@@ -576,7 +576,7 @@ function iaHero(c,M){const me=M.brands.find(b=>b.me)||{hits:0,tot:0,by:{}};const
       offs.length?`<b class="dn">${esc(offs.join(" y "))}</b> no ${offs.length>1?"respondieron":"respondió"} en la última medición; ${offs.length>1?"faltan":"falta"} sus datos`:"",
       M.at?`Medido el ${esc(fmtTs(M.at))}`:""]),
     right:`<span class="dsh-cap">Cuántas veces te nombra cada IA</span>${tbRows(rows)}`,
-    foot:riv.length?`<span class="dsh-cap">Marcas que las IA recomiendan en tu lugar</span><div class="dsh-brands">${riv.map(b=>`<span ${tip(`<b>${esc(short(b.n))}</b>Aparece en ${b.hits} de ${b.tot} respuestas`)}>${brandAv(c,b.n,26)}<b>${b.hits}</b></span>`).join("")}</div>`:""})}
+    foot:riv.length?`<span class="dsh-cap">Marcas que las IA recomiendan en tu lugar</span><div class="dsh-brands">${riv.map(b=>`<span ${tip(`<b>${esc(short(b.n))}</b>Aparece en ${b.hits} de ${b.tot} respuestas`)}>${brandAv(c,b.n,26)}<em>${esc(short(b.n))}</em><b>${b.hits}</b></span>`).join("")}</div>`:""})}
 const _oGeo2=viewGeo;
 viewGeo=function(c){let h=_oGeo2(c);if(!geoCtry(c))return h;const M=iaModel(c);if(!M.keys.length||!M.prompts.length)return h;
   const a=h.indexOf('<section class="mk-lead'),b=a<0?-1:h.indexOf("</section>",a);
@@ -595,7 +595,7 @@ viewInnovation=function(c){const d=S.innovation,L=d?oppsOf(d):[],T=(S.trends||[]
   let h=_oInn2(c);const now=L.filter(o=>o.q===0);
   const hero=(L.length||T.length)?tbHero({hue:"#3ddc84",kicker:"Oportunidades e ideas",title:d&&d.thesis?esc(cut(d.thesis,140)):`${T.length} ideas para ${esc(c.name)} salidas de lo que pasa en el mercado`,
     left:tbRing(L.length?now.length/L.length:(T.length?1:0),`${now.length+T.length}`,"ideas listas<br>para usar")+tbPts([T.length?`<b>${T.length}</b> ideas a partir de tendencias del mercado y de redes`:"",L.length?`<b>${now.length}</b> de ${L.length} oportunidades de negocio son para hacer ya`:"Todavía no hay oportunidades de negocio exploradas"]),
-    right:`<span class="dsh-cap">Las primeras que haría</span><ol class="dsh-top">${[...T.slice(0,3).map(t=>[TK[t.kind]||TK.sector,t.idea]),...now.slice(0,2).map(o=>[["Negocio","#3ddc84"],o.market+(o.firstStep?": "+o.firstStep:"")])].slice(0,4).map(([k,x])=>`<li style="--ic:${k[1]}"><span class="dsh-tag">${k[0]}</span><span>${esc(cut(x,150))}</span></li>`).join("")}</ol>`}):"";
+    right:`<span class="dsh-cap">Las primeras que haría</span><ol class="dsh-top">${[...T.slice(0,3).map(t=>[TK[t.kind]||TK.sector,t.idea]),...now.slice(0,2).map(o=>[["Negocio","#3ddc84"],o.market+(o.firstStep?": "+o.firstStep.charAt(0).toLowerCase()+o.firstStep.slice(1):"")])].slice(0,4).map(([k,x])=>`<li style="--ic:${k[1]}"><span class="dsh-tag">${k[0]}</span><span>${esc(cut(x,150))}</span></li>`).join("")}</ol>`}):"";
   const head=h.indexOf("</section>");const lead0=h.indexOf('<section class="mk-lead');
   if(lead0>=0){const e=h.indexOf("</section>",lead0);h=h.slice(0,lead0)+h.slice(e+10)}
   const ideas=trendIdeas(c);
@@ -645,7 +645,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="dsh-css">
 .dsh-f{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
 .dsh-nets,.dsh-brands{display:flex;flex-wrap:wrap;gap:10px}
 .dsh-nets>span,.dsh-brands>span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
-.dsh-nets>span>b,.dsh-brands>span>b{color:#fff;font-variant-numeric:tabular-nums}.dsh-nets>span>em{font-style:normal;color:#8d94a1;font-size:12.5px}
+.dsh-nets>span>b,.dsh-brands>span>b{color:#fff;font-variant-numeric:tabular-nums}.dsh-nets>span>em,.dsh-brands>span>em{font-style:normal;color:#8d94a1;font-size:12.5px}
 .dsh-top{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:t}
 .dsh-top li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.45;color:#dfe3ea}
 .dsh-tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--ic,#fff);background:color-mix(in srgb,var(--ic,#fff) 16%,transparent);white-space:nowrap}
