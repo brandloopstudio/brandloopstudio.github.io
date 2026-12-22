@@ -923,7 +923,9 @@ function imagesOf(t){
     return null;
   })).then(function(l){ return l.filter(Boolean); });
 }
-var ERR = {rate_limited:'Llegaste al límite de uso por ahora. Intenta de nuevo en unos minutos.', refused:'Claude no pudo trabajar con ese encargo. Cámbialo e intenta de nuevo.', prompt_too_large:'El encargo y sus archivos son demasiado largos. Quita un archivo o recórtalo.', session_expired:'Tu sesión venció. Vuelve a iniciar sesión en Claude.'};
+var ERR = {rate_limited:'Se llegó al límite de uso de la IA por ahora. Reintenta en unos minutos.', daily_limit:'Se acabó el uso de IA de hoy para esta marca. Mañana sigue.', provider:'La IA no respondió: revisa el saldo o la clave en el servidor.', paused:'La marca está en pausa: reanúdala en Usuarios y accesos.', refused:'La IA no pudo trabajar con ese encargo. Cámbialo e intenta de nuevo.', prompt_too_large:'El encargo y sus archivos son demasiado largos. Quita un archivo o recórtalo.', session_expired:'Tu sesión venció. Vuelve a iniciar sesión.'};
+/* lo técnico (límites, saldo, claves, pausa) solo lo ve la directora; la marca ve que sigue en el siguiente turno */
+function errFor(t){ return !t || !t.err ? '' : S.ro ? 'Este encargo sigue en el siguiente turno del equipo.' : t.err; }
 function run(id){
   var t = S.tasks.filter(function(x){ return x.id === id; })[0]; if(!t || runners[id] || !S.sample) return;
   var a = byId[t.agent], b = brand(); if(!a || !b || t.brand !== b.id) return;
@@ -1154,7 +1156,7 @@ function renderPanel(){ renderSide(); renderNow(); renderCmd(); }
 function taskRow(t, who){
   var a = byId[t.agent], busy = !!runners[t.id];
   return '<li><button class="tk" data-task="' + t.id + '">' + (who ? '<span class="who" style="--c:' + a.color + '">' + avatar(a) + esc(nm(a)) + '</span>' : '') +
-    '<p>' + esc(t.brief) + '</p><span class="meta">' + (who ? '' : chip(t.st)) + (busy ? '<span class="dots"><i></i><i></i><i></i></span>' : t.err ? '<span class="err">Se interrumpió</span>' : '') + '<span>' + ago(t.ua) + '</span></span></button></li>';
+    '<p>' + esc(t.brief) + '</p><span class="meta">' + (who ? '' : chip(t.st)) + (busy ? '<span class="dots"><i></i><i></i><i></i></span>' : t.err ? '<span class="err">' + (S.ro ? 'Sigue pronto' : 'Se interrumpió') + '</span>' : '') + '<span>' + ago(t.ua) + '</span></span></button></li>';
 }
 function fbBox(id){ return '<div class="fb"><label class="lbl" for="fbText">Qué debe cambiar</label><textarea id="fbText" maxlength="2000" placeholder="Hazlo más corto, cambia el gancho, usa el tono de la marca…">' + esc(S.fbDraft || '') + '</textarea><div class="acts"><button class="btn pri sm" data-act="sendFb" data-id="' + id + '">Rehacer con estos cambios</button><button class="btn txt sm" data-act="cancelFb">Cancelar</button></div></div>'; }
 function renderQueue(){ keepFocus(function(){
@@ -1357,7 +1359,7 @@ function renderShow(){ keepFocus(function(){
       (S.ro || busy ? '' : '<button class="del" data-act="delAsk" data-id="' + t.id + '" aria-label="Eliminar la tarea">' + svg(IC.trash) + '<span>Eliminar</span></button>') +
       '</div>' +
     '<section class="reader' + (!busy && !S.showAll && cp.k === 'vista' ? ' wide' : '') + '" role="dialog" aria-modal="true" aria-label="Entrega de ' + esc(nm(a)) + '" style="--k:' + ST[t.st].k + '"><div class="rh"><span class="lv"><i></i>' + (busy ? 'Escribiendo' : ST[t.st].t) + '</span><span class="t">' + esc(S.showAll ? 'Entrega completa' : cp.t) + '</span>' +
-      (busy ? '<span class="dots"><i></i><i></i><i></i></span>' : '') + '</div><div class="rb">' + body + (t.err ? '<p class="err">' + esc(t.err) + '</p>' : '') + '</div>' +
+      (busy ? '<span class="dots"><i></i><i></i><i></i></span>' : '') + '</div><div class="rb">' + body + (errFor(t) ? '<p class="err">' + esc(errFor(t)) + '</p>' : '') + '</div>' +
       (S.showAll || busy ? '' : '<div class="nav"><button class="ib" data-act="shPrev" aria-label="Anterior"' + (I ? '' : ' disabled') + '>' + svg(IC.left) + '</button><span>' + (I + 1) + ' de ' + N + '</span><div class="bar"><i style="width:' + ((I + 1) / N * 100) + '%"></i></div><button class="ib" data-act="shNext" aria-label="Siguiente"' + (I < N - 1 ? '' : ' disabled') + '>' + svg(IC.chev) + '</button></div>') + '</section>' +
     (aud ? '<div class="audio glass">' + audioHTML(t) + '</div>' : '') +
     (S.fbFor === t.id ? '<div class="fbw glass">' + fbBox(t.id) + '</div>' : '') + intro +
@@ -1392,6 +1394,9 @@ function renderAll(){
   renderHead(); renderTeam(); renderGraph(); renderPanel(); renderQueue(); renderBoard(); renderSched(); renderModal();
   if(world){ var st = {}, on = {}; active().forEach(function(a){ on[a.id] = true; st[a.id] = statusOf(a.id); }); world.sync(st, on, S.sel); }
 }
+/* tocar un robot: si tiene algo para revisar, te lo presenta de una vez; si no, abre su panel con sus pendientes, sin acercar la vista */
+function pickBot(id){ var l = tasksOf(id).filter(function(t){ return t.st === 'revisar' && t.out; }).sort(function(x, y){ return (y.ua || 0) - (x.ua || 0); });
+  if(l.length && !(S.ro && !S.rev)){ S.sel = id; renderAll(); openTask(l[0].id); return; } select(id, false); }
 function select(id, focus){
   S.sel = id && byId[id] ? id : null; S.fileMsg = '';
   if(S.sel && S.tab !== 'oficina') S.tab = 'oficina';
@@ -1516,9 +1521,9 @@ function makeWorldF(){
     wd.appendChild(el);
     var dk = new Image(); dk.alt = ''; dk.className = 'fdesk'; dk.src = 'm/of/desk-' + a.id + '.webp'; dk.style.cssText = 'left:' + d[0] + 'px;top:' + d[1] + 'px;width:' + d[2] + 'px;height:' + d[3] + 'px;z-index:' + (d[4] * 2 + 1); wd.appendChild(dk);
     var hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', a.name); hit.setAttribute('tabindex', '-1'); hit.style.cssText = 'left:' + (b[4] - 46) + 'px;top:' + (b[5] - 8) + 'px;width:92px;height:' + (b[7] - b[5] - 10) + 'px;z-index:3000'; wd.appendChild(hit);
-    hit.addEventListener('click', function(e){ e.stopPropagation(); select(a.id); });
+    hit.addEventListener('click', function(e){ e.stopPropagation(); pickBot(a.id); });
     var lb = document.createElement('button'); lb.className = 'lb fpill'; lb.setAttribute('data-id', a.id); lb.setAttribute('tabindex', '-1'); labels.appendChild(lb);
-    lb.addEventListener('click', function(e){ e.stopPropagation(); select(a.id); });
+    lb.addEventListener('click', function(e){ e.stopPropagation(); pickBot(a.id); });
     var ac = actors[a.id] = {a:a, b:b, el:el, lb:lb, hit:hit, st:'libre', on:true, hov:false, bt:0};
     [hit, lb].forEach(function(x){ x.addEventListener('pointerenter', function(){ ac.hov = true; el.classList.add('hov'); }); x.addEventListener('pointerleave', function(){ ac.hov = false; el.classList.remove('hov'); }); });
   });
@@ -1565,7 +1570,7 @@ function makeWorldF(){
   function fit(){ var ph = view.w < 700; view.k = view.fitK; view.x = view.w * 0.5 - (OB[0] + OB[2] / 2) * view.k + (ph || view.w <= 1240 ? 0 : -7); view.y = view.h * (ph ? 0.43 : 0.47) - (OB[1] + OB[3] / 2) * view.k; view.user = false; clamp(); }
   function resize(){ var w = stage.clientWidth, h = stage.clientHeight; if(!w || !h) return; view.w = w; view.h = h; view.fitK = cover() * (w < 760 ? 1.0 : 1); if(!view.user) fit(); clamp(); }
   function zoomAt(f, px, py){ var k0 = view.k; view.k *= f; clamp(); f = view.k / k0; view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.user = true; clamp(); }
-  function focus(id){ var ac = actors[id]; if(!ac) return; view.k = Math.max(view.k, view.fitK * 1.35); var cx = view.w > 900 ? view.w * 0.42 : view.w / 2; view.x = cx - ac.b[4] * view.k; view.y = view.h * 0.55 - (ac.b[5] + 60) * view.k; view.user = true; clamp(); }
+  function focus(id){ return; var ac = actors[id]; if(!ac) return; view.k = Math.max(view.k, view.fitK * 1.35); var cx = view.w > 900 ? view.w * 0.42 : view.w / 2; view.x = cx - ac.b[4] * view.k; view.y = view.h * 0.55 - (ac.b[5] + 60) * view.k; view.user = true; clamp(); }
   $('#zIn').addEventListener('click', function(){ zoomAt(1.25, view.w / 2, view.h / 2); });
   $('#zOut').addEventListener('click', function(){ zoomAt(1 / 1.25, view.w / 2, view.h / 2); });
   $('#zFit').addEventListener('click', fit); var zr = $('#zRot'); if(zr) zr.hidden = true;

@@ -1957,7 +1957,7 @@ window.BLHome={
         ev:ev?[ev.name,[ev.city,ev.country].filter(Boolean).join(", "),Math.max(0,Math.round((Date.parse(ev.date)-Date.parse(today))/864e5))]:["Sin eventos próximos","",0]}});
     const posts=(S.posts||[]).map(p=>({id:p.id,title:p.title||"Pieza",status:p.status,format:p.format||"",channel:p.channel||"Instagram",variants:p.variants||[],date:p.date||"",time:p.time||"",ago:p.date?fmtD(p.date):""}));
     const AGN=Object.fromEntries(OF_AG.map(a=>[a[0],a[1]]));
-    const tasks=(S.ofTasks||[]).filter(t=>t.id!=="plan2027").map(t=>({id:t.id,name:AGN[t.agent]||t.agent||"",brief:t.brief||"",st:t.st}));
+    const tasks=(S.ofTasks||[]).filter(t=>t.id!=="plan2027").map(t=>({id:t.id,agent:t.agent||"",name:AGN[t.agent]||t.agent||"",brief:t.brief||"",st:t.st,ua:t.ua||0}));const live=(S.ofPub&&S.ofPub.live)||{};
     let esc_=null;try{const x=escCtx(c);if(x&&x.r30){const n=x.r30.length||1,cnt=k=>x.r30.filter(m=>m.c&&m.c.sentimiento===k).length;const sh=escShares(x,c);esc_={n:x.r30.length,sent:[Math.round(cnt("positivo")/n*100),Math.round(cnt("neutral")/n*100),Math.round(cnt("negativo")/n*100)],sov:sh.slice(0,4).map(r=>[r.nombre,Math.round(r.pct)])}}}catch(e){}
     const K={},put=(id,m,why)=>{if(m)K[id]={v:m.u==="%"?m.v+"%":fmt(m.v),d:m.d,why}};
     K.plan={v:planPct()+"%",why:"Avance de los objetivos del trimestre."};
@@ -1985,7 +1985,7 @@ window.BLHome={
     const radar={tot:rTot,res:rRes,mix:(S.plan&&S.plan.mix)||{}};
     const lob=(S.plan&&S.plan.objectives||[]).find(ob=>/lead|contacto|prospect|oportunidad|interesad/i.test(norm((ob.kpi||"")+" "+(ob.text||"")))&&parseFloat(String(ob.target||"").replace(/,/g,"").replace(/[^0-9.]/g,"")));
     const leads={ts:(S.deals||[]).map(dTs).filter(Boolean),goal:lob?parseFloat(String(lob.target).replace(/,/g,"").replace(/[^0-9.]/g,"")):null};
-    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,esc:esc_,kpis:K,org,geo,inn,radar,leads,mascot:S.mascot?{name:S.mascot.name||"",img:S.mascot.img,av:S.mascot.av||S.mascot.img,sheet:S.mascot.sheet||null}:null,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
+    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,live,agn:AGN,esc:esc_,kpis:K,org,geo,inn,radar,leads,mascot:S.mascot?{name:S.mascot.name||"",img:S.mascot.img,av:S.mascot.av||S.mascot.img,sheet:S.mascot.sheet||null}:null,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
   decide(pid,kind,txt){if(!S.canWrite)return;const _p=S.posts.find(x=>x.id===pid);if(!_p)return;
     if(kind==="ok")write(()=>col("posts").doc(pid).update({status:"approved",decidedAt:Date.now(),decidedBy:myId()}),"Pieza aprobada");
     else{const h=Array.isArray(_p.changeLog)?_p.changeLog.slice(-30):[];h.push({txt:txt||"",at:Date.now(),by:myId()});write(()=>col("posts").doc(pid).update({status:"changes",comment:txt||"",changeLog:h,decidedAt:Date.now(),decidedBy:myId()}),"Cambios enviados")}},
@@ -3023,7 +3023,7 @@ function viewOffice(c){
   /* al entrar a la sección se abre la oficina de robots; al cerrarla queda la vista previa */
   if(!S._ofAuto&&!S.gate){S._ofAuto=1;setTimeout(()=>{if((S.view==="office"||S.view==="agents")&&!OF.layer)openOffice()},40)}
   return `<section class="dash-head"><div><h1>Oficina de agentes</h1><p class="sub">El equipo de ${esc(c.name)}: quién hace qué y en qué va cada encargo. Toca a cada agente para ver su trabajo.</p></div></section>
-  <button class="ofp" data-act="officeOpen" aria-label="Entrar a la oficina de agentes"><img src="m/oficina-iso${effTheme()==="dark"?"-noche":""}.webp" alt=""><span class="ofp-go">Entrar a la oficina ${ic("arrow")}</span></button>
+  <button class="ofp" data-act="officeOpen" aria-label="Entrar a la oficina de agentes"><img src="m/of/vista${effTheme()==="dark"?"-noche":""}.webp" alt=""><span class="ofp-go">Entrar a la oficina ${ic("arrow")}</span></button>
   ${adm?`<div class="card ofc-vis" style="margin-top:4px"><div><b>Quién ve esta oficina</b><span class="s">${shown?`El equipo de ${esc(c.name)} ve a los agentes y en qué va cada uno. Las entregas solo las ves tú.`:`Solo tú. El equipo de ${esc(c.name)} todavía no la ve.`}</span></div><button class="btn sm" data-act="officeVis">${shown?"Ocultarla":"Mostrársela"}</button></div>`:""}`;
 }
 
