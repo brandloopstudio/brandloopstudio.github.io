@@ -364,13 +364,19 @@ function iaDonut(M,c){const L=M.brands.filter(b=>b.hits),t=L.reduce((a,b)=>a+b.h
   const arc=(a,b)=>{const p=(x,rr)=>[(cx+rr*Math.sin(x)).toFixed(2),(cy-rr*Math.cos(x)).toFixed(2)],l=b-a>Math.PI?1:0,[x1,y1]=p(a,R),[x2,y2]=p(b,R),[x3,y3]=p(b,r),[x4,y4]=p(a,r);return `M${x1},${y1}A${R},${R} 0 ${l} 1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 ${l} 0 ${x4},${y4}Z`};
   const segs=L.map((b,i)=>{const a=a0,e=a0+b.hits/t*2*Math.PI-.035;a0+=b.hits/t*2*Math.PI;return `<path d="${arc(a,Math.max(a+.01,e))}" fill="${colOf[i]}" ${tip(`<b>${esc(short(b.n))}</b>${Math.round(b.hits/t*100)} % de las menciones en IA`)}/>`}).join("");const me=L.find(b=>b.me);
   return `<div class="mk-donut"><svg viewBox="0 0 160 160" role="img" aria-label="Quién se lleva las recomendaciones de las IA">${segs}<text x="80" y="80" text-anchor="middle" style="font:600 26px var(--display);fill:var(--fg)">${me?Math.round(me.hits/t*100):0}%</text><text x="80" y="99" text-anchor="middle" style="font-size:12.5px;fill:var(--muted)">son tuyas</text></svg><div class="mk-leg">${L.map((b,i)=>`<span><i style="background:${colOf[i]}"></i>${esc(cut(short(b.n),20))}<b>${Math.round(b.hits/t*100)}%</b></span>`).join("")}</div></div>`}
+/* Carga de «Medir en las IA ahora»: la lupa recorre cada IA mientras se le pregunta (la misma de Social listening) */
+function iaLupa(c,prompts,gr){const on=String(gr.label||"").match(/a (.+?) ·/),eng=on?on[1].split(/,\s*/).map(engKey):EKEYS.slice(0,3);
+  const src=[...new Set([...eng,...EKEYS])].filter(k=>ENG[k]).map(k=>({t:ENG[k].n,h:ENG[k].s}));
+  const dec=["Recomendaciones","Comparativas","Rankings","Reseñas","Alternativas","Opiniones","Precios","Mejores marcas","Respuestas","Citas"];
+  const cap=`${gr.label||"Preguntando a las IA"} · ${prompts.length} búsquedas, tres veces cada una. Tarda unos minutos.`;
+  return `<div class="mk-ialupa">${lupaLoader(c,cap,{src,dec,verb:"Preguntando a"})}<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-act="stopGeo">${ic("stop")} Detener</button></div></div>`}
 viewGeo=function(c){
   if(!geoCtry(c))return geoPick(c);
   const prompts=geoP(c),gr=S.geoRun,M=iaModel(c),me=M.brands.find(b=>b.me)||{hits:0,tot:0,by:{}};
   const head=`<section class="greet"><div class="hello"><h1>Visibilidad en IA</h1><p class="sub">Cuando alguien en ${esc(geoCtry(c))} le pregunta a una IA por tu categoría, ¿te recomienda a ti o a tu competencia?</p></div>
    ${me.tot?`<div class="kpi"><span class="lbl">Te recomiendan</span><span class="num">${me.hits}<small>de ${me.tot}</small></span></div>`:""}
    <button class="btn ink lg" data-act="geoClaude" ${S.canWrite&&prompts.length&&!gr.running?"":"disabled"}>${ic("spark")} Medir en las IA ahora</button></section>
-   ${gr.running?`<div class="thinkrow thinking">${loopSvg()} ${esc(gr.label||"Preguntando a las IA")} · ${prompts.length} búsquedas, tres veces cada una. Tarda unos minutos… <button class="btn sm" data-act="stopGeo">${ic("stop")} Detener</button></div>`:""}${gr.error?errLine(gr.error):""}`;
+   ${gr.running?iaLupa(c,prompts,gr):""}${gr.error?errLine(gr.error):""}`;
   const setup=`<details class="mk-more"><summary>Cómo se mide y qué búsquedas se hacen</summary><div class="mk">${nightGeoPanel(c)}
    <article class="panel"><div class="ph"><div class="t"><h2>Búsquedas a medir en ${esc(geoCtry(c))}</h2><span class="s">Las preguntas que haría tu cliente ideal. Una por línea.</span></div>${S.canWrite?`<button class="btn sm" data-act="geoManual">${S.geoManual?"Cerrar":"Registrar otra IA a mano"}</button>`:""}</div>
     ${S.geoManual?geoManualForm(c,prompts):""}
