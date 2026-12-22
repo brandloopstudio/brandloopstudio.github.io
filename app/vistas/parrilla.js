@@ -125,7 +125,7 @@ function stagePieces(){const mf=typeof curMF==="function"?curMF():S.month;
 function orgCard(g){const t=String(g.text||"Publicación").replace(/\s+/g," ");return `<button type="button" class="pl-oc st-pub" data-act="plOpen" data-k="${E(g.k)}" aria-label="Abrir publicación del ${E(fLong(g.d))}"><span class="pl-box pl-orgc" style="${typeof chVar==="function"?chVar(g.nets[0]):""}"><span class="pl-orgi">${icoNet(g.nets[0])}</span><span class="pl-orgt">${E(t.slice(0,90))}${t.length>90?"…":""}</span><span class="pl-orgd">${E(fLong(g.d))}</span></span><span class="pl-ocn">${g.nets.slice(0,3).map(n=>`<i style="${typeof chVar==="function"?chVar(n):""}">${icoNet(n)}</i>`).join("")}</span></button>`}
 function stage(c){const all=stagePieces();const mf0=typeof curMF==="function"?curMF():S.month;const om=/^\d{4}-\d{2}$/.test(mf0)?mf0:S.month;
   let org=[];try{org=orgGroups(om,"all").sort((a,b)=>String(b.d).localeCompare(String(a.d)))}catch(e){org=[]}
-  if(!all.length&&!org.length)return "";const MAX=12;const show=all.slice(0,MAX),showO=org.slice(0,Math.max(0,MAX-show.length));
+  if(!all.length&&!org.length)return "";const MAX=20;const show=all.slice(0,MAX),showO=org.slice(0,Math.max(0,MAX-show.length));
   setList([...all.map(p=>({k:"p:"+p.id,p})),...org.map(g=>({k:g.k,g}))]);
   const cnt=s=>all.filter(p=>p.status===s).length;const pend=cnt("pending")+cnt("changes");const mf=typeof curMF==="function"?curMF():S.month;
   const mes=/^\d{4}-\d{2}$/.test(mf)?MES[+mf.slice(5)-1]:"todos los meses";
