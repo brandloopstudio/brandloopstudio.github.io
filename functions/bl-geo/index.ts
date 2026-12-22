@@ -12,7 +12,7 @@ const A_MODEL = Deno.env.get("BL_GEO_MODEL") || Deno.env.get("BL_MODEL") || "cla
 const X_MODEL = Deno.env.get("BL_GEO_EXTRACT_MODEL") || "claude-haiku-5-5";
 const G_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
 const O_KEY = Deno.env.get("OPENAI_API_KEY") || "";
-const O_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-5";
+const O_MODEL = (() => { const v = String(Deno.env.get("OPENAI_MODEL") || "").trim(); return !v || /^gpt-5-mini|^gpt-4o-mini|^gpt-4\.1-mini/i.test(v) ? "gpt-5" : v; })(); // gpt-5-mini lo retiró OpenAI
 const MAX_DAY = Number(Deno.env.get("BL_GEO_MAX_DAY") || 30); // corridas por persona y día
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });

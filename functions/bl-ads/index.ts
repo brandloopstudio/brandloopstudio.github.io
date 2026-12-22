@@ -24,6 +24,14 @@ async function marcaEnPausa(cid: string): Promise<boolean> {
   const { data } = await db.from("docs").select("data").eq("path", `pauses/${cid}`).maybeSingle();
   return (data?.data as any)?.paused === true;
 }
+// Lu (22 dic): marcas «Demo» (modos/<cid> {demo:true}, lo pone la directora en Usuarios y accesos):
+// nada corre solo para ellas; solo cuando la directora lo pide desde la app.
+async function marcasDemo(): Promise<Set<string>> {
+  try {
+    const { data } = await db.from("docs").select("path,data").like("path", "modos/%");
+    return new Set((data || []).filter((r: any) => r?.data?.demo === true).map((r: any) => String(r.path).slice(6)));
+  } catch (_) { return new Set<string>(); }
+}
 async function marcasEnPausa(): Promise<Set<string>> {
   const { data } = await db.from("docs").select("path,data").like("path", "pauses/%");
   return new Set((data || []).filter((r: any) => r?.data?.paused === true).map((r: any) => String(r.path).slice(7)));
@@ -120,6 +128,7 @@ Deno.serve(async (req) => {
   const only = u.searchParams.get("cid"), dry = u.searchParams.get("dry") === "1", out: any[] = [];
   // marcas en pausa: se cargan una vez por corrida y se saltan sin llamar a Windsor ni a Meta
   let pausadas = new Set<string>(); try { pausadas = await marcasEnPausa(); } catch (_) { /* si falla la lectura, se sigue como no pausadas */ }
-  for (const cid of Object.keys(META_ACC)) { if (only && only !== cid) continue; if (pausadas.has(cid)) { out.push({ cid, skip: "paused", msg: PAUSA_ADMIN }); continue; } try { out.push(await brand(cid, dry)); } catch (e: any) { out.push({ cid, error: String(e?.message || e).slice(0, 200) }); } }
+  const demo = only ? new Set<string>() : await marcasDemo();
+  for (const cid of Object.keys(META_ACC)) { if (only && only !== cid) continue; if (demo.has(cid)) { out.push({ cid, skip: "demo" }); continue; } if (pausadas.has(cid)) { out.push({ cid, skip: "paused", msg: PAUSA_ADMIN }); continue; } try { out.push(await brand(cid, dry)); } catch (e: any) { out.push({ cid, error: String(e?.message || e).slice(0, 200) }); } }
   return json(out);
 });

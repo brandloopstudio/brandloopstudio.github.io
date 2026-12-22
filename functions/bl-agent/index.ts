@@ -12,7 +12,8 @@ const API_VERSION = Deno.env.get("BL_API_VERSION") || "2026-10-21";
 const AGENT_KEY = Deno.env.get("AGENT_KEY") || "";
 const MODEL = Deno.env.get("BL_MODEL") || "claude-sonnet-5-5";
 const SKIP = (Deno.env.get("BL_SKIP") || "paylink").split(",").map((s) => s.trim()).filter(Boolean);
-const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 const now = () => Date.now();
 const parentOf = (p: string) => p.split("/").slice(0, -1).join("/");
 
@@ -22,6 +23,14 @@ async function marcaEnPausa(cid: string): Promise<boolean> {
   if (!cid) return false;
   const { data } = await db.from("docs").select("data").eq("path", `pauses/${cid}`).maybeSingle();
   return (data?.data as any)?.paused === true;
+}
+// Lu (22 dic): marcas «Demo» (modos/<cid> {demo:true}, lo pone la directora en Usuarios y accesos):
+// nada corre solo para ellas; solo cuando la directora lo pide desde la app.
+async function marcasDemo(): Promise<Set<string>> {
+  try {
+    const { data } = await db.from("docs").select("path,data").like("path", "modos/%");
+    return new Set((data || []).filter((r: any) => r?.data?.demo === true).map((r: any) => String(r.path).slice(6)));
+  } catch (_) { return new Set<string>(); }
 }
 async function marcasEnPausa(): Promise<Set<string>> {
   const { data } = await db.from("docs").select("path,data").like("path", "pauses/%");
@@ -500,7 +509,29 @@ async function syncOrganic(cid: string) {
   return { cid, saved: docs.length, ads: ads.length, errors: errs };
 }
 
+// La directora corre a mano desde la app (botón «Correr ahora»): solo admin, una marca, sin importar si es demo.
+async function adminDe(req: Request) {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); if (!jwt) return null;
+  try { const { data } = await db.auth.getUser(jwt); if (!data?.user) return null;
+    const { data: m } = await db.from("members").select("uname,role,disabled").eq("uid", data.user.id).maybeSingle();
+    return m && !m.disabled && m.role === "admin" ? m : null; } catch (_) { return null; }
+}
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if ((!AGENT_KEY || req.headers.get("x-agent-key") !== AGENT_KEY) && req.method === "POST" && !new URL(req.url).searchParams.get("mode")) {
+    const adm = await adminDe(req); if (!adm) return json({ error: { code: "forbidden", message: "Solo la dirección puede correr esto." } }, 403);
+    const b: any = await req.json().catch(() => ({})); const cid = String(b.cid || ""), run = String(b.run || "research");
+    if (!/^[a-z0-9-]{1,40}$/.test(cid)) return json({ error: { code: "bad_request", message: "Falta la marca." } }, 400);
+    if (!KEY) return json({ error: { code: "config", message: "Falta configurar la IA." } }, 500);
+    if (await marcaEnPausa(cid)) return json({ error: { code: "paused", message: PAUSA_ADMIN } }, 423);
+    try {
+      if (run === "associations") return json({ ok: true, ...(await planStep(cid, { k: "associations", kind: "update" })) });
+      return json({ ok: true, ...(await research(cid)) });
+    } catch (err) {
+      await merge(`clients/${cid}/docs/research`, { error: String((err as Error).message || err), errorAt: now() }).catch(() => {});
+      return json({ error: { code: "failed", message: String((err as Error).message || err) } }, 500);
+    }
+  }
   if (!AGENT_KEY || req.headers.get("x-agent-key") !== AGENT_KEY) return json({ error: "no autorizado" }, 401);
   if (!KEY) return json({ error: "Falta ANTHROPIC_API_KEY" }, 500);
   const u = new URL(req.url);
@@ -508,11 +539,12 @@ Deno.serve(async (req) => {
   // marcas en pausa: se cargan una vez por corrida; si falla la lectura, se sigue como no pausadas
   const pausadas = await marcasEnPausa().catch(() => new Set<string>());
   if (cid && pausadas.has(cid)) return enPausa(cid);
+  const demo = cid ? new Set<string>() : await marcasDemo(); // el reloj del servidor no corre marcas demo
   if (u.searchParams.get("mode") === "organic") {
     if (!WINDSOR) return json({ error: "Falta WINDSOR_API_KEY" }, 500);
     const st = (await getDoc("agent/orgsync")) || {};
     const ak = (await getDoc("vault/agentkeys")) || {};
-    const ids = (cid ? [cid] : Object.keys(ORG)).filter((id) => ORG[id] && !pausadas.has(id) && ak[id]?.w && (cid || now() - (st[id]?.at || 0) > 6 * 3600e3));
+    const ids = (cid ? [cid] : Object.keys(ORG)).filter((id) => ORG[id] && !pausadas.has(id) && !demo.has(id) && ak[id]?.w && (cid || now() - (st[id]?.at || 0) > 6 * 3600e3));
     const id = ids.sort((a, b) => (st[a]?.at || 0) - (st[b]?.at || 0))[0];
     if (!id) return json({ done: true });
     try { return json({ ok: true, ...(await syncOrganic(id)) }); }
@@ -521,7 +553,7 @@ Deno.serve(async (req) => {
   if (u.searchParams.get("mode") === "plan") {
     await agentPriv(); // la primera vez crea las llaves del agente
     const ak = (await getDoc("vault/agentkeys")) || {};
-    const all = ((await db.from("docs").select("path").eq("parent", "clients")).data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id));
+    const all = ((await db.from("docs").select("path").eq("parent", "clients")).data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id) && !demo.has(id));
     const ids = cid ? [cid] : all;
     const waiting: string[] = [];
     for (const id of ids) {
@@ -547,7 +579,7 @@ Deno.serve(async (req) => {
   if (!cid) {
     // la marca con la investigación más vieja (y que no se haya hecho en las últimas 20 horas)
     const { data } = await db.from("docs").select("path").eq("parent", "clients");
-    const ids0 = (data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id));
+    const ids0 = (data || []).map((r: any) => r.path.split("/")[1]).filter((id: string) => !SKIP.includes(id) && !pausadas.has(id) && !demo.has(id));
     const ids: string[] = []; for (const id of ids0) if (!(await altaDe(id))?.revision) ids.push(id); // clientes nuevos: los lleva bl-alta
     const ages = await Promise.all(ids.map(async (id: string) => ({ id, at: ((await getDoc(`clients/${id}/docs/research`)) || {}).at || 0 })));
     const next = ages.filter((x) => now() - x.at > 20 * 3600e3).sort((a, b) => a.at - b.at)[0];

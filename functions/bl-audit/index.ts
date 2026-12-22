@@ -9,7 +9,7 @@ const API_VERSION = Deno.env.get("BL_API_VERSION") || "2026-10-21";
 const A_MODEL = Deno.env.get("BL_GEO_MODEL") || Deno.env.get("BL_MODEL") || "claude-sonnet-5-5";
 const X_MODEL = Deno.env.get("BL_GEO_EXTRACT_MODEL") || "claude-haiku-5-5";
 const G_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
-const O_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-5";
+const O_MODEL = (() => { const v = String(Deno.env.get("OPENAI_MODEL") || "").trim(); return !v || /^gpt-5-mini|^gpt-4o-mini|^gpt-4\.1-mini/i.test(v) ? "gpt-5" : v; })(); // gpt-5-mini lo retiró OpenAI
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-agent-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const AGENT_KEY = Deno.env.get("AGENT_KEY") || "";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
