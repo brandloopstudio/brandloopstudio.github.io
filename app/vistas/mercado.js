@@ -346,6 +346,122 @@ function compSumMk(c,tools){const m=S.compSum||{},R=rivals(c),mp0=(m.maps||[])[0
    ${nums?`<section class="mk-blk"><div class="mk-bh"><h2>Los números</h2><p>Redes, precios y países, uno a la vez.</p></div>${nums}</section>`:""}
    ${wt.length?`<section class="mk-blk"><div class="mk-bh"><h2>Oportunidades y riesgos</h2></div><div class="mk-g2 eq">${wt.map(([h,l,col])=>`<article class="panel mk-wt" style="--wc:${col}"><h3>${h}</h3><ul>${l.map(x=>`<li>${esc(cut(x,180))}</li>`).join("")}</ul></article>`).join("")}</div></section>`:""}
    ${extra?`<details class="mk-more"><summary>Más detalle: diagnóstico por frente y marcador de diferenciadores</summary><div class="mk">${typeof ecoPanel==="function"?ecoPanel(m,c):""}${typeof compPointsPanel==="function"?compPointsPanel(m,c):""}</div></details>`:""}</div>`}
+/* ---------- Mapa de posicionamiento interactivo (Lu, 22 dic 10:49 AM: «mejora visualmente el mapa de posicionamiento,
+   que se vea más lindo y sea interactivo») ----------
+   Cuatro cuadrantes con tinte suave y la «zona más valiosa» resaltada; ejes con nombre y sus extremos; cada marca es su
+   logo sin fondo dentro de una burbuja; la marca propia va más grande, con su color y un halo. Al pasar el cursor o
+   tocar una marca, la ficha de al lado cambia: amenaza, precio de entrada, en qué es fuerte, por qué está ahí y la fuente.
+   Filtro por nivel de amenaza; el país sale del selector de país de arriba. Entrada suave desde el centro. */
+const _pmOld=compMapView;
+const PMT={alta:["Amenaza alta","#e5484d"],media:["Amenaza media","#f2994a"],vigilar:["Vigilar","#d6a21a"],baja:["Amenaza baja","#8a8f98"]};
+const pmArr=v=>Array.isArray(v)?v:(v?String(v).split(/\s*[;•\n]\s*/).filter(Boolean):[]);
+compMapView=function(m,c){const pais=geoCtry(c);
+  if(pais&&normC(pais)!==normC(geoMain(c)))return _pmOld(m,c);
+  const maps=m.maps||[];if(!maps.length)return _pmOld(m,c);
+  const mp=maps.find(x=>x.id===S.compMap)||maps[0],kk=mp.key;
+  const K=S.comps.filter(k=>k[kk]&&inCtry(c,k));
+  const self=m.self&&m.self[kk]?{x:+m.self[kk].x,y:+m.self[kk].y}:null;
+  const bc=brandPal(c)[0].hex;let L=null;try{L=logoFor(c,false)}catch(e){}
+  const fl=S.pmF||"all";
+  /* puntos en porcentaje; los que caen casi encima se separan un poco */
+  const P=K.map((k,i)=>({k,id:k.id,n:cName(k),x:+k[kk].x,y:+k[kk].y,t:PMT[k.threat]||PMT.baja,tk:PMT[k.threat]?k.threat:"baja"}));
+  if(self)P.unshift({id:"__me",me:true,n:c.name,x:self.x,y:self.y});
+  const cl=v=>Math.max(5,Math.min(95,v*10));
+  P.forEach((p,i)=>{p.l=cl(p.x);p.b=cl(p.y);for(let j=0;j<i;j++){const q=P[j];if(Math.abs(q.l-p.l)<6&&Math.abs(q.b-p.b)<7){p.l=cl((p.l+(i%2?6.5:-6.5))/10);p.b=cl((p.b+3)/10)}}});
+  const nT={};P.forEach(p=>{if(!p.me)nT[p.tk]=(nT[p.tk]||0)+1});
+  const card=p=>{if(!p||p.me){return `<div class="pmx-c" data-pmx-card="__me"><span class="pmx-ey">${esc(c.name)}</span><h3>Cómo leer el mapa</h3><p>${esc(mp.read||`Cada marca está según ${String(mp.x).toLowerCase()} y ${String(mp.y).toLowerCase()}. Arriba a la derecha está la zona más valiosa.`)}</p>${self?`<div class="pmx-me"><span class="pmx-dot" style="--pc:${bc}"></span>${esc(c.name)} está en ${esc(mp.x)} ${self.x.toFixed(1)} de 10 y ${esc(mp.y)} ${self.y.toFixed(1)} de 10.</div>`:""}<p class="pmx-h">Pasa el cursor o toca una marca para ver su ficha.</p></div>`}
+    const k=p.k,mk=k.mk||{},price=mk.price||k.priceLabel||k.pricing||"",str=pmArr(mk.str||k.strengths||k.does).slice(0,3);
+    return `<div class="pmx-c" data-pmx-card="${esc(p.id)}"><div class="pmx-ch">${compLogo(k,40,p.n)}<div><h3>${esc(p.n)}</h3><span class="pmx-tag" style="--tc:${p.t[1]}"><i></i>${p.t[0]}</span></div></div>
+      <div class="pmx-kv"><div><span>${esc(mp.x)}</span><b>${p.x.toFixed(1)}<small>/10</small></b></div><div><span>${esc(mp.y)}</span><b>${p.y.toFixed(1)}<small>/10</small></b></div><div><span>Precio de entrada</span><b class="sm">${esc(price?cut(String(price).replace(/^Desde /,""),34):"Sin dato")}</b></div></div>
+      ${k.mapWhy?`<p class="pmx-why">${esc(cut(k.mapWhy,220))}</p>`:""}
+      ${str.length?`<h4>En qué es fuerte</h4><ul>${str.map(x=>`<li>${esc(cut(x,120))}</li>`).join("")}</ul>`:""}
+      <div class="pmx-src">${compLink(k)||""}</div></div>`};
+  const pt=(p,i)=>{const hid=!p.me&&fl!=="all"&&p.tk!==fl;
+    const face=p.me?(L&&L.url?`<img src="${esc(L.url)}" alt="" style="${L.f?`filter:${esc(L.f)}`:""}">`:`<b>${esc(ini(p.n))}</b>`):compLogo(p.k,30,p.n);
+    return `<button type="button" class="pmx-p ${p.me?"me":""} ${hid?"off":""}" style="left:${p.l}%;bottom:${p.b}%;--d:${i*70}ms;--pc:${p.me?bc:p.t[1]}" data-pmx="${esc(p.id)}" aria-label="${esc(p.n)}"><span class="pmx-b">${face}</span><span class="pmx-n">${esc(cut(p.n,20))}</span></button>`};
+  const chips=[["all","Todas",P.filter(p=>!p.me).length],...["alta","media","vigilar","baja"].filter(t=>nT[t]).map(t=>[t,PMT[t][0],nT[t]])];
+  const seen=(S.pmSeen||(S.pmSeen={}))[c.id+kk];S.pmSeen[c.id+kk]=1;
+  setTimeout(pmRun,0);
+  return `<section class="pmx ${seen?"seen":""}" data-pmx-root>
+    <div class="pmx-hd"><div><span class="pmx-ey">Mapa de posicionamiento · ${esc(ctryName(c))}</span><h2>Dónde está cada marca en la mente del cliente</h2></div>
+     ${maps.length>1?`<div class="pmx-maps" role="group" aria-label="Elige el mapa">${maps.map(x=>`<button type="button" data-act="compMap" data-v="${esc(x.id)}" aria-pressed="${x.id===mp.id}">${esc(x.x)} × ${esc(x.y)}</button>`).join("")}</div>`:""}</div>
+    <div class="pmx-f" role="group" aria-label="Filtrar por amenaza">${chips.map(([k,l,n])=>`<button type="button" data-act="pmF" data-v="${k}" aria-pressed="${fl===k}">${k!=="all"?`<i style="background:${PMT[k][1]}"></i>`:""}${esc(l)}<em>${n}</em></button>`).join("")}</div>
+    <div class="pmx-g">
+     <div class="pmx-plot"><div class="pmx-area">
+       <span class="pmx-q q1"><b>Zona más valiosa</b></span><span class="pmx-q q2"></span><span class="pmx-q q3"></span><span class="pmx-q q4"></span>
+       <i class="pmx-ax v"></i><i class="pmx-ax h"></i>
+       ${P.map(pt).join("")}
+      </div>
+      <div class="pmx-xl"><span>${esc(mp.xl[0])}</span><b>${esc(mp.x)} →</b><span>${esc(mp.xl[1])}</span></div>
+      <div class="pmx-yl"><span>${esc(mp.yl[0])}</span><b>${esc(mp.y)} →</b><span>${esc(mp.yl[1])}</span></div></div>
+     <aside class="pmx-side" aria-live="polite">${card(P.find(p=>p.id===S.pmOn)||null)}<template data-pmx-tpl>${P.map(card).join("")}</template></aside>
+    </div></section>`};
+A.pmF=b=>{S.pmF=b.dataset.v||"all";render()};
+function pmRun(){const el=document.querySelector("[data-pmx-root]");if(!el||el._on)return;el._on=1;
+  const side=el.querySelector(".pmx-side"),tpl=el.querySelector("[data-pmx-tpl]");
+  const cardOf=id=>{const d=tpl&&tpl.content.querySelector(`[data-pmx-card="${CSS.escape(id)}"]`);return d?d.outerHTML:""};
+  const showC=id=>{const cur=side.querySelector(".pmx-c");if(cur&&cur.dataset.pmxCard===id)return;const h=cardOf(id);if(!h)return;cur&&cur.remove();side.insertAdjacentHTML("afterbegin",h);
+    el.querySelectorAll(".pmx-p").forEach(b=>b.classList.toggle("on",b.dataset.pmx===id&&id!=="__me"));el.classList.toggle("dim",id!=="__me")};
+  let pin=S.pmOn||"__me";
+  el.querySelectorAll(".pmx-p").forEach(b=>{const id=b.dataset.pmx;
+    b.addEventListener("mouseenter",()=>showC(id));b.addEventListener("focus",()=>showC(id));
+    b.addEventListener("mouseleave",()=>showC(pin));b.addEventListener("blur",()=>showC(pin));
+    b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();pin=(pin===id&&id!=="__me")?"__me":id;S.pmOn=pin;showC(pin)})});
+  if(pin!=="__me")showC(pin);
+  requestAnimationFrame(()=>el.classList.add("in"))}
+document.head.insertAdjacentHTML("beforeend",`<style id="pmx-css">
+.pmx{position:relative;border-radius:26px;padding:22px 24px 24px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.06)}
+.pmx-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.pmx-ey{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pmx-hd h2{margin:4px 0 0;font-size:clamp(20px,2.2vw,26px)}
+.pmx-maps,.pmx-f{display:flex;flex-wrap:wrap;gap:6px}
+.pmx-maps button,.pmx-f button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:7px 12px;font:600 12.5px/1 inherit;font-family:inherit;cursor:pointer;transition:background .2s,border-color .2s}
+.pmx-maps button[aria-pressed=true],.pmx-f button[aria-pressed=true]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.pmx-f{margin-bottom:16px}.pmx-f i{width:8px;height:8px;border-radius:50%}.pmx-f em{font-style:normal;opacity:.6;font-weight:500}
+.pmx-g{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.pmx-plot{position:relative;padding:0 0 34px 34px}
+.pmx-area{position:relative;aspect-ratio:1.35;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.pmx-q{position:absolute;width:50%;height:50%}
+.pmx-q.q1{right:0;top:0;background:radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,#2ecc8a 22%,transparent),color-mix(in srgb,#2ecc8a 6%,transparent) 70%)}
+.pmx-q.q1 b{position:absolute;right:14px;top:12px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1f9e6a}
+.pmx-q.q2{left:0;top:0;background:color-mix(in srgb,#3d7dff 5%,transparent)}.pmx-q.q3{left:0;bottom:0}.pmx-q.q4{right:0;bottom:0;background:color-mix(in srgb,#f2994a 5%,transparent)}
+.pmx-ax{position:absolute;background:color-mix(in srgb,var(--fg) 22%,transparent)}.pmx-ax.v{left:50%;top:0;bottom:0;width:1px}.pmx-ax.h{top:50%;left:0;right:0;height:1px}
+.pmx-area::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--fg) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--fg) 6%,transparent) 1px,transparent 1px);background-size:25% 25%;border-radius:inherit}
+.pmx-p{position:absolute;z-index:2;transform:translate(-50%,50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;cursor:pointer;color:var(--fg);font:inherit;
+ transition:left .9s cubic-bezier(.22,1,.36,1) var(--d),bottom .9s cubic-bezier(.22,1,.36,1) var(--d),opacity .5s var(--d),filter .25s}
+.pmx:not(.seen):not(.in) .pmx-p{left:50%!important;bottom:50%!important;opacity:0}
+.pmx-b{display:grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border-radius:999px;background:var(--panel);box-shadow:0 0 0 2px var(--pc),0 8px 18px rgba(0,0,0,.12);transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+.pmx-b .cl-lg{background:transparent!important;box-shadow:none!important;border:0!important}.pmx-b .cl-lg.wide{height:22px!important;max-width:74px!important}.pmx-b .cl-lg.wide img{height:100%;width:auto;object-fit:contain}
+.pmx-n{font-size:11.5px;font-weight:600;white-space:nowrap;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--panel) 85%,transparent)}
+.pmx-p:hover .pmx-b,.pmx-p:focus-visible .pmx-b,.pmx-p.on .pmx-b{transform:scale(1.14);box-shadow:0 0 0 3px var(--pc),0 12px 26px rgba(0,0,0,.18)}
+.pmx-p:focus-visible{outline:none}.pmx-p:hover,.pmx-p.on{z-index:5}
+.pmx.dim .pmx-p:not(.on):not(.me):not(:hover){filter:saturate(.4) opacity(.55)}
+.pmx-p.off{opacity:.12!important;pointer-events:none}
+.pmx-p.me{z-index:4}.pmx-p.me .pmx-b{min-width:64px;height:64px;padding:0 12px;box-shadow:0 0 0 3px var(--pc),0 10px 26px color-mix(in srgb,var(--pc) 40%,transparent)}
+.pmx-p.me .pmx-b img{max-width:84px;max-height:26px;object-fit:contain}.pmx-p.me .pmx-b b{font-size:18px;color:var(--pc)}
+.pmx-p.me .pmx-b::before{content:"";position:absolute;width:64px;height:64px;border-radius:50%;background:var(--pc);opacity:.18;animation:pmxHalo 2.6s ease-out infinite;z-index:-1}
+.pmx-p.me .pmx-n{font-weight:800;color:var(--pc)}
+@keyframes pmxHalo{0%{transform:scale(1);opacity:.28}100%{transform:scale(1.9);opacity:0}}
+.pmx-xl{position:absolute;left:34px;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.pmx-yl{position:absolute;left:0;top:0;bottom:34px;width:30px;display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.pmx-yl span,.pmx-yl b{writing-mode:vertical-rl;transform:rotate(180deg)}
+.pmx-xl b,.pmx-yl b{color:var(--fg);font-weight:700;font-size:12.5px}
+.pmx-side{position:sticky;top:90px}
+.pmx-c{border-radius:20px;padding:18px;background:color-mix(in srgb,var(--fg) 3%,transparent);border:1px solid var(--line);animation:pmxIn .35s cubic-bezier(.22,1,.36,1)}
+@keyframes pmxIn{from{opacity:0;transform:translateY(6px)}}
+.pmx-c h3{margin:2px 0 8px;font-size:19px}.pmx-c p{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--fg)}.pmx-c .pmx-h{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.pmx-ch{display:flex;gap:12px;align-items:center;margin-bottom:12px}.pmx-ch h3{margin:0 0 4px}
+.pmx-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--tc)}.pmx-tag i{width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.pmx-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.pmx-kv div{padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.pmx-kv div:last-child{grid-column:1/-1}.pmx-kv span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}.pmx-kv b{font-size:20px}.pmx-kv b small{font-size:12px;color:var(--muted);font-weight:500}.pmx-kv b.sm{font-size:14px}
+.pmx-why{color:var(--muted)!important}
+.pmx-c h4{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.pmx-c ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.45}
+.pmx-src{margin-top:12px}
+.pmx-me{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px}.pmx-dot{width:10px;height:10px;border-radius:50%;background:var(--pc);flex:none}
+@media(max-width:980px){.pmx-g{grid-template-columns:1fr}.pmx-side{position:static}}
+@media(max-width:560px){.pmx{padding:16px}.pmx-area{aspect-ratio:.95}.pmx-b{min-width:38px;height:38px}.pmx-n{display:none}.pmx-p.me .pmx-n{display:block}.pmx-p.me .pmx-b{min-width:52px;height:52px}}
+@media(prefers-reduced-motion:reduce){.pmx-p{transition:none}.pmx-p.me .pmx-b::before{animation:none}.pmx-c{animation:none}}
+</style>`);
 /* Lu, 22 dic 7:12 AM: «tengo que bajar para llegar a eso… que el primero sea resumen y luego los demás ya sean separados,
    como pauta, benchmarking». Las pestañas van arriba, justo debajo del título; Resumen trae la competencia general
    y por herramienta; Pauta, Benchmarking, Posicionamiento y Fichas van aparte. */
