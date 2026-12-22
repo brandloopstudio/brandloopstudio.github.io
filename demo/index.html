@@ -3749,7 +3749,7 @@ async function mirDibujo(M){
         x.save();mirRuta(x,X,Y,w,h,mirRadio(cs,w,h));x.clip();try{x.drawImage(el,sx,sy,sw,sh,dx,dy,dw,dh)}catch(e){}x.restore()}}
       if(el.tagName.toLowerCase()==="svg"){try{const cl=el.cloneNode(true);cl.setAttribute("xmlns","http://www.w3.org/2000/svg");cl.setAttribute("width",w);cl.setAttribute("height",h);
         if(!cl.getAttribute("fill")&&cs.color)cl.setAttribute("color",mirRgba(cs.color));const s="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(cl).replace(MIR_COLFN,m=>mirRgba(m)));
-        const im=await mirCargarImg(s);x.drawImage(im,X,Y,w,h)}catch(e){}x.restore();return}}
+        const im=await mirCargarImg(s);const t=document.createElement("canvas");t.width=Math.max(1,Math.ceil(w));t.height=Math.max(1,Math.ceil(h));t.getContext("2d").drawImage(im,0,0,t.width,t.height);if(mirLegible(t))x.drawImage(t,X,Y,w,h)}catch(e){}x.restore();return}}
     const cl=cs.overflow!=="visible"&&w>0&&h>0;if(cl){x.save();mirRuta(x,X,Y,w,h,mirRadio(cs,w,h));x.clip()}
     for(const n of el.childNodes){if(n.nodeType===1){if(!/^(STYLE|SCRIPT|TEMPLATE)$/.test(n.tagName))await pinta(n,a)}
       else if(n.nodeType===3&&n.textContent.trim())mirTexto(x,n,cs,el,R,a)}
