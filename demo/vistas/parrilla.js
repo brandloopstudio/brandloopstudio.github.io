@@ -53,7 +53,21 @@ function orgGroups(month,net){const NKl={Instagram:"ig",Facebook:"fb",LinkedIn:"
   return [...rg,...Object.values(og).filter(g=>!rd.has(g.d)&&!ps.some(p=>p.status==="published"&&p.date===g.d&&g.nets.includes(p.channel)))]}
 let LIST=[];/* lo que el visor puede recorrer con las flechas */
 const itemOf=k=>LIST.find(x=>x.k===k);
-function setList(arr){LIST=arr}
+let SPINX=[];/* lo que gira en el Inicio, para que el visor lo encuentre aunque la parrilla muestre otro mes */
+function setList(arr){LIST=SPINX.length?[...arr,...SPINX.filter(x=>!arr.some(y=>y.k===x.k))]:arr}
+/* Lu (22 dic, 8:43 AM): «dentro del app sí quiero que siga girando los posts… tal vez en el dashboard principal».
+   El Inicio pide aquí las portadas del mes: piezas de Brandloop y lo ya publicado de verdad, de cada carrusel solo la portada. */
+function spinCover(p){const up=Array.isArray(p.uploads)?p.uploads.filter(u=>/^https:\/\//.test(String(u))&&!/\.(mp4|mov|webm)(\?|$)/i.test(String(u))):[];return up[0]||""}
+window.blSpin=function(){try{const t=new Date(),m0=S.month||`${t.getFullYear()}-${pad(t.getMonth()+1)}`;
+  const prev=k=>{const [y,m]=k.split("-").map(Number);const d=new Date(y,m-2,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+  const take=m=>{const rd=realDays();const ps=(S.posts||[]).filter(p=>!p.campaign&&notDupe(p,rd)&&String(p.date||"").slice(0,7)===m);let og=[];try{og=orgGroups(m,"all")}catch(e){og=[]}
+    return [...ps.map(p=>({k:"p:"+p.id,p,d:p.date||""})),...og.map(g=>({k:g.k,g,d:g.d||""}))]};
+  let L=take(m0);if(L.length<6)L=[...L,...take(prev(m0))];
+  L=L.sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,12);SPINX=L.map(x=>x.p?{k:x.k,p:x.p}:{k:x.k,g:x.g});
+  return L.map(x=>x.p?{k:x.k,pid:x.p.id,img:spinCover(x.p),title:x.p.title||"Pieza",nets:netsOf(x.p).map(n=>NK[n]).filter(Boolean),st:x.p.status||"draft",d:x.d}
+    :{k:x.k,img:x.g.img||"",title:x.g.title||String(x.g.text||"Publicación").slice(0,60),nets:(x.g.nets||[]).map(n=>NK[n]).filter(Boolean),st:"published",d:x.d,real:true})}catch(e){console.warn("blSpin",e);return []}};
+window.blSpinOpen=function(k){if(!SPINX.some(x=>x.k===k))return;S.view="posts";if(S.postView==="feed")S.postView="cards";S.bellOpen=false;try{history.pushState({bl:"posts"},"","#posts")}catch(e){}render();
+  setTimeout(()=>{A.plOpen({dataset:{k}})},60)};
 
 /* ============ visor de una pieza ============ */
 function orgFor(p){const o=(S.organic||[]).filter(x=>x.kind==="post"&&(x.postId===p.id||(p.status==="published"&&String(x.date||"").slice(0,10)===p.date&&netsOf(p).includes(KN[x.net]))));const m={};let url="";o.forEach(x=>{if(x.m)m[KN[x.net]]=x.m;if(!url&&x.url)url=x.url});return {m,url}}

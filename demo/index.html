@@ -2020,6 +2020,15 @@ window.BLHome={
     const nm=(V.user&&V.user.name)||(S.me&&S.me.name)||"";
     const own=(S.organicCid==null||S.organicCid===S.cid)?(S.organic||[]):[],fakeO=x=>/not your real|real numbers/i.test(String(x.id||"")+" "+String(x.text||""));
     const org=own.filter(x=>x.kind==="post"&&x.m&&x.date&&!fakeO(x)).map(x=>({net:x.net,date:String(x.date).slice(0,10),inter:(+x.m.likes||0)+(+x.m.comments||0)+(+x.m.shares||0)+(x.net==="ig"?(+x.m.saves||0):(+x.m.clicks||0))}));
+    /* resumen ejecutivo del Inicio: lo que pide atención hoy y las redes en los últimos 30 días */
+    const att={pend:(S.posts||[]).filter(p=>p.status==="pending").length,chg:(S.posts||[]).filter(p=>p.status==="changes").length,off:(S.ofTasks||[]).filter(t=>t.id!=="plan2027"&&t.st==="revisar").length,cm:null,neg:null,brand:null};
+    try{const x=escCtx(c);if(x){att.cm=escCmList(x).pend.length;att.neg=(x.r30||[]).filter(m=>m.c&&m.c.sentimiento==="negativo").length}}catch(e){}
+    try{if(ofAdm()&&window.BQ_DATA){const bd=window.BQ_DATA();if(bd){const le=bd.leidas||{};att.brand=(bd.comentarios||[]).filter(x=>x.cid===c.id&&!le[x.id]&&!x.hecho).length}else if(!S._hmBQ&&window.BQ_LOAD){S._hmBQ=1;Promise.resolve(window.BQ_LOAD()).then(()=>hmSync()).catch(()=>{})}}}catch(e){}
+    const sumN=n=>((own.find(x=>x.id==="sum_"+n)||{}).m)||null,ageN=x=>(Date.now()-Date.parse(String(x.date).slice(0,10)+"T12:00:00"))/864e5;
+    const nets=["ig","fb","li","tt"].map(k=>{const s=sumN(k),P=own.filter(x=>x.net===k&&x.kind==="post"&&x.m&&x.date&&!fakeO(x)),L=P.filter(x=>{const g=ageN(x);return g>=0&&g<30});
+      const seen=L.reduce((a,x)=>a+(k==="ig"?(+x.m.reach||0):(+x.m.impressions||+x.m.reach||0)),0),inter=L.reduce((a,x)=>a+(+x.m.likes||0)+(+x.m.comments||0)+(+x.m.shares||0)+(k==="ig"?(+x.m.saves||0):(+x.m.clicks||0)),0);
+      return {k,ok:!!s||P.length>0,followers:s&&s.followers!=null&&s.followers!==""?+s.followers:null,seen,er:seen>0?inter/seen:null,n:L.length}});
+    const won=(S.deals||[]).filter(d=>d.stage==="won").map(d=>({at:+(d.updatedAt||d.createdAt)||0,v:+d.value||0}));
     /* países: competidores registrados y estudios de mercado guardados por país */
     const CCX={guatemala:"gt","el salvador":"sv",honduras:"hn",nicaragua:"ni","costa rica":"cr",panama:"pa",belice:"bz",mexico:"mx","estados unidos":"us"};const main=normC(geoMain(c));
     const geo={};const gk=x=>CCX[normC(x||"")||main];const G=k=>geo[k]||(geo[k]={comps:0,direct:0,high:0,study:null});
@@ -2031,7 +2040,7 @@ window.BLHome={
     const radar={tot:rTot,res:rRes,mix:(S.plan&&S.plan.mix)||{}};
     const lob=(S.plan&&S.plan.objectives||[]).find(ob=>/lead|contacto|prospect|oportunidad|interesad/i.test(norm((ob.kpi||"")+" "+(ob.text||"")))&&parseFloat(String(ob.target||"").replace(/,/g,"").replace(/[^0-9.]/g,"")));
     const leads={ts:(S.deals||[]).map(dTs).filter(Boolean),goal:lob?parseFloat(String(lob.target).replace(/,/g,"").replace(/[^0-9.]/g,"")):null};
-    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,live,agn:AGN,esc:esc_,kpis:K,org,geo,inn,radar,leads,mascot:S.mascot?{name:S.mascot.name||"",img:S.mascot.img,av:S.mascot.av||S.mascot.img,sheet:S.mascot.sheet||null}:null,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
+    return {cid:c.id,admin:ofAdm(),brands,posts,tasks,live,agn:AGN,esc:esc_,kpis:K,org,geo,inn,radar,leads,att,nets,won,mascot:S.mascot?{name:S.mascot.name||"",img:S.mascot.img,av:S.mascot.av||S.mascot.img,sheet:S.mascot.sheet||null}:null,theme:effTheme(),initials:nm.slice(0,2).toUpperCase()}},
   decide(pid,kind,txt){if(!S.canWrite)return;const _p=S.posts.find(x=>x.id===pid);if(!_p)return;
     if(kind==="ok")write(()=>col("posts").doc(pid).update({status:"approved",decidedAt:Date.now(),decidedBy:myId()}),"Pieza aprobada");
     else{const h=Array.isArray(_p.changeLog)?_p.changeLog.slice(-30):[];h.push({txt:txt||"",at:Date.now(),by:myId()});write(()=>col("posts").doc(pid).update({status:"changes",comment:txt||"",changeLog:h,decidedAt:Date.now(),decidedBy:myId()}),"Cambios enviados")}},
@@ -2041,6 +2050,8 @@ window.BLHome={
   search(q){S.drafts["q"]=q;F.search()},
   slide(pid){const p=postV(pid),c=client();const D=dzOf(p,c);if(!D)return null;(D.fonts||[]).forEach(ensureFontLink);return {html:designSlideHTML(c,D,0),w:D.w||1080,h:D.h||1350,n:(D.slides||[]).length||1}},
   plan27(){const c=client();if(!c||!S.db)return Promise.resolve(null);return S.db.doc(`clients/${c.id}/docs/plan27data`).get().then(d=>d.exists?d.data():null).catch(()=>null)},
+  spin(){try{return typeof window.blSpin==="function"?window.blSpin():[]}catch(e){return []}},
+  openPost(k){if(HM.full){HM.full=false;document.documentElement.classList.remove("hm-full")}if(typeof window.blSpinOpen==="function")window.blSpinOpen(k)},
   full(on){HM.full=!!on;document.documentElement.classList.toggle("hm-full",HM.full);if(!HM.raf)hmPlace()}
 };
 function hmLayer(k){let L=HM.layers[k];if(L)return L;const d=document.createElement("div");d.className="hm-layer";d.dataset.k=k;const f=document.createElement("iframe");f.setAttribute("aria-label",k==="home"?"Inicio":"Oficina de agentes");f.src="inicio.html?embed=1"+(k==="office"?"&solo=oficina":"")+"&v="+Math.floor(Date.now()/6e5);d.appendChild(f);document.body.appendChild(d);L=HM.layers[k]={d,f,sig:""};return L}
@@ -8425,7 +8436,7 @@ function startData(){
 <script src="vistas/base.js"></script>
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
-<script src="vistas/mercado.js?v=20261222comp"></script>
+<script src="vistas/mercado.js?v=20261222ipn"></script>
 <script src="vistas/campanas.js"></script>
 <script src="vistas/marca.js"></script>
 <script src="vistas/presentaciones.js?v=20261222pv"></script>
@@ -8435,13 +8446,13 @@ function startData(){
 <script src="vistas/redespin.js?v=20261222"></script>
 <script src="vistas/mes.js?v=20261222"></script>
 <script src="vistas/audiencia.js?v=20261222c"></script>
-<script src="vistas/archivos.js?v=20261222a"></script>
-<script src="vistas/brandbook.js?v=20261222bp"></script>
-<script src="vistas/cargas.js?v=20261222rp"></script>
+<script src="vistas/archivos.js?v=20261222bw"></script>
+<script src="vistas/brandbook.js?v=20261222bw"></script>
+<script src="vistas/cargas.js?v=20261222mp"></script>
 <script src="vistas/documentos.js?v=20261222dm"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/menu.js?v=20261222rp"></script>
-<script src="vistas/parrilla.js?v=20261222cal2"></script>
+<script src="vistas/parrilla.js?v=20261222gira"></script>
 <script src="vistas/pauta.js"></script>
 <script src="vistas/planclaro.js?v=20261222d"></script>
 <script src="vistas/plananual.js?v=20261222c"></script>

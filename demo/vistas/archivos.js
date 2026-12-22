@@ -14,7 +14,7 @@ if(typeof S==="undefined")return;
 try{if(typeof SECRET_COLS!=="undefined")SECRET_COLS.add("archivos")}catch(e){}
 const E=s=>(typeof esc==="function"?esc(s):String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])));
 const adm=()=>typeof ofAdm==="function"?ofAdm():false;
-const MAXB=50e6;
+const MAXB=50e6,MAXPDF=300e6;const maxOf=f=>/\.pdf$/i.test(f.name||"")||/pdf/.test(f.type||"")?MAXPDF:MAXB;
 const CATS=[["brandbook","Brand book","El manual de la marca en PDF o HTML. Uno de ellos puede ser el Brand book que ve la marca."],
   ["ideas","Ideas de posts","Referencias, fotos e ideas para el contenido."],
   ["posts","Posts por acomodar","Piezas terminadas que luego se acomodan en la parrilla."],
@@ -71,7 +71,7 @@ function filesBox(c){if(!adm())return "";const L=BF.list[c.id];if(!L)load(c.id);
     <p class="bfx-help">${E(ci[2])}</p>
     ${BF.link?`<form class="bfx-lf" data-form="bfLinkSave"><label class="sr" for="bfx-url">Enlace</label><input type="url" id="bfx-url" placeholder="https://drive.google.com/…" required><label class="sr" for="bfx-ln">Nombre</label><input type="text" id="bfx-ln" placeholder="Nombre (opcional)"><button class="btn ink sm">Guardar enlace</button><button type="button" class="btn sm ghost" data-act="bfLinkNo">Cancelar</button></form>`:""}
     ${!L?`<p class="hint" role="status">Cargando archivos…</p>`:items.length?`<div class="bfx-grid">${items.map(f=>tile(f,c)).join("")}</div>`:
-     window.BLUP?`<div class="bfx-empty bfx-pill">${BLUP.pill({id:"bfx-file",label:"Sube tus archivos",multiple:true,disabled:up})}<span>Arrastra aquí los archivos o toca para elegirlos. Hasta 50 MB cada uno.</span></div>`:`<label class="bfx-empty" for="bfx-file">${IC.up}<b>Arrastra aquí los archivos o toca para elegirlos</b><span>Hasta 50 MB cada uno. También puedes pegar un enlace de Drive.</span></label>`}
+     window.BLUP?`<div class="bfx-empty bfx-pill">${BLUP.pill({id:"bfx-file",label:"Sube tus archivos",multiple:true,disabled:up})}<span>Arrastra aquí los archivos o toca para elegirlos. Hasta 50 MB cada uno; el PDF, hasta 300 MB.</span></div>`:`<label class="bfx-empty" for="bfx-file">${IC.up}<b>Arrastra aquí los archivos o toca para elegirlos</b><span>Hasta 50 MB cada uno; el PDF, hasta 300 MB. También puedes pegar un enlace de Drive.</span></label>`}
    </div></section>`}
 
 function driveBox(c){const w=S.canWrite;const v=c.driveLink||"";const ed=BF.dEdit===c.id||!v;
@@ -89,8 +89,8 @@ if(typeof window.viewConexiones==="function"){const _v=window.viewConexiones;win
 
 /* ---------- acciones ---------- */
 async function upMany(files){const c=client();if(!c||!adm())return;const cat=BF.cat;const fs=[...files].filter(Boolean);if(!fs.length)return;
-  const big=fs.filter(f=>f.size>MAXB);if(big.length)toast(big.length===1?`«${big[0].name}» pesa más de 50 MB. Súbelo a Drive y pega aquí el enlace.`:`${big.length} archivos pesan más de 50 MB. Súbelos a Drive y pega aquí los enlaces.`);
-  const ok=fs.filter(f=>f.size<=MAXB);if(!ok.length)return;const U=window.BLUP;if(U)U.start("bfx-file",ok[0].name,ok.length);BF.up=c.id;render();let n=0,k=0;
+  const big=fs.filter(f=>f.size>maxOf(f));if(big.length)toast(big.length===1?`«${big[0].name}» pesa más de ${maxOf(big[0])/1e6} MB. Súbelo a Drive y pega aquí el enlace.`:`${big.length} archivos pesan más de 50 MB. Súbelos a Drive y pega aquí los enlaces.`);
+  const ok=fs.filter(f=>f.size<=maxOf(f));if(!ok.length)return;const U=window.BLUP;if(U)U.start("bfx-file",ok[0].name,ok.length);BF.up=c.id;render();let n=0,k=0;
   for(const f of ok){upBrand.onp=p=>{if(U)U.prog("bfx-file",(k+p/100)/ok.length*100)};try{const r=await upBrand(f,c.id,cat);k++;if(U)U.prog("bfx-file",k/ok.length*100);await S.db.collection(`clients/${c.id}/archivos`).add({name:String(f.name||"archivo").slice(0,120),url:r.url,path:r.id||"",size:f.size,type:f.type||"",cat,kind:"file",at:Date.now(),by:(V.user&&V.user.uname)||""});n++}
     catch(e){console.warn("bfUp",e);toast(`No se pudo subir «${f.name}».`)}}
   upBrand.onp=null;BF.up=null;if(U){if(n)U.done("bfx-file",n===1?"Subido":n+" subidos");else U.fail("bfx-file")}if(n)toast(n===1?"Archivo guardado":n+" archivos guardados");await load(c.id,true);render()}
