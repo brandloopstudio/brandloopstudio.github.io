@@ -246,8 +246,10 @@ function paintAll(){document.querySelectorAll("canvas.so-heat").forEach(paintHea
 let paintQ=0;new MutationObserver(()=>{if(paintQ)return;paintQ=requestAnimationFrame(()=>{paintQ=0;if(document.querySelector("canvas.so-heat"))paintAll()})}).observe(document.documentElement,{childList:true,subtree:true});
 function bullet(name,v,meta,b,es){const mx=Math.max(meta*2.2,v,b||0);/* el estado que manda el servidor (cuenta también si la mirada llega a tiempo) gana sobre el cálculo solo con el porcentaje */const st=es==="bien"?"ok":es==="regular"?"mid":es==="mal"?"low":v>=meta?"ok":v>=meta/2?"mid":"low";
   return `<div class="so-bul"><div class="so-bulh"><b>${E(name)}</b><span><em class="t-${st}">${v}</em> de cada 100 miradas${es==="bien"&&v<meta?" · la mirada llega a tiempo":""}${b!=null&&b!==v?` · con ajuste ${b}`:""}</span></div><div class="so-bulb"><i style="width:${Math.min(100,v/mx*100)}%" class="t-${st}"></i>${b!=null&&b>v?`<i class="aj" style="left:${v/mx*100}%;width:${(b-v)/mx*100}%"></i>`:""}<u style="left:${meta/mx*100}%" title="Lo ideal: ${meta} o más"></u></div></div>`}
+/* solo quien puede medir ve los botones de medir (en vivo: la administradora); el dueño de la marca ve un estado tranquilo */
+const mirPuede=()=>{try{return typeof miradaOk!=="function"||miradaOk()}catch(e){return true}};
 function mirDetail(it,c){const M=S.soMirV||"calor";const hasB=!!(it.a&&it.a.b);const lado=hasB&&S.soMirL==="b"?"b":"a";
-  if(!it.a)return `<aside class="so-mdet so-dk" style="--nc:${netHi(it.net)}"><span class="so-eb">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))}</span><h3>${E(it.p.title||"Sin título")}</h3><div class="so-mfig">${piece(it.p,c,0,1.25)}</div><p class="so-note">Esta pieza todavía no está medida. La medición tarda unos segundos y no cambia nada del diseño.</p><div class="so-lba"><button class="btn ink" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir ahora</button></div></aside>`;
+  if(!it.a)return `<aside class="so-mdet so-dk" style="--nc:${netHi(it.net)}"><span class="so-eb">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))}</span><h3>${E(it.p.title||"Sin título")}</h3><div class="so-mfig">${piece(it.p,c,0,1.25)}</div>${mirPuede()?`<p class="so-note">Todavía no está medida. Tarda unos segundos y no cambia nada del diseño.</p><div class="so-lba"><button class="btn ink" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir ahora</button></div>`:`<p class="so-note">Todavía no tiene medición. Cuando esté lista, aquí verás dónde mira la gente.</p>`}</aside>`;
   const L=it.L,sc=lado==="b"?it.pb:it.pa,st=stOf(sc);const meta=META();
   const ov=M==="calor"?heatCanvas(it,lado):M==="orden"?orderSvg(it,lado):"";
   return `<aside class="so-mdet so-dk" style="--nc:${netHi(it.net)}"><span class="so-eb">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))} · medida el ${E(fts(it.a.at||Date.now()))}</span><h3>${E(it.p.title||"Sin título")}</h3>
@@ -259,7 +261,7 @@ function mirDetail(it,c){const M=S.soMirV||"calor";const hasB=!!(it.a&&it.a.b);c
    <h4>Qué tanto se ve cada cosa</h4>${(L.semaforo||[]).map(s=>bullet(s.nombre,s.antes,meta[s.rol]||10,s.despues,s.estado)).join("")}
    <p class="so-cap">La línea vertical marca lo ideal.${hasB?" La parte verde clara es lo que gana con el ajuste.":""}</p>
    <h4>Qué mejorar</h4>${(L.consejos||[]).length?`<ul class="so-todo">${L.consejos.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="so-note">Nada urgente: el logo, el titular y el botón se ven bien.</p>`}
-   <div class="so-lba"><button class="btn sm" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir de nuevo</button>${!window.BL_DEMO?`<button class="btn ghost sm" data-act="miradaVer" data-id="${E(it.p.id)}">Abrir medición completa</button>`:""}</div></aside>`}
+   <div class="so-lba">${mirPuede()?`<button class="btn sm" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir de nuevo</button>`:""}${!window.BL_DEMO?`<button class="btn ghost sm" data-act="miradaVer" data-id="${E(it.p.id)}">Abrir medición completa</button>`:""}</div></aside>`}
 viewMirada=function(c){const all=mirList(c);const F=S.soMirF||"all",N=S.soMirN||"all";
   const its=all.filter(it=>(N==="all"||it.net===N)&&(F==="all"||(F==="none"?!it.a:F==="ok"?stOf(it.cur)==="ok":it.a&&stOf(it.cur)!=="ok")));
   const med=all.filter(it=>it.a);
@@ -279,17 +281,90 @@ viewMirada=function(c){const all=mirList(c);const F=S.soMirF||"all",N=S.soMirN||
   const segB=(act,cur,k,l)=>`<button data-act="${act}" data-v="${E(k)}" aria-pressed="${cur===k}">${E(l)}</button>`;
   sched();
   const sst=med.length?stOf(sa):"none";
-  return `<section class="greet so-greet"><div class="hello"><h1>Eye tracking predictivo</h1><p class="sub">Dónde mira la gente en los primeros 3 segundos de cada pieza de ${E(c.name)}, antes de publicarla o pautarla.</p></div></section>
+  if(!document.querySelector(".mx-page"))mirEntrada();
+  return `<div class="mx-page">
+   <section class="greet so-greet"><div class="hello"><h1>Eye tracking predictivo</h1><p class="sub">Dónde mira la gente en los primeros 3 segundos de cada pieza.</p></div></section>
    <section class="so-dk mx-hero" style="--nc:${stCol(sst)}">
     <div class="mx-orb">${gauge(med.length?sa:null,stCol(sst),"puntaje promedio")}<span class="so-stt" style="--tc:${stCol(sst)}"><i></i>${E(med.length?stTxt[sst]:"Sin medir")}</span></div>
-    <div class="mx-mid"><span class="so-eb">Los primeros 3 segundos de ${E(c.name)}</span><p class="mx-lead">${E(lead)}</p>
-     <div class="mx-mini"><div><b>${med.length}<small> de ${all.length}</small></b><span>piezas medidas</span></div><div><b>${low}</b><span>por mejorar</span></div>${med.length&&sb>sa?`<div><b class="up">${sb}</b><span>puntaje con los ajustes</span></div>`:""}</div></div>
-    <div class="so-roles"><h4>Qué tanto se ve cada cosa</h4>${roles.filter(r=>r.n).map(r=>bullet(r.nombre,r.a,meta[r.rol],r.b)).join("")}<p class="so-cap">Promedio de las piezas medidas. La línea blanca marca lo ideal; la parte verde clara, lo que se gana con los ajustes.</p></div></section>
-   <div class="so-tools"><div class="so-seg so-netseg" role="group" aria-label="Red">${segB("soMirN",N,"all","Todas las redes")}${nets.map(n=>`<button data-act="soMirN" data-v="${E(n)}" aria-pressed="${N===n}">${chip(n,"xs")}${E(n)}</button>`).join("")}</div>
-    <div class="so-seg" role="group" aria-label="Estado">${segB("soMirF",F,"all","Todas")}${segB("soMirF",F,"low","Por mejorar")}${segB("soMirF",F,"ok","Se ven bien")}${sin?segB("soMirF",F,"none",`Sin medir · ${sin}`):""}</div>
-    <div class="so-seg r" role="group" aria-label="Miniaturas">${segB("soMirT",S.soMirT||"diseno","diseno","Diseño")}${segB("soMirT",S.soMirT||"diseno","calor","Mapa de calor")}</div></div>
-   <section class="so-mwrap"><div class="so-mgrid">${its.map(card).join("")||`<p class="so-empty">No hay piezas con este filtro.</p>`}</div>${sel?mirDetail(sel,c):""}</section>
-   <p class="so-foot">Es una predicción con un modelo de atención entrenado con estudios reales de rastreo de la mirada. No usa cámaras ni personas, y no mide clics ni ventas.</p>`};
+    <div class="mx-mid"><span class="so-eb">${E(c.name)} · primeros 3 segundos</span><p class="mx-lead">${E(lead)}</p>
+     <div class="mx-mini"><div><b>${med.length}<small> de ${all.length}</small></b><span>piezas medidas</span></div><div><b>${low}</b><span>por mejorar</span></div>${med.length&&sb>sa?`<div><b class="up">${sb}</b><span>con los ajustes</span></div>`:""}</div></div>
+    ${roles.some(r=>r.n)?`<div class="so-roles"><h4>Qué tanto se ve cada cosa</h4>${roles.filter(r=>r.n).map(r=>bullet(r.nombre,r.a,meta[r.rol],r.b)).join("")}<p class="so-cap">La línea blanca marca lo ideal.</p></div>`:""}</section>
+   <section class="mx-list">
+    <header class="mx-lh"><div><h2>Tus piezas</h2><span>${its.length} ${its.length===1?"pieza":"piezas"}</span></div>
+     <div class="so-seg r" role="group" aria-label="Miniaturas">${segB("soMirT",S.soMirT||"diseno","diseno","Diseño")}${segB("soMirT",S.soMirT||"diseno","calor","Mapa de calor")}</div></header>
+    <div class="so-tools mx-tools">${nets.length>1?`<div class="so-seg so-netseg" role="group" aria-label="Red">${segB("soMirN",N,"all","Todas las redes")}${nets.map(n=>`<button data-act="soMirN" data-v="${E(n)}" aria-pressed="${N===n}">${chip(n,"xs")}${E(n)}</button>`).join("")}</div>`:""}
+     <div class="so-seg" role="group" aria-label="Estado">${segB("soMirF",F,"all","Todas")}${segB("soMirF",F,"low","Por mejorar")}${segB("soMirF",F,"ok","Se ven bien")}${sin?segB("soMirF",F,"none",`Sin medir · ${sin}`):""}</div></div>
+    <div class="so-mwrap"><div class="so-mgrid">${its.map(card).join("")||`<p class="so-empty">No hay piezas con este filtro.</p>`}</div>${sel?mirDetail(sel,c):""}</div>
+   </section>
+   <p class="so-foot">Predicción con un modelo de atención entrenado con estudios reales de la mirada. No usa cámaras ni personas.</p></div>`};
+
+/* =====================================================================
+   OJO DE CARGA del eye tracking (pins de Lu, 22 dic): diseño del pin «Búsqueda»
+   (ojo centrado, luz con grano que sube desde abajo, iris con rayas) con los
+   colores del pin «Eyes» (azul cobalto con grano, blanco, iris amarillo, pupila negra).
+   Aparece al entrar a Eye tracking y mientras se mide; luego se descubre la pantalla.
+   ===================================================================== */
+const EYE_RM=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function eyeGrain(w,h,seed){const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");const d=x.createImageData(w,h),D=d.data;
+  let a=seed>>>0||1;const rnd=()=>{a^=a<<13;a^=a>>>17;a^=a<<5;return (a>>>0)/4294967296};
+  const cx=w/2,cy=h*1.02;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4;
+    /* azul cobalto: más claro al centro, más hondo en las orillas */
+    const dx=(i-cx)/(w*.62),dy=(j-h*.5)/(h*.9),v=Math.min(1,Math.sqrt(dx*dx+dy*dy));
+    let r=43-18*v,g=95-38*v,b=208-70*v;const n=(rnd()-.5)*34;r+=n*.6;g+=n*.7;b+=n;
+    /* luz con grano que sube desde abajo hasta el ojo */
+    const lx=(i-cx)/(w*.34),ly=(j-cy)/(h*.7),L=Math.max(0,1-Math.sqrt(lx*lx+ly*ly));const p=Math.pow(L,1.35);
+    if(rnd()<p*.92){const t=.55+rnd()*.45;r+= (255-r)*t;g+=(255-g)*t;b+=(255-b)*t}
+    D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=255}
+  x.putImageData(d,0,0);return cv}
+function eyeSvg(){const bars=[[18,30],[27,22],[36,28],[62,18],[71,30],[80,24],[118,26],[127,16],[158,30],[167,22],[205,20],[214,30],[223,18],[262,28],[271,20],[312,24],[321,32],[330,18]];
+  const B=bars.map(([g,l])=>`<rect x="-2.2" y="${-37-l-4}" width="4.4" height="${l+4}" rx="1" transform="rotate(${g})"/>`).join("");
+  return `<svg class="ey-svg" viewBox="-230 -140 460 280" aria-hidden="true">
+   <defs>
+    <clipPath id="eyA"><path class="ey-lidp" d="M-210 0 C-120 -128 120 -128 210 0 C120 128 -120 128 -210 0Z"/></clipPath>
+    <radialGradient id="eyS" cx="0" cy="0" r="210" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d6f5"/></radialGradient>
+    <radialGradient id="eyI" cx="0" cy="0" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd84d"/><stop offset=".7" stop-color="#f4b400"/><stop offset="1" stop-color="#d98e00"/></radialGradient>
+    <filter id="eyN" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.18"/></filter>
+   </defs>
+   <g class="ey-lid">
+    <g clip-path="url(#eyA)">
+     <rect x="-230" y="-140" width="460" height="280" fill="url(#eyS)"/>
+     <g class="ey-iris">
+      <circle r="84" fill="none" stroke="#f4b400" stroke-width="2.4" opacity=".9"/>
+      <circle r="76" fill="url(#eyI)"/>
+      <g class="ey-bars" fill="#0b0d12">${B}</g>
+      <circle class="ey-pu" r="34" fill="#0b0d12"/>
+      <circle cx="-13" cy="-14" r="5.5" fill="#fff" opacity=".85"/>
+     </g>
+     <rect x="-230" y="-140" width="460" height="280" filter="url(#eyN)" opacity=".55"/>
+    </g>
+   </g></svg>`}
+function eyeOverlay(o){o=o||{};const rm=EYE_RM();const ms=o.ms||(rm?650:1700);
+  if(document.querySelector(".ey-ov"))return Promise.resolve();
+  const ov=document.createElement("div");ov.className="ey-ov"+(rm?" rm":"");ov.setAttribute("role","status");ov.setAttribute("aria-live","polite");
+  const steps=o.steps||[];
+  ov.innerHTML=`<canvas class="ey-bg" aria-hidden="true"></canvas><div class="ey-c"><div class="ey-tx"><p class="ey-t">${E(o.title||"Eye tracking predictivo")}</p>${o.sub||steps.length?`<p class="ey-s">${E(o.sub||steps[0])}</p>`:""}${o.bar?`<div class="ey-bar"><i></i></div>`:""}</div>${eyeSvg()}</div>`;
+  document.body.appendChild(ov);if(!rm)ov.querySelector(".ey-lid").setAttribute("transform","scale(1 .03)");
+  const cv=ov.querySelector(".ey-bg");const W=Math.max(320,Math.round(innerWidth/2)),H=Math.max(240,Math.round(innerHeight/2));
+  const fr=[];const nF=rm?1:3;for(let i=0;i<nF;i++)fr.push(eyeGrain(W,H,1234+i*7919));
+  cv.width=W;cv.height=H;const cx=cv.getContext("2d");cx.drawImage(fr[0],0,0);
+  const t0=performance.now();let raf,fi=0,lastF=0;const sub=ov.querySelector(".ey-s"),bar=ov.querySelector(".ey-bar i"),iris=ov.querySelector(".ey-iris"),bars=ov.querySelector(".ey-bars"),pu=ov.querySelector(".ey-pu"),lid=ov.querySelector(".ey-lid");let k=0;
+  const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+  const loop=now=>{if(!ov.isConnected)return;const e=Math.max(0,now-t0);
+    if(!rm){if(now-lastF>90&&fr.length>1){fi=(fi+1)%fr.length;cx.drawImage(fr[fi],0,0);lastF=now}
+      const open=ease((e-160)/520);const blink=(e>ms*.58&&e<ms*.58+220)?1-Math.sin((e-ms*.58)/220*Math.PI)*.92:1;
+      lid.setAttribute("transform",`scale(1 ${Math.max(.03,open*blink).toFixed(3)})`);
+      bars.setAttribute("transform",`rotate(${(e*.15)%360})`);
+      const lx=Math.sin(e/620)*14,ly=Math.sin(e/910)*5;iris.setAttribute("transform",`translate(${lx} ${ly})`);
+      pu.setAttribute("r",(32+4*Math.sin(e/380)).toFixed(2))}
+    if(bar)bar.style.width=(o.until?Math.min(94,(1-Math.exp(-e/ms*1.4))*100):Math.min(100,e/ms*100))+"%";
+    if(sub&&steps.length>1){const i=Math.min(steps.length-1,Math.floor(e/ms*steps.length));if(i!==k){k=i;sub.textContent=steps[i]}}
+    raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+  const wait=o.until?Promise.allSettled([o.until,new Promise(r=>setTimeout(r,ms))]):new Promise(r=>setTimeout(r,ms));
+  return wait.then(()=>new Promise(r=>{ov.classList.add("out");setTimeout(()=>{cancelAnimationFrame(raf);ov.remove();r()},rm?120:420)}))}
+function mirEntrada(){eyeOverlay({title:"Eye tracking predictivo",sub:"Preparando tus piezas"})}
+/* la medición también usa este ojo (base.js lo llama desde blScan("eye")) */
+window.BLEyeLoader=o=>eyeOverlay(Object.assign({bar:true,ms:EYE_RM()?900:4000},o||{}));
 /* en la versión de prueba la medición se simula aquí (no hay servidor); fuera de la prueba usa la medición real */
 function demoMeasure(id){const p=(S.posts||[]).find(x=>x.id===id);if(!p)return null;let a=hashN(id+":"+Date.now());const r=()=>{a=(Math.imul(a,1664525)+1013904223)>>>0;return a/4294967296};
   const L=Math.round(3+r()*7),T=Math.round(16+r()*22),C=Math.round(5+r()*9),meta=META();const need=L<meta.logo||T<meta.titular||C<meta.cta;
@@ -837,6 +912,31 @@ const css=`
 .so-mc.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 26px color-mix(in srgb,var(--accent) 22%,transparent)}
 @media (max-width:1180px){.mx-hero{grid-template-columns:180px minmax(0,1fr)}.mx-hero .so-roles{grid-column:1/-1}}
 @media (max-width:640px){.mx-hero{grid-template-columns:minmax(0,1fr);padding:20px}.mx-orb{justify-self:center}}
+
+/* eye tracking: orden de la pantalla (22 dic) */
+.mx-page{display:flex;flex-direction:column;gap:24px}
+.mx-page>.so-greet{margin-bottom:-6px}
+.mx-list{display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.mx-lh{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.mx-lh>div{display:flex;align-items:baseline;gap:10px}.mx-lh h2{margin:0;font:600 20px/1.2 var(--display);letter-spacing:-.01em}.mx-lh span{font-size:13px;color:var(--muted)}
+.mx-tools{padding-bottom:4px;border-bottom:1px solid var(--line)}
+.mx-list .so-mwrap{margin-top:4px}
+.mx-list .so-mc{background:var(--bg,var(--panel))}
+.mx-page .so-foot{margin:0;font-size:12.5px;color:var(--muted);text-align:center}
+/* ojo de carga */
+.ey-ov{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#1d4bb8;animation:eyIn .28s cubic-bezier(.23,1,.32,1) both}
+.ey-ov.out{animation:eyOut .42s cubic-bezier(.4,0,.2,1) both}
+.ey-ov.rm,.ey-ov.rm.out{animation-duration:.12s}
+.ey-bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.ey-c{position:relative;display:grid;justify-items:center;gap:34px;width:min(78vw,460px);margin-top:-6vh}
+.ey-tx{display:grid;justify-items:center;gap:6px;text-align:center}
+.ey-svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 18px 40px rgba(6,18,60,.45))}
+.ey-t{margin:0;font:600 15px/1.2 var(--display,system-ui);letter-spacing:.02em;color:#fff}
+.ey-s{margin:0;font-size:13px;color:rgba(255,255,255,.78);min-height:1.3em}
+.ey-bar{width:160px;height:3px;border-radius:2px;background:rgba(255,255,255,.24);overflow:hidden;margin-top:8px}.ey-bar i{display:block;height:100%;width:0;background:#f4b400;border-radius:2px}
+@keyframes eyIn{from{opacity:0}to{opacity:1}}
+@keyframes eyOut{from{opacity:1}to{opacity:0;transform:scale(1.03);filter:blur(4px)}}
+@media (prefers-reduced-motion:reduce){.ey-ov,.ey-ov.out{animation-duration:.12s}.ey-ov.out{transform:none;filter:none}}
 /* resultados en redes: tarjetas de cada red y tablero */
 .so-org{display:flex;flex-direction:column;gap:20px}
 .so-org .so-nc{background:#07090d;color:#eef0f4;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px 16px 12px;box-shadow:0 12px 30px rgba(0,0,0,.14);transition:border-color .2s,box-shadow .2s,transform .2s cubic-bezier(.23,1,.32,1)}
