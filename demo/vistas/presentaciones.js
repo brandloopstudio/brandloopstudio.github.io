@@ -206,9 +206,9 @@ function scenes(c,C,T){
    Formato básico para cualquier marca: fondo oscuro con la cuadrícula fina de una pantalla, un brillo del color de la marca,
    textos que suben y se enfocan al entrar. Usa las mismas láminas y los mismos textos; solo cambia cómo se ven.
    Lo que era claro pasa a oscuro con los colores de la marca, así el HTML, el PDF y el PowerPoint siguen iguales entre sí. */
-const SKINS=[["tech","Tecnológica"],["clasica","Clásica"]];
-function skinOf(c){let v=null;try{v=localStorage.getItem("bl-prx-skin-"+(c&&c.id||""))}catch(e){}return v==="clasica"?"clasica":"tech"}
-function techScenes(scs,T){const mu=T.mu,rule=mix(T.D,T.W,.86);
+const SKINS=[["cm","Innovadora"],["tech","Tecnológica"],["clasica","Clásica"]];
+function skinOf(c){let v=null;try{v=localStorage.getItem("bl-prx-skin-"+(c&&c.id||""))}catch(e){}return v==="clasica"||v==="tech"?v:"cm"}
+function techScenes(scs,T,noGrid){const mu=T.mu,rule=mix(T.D,T.W,.86);
   const map=(h,txt)=>{if(!h)return h;const H=String(h).toUpperCase();
     if(H===String(T.D).toUpperCase())return T.L;if(H===String(mu).toUpperCase())return T.muD;if(H===String(rule).toUpperCase())return T.lnD;
     if(H===String(T.W).toUpperCase())return T.cardD;
@@ -216,12 +216,47 @@ function techScenes(scs,T){const mu=T.mu,rule=mix(T.D,T.W,.86);
     if(txt)return l<60&&x!=="#16110D"?mix(T.L,T.D,.08):h; /* tinta oscura → texto claro; el texto sobre barras de color no se toca */
     if(l>200)return mix(T.D,T.L,.07+(255-l)/255*.5);   /* fondos y barras claras → tarjetas oscuras */
     return h};
-  const grid=[];for(let x=160;x<W;x+=160)grid.push(Ln(x,0,x,H,{c:mix(T.D,T.L,.07),lw:1}));for(let y=120;y<H;y+=120)grid.push(Ln(0,y,W,y,{c:mix(T.D,T.L,.07),lw:1}));
+  const grid=[];if(!noGrid)for(let x=160;x<W;x+=160)grid.push(Ln(x,0,x,H,{c:mix(T.D,T.L,.07),lw:1}));for(let y=120;y<H;y+=120)grid.push(Ln(0,y,W,y,{c:mix(T.D,T.L,.07),lw:1}));
   return scs.map(sc=>{const els=sc.els.map(el=>{const o=Object.assign({},el);
       if(!sc.dark){if(o.t==="text"){o.c=map(o.c,1)}else if(o.t==="line")o.c=map(o.c);else if(o.t==="rect"||o.t==="ell"){if(o.fill)o.fill=(hx(o.fill)===hx(T.D)&&o.h>6&&o.w>6)?mix(T.D,T.L,.12):map(o.fill);if(o.line)o.line=map(o.line)}else if(o.t==="img"&&o.src==="logo")o.src="logoDark"}
       return o});
     return Object.assign({},sc,{dark:1,tech:1,els:[...grid,...els]})})}
-function sceneList(c,C,T){const scs=scenes(c,C,T);return skinOf(c)==="tech"?techScenes(scs,T):scs}
+
+/* ---------- línea gráfica «Innovadora» (Lu, 22 dic: la base para todas las marcas) ----------
+   Escenario oscuro de cine con dos brillos suaves de la marca (uno arriba a la derecha, otro abajo a la izquierda, que se alternan
+   de lámina a lámina), una etiqueta corta con su línea antes de cada título, títulos grandes y apretados, cifras con línea de acento
+   arriba, la idea central en un recuadro de acento y un cierre centrado. Los textos entran subiendo uno tras otro.
+   Son las mismas láminas y los mismos textos: el HTML, el PDF y el PowerPoint salen iguales entre sí. */
+function accOn(T){const ok=h=>h&&lu(h)>=88;return ok(T.P)?T.P:ok(T.A)?T.A:mix(T.P,"#FFFFFF",.55)}
+function cmScenes(scs,T,c,C){const K=accOn(T),P=hx(T.P),rule2=hx(T.L),N=scs.length;
+  const kick=(txt,x,y,w,acc)=>[Ln(x,y+12,x+26,y+12,{c:K,lw:1.5}),Tx(null,txt,x+38,y,w,24,13,{c:K,acc:acc||T.L,b:1,ls:2.6,va:"m"})];
+  return techScenes(scs,T,1).map((sc,j)=>{const out=[];
+    sc.els.forEach(el=>{const o=Object.assign({},el);
+      if(o.t==="text"){if(hx(o.c)===P&&lu(P)<88)o.c=K;if(!o.acc||hx(o.acc)===P||hx(o.acc)===hx(T.A))o.acc=K;
+        if(!o.k&&o.x===72&&o.y===46&&o.s===15){const m=String(o.txt).replace(/\*/g,"").split(/\s{2,}/);out.push(...kick("*"+(m[0]||"")+"*   "+String(m[1]||"").toUpperCase(),72,46,760,T.L));return}
+        if(!o.k&&o.x===72&&o.y===676){o.txt=String(o.txt).replace(/\s{2,}/,"  ·  ").toUpperCase();o.s=12;o.ls=1.8;o.b=1;o.y=677}
+        if(o.k&&/\.h$/.test(o.k)&&o.x===72&&o.y===86&&o.s===40){o.s=44;o.ls=-1.6;o.lh=1.08}
+        if(o.f==="d"&&o.s>=50&&o.k!=="cover.h"&&o.k!=="close.h")o.ls=Math.min(o.ls||0,-2.4);
+        if(o.k==="cover.h"){o.s=84;o.ls=-3.6;o.lh=.98}
+        if(o.k==="cover.date"){o.x=116;o.txt=String(o.txt).toUpperCase();o.s=13;o.ls=2.2}
+        if(sc.id==="close"){if(o.k==="close.h"){Object.assign(o,{x:140,y:236,w:1000,h:220,s:76,ls:-3,lh:1.02,al:"c",va:"m"})}
+          else if(o.k==="close.sub"){Object.assign(o,{x:240,y:470,w:800,h:70,al:"c"})}
+          else if(o.k==="close.contact"){Object.assign(o,{x:140,y:612,w:1000,al:"c",s:17,ls:.4,c:K})}}
+        out.push(o);return}
+      if(o.t==="rect"){
+        if(o.x===72&&o.y===186&&o.w===56&&o.h===4){ if(sc.id==="cover")out.push(...kick(String(c&&c.name||"").toUpperCase()+(C&&C.year?"   *"+C.year+"*":""),72,180,700));
+          else if(sc.id==="close")out.push(Ln(612,206,668,206,{c:K,lw:2}));return}
+        if(sc.id==="strat"&&o.x===72&&o.y===226&&o.w===6)return;
+        if(sc.id==="strat"&&o.x===72&&o.y===226&&o.w===1136){Object.assign(o,{fill:mix(T.D,K,.13),line:mix(T.D,K,.42),lw:1,r:18});out.push(o);return}
+        if(sc.id!=="next"&&o.h===2&&o.w>=200&&o.fill&&hx(o.fill)===rule2){o.fill=K;o.op=.85}
+        if(o.fill&&hx(o.fill)===P&&lu(P)<88)o.fill=K;
+        out.push(o);return}
+      if(o.t==="line"&&sc.id==="cover"&&o.y1===606){out.push(o,Rr(72,631,30,2,{fill:K}));return}
+      if(o.t==="line"&&sc.id==="close"&&o.y1===590){Object.assign(o,{x1:440,x2:840});out.push(o);return}
+      if(o.t==="img"&&sc.id==="close"){Object.assign(o,{x:490,y:96,w:300,h:52,al:"c"})}
+      out.push(o)});
+    return Object.assign({},sc,{tech:0,cm:1,alt:j%2,els:out})})}
+function sceneList(c,C,T){const scs=scenes(c,C,T),sk=skinOf(c);return sk==="cm"?cmScenes(scs,T,c,C):sk==="tech"?techScenes(scs,T):scs}
 
 /* ---------- HTML de una lámina ---------- */
 const runs=(t,acc)=>{const parts=String(t).split(/\*([^*]+)\*/);return parts.map((p,i)=>i%2?`<span style="color:${acc}">${E(p)}</span>`:E(p)).join("")};
@@ -249,8 +284,11 @@ function slideHTML(sc,T,ctx){
   const lines=sc.els.filter(e=>e.t==="line");
   const svg=lines.length?`<svg class="prx-ln${ctx.anim?" prx-a":""}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${lines.map(l=>`<line x1="${l.x1.toFixed(1)}" y1="${l.y1.toFixed(1)}" x2="${l.x2.toFixed(1)}" y2="${l.y2.toFixed(1)}" stroke="${l.c}" stroke-width="${l.lw||1}"${l.dash?' stroke-dasharray="6 7"':""} stroke-linecap="round"/>`).join("")}</svg>`:"";
   let i=0;const body=sc.els.filter(e=>e.t!=="line").map(e=>elHTML(e,T,ctx,i++,sc.dark)).join("");
-  const bg=sc.tech?`background:radial-gradient(60% 80% at 100% 0%,${mix(T.D,T.P,.22)} 0%,transparent 70%),radial-gradient(50% 70% at 0% 100%,${mix(T.D,T.A,.1)} 0%,transparent 70%),${T.D}`:slideBg(T,sc.dark);
-  return `<section class="prx-slide${sc.dark?" dk":""}${sc.tech?" tech":""}" data-id="${sc.id}" style="${bg}">${svg}${body}</section>`;
+  const K=sc.cm?accOn(T):null,b2=sc.cm?mix(T.D,T.L,.035):null,g2=sc.cm?mix(T.A,T.D,.2):null;
+  const bg=sc.cm?(sc.alt?`background:radial-gradient(ellipse 62% 70% at 0% 0%,${rgba(g2,.2)} 0%,transparent 70%),radial-gradient(ellipse 70% 60% at 100% 100%,${rgba(K,.1)} 0%,transparent 70%),${T.D}`
+    :`background:radial-gradient(ellipse 70% 60% at 88% 0%,${rgba(K,.13)} 0%,transparent 70%),radial-gradient(ellipse 60% 70% at 0% 100%,${rgba(g2,.22)} 0%,transparent 70%),${b2}`)
+    :sc.tech?`background:radial-gradient(60% 80% at 100% 0%,${mix(T.D,T.P,.22)} 0%,transparent 70%),radial-gradient(50% 70% at 0% 100%,${mix(T.D,T.A,.1)} 0%,transparent 70%),${T.D}`:slideBg(T,sc.dark);
+  return `<section class="prx-slide${sc.dark?" dk":""}${sc.tech?" tech":""}${sc.cm?" cm":""}" data-id="${sc.id}" style="${bg}">${svg}${body}</section>`;
 }
 /* CSS de las láminas: el mismo en el visor, el HTML y el PDF */
 const DECK_CSS=`.prx-slide{position:relative;display:block;width:100%;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;isolation:isolate;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -276,11 +314,88 @@ const DECK_CSS=`.prx-slide{position:relative;display:block;width:100%;aspect-rat
 @keyframes prxLn{from{opacity:0}to{opacity:1}}
 .prx-slide.tech.play .prx-t.prx-a{animation:prxTech .9s cubic-bezier(.16,.84,.24,1) both;animation-delay:var(--d,0ms)}
 .prx-slide.tech.play .prx-ln line{animation:prxLn 1.6s ease-out both .1s}
+.prx-slide.cm.play{animation:prxFade .45s ease both}
+.prx-slide.cm.play .prx-a{animation:prxRise .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0ms)*2.2)}
+.prx-slide.cm.play .prx-gy{animation:prxGy .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0ms)*2.2 + 160ms)}
+.prx-slide.cm.play .prx-gx{animation:prxGx .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0ms)*2.2 + 160ms)}
+.prx-slide.cm.play .prx-ln line{animation:prxLn 1.4s ease-out both .2s}
+@keyframes prxRise{from{opacity:0;transform:translateY(1.6cqw)}to{opacity:1;transform:none}}
+@keyframes prxFade{from{opacity:.4}to{opacity:1}}
 @keyframes prxTech{from{opacity:0;transform:translateY(1.6cqw);filter:blur(.5cqw)}to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.prx-slide.play *{animation:none!important}}`;
 
 /* ---------- estilos del visor dentro de la app ---------- */
 const APP_CSS=`
+/* ---------- tablero de Presentaciones (pin de Lu, 22 dic 2026) ---------- */
+.prv{--pv-bg:linear-gradient(160deg,#eef3f9 0%,#e3ebf4 55%,#dfe8f1 100%);--pv-p:rgba(255,255,255,.74);--pv-pb:rgba(255,255,255,.9);--pv-ink:#16263a;--pv-mu:#5d6f84;--pv-line:rgba(22,38,58,.09);--pv-blue:#2f6fd1;--pv-inner:rgba(236,242,249,.9);
+  background:var(--pv-bg);color:var(--pv-ink);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+[data-theme="dark"] .prv{--pv-bg:linear-gradient(160deg,#0f1823 0%,#121d2a 60%,#0e1620 100%);--pv-p:rgba(24,36,51,.72);--pv-pb:rgba(255,255,255,.07);--pv-ink:#e7eef7;--pv-mu:#93a4b8;--pv-line:rgba(255,255,255,.08);--pv-inner:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.prv .btn{color:var(--pv-ink);background:var(--pv-inner);border-color:var(--pv-line)}.prv .btn.ink{background:var(--pv-ink);color:var(--pv-bg-solid,#fff);border-color:var(--pv-ink)}[data-theme="dark"] .prv .btn.ink{color:#0f1823}
+.prv .btn.prv-blue{background:var(--pv-blue);color:#fff;border-color:var(--pv-blue)}
+.prv-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:4px 4px 2px}
+.prv-tt{display:flex;flex-direction:column;gap:2px;min-width:0}.prv-k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--pv-mu)}
+.prv-tt h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;color:var(--pv-ink);margin:0}
+.prv-tabs{display:flex;gap:2px;flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--pv-line);align-self:flex-end}.prv-tabs::-webkit-scrollbar{display:none}
+.prv-tabs button{all:unset;cursor:pointer;white-space:nowrap;padding:10px 11px;font-size:13.5px;font-weight:600;color:var(--pv-mu);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s}
+.prv-tabs button[aria-selected=true]{color:var(--pv-blue);border-bottom-color:var(--pv-blue)}.prv-tabs button:hover{color:var(--pv-ink)}.prv-tabs button:focus-visible{outline:2px solid var(--pv-blue);outline-offset:2px;border-radius:6px}
+.prv-cta{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;background:var(--pv-blue);color:#fff;font-weight:600;font-size:14px;box-shadow:0 10px 24px -12px rgba(47,111,209,.8);transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s}
+.prv-cta:hover{transform:translateY(-1px);box-shadow:0 14px 28px -12px rgba(47,111,209,.9)}.prv-cta .i{width:16px;height:16px}
+.prv-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.prv-kpi{position:relative;overflow:hidden;border-radius:18px;padding:18px 18px 16px;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:132px;box-shadow:0 18px 34px -22px rgba(20,40,80,.55);animation:prvIn .5s cubic-bezier(.2,.7,.2,1) both}
+.prv-kpi.k1{background:linear-gradient(135deg,#2558b8,#3f86e0)}.prv-kpi.k2{background:linear-gradient(135deg,#2f6fae,#5aa4d6);animation-delay:.06s}.prv-kpi.k3{background:linear-gradient(135deg,#1e8a7e,#53c0a0);animation-delay:.12s}
+.prv-kpi:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.18),transparent 60%);pointer-events:none}
+.prv-kpi>div:first-child{display:flex;flex-direction:column;gap:4px;min-width:0;position:relative;z-index:1}
+.prv-kl{font-size:14px;font-weight:600;opacity:.95}.prv-kpi b{font-size:32px;line-height:1.05;letter-spacing:-.02em}.prv-kpi small{font-size:12.5px;opacity:.85;line-height:1.35}
+.prv-spark{width:46%;max-width:170px;height:58px;flex:none;position:relative;z-index:1}
+.prv-sl{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:44%;max-width:150px;position:relative;z-index:1}.prv-sl i{aspect-ratio:16/9;border-radius:3px;background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}.prv-sl i.on{background:#fff}
+.prv-g{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px;align-items:start}.prv-g.st{align-items:stretch}
+.prv-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.prv-p{background:var(--pv-p);border:1px solid var(--pv-pb);border-radius:18px;padding:18px;box-shadow:0 14px 34px -26px rgba(20,40,80,.45);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);min-width:0;animation:prvIn .5s cubic-bezier(.2,.7,.2,1) both}
+.prv-ph{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}.prv-ph.sm{margin-bottom:10px}
+.prv-ph h2{font-size:17px;letter-spacing:-.01em;color:var(--pv-ink);margin:0}.prv-ph p{margin:4px 0 0;font-size:13px;color:var(--pv-mu);max-width:60ch}
+.prv-seg{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--pv-inner);border:1px solid var(--pv-line)}
+.prv-seg button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;color:var(--pv-mu)}.prv-seg button[aria-pressed=true]{background:var(--pv-blue);color:#fff}.prv-seg button:focus-visible{outline:2px solid var(--pv-blue)}
+.prv-tools{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+.prv .prx-stagebox{border-radius:14px}
+.prv .prx-strip{padding:14px 0 2px}
+.prv .prx-th span{color:var(--pv-mu)}
+.prv-dl{display:flex;flex-direction:column;gap:4px}
+.prv-dlr{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:10px;border-radius:12px;transition:background .2s}
+.prv-dlr:hover,.prv-dlr:focus-visible{background:var(--pv-inner)}.prv-dlr:disabled{opacity:.55;cursor:default}
+.prv-fx{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#fff}
+.prv-fx.f0{background:linear-gradient(135deg,#2558b8,#3f86e0)}.prv-fx.f1{background:linear-gradient(135deg,#2f6fae,#5aa4d6)}.prv-fx.f2{background:linear-gradient(135deg,#1e8a7e,#53c0a0)}
+.prv-dlt{display:flex;flex-direction:column;gap:1px}.prv-dlt b{font-size:14px;color:var(--pv-ink)}.prv-dlt small{font-size:12px;color:var(--pv-mu)}
+.prv-brand{display:flex;align-items:center;gap:16px}
+.prv-ring{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;box-shadow:0 8px 20px -12px rgba(0,0,0,.4)}
+.prv-ring span{width:66px;height:66px;border-radius:50%;background:var(--pv-p);display:grid;place-items:center;backdrop-filter:blur(6px)}.prv-ring b{font-size:24px;color:var(--pv-ink)}
+.prv-brand ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}
+.prv-brand li{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;font-size:13px}.prv-brand li i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.prv-brand li code{font-size:11.5px;color:var(--pv-mu);font-family:ui-monospace,monospace}
+.prv-fonts{margin:12px 0 10px;font-size:12.5px;color:var(--pv-mu)}
+.prv-logos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prv-logos div{border-radius:10px}
+.prv-tw{overflow-x:auto;margin:0 -6px}
+.prv-t{width:100%;border-collapse:collapse;font-size:13.5px}
+.prv-t th{text-align:left;font-size:12px;font-weight:600;color:var(--pv-mu);padding:8px 10px;border-bottom:1px solid var(--pv-line);white-space:nowrap}
+.prv-t td{padding:12px 10px;border-bottom:1px solid var(--pv-line);vertical-align:middle;color:var(--pv-ink)}
+.prv-t tr:last-child td{border-bottom:0}.prv-t tbody tr{transition:background .2s}.prv-t tbody tr:hover{background:var(--pv-inner)}
+.prv-t td b{display:block;font-weight:600}.prv-t td small{display:block;font-size:12px;color:var(--pv-mu);margin-top:2px}
+.prv-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prv-t td.a{text-align:right}.prv-t td.a .prv-acts{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:250px}.prv-t td.a .btn{padding:5px 10px}.prv-t td:first-child{min-width:190px}
+.prv-tag{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}.prv-tag.t1{background:rgba(47,111,209,.12);color:#2f6fd1}.prv-tag.t2{background:rgba(30,138,126,.13);color:#1e8a7e}
+[data-theme="dark"] .prv-tag.t1{color:#7fb0f3}[data-theme="dark"] .prv-tag.t2{color:#6fd3b8}
+.prv-mob{display:none}.prv-empty{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:30px 16px;border-radius:14px;background:var(--pv-inner);color:var(--pv-mu)}.prv-empty b{color:var(--pv-ink)}
+.prv-steps{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px}
+.prv-steps li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--pv-ink)}.prv-steps b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--pv-blue);color:#fff}
+.prv-form .filters button[aria-pressed=true]{background:var(--pv-blue);color:#fff;border-color:var(--pv-blue)}
+.prv-form .docdrop{background:var(--pv-inner);border-color:var(--pv-line);color:var(--pv-ink)}
+.prv-form textarea,.prv-form input[type=text]{background:var(--pv-inner);color:var(--pv-ink);border-color:var(--pv-line)}
+.prv-form label{color:var(--pv-mu)}.prv-form textarea{min-height:0;height:84px}.prv-more{margin:12px 0 4px}.prv-more>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--pv-blue);list-style:none}.prv-more>summary::-webkit-details-marker{display:none}.prv-more>summary:before{content:"+ "}.prv-more[open]>summary:before{content:"– "}.prv-form .docdrop{padding:18px}.prv-form .row{margin-top:12px}
+.prv-open .panel{border-radius:18px}
+@keyframes prvIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:1100px){.prv-g{grid-template-columns:1fr}.prv-kpis{grid-template-columns:1fr}}
+@media (max-width:700px){.prv-tabs{flex-basis:100%;order:3}.prv-t thead{display:none}.prv-t,.prv-t tbody,.prv-t tr{display:block;width:100%}.prv-t tr{padding:12px 4px;border-bottom:1px solid var(--pv-line)}.prv-t tr:last-child{border-bottom:0}.prv-t td{display:block;border:0;padding:3px 6px}.prv-t td:first-child{min-width:0}.prv-t td.n{display:inline-block;color:var(--pv-mu);font-size:12.5px}.prv-mob{display:inline}.prv-t td.a{text-align:left;padding-top:8px}.prv-t td.a .prv-acts{justify-content:flex-start;max-width:none}.prv-tw{margin:0}.prv{padding:14px;border-radius:20px}.prv-top{gap:10px}.prv-cta{width:100%;justify-content:center}.prv-t td.a{white-space:normal}.prv-t td.a .btn{margin:2px}}
+@media (prefers-reduced-motion:reduce){.prv-kpi,.prv-p{animation:none}.prv-cta{transition:none}}
+
 .prx-wrap{padding:0;overflow:hidden}
 .prx-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px 16px;flex-wrap:wrap}.prx-head>div:first-child{flex:1 1 420px;min-width:0}
 .prx-head h2{margin:0;font-family:var(--display);font-size:22px;letter-spacing:-.01em}
@@ -404,30 +519,62 @@ viewDocs=function(c){
   const dlb=(v,fx,col,t,s)=>`<button class="prx-dlb" data-act="prxDl" data-v="${v}" ${busy?"disabled":""}><span class="fx">${fx}</span><span><b>${busy===v?"Preparando…":t}</b><small>${s}</small></span></button>`;
   if(!S.docKind)S.docKind="deck";
   const orig=_origDocs?_origDocs(c).replace(/^\s*<section class="greet">[\s\S]*?<\/section>/,""):"";
-  const up=`<section class="prx-up" style="--bc:${T.P};--bd:${T.D}">
-    <div class="prx-uph"><div><span class="prx-k">Del borrador a la presentación</span><h2>Sube el borrador en sucio y te lo devolvemos diseñado</h2><p>No tiene que estar ordenado ni bonito. Brandloop lo arma con el logo, los colores y las letras de ${esc(c.name)}, con el contenido centrado, con margen y sin saturar. El texto no se cambia.</p></div>
-     <ol class="prx-steps"><li><b>1</b><span>Subes el PowerPoint, PDF o Word tal como está</span></li><li><b>2</b><span>Brandloop lo diseña con la línea de ${esc(c.name)}; puede tardar unos minutos</span></li><li><b>3</b><span>Lo revisas aquí y lo bajas en HTML, PDF y PowerPoint</span></li></ol></div>
-    <div class="prx-upb">${orig}</div></section>`;
-  return `<section class="greet"><div class="hello"><h1>Presentaciones</h1><p class="sub">Todo lo que ${esc(c.name)} presenta sale con su marca: subes el borrador o usas el plan que Brandloop arma solo, y lo bajas en HTML, PDF y PowerPoint.</p></div>
-</section>
-   ${up}
-   <h2 class="prx-sec">Plan de marketing, armado solo</h2><p class="prx-secp">Formato básico con los datos de ${esc(c.name)}. Elige la línea gráfica: «Tecnológica» o «Clásica».</p>
-   <article class="panel prx-wrap" style="--bc:${T.P}">
-    <div class="prx-head"><div><h2>${esc(C.title||"Presentación")} ${esc(C.year||"")}</h2><p>${P.saved?"Textos ya trabajados para "+esc(c.name)+".":"Armada sola con los datos de "+esc(c.name)+": números, competencia, recorrido del cliente y contacto."}</p></div>
-     <div class="prx-tools"><div class="filters" role="group" aria-label="Línea gráfica">${SKINS.map(([v,l])=>`<button data-act="prxSkin" data-v="${v}" aria-pressed="${skinOf(c)===v}">${l}</button>`).join("")}</div>${S.canWrite?`<button class="btn sm${P.edit?" ink":""}" data-act="prxEdit" aria-pressed="${P.edit}">${P.edit?"Listo, ver diseño":"Editar textos"}</button>`:""}${ai?`<button class="btn sm" data-act="prxAI" ${busy?"disabled":""}>${ic("spark")} ${busy==="ai"?"Reescribiendo…":"Reescribir con IA"}</button>`:""}${P.saved&&S.canWrite&&c.id!=="brandloop"?`<button class="btn sm" data-act="prxReset">Volver a los datos de la marca</button>`:""}<button class="btn sm ink" data-act="prxShow">Presentar</button></div></div>
-    ${P.edit?`<p class="prx-edhint">Escriba directo sobre la lámina. Para pintar una palabra con el color de la marca, póngala entre asteriscos: *así*. Se guarda solo.</p>`:""}
-    ${P.err?`<div style="margin:0 24px 14px">${errLine(P.err)}</div>`:""}
-    <div class="prx-body"><div><div class="prx-stagebox" id="prx-stage">${stageInner(c,C,T,scs)}</div></div>
-     <aside class="prx-side">
-      <div class="prx-card"><h3>Descargar</h3><div class="prx-dl">${dlb("pdf","PDF","","PDF","Una lámina por hoja, para enviar")}${dlb("html","HTML","","HTML","Se abre en cualquier navegador")}${dlb("pptx","PPTX","","PowerPoint","Editable, con los mismos textos")}</div></div>
-      <div class="prx-card"><h3>Lo que pone la marca</h3><div class="prx-sw">${sw.map(([h,l])=>`<span><i style="background:${h}"></i>${l}</span>`).join("")}</div>
-       <div class="prx-fonts"><b style="font-family:'${T.fd}',var(--display)">Aa</b><span>${esc(T.fd)} en títulos<br>${esc(T.fb)} en textos</span></div>
-       ${c.logoUrl?`<div class="prx-logo"><div style="background:${T.L}"><img src="${esc(c.logoUrl)}" alt="Logo de ${esc(c.name)}"></div><div style="background:${T.D}"><img src="${esc(c.logoOnDark||c.logoUrl)}" alt="" ${!c.logoOnDark?'style="filter:brightness(0) invert(1)"':""}></div></div>`:""}</div>
-     </aside></div>
-    <div class="prx-strip" aria-label="Láminas">${thumbs}</div>
-   </article>
-   `;
+  /* Lu, 22 dic 2026 (pin de Pinterest «ERP Accounting»): Presentaciones como tablero claro de paneles de vidrio.
+     Arriba título, pestañas y «Subir borrador»; tres tarjetas de color con datos reales (presentaciones, documentos, plan);
+     el plan de marketing con su visor a la izquierda y descargas y marca a la derecha; abajo la tabla de documentos y la subida. */
+  const tab=S.prvTab||"todo";const docs=(S.documents||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
+  const decks=docs.filter(d=>d.kind==="deck"),papers=docs.filter(d=>d.kind!=="deck");
+  const open=S.docOpen&&docs.find(x=>x.id===S.docOpen.id);
+  const form=(orig.match(/^\s*<article class="panel">[\s\S]*?<\/article>/)||[""])[0].replace('<article class="panel">','<div class="prv-form">').replace(/<\/article>$/,"</div>").replace(/<div class="ph"><div class="t"><h2>Nuevo documento<\/h2>[\s\S]*?<\/div><\/div>/,"");
+  const formC=form.replace(/<p class="hint" style="margin:8px 0 14px">[\s\S]*?<\/p>/,"").replace(/(<div class="field" style="margin-top:14px">[\s\S]*?)(<div class="row">)/,(m,x,y)=>`<details class="prv-more"${S.drafts&&(S.drafts["doc-text"]||S.drafts["doc-title"])?" open":""}><summary>Pegar el texto o ponerle título</summary>${x}</details>${y}`).replace(/(<div class="field"><label for="doc-title">[\s\S]*?<\/div>)(<div class="row">)/,(m,x,y)=>`<details class="prv-more"${S.drafts&&S.drafts["doc-title"]?" open":""}><summary>Ponerle título a la portada</summary>${x}</details>${y}`);
+  const months=(()=>{const out=[];const d=new Date();for(let k=5;k>=0;k--){const m=new Date(d.getFullYear(),d.getMonth()-k,1);out.push([m.getFullYear(),m.getMonth()])}return out})();
+  const perMonth=list=>months.map(([y,m])=>list.filter(x=>{const t=new Date(x.at||0);return t.getFullYear()===y&&t.getMonth()===m}).length);
+  const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const spark=(vals,id)=>{const w=150,h=54,mx=Math.max(1,...vals);const pts=vals.map((v,k)=>[k*(w/(vals.length-1)),h-6-(v/mx)*(h-14)]);const d=pts.map((q,k)=>(k?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
+    return `<svg class="prv-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.4" fill="#fff"/>`).join("")}</svg>`};
+  const bars=(vals)=>{const mx=Math.max(1,...vals);return `<div class="prv-bars" aria-hidden="true">${vals.map(v=>`<i style="height:${Math.max(8,v/mx*100)}%"></i>`).join("")}</div>`};
+  const pd=perMonth(decks),pp=perMonth(papers);
+  const kpi=(cls,lb,val,sub,viz)=>`<article class="prv-kpi ${cls}"><div><span class="prv-kl">${lb}</span><b>${val}</b><small>${sub}</small></div>${viz}</article>`;
+  const kpis=`<section class="prv-kpis" aria-label="Resumen">
+    ${kpi("k1","Presentaciones",decks.length+1,decks.length?`${decks.length} subida${decks.length===1?"":"s"} y el plan de marketing`:"El plan de marketing, listo para presentar",spark(pd,"prvg1"))}
+    ${kpi("k2","Documentos con la marca",papers.length,papers.length?`Hechos en los últimos 6 meses: ${pp.reduce((a,b)=>a+b,0)}`:"Sube un borrador y sale con la marca",spark(pp,"prvg2"))}
+    ${kpi("k3","Plan de marketing "+esc(C.year||""),scs.length+" láminas",P.saved?"Con tus textos":"Armado con los datos de la marca",`<div class="prv-sl" aria-hidden="true">${scs.map((x,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>`)}
+   </section>`;
+  const ring=`<div class="prv-ring" style="background:conic-gradient(${T.P} 0 40%,${T.D} 0 65%,${T.A} 0 85%,${T.L} 0 100%)"><span><b style="font-family:'${T.fd}',var(--display)">Aa</b></span></div>`;
+  const plan=`<article class="prv-p prv-plan" style="--bc:${T.P}">
+     <header class="prv-ph"><div><h2>${esc(C.title||"Presentación")} ${esc(C.year||"")}</h2><p>${P.saved?"Textos ya trabajados para "+esc(c.name)+".":"Armada sola con los datos de "+esc(c.name)+": números, competencia, recorrido del cliente y contacto."}</p></div>
+      <div class="prv-seg" role="group" aria-label="Línea gráfica">${SKINS.map(([v,l])=>`<button data-act="prxSkin" data-v="${v}" aria-pressed="${skinOf(c)===v}">${l}</button>`).join("")}</div></header>
+     <div class="prv-tools">${S.canWrite?`<button class="btn sm${P.edit?" ink":""}" data-act="prxEdit" aria-pressed="${P.edit}">${P.edit?"Listo, ver diseño":"Editar textos"}</button>`:""}${ai?`<button class="btn sm" data-act="prxAI" ${busy?"disabled":""}>${ic("spark")} ${busy==="ai"?"Reescribiendo…":"Reescribir con IA"}</button>`:""}${P.saved&&S.canWrite&&c.id!=="brandloop"?`<button class="btn sm" data-act="prxReset">Volver a los datos de la marca</button>`:""}<button class="btn sm prv-blue" data-act="prxShow">Presentar</button></div>
+     ${P.edit?`<p class="prx-edhint">Escriba directo sobre la lámina. Para pintar una palabra con el color de la marca, póngala entre asteriscos: *así*. Se guarda solo.</p>`:""}
+     ${P.err?`<div style="margin:0 0 12px">${errLine(P.err)}</div>`:""}
+     <div class="prx-stagebox" id="prx-stage">${stageInner(c,C,T,scs)}</div>
+     <div class="prx-strip" aria-label="Láminas">${thumbs}</div>
+    </article>`;
+  const side=`<div class="prv-col">
+     <article class="prv-p"><header class="prv-ph sm"><h2>Descargar</h2></header><div class="prv-dl">${[["pdf","PDF","Una lámina por hoja, para enviar"],["html","HTML","Se abre en cualquier navegador"],["pptx","PowerPoint","Editable, con los mismos textos"]].map(([v,t,s2],k)=>`<button class="prv-dlr" data-act="prxDl" data-v="${v}" ${busy?"disabled":""}><span class="prv-fx f${k}">${v==="pptx"?"PPT":v.toUpperCase()}</span><span class="prv-dlt"><b>${busy===v?"Preparando…":t}</b><small>${s2}</small></span></button>`).join("")}</div></article>
+     <article class="prv-p"><header class="prv-ph sm"><h2>Lo que pone la marca</h2></header>
+      <div class="prv-brand">${ring}<ul>${sw.map(([h,l])=>`<li><i style="background:${h}"></i><span>${l}</span><code>${esc(h)}</code></li>`).join("")}</ul></div>
+      <p class="prv-fonts">${esc(T.fd)} en títulos · ${esc(T.fb)} en textos</p>
+      ${c.logoUrl?`<div class="prx-logo prv-logos"><div style="background:${T.L}"><img src="${esc(c.logoUrl)}" alt="Logo de ${esc(c.name)}"></div><div style="background:${T.D}"><img src="${esc(c.logoOnDark||c.logoUrl)}" alt="" ${!c.logoOnDark?'style="filter:brightness(0) invert(1)"':""}></div></div>`:""}</article>
+    </div>`;
+  const rows=docs.map(d=>{const deck=d.kind==="deck";return `<tr><td><b>${esc(d.title||"Sin título")}</b>${d.fileName?`<small>de ${esc(d.fileName)}</small>`:""}</td><td><span class="prv-tag ${deck?"t1":"t2"}">${deck?"Presentación":"Documento"}</span></td><td class="n">${d.pages||"—"}<span class="prv-mob"> ${deck?"láminas":"páginas"} ·</span></td><td class="n">${esc(fmtTs(d.at))}</td>
+     <td class="a"><span class="prv-acts"><button class="btn sm ink" data-act="docView" data-id="${esc(d.id)}">Ver</button><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pdf">PDF</button><button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="html">HTML</button>${deck?`<button class="btn sm" data-act="docGet" data-id="${esc(d.id)}" data-v="pptx">PowerPoint</button>`:""}${S.canWrite?`<button class="btn sm ghost" data-act="docDel" data-id="${esc(d.id)}" aria-label="Borrar ${esc(d.title||"")}">Borrar</button>`:""}</span></td></tr>`}).join("");
+  const table=`<article class="prv-p prv-docs"><header class="prv-ph"><div><h2>Documentos de ${esc(c.name)}</h2><p>${docs.length?`${docs.length} ${docs.length===1?"documento":"documentos"} con la marca, listos para bajar.`:"Aún no hay documentos. El primero que subas aparece aquí."}</p></div></header>
+     ${docs.length?`<div class="prv-tw"><table class="prv-t"><thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col" class="n">Hojas</th><th scope="col" class="n">Fecha</th><th scope="col"><span class="sr">Acciones</span></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="prv-empty"><b>Sin documentos todavía</b><span>Sube un borrador a la derecha y vuelve con el logo, los colores y las letras de ${esc(c.name)}.</span></div>`}</article>`;
+  const upload=`<article class="prv-p prv-up"><header class="prv-ph sm"><div><h2>Subir borrador</h2><p>No tiene que estar ordenado. El texto no se cambia.</p></div></header>
+     <ol class="prv-steps"><li><b>1</b>Subes el PowerPoint, PDF o Word</li><li><b>2</b>Brandloop lo diseña con la línea de ${esc(c.name)}</li><li><b>3</b>Lo revisas y lo bajas</li></ol>${formC}</article>`;
+  const tabs=[["todo","Resumen"],["plan","Plan de marketing"],["docs","Borradores y documentos"]];
+  return `<div class="prv">
+   <header class="prv-top"><div class="prv-tt"><span class="prv-k">${esc(c.name)}</span><h1>Presentaciones</h1></div>
+    <nav class="prv-tabs" role="tablist" aria-label="Ver">${tabs.map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" data-act="prvTab" data-v="${v}">${l}</button>`).join("")}<button role="tab" aria-selected="false" data-act="view" data-v="bdocs">Documentos con marca</button></nav>
+    <label class="prv-cta" for="doc-in">${ic("plus")} Subir borrador</label></header>
+   ${tab==="todo"?kpis:""}
+   ${tab!=="docs"?`<section class="prv-g">${plan}${side}</section>`:""}
+   ${open&&tab!=="plan"?`<section class="prv-open">${docPreview(open)}</section>`:""}
+   ${tab!=="plan"?`<section class="prv-g">${table}${upload}</section>`:""}
+  </div>`;
 };
+A.prvTab=b=>{S.prvTab=b.dataset.v;render()};
 
 function refreshStage(){const c=client();if(!c)return;const box=document.getElementById("prx-stage");if(!box){render();return}
   const T=theme(c),C=deckOf(c),scs=sceneList(c,C,T);box.innerHTML=stageInner(c,C,T,scs);
