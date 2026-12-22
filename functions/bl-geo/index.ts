@@ -12,7 +12,7 @@ const A_MODEL = Deno.env.get("BL_GEO_MODEL") || Deno.env.get("BL_MODEL") || "cla
 const X_MODEL = Deno.env.get("BL_GEO_EXTRACT_MODEL") || "claude-haiku-5-5";
 const G_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
 const O_KEY = Deno.env.get("OPENAI_API_KEY") || "";
-const O_MODEL = (() => { const v = String(Deno.env.get("OPENAI_MODEL") || "").trim(); return !v || /^gpt-5-mini|^gpt-4o-mini|^gpt-4\.1-mini/i.test(v) ? "gpt-5" : v; })(); // gpt-5-mini lo retiró OpenAI
+const O_MODEL = (() => { const v = String(Deno.env.get("OPENAI_MODEL") || "").trim(); return !v || /^gpt-[45]/i.test(v) ? "gpt-6.1-terra" : v; })(); // OpenAI retiró las series gpt-4 y gpt-5 (dic 2026): se usa gpt-6.1-terra
 const P_KEY = (Deno.env.get("PERPLEXITY_API_KEY") || "").trim();
 const P_EFFORT = Deno.env.get("PERPLEXITY_EFFORT") || "low";
 // la revisión de cada noche (bl-nightly) entra con la llave de los agentes, sin sesión de persona
