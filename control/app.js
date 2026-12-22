@@ -119,14 +119,14 @@ function vInicio() {
   <section class="card" aria-labelledby="h-hoy">
     <div class="hero"><div><span class="ey" id="h-hoy">Lo que te espera</span><p class="lead">${esc(lead)}</p></div><div class="big" aria-label="${c.total} pendientes">${c.total}</div></div>
     <div class="tiles">
-      ${tile("sistema", "Sistema", c.rojos.length, c.rojos.length ? (c.iaMal.length ? c.iaMal.map((x) => x.id).join(", ") + " y más por revisar" : "No está corriendo todo") : c.amar.length ? `Todo corre · ${c.amar.length} para vigilar` : "Todo corre bien", c.rojos.length ? "var(--bad)" : c.amar.length ? "var(--warn)" : "var(--ok)", c.rojos.length > 0)}
+      ${tile("sistema", "Sistema", c.rojos.length, c.rojos.length ? `Falla: ${[...new Set(c.rojos.map((x) => x.area === "IA" ? x.titulo.split(" ")[0] : x.area.toLowerCase()))].slice(0, 3).join(", ")}` : c.amar.length ? `Todo corre · ${c.amar.length} para vigilar` : "Todo corre bien", c.rojos.length ? "var(--bad)" : c.amar.length ? "var(--warn)" : "var(--ok)", c.rojos.length > 0)}
       ${tile("alertas", "Emergencias", c.emergN.length, c.emergN.length ? (c.altas.length ? `${c.altas.length} de riesgo alto` : "Nuevas por revisar") : c.emerg.length ? "Todas revisadas" : "Sin menciones malas", c.altas.length ? "var(--bad)" : c.emergN.length ? "var(--warn)" : "var(--ok)", c.emergN.length > 0)}
       ${tile("posts", "Posts hoy", c.deHoy.length, c.atras.length ? `${c.atras.length} ${c.atras.length === 1 ? "atrasado" : "atrasados"} de esta semana` : c.manana.length ? `${c.manana.length} para mañana` : "Nada atrasado", c.atras.length ? "var(--bad)" : c.deHoy.length ? "var(--accent)" : "var(--ok)", c.deHoy.length + c.atras.length > 0)}
       ${tile("comentarios", "Comentarios", c.comsN.length, c.comsN.length ? "Nuevos de tus marcas" : c.coms.length ? "Todos leídos" : "Sin comentarios", c.comsN.length ? "var(--info)" : "var(--ok)", c.comsN.length > 0)}
     </div>
   </section>
-  ${pushCard()}
   ${vMarcas()}
+  ${pushCard()}
   <div class="sec"><h2>Próximos posts</h2><button class="link" data-go="posts">Ver todos</button></div>
   ${prox.length ? `<div class="list">${prox.map(itemPost).join("")}</div>` : vacio("Sin posts próximos", "No hay posts con fecha en los próximos 14 días.")}
   ${c.emerg.length ? `<div class="sec"><h2>Última emergencia</h2><button class="link" data-go="alertas">Ver todas</button></div><div class="list">${itemAlerta(c.emerg[0])}</div>` : ""}
