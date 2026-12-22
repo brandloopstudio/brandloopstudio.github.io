@@ -71,13 +71,35 @@ function cube(label){if(busy||document.hidden)return;cubeCSS();
 function planLoad(v){const p=PLAN[v];if(!p||!window.BLMES||!BLMES.flash)return false;
   let title=p[0];if(!title){const n=BLMES.mName?BLMES.mName(new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")):"";title="Preparando tu plan de "+n}
   BLMES.flash(title,p[1]);return true}
-let last="";
+/* cambio de marca (Lu, 22 dic: al pasarse a otra cuenta salía «Abriendo Contenidos del próximo mes»):
+   se abre la marca elegida en su Inicio y la transición, breve, muestra solo el logo sin fondo y el nombre de esa marca */
+function brandFlash(c){if(!c||document.hidden)return;
+  if(!document.getElementById("blb-css")){const st=document.createElement("style");st.id="blb-css";st.textContent=`
+.blb{position:fixed;inset:0;z-index:420;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .22s ease;background:rgba(246,246,248,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-theme=dark] .blb{background:rgba(14,14,18,.88)}
+.blb.on{opacity:1}.blb.off{opacity:0;transition-duration:.28s}
+.blb-in{display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(10px) scale(.96);opacity:0;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .4s ease}
+.blb.on .blb-in{transform:none;opacity:1}
+.blb-in img{max-width:min(240px,60vw);max-height:96px;object-fit:contain}
+.blb-in b{font:600 22px/1.2 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;letter-spacing:-.01em;color:#111}
+html[data-theme=dark] .blb-in b{color:#fff}
+@media (prefers-reduced-motion:reduce){.blb,.blb-in{transition:none}}`;document.head.appendChild(st)}
+  document.querySelectorAll(".blb,.bp,.blr").forEach(x=>x.remove());
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";let L=null;try{L=typeof logoFor==="function"?logoFor(c,dark):null}catch(e){}
+  const el=document.createElement("div");el.className="blb";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+  el.innerHTML=`<div class="blb-in">${L&&L.url?`<img src="${E(L.url)}" alt="" style="${L.f?`filter:${E(L.f)}`:""}">`:""}<b>${E(c.name||"")}</b></div>`;
+  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("on"));let gone=false;
+  const end=()=>{if(gone)return;gone=true;el.classList.add("off");setTimeout(()=>el.remove(),300)};
+  el.addEventListener("click",end);setTimeout(end,RM()?350:850)}
+let last="",lastCid="";
 function onRender(){try{
   if(S.gate||S.tour||S.uiTour||!S.cid)return;
   if(typeof V!=="undefined"&&V.enabled&&!V.user)return;
   if(document.querySelector(".blm:not(.blm-flash)"))return;
   const v=String(S.view||"home");const key=S.cid+"|"+v.split(":")[0];
   if(key===last)return;const first=!last;last=key;
+  const nueva=lastCid&&lastCid!==S.cid;lastCid=S.cid;
+  if(nueva){brandFlash(typeof client==="function"?client():null);return}
   if(first&&v==="home")return;
   if(OWN.has(v))return;
   if(PLAN[v]){planLoad(v);return}
@@ -112,9 +134,9 @@ function myCSS(){if(document.getElementById("my-css"))return;const st=document.c
 .my-sc.on3d .my-man{display:none}
 .my-man{position:absolute;left:54%;bottom:-2%;width:min(34%,300px);transform:translateX(-50%);transform-style:preserve-3d}
 .my-man .body{display:block;width:100%;height:auto;filter:drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 14px rgba(255,255,255,.35))}
-.my-head{position:absolute;left:50%;bottom:91%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d;animation:myTurn 9s cubic-bezier(.45,0,.55,1) infinite}
+.my-head{position:absolute;left:50%;bottom:91%;width:44%;aspect-ratio:.82;transform:translateX(-50%);transform-style:preserve-3d}
 .my-head svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 0 12px rgba(255,255,255,.4))}
-.my-head .q{font:700 64px/1 Georgia,"Times New Roman",serif;fill:#fff;transform-box:fill-box;transform-origin:center;animation:myQ 3.2s ease-in-out infinite,myQs 9s cubic-bezier(.45,0,.55,1) infinite}
+.my-head .q{font:700 64px/1 Georgia,"Times New Roman",serif;fill:#fff;transform-box:fill-box;transform-origin:center;animation:myQ 3.2s ease-in-out infinite}
 .my-dust{position:absolute;width:4px;height:8px;border-radius:50%;background:#fff;filter:blur(.6px);opacity:0;box-shadow:0 0 8px rgba(255,255,255,.8);animation:myDust 11s linear infinite}
 @keyframes myTurn{0%,12%{transform:translateX(-50%) rotateY(-34deg)}40%,58%{transform:translateX(-50%) rotateY(6deg)}86%,100%{transform:translateX(-50%) rotateY(-34deg)}}
 @keyframes myQs{0%,12%{transform:translateX(-7px)}40%,58%{transform:translateX(3px)}86%,100%{transform:translateX(-7px)}}
@@ -186,7 +208,7 @@ function myScene(cls){const D=[[16,62,0],[24,30,3.1],[72,24,5.6],[80,58,1.8],[38
     <path d="M50 2C24 2 8 22 8 50c0 20 6 36 16 48 6 8 10 14 12 24h28c2-10 6-16 12-24 10-12 16-28 16-48C92 22 76 2 50 2z" fill="url(#myH)" stroke="rgba(255,255,255,.65)" stroke-width=".9"/><text class="q" x="47" y="78" text-anchor="middle" filter="url(#myGl)">?</text></svg></div></div>
   <div class="my3d"></div><div class="vig"></div><div class="grain"></div></div>`}
 /* el busto 3D del pin se monta sobre cada escena; si el navegador no tiene WebGL, queda la silueta dibujada */
-const MY3URL=new URL("mystery3d.js",(document.currentScript&&document.currentScript.src)||location.href.replace(/[^/]*$/,"vistas/")).href;
+const MY3URL=new URL("mystery3d.js?v=20261222quieta",(document.currentScript&&document.currentScript.src)||location.href.replace(/[^/]*$/,"vistas/")).href;
 let MY3=null,MYP=null,MYPok=false;
 function myMount(){const ph=document.querySelector(".my-sc:not(.myl-sc) .my3d:not([data-on])");
   /* la escena de la página usa un solo busto que se reutiliza entre renders (no se crea uno nuevo cada vez) */
