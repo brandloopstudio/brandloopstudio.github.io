@@ -945,7 +945,7 @@ let S={b:'demo',r:'dir',k:'m',sel:null,reg:'all',notifs:[],day:0,order:null,cats
 let items=[],RV={i:0,net:'ig',v:'a',hm:false};
 const seed=n=>{const x=Math.sin(n*99.1)*10000;return x-Math.floor(x)};
 const fmt=v=>v>=10000?(v/1000).toFixed(1).replace('.0','')+' mil':Math.round(v).toLocaleString('es-GT');
-const TH=()=>false?{op:'#86ae6c',hi:'#e07a5f',mid:'#e1b84c',lo:'#9fb7c9',base:'#dfe3d6',far:'#eceee8',st:'#ffffff',ex:'rgba(60,70,50,.32)',mini:['#e07a5f','#a9c39a','#d5dccd']}:{op:'#2fbf7f',hi:'#ff7a1a',mid:'#ffb057',lo:'#8a6d5a',base:'#3a2e27',far:'#1f1814',st:'rgba(255,255,255,.22)',ex:'rgba(0,0,0,.6)',mini:['#ff7a1a','#4a3a30','#2a211b']};
+const TH=()=>false?{op:'#86ae6c',hi:'#e07a5f',mid:'#e1b84c',lo:'#9fb7c9',base:'#dfe3d6',far:'#eceee8',st:'#ffffff',ex:'rgba(60,70,50,.32)',mini:['#e07a5f','#a9c39a','#d5dccd']}:{op:'#2fbf7f',hi:'#ff7a1a',mid:'#ffb057',lo:'#6b7a90',base:'#2a313e',far:'#171c25',st:'rgba(255,255,255,.16)',ex:'rgba(0,0,0,.6)',mini:['#ff7a1a','#3a4352','#1d232d']};
 const colOf=k=>{const b=B[S.b],t=TH();if(b.ops.includes(k))return t.op;if(b.exp.includes(k)){if(b.geo)return b.geo[k]&&b.geo[k].study?t.hi:t.mid;const o=CD[k].op;return o>=75?t.hi:o>=55?t.mid:t.lo}return ORDER.includes(k)?t.base:t.far};
 const pending=()=>items.filter(x=>!x.gone);
 
