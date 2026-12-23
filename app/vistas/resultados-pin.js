@@ -149,10 +149,10 @@ function rpCSS(){if(document.getElementById("rp-css"))return;const st=document.c
 .cnl-k.cur{transform:translateY(-4px)}
 .cnl-s{position:relative;width:78px;height:68px;border-radius:13px;background:#0a0a0b;overflow:hidden;box-shadow:inset 0 0 0 2px #050505,inset 0 0 16px rgba(0,0,0,.9);transition:box-shadow .5s}
 .cnl-s:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.08) .9px,transparent 1.4px) 0 0/4px 4px}
-.cnl-s svg{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);opacity:0}
-.cnl-s .dt{-webkit-mask:radial-gradient(circle,#000 1.05px,transparent 1.5px) 0 0/4px 4px;mask:radial-gradient(circle,#000 1.05px,transparent 1.5px) 0 0/4px 4px;filter:brightness(1.2)}
+.cnl-s svg{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);opacity:0}
+.cnl-s .dt{-webkit-mask:radial-gradient(circle,#000 1.05px,transparent 1.5px) 0 0/4px 4px;mask:radial-gradient(circle,#000 1.15px,transparent 1.55px) 0 0/4px 4px;filter:brightness(1.7) saturate(1.3)}
 .cnl-s .gw{filter:blur(7px) saturate(1.4)}
-.cnl-k.on .cnl-s .dt{opacity:1;animation:cnOn .6s steps(1,end)}.cnl-k.on .cnl-s .gw{opacity:.5}
+.cnl-k.on .cnl-s .dt{opacity:1;animation:cnOn .6s steps(1,end)}.cnl-k.on .cnl-s .gw{opacity:.75}
 .cnl-k.cur .cnl-s{box-shadow:inset 0 0 0 2px #050505,inset 0 0 16px rgba(0,0,0,.9),0 0 22px color-mix(in srgb,var(--c) 60%,transparent)}
 @keyframes cnOn{0%{opacity:0}18%{opacity:1}30%{opacity:.15}44%{opacity:1}58%{opacity:.4}70%,100%{opacity:1}}
 .cnl-v{display:flex;flex-direction:column-reverse;gap:3px;padding:6px;border-radius:9px;background:#141416;box-shadow:inset 0 0 0 1px #000}
@@ -169,9 +169,9 @@ function rpCSS(){if(document.getElementById("rp-css"))return;const st=document.c
 let rpBusy=null;
 function rpLoad(label,view){if(rpBusy||document.hidden)return;rpCSS();document.querySelectorAll(".blr,.bp,.rpl").forEach(x=>x.remove());
   view=CH[view]?view:"redes";const red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,C=CH[view],Y=SAY[view],c=typeof client==="function"?client():null;
-  /* cuánto sube cada medidor: en Métricas por red, lo que pesa cada red en los seguidores de la marca (datos reales); sin datos, queda en 1 */
-  let lv=[7,8,6,9];if(view==="redes"){const D=data(),mx=Math.max(1,...D.R.map(r=>(D.by==="fol"?r.fol:r.seen)||0));lv=C.map(([k])=>{const r=D.R.find(x=>x.k===k)||{},v=(D.by==="fol"?r.fol:r.seen)||0;return v>0?Math.max(3,Math.round(3+7*Math.sqrt(v/mx))):1})}
-  const has=i=>view!=="redes"||lv[i]>1;
+  /* cuánto sube cada medidor: en Métricas por red, lo que pesa cada red en los seguidores de la marca (datos reales); sin datos, no sube */
+  let lv=[7,8,6,9];if(view==="redes"){const D=data(),mx=Math.max(1,...D.R.map(r=>(D.by==="fol"?r.fol:r.seen)||0));lv=C.map(([k])=>{const r=D.R.find(x=>x.k===k)||{},v=(D.by==="fol"?r.fol:r.seen)||0;return v>0?Math.max(3,Math.round(3+7*Math.sqrt(v/mx))):0})}
+  const has=i=>view!=="redes"||lv[i]>0;
   const led=(g,cls)=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`;
   const el=document.createElement("div");el.className="cnl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
   el.innerHTML=`<div class="cnl-w"><div class="cnl-c"><i class="sc a"></i><i class="sc b"></i><i class="sc c"></i><i class="sc d"></i>
