@@ -74,6 +74,10 @@ function css(){if(document.getElementById("pinx-css"))return;const st=document.c
 .pinx .so-otabs button,.pinx .so-seg button{color:#cfc9dc!important}
 .pinx .so-otabs button[aria-selected="true"],.pinx .so-otabs button[aria-pressed="true"],.pinx .so-seg button[aria-pressed="true"]{background:#fff!important;color:#050409!important;box-shadow:0 0 16px rgba(255,255,255,.45)!important}
 .pinx .so-orb .rg{border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 0 12px rgba(255,255,255,.2)}
+/* con el marco del pin, interacción por día y mezcla de formatos van una debajo de otra para que respiren */
+.pinx .rd-two{grid-template-columns:minmax(0,1fr)!important}
+.pinx .so-seg{position:relative;z-index:3;background:rgba(5,4,9,.9)!important}
+.pinx .so-figs>div.nx{padding-right:30px!important}.pinx .so-figs .nx-cap{width:12px;right:10px}.pinx .so-figs .nx-cap .kb{height:10px;bottom:calc(var(--f)*100% - 6px)}
 /* cápsulas: la perilla blanca del pin */
 .pinx .nx-cap{border-color:#fff!important;box-shadow:0 0 12px rgba(255,255,255,.45),inset 0 0 8px rgba(255,255,255,.12)!important}
 `;document.head.appendChild(st)}
