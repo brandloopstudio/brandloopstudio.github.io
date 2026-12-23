@@ -37,8 +37,11 @@ const has=v=>v!=null&&v!==""&&isFinite(v);
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 /* ---------- datos ---------- */
-const O=()=>(S.organicCid==null||S.organicCid===S.cid)?(S.organic||[]):[];
-const sumOf=n=>(O().find(x=>x.id==="sum_"+n)||{}).m||null;
+/* los avisos de Windsor («Uh-oh, these are not your real numbers…») no son datos de la marca: se dejan fuera */
+const fakeO=x=>/not ?your ?real|real ?numbers|uh-?oh/i.test(String(x&&x.id||"")+" "+String(x&&x.text||""));
+const O=()=>((S.organicCid==null||S.organicCid===S.cid)?(S.organic||[]):[]).filter(x=>!fakeO(x));
+/* un resumen sin ninguna cifra mayor que cero es una lectura vacía (la red no se pudo leer), no «0 seguidores» */
+const sumOf=n=>{const m=(O().find(x=>x.id==="sum_"+n)||{}).m;return m&&Object.values(m).some(v=>+v>0)?m:null};
 const postsOf=n=>O().filter(x=>x.net===n&&x.kind==="post"&&x.m);
 const storiesOf=n=>O().filter(x=>x.net===n&&x.kind==="story"&&x.m);
 const hasData=n=>!!sumOf(n)||postsOf(n).length>0;
@@ -245,7 +248,7 @@ function navHTML(cur){const P=ORDER[cur-1],N=ORDER[cur+1];
   const btn=(k,dir)=>`<button type="button" class="rd-nb" data-act="rdStep" data-v="${dir}" ${k?"":"disabled"} aria-label="${k?(dir<0?"Red de arriba: ":"Red de abajo: ")+NET[k].name:(dir<0?"No hay más redes arriba":"No hay más redes abajo")}"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dir<0?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg></span>${k?`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>${E(NET[k].name)}</span>`:`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>No hay más</span>`}</button>`;
   return `${btn(P,-1)}<div class="rd-dots" aria-hidden="true">${ORDER.map((k,i)=>`<i class="${i===cur?"on":""}" style="--c:${NET[k].hi}"></i>`).join("")}</div>${btn(N,1)}`}
 /* lista de redes junto al círculo: siempre a la vista, la activa con su rayo hacia el círculo */
-function railHTML(cur){return `<div class="rd-rail" id="rd-rail"><span class="rd-rl">Métricas de</span>${ORDER.map((k,i)=>{const s=sumOf(k),ok=hasData(k);
+function railHTML(cur){return `<div class="rd-rail" id="rd-rail"><span class="rd-rl">Elige una red</span>${ORDER.map((k,i)=>{const s=sumOf(k),ok=hasData(k);
   return `<button type="button" class="rd-ri${i===cur?" on":""}" data-act="rdNet" data-v="${k}" aria-pressed="${i===cur}" style="--c:${NET[k].hi}"><span class="rd-chip xs"><i class="gl" style="background-image:${NET[k].gr}"></i>${LOGO[k]}</span><span class="tx"><b>${E(NET[k].name)}</b><em>${ok?(s&&has(s.followers)?nf(s.followers)+" seguidores":"Con datos"):k==="tt"?"No conectado":"Sin datos"}</em></span><span class="ray" aria-hidden="true"></span></button>`}).join("")}</div>`}
 function railPos(){const el=document.querySelector(".rd-pick .bl-dial"),rl=document.getElementById("rd-rail");if(!el||!rl)return;if(!el.dataset.ready)return setTimeout(railPos,120);
   const d=el.querySelector(".disc");rl.style.top=(d.offsetTop+d.offsetHeight/2)+"px";rl.style.width=Math.max(150,d.offsetLeft-22)+"px";rl.classList.add("ok")}

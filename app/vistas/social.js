@@ -92,7 +92,7 @@ function realPosts(c){const R=realOf(c);if(!R||!Array.isArray(R.posts))return []
       rimg:R.base+x.img,rnets:n,pinned:!!x.pinned};return RMAP[id]=p})}
 const realByNet=(p,key)=>{const k={Instagram:"ig",Facebook:"fb",LinkedIn:"li"}[key];return (p.rnets&&p.rnets[k])||{}};
 window.BL_REAL={of:realOf,posts:realPosts,byNet:realByNet};
-const fakeO=x=>/not your real|real numbers/i.test(String(x&&x.id||"")+" "+String(x&&x.text||""));
+const fakeO=x=>/not ?your ?real|real ?numbers|uh-?oh/i.test(String(x&&x.id||"")+" "+String(x&&x.text||""));
 function realProf(net){const m=metaCfg();const pr=m?(m.profile||{}):{};const pg=m?((m.pages||[])[0]||{}):{};const R=realOf();const rp=R&&R.profile;const ru=f=>R&&f?R.base+f:"";
   let pic="",cover="",user="";
   if(net==="fb"){pic=httpsU(pr.fbPic)||(m&&/^\d+$/.test(String(m.page||""))?`https://graph.facebook.com/${m.page}/picture?type=large`:"");cover=httpsU(pr.fbCover)}
@@ -466,7 +466,7 @@ function groupBy(list,fn){const g={};list.forEach(x=>{const k=fn(x);if(k==null||
 const slotOf=h=>{const x=+String(h||"").split(":")[0];return x<10?"Mañana":x<15?"Mediodía":x<19?"Tarde":"Noche"};
 const SLOTS=["Mañana","Mediodía","Tarde","Noche"],DOW=[1,2,3,4,5,6,0],DOWL=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
 const wdOf=x=>x.wd!=null?+x.wd:(pd(x.date)||new Date()).getDay();
-function orgData(net,days){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==="post"&&x.m);const now=Date.now();
+function orgData(net,days){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==="post"&&x.m&&!fakeO(x));const now=Date.now();
   const age=x=>(now-(pd(x.date)||new Date(0)).getTime())/DAY;
   return {cur:O.filter(x=>age(x)<=days),prev:O.filter(x=>age(x)>days&&age(x)<=days*2),all:O}}
 function analyze(net,days){const D=orgData(net,days);const L=D.cur.length>=6?D.cur:D.all.filter(x=>(Date.now()-pd(x.date))/DAY<=90);
@@ -489,7 +489,7 @@ function heatGrid(A){const vals=Object.values(A.cells).map(avg);const mx=Math.ma
   let bestK=null,bv=-1;Object.keys(A.cells).forEach(k=>{const v=avg(A.cells[k]);if(v>bv){bv=v;bestK=k}});
   return `<div class="so-hg"><span></span>${SLOTS.map(s=>`<span class="h">${s}</span>`).join("")}${DOW.map((d,i)=>`<span class="h r">${DOWL[i]}</span>${SLOTS.map(s=>{const c2=A.cells[d+"|"+s];if(!c2)return `<span class="c e" title="Sin publicaciones">—</span>`;const v=avg(c2),t=mx>mn?(v-mn)/(mx-mn):1;
     return `<span class="c${bestK===d+"|"+s?" best":""}${t>.55?" dk":""}" style="--t:${(10+t*72).toFixed(0)}%" title="${E(DIAS[d])} · ${E(s.toLowerCase())}: ${pc(v)} de interacción · ${c2.length} ${plural(c2.length,"pieza")}">${(v*100).toFixed(1)}</span>`}).join("")}`).join("")}</div><p class="so-cap">Tasa de interacción promedio (%) por día y franja. Más intenso el color, mejor. Recuadrada, la mejor combinación.</p>`}
-function trendChart(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==="post"&&x.m);const now=Date.now();const W=12;const wk=Array.from({length:W},()=>({r:0,n:0,e:[]}));
+function trendChart(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==="post"&&x.m&&!fakeO(x));const now=Date.now();const W=12;const wk=Array.from({length:W},()=>({r:0,n:0,e:[]}));
   O.forEach(x=>{const a=Math.floor((now-pd(x.date))/DAY/7);if(a>=0&&a<W){const b=wk[W-1-a];b.r+=+x.m.reach||0;b.n++;b.e.push(erOf(x))}});
   const vals=wk.map(w=>w.r);const mx=Math.max(...vals,1)*1.15;const w=640,h=190,pl=50,pr=12,pt=12,pb=28;const X=i=>pl+i*(w-pl-pr)/(W-1),Y=v=>pt+(h-pt-pb)*(1-v/mx);
   const P=vals.map((v,i)=>[X(i),Y(v)]);const path=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
@@ -500,7 +500,7 @@ function trendChart(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==
     ${P.map((p,i)=>`<g class="pt"><title>Semana del ${lab(i)}: ${nf(vals[i])} personas alcanzadas · ${wk[i].n} ${plural(wk[i].n,"pieza")}${wk[i].e.length?" · "+pc(avg(wk[i].e))+" de interacción":""}</title><rect x="${p[0]-14}" y="${pt}" width="28" height="${h-pt-pb}" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="${i===W-1?4.5:3}" style="--nc:${netHi(net)}"/></g>`).join("")}
     ${[0,4,8,11].map(i=>`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${lab(i)}</text>`).join("")}</svg>
   <div class="so-fig3 t"><div><b>${nk(Math.max(...vals))}</b><span>mejor semana (${lab(vals.indexOf(Math.max(...vals)))})</span></div><div><b>${nk(avg(vals))}</b><span>promedio semanal</span></div><div><b>${(wk.reduce((a,w)=>a+w.n,0)/W).toFixed(1)}</b><span>piezas por semana</span></div></div>`}
-function spark(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==="post"&&x.m);const now=Date.now();const W=12,v=Array(W).fill(0);O.forEach(x=>{const a=Math.floor((now-pd(x.date))/DAY/7);if(a>=0&&a<W)v[W-1-a]+=+x.m.reach||0});
+function spark(net){const O=(S.organic||[]).filter(x=>x.net===net&&x.kind==="post"&&x.m&&!fakeO(x));const now=Date.now();const W=12,v=Array(W).fill(0);O.forEach(x=>{const a=Math.floor((now-pd(x.date))/DAY/7);if(a>=0&&a<W)v[W-1-a]+=+x.m.reach||0});
   const mx=Math.max(...v,1);return `<svg viewBox="0 0 120 30" preserveAspectRatio="none" class="so-spk" aria-hidden="true"><path d="${v.map((y,i)=>(i?"L":"M")+(i*120/(W-1)).toFixed(1)+","+(28-y/mx*24).toFixed(1)).join("")}" style="--nc:${netHi(net)}"/></svg>`}
 function thumbOf(x,c){const p=x.postId&&(S.posts||[]).find(q=>q.id===x.postId);if(p&&design(p,c))return piece(p,c,0,1.25,"so-th");
   const g=/video|reel/i.test(x.type||"")?I.reel:/carrusel|documento/i.test(x.type||"")?I.grid:/enlace/i.test(x.type||"")?I.link:I.tag;return `<div class="so-box so-th so-txtth" style="aspect-ratio:4/5" title="${E(x.type||"")}">${g}</div>`}
@@ -514,7 +514,7 @@ function recs(A,net){const out=[];const ok=g=>g&&g.n>=2;const f=A.fmt.filter(ok)
   const w=t[t.length-1],wc=cp[cp.length-1];if(w&&t.length>2)out.push([`Baja «${w.k.toLowerCase()}» a una de cada cinco piezas y acompáñalo de un dato útil.`,`Hoy es el tema que menos interesa: ${pc(w.er)} de interacción${wc&&wc.k==="Directo a la venta"?`; los textos que van directo a la venta se quedan en ${pc(wc.er)}`:""}.`]);
   if(A.reachP){const d=(A.reach-A.reachP)/A.reachP;if(d<-.05)out.unshift([`Recupera el alcance: publica con más constancia y prueba el formato «${(f[0]||{k:"carrusel"}).k.toLowerCase()}» con temas de personas.`,`El alcance bajó ${Math.round(-d*100)} % frente a los ${A.days} días anteriores.`])}
   return out.slice(0,4)}
-viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].filter(n=>(S.organic||[]).some(x=>x.net===n&&x.kind==="post"));
+viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].filter(n=>(S.organic||[]).some(x=>x.net===n&&x.kind==="post"&&!fakeO(x)));
   if(!nets.length)return `<section class="greet so-greet"><div class="hello"><h1>Resultados en redes</h1><p class="sub">Aún no hay redes conectadas para ${E(c.name)}. Cuando se conecten, aquí verás qué contenido funciona en cada una.</p></div></section>`;
   const net=nets.includes(S.soNet)?S.soNet:nets[0];const A=analyze(net,per);
   const card=n=>{const B=analyze(n,per);const s=orgSum(n);const d=B.erP!=null?(B.er-B.erP)*100:null;return `<button type="button" role="tab" aria-selected="${n===net}" class="so-nc" data-act="soNetO" data-v="${n}" style="--nc:${netHi(n)}">
