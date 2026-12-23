@@ -107,84 +107,89 @@ function wrap(f,cls){return function(c){let h="";try{h=f.apply(this,arguments)}c
   if(cls==="pinx-redes")h=String(h).replace(/(<p class="sub">[\s\S]*?<\/p>)/,`$1${tiles(data())}`);
   return `<div class="pinx ${cls}">${h}</div>`}}
 
-/* ---------- carga del pin (Lu, 23 dic 2026): «te mandé un video que es el que tiene que aparecer antes y luego ya te lleva a la página
-   cada vez que seleccionas las opciones». Escenas del video, en el mismo orden y cortadas igual de seco: los pilares con la bola blanca,
-   la flor de pétalos, los anillos con el huevo blanco, el rectángulo rosa con su ranura, los rayos celestes con las franjas,
-   el marco rosa con el cubo que gira, la barra de franjas, la barra en diagonal, y al final (en lugar del texto del video)
-   el logo de Brandloop que se dibuja con el nombre de la sección. Se cierra sola, con un toque o con Esc. ---------- */
+/* ---------- carga de Métricas por red y Resultados en redes: la consola (Lu, 23 dic 2026) ----------
+   Lu: «está bonito… no me termina de encantar… el texto está muy abajo… como el de las inteligencias artificiales me encantó;
+   algo así creativo con esa línea de diseño». Sigue la línea del poste de Visibilidad en IA: un objeto con una idea.
+   Una consola plateada con cuatro canales. En Métricas por red cada canal es una red (Instagram, Facebook, LinkedIn, TikTok):
+   su pantalla de puntos LED se enciende con el logo y su medidor sube hasta lo que esa red pesa en seguidores de la marca
+   (la red sin datos se queda baja y lo dice). En Resultados en redes los canales son formato, tema, día y hora.
+   Al final, la pantalla grande de arriba enciende el logo de Brandloop: los cuatro canales en una sola lectura.
+   El texto va pegado a la consola, no abajo. Ritmo tranquilo (~4,6 s), se cierra sola o con un toque. */
 const LOOPD=typeof LOOP_D!=="undefined"?LOOP_D:"M24 12C20 6.5 16.5 4 12.5 4a8 8 0 0 0 0 16c4 0 7.5-2.5 11.5-8s7.5-8 11.5-8a8 8 0 0 1 0 16c-4 0-7.5-2.5-11.5-8z";
-const BLO="#ff7a1a",PNK="#ff4fa3",RED="#ff2d55";
-const SC=[
- /* 1 pilares */ `<path d="M0 470H360" class="w"/><rect x="70" y="250" width="220" height="220" class="w"/><rect x="34" y="388" width="104" height="82" fill="${SKY}"/><rect x="222" y="388" width="104" height="82" fill="${SKY}"/>
-  <rect x="150" y="300" width="62" height="170" fill="#050409" class="w"/><g class="up"><rect x="156" y="272" width="58" height="58" fill="${RED}" transform="rotate(-6 185 300)"/></g><circle cx="166" cy="258" r="21" fill="#fff" class="gl drop"/>`,
- /* 2 flor */ `<defs><radialGradient id="rpP" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${PNK}"/><stop offset="1" stop-color="${VIO}"/></radialGradient><radialGradient id="rpQ"><stop offset="0" stop-color="#2a0f5e"/><stop offset="1" stop-color="#9b5cff"/></radialGradient></defs>
-  <g class="spin">${[[0,-88],[88,0],[0,88],[-88,0]].map(([x,y])=>`<circle cx="${180+x}" cy="${320+y}" r="98" fill="url(#rpP)" opacity=".92"/>`).join("")}${[[0,-40],[40,0],[0,40],[-40,0]].map(([x,y])=>`<circle cx="${180+x}" cy="${320+y}" r="40" fill="url(#rpQ)"/>`).join("")}</g>
-  <circle cx="180" cy="320" r="160" class="w"/><circle cx="180" cy="320" r="22" fill="#2a0f5e" class="w"/><rect x="128" y="132" width="76" height="26" rx="13" fill="#fff" class="gl" transform="rotate(-10 166 145)"/>`,
- /* 3 anillos */ `<g class="grow"><circle cx="180" cy="300" r="176" fill="none" stroke="${YEL}" stroke-width="1.6" class="g2"/><circle cx="180" cy="306" r="162" class="w"/><circle cx="180" cy="300" r="96" fill="none" stroke="${YEL}" stroke-width="1.4"/><circle cx="180" cy="312" r="88" fill="none" stroke="${PNK}" stroke-width="1.6" class="g2"/></g>
-  <ellipse cx="180" cy="478" rx="34" ry="50" fill="#fff" class="gl drop"/>`,
- /* 4 rectángulo rosa */ `<rect x="74" y="106" width="212" height="428" fill="${PNK}" class="glp"/><path d="M180 106V534" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/><circle cx="180" cy="196" r="15" fill="#3a0d28"/>
-  <g class="slide"><rect x="132" y="320" width="96" height="34" fill="#1a0a14" stroke="#fff" stroke-width="1"/></g>`,
- /* 5 rayos y franjas */ `<g class="ray">${[-62,-48,-36].map(a=>`<path d="M220 186L${220+Math.cos(a*Math.PI/180)*-320} ${186+Math.sin(a*Math.PI/180)*320}" stroke="${SKY}" stroke-width="16" opacity=".85" stroke-linecap="round"/>`).join("")}</g>
-  ${[PNK,PNK,RED,RED,YEL,YEL,"#fff","#fff","#fff","#fff"].map((c,i)=>`<path d="M0 ${212+i*17}H206" stroke="${c}" stroke-width="${i<6?7:2}" opacity="${i<6?1:.6}"/>`).join("")}
-  <path d="M230 200V380H360" class="w"/><circle cx="220" cy="186" r="22" fill="#fff" class="gl"/><rect x="214" y="490" width="14" height="14" class="w" transform="rotate(12 221 497)"/>`,
- /* 6 marco rosa y cubo */ `<rect x="12" y="12" width="336" height="616" fill="none" stroke="${PNK}" stroke-width="10" class="glp"/><g class="spin2"><rect x="110" y="250" width="140" height="140" fill="#050409" stroke="#fff" stroke-width="1.4"/><path d="M110 250L150 230L250 250Z M250 390L262 300L250 250Z" fill="#fff" opacity=".9"/></g>
-  <rect x="280" y="80" width="46" height="70" rx="23" fill="#fff" class="gl" transform="rotate(30 303 115)"/><rect x="196" y="420" width="34" height="62" rx="17" fill="#fff" class="gl" transform="rotate(35 213 451)"/>`,
- /* 7 barra de franjas */ `<g class="rise">${[YEL,"#fff",VIO,SKY,RED,PNK,"#fff",YEL].map((c,i)=>`<rect x="${136+i*11}" y="196" width="11" height="384" fill="${c}"/>`).join("")}</g><circle cx="186" cy="560" r="18" fill="#050409" class="ball"/>`,
- /* 8 barra en diagonal */ `<defs><linearGradient id="rpD" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${YEL}"/><stop offset=".4" stop-color="${ORA}"/><stop offset=".65" stop-color="${RED}"/><stop offset="1" stop-color="${SKY}"/></linearGradient></defs>
-  <g transform="rotate(40 180 320)"><g class="slide2"><rect x="110" y="100" width="140" height="440" class="w"/><rect x="128" y="130" width="104" height="380" fill="url(#rpD)" class="glp"/></g></g><rect x="26" y="520" width="80" height="140" rx="40" fill="#fff" class="gl" transform="rotate(40 66 590)"/>`
-];
+const GL={ig:'<rect x="6.2" y="6.2" width="11.6" height="11.6" rx="3.6" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/>',fb:'<path d="M13.2 20v-6.2h2.1l.3-2.5h-2.4V9.8c0-.7.2-1.2 1.2-1.2h1.3V6.4c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.5v2.5h2.1V20z" fill="#fff"/>',li:'<rect x="6.3" y="9.6" width="2.4" height="7.6" fill="#fff"/><circle cx="7.5" cy="7.2" r="1.4" fill="#fff"/><path d="M10.6 9.6h2.3v1.1c.4-.7 1.2-1.3 2.5-1.3 2.4 0 2.8 1.6 2.8 3.6v4.2h-2.4v-3.7c0-.9 0-2-1.2-2s-1.4.9-1.4 1.9v3.8h-2.4z" fill="#fff"/>',tt:'<path d="M14.6 5.5c.3 1.6 1.4 2.7 3 2.9v2.3c-1.1 0-2.1-.3-3-.9v4.6c0 2.4-1.9 4.1-4.2 4.1s-4-1.8-4-4 1.9-4.1 4.3-3.9v2.4c-1-.2-1.9.5-1.9 1.5 0 .9.7 1.6 1.6 1.6 1 0 1.7-.7 1.7-1.9V5.5z" fill="#fff"/>',
+ fmt:'<rect x="5" y="5" width="6" height="6" rx="1.4" fill="#fff"/><rect x="13" y="5" width="6" height="6" rx="1.4" fill="#fff"/><rect x="5" y="13" width="6" height="6" rx="1.4" fill="#fff"/><rect x="13" y="13" width="6" height="6" rx="1.4" fill="#fff"/>',
+ tem:'<path d="M9.5 4.5 8 19.5M16 4.5l-1.5 15M5 9h14.5M4.5 15H19" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
+ dia:'<rect x="4.5" y="6" width="15" height="13.5" rx="2.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M4.5 10.5h15M8.5 4v4M15.5 4v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="8" y="13" width="3" height="3" fill="#fff"/>',
+ hor:'<circle cx="12" cy="12" r="7.5" stroke="#fff" stroke-width="2" fill="none"/><path d="M12 7.5V12l3 2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>'};
+const CH={redes:[["ig","Instagram","#ff4f8b"],["fb","Facebook","#4f8bff"],["li","LinkedIn","#5ab4ff"],["tt","TikTok","#2fe0d8"]],
+  organic:[["fmt","Formato","#ffb057"],["tem","Tema","#ff7a1a"],["dia","Día","#ffd36b"],["hor","Hora","#ff9a4a"]]};
+const SAY={redes:[n=>"Leyendo "+n+"…","Juntando los números de tus redes","Listo: así le va a cada red"],
+  organic:[n=>"Revisando el "+n.toLowerCase()+" de cada publicación…","Cruzando formato, tema, día y hora","Listo: esto es lo que funciona"]};
 function rpCSS(){if(document.getElementById("rp-css"))return;const st=document.createElement("style");st.id="rp-css";st.textContent=`
-.rpl{position:fixed;inset:0;z-index:410;display:grid;place-items:center;background:#050409;cursor:pointer;opacity:0;transition:opacity .2s ease}
-.rpl.on{opacity:1}.rpl.off{opacity:0;transition-duration:.3s}
-.rpl-st{position:relative;height:min(82vh,680px);aspect-ratio:9/16;max-width:92vw}
-.rpl-st svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.rpl .sc{opacity:0;transform-origin:180px 320px;animation:rpCut var(--d) cubic-bezier(.45,0,.55,1) both;animation-delay:var(--t)}
-.rpl .sc *{animation-delay:var(--t)!important}
-@keyframes rpCut{0%{opacity:0;filter:blur(10px);transform:scale(1.05)}22%{opacity:1;filter:blur(0);transform:none}78%{opacity:1;filter:blur(0);transform:none}100%{opacity:0;filter:blur(12px);transform:scale(.96)}}
-.rpl-cap{position:absolute;left:0;right:0;bottom:3%;margin:0;text-align:center;font:600 21px/1.25 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:#fff;letter-spacing:-.01em;text-shadow:0 0 18px rgba(255,255,255,.45),0 2px 12px #050409;opacity:0;animation:rpCap var(--d) cubic-bezier(.45,0,.55,1) both;animation-delay:var(--t);padding:0 6%}
-@keyframes rpCap{0%{opacity:0;transform:translateY(14px);filter:blur(6px)}24%{opacity:1;transform:none;filter:blur(0)}76%{opacity:1;transform:none;filter:blur(0)}100%{opacity:0;transform:translateY(-10px);filter:blur(6px)}}
-.rpl-pr{position:absolute;left:50%;bottom:-18px;display:flex;gap:6px;transform:translateX(-50%)}.rpl-pr i{width:34px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
-.rpl-pr i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffb057,#ff6a00);transform:scaleX(0);transform-origin:left;animation:rpBar var(--d) linear forwards;animation-delay:var(--t)}@keyframes rpBar{to{transform:none}}
-.rpl .w{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.3;filter:drop-shadow(0 0 4px rgba(255,255,255,.6))}
-.rpl .gl{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px rgba(255,255,255,.5))}
-.rpl .glp{filter:drop-shadow(0 0 14px ${PNK})}.rpl .g2{filter:drop-shadow(0 0 6px currentColor)}
-.rpl .drop{animation:rpDrop var(--d) cubic-bezier(.45,0,.55,1) both;transform-box:fill-box;transform-origin:center}
-@keyframes rpDrop{from{transform:translateY(-60px)}60%{transform:translateY(6px)}to{transform:none}}
-.rpl .up{animation:rpUp var(--d) cubic-bezier(.22,1,.36,1) both}@keyframes rpUp{from{transform:translateY(40px)}}
-.rpl .spin{transform-origin:180px 320px;animation:rpSpin var(--d) cubic-bezier(.45,0,.55,1) both}@keyframes rpSpin{from{transform:rotate(-30deg) scale(.86)}to{transform:rotate(18deg) scale(1.06)}}
-.rpl .spin2{transform-origin:180px 320px;animation:rpSpin2 var(--d) cubic-bezier(.45,0,.55,1) both}@keyframes rpSpin2{from{transform:rotate(-20deg)}to{transform:rotate(28deg)}}
-.rpl .grow{transform-origin:180px 300px;animation:rpGrow var(--d) cubic-bezier(.22,1,.36,1) both}@keyframes rpGrow{from{transform:scale(.7)}}
-.rpl .slide{animation:rpSl var(--d) cubic-bezier(.45,0,.55,1) both}@keyframes rpSl{from{transform:translateY(-90px)}}
-.rpl .slide2{animation:rpSl2 var(--d) cubic-bezier(.45,0,.55,1) both}@keyframes rpSl2{from{transform:translateY(80px)}}
-.rpl .ray{transform-origin:220px 186px;animation:rpRay var(--d) cubic-bezier(.45,0,.55,1) both}@keyframes rpRay{from{transform:rotate(-12deg)}}
-.rpl .rise{animation:rpRise var(--d) cubic-bezier(.22,1,.36,1) both;filter:blur(1.2px) saturate(1.2)}@keyframes rpRise{from{transform:translateY(60px) scaleY(.8)}}
-.rpl .ball{animation:rpBall var(--d) cubic-bezier(.45,0,.55,1) both}@keyframes rpBall{to{transform:translateY(-300px)}}
-.rpl-end{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;opacity:0;animation:rpEnd .45s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--t)}
-@keyframes rpEnd{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
-.rpl-end svg{position:static;width:120px;height:auto;overflow:visible}
-.rpl-end path{fill:none;stroke:url(#rpL);stroke-width:3.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:rpDraw .7s cubic-bezier(.45,0,.55,1) forwards;animation-delay:var(--t);filter:drop-shadow(0 0 8px ${BLO})}
-@keyframes rpDraw{to{stroke-dashoffset:0}}
-.rpl-end p{margin:0;text-align:center;font:500 14px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:rgba(255,255,255,.6)}
-.rpl-end p b{display:block;margin-top:6px;font:600 22px/1.2 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:#fff;letter-spacing:-.01em;text-shadow:0 0 18px rgba(255,255,255,.35)}
-@media (prefers-reduced-motion:reduce){.rpl .sc,.rpl-cap,.rpl-pr{display:none}.rpl-end{animation:none;opacity:1}.rpl-end path{animation:none;stroke-dashoffset:0}}`;document.head.appendChild(st)}
+.cnl{position:fixed;inset:0;z-index:410;display:grid;place-items:center;cursor:pointer;overflow:hidden;opacity:0;transition:opacity .3s ease;
+ background:radial-gradient(60% 46% at 50% 40%,rgba(255,176,87,.5),transparent 70%),linear-gradient(180deg,#fff7ef 0%,#fbe9d7 62%,#f1d6bd 100%)}
+.cnl.in{opacity:1}.cnl.out{opacity:0;transition-duration:.4s}
+.cnl-w{display:flex;flex-direction:column;align-items:center;gap:22px;transform:scale(clamp(.78,calc(100vh / 760px),1.2))}
+.cnl-c{position:relative;padding:18px 18px 22px;border-radius:30px;background:linear-gradient(180deg,#fbfbfc 0%,#e4e7ea 46%,#c5c9ce 100%);
+ box-shadow:inset 0 2px 0 #fff,inset 0 -4px 8px rgba(0,0,0,.12),0 10px 0 -3px #aab0b6,0 13px 0 -3px #8f959b,0 34px 50px rgba(90,50,20,.28);animation:cnUp .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes cnUp{from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(6px)}}
+.cnl-c .sc{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9aa0a6 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.cnl-c .sc.a{left:12px;top:12px}.cnl-c .sc.b{right:12px;top:12px}.cnl-c .sc.c{left:12px;bottom:12px}.cnl-c .sc.d{right:12px;bottom:12px}
+.cnl-m{position:relative;height:84px;margin:0 6px 16px;border-radius:16px;background:#0a0a0b;overflow:hidden;box-shadow:inset 0 0 0 2px #050505,inset 0 0 22px rgba(0,0,0,.9)}
+.cnl-m:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/5px 5px}
+.cnl-m svg{position:absolute;left:50%;top:50%;width:150px;height:auto;transform:translate(-50%,-50%);overflow:visible;opacity:0}
+.cnl-m path{fill:none;stroke:#ff8a2a;stroke-width:4.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.cnl-m .dt{-webkit-mask:radial-gradient(circle,#000 1.2px,transparent 1.7px) 0 0/5px 5px;mask:radial-gradient(circle,#000 1.2px,transparent 1.7px) 0 0/5px 5px}
+.cnl-m .gw{filter:blur(8px)}
+.cnl.done .cnl-m svg{opacity:1;transition:opacity .2s}.cnl.done .cnl-m path{animation:cnDraw .9s cubic-bezier(.45,0,.55,1) forwards}
+.cnl.done .cnl-m{box-shadow:inset 0 0 0 2px #050505,inset 0 0 22px rgba(0,0,0,.9),0 0 30px rgba(255,122,26,.45)}
+@keyframes cnDraw{to{stroke-dashoffset:0}}
+.cnl-r{display:flex;gap:12px}
+.cnl-k{position:relative;width:96px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 8px 12px;border-radius:20px;background:linear-gradient(180deg,#f3f4f6,#d5d9dd);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 5px rgba(0,0,0,.1);transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.cnl-k.cur{transform:translateY(-4px)}
+.cnl-s{position:relative;width:78px;height:68px;border-radius:13px;background:#0a0a0b;overflow:hidden;box-shadow:inset 0 0 0 2px #050505,inset 0 0 16px rgba(0,0,0,.9);transition:box-shadow .5s}
+.cnl-s:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.08) .9px,transparent 1.4px) 0 0/4px 4px}
+.cnl-s svg{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);opacity:0}
+.cnl-s .dt{-webkit-mask:radial-gradient(circle,#000 1.05px,transparent 1.5px) 0 0/4px 4px;mask:radial-gradient(circle,#000 1.15px,transparent 1.55px) 0 0/4px 4px;filter:brightness(1.7) saturate(1.3)}
+.cnl-s .gw{filter:blur(7px) saturate(1.4)}
+.cnl-k.on .cnl-s .dt{opacity:1;animation:cnOn .6s steps(1,end)}.cnl-k.on .cnl-s .gw{opacity:.75}
+.cnl-k.cur .cnl-s{box-shadow:inset 0 0 0 2px #050505,inset 0 0 16px rgba(0,0,0,.9),0 0 22px color-mix(in srgb,var(--c) 60%,transparent)}
+@keyframes cnOn{0%{opacity:0}18%{opacity:1}30%{opacity:.15}44%{opacity:1}58%{opacity:.4}70%,100%{opacity:1}}
+.cnl-v{display:flex;flex-direction:column-reverse;gap:3px;padding:6px;border-radius:9px;background:#141416;box-shadow:inset 0 0 0 1px #000}
+.cnl-v i{width:30px;height:7px;border-radius:2px;background:#2a2a2e;transition:background .18s ease,box-shadow .18s ease;transition-delay:calc(var(--j)*55ms)}
+.cnl-k.on .cnl-v i.lit{background:var(--c);box-shadow:0 0 8px var(--c)}
+.cnl-k.on .cnl-v i.lit.hi{background:#fff;box-shadow:0 0 10px #fff}
+.cnl.done .cnl-v i.lit{animation:cnPulse .9s ease-in-out}
+@keyframes cnPulse{50%{filter:brightness(1.6)}}
+.cnl-k b{font:600 12.5px/1 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:#3a3d42;letter-spacing:.01em}
+.cnl-k em{font-style:normal;font:500 11px/1 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:#7a7e85;min-height:11px}
+.cnl-t{margin:0;padding:12px 26px;border-radius:18px;background:rgba(40,22,10,.82);color:#fff;text-align:center;font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;box-shadow:0 12px 30px rgba(90,50,20,.25);animation:cnUp .6s .15s cubic-bezier(.22,1,.36,1) both;min-width:300px}
+.cnl-t span{display:block;transition:opacity .25s}.cnl-t b{display:block;margin-top:6px;font-size:22px;font-weight:600;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){.cnl-c,.cnl-t{animation:none}.cnl-k.on .cnl-s .dt,.cnl.done .cnl-v i.lit{animation:none}.cnl.done .cnl-m path{animation:none;stroke-dashoffset:0}}`;document.head.appendChild(st)}
 let rpBusy=null;
-/* Lu, 23 dic: «va muy rápido y no lo entiendo… dale lógica y sentido con Brandloop». Cuatro escenas del pin, cada una
-   cuenta un paso de lo que hace la página, con su frase, más lentas y fundidas (ease in/out y desenfoque de movimiento). */
-const STORY={
- redes:[[0,"Entramos a cada red de la marca"],[4,"Juntamos sus números"],[2,"Medimos alcance e interacción"],[1,"Te mostramos qué funciona"]],
- organic:[[0,"Revisamos cada publicación"],[4,"Ordenamos formatos y temas"],[2,"Medimos los mejores días y horas"],[1,"Te mostramos qué funciona"]]};
-function rpLoad(label,view){if(rpBusy||document.hidden)return;rpCSS();document.querySelectorAll(".blr,.bp").forEach(x=>x.remove());
-  const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,ST=STORY[view]||STORY.redes,D=1000,O=240,n=ST.length,tEnd=rm?0:n*D-80;
-  const el=document.createElement("div");el.className="rpl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
-  const sty=i=>`--t:${i*D}ms;--d:${D+O}ms`;
-  el.innerHTML=`<div class="rpl-st"><svg viewBox="0 0 360 640" aria-hidden="true">${ST.map(([k],i)=>`<g class="sc" style="${sty(i)}">${SC[k]}</g>`).join("")}</svg>
-    ${ST.map(([,t],i)=>`<p class="rpl-cap" style="${sty(i)}">${esc(t)}</p>`).join("")}
-    <div class="rpl-pr" aria-hidden="true">${ST.map((_,i)=>`<i style="--t:${i*D}ms;--d:${D}ms"></i>`).join("")}</div>
-    <div class="rpl-end" style="--t:${tEnd}ms"><svg viewBox="-2 0 52 24" aria-hidden="true"><defs><linearGradient id="rpL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb057"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><path d="${LOOPD}" pathLength="1"/></svg>
-    <p>Abriendo<b>${esc(label)}</b></p></div></div>`;
-  document.body.appendChild(el);rpBusy=el;let gone=false;
-  const end=()=>{if(gone)return;gone=true;el.classList.add("off");setTimeout(()=>{el.remove();if(rpBusy===el)rpBusy=null},320)};
-  el.addEventListener("click",end);requestAnimationFrame(()=>el.classList.add("on"));setTimeout(end,tEnd+(rm?500:1150))}
+function rpLoad(label,view){if(rpBusy||document.hidden)return;rpCSS();document.querySelectorAll(".blr,.bp,.rpl").forEach(x=>x.remove());
+  view=CH[view]?view:"redes";const red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,C=CH[view],Y=SAY[view],c=typeof client==="function"?client():null;
+  /* cuánto sube cada medidor: en Métricas por red, lo que pesa cada red en los seguidores de la marca (datos reales); sin datos, no sube */
+  let lv=[7,8,6,9];if(view==="redes"){const D=data(),mx=Math.max(1,...D.R.map(r=>(D.by==="fol"?r.fol:r.seen)||0));lv=C.map(([k])=>{const r=D.R.find(x=>x.k===k)||{},v=(D.by==="fol"?r.fol:r.seen)||0;return v>0?Math.max(3,Math.round(3+7*Math.sqrt(v/mx))):0})}
+  const has=i=>view!=="redes"||lv[i]>0;
+  const led=(g,cls)=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`;
+  const el=document.createElement("div");el.className="cnl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+  el.innerHTML=`<div class="cnl-w"><div class="cnl-c"><i class="sc a"></i><i class="sc b"></i><i class="sc c"></i><i class="sc d"></i>
+     <div class="cnl-m"><svg class="gw" viewBox="-2 0 52 24" aria-hidden="true"><path d="${LOOPD}" pathLength="1"/></svg><svg class="dt" viewBox="-2 0 52 24" aria-hidden="true"><path d="${LOOPD}" pathLength="1"/></svg></div>
+     <div class="cnl-r">${C.map(([k,n,col],i)=>`<div class="cnl-k" style="--c:${col}"><span class="cnl-s">${led(GL[k].replace(/#fff/g,col),"gw")}${led(GL[k].replace(/#fff/g,col),"dt")}</span>
+       <span class="cnl-v">${Array.from({length:10},(_,j)=>`<i style="--j:${j}" class="${j<lv[i]?"lit":""}${j<lv[i]&&j===lv[i]-1&&lv[i]>2?" hi":""}"></i>`).join("")}</span><b>${esc(n)}</b><em></em></div>`).join("")}</div></div>
+   <p class="cnl-t"><span data-cn>${esc(typeof Y[0]==="function"?Y[0](C[0][1]):Y[0])}</span><b>${esc(label)}${c&&c.name?" · "+esc(c.name):""}</b></p></div>`;
+  document.body.appendChild(el);rpBusy=el;requestAnimationFrame(()=>el.classList.add("in"));
+  const K=[...el.querySelectorAll(".cnl-k")],t=el.querySelector("[data-cn]");let gone=false;
+  const say=x=>{if(t)t.textContent=x};
+  const end=()=>{if(gone)return;gone=true;el.classList.add("out");setTimeout(()=>{el.remove();if(rpBusy===el)rpBusy=null},420)};
+  el.addEventListener("click",end);
+  if(red){K.forEach(k=>k.classList.add("on"));el.classList.add("done");say(Y[2]);setTimeout(end,900);return}
+  const S0=500,ST=640;
+  K.forEach((k,i)=>setTimeout(()=>{if(gone)return;K.forEach(x=>x.classList.remove("cur"));k.classList.add("on","cur");k.querySelector("em").textContent=has(i)?"":"sin datos";say(Y[0](C[i][1]))},S0+i*ST));
+  setTimeout(()=>{if(gone)return;K.forEach(x=>x.classList.remove("cur"));say(Y[1])},S0+4*ST);
+  setTimeout(()=>{if(gone)return;el.classList.add("done");say(Y[2])},S0+4*ST+500);
+  setTimeout(end,S0+4*ST+1700)}
 window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>rpLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes"};
 if(typeof window.viewRedes==="function"&&!window.viewRedes.__pinx){const w=wrap(window.viewRedes,"pinx-redes");w.__pinx=1;window.viewRedes=w}
 if(typeof viewOrganic==="function"&&!viewOrganic.__pinx){const w=wrap(viewOrganic,"pinx-org");w.__pinx=1;viewOrganic=w}
