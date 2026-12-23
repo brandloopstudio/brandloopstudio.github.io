@@ -27,4 +27,9 @@ Para activar X en el servidor: cambiar `via: "soon"` por `via: "oauth"` con `pro
 
 ## Lecturas de métricas
 
-Hoy las métricas de Meta, Instagram y LinkedIn se leen con Windsor. Windsor está en el plan gratis (1 cuenta) con 15 cuentas conectadas, y desde el 29 nov devuelve un aviso en lugar de números (ver `docs/AGENTE-DE-PAUTA.md`). Cuando las conexiones propias estén listas, conviene leer las métricas con ellas y dejar de depender de Windsor.
+**Facebook e Instagram se leen directo de Meta, gratis (23 dic 2026).** `bl-agent?mode=organic` (reloj `brandloop-organico`, 6 AM y 1 PM de Guatemala, una marca por llamada) usa el permiso de Meta que guarda `bl-publish` en `secrets/social/{marca}`:
+
+- Un solo permiso de Lu trae todas las páginas que ella administra. Cada marca usa el permiso más reciente que incluya **su** página: la elegida en su ficha o la de `ORG` en `bl-agent`. Todo se lee en el servidor; el permiso nunca sale.
+- Para alcance, vistas, impresiones, guardados, compartidos y publicaciones de Facebook hacen falta tres permisos de estadísticas: `read_insights`, `pages_read_user_content` e `instagram_manage_insights`. `bl-publish` ya los pide. Sin ellos se guarda solo lo que Meta deja leer (seguidores, me gusta y comentarios de Instagram) y lo demás queda vacío; la pantalla oculta esas cifras en lugar de mostrar ceros.
+- Si falta ese permiso, `clients/{marca}/docs/social` queda con `meta.stats: false` y Conexiones le muestra **solo a la directora** «Falta el permiso de estadísticas · Dar permiso», que abre la ventana de Meta con los permisos nuevos.
+- Windsor queda solo como respaldo para una marca sin permiso de Meta, y para LinkedIn (Windsor está en el plan gratis y no lee).

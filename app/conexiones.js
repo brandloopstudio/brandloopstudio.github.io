@@ -17,9 +17,9 @@ const CX_GROUPS=[
 ];
 const CX_ST={
   conectada:["Conectada","ok"],falta_elegir:["Falta elegir la cuenta","warn"],por_vencer:["Vence pronto","warn"],
-  reconectar:["Hay que volver a conectar","bad"],sin_conectar:["Sin conectar","off"],pronto:["Muy pronto","soon"],faltan_personas:["Faltan personas","warn"]
+  reconectar:["Hay que volver a conectar","bad"],falta_permiso:["Falta el permiso de estadísticas","warn"],sin_conectar:["Sin conectar","off"],pronto:["Muy pronto","soon"],faltan_personas:["Faltan personas","warn"]
 };
-const CX_SHORT={reconectar:"Volver a conectar",falta_elegir:"Elegir cuenta"};
+const CX_SHORT={reconectar:"Volver a conectar",falta_elegir:"Elegir cuenta",falta_permiso:"Falta un permiso"};
 const CX_ACC={x:"Cuenta",lipersonal:"Perfiles",facebook:"Página",instagram:"Cuenta",metaads:"Cuenta de anuncios",linkedin:"Página de empresa",tiktok:"Cuenta",youtube:"Canal",googleads:"Cuenta",analytics:"Propiedad",searchconsole:"Sitio",business:"Perfil",whatsapp:"Número"};
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const fd=t=>{if(!t)return"";const d=new Date(t);return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`};
@@ -57,7 +57,8 @@ const SETUP={linkedin:"Falta publicar bl-conexiones y registrar la app en Linked
 function localItems(c){const m=(S.socialCfg&&S.socialCfg.meta)||{},on=!!m.on,pg=(m.pages||[]).find(z=>z.id===m.page)||(m.pages||[])[0];
   const it=(key,state,extra)=>Object.assign({key,name:NAMES[key][0],what:NAMES[key][1],state,account:null,options:[],at:null,by:null,exp:null},extra||{});
   return [
-    it("facebook",on?(pg?"conectada":"falta_elegir"):"sin_conectar",{account:pg?{id:pg.id,name:pg.name}:null,options:on&&!pg?(m.pages||[]).map(z=>({id:z.id,name:z.name})):[]}),
+    /* Lu (23 dic): las estadísticas se leen directo de Meta; si al permiso le faltan las de estadísticas, solo la directora ve «Dar permiso» */
+    it("facebook",on?(pg?(m.stats===false&&V.user&&V.user.role==="admin"?"falta_permiso":"conectada"):"falta_elegir"):"sin_conectar",{account:pg?{id:pg.id,name:pg.name}:null,options:on&&!pg?(m.pages||[]).map(z=>({id:z.id,name:z.name})):[]}),
     it("instagram",on&&pg&&pg.ig?"conectada":"sin_conectar",{with:"facebook",account:on&&pg&&pg.ig?{id:"ig",name:"@"+(pg.igUser||"")}:null,note:on?"La página no tiene una cuenta de Instagram profesional vinculada":"Se conecta junto con Facebook"}),
     it("metaads",m.ads&&m.ads.on?"conectada":"pronto",{setup:SETUP.metaads}),
     ...["linkedin","tiktok","x","youtube","googleads","analytics","searchconsole","business","whatsapp"].map(k=>it(k,"pronto",{setup:SETUP[k]}))]}
@@ -84,6 +85,7 @@ function card(it,c){
   else if(st==="falta_elegir")main=it.options.length?`<button class="btn accent sm" data-act="cxPick" data-k="${it.key}">Elegir ${E((CX_ACC[it.key]||"cuenta").toLowerCase())}</button>`:`<span class="cx-soon">${E(it.note||"Falta elegir la cuenta: quien la conectó o tu agencia la elige")}</span>`;
   else if(st==="sin_conectar")main=`<button class="btn ink sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Conectar"}</button>`;
   else if(st==="reconectar")main=`<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Volver a conectar"}</button>`;
+  else if(st==="falta_permiso")main=`<button class="btn accent sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Dar permiso"}</button>`;
   else if(st==="por_vencer")main=`<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>Renovar ahora</button>`;
   const canOff=(st!=="pronto"&&st!=="sin_conectar"&&!it.with&&!it.go);
   const canChange=(st==="conectada"||st==="por_vencer")&&it.options&&it.options.length>1;
@@ -145,6 +147,7 @@ function rowAct(it){const x=X(),busy=x.busy[it.key],st=it.state;
   if(st==="falta_elegir")return it.options&&it.options.length?`<button class="btn accent sm" data-act="cxPick" data-k="${it.key}">Elegir</button>`:`<span class="cxr-note">Falta elegir la cuenta</span>`;
   if(st==="sin_conectar")return `<button class="btn ink sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Conectar"}</button>`;
   if(st==="reconectar")return `<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Reconectar"}</button>`;
+  if(st==="falta_permiso")return `<button class="btn accent sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Dar permiso"}</button>`;
   if(st==="por_vencer")return `<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>Renovar</button>`;
   return ""}
 function rowMenu(it){const st=it.state;const canOff=(st!=="pronto"&&st!=="sin_conectar"&&!it.with);const canChange=(st==="conectada"||st==="por_vencer")&&it.options&&it.options.length>1;
@@ -177,7 +180,7 @@ window.viewConexiones=function(c){
   const goog=CX_GOOG.map(k=>items.find(i=>i.key===k)).filter(i=>i&&i.state!=="pronto"&&i.state!=="sin_conectar");
   const ps=S.people||[];const liOn=ps.filter(p=>p.li&&p.li.status==="connected"&&!(p.li.exp&&p.li.exp<Date.now())).length;
   const okN=main.filter(i=>i.state==="conectada"||i.state==="por_vencer").length+Math.min(liOn,LI_MAX),tot=main.length+LI_MAX;
-  const att=main.concat(goog).filter(i=>i.state==="reconectar"||i.state==="por_vencer"||(i.state==="falta_elegir"&&i.options&&i.options.length));
+  const att=main.concat(goog).filter(i=>i.state==="reconectar"||i.state==="por_vencer"||i.state==="falta_permiso"||(i.state==="falta_elegir"&&i.options&&i.options.length));
   const head=`<section class="cxr-hd"><div><span class="cx-kick">Conexiones</span><h1>Las redes de ${E(c.name)}</h1><p>Conecta cada cuenta una vez y Brandloop publica y mide solo en las de ${E(c.name)}.</p></div>
     ${d&&d.items?`<div class="cxr-n" role="img" aria-label="${okN} de ${tot} conectadas"><b>${okN}</b><span>de ${tot} conectadas</span><i style="--p:${tot?Math.round(okN/tot*100):0}%"></i></div>`:""}</section>`;
   const tabs=admin?`<div class="cx-tabs" role="tablist" aria-label="Vista"><button role="tab" aria-selected="${x.tab!=="todas"}" data-act="cxTab" data-v="marca">${E(c.name)}</button><button role="tab" aria-selected="${x.tab==="todas"}" data-act="cxTab" data-v="todas">Todas las marcas</button></div>`:"";
