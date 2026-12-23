@@ -237,7 +237,7 @@ function rpLoad(label,view){if(rpBusy||document.hidden)return;rpCSS();document.q
    con el logo de cada red que la marca usa y sus seguidores reales; luego la cámara entra a la cabeza y aparece el logo. */
 const HN={ig:["Instagram","radial-gradient(circle at 30% 110%,#ffd36b 0%,#ff7a1a 28%,#ee2a7b 55%,#6228d7 100%)"],fb:["Facebook","radial-gradient(circle at 35% 30%,#6aa8ff,#1877f2 60%,#0b4fb3)"],
   li:["LinkedIn","radial-gradient(circle at 35% 30%,#5fb0ff,#0a66c2 60%,#08457f)"],tt:["TikTok","radial-gradient(circle at 35% 30%,#3a3a44,#111116 65%)"]};
-const HP=[[-150,-40,-16,1],[150,-58,13,.96],[-10,-178,-5,1.04],[-200,-210,-24,.9],[205,-230,20,.92]];
+const HP=[[-92,-88,-14,1],[96,-100,12,.98],[0,-196,-4,1.06],[-150,-222,-20,.9],[158,-238,18,.9]];
 function headCSS(){if(document.getElementById("hd-css"))return;const st=document.createElement("style");st.id="hd-css";st.textContent=`
 .hdl{position:fixed;inset:0;z-index:410;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .3s ease;
  background:radial-gradient(70% 60% at 70% 30%,#ffd36b 0%,transparent 55%),radial-gradient(60% 70% at 15% 85%,#ff3d8b 0%,transparent 60%),linear-gradient(135deg,#ff9a3c 0%,#ff7a1a 40%,#ff5a2a 70%,#ff3d6e 100%)}
@@ -254,9 +254,10 @@ function headCSS(){if(document.getElementById("hd-css"))return;const st=document
 @keyframes hdIn{from{opacity:0;transform:translate(-50%,-10px)}}
 .hdl-st{position:absolute;left:50%;bottom:0;width:min(98vw,calc(100vh * 1.13),1040px);aspect-ratio:1160/1030;transform:translateX(-50%);transform-origin:52% 54%}
 .hdl-st>*{position:absolute}
+.hdl-bot{-webkit-mask:linear-gradient(90deg,transparent 0,#000 9%);mask:linear-gradient(90deg,transparent 0,#000 9%)}
 .hdl-bot,.hdl-top{left:0;width:100%;height:auto;top:24.9%;filter:drop-shadow(0 18px 30px rgba(90,20,0,.28));animation:hdUp .7s cubic-bezier(.22,1,.36,1) both}
 @keyframes hdUp{from{transform:translateY(40px);opacity:0}}
-.hdl-op{left:21.4%;width:51.2%;top:46.4%;height:7%;transform:rotate(-4deg);border-radius:50%;background:radial-gradient(60% 70% at 50% 40%,#5a0f24,#a8203f 55%,#e26781 85%,#f6d7dc 100%);box-shadow:0 0 0 4px #f8f4ec;opacity:0;transform-origin:50% 50%}
+.hdl-op{left:22%;width:50%;top:47.4%;height:5%;transform:rotate(-4deg);border-radius:50%;background:radial-gradient(60% 70% at 50% 40%,#5a0f24,#a8203f 55%,#e26781 85%,#f6d7dc 100%);box-shadow:0 0 0 4px #f8f4ec;opacity:0;transform-origin:50% 50%}
 .hdl.open .hdl-op{opacity:1;animation:hdOp .5s cubic-bezier(.22,1,.36,1)}
 @keyframes hdOp{from{transform:rotate(-4deg) scaleY(.1)}}
 .hdl.open .hdl-top{animation:hdCap 1s cubic-bezier(.55,0,.35,1) forwards}
