@@ -165,6 +165,7 @@ const CSS=`
 :root[data-theme="dark"] #loopi{--lp-cream:linear-gradient(160deg,#2B1B13 0%,#3B2215 55%,#5B2D10 100%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #loopi{--lp-cream:linear-gradient(160deg,#2B1B13 0%,#3B2215 55%,#5B2D10 100%)}}
 #loopi[hidden]{display:none}
+#loopi .lp-peek{transition:opacity .3s ease,transform .35s cubic-bezier(.22,1,.36,1)}#loopi.lp-tuck:not(.is-open) .lp-peek{opacity:0;transform:translateY(24px);pointer-events:none}
 body:has(#apbar) #loopi{right:330px}
 #loopi .lp-fab{position:relative;width:84px;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
 #loopi .lp-fab:focus-visible{outline:2px solid var(--lp-o);outline-offset:4px;border-radius:20px}
@@ -554,6 +555,9 @@ const POS_KEY="bl-loopi-pos";
 function place(r,pos){if(!pos)return;const W=innerWidth,H=innerHeight,fw=196,fh=150;const x=Math.max(8,Math.min(W-fw-8,pos.x)),y=Math.max(8,Math.min(H-fh-8,pos.y));
   r.style.right=x+"px";r.style.bottom=y+"px";r.classList.toggle("lp-left",W-x-fw/2<W/2);r.classList.toggle("lp-down",H-y-fh<360)}
 function interact(r){
+  /* Lu, 23 dic: Loopi no puede tapar el contenido. Mientras la página se mueve, y al llegar al final, el robot se esconde y queda solo la pastilla */
+  const tuck=()=>{const end=innerHeight+scrollY>=document.documentElement.scrollHeight-160;r.classList.add("lp-tuck");clearTimeout(L.tkT);if(!end)L.tkT=setTimeout(()=>r.classList.remove("lp-tuck"),1400)};
+  addEventListener("scroll",()=>{if(!L.open)tuck()},{passive:true});
   let sy=scrollY;addEventListener("scroll",()=>{const fr=r.querySelector(".lp-fab .lp-rig");if(!fr||L.open||calm())return;const d=scrollY-sy;sy=scrollY;if(Math.abs(d)<4)return;fr.style.setProperty("--ey",(d>0?3.5:-3.5)+"px");clearTimeout(L.scT);L.scT=setTimeout(()=>fr.style.setProperty("--ey","0px"),500)},{passive:true});
   const fab=r.querySelector(".lp-fab"),look=r.querySelector(".lp-look");
   try{const p=JSON.parse(lg(POS_KEY)||"null");if(p&&innerWidth>720)place(r,p)}catch(e){}

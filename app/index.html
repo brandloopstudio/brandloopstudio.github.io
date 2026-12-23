@@ -2259,7 +2259,7 @@ function lupaMount(el){if(el._on)return;el._on=1;let qs,src,dec;try{qs=JSON.pars
   const base=el.querySelector(".bl-lupa-base"),zoom=el.querySelector(".bl-lupa-zoom"),lens=el.querySelector(".bl-lupa-lens"),q=el.querySelector(".bl-lupa-q"),now=el.querySelector(".bl-lupa-now");
   const mk=()=>B.map(b=>`<div class="bb" style="left:${b.x-b.r}px;top:${b.y-b.r}px;width:${2*b.r}px;height:${2*b.r}px"><div>${b.h?`<span class="dx-logo" style="width:${Math.round(b.r*.62)}px;height:${Math.round(b.r*.62)}px;border-radius:${Math.round(b.r*.17)}px;overflow:hidden">${b.h}</span>`:b.k?dxLogo(b.k,Math.round(b.r*.62)):""}<span></span></div></div>`).join("");
   base.innerHTML=mk();zoom.innerHTML=mk();
-  [base,zoom].forEach(ly=>ly.querySelectorAll(".bb>div>span:not(.dx-logo)").forEach((sp,i)=>{sp.textContent=B[i].t;sp.style.fontSize=Math.max(10.5,Math.min(14,B[i].r/(B[i].t.length>9?4.8:3.6)))+"px";sp.style.display="block"}));
+  [base,zoom].forEach(ly=>ly.querySelectorAll(".bb>div>span:not(.dx-logo)").forEach((sp,i)=>{sp.textContent=B[i].t;/* Lu, 23 dic «se sale de cuadros»: la palabra más larga tiene que caber dentro de su burbuja */const lw=Math.max(...String(B[i].t).split(/\s+/).map(x=>x.length),1);sp.style.fontSize=Math.max(8,Math.min(14,B[i].r/(B[i].t.length>9?4.8:3.6),(2*B[i].r-14)/(lw*.6)))+"px";sp.style.display="block"}));
   const zb=[...zoom.querySelectorAll(".bb")],R=Math.max(50,Math.min(78,W*.1)),Z=1.3,rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   Object.assign(lens.style,{width:2*R+"px",height:2*R+"px"});zoom.style.transform=`scale(${Z})`;
   q.innerHTML="";["Buscando"].forEach(t=>{const sp=document.createElement("span");sp.textContent=t;q.append(sp)});
@@ -8564,7 +8564,7 @@ function startData(){
   },e=>{dbErr(e);S.clientsLoaded=true;render()});
 }
 </script>
-<script src="loopi.js?v=1"></script>
+<script src="loopi.js?v=20261223tk"></script>
 <script src="conexiones.js?v=20261222cx"></script>
 <script src="feed.js?v=20261222rp"></script>
 <script src="vistas/subida.js?v=20261222u2"></script>
@@ -8578,15 +8578,15 @@ function startData(){
 <script src="vistas/presentaciones.js?v=20261222p3"></script>
 <script src="vistas/ventas.js"></script>
 <script src="vistas/social.js?v=20261223nx3"></script>
-<script src="vistas/redes.js?v=20261223nx3"></script>
-<script src="vistas/resultados-pin.js?v=20261223cn2"></script>
+<script src="vistas/redes.js?v=20261223fit"></script>
+<script src="vistas/resultados-pin.js?v=20261223hd2"></script>
 <script src="vistas/redespin.js?v=20261222"></script>
 <script src="vistas/mes.js?v=20261222"></script>
 <script src="vistas/audiencia.js?v=20261222c"></script>
 <script src="vistas/archivos.js?v=20261222bw"></script>
 <script src="vistas/brandbook.js?v=20261222mg"></script>
 <script src="vistas/cargamarca.js?v=20261222mo"></script>
-<script src="vistas/cargas.js?v=20261223cn1"></script>
+<script src="vistas/cargas.js?v=20261223hd1"></script>
 <script src="vistas/documentos.js?v=20261222e2"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/menu.js?v=20261222subir"></script>
@@ -8597,6 +8597,7 @@ function startData(){
 <script src="vistas/pauta2.js?v=20261222b"></script>
 <script src="vistas/modos.js?v=20261222"></script>
 <script src="vistas/ventanas.js?v=20261222"></script>
+<script src="vistas/ajuste.js?v=20261223b"></script>
 <script>
 /* Versión nueva (22 dic 2026): GitHub Pages y el navegador guardan los archivos unos minutos, y Lu seguía viendo
    la versión de antes después de publicar. Brandloop compara su index.html con el que está publicado; si cambió,
