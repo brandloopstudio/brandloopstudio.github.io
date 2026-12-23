@@ -38,11 +38,10 @@ function css(){if(document.getElementById("pinx-css"))return;const st=document.c
 .pinx-sc .c1,.pinx-sc .c2{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.55);box-shadow:0 0 12px rgba(255,255,255,.2)}
 .pinx-sc .c1{inset:0}.pinx-sc .c2{inset:28%}
 .pinx-sc .pet{position:absolute;inset:8%;border-radius:50%;background:conic-gradient(from 0deg,${SUN},${VIO},${SUN},${ORA},${YEL},${SUN},${VIO},${SUN});
- -webkit-mask:radial-gradient(circle at 50% 50%,transparent 17%,#000 18%);mask:radial-gradient(circle at 50% 50%,transparent 17%,#000 18%);
- clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:blur(.4px) saturate(1.1);animation:pxSpin 26s linear infinite;opacity:.95}
+ -webkit-mask:radial-gradient(22% 42% at 50% 26%,#000 96%,transparent 100%),radial-gradient(22% 42% at 50% 74%,#000 96%,transparent 100%),radial-gradient(42% 22% at 26% 50%,#000 96%,transparent 100%),radial-gradient(42% 22% at 74% 50%,#000 96%,transparent 100%);mask:radial-gradient(22% 42% at 50% 26%,#000 96%,transparent 100%),radial-gradient(22% 42% at 50% 74%,#000 96%,transparent 100%),radial-gradient(42% 22% at 26% 50%,#000 96%,transparent 100%),radial-gradient(42% 22% at 74% 50%,#000 96%,transparent 100%);filter:blur(.4px) saturate(1.1);animation:pxSpin 26s linear infinite;opacity:.95}
 .pinx-sc .core{position:absolute;inset:44%;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:#050409}
 .pinx-sc .knob{position:absolute;right:calc(8% + 168px);top:30%;width:22px;height:40px;border-radius:99px;background:#fff;box-shadow:0 0 14px #fff,0 0 30px rgba(255,255,255,.55);transform:rotate(-28deg);animation:pxFloat 6s ease-in-out infinite}
-.pinx-sc .stripes{position:absolute;left:12%;bottom:26px;display:grid;gap:5px;width:120px}
+.pinx-sc .stripes{position:absolute;left:30%;top:22px;display:grid;gap:5px;width:120px}
 .pinx-sc .stripes i{height:7px;background:${SKY};opacity:.85}.pinx-sc .stripes i:nth-child(n+3){background:${SUN}}
 @keyframes pxSpin{to{transform:rotate(360deg)}}@keyframes pxFloat{50%{transform:rotate(-20deg) translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.pinx-sc .pet,.pinx-sc .knob{animation:none}}
