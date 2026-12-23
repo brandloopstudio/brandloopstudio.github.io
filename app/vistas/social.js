@@ -524,7 +524,7 @@ viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].f
   const lead=bf&&bt?`En ${NETS[net].name} funcionan mejor las piezas de formato «${bf.k.toLowerCase()}» y el tema ${bt.k.toLowerCase()}: ${(bt.er/A.er).toFixed(1)} veces la interacción promedio. Lo que menos le gusta a la gente: ${wt?wt.k.toLowerCase():"—"} (${wt?pc(wt.er):"—"}).`:`Todavía hay pocas publicaciones en ${NETS[net].name} para sacar conclusiones.`;
   const s=orgSum(net);const dR=A.reachP?(A.reach-A.reachP)/A.reachP:null;const dE=A.erP!=null?(A.er-A.erP)*100:null;
   /* cápsula de neón (pin de Lu, 22 dic): este periodo contra el anterior; solo con los dos números reales */
-  const cap=(m,l)=>{if(!m||m[0]==null||m[1]==null||!isFinite(m[0])||!isFinite(m[1])||!(m[0]>0||m[1]>0))return "";const mx=Math.max(m[0],m[1])||1;return `<span class="nx-cap" role="img" aria-label="${E(l)}: este periodo contra el anterior" style="--f:${Math.max(.06,m[0]/mx).toFixed(3)};--pv:${(m[1]/mx).toFixed(3)}"><i class="fl"></i><i class="pv"></i><i class="kb"></i></span>`};
+  const ok=v=>v!=null&&v!==""&&isFinite(v);const cap=(m,l)=>{if(!m)return "";const a=ok(m[0])?Math.max(0,+m[0]):0,b=ok(m[1])?Math.max(0,+m[1]):null,mx=Math.max(a,b||0),f=mx>0?Math.max(.06,a/mx):.04,pv=b!=null&&mx>0?b/mx:null;return `<span class="nx-cap" role="img" aria-label="${E(l)}${pv!=null?": este periodo contra el anterior":""}" style="--f:${f.toFixed(3)}${pv!=null?";--pv:"+pv.toFixed(3):""}"><i class="fl"></i>${pv!=null?'<i class="pv"></i>':""}<i class="kb"></i></span>`};
   const fig=(l,v,d,u,note,m)=>`<div${cap(m,l)?' class="nx"':""}>${cap(m,l)}<span>${l}</span><b>${v}</b>${d==null?`<em class="mu">${note||`últimos ${A.days} días`}</em>`:`<em class="${d>=0?"up":"dn"}" title="Comparado con los ${A.days} días anteriores">${d>=0?I.up:I.down} ${u==="pts"?Math.abs(d).toFixed(1)+" pts":Math.round(Math.abs(d)*100)+" %"}<i>vs. ${A.days} días antes</i></em>`}</div>`;
   const R=recs(A,net);const nm=new Date();nm.setMonth(nm.getMonth()+1);
   /* Lu (22 dic): todo resultado tiene que llevar a la publicación real, para poder verla y demostrarlo */
@@ -545,7 +545,7 @@ viewOrganic=function(c){const per=S.soPer||90;const nets=["ig","fb","li","tt"].f
      <div class="so-seg" role="group" aria-label="Periodo"><button data-act="soPer" data-v="30" aria-pressed="${per===30}">Últimos 30 días</button><button data-act="soPer" data-v="90" aria-pressed="${per===90}">Últimos 90 días</button></div></section>
    <div class="so-org" style="--nc:${netHi(net)}">
    <div class="so-ncs" role="tablist" aria-label="Red social">${nets.map(card).join("")}</div>
-   <section class="so-leadbox org so-dk" style="--nc:${netHi(net)}"><div class="so-orgl"><div class="so-orb" aria-hidden="true"><span class="rg"></span>${chip(net,"xl")}</div><div><span class="so-eb">${E(NETS[net].name)} · últimos ${A.days} días</span><p>${E(lead)}</p></div></div><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR,null,null,[A.reach,A.reachP])}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null)}${fig("Tasa de interacción",pc(A.er),dE,"pts",null,[A.er,A.erP])}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días")}</div></section>
+   <section class="so-leadbox org so-dk" style="--nc:${netHi(net)}"><div class="so-orgl"><div class="so-orb" aria-hidden="true"><span class="rg"></span>${chip(net,"xl")}</div><div><span class="so-eb">${E(NETS[net].name)} · últimos ${A.days} días</span><p>${E(lead)}</p></div></div><div class="so-figs">${fig("Personas alcanzadas",nk(A.reach),dR,null,null,[A.reach,A.reachP])}${fig("Interacciones",nk(A.L.reduce((a,x)=>a+inter(x),0)),null,null,null,[A.L.reduce((a,x)=>a+inter(x),0),null])}${fig("Tasa de interacción",pc(A.er),dE,"pts",null,[A.er,A.erP])}${fig("Seguidores nuevos",nf(s.newF30),null,null,"últimos 30 días",[s.newF30,null])}</div></section>
    <div class="so-otabs" role="tablist" aria-label="Qué ver">${otab("best","Lo que funcionó")}${otab("likes","Qué le gusta a la gente")}${otab("trend","Tendencia y qué hacer")}</div>
    ${body}
    </div><p class="so-foot">${A.n} publicaciones de ${E(NETS[net].name)} en los últimos ${A.days} días. Tasa de interacción = (me gusta + comentarios + guardados + compartidos) ÷ personas alcanzadas.${window.BL_DEMO?" Datos de ejemplo.":" Se actualiza sola dos veces al día."}</p>`};
@@ -1091,7 +1091,7 @@ img.lgo{width:68%!important;height:68%!important;object-fit:contain!important}
 .so-org .so-line .ln.nx{stroke:url(#nxLn);stroke-width:2.6;filter:drop-shadow(0 0 7px rgba(255,61,139,.6))}
 .so-org .so-line .ar.nx{fill:url(#nxAr);opacity:1}
 .so-org .so-line circle{fill:#fff;stroke:#ff3d8b;filter:drop-shadow(0 0 5px #fff)}
-.so-org .so-figs>div.nx{position:relative;padding-right:38px}
+.so-org .so-figs>div.nx{position:relative;padding-right:44px;background:radial-gradient(120% 80% at 100% 100%,rgba(255,61,139,.14),transparent 60%),#07060b;border-color:rgba(255,120,180,.28)}
 @keyframes nxW{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.so-org .so-hbr .b i{animation:none}}
 @media (max-width:980px){.so-leadbox.so-dk{grid-template-columns:minmax(0,1fr)!important}.so-orb{width:96px;height:96px}.so-chip.xl{width:64px;height:64px}}
