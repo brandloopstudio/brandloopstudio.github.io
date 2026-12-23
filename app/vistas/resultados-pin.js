@@ -250,11 +250,12 @@ const HI={
  com:()=>HS(56,48,`<path d="M8 2h40a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H24l-11 10v-10H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill="#fff"/><circle cx="17" cy="19" r="3.6" fill="#ff7a1a"/><circle cx="28" cy="19" r="3.6" fill="#ff5a2a"/><circle cx="39" cy="19" r="3.6" fill="#ff3d6e"/>`),
  bars:()=>HS(60,48,`<rect width="60" height="48" rx="4" fill="#fdf6ea"/><path d="M8 40h44" stroke="#2b1a5a" stroke-width="2" stroke-linecap="round"/><rect x="11" y="27" width="7" height="13" rx="1.5" fill="#ffb14a"/><rect x="21.5" y="20" width="7" height="20" rx="1.5" fill="#ff7a1a"/><rect x="32" y="14" width="7" height="26" rx="1.5" fill="#ff5a2a"/><rect x="42.5" y="7" width="7" height="33" rx="1.5" fill="#ff3d6e"/>`),
  line:()=>HS(60,44,`<rect width="60" height="44" rx="4" fill="#2b1a5a"/><path d="M7 33l11-8 9 5 12-13 13-6" fill="none" stroke="#ffb14a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 10l7-1-1 7" fill="none" stroke="#ffb14a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="25" r="2.6" fill="#fff"/><circle cx="27" cy="30" r="2.6" fill="#fff"/><circle cx="39" cy="17" r="2.6" fill="#fff"/>`),
+ eye:()=>HS(48,48,`<circle cx="24" cy="24" r="24" fill="#fff"/><path d="M6 24s7-11 18-11 18 11 18 11-7 11-18 11S6 24 6 24z" fill="#2b1a5a"/><circle cx="24" cy="24" r="6.5" fill="#ffb14a"/><circle cx="24" cy="24" r="2.6" fill="#2b1a5a"/>`),
  share:()=>HS(48,48,`<circle cx="24" cy="24" r="24" fill="#ffd36b"/><path d="M27 14l10 9-10 9v-5.5c-7 0-11 2-14 7 1-8 5-13.5 14-14.5z" fill="#2b1a5a"/>`)};
 const HL=[
- /* [qué, x% centro, y en anchos de escena, ancho %, giro] (los de atrás primero) */
- ["line",27,.17,21,-12],["n0",59,.12,16,10],["heart",42,.07,13,-8],["bars",76,.22,19,13],["com",13,.27,16,-16],
- ["n1",43,.22,17,5],["n2",64,.30,13,-9],["n3",27,.32,12,12],["heart2",82,.36,8,20],["share",9,.40,9,-10],["fol",47,.37,28,-3]];
+ /* [qué, x% centro, y en anchos de escena, ancho %, giro] (los de atrás primero): un montón que sale de la cabeza */
+ ["line",28,.16,24,-12],["n0",59,.10,19,10],["heart",43,.05,15,-8],["bars",75,.21,22,13],["com",15,.26,19,-16],
+ ["n1",44,.19,20,5],["n2",63,.27,16,-9],["n3",29,.29,15,12],["heart2",80,.33,10,20],["share",13,.37,11,-10],["fol",47,.335,31,-3]];
 function headCSS(){if(document.getElementById("hd-css2"))return;const st=document.createElement("style");st.id="hd-css2";st.textContent=`
 .hdl{position:fixed;inset:0;z-index:410;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .3s ease;
  background:radial-gradient(60% 55% at 78% 22%,#ffd36b 0%,transparent 60%),radial-gradient(55% 65% at 12% 88%,#ff3d8b 0%,transparent 62%),linear-gradient(140deg,#ffa043 0%,#ff7a1a 38%,#ff5a2a 68%,#ff3d6e 100%)}
@@ -275,7 +276,7 @@ function headCSS(){if(document.getElementById("hd-css2"))return;const st=documen
 .hdl-sun:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,122,26,.55) 1.4px,transparent 1.9px) 0 0/10px 10px;-webkit-mask:radial-gradient(circle,transparent 40%,#000 59%,transparent 59%);mask:radial-gradient(circle,transparent 40%,#000 59%,transparent 59%)}
 .hdl-face{left:0;bottom:0;width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(90,20,0,.3));animation:hdUp .7s cubic-bezier(.22,1,.36,1) both}
 @keyframes hdUp{from{transform:translateY(40px);opacity:0}}
-.hdl-op{left:9.6%;width:69%;top:calc(var(--w) * .382);height:calc(var(--w) * .085);border-radius:50%;z-index:2;
+.hdl-op{left:9%;width:70%;top:calc(var(--w) * .378);height:calc(var(--w) * .09);border-radius:50%;z-index:2;
  background:radial-gradient(62% 70% at 50% 35%,#1d0b33 0%,#3a1660 45%,#ff5a2a 82%,#ffb14a 100%);box-shadow:0 0 0 calc(var(--w) * .007) #faf6ee;opacity:0}
 .hdl.hd-open .hdl-op{opacity:1;animation:hdOp .5s cubic-bezier(.22,1,.36,1)}
 @keyframes hdOp{from{transform:scaleY(.1)}}
@@ -303,7 +304,7 @@ function headLoad(label){if(rpBusy||document.hidden)return;headCSS();document.qu
   const red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,c=typeof client==="function"?client():null,D=data();
   const used=D.R.filter(r=>r.fol||r.seen).map(r=>r.k);const N=used.length?used:["ig","fb","li","tt"];
   const fol=D.T.fol;const pers='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="#ffb14a"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z" fill="#ffb14a"/></svg>';
-  const item=([k,x,y,w,r])=>{let h="";if(/^n\d$/.test(k)){const n=N[+k[1]];h=n?HI[n]():HI[["share","heart","com","bars"][+k[1]]]("#ff7a1a");k=n||"x"}
+  const item=([k,x,y,w,r])=>{let h="";if(/^n\d$/.test(k)){const n=N[+k[1]];h=n?HI[n]():HI[["eye","eye","eye","eye"][+k[1]]]();k=n||"x"}
     else if(k==="heart2")h=HI.heart("#ff7a1a");else if(k==="fol")h=`<div class="hdl-fol">${pers}<span>${fol?nf(fol):"Tu gente"}<small>${fol?"seguidores":"en todas tus redes"}</small></span></div>`;else h=HI[k]();
     return `<span class="hdl-i" data-k="${k}" style="--x:${x};--y:${y};--s:${w};--r:${r}">${h}</span>`};
   const order=[5,1,6,7,2,0,3,4,8,9,10];
