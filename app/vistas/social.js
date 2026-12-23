@@ -1091,6 +1091,7 @@ img.lgo{width:68%!important;height:68%!important;object-fit:contain!important}
 .so-org .so-line .ln.nx{stroke:url(#nxLn);stroke-width:2.6;filter:drop-shadow(0 0 7px rgba(255,61,139,.6))}
 .so-org .so-line .ar.nx{fill:url(#nxAr);opacity:1}
 .so-org .so-line circle{fill:#fff;stroke:#ff3d8b;filter:drop-shadow(0 0 5px #fff)}
+.so-leadbox.so-dk .so-figs{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.so-org .so-figs>div{min-width:0}.so-org .so-figs b{white-space:nowrap;font-size:clamp(22px,2.2vw,26px)}.so-org .so-figs span,.so-org .so-figs em{overflow-wrap:break-word;min-width:0}
 .so-org .so-figs>div.nx{position:relative;padding-right:44px;background:radial-gradient(120% 80% at 100% 100%,rgba(255,61,139,.14),transparent 60%),#07060b;border-color:rgba(255,120,180,.28)}
 @keyframes nxW{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.so-org .so-hbr .b i{animation:none}}

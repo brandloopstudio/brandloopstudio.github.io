@@ -260,10 +260,10 @@ const HI={
 const HL=[
  /* [qué, x% centro, y en anchos de escena, ancho %, giro] (los de atrás primero): un montón que sale de la cabeza */
  ["line",28,.16,24,-12],["n0",59,.10,19,10],["heart",43,.05,15,-8],["bars",75,.21,22,13],["com",15,.26,19,-16],
- ["n1",44,.19,20,5],["n2",63,.27,16,-9],["n3",29,.29,15,12],["heart2",80,.33,10,20],["share",13,.37,11,-10],["fol",47,.335,31,-3]];
+ ["n1",44,.19,20,5],["n2",63,.27,16,-9],["n3",29,.29,15,12],["heart2",80,.32,10,20],["share",13,.33,11,-10],["fol",47,.285,27,-3]];
 /* Resultados en redes: lo que sale son publicaciones, formatos, temas, días y horas */
 const HL2=[["post",27,.15,19,-12],["n0",59,.10,17,10],["heart",43,.05,13,-8],["dia",75,.21,18,13],["fmt",15,.26,16,-16],
- ["n1",44,.19,18,5],["hor",63,.27,15,-9],["tem",29,.30,13,12],["heart2",80,.34,9,20],["com",13,.37,14,-10],["fol",47,.335,31,-3]];
+ ["n1",44,.19,18,5],["hor",63,.27,15,-9],["tem",29,.30,13,12],["heart2",80,.32,9,20],["com",13,.32,14,-10],["fol",47,.285,27,-3]];
 const HW={line:"crecimiento",bars:"interacción",eye:"alcance",heart:"me gusta",com:"comentarios",share:"compartidos",post:"publicaciones",fmt:"formatos",tem:"temas",dia:"días",hor:"horas"};
 function headCSS(){if(document.getElementById("hd-css2"))return;const st=document.createElement("style");st.id="hd-css2";st.textContent=`
 .hdl{position:fixed;inset:0;z-index:410;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .3s ease;
@@ -295,7 +295,7 @@ function headCSS(){if(document.getElementById("hd-css2"))return;const st=documen
 @keyframes hdPop{0%{opacity:0}18%{opacity:1}100%{opacity:1;transform:translate(0,0) rotate(calc(var(--r) * 1deg)) scale(1)}}
 .hdl-i.go.idle{animation:hdBob 2.4s ease-in-out infinite alternate;opacity:1;transform:rotate(calc(var(--r) * 1deg))}
 @keyframes hdBob{to{transform:translateY(calc(var(--w) * -.008)) rotate(calc((var(--r) + 2) * 1deg))}}
-.hdl-fol{display:flex;align-items:center;gap:6%;padding:5% 7%;border-radius:8px;background:#2b1a5a;color:#fff;font:700 calc(var(--w) * .032)/1.1 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;white-space:nowrap}
+.hdl-fol{display:flex;align-items:center;gap:6%;padding:5% 7%;max-width:100%;overflow:hidden;border-radius:8px;background:#2b1a5a;color:#fff;font:700 calc(var(--w) * .032)/1.1 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;white-space:nowrap}
 .hdl-fol svg{width:20%;flex:none}.hdl-fol small{display:block;font-weight:500;font-size:.66em;opacity:.8;margin-top:2px}
 .hdl.hd-zoom .hdl-st{animation:hdZoom .8s cubic-bezier(.7,0,.84,0) forwards}
 @keyframes hdZoom{to{transform:translateX(-50%) scale(2.6);opacity:0}}
@@ -312,7 +312,7 @@ function headLoad(label,view){const org=view==="organic";if(rpBusy||document.hid
   const used=D.R.filter(r=>r.fol||r.seen).map(r=>r.k);const N=used.length?used:["ig","fb","li","tt"];
   const pst='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#ffb14a"/><path d="M3 17l5-5 4 4 3-3 6 6" stroke="#2b1a5a" stroke-width="2" fill="none"/></svg>';const fol=D.T.fol;const pers='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="#ffb14a"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z" fill="#ffb14a"/></svg>';
   const item=([k,x,y,w,r])=>{let h="";if(/^n\d$/.test(k)){const n=N[+k[1]];h=n?HI[n]():HI[["eye","eye","eye","eye"][+k[1]]]();k=n||"x"}
-    else if(k==="heart2")h=HI.heart("#ff7a1a");else if(k==="fol")h=org?`<div class="hdl-fol">${pst}<span>${D.T.n?nf(D.T.n):"Tus posts"}<small>${D.T.n?(D.T.n===1?"publicación":"publicaciones")+" en 30 días":"de los últimos 30 días"}</small></span></div>`:`<div class="hdl-fol">${pers}<span>${fol?nf(fol):"Tu gente"}<small>${fol?"seguidores":"en todas tus redes"}</small></span></div>`;else h=HI[k]();
+    else if(k==="heart2")h=HI.heart("#ff7a1a");else if(k==="fol")h=org?`<div class="hdl-fol">${pst}<span>${D.T.n?nf(D.T.n):"Tus posts"}<small>${D.T.n?(D.T.n===1?"publicación":"publicaciones")+" en 30 días":"del último mes"}</small></span></div>`:`<div class="hdl-fol">${pers}<span>${fol?nf(fol):"Tu gente"}<small>${fol?"seguidores":"en todas tus redes"}</small></span></div>`;else h=HI[k]();
     return `<span class="hdl-i" data-k="${k}" style="--x:${x};--y:${y};--s:${w};--r:${r}">${h}</span>`};
   const order=[5,1,6,7,2,0,3,4,8,9,10];
   const el=document.createElement("div");el.className="hdl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
