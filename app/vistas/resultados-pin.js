@@ -258,9 +258,9 @@ function headCSS(){if(document.getElementById("hd-css"))return;const st=document
 .hdl-bot,.hdl-top{left:0;width:100%;height:auto;top:24.9%;filter:drop-shadow(0 18px 30px rgba(90,20,0,.28));animation:hdUp .7s cubic-bezier(.22,1,.36,1) both}
 @keyframes hdUp{from{transform:translateY(40px);opacity:0}}
 .hdl-op{left:22%;width:50%;top:47.4%;height:5%;transform:rotate(-4deg);border-radius:50%;background:radial-gradient(60% 70% at 50% 40%,#5a0f24,#a8203f 55%,#e26781 85%,#f6d7dc 100%);box-shadow:0 0 0 4px #f8f4ec;opacity:0;transform-origin:50% 50%}
-.hdl.open .hdl-op{opacity:1;animation:hdOp .5s cubic-bezier(.22,1,.36,1)}
+.hdl.hd-open .hdl-op{opacity:1;animation:hdOp .5s cubic-bezier(.22,1,.36,1)}
 @keyframes hdOp{from{transform:rotate(-4deg) scaleY(.1)}}
-.hdl.open .hdl-top{animation:hdCap 1s cubic-bezier(.55,0,.35,1) forwards}
+.hdl.hd-open .hdl-top{animation:hdCap 1s cubic-bezier(.55,0,.35,1) forwards}
 @keyframes hdCap{0%{transform:none;filter:drop-shadow(0 18px 30px rgba(90,20,0,.28))}25%{transform:translateY(-6%) rotate(-4deg)}100%{transform:translate(-55%,-120%) rotate(-38deg);filter:blur(6px);opacity:0}}
 .hdl-b{left:47%;top:51%;width:19%;aspect-ratio:2/1.08;margin:0 0 0 -9.5%;border-radius:999px;background:var(--g);display:flex;align-items:center;justify-content:center;gap:6%;color:#fff;
  box-shadow:inset 0 -10px 18px rgba(0,0,0,.28),inset 0 8px 14px rgba(255,255,255,.35),0 16px 26px rgba(90,20,0,.3);opacity:0;z-index:3;transform:translate(0,30%) scale(.25) rotate(0);font:700 clamp(14px,1.9vw,22px)/1 "Plus Jakarta Sans","Figtree",system-ui,sans-serif}
@@ -270,13 +270,13 @@ function headCSS(){if(document.getElementById("hd-css"))return;const st=document
 .hdl-b em{font-style:normal;opacity:0;transition:opacity .3s .35s;text-shadow:0 1px 3px rgba(0,0,0,.3)}
 .hdl-b.go{animation:hdPop .9s cubic-bezier(.34,1.56,.64,1) forwards}.hdl-b.go em{opacity:1}
 @keyframes hdPop{0%{opacity:0;transform:translate(0,30%) scale(.25);filter:blur(4px)}20%{opacity:1}100%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s));filter:blur(0)}}
-.hdl.zoom .hdl-st{animation:hdZoom .8s cubic-bezier(.7,0,.84,0) forwards}
-@keyframes hdZoom{to{transform:translateX(-50%) scale(4.2);filter:blur(6px);opacity:0}}
+.hdl.hd-zoom .hdl-st{animation:hdZoom .8s cubic-bezier(.7,0,.84,0) forwards}
+@keyframes hdZoom{to{transform:translateX(-50%) scale(2.4);opacity:0}}
 .hdl-lg{position:absolute;left:50%;top:50%;width:min(30vw,240px);transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:6;text-align:center;color:#fff;font:600 18px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif}
 .hdl-lg svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 20px rgba(120,30,0,.35))}
 .hdl-lg path{fill:none;stroke:#fff;stroke-width:4.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
-.hdl.logo .hdl-lg{animation:hdLg .5s cubic-bezier(.22,1,.36,1) forwards}.hdl.logo .hdl-lg path{animation:cnDraw .8s .1s cubic-bezier(.45,0,.55,1) forwards}
-.hdl.logo .hdl-t{opacity:0;transition:opacity .3s}
+.hdl.hd-logo .hdl-lg{animation:hdLg .5s cubic-bezier(.22,1,.36,1) forwards}.hdl.hd-logo .hdl-lg path{animation:cnDraw .8s .1s cubic-bezier(.45,0,.55,1) forwards}
+.hdl.hd-logo .hdl-t{opacity:0;transition:opacity .3s}
 @keyframes hdLg{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes cnDraw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.hdl:before,.hdl-bl,.hdl-t,.hdl-bot,.hdl-top{animation:none}}`;document.head.appendChild(st)}
@@ -296,13 +296,13 @@ function headLoad(label){if(rpBusy||document.hidden)return;headCSS();document.qu
   const end=()=>{if(gone)return;gone=true;el.classList.add("out");setTimeout(()=>{el.remove();if(rpBusy===el)rpBusy=null},460)};
   el.addEventListener("click",end);
   const at=(ms,f)=>setTimeout(()=>{if(!gone)f()},red?0:ms);
-  if(red){el.classList.add("open");B.forEach(b=>b.classList.add("go"));say("Así le va a cada red");setTimeout(end,1200);return}
-  at(700,()=>{el.classList.add("open");say("Leyendo cada red…")});
+  if(red){el.classList.add("hd-open");B.forEach(b=>b.classList.add("go"));say("Así le va a cada red");setTimeout(end,1200);return}
+  at(700,()=>{el.classList.add("hd-open");say("Leyendo cada red…")});
   B.forEach((b,i)=>at(1200+i*430,()=>{b.classList.add("go");say("Leyendo "+HN[L[i]][0]+"…")}));
   const tB=1200+B.length*430;
   at(tB+250,()=>say("Así le va a cada red"));
-  at(tB+1000,()=>el.classList.add("zoom"));
-  at(tB+1450,()=>el.classList.add("logo"));
+  at(tB+1000,()=>el.classList.add("hd-zoom"));
+  at(tB+1450,()=>el.classList.add("hd-logo"));
   setTimeout(end,tB+2500)}
 window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>v==="redes"?headLoad(l):rpLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes"};
 if(typeof window.viewRedes==="function"&&!window.viewRedes.__pinx){const w=wrap(window.viewRedes,"pinx-redes");w.__pinx=1;window.viewRedes=w}
