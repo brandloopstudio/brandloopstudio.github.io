@@ -326,7 +326,7 @@ function headLoad(label){if(rpBusy||document.hidden)return;headCSS();document.qu
   at(tB+1250,()=>el.classList.add("hd-zoom"));
   at(tB+1700,()=>el.classList.add("hd-logo"));
   setTimeout(end,tB+2750)}
-window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>rpLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes",head:headLoad};
+window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>v==="redes"?headLoad(l):rpLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes",head:headLoad};
 if(typeof window.viewRedes==="function"&&!window.viewRedes.__pinx){const w=wrap(window.viewRedes,"pinx-redes");w.__pinx=1;window.viewRedes=w}
 if(typeof viewOrganic==="function"&&!viewOrganic.__pinx){const w=wrap(viewOrganic,"pinx-org");w.__pinx=1;viewOrganic=w}
 })();
