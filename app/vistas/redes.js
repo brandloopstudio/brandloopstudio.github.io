@@ -433,10 +433,10 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-sumw[data-st="ok"] .rd-sum>*{animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
 .rd-sh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .rd-sh .rd-hid{flex:1 1 140px}
-.rd-big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rd-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
 .rd-bg{display:grid;gap:3px;padding:16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--ckl)}
 /* ---- pin de neón (Lu, 22 dic): cápsula con luz y perilla blanca, líneas finas, degradado atardecer ---- */
-.rd-bg.nx{position:relative;padding-right:48px;background:radial-gradient(120% 80% at 100% 100%,rgba(255,61,139,.14),transparent 60%),#07060b;border-color:rgba(255,120,180,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.rd-bg.nx{position:relative;padding-right:52px;min-width:0;background:radial-gradient(120% 80% at 100% 100%,rgba(255,61,139,.14),transparent 60%),#07060b;border-color:rgba(255,120,180,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
 .nx-cap{position:absolute;right:14px;top:14px;bottom:14px;width:20px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--nc) 70%,#fff);box-shadow:0 0 12px color-mix(in srgb,var(--nc) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--nc) 35%,transparent);overflow:hidden}
 .nx-cap .fl{position:absolute;left:0;right:0;bottom:0;height:calc(var(--f)*100%);background:linear-gradient(0deg,#5b2bff,#c13bff 45%,#ff3d8b 80%,#ffb36b);box-shadow:0 0 16px #ff3d8b;transform-origin:bottom;animation:nxUp .9s cubic-bezier(.23,1,.32,1) both}
 .nx-cap .pv{position:absolute;left:-2px;right:-2px;bottom:calc(var(--pv)*100%);height:2px;background:#9fd0ff;box-shadow:0 0 8px #9fd0ff;opacity:.9}
@@ -444,7 +444,9 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 @keyframes nxUp{from{transform:scaleY(0)}}
 @keyframes nxKb{from{bottom:-9px}}
 @media (prefers-reduced-motion:reduce){.nx-cap .fl,.nx-cap .kb{animation:none}}
-.rd-bg span{font-size:12.5px;font-weight:600;color:var(--ckm)}
+.rd-bg span{font-size:12.5px;font-weight:600;color:var(--ckm);overflow-wrap:break-word;hyphens:auto;min-width:0}
+/* Lu, 23 dic: «se sale de cuadros». El número va en una sola línea y se achica si no cabe; el texto nunca pasa por debajo de la cápsula */
+.rd-bg b{white-space:nowrap;font-size:clamp(22px,2.6vw,34px)!important}.rd-bg>*{min-width:0;max-width:100%}
 .rd-bg b{font:700 34px/1.05 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--nc) 40%,transparent)}
 .rd-sumw[data-st="ok"] .rd-bg{animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
 .rd-imp{padding:16px 18px;border-radius:20px;background:linear-gradient(140deg,color-mix(in srgb,var(--nc) 16%,rgba(255,255,255,.04)),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--nc) 30%,var(--ckl))}

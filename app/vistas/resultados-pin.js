@@ -50,9 +50,9 @@ function css(){if(document.getElementById("pinx-css"))return;const st=document.c
 /* escena */
 /* Métricas por red: cabecera con la flor de datos y los totales de todas las redes */
 .pinx-redes .greet{display:block;min-height:0}
-.pinx-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px;max-width:760px}
+.pinx-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
 .pinx-t{display:grid;gap:2px;padding:14px 14px 12px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:rgba(5,4,9,.7);box-shadow:var(--pg)}
-.pinx-t span{font-size:12.5px;color:#a9a3b8}.pinx-t b{font-size:26px;font-weight:600;letter-spacing:-.02em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.28)}.pinx-t em{font-style:normal;font-size:11.5px;color:#8d879c}
+.pinx-t span{font-size:12.5px;color:#a9a3b8}.pinx-t b{white-space:nowrap;font-size:26px;font-weight:600;letter-spacing:-.02em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.28)}.pinx-t em{font-style:normal;font-size:11.5px;color:#8d879c}
 /* lista de redes de la izquierda: sin la rueda cortada, todas las redes a la vista */
 .pinx .rd-pick .bl-dial{position:absolute!important;inset:0;opacity:0!important;visibility:hidden;pointer-events:none}
 .pinx .rd-pick .rd-coach,.pinx .rd-pick .rd-howto,.pinx .rd-pick .bl-dial-res{display:none!important}
