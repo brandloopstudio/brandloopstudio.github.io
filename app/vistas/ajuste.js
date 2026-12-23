@@ -26,6 +26,8 @@ function fit(){try{
   all.forEach(e=>{if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>1))return;if(inScroller(e))return;
     let p=e.parentElement;while(p&&p!==root&&!isCard(p))p=p.parentElement;if(!p||p===root)return;
     const r=e.getBoundingClientRect(),pr=p.getBoundingClientRect();if(r.width&&r.right>pr.right+2){e.style.overflowWrap="anywhere";e.style.minWidth="0";e.dataset.blFit="1"}});
+  /* 5) imágenes más anchas que su tarjeta */
+  all.forEach(e=>{if(e.tagName!=="IMG"||inScroller(e)||getComputedStyle(e).position==="absolute")return;let p=e.parentElement;while(p&&p!==root&&!isCard(p))p=p.parentElement;if(!p||p===root)return;if(e.getBoundingClientRect().right>p.getBoundingClientRect().right+2){e.style.maxWidth="100%";e.style.height="auto";e.dataset.blFit="1"}});
   /* 4) en el celular, hojas más anchas que la pantalla: se deslizan dentro de su caja */
   if(mob)all.forEach(e=>{const r=e.getBoundingClientRect();if(r.width>W+4&&!inScroller(e)&&e.parentElement&&getComputedStyle(e).position!=="absolute"){const p=e.parentElement;p.style.overflowX="auto";p.style.maxWidth="100%";p.dataset.blFit="1"}});
 }catch(err){}}
