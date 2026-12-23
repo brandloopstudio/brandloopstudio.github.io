@@ -272,14 +272,12 @@ function headCSS(){if(document.getElementById("hd-css2"))return;const st=documen
 @keyframes hdIn{from{opacity:0;transform:translate(-50%,-10px)}}
 .hdl-st{--w:min(88vw,calc(78vh * .8),600px);position:absolute;left:50%;bottom:0;width:var(--w);height:calc(var(--w) * 1.25);transform:translateX(-50%);transform-origin:44% 33%}
 .hdl-st>*{position:absolute}
-.hdl-sun{left:-14%;top:16%;width:128%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff3e2 0 58%,transparent 58.5%);opacity:.9;;animation:hdUp .8s cubic-bezier(.22,1,.36,1) both}
+.hdl-sun{left:-14%;top:16%;width:128%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff3e2 0 58%,transparent 58.5%);opacity:.9;}
 .hdl-sun:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,122,26,.55) 1.4px,transparent 1.9px) 0 0/10px 10px;-webkit-mask:radial-gradient(circle,transparent 40%,#000 59%,transparent 59%);mask:radial-gradient(circle,transparent 40%,#000 59%,transparent 59%)}
-.hdl-face{left:0;bottom:0;width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(90,20,0,.3));animation:hdUp .7s cubic-bezier(.22,1,.36,1) both}
+.hdl-face{left:0;bottom:0;width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(90,20,0,.3))}
 @keyframes hdUp{from{transform:translateY(40px);opacity:0}}
 .hdl-op{left:9%;width:70%;top:calc(var(--w) * .378);height:calc(var(--w) * .09);border-radius:50%;z-index:2;
- background:radial-gradient(62% 70% at 50% 35%,#1d0b33 0%,#3a1660 45%,#ff5a2a 82%,#ffb14a 100%);box-shadow:0 0 0 calc(var(--w) * .007) #faf6ee;opacity:0}
-.hdl.hd-open .hdl-op{opacity:1;animation:hdOp .5s cubic-bezier(.22,1,.36,1)}
-@keyframes hdOp{from{transform:scaleY(.1)}}
+ background:radial-gradient(62% 70% at 50% 35%,#1d0b33 0%,#3a1660 45%,#ff5a2a 82%,#ffb14a 100%);box-shadow:0 0 0 calc(var(--w) * .007) #faf6ee}
 .hdl-i{left:calc(var(--x) * 1%);top:calc(var(--w) * var(--y));width:calc(var(--s) * 1%);margin-left:calc(var(--s) * -.5%);opacity:0;z-index:3;
  transform:translate(calc((44 - var(--x)) * var(--w) / 100),calc(var(--w) * (.42 - var(--y)))) scale(.2) rotate(0);
  filter:drop-shadow(1.6px 0 0 #fffaf1) drop-shadow(-1.6px 0 0 #fffaf1) drop-shadow(0 1.6px 0 #fffaf1) drop-shadow(0 -1.6px 0 #fffaf1) drop-shadow(0 7px 10px rgba(70,15,0,.32))}
@@ -319,9 +317,9 @@ function headLoad(label){if(rpBusy||document.hidden)return;headCSS();document.qu
   el.addEventListener("click",end);
   const at=(ms,f)=>setTimeout(()=>{if(!gone)f()},red?0:ms);
   if(red){el.classList.add("hd-open");I.forEach(b=>b.classList.add("go","idle"));say("Así le va a cada red");setTimeout(end,1200);return}
-  at(650,()=>{el.classList.add("hd-open");say("Leyendo cada red…")});
-  order.forEach((ix,j)=>at(1050+j*230,()=>{const b=I[ix];if(!b)return;b.classList.add("go");setTimeout(()=>b.classList.add("idle"),800);const k=b.dataset.k;if(HN[k])say("Leyendo "+HN[k][0]+"…")}));
-  const tB=1050+order.length*230;
+  el.classList.add("hd-open");at(450,()=>say("Leyendo cada red…"));
+  order.forEach((ix,j)=>at(550+j*230,()=>{const b=I[ix];if(!b)return;b.classList.add("go");setTimeout(()=>b.classList.add("idle"),800);const k=b.dataset.k;if(HN[k])say("Leyendo "+HN[k][0]+"…")}));
+  const tB=550+order.length*230;
   at(tB+350,()=>say("Así le va a cada red"));
   at(tB+1250,()=>el.classList.add("hd-zoom"));
   at(tB+1700,()=>el.classList.add("hd-logo"));
