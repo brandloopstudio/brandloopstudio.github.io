@@ -105,14 +105,17 @@ function onRender(){try{
   if(PLAN[v]){planLoad(v);return}
   if(v==='mystery'){myLoader(typeof client==='function'?client():null);return}
   /* redes sociales: la escena del pin de Lu (vistas/redespin.js) en lugar del cubo */
-  const v0=v.split(":")[0];if(window.blPin&&window.blPin.views.has(v0)){window.blPin.show(window.blPin.label(v0));return}
+  const v0=v.split(":")[0];
+  /* Métricas por red y Resultados en redes: la carga del video del pin de Lu del 22 dic (vistas/resultados-pin.js) */
+  if(window.blResPin&&window.blResPin.views.has(v0)){window.blResPin.show(window.blResPin.label(v0));return}
+  if(window.blPin&&window.blPin.views.has(v0)){window.blPin.show(window.blPin.label(v0));return}
   cube(viewLabel(v))}catch(e){}}
 if(typeof render==="function"){const r0=render;render=function(){const out=r0.apply(this,arguments);onRender();return out}}
 window.blCube=cube;
 /* Seguro de las pantallas de carga (Lu, 22 dic 7:25 PM, Safari: «Abriendo Métricas por red» se quedó pegada encima).
    Ninguna pantalla de carga puede quedarse: cada una se cierra sola a los 6 s aunque su temporizador falle,
    y también con un toque, con Esc o al cambiar de sección. Si el navegador no corre el código, la CSS la desvanece igual. */
-(function(){const SEL=".blr,.bp,.blb,.mkl,.mkq,.myl,.ipll",MAX=6000;
+(function(){const SEL=".blr,.bp,.blb,.mkl,.mkq,.myl,.ipll,.rpl",MAX=6000;
   if(!document.getElementById("bl-ld-safe")){const st=document.createElement("style");st.id="bl-ld-safe";
     st.textContent=SEL.split(",").map(x=>x+"{animation:blLdSafe .4s 6.5s forwards}").join("")+"@keyframes blLdSafe{to{opacity:0;visibility:hidden;pointer-events:none}}";document.head.appendChild(st)}
   const kill=el=>{try{el.style.transition="opacity .25s ease";el.style.opacity="0";el.style.pointerEvents="none";setTimeout(()=>{el.remove()},280)}catch(e){}};
