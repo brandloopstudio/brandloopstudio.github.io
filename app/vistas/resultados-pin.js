@@ -36,16 +36,17 @@ function data(){const own=((S.organicCid==null||S.organicCid===S.cid)?(S.organic
     return {k,name,g,fol,seen,inter,n:P.length}});
   const T={fol:R.reduce((a,r)=>a+(r.fol||0),0),seen:R.reduce((a,r)=>a+r.seen,0),inter:R.reduce((a,r)=>a+r.inter,0),n:R.reduce((a,r)=>a+r.n,0)};
   const byFol=R.some(r=>r.fol);const P=R.filter(r=>byFol?r.fol:r.seen>0);return {R,T,P,by:byFol?"fol":"seen"}}
-function flower(D){const N=D.P.length,cx=150,cy=150,mx=Math.max(1,...D.P.map(r=>D.by==="fol"?r.fol:r.seen));
-  let defs="",pet="",lab="";D.P.forEach((r,i)=>{const v=D.by==="fol"?r.fol:r.seen,L=54+70*Math.sqrt(v/mx),w=Math.min(40,16+L*.26),a=(N===1?0:i*360/N)-90+(N===2?0:0),rad=a*Math.PI/180;
-    defs+=`<linearGradient id="pxp-${r.k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${r.g[1]}"/><stop offset="1" stop-color="${r.g[0]}"/></linearGradient>`;
-    pet+=`<path class="pt" style="--d:${i*120}ms" transform="translate(${cx} ${cy}) rotate(${a+90})" d="M0 0C${w} ${-L*.32} ${w*.85} ${-L} 0 ${-L}C${-w*.85} ${-L} ${-w} ${-L*.32} 0 0Z" fill="url(#pxp-${r.k})"><title>${esc(r.name)}: ${D.by==="fol"?nf(v)+" seguidores":nk(v)+" alcanzadas en 30 días"}</title></path>`;
-    const lx=cx+Math.cos(rad)*(L+16),ly=cy+Math.sin(rad)*(L+16),an=Math.abs(Math.cos(rad))<.3?"middle":Math.cos(rad)>0?"start":"end";
-    lab+=`<text x="${lx.toFixed(1)}" y="${(ly-2).toFixed(1)}" text-anchor="${an}" class="ln">${esc(r.name)}</text><text x="${lx.toFixed(1)}" y="${(ly+13).toFixed(1)}" text-anchor="${an}" class="lv">${D.by==="fol"?nf(v):nk(v)}</text>`});
-  const empty=!N?`<text x="${cx}" y="${cy+4}" text-anchor="middle" class="ln">Sin lecturas todavía</text>`:"";
+function flower(D){const cx=150,cy=150,val=r=>D.by==="fol"?(r.fol||0):r.seen,mx=Math.max(1,...D.R.map(val));
+  /* cuatro pétalos fijos en X, como la flor del pin: uno por red; la red sin lectura queda como contorno */
+  let defs="",pet="",lab="";D.R.forEach((r,i)=>{const v=val(r),ok=v>0,L=ok?58+66*Math.sqrt(v/mx):56,w=ok?Math.min(42,20+L*.2):24,a=-135+i*90,rad=a*Math.PI/180;
+    if(ok)defs+=`<linearGradient id="pxp-${r.k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${r.g[1]}"/><stop offset="1" stop-color="${r.g[0]}"/></linearGradient>`;
+    pet+=`<path class="pt${ok?"":" no"}" style="--d:${i*120}ms" transform="translate(${cx} ${cy}) rotate(${a+90})" d="M0 0C${w} ${-L*.32} ${w*.85} ${-L} 0 ${-L}C${-w*.85} ${-L} ${-w} ${-L*.32} 0 0Z"${ok?` fill="url(#pxp-${r.k})"`:""}><title>${esc(r.name)}: ${ok?(D.by==="fol"?nf(v)+" seguidores":nk(v)+" alcanzadas en 30 días"):"sin lectura todavía"}</title></path>`;
+    const lx=cx+Math.cos(rad)*(L+14),ly=cy+Math.sin(rad)*(L+14),an=Math.cos(rad)>0?"start":"end",dy=Math.sin(rad)<0?-10:14;
+    lab+=`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${an}" class="ln${ok?"":" no"}">${esc(r.name)}</text><text x="${lx.toFixed(1)}" y="${(ly+dy+15).toFixed(1)}" text-anchor="${an}" class="lv">${ok?(D.by==="fol"?nf(v):nk(v)):"sin datos"}</text>`});
+  const N=D.P.length;
   return `<svg class="pinx-fl" viewBox="0 0 300 300" role="img" aria-label="${N?`${D.by==="fol"?"Seguidores":"Alcance de 30 días"} por red: `+D.P.map(r=>r.name+" "+(D.by==="fol"?nf(r.fol):nk(r.seen))).join(", "):"Todavía no hay lecturas de redes"}"><defs>${defs}</defs>
     <circle cx="${cx}" cy="${cy}" r="138" class="c1"/><circle cx="${cx}" cy="${cy}" r="92" class="c2"/><circle cx="${cx}" cy="${cy}" r="46" class="c2"/>
-    <g class="pets">${pet}</g>${N?`<circle cx="${cx}" cy="${cy}" r="11" class="core"/>`:""}${lab}${empty}</svg>`}
+    <g class="pets">${pet}</g><circle cx="${cx}" cy="${cy}" r="11" class="core"/>${lab}</svg>`}
 /* escena de cabecera: túnel de marcos, franjas y perilla del pin, con la flor de datos */
 const scene=D=>`<div class="pinx-sc"><div class="tun" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i style="--k:${i}"></i>`).join("")}</div>
   <span class="knob" aria-hidden="true"></span><span class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -70,6 +71,7 @@ function css(){if(document.getElementById("pinx-css"))return;const st=document.c
 .pinx-fl{display:block;width:100%;height:auto;overflow:visible}
 .pinx-fl .c1,.pinx-fl .c2{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1;filter:drop-shadow(0 0 5px rgba(255,255,255,.35))}.pinx-fl .c2{stroke:rgba(255,255,255,.22)}
 .pinx-fl .pt{filter:drop-shadow(0 0 10px rgba(255,61,139,.45));transform-box:view-box;animation:pxGrow 900ms cubic-bezier(.23,1,.32,1) both;animation-delay:var(--d)}
+.pinx-fl .pt.no{fill:none;stroke:rgba(255,255,255,.35);stroke-dasharray:3 4;filter:none}.pinx-fl .ln.no{fill:#8d879c}
 .pinx-fl .core{fill:#050409;stroke:#fff;stroke-width:1.5}
 .pinx-fl .ln{fill:#fff;font-size:12px;font-weight:600}.pinx-fl .lv{fill:#cfc9dc;font-size:12px}
 .pinx-sc .knob{position:absolute;right:calc(4% + 262px);top:18%;width:20px;height:38px;border-radius:99px;background:#fff;box-shadow:0 0 14px #fff,0 0 30px rgba(255,255,255,.55);transform:rotate(-28deg);animation:pxFloat 6s ease-in-out infinite}
@@ -79,13 +81,15 @@ function css(){if(document.getElementById("pinx-css"))return;const st=document.c
 .pinx-redes .greet{display:grid;grid-template-columns:minmax(0,1fr) 380px;align-items:end;min-height:330px}
 .pinx-redes .pinx-sc{position:relative;right:auto;top:auto;width:auto;height:330px;grid-column:2;grid-row:1}
 .pinx-redes .pinx-sc .flw{right:40px}
+.pinx-redes .pinx-sc .tun{-webkit-mask:radial-gradient(closest-side at 60% 50%,transparent 62%,#000 64%);mask:radial-gradient(closest-side at 60% 50%,transparent 62%,#000 64%);opacity:.7}
+.pinx-redes .pinx-sc .stripes{left:-10px;top:10px;width:90px}.pinx-redes .pinx-sc .knob{right:auto;left:-28px;top:auto;bottom:40px}
 .pinx-org .pinx-sc .flw{width:230px}
 .pinx-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px;max-width:760px}
 .pinx-t{display:grid;gap:2px;padding:14px 14px 12px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:rgba(5,4,9,.7);box-shadow:var(--pg)}
 .pinx-t span{font-size:12.5px;color:#a9a3b8}.pinx-t b{font-size:26px;font-weight:600;letter-spacing:-.02em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.28)}.pinx-t em{font-style:normal;font-size:11.5px;color:#8d879c}
 /* lista de redes de la izquierda: sin la rueda cortada, todas las redes a la vista */
 .pinx .rd-pick .bl-dial{position:absolute!important;inset:0;opacity:0!important;visibility:hidden;pointer-events:none}
-.pinx .rd-pick .rd-coach,.pinx .rd-pick .rd-howto{display:none!important}
+.pinx .rd-pick .rd-coach,.pinx .rd-pick .rd-howto,.pinx .rd-pick .bl-dial-res{display:none!important}
 .pinx .rd-pick .rd-dwrap{position:relative;padding:18px 12px 14px}
 .pinx .rd-rail{position:static!important;transform:none!important;width:auto!important;top:auto!important;opacity:1!important;pointer-events:auto;gap:8px}
 .pinx .rd-rl{font-size:14px;color:#fff;padding:0 6px 6px}
