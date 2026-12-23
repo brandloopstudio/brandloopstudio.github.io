@@ -107,7 +107,7 @@ function onRender(){try{
   /* redes sociales: la escena del pin de Lu (vistas/redespin.js) en lugar del cubo */
   const v0=v.split(":")[0];
   /* Métricas por red y Resultados en redes: la carga del video del pin de Lu del 22 dic (vistas/resultados-pin.js) */
-  if(window.blResPin&&window.blResPin.views.has(v0)){window.blResPin.show(window.blResPin.label(v0));return}
+  if(window.blResPin&&window.blResPin.views.has(v0)){window.blResPin.show(window.blResPin.label(v0),v0);return}
   if(window.blPin&&window.blPin.views.has(v0)){window.blPin.show(window.blPin.label(v0));return}
   cube(viewLabel(v))}catch(e){}}
 if(typeof render==="function"){const r0=render;render=function(){const out=r0.apply(this,arguments);onRender();return out}}
@@ -117,9 +117,9 @@ window.blCube=cube;
    y también con un toque, con Esc o al cambiar de sección. Si el navegador no corre el código, la CSS la desvanece igual. */
 (function(){const SEL=".blr,.bp,.blb,.mkl,.mkq,.myl,.ipll,.rpl",MAX=6000;
   if(!document.getElementById("bl-ld-safe")){const st=document.createElement("style");st.id="bl-ld-safe";
-    st.textContent=SEL.split(",").map(x=>x+"{animation:blLdSafe .4s 6.5s forwards}").join("")+"@keyframes blLdSafe{to{opacity:0;visibility:hidden;pointer-events:none}}";document.head.appendChild(st)}
+    st.textContent=SEL.split(",").map(x=>x+"{animation:blLdSafe .4s "+(x===".rpl"?"8.5s":"6.5s")+" forwards}").join("")+"@keyframes blLdSafe{to{opacity:0;visibility:hidden;pointer-events:none}}";document.head.appendChild(st)}
   const kill=el=>{try{el.style.transition="opacity .25s ease";el.style.opacity="0";el.style.pointerEvents="none";setTimeout(()=>{el.remove()},280)}catch(e){}};
-  const sweep=all=>{const now=Date.now();document.querySelectorAll(SEL).forEach(el=>{if(!el.dataset.blt){el.dataset.blt=String(now);return}if(all||now-(+el.dataset.blt)>MAX)kill(el)});if(busy&&!busy.isConnected)busy=null};
+  const sweep=all=>{const now=Date.now();document.querySelectorAll(SEL).forEach(el=>{if(!el.dataset.blt){el.dataset.blt=String(now);return}if(all||now-(+el.dataset.blt)>(el.classList.contains("rpl")?8000:MAX))kill(el)});if(busy&&!busy.isConnected)busy=null};
   setInterval(()=>sweep(false),1000);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")sweep(true)});
   let lastV=S.view;setInterval(()=>{if(S.view!==lastV){lastV=S.view;document.querySelectorAll(SEL).forEach(el=>{if(el.dataset.blt&&Date.now()-(+el.dataset.blt)>1200)kill(el)})}},400);

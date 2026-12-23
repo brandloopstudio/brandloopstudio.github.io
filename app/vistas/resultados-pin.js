@@ -138,9 +138,13 @@ function rpCSS(){if(document.getElementById("rp-css"))return;const st=document.c
 .rpl.on{opacity:1}.rpl.off{opacity:0;transition-duration:.3s}
 .rpl-st{position:relative;height:min(82vh,680px);aspect-ratio:9/16;max-width:92vw}
 .rpl-st svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.rpl .sc{opacity:0;animation:rpCut var(--d) linear both;animation-delay:var(--t)}
+.rpl .sc{opacity:0;transform-origin:180px 320px;animation:rpCut var(--d) cubic-bezier(.45,0,.55,1) both;animation-delay:var(--t)}
 .rpl .sc *{animation-delay:var(--t)!important}
-@keyframes rpCut{0%,100%{opacity:0}.5%,99.5%{opacity:1}}
+@keyframes rpCut{0%{opacity:0;filter:blur(10px);transform:scale(1.05)}22%{opacity:1;filter:blur(0);transform:none}78%{opacity:1;filter:blur(0);transform:none}100%{opacity:0;filter:blur(12px);transform:scale(.96)}}
+.rpl-cap{position:absolute;left:0;right:0;bottom:3%;margin:0;text-align:center;font:600 21px/1.25 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:#fff;letter-spacing:-.01em;text-shadow:0 0 18px rgba(255,255,255,.45),0 2px 12px #050409;opacity:0;animation:rpCap var(--d) cubic-bezier(.45,0,.55,1) both;animation-delay:var(--t);padding:0 6%}
+@keyframes rpCap{0%{opacity:0;transform:translateY(14px);filter:blur(6px)}24%{opacity:1;transform:none;filter:blur(0)}76%{opacity:1;transform:none;filter:blur(0)}100%{opacity:0;transform:translateY(-10px);filter:blur(6px)}}
+.rpl-pr{position:absolute;left:50%;bottom:-18px;display:flex;gap:6px;transform:translateX(-50%)}.rpl-pr i{width:34px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.rpl-pr i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffb057,#ff6a00);transform:scaleX(0);transform-origin:left;animation:rpBar var(--d) linear forwards;animation-delay:var(--t)}@keyframes rpBar{to{transform:none}}
 .rpl .w{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.3;filter:drop-shadow(0 0 4px rgba(255,255,255,.6))}
 .rpl .gl{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px rgba(255,255,255,.5))}
 .rpl .glp{filter:drop-shadow(0 0 14px ${PNK})}.rpl .g2{filter:drop-shadow(0 0 6px currentColor)}
@@ -162,18 +166,26 @@ function rpCSS(){if(document.getElementById("rp-css"))return;const st=document.c
 @keyframes rpDraw{to{stroke-dashoffset:0}}
 .rpl-end p{margin:0;text-align:center;font:500 14px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:rgba(255,255,255,.6)}
 .rpl-end p b{display:block;margin-top:6px;font:600 22px/1.2 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:#fff;letter-spacing:-.01em;text-shadow:0 0 18px rgba(255,255,255,.35)}
-@media (prefers-reduced-motion:reduce){.rpl .sc{display:none}.rpl-end{animation:none;opacity:1}.rpl-end path{animation:none;stroke-dashoffset:0}}`;document.head.appendChild(st)}
+@media (prefers-reduced-motion:reduce){.rpl .sc,.rpl-cap,.rpl-pr{display:none}.rpl-end{animation:none;opacity:1}.rpl-end path{animation:none;stroke-dashoffset:0}}`;document.head.appendChild(st)}
 let rpBusy=null;
-function rpLoad(label){if(rpBusy||document.hidden)return;rpCSS();document.querySelectorAll(".blr,.bp").forEach(x=>x.remove());
-  const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,D=290,n=SC.length,tEnd=rm?0:n*D;
+/* Lu, 23 dic: «va muy rápido y no lo entiendo… dale lógica y sentido con Brandloop». Cuatro escenas del pin, cada una
+   cuenta un paso de lo que hace la página, con su frase, más lentas y fundidas (ease in/out y desenfoque de movimiento). */
+const STORY={
+ redes:[[0,"Entramos a cada red de la marca"],[4,"Juntamos sus números"],[2,"Medimos alcance e interacción"],[1,"Te mostramos qué funciona"]],
+ organic:[[0,"Revisamos cada publicación"],[4,"Ordenamos formatos y temas"],[2,"Medimos los mejores días y horas"],[1,"Te mostramos qué funciona"]]};
+function rpLoad(label,view){if(rpBusy||document.hidden)return;rpCSS();document.querySelectorAll(".blr,.bp").forEach(x=>x.remove());
+  const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,ST=STORY[view]||STORY.redes,D=1000,O=240,n=ST.length,tEnd=rm?0:n*D-80;
   const el=document.createElement("div");el.className="rpl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
-  el.innerHTML=`<div class="rpl-st"><svg viewBox="0 0 360 640" aria-hidden="true">${SC.map((g,i)=>`<g class="sc" style="--t:${i*D}ms;--d:${D}ms">${g}</g>`).join("")}</svg>
+  const sty=i=>`--t:${i*D}ms;--d:${D+O}ms`;
+  el.innerHTML=`<div class="rpl-st"><svg viewBox="0 0 360 640" aria-hidden="true">${ST.map(([k],i)=>`<g class="sc" style="${sty(i)}">${SC[k]}</g>`).join("")}</svg>
+    ${ST.map(([,t],i)=>`<p class="rpl-cap" style="${sty(i)}">${esc(t)}</p>`).join("")}
+    <div class="rpl-pr" aria-hidden="true">${ST.map((_,i)=>`<i style="--t:${i*D}ms;--d:${D}ms"></i>`).join("")}</div>
     <div class="rpl-end" style="--t:${tEnd}ms"><svg viewBox="-2 0 52 24" aria-hidden="true"><defs><linearGradient id="rpL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb057"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><path d="${LOOPD}" pathLength="1"/></svg>
     <p>Abriendo<b>${esc(label)}</b></p></div></div>`;
   document.body.appendChild(el);rpBusy=el;let gone=false;
   const end=()=>{if(gone)return;gone=true;el.classList.add("off");setTimeout(()=>{el.remove();if(rpBusy===el)rpBusy=null},320)};
-  el.addEventListener("click",end);requestAnimationFrame(()=>el.classList.add("on"));setTimeout(end,tEnd+(rm?500:1000))}
-window.blResPin={views:new Set(["redes","organic"]),show:rpLoad,label:v=>v==="redes"?"Métricas por red":"Resultados en redes"};
+  el.addEventListener("click",end);requestAnimationFrame(()=>el.classList.add("on"));setTimeout(end,tEnd+(rm?500:1150))}
+window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>rpLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes"};
 if(typeof window.viewRedes==="function"&&!window.viewRedes.__pinx){const w=wrap(window.viewRedes,"pinx-redes");w.__pinx=1;window.viewRedes=w}
 if(typeof viewOrganic==="function"&&!viewOrganic.__pinx){const w=wrap(viewOrganic,"pinx-org");w.__pinx=1;viewOrganic=w}
 })();
