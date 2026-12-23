@@ -251,11 +251,20 @@ const HI={
  bars:()=>HS(60,48,`<rect width="60" height="48" rx="4" fill="#fdf6ea"/><path d="M8 40h44" stroke="#2b1a5a" stroke-width="2" stroke-linecap="round"/><rect x="11" y="27" width="7" height="13" rx="1.5" fill="#ffb14a"/><rect x="21.5" y="20" width="7" height="20" rx="1.5" fill="#ff7a1a"/><rect x="32" y="14" width="7" height="26" rx="1.5" fill="#ff5a2a"/><rect x="42.5" y="7" width="7" height="33" rx="1.5" fill="#ff3d6e"/>`),
  line:()=>HS(60,44,`<rect width="60" height="44" rx="4" fill="#2b1a5a"/><path d="M7 33l11-8 9 5 12-13 13-6" fill="none" stroke="#ffb14a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 10l7-1-1 7" fill="none" stroke="#ffb14a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="25" r="2.6" fill="#fff"/><circle cx="27" cy="30" r="2.6" fill="#fff"/><circle cx="39" cy="17" r="2.6" fill="#fff"/>`),
  eye:()=>HS(48,48,`<circle cx="24" cy="24" r="24" fill="#fff"/><path d="M6 24s7-11 18-11 18 11 18 11-7 11-18 11S6 24 6 24z" fill="#2b1a5a"/><circle cx="24" cy="24" r="6.5" fill="#ffb14a"/><circle cx="24" cy="24" r="2.6" fill="#2b1a5a"/>`),
+ post:()=>HS(48,56,`<rect width="48" height="56" rx="5" fill="#fff"/><rect x="4" y="4" width="40" height="32" rx="3" fill="#ffb14a"/><circle cx="15" cy="15" r="5" fill="#fff3e2"/><path d="M4 34l12-11 9 8 7-6 12 11v-4H4z" fill="#ff5a2a"/><path d="M4 36l12-10 9 8 7-6 12 8" fill="none"/><rect x="5" y="41" width="26" height="3.4" rx="1.7" fill="#2b1a5a"/><rect x="5" y="47.5" width="17" height="3.4" rx="1.7" fill="#c9bfd8"/><path d="M37 46.5c0 0-4-2.6-4-5.4 0-1.4 1-2.4 2.2-2.4.8 0 1.4.5 1.8 1.1.4-.6 1-1.1 1.8-1.1 1.2 0 2.2 1 2.2 2.4 0 2.8-4 5.4-4 5.4z" fill="#ff2d55"/>`),
+ fmt:()=>HS(48,48,`<rect width="48" height="48" rx="8" fill="#2b1a5a"/><g transform="translate(0 0) scale(2)">${GL.fmt.replace(/#fff/g,"#ffb14a")}</g>`),
+ tem:()=>HS(48,48,`<circle cx="24" cy="24" r="24" fill="#ff3d6e"/><g transform="scale(2)">${GL.tem}</g>`),
+ dia:()=>HS(48,48,`<rect width="48" height="48" rx="7" fill="#fff"/><rect width="48" height="14" rx="7" fill="#ff5a2a"/><rect y="7" width="48" height="7" fill="#ff5a2a"/><circle cx="14" cy="7" r="2.4" fill="#fff"/><circle cx="34" cy="7" r="2.4" fill="#fff"/>${[0,1,2,3].map(i=>[0,1,2].map(j=>`<rect x="${8+i*9}" y="${19+j*9}" width="6" height="6" rx="1.4" fill="${i==2&&j==1?"#ff7a1a":"#e5dcef"}"/>`).join("")).join("")}`),
+ hor:()=>HS(48,48,`<circle cx="24" cy="24" r="24" fill="#ffd36b"/><circle cx="24" cy="24" r="17" fill="#fff"/><path d="M24 13v11l7 5" stroke="#2b1a5a" stroke-width="3.4" stroke-linecap="round" fill="none"/><circle cx="24" cy="24" r="2.4" fill="#ff5a2a"/>`),
  share:()=>HS(48,48,`<circle cx="24" cy="24" r="24" fill="#ffd36b"/><path d="M27 14l10 9-10 9v-5.5c-7 0-11 2-14 7 1-8 5-13.5 14-14.5z" fill="#2b1a5a"/>`)};
 const HL=[
  /* [qué, x% centro, y en anchos de escena, ancho %, giro] (los de atrás primero): un montón que sale de la cabeza */
  ["line",28,.16,24,-12],["n0",59,.10,19,10],["heart",43,.05,15,-8],["bars",75,.21,22,13],["com",15,.26,19,-16],
  ["n1",44,.19,20,5],["n2",63,.27,16,-9],["n3",29,.29,15,12],["heart2",80,.33,10,20],["share",13,.37,11,-10],["fol",47,.335,31,-3]];
+/* Resultados en redes: lo que sale son publicaciones, formatos, temas, días y horas */
+const HL2=[["post",27,.15,19,-12],["n0",59,.10,17,10],["heart",43,.05,13,-8],["dia",75,.21,18,13],["fmt",15,.26,16,-16],
+ ["n1",44,.19,18,5],["hor",63,.27,15,-9],["tem",29,.30,13,12],["heart2",80,.34,9,20],["com",13,.37,14,-10],["fol",47,.335,31,-3]];
+const HW={line:"crecimiento",bars:"interacción",eye:"alcance",heart:"me gusta",com:"comentarios",share:"compartidos",post:"publicaciones",fmt:"formatos",tem:"temas",dia:"días",hor:"horas"};
 function headCSS(){if(document.getElementById("hd-css2"))return;const st=document.createElement("style");st.id="hd-css2";st.textContent=`
 .hdl{position:fixed;inset:0;z-index:410;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .3s ease;
  background:radial-gradient(60% 55% at 78% 22%,#ffd36b 0%,transparent 60%),radial-gradient(55% 65% at 12% 88%,#ff3d8b 0%,transparent 62%),linear-gradient(140deg,#ffa043 0%,#ff7a1a 38%,#ff5a2a 68%,#ff3d6e 100%)}
@@ -266,7 +275,7 @@ function headCSS(){if(document.getElementById("hd-css2"))return;const st=documen
 .hdl-bl{position:absolute;border-radius:50%;filter:blur(40px);opacity:.5;animation:hdBlob 5s ease-in-out infinite alternate}
 .hdl-bl.a{width:44vw;height:44vw;left:-12vw;top:-14vw;background:#ffd36b}.hdl-bl.b{width:36vw;height:36vw;right:-8vw;bottom:-14vw;background:#ff3d8b;animation-delay:-2s}
 @keyframes hdBlob{to{transform:translate(4vw,3vw) scale(1.12)}}
-.hdl-t{position:absolute;left:50%;top:4.5vh;transform:translateX(-50%);margin:0;z-index:8;text-align:center;color:#fff;font:600 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;text-shadow:0 2px 14px rgba(120,30,0,.35);animation:hdIn .6s .1s cubic-bezier(.22,1,.36,1) both;white-space:nowrap}
+.hdl-t{position:absolute;left:50%;top:4.5vh;transform:translateX(-50%);margin:0;z-index:8;text-align:center;color:#fff;font:600 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;text-shadow:0 2px 14px rgba(120,30,0,.35);animation:hdIn .6s .1s cubic-bezier(.22,1,.36,1) both;width:max-content;max-width:92vw}
 .hdl-t b{display:block;margin-top:4px;font-size:clamp(22px,3vw,34px);font-weight:700;letter-spacing:-.02em}
 .hdl-t span{display:inline-block;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @keyframes hdIn{from{opacity:0;transform:translate(-50%,-10px)}}
@@ -298,33 +307,34 @@ function headCSS(){if(document.getElementById("hd-css2"))return;const st=documen
 @keyframes hdLg{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes cnDraw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.hdl:after,.hdl-bl,.hdl-t,.hdl-face,.hdl-sun{animation:none}}`;document.head.appendChild(st)}
-function headLoad(label){if(rpBusy||document.hidden)return;headCSS();document.querySelectorAll(".blr,.bp,.rpl,.cnl").forEach(x=>x.remove());
+function headLoad(label,view){const org=view==="organic";if(rpBusy||document.hidden)return;headCSS();document.querySelectorAll(".blr,.bp,.rpl,.cnl").forEach(x=>x.remove());
   const red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,c=typeof client==="function"?client():null,D=data();
   const used=D.R.filter(r=>r.fol||r.seen).map(r=>r.k);const N=used.length?used:["ig","fb","li","tt"];
-  const fol=D.T.fol;const pers='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="#ffb14a"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z" fill="#ffb14a"/></svg>';
+  const pst='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#ffb14a"/><path d="M3 17l5-5 4 4 3-3 6 6" stroke="#2b1a5a" stroke-width="2" fill="none"/></svg>';const fol=D.T.fol;const pers='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="#ffb14a"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z" fill="#ffb14a"/></svg>';
   const item=([k,x,y,w,r])=>{let h="";if(/^n\d$/.test(k)){const n=N[+k[1]];h=n?HI[n]():HI[["eye","eye","eye","eye"][+k[1]]]();k=n||"x"}
-    else if(k==="heart2")h=HI.heart("#ff7a1a");else if(k==="fol")h=`<div class="hdl-fol">${pers}<span>${fol?nf(fol):"Tu gente"}<small>${fol?"seguidores":"en todas tus redes"}</small></span></div>`;else h=HI[k]();
+    else if(k==="heart2")h=HI.heart("#ff7a1a");else if(k==="fol")h=org?`<div class="hdl-fol">${pst}<span>${D.T.n?nf(D.T.n):"Tus posts"}<small>${D.T.n?(D.T.n===1?"publicación":"publicaciones")+" en 30 días":"de los últimos 30 días"}</small></span></div>`:`<div class="hdl-fol">${pers}<span>${fol?nf(fol):"Tu gente"}<small>${fol?"seguidores":"en todas tus redes"}</small></span></div>`;else h=HI[k]();
     return `<span class="hdl-i" data-k="${k}" style="--x:${x};--y:${y};--s:${w};--r:${r}">${h}</span>`};
   const order=[5,1,6,7,2,0,3,4,8,9,10];
   const el=document.createElement("div");el.className="hdl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
   el.innerHTML=`<i class="hdl-bl a"></i><i class="hdl-bl b"></i>
-   <p class="hdl-t"><span data-hd>Abriendo la cabeza de tus redes</span><b>${esc(label)}${c&&c.name?" · "+esc(c.name):""}</b></p>
-   <div class="hdl-st" aria-hidden="true"><span class="hdl-sun"></span><img class="hdl-face" src="img/carga/cabeza2.webp" alt=""><span class="hdl-op"></span>${HL.map(item).join("")}</div>
+   <p class="hdl-t"><span data-hd>${org?"Abriendo tus publicaciones":"Abriendo la cabeza de tus redes"}</span><b>${esc(label)}${c&&c.name?" · "+esc(c.name):""}</b></p>
+   <div class="hdl-st" aria-hidden="true"><span class="hdl-sun"></span><img class="hdl-face" src="img/carga/cabeza2.webp" alt=""><span class="hdl-op"></span>${(org?HL2:HL).map(item).join("")}</div>
    <div class="hdl-lg" aria-hidden="true"><svg viewBox="-2 0 52 24"><path d="${LOOPD}" pathLength="1"/></svg></div>`;
   document.body.appendChild(el);rpBusy=el;requestAnimationFrame(()=>el.classList.add("in"));let gone=false;
   const t=el.querySelector("[data-hd]"),I=[...el.querySelectorAll(".hdl-i")],say=x=>{if(t)t.textContent=x};
   const end=()=>{if(gone)return;gone=true;el.classList.add("out");setTimeout(()=>{el.remove();if(rpBusy===el)rpBusy=null},460)};
   el.addEventListener("click",end);
   const at=(ms,f)=>setTimeout(()=>{if(!gone)f()},red?0:ms);
-  if(red){el.classList.add("hd-open");I.forEach(b=>b.classList.add("go","idle"));say("Así le va a cada red");setTimeout(end,1200);return}
-  el.classList.add("hd-open");at(450,()=>say("Leyendo cada red…"));
-  order.forEach((ix,j)=>at(550+j*230,()=>{const b=I[ix];if(!b)return;b.classList.add("go");setTimeout(()=>b.classList.add("idle"),800);const k=b.dataset.k;if(HN[k])say("Leyendo "+HN[k][0]+"…")}));
+  const fin=org?"Así te fue en redes":"Así le va a cada red";
+  if(red){el.classList.add("hd-open");I.forEach(b=>b.classList.add("go","idle"));say(fin);setTimeout(end,1200);return}
+  const seen=[];el.classList.add("hd-open");at(450,()=>say(org?"Leyendo tus publicaciones…":"Leyendo tus redes…"));
+  order.forEach((ix,j)=>at(550+j*230,()=>{const b=I[ix];if(!b)return;b.classList.add("go");setTimeout(()=>b.classList.add("idle"),800);const k=b.dataset.k,w=HN[k]?HN[k][0]:(org&&/^(post|fmt|tem|dia|hor)$/.test(k)?HW[k]:null);if(w&&!seen.includes(w)&&(org?!HN[k]:true)){seen.push(w);say("Leyendo "+seen.join(" · "))}}));
   const tB=550+order.length*230;
-  at(tB+350,()=>say("Así le va a cada red"));
+  at(tB+350,()=>say(fin));
   at(tB+1250,()=>el.classList.add("hd-zoom"));
   at(tB+1700,()=>el.classList.add("hd-logo"));
   setTimeout(end,tB+2750)}
-window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>v==="redes"?headLoad(l):rpLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes",head:headLoad};
+window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>headLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes",head:headLoad};
 if(typeof window.viewRedes==="function"&&!window.viewRedes.__pinx){const w=wrap(window.viewRedes,"pinx-redes");w.__pinx=1;window.viewRedes=w}
 if(typeof viewOrganic==="function"&&!viewOrganic.__pinx){const w=wrap(viewOrganic,"pinx-org");w.__pinx=1;viewOrganic=w}
 })();
