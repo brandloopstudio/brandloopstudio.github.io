@@ -82,7 +82,7 @@ function css(){if(document.getElementById("pinx-css"))return;const st=document.c
 .pinx-redes .pinx-sc{position:relative;right:auto;top:auto;width:auto;height:330px;grid-column:2;grid-row:1}
 .pinx-redes .pinx-sc .flw{right:40px}
 .pinx-redes .pinx-sc .tun{-webkit-mask:radial-gradient(closest-side at 60% 50%,transparent 62%,#000 64%);mask:radial-gradient(closest-side at 60% 50%,transparent 62%,#000 64%);opacity:.7}
-.pinx-redes .pinx-sc .stripes{left:-10px;top:10px;width:90px}.pinx-redes .pinx-sc .knob{right:auto;left:-28px;top:auto;bottom:40px}
+.pinx-redes .pinx-sc .stripes{left:0;top:auto;bottom:34px;width:80px}.pinx-redes .pinx-sc .knob{right:auto;left:14px;top:36px}
 .pinx-org .pinx-sc .flw{width:230px}
 .pinx-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px;max-width:760px}
 .pinx-t{display:grid;gap:2px;padding:14px 14px 12px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:rgba(5,4,9,.7);box-shadow:var(--pg)}
