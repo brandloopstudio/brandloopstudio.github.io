@@ -186,7 +186,9 @@ function sparkArea(v,o={}){if(!v||v.length<2)return "";const W=o.w||300,H=o.h||7
   const p=v.map((y,i)=>[i*W/(v.length-1),H-4-(y-mn)/((mx-mn)||1)*(H-12)]);const d=typeof dxSmooth==="function"?dxSmooth(p):"M"+p.map(q=>q.join(",")).join("L");const col=o.col||"var(--bc)";const L=p[p.length-1];
   return `<svg class="mk-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".32"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${W},${H}L0,${H}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${o.dot?`<circle cx="${L[0]}" cy="${L[1]}" r="4.5" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`:""}</svg>`}
 const sel=(k,v)=>`data-act="mkSel" data-k="${k}" data-v="${esc(v)}"`;
-A.mkSel=b=>{S[b.dataset.k]=b.dataset.v;render()};
+A.mkSel=b=>{S[b.dataset.k]=b.dataset.v;render();
+  /* Lu, 22 dic 7:27 PM: «solo se visualiza uno»: al tocar una herramienta se baja a su detalle */
+  if(b.dataset.k==="mkTool"&&b.classList.contains("ct-card"))setTimeout(()=>{const d=document.querySelector(".ct-det");if(d){const y=d.getBoundingClientRect().top+scrollY-90;scrollTo({top:y,behavior:"smooth"})}},60)};
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 
 /* ---------- logos de las IA: los oficiales de cada marca (@lobehub/icons, MIT) ---------- */
@@ -489,7 +491,7 @@ function toolSum(c){const T=compTools(c);if(!T.length)return "";
     return `<div class="ct-row"><span class="ct-who">${compLogo(k,36)}<span><b>${esc(k.short||short(k.name||""))}</b><small>${isDir(k)?"Directa":"Indirecta"}${k.country?" · "+esc(String(k.country).split(/[(,;]/)[0].trim()):""}</small></span></span><span class="ct-doing">${adOn(k)&&msg?`<em>En su pauta:</em> `:""}${esc(cut(doing,160))}</span><span class="ct-tags">${adOn(k)?`<span class="ct-pill pa"><i></i>Pautando</span>`:`<span class="ct-pill">Sin pauta activa</span>`}${th?`<span class="ct-pill" style="--tc:${th[1]}">${th[0]}</span>`:""}</span></div>`};
   return `<section class="mk-blk"><div class="mk-bh"><h2>Competencia por herramienta</h2><p>Toca una herramienta de ${esc(c.name)} para ver quién compite ahí y qué está haciendo.</p></div>
    <div class="ct-grid">${cards}</div>
-   <article class="panel ct-det"><div class="ct-dh"><div><h3>${esc(on.a)}</h3><span class="s">${on.L.length} ${on.L.length===1?"competidor":"competidores"} · ${on.L.filter(adOn).length} con pauta activa</span></div><div class="ct-go"><button class="btn sm" data-act="ctGo" data-v="ads" data-a="${esc(on.a)}">Ver su pauta</button><button class="btn sm ghost" data-act="ctGo" data-v="bench" data-a="${esc(on.a)}">Ver benchmarking</button></div></div><div class="ct-list">${L.map(row).join("")}</div></article></section>`}
+   <article class="panel ct-det"><div class="ct-chips" role="tablist" aria-label="Herramientas">${T.map(t=>`<button class="ct-chip ${t===on?"on":""}" ${sel("mkTool",t.a)} role="tab" aria-selected="${t===on}">${esc(t.a)}<em>${t.L.length}</em></button>`).join("")}</div><div class="ct-dh"><div><h3>${esc(on.a)}</h3><span class="s">${on.L.length} ${on.L.length===1?"competidor":"competidores"} · ${on.L.filter(adOn).length} con pauta activa</span></div><div class="ct-go"><button class="btn sm" data-act="ctGo" data-v="ads" data-a="${esc(on.a)}">Ver su pauta</button><button class="btn sm ghost" data-act="ctGo" data-v="bench" data-a="${esc(on.a)}">Ver benchmarking</button></div></div><div class="ct-list">${L.map(row).join("")}</div></article></section>`}
 function toolBar(c){const T=compTools(c);if(!T.length)return "";const all=S.comps.filter(k=>inCtry(c,k)).length;
   return `<div class="ct-bar" role="group" aria-label="Herramienta"><span class="ct-bl">Herramienta</span><button data-act="compApp" data-v="" aria-pressed="${!S.compApp}">Todas · ${all}</button>${T.map(t=>`<button data-act="compApp" data-v="${esc(t.a)}" aria-pressed="${S.compApp===t.a}">${esc(t.a)} · ${t.L.length}</button>`).join("")}</div>`}
 A.ctGo=b=>{S.compApp=b.dataset.a||"";S.compTab=b.dataset.v;render();setTimeout(()=>document.querySelector("main .greet")?.scrollIntoView({behavior:"smooth",block:"start"}),40)};
@@ -532,7 +534,12 @@ function compCardsMk(c){
 
 
 document.head.insertAdjacentHTML("beforeend",`<style id="ct-css">
-.ct-tabs{position:sticky;top:8px;z-index:5;margin:4px 0 18px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.ct-tabs{position:relative;z-index:5;margin:4px 0 18px;box-shadow:var(--shadow)}
+.ct-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.ct-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px 8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--inner);color:var(--fg);font:600 13px/1 inherit;font-family:inherit;cursor:pointer;transition:background .2s,border-color .2s}
+.ct-chip em{font-style:normal;font-size:11.5px;font-weight:700;min-width:22px;text-align:center;padding:3px 6px;border-radius:99px;background:var(--panel);color:var(--muted)}
+.ct-chip:hover{border-color:color-mix(in srgb,var(--bc) 45%,var(--line))}
+.ct-chip.on{background:var(--fg);color:var(--panel);border-color:var(--fg)}.ct-chip.on em{background:var(--bc);color:#fff}
 .ct-tabs button{font-size:14px;padding:9px 18px}
 .ct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .ct-card{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.4,0,.2,1),border-color .25s,box-shadow .25s}
