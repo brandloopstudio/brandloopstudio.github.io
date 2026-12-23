@@ -46,6 +46,8 @@ const postsOf=n=>O().filter(x=>x.net===n&&x.kind==="post"&&x.m);
 const storiesOf=n=>O().filter(x=>x.net===n&&x.kind==="story"&&x.m);
 const hasData=n=>!!sumOf(n)||postsOf(n).length>0;
 const lastSync=n=>Math.max(0,...O().filter(x=>x.net===n).map(x=>Number(x.syncedAt)||0));
+/* sin el permiso de estadísticas de Meta no hay alcance ni impresiones: esas cifras se ocultan, nunca se muestran en cero (Lu, 23 dic) */
+const seenOk=n=>postsOf(n).some(x=>has(x.m.reach)||has(x.m.impressions));
 const seenOf=(n,x)=>n==="ig"?(+x.m.reach||0):(+x.m.impressions||+x.m.reach||0);
 const interOf=(n,x)=>(+x.m.likes||0)+(+x.m.comments||0)+(+x.m.shares||0)+(n==="ig"?(+x.m.saves||0):(+x.m.clicks||0));
 const ageD=x=>{const d=pd(x.date);return d?(Date.now()-d.getTime())/DAY:null};
@@ -97,17 +99,17 @@ function kpis(n,s){
   /* audiencia */
   aud.push({l:"Seguidores",v:nf(fol),big:1,sub:has(s.newF30)?`+${nf(s.newF30)} nuevos en 30 días${has(s.lostF30)?` · ${nf(s.lostF30)} ${+s.lostF30===1?"se fue":"se fueron"}`:""}`:"",w:"Cuántas cuentas siguen a la marca en esta red hoy."});
   if(has(s.newF30)&&fol){const net=s.newF30-(+s.lostF30||0),base=fol-net;aud.push({l:"Crecimiento de la comunidad",v:base>0?p1(net/base):"—",sub:`neto ${net>=0?"+":""}${nf(net)} en 30 días`,w:"Cuánto creció la comunidad en el mes, ya restando a quienes dejaron de seguir."})}
-  if(fol&&C.n){const r=(n==="ig"?C.reach:(C.reach||C.seen))/C.n;aud.push({l:"Comunidad alcanzada por publicación",v:p1(r/fol),sub:`${nf(r)} de ${nf(fol)} seguidores`,w:"De cada 100 seguidores, a cuántos llega en promedio cada publicación. Puede pasar de 100 % si llega a gente que no sigue la cuenta."})}
+  if(fol&&C.n&&seenOk(n)){const r=(n==="ig"?C.reach:(C.reach||C.seen))/C.n;aud.push({l:"Comunidad alcanzada por publicación",v:p1(r/fol),sub:`${nf(r)} de ${nf(fol)} seguidores`,w:"De cada 100 seguidores, a cuántos llega en promedio cada publicación. Puede pasar de 100 % si llega a gente que no sigue la cuenta."})}
   if(n==="ig"&&has(s.engaged30))aud.push({l:"Personas que interactuaron",v:nf(s.engaged30),sub:"últimos 30 días",w:"Cuentas distintas que dieron me gusta, comentaron, guardaron o compartieron."});
   /* alcance */
   if(n==="ig"){if(has(s.reach30))alc.push({l:"Alcance de la cuenta",v:nk(s.reach30),big:1,sub:"últimos 30 días",w:"Personas distintas que vieron algo de la cuenta: publicaciones, historias o perfil."});
     if(has(s.views30))alc.push({l:"Vistas",v:nk(s.views30),sub:"últimos 30 días",w:"Veces que se vio el contenido, contando las repeticiones."})}
   else{if(has(s.impr30))alc.push({l:"Impresiones de la página",v:nk(s.impr30),big:1,sub:"últimos 30 días",w:"Veces que algo de la página apareció en la pantalla de alguien."});
     if(has(s.views30))alc.push({l:"Visitas al perfil",v:nf(s.views30),sub:"últimos 30 días",w:"Veces que alguien abrió la página de la marca."})}
-  alc.push({l:n==="ig"?"Alcance de las publicaciones":"Impresiones de las publicaciones",v:nk(C.seen),d:delta(C.seen,P.seen),sp:spark(W.map(x=>x.seen),"n"),w:"Suma de lo que lograron las publicaciones del último mes."});
-  if(C.n)alc.push({l:"Promedio por publicación",v:nf(C.seen/C.n),sub:seenL,d:P.n?delta(C.seen/C.n,P.seen/P.n):"",w:"Cuánto logra, en promedio, cada publicación."});
+  if(seenOk(n))alc.push({l:n==="ig"?"Alcance de las publicaciones":"Impresiones de las publicaciones",v:nk(C.seen),d:delta(C.seen,P.seen),sp:spark(W.map(x=>x.seen),"n"),w:"Suma de lo que lograron las publicaciones del último mes."});
+  if(C.n&&seenOk(n))alc.push({l:"Promedio por publicación",v:nf(C.seen/C.n),sub:seenL,d:P.n?delta(C.seen/C.n,P.seen/P.n):"",w:"Cuánto logra, en promedio, cada publicación."});
   /* interacción */
-  int.push({l:"Tasa de interacción",v:p1(C.er),big:1,d:delta(C.er,P.er,"pts"),sp:spark(W.map(x=>x.er),"p"),w:n==="ig"?"Interacciones ÷ personas alcanzadas. De cada 100 que vieron, cuántas hicieron algo.":"Interacciones ÷ impresiones. De cada 100 veces que apareció, cuántas veces hicieron algo."});
+  if(C.er!=null)int.push({l:"Tasa de interacción",v:p1(C.er),big:1,d:delta(C.er,P.er,"pts"),sp:spark(W.map(x=>x.er),"p"),w:n==="ig"?"Interacciones ÷ personas alcanzadas. De cada 100 que vieron, cuántas hicieron algo.":"Interacciones ÷ impresiones. De cada 100 veces que apareció, cuántas veces hicieron algo."});
   if(has(s.inter30))int.push({l:n==="ig"?"Interacciones de la cuenta":"Interacciones de la página",v:nf(s.inter30),sub:"últimos 30 días",w:n==="ig"?"Me gusta, comentarios, guardados y compartidos en todo el contenido.":"Reacciones, comentarios, compartidos y clics en todo el contenido."});
   if(C.n)int.push({l:"Interacciones por publicación",v:nf(C.inter/C.n),d:P.n?delta(C.inter/C.n,P.inter/P.n):"",w:"Promedio de interacciones que recibe cada publicación."});
   if(C.n)int.push({l:"Comentarios por publicación",v:(C.comments/C.n).toFixed(1),d:P.n?delta(C.comments/C.n,P.comments/P.n):"",w:"Las conversaciones que abre cada publicación. Es la señal más fuerte de interés."});
@@ -206,15 +208,16 @@ function sumHTML(c,n){const N=NET[n];if(!hasData(n))return emptyHTML(c,n);
   const seenW=n==="ig"?"alcance":"impresiones",seenL=n==="ig"?"Alcance de publicaciones":"Impresiones de publicaciones";
   const big=[
     ["Seguidores",nf(fol),has(s.newF30)?`<span class="rd-d up">+${nf(s.newF30-(+s.lostF30||0))} netos en 30 días</span>`:"",[fol,fol!=null&&has(s.newF30)?fol-(s.newF30-(+s.lostF30||0)):null]],
-    [seenL,nk(C.seen),delta(C.seen,P.seen),[C.seen,P.seen]],
-    ["Tasa de interacción",p1(C.er),delta(C.er,P.er,"pts"),[C.er,P.er]],
+    seenOk(n)?[seenL,nk(C.seen),delta(C.seen,P.seen),[C.seen,P.seen]]:["Interacciones del mes",nf(C.inter),delta(C.inter,P.inter),[C.inter,P.inter]],
+    C.er!=null?["Tasa de interacción",p1(C.er),delta(C.er,P.er,"pts"),[C.er,P.er]]:["Interacciones por publicación",C.n?nf(C.inter/C.n):"—",P.n&&C.n?delta(C.inter/C.n,P.inter/P.n):"",[C.n?C.inter/C.n:null,P.n?P.inter/P.n:null]],
     ["Publicaciones del mes",nf(C.n),delta(C.n,P.n),[C.n,P.n]]];
   const B=[];
-  if(P.seen>0&&C.n){const d=(C.seen-P.seen)/P.seen;B.push([d>=0?"up":"dn",`${n==="ig"?"El alcance de las publicaciones "+(d>=0?"subió":"bajó"):"Las impresiones de las publicaciones "+(d>=0?"subieron":"bajaron")} ${Math.round(Math.abs(d)*100)} % frente a los 30 días anteriores: ${nk(C.seen)} contra ${nk(P.seen)}.`])}
-  else if(C.n)B.push(["eq",`Las ${C.n} publicaciones del mes sumaron ${nk(C.seen)} de ${seenW}.`]);
+  if(P.seen>0&&C.n&&seenOk(n)){const d=(C.seen-P.seen)/P.seen;B.push([d>=0?"up":"dn",`${n==="ig"?"El alcance de las publicaciones "+(d>=0?"subió":"bajó"):"Las impresiones de las publicaciones "+(d>=0?"subieron":"bajaron")} ${Math.round(Math.abs(d)*100)} % frente a los 30 días anteriores: ${nk(C.seen)} contra ${nk(P.seen)}.`])}
+  else if(C.n&&seenOk(n))B.push(["eq",`Las ${C.n} publicaciones del mes sumaron ${nk(C.seen)} de ${seenW}.`]);
+  else if(C.n)B.push(["eq",`Las ${C.n} publicaciones del mes sumaron ${nf(C.inter)} ${C.inter===1?"interacción":"interacciones"}.`]);
   if(C.er!=null){const d=P.er!=null?(C.er-P.er)*100:null;B.push([d==null?"eq":d>=0?"up":"dn",`${n==="ig"?"De cada 100 personas que vieron las publicaciones":"De cada 100 veces que aparecieron las publicaciones"}, hubo ${(C.er*100).toFixed(1)} interacciones${d==null||Math.abs(d)<.05?".":`, ${Math.abs(d).toFixed(1)} puntos ${d>0?"más":"menos"} que el mes anterior.`}`])}
   if(has(s.newF30)){const net=s.newF30-(+s.lostF30||0);B.push([net>0?"up":net<0?"dn":"eq",`La comunidad ${net>=0?"ganó":"perdió"} ${nf(Math.abs(net))} ${Math.abs(net)===1?"seguidor":"seguidores"} netos en 30 días${fol&&fol-net>0?` (${p1(net/(fol-net))})`:""}.`])}
-  else if(fol&&C.n){const r=(C.reach||C.seen)/C.n;B.push(["eq",`Cada publicación llega en promedio al ${p1(r/fol)} de los seguidores.`])}
+  else if(fol&&C.n&&seenOk(n)){const r=(C.reach||C.seen)/C.n;B.push(["eq",`Cada publicación llega en promedio al ${p1(r/fol)} de los seguidores.`])}
   const bf=bestOf(n,x=>typeName(x.type)),bd=bestOf(n,x=>{const d=pd(x.date);return d?d.getDay():null});
   if(bf||bd)B.push(["star",`Lo que mejor funciona${bf?`: ${bf[0].toLowerCase()} (${p1(bf[1])} de interacción)`:""}${bf&&bd?" y":""}${bd?`${bf?"":":"} publicar los ${DIAS[+bd[0]].toLowerCase()}`:""}.`]);
   if(P.n&&C.n<P.n)B.push(["dn",`Se publicó menos: ${C.n} publicaciones contra ${P.n} el mes anterior.`]);
@@ -229,7 +232,7 @@ function allHTML(n){const R=ORDER.map(k=>{const s=sumOf(k)||{},C=agg(k,win(k,0,3
   const best=R.filter(r=>r.ok&&r.C.er!=null&&r.C.n>=2).sort((a,b)=>b.C.er-a.C.er)[0];
   return `<section class="rd-all" aria-label="Todas las redes"><div class="rd-ah"><h3>Todas las redes</h3><p>Últimos 30 días. Toca una red para verla en detalle.</p></div><div class="rd-ag">${R.map(r=>{const N=NET[r.k];
     return `<button type="button" class="rd-ac" data-act="rdNet" data-v="${r.k}" aria-pressed="${r.k===n}" style="--c:${N.hi}"><span class="t"><span class="rd-chip sm"><i class="gl" style="background-image:${N.gr}"></i>${LOGO[r.k]}</span><b>${E(N.name)}</b>${best&&best.k===r.k?`<em>Mejor respuesta</em>`:""}</span>
-      ${r.ok?`<span class="f"><span>Seguidores</span><b>${nf(r.s.followers)}</b></span><span class="f"><span>${r.k==="ig"?"Alcance":"Impresiones"}</span><b>${nk(r.C.seen)}</b></span><span class="f"><span>Interacción</span><b>${p1(r.C.er)}</b></span><span class="f"><span>Publicaciones</span><b>${nf(r.C.n)}</b></span>`
+      ${r.ok?`<span class="f"><span>Seguidores</span><b>${nf(r.s.followers)}</b></span>${seenOk(r.k)?`<span class="f"><span>${r.k==="ig"?"Alcance":"Impresiones"}</span><b>${nk(r.C.seen)}</b></span>`:`<span class="f"><span>Interacciones</span><b>${nf(r.C.inter)}</b></span>`}${r.C.er!=null?`<span class="f"><span>Interacción</span><b>${p1(r.C.er)}</b></span>`:`<span class="f"><span>Por publicación</span><b>${r.C.n?nf(r.C.inter/r.C.n):"—"}</b></span>`}<span class="f"><span>Publicaciones</span><b>${nf(r.C.n)}</b></span>`
         :`<span class="na">${r.k==="tt"?"No está conectado":"Sin datos todavía"}</span>`}</button>`}).join("")}</div></section>`}
 /* ---------- detalle ---------- */
 function outHTML(c,n){if(!hasData(n))return "";

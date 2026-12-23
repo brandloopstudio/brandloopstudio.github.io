@@ -432,7 +432,7 @@ async function planStep(cid: string, job: { k: string; kind: string }) {
   return { cid, step: k, kind: job.kind };
 }
 
-// ---------- Métricas orgánicas automáticas (Windsor.ai) ----------
+// ---------- Métricas orgánicas automáticas (Meta directo; Windsor.ai como respaldo) ----------
 // Cada llamada actualiza UNA marca (la de sincronización más vieja, si pasaron más de 6 horas) y guarda cifrado.
 const WINDSOR = (Deno.env.get("WINDSOR_API_KEY") || "").trim();
 const ORG: Record<string, Record<string, string[]>> = {
@@ -458,11 +458,140 @@ async function win(connector: string, accounts: string[], preset: string, fields
   if (rows.some((x) => Object.values(x || {}).some((v) => /not your real numbers|reads are paused/i.test(String(v))))) throw new Error(`Windsor ${connector}: lecturas en pausa por el plan de Windsor (más cuentas conectadas de las que incluye)`);
   return rows;
 }
+// ---------- Métricas orgánicas directo de Meta (Lu, 23 dic 2026: «conectar gratis las redes, sin Windsor») ----------
+// Facebook e Instagram se leen con el permiso de Meta que la directora ya dio en Conexiones (bl-publish lo guarda en
+// secrets/social/{marca}). Un solo permiso de Lu trae todas las páginas que ella administra, así que cada marca usa el
+// permiso más reciente que incluya SU página (la elegida en su ficha o la de ORG). Todo se lee en el servidor; los
+// permisos nunca salen. Si falta el permiso de estadísticas, se guarda solo lo que Meta deja leer (seguidores, me gusta,
+// comentarios) y lo demás queda vacío: nunca un cero inventado. Windsor queda solo como respaldo si no hay permiso de Meta.
+const GM = "https://graph.facebook.com/v24.0";
+const META_STATS = ["read_insights", "pages_read_user_content", "instagram_manage_insights"];
+async function metaGet(path: string, params: Record<string, string>, token: string) {
+  const u = new URL(`${GM}/${path}`);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  u.searchParams.set("access_token", token);
+  const r = await fetch(u, { signal: AbortSignal.timeout(30000) });
+  const j = await r.json().catch(() => ({}));
+  if (j?.error) { const e: any = new Error("Meta: " + String(j.error.message || "no respondió").replace(/access_token=[^&\s]+/g, "").slice(0, 160)); e.code = Number(j.error.code) || 0; throw e; }
+  return j;
+}
+const metaNoPerm = (e: any) => e?.code === 10 || (e?.code >= 200 && e?.code < 300) || /permission/i.test(String(e?.message || ""));
+const metaBadTok = (e: any) => e?.code === 190 || e?.code === 102;
+async function pmap<T, R>(list: T[], n: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(list.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k]); } }));
+  return out;
+}
+const insVal = (r: any) => { const o: Record<string, number> = {}; for (const x of r?.data || []) { const v = x.total_value?.value ?? x.values?.[0]?.value; if (typeof v === "number") o[x.name] = v; } return o; };
+const insSum = (r: any, name: string) => { const x = (r?.data || []).find((y: any) => y.name === name); if (!x) return null; if (typeof x.total_value?.value === "number") return x.total_value.value; const v = (x.values || []).map((z: any) => z.value).filter((z: any) => typeof z === "number"); return v.length ? v.reduce((a: number, b: number) => a + b, 0) : null; };
+
+// La página de Meta de la marca y el permiso más reciente que la incluye
+async function metaPageFor(cid: string) {
+  const rows = ((await db.from("docs").select("path,data").like("path", "secrets/social/%")).data || []) as any[];
+  const own = rows.find((r) => r.path === `secrets/social/${cid}`)?.data?.meta;
+  const want = own?.page || ORG[cid]?.facebook_organic?.[0] || null;
+  if (!want) return null;
+  let best: any = null;
+  for (const r of rows) {
+    const m = r.data?.meta; const pg = (m?.pages || []).find((p: any) => p.id === want && p.token);
+    if (!pg) continue;
+    const at = Number(m.at) || 0;
+    if (!best || at > best.at) best = { page: pg, at, src: String(r.path).split("/").pop() };
+  }
+  return best;
+}
+
+async function igMediaIns(id: string, tk: string) {
+  try { return insVal(await metaGet(`${id}/insights`, { metric: "reach,views,saved,shares,total_interactions" }, tk)); }
+  catch (e: any) { if (e?.code !== 100) throw e; }
+  return insVal(await metaGet(`${id}/insights`, { metric: "reach,saved,shares,total_interactions" }, tk)); // algunos formatos no tienen vistas
+}
+async function fbPostIns(id: string, tk: string) {
+  for (const metric of ["post_media_view,post_total_media_view_unique,post_clicks", "post_impressions,post_impressions_unique,post_clicks"]) {
+    try { const v = insVal(await metaGet(`${id}/insights`, { metric }, tk)); return { impressions: v.post_media_view ?? v.post_impressions, reach: v.post_total_media_view_unique ?? v.post_impressions_unique, clicks: v.post_clicks }; }
+    catch (e: any) { if (e?.code !== 100) throw e; }
+  }
+  return null;
+}
+const defined = (o: Record<string, any>) => Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === "number" && isFinite(v)));
+
+async function syncMeta(cid: string, docs: any[], today: string) {
+  const src = await metaPageFor(cid);
+  if (!src) return null; // sin permiso de Meta: se usa el respaldo
+  const pg = src.page, tk = pg.token;
+  const now0 = Date.now(), since90 = now0 - 90 * 864e5, s30 = Math.floor((now0 - 30 * 864e5) / 1000), u30 = Math.floor(now0 / 1000);
+  const errs: string[] = []; let stats = true; const got = { ig: false, fb: false };
+  // ---- Instagram ----
+  if (pg.ig) try {
+    const prof = await metaGet(pg.ig, { fields: "username,followers_count,media_count" }, tk);
+    const media: any[] = []; let after = "";
+    for (let i = 0; i < 6; i++) {
+      const r = await metaGet(`${pg.ig}/media`, { fields: "id,timestamp,media_type,media_product_type,caption,permalink,like_count,comments_count", limit: "50", ...(after ? { after } : {}) }, tk);
+      const d = r.data || []; media.push(...d);
+      const last = d[d.length - 1]; after = r.paging?.cursors?.after || "";
+      if (!r.paging?.next || !after || !last || Date.parse(last.timestamp) < since90) break;
+    }
+    const posts = media.filter((x) => Date.parse(x.timestamp) >= since90 && x.media_product_type !== "STORY" && x.media_product_type !== "AD");
+    let igStats = true;
+    const ins = await pmap(posts, 6, async (x: any) => { if (!igStats) return null; try { return await igMediaIns(x.id, tk); } catch (e) { if (metaNoPerm(e)) igStats = false; return null; } });
+    posts.forEach((x: any, i: number) => { const v = ins[i] || {};
+      docs.push({ id: "ig_" + x.id, net: "ig", kind: "post", date: dayOf(x.timestamp), type: String(x.media_type || ""), text: String(x.caption || "").slice(0, 600), url: String(x.permalink || ""),
+        m: defined({ likes: x.like_count, comments: x.comments_count, reach: v.reach, views: v.views, saves: v.saved, shares: v.shares, eng: v.total_interactions }) }); });
+    const sum: any = { followers: prof.followers_count, media: prof.media_count };
+    if (igStats) try {
+      const rr = await metaGet(`${pg.ig}/insights`, { metric: "reach", period: "day", since: String(s30), until: String(u30) }, tk);
+      const tv = await metaGet(`${pg.ig}/insights`, { metric: "views,accounts_engaged,total_interactions", period: "day", metric_type: "total_value", since: String(s30), until: String(u30) }, tk);
+      Object.assign(sum, { reach30: insSum(rr, "reach"), views30: insSum(tv, "views"), engaged30: insSum(tv, "accounts_engaged"), inter30: insSum(tv, "total_interactions") });
+      // historias de las últimas 24 horas (Instagram las borra después)
+      const st = await metaGet(`${pg.ig}/stories`, { fields: "id,timestamp,permalink" }, tk);
+      for (const s of st.data || []) { try { const v = insVal(await metaGet(`${s.id}/insights`, { metric: "reach,views,replies,shares,total_interactions" }, tk));
+        docs.push({ id: "igs_" + s.id, net: "ig", kind: "story", date: dayOf(s.timestamp), text: "", url: String(s.permalink || ""), m: defined({ reach: v.reach, views: v.views, replies: v.replies, shares: v.shares, eng: v.total_interactions }) }); } catch (_) { /* una historia que ya venció */ } }
+    } catch (e) { if (metaNoPerm(e)) igStats = false; else errs.push("Instagram (cuenta): " + (e as Error).message); }
+    if (!igStats) stats = false;
+    docs.push({ id: "sum_ig", net: "ig", kind: "summary", date: today, text: String(prof.username || ""), m: defined(sum), via: "meta" });
+    got.ig = true;
+  } catch (e) { if (metaBadTok(e)) throw new Error("El permiso de Meta venció: hay que volver a darlo en Conexiones"); errs.push("Instagram: " + (e as Error).message); }
+  // ---- Facebook ----
+  try {
+    const pf = await metaGet(pg.id, { fields: "followers_count,fan_count" }, tk);
+    const sum: any = { followers: pf.followers_count ?? pf.fan_count };
+    let fbStats = true;
+    try {
+      const list: any[] = []; let after = "";
+      for (let i = 0; i < 4; i++) {
+        const r = await metaGet(`${pg.id}/posts`, { fields: "id,created_time,message,permalink_url,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),shares", since: String(Math.floor(since90 / 1000)), limit: "50", ...(after ? { after } : {}) }, tk);
+        list.push(...(r.data || [])); after = r.paging?.cursors?.after || ""; if (!r.paging?.next || !after) break;
+      }
+      let pStats = true;
+      const ins = await pmap(list, 6, async (x: any) => { if (!pStats) return null; try { return await fbPostIns(x.id, tk); } catch (e) { if (metaNoPerm(e)) pStats = false; return null; } });
+      if (!pStats) fbStats = false;
+      list.forEach((x: any, i: number) => { const v: any = ins[i] || {};
+        docs.push({ id: "fb_" + String(x.id).replace(/[^0-9A-Za-z_-]/g, ""), net: "fb", kind: "post", date: dayOf(x.created_time), type: "", text: String(x.message || "").slice(0, 600), url: String(x.permalink_url || "https://www.facebook.com/" + x.id),
+          m: defined({ likes: x.reactions?.summary?.total_count, comments: x.comments?.summary?.total_count, shares: x.shares?.count ?? (x.reactions ? 0 : undefined), impressions: v.impressions, reach: v.reach, clicks: v.clicks }) }); });
+    } catch (e) { if (metaNoPerm(e)) fbStats = false; else errs.push("Facebook (publicaciones): " + (e as Error).message); }
+    if (fbStats) {
+      const one = async (metric: string) => { try { return insSum(await metaGet(`${pg.id}/insights`, { metric, period: "day", since: String(s30), until: String(u30) }, tk), metric); } catch (e) { if (metaNoPerm(e)) fbStats = false; return null; } };
+      const [impr, inter, views, nw, lost] = [await one("page_media_view"), await one("page_post_engagements"), await one("page_views_total"), await one("page_daily_follows_unique"), await one("page_daily_unfollows_unique")];
+      Object.assign(sum, { impr30: impr, inter30: inter, views30: views, newF30: nw, lostF30: lost });
+    }
+    if (!fbStats) stats = false;
+    docs.push({ id: "sum_fb", net: "fb", kind: "summary", date: today, text: String(pg.name || ""), m: defined(sum), via: "meta" });
+    got.fb = true;
+  } catch (e) { if (metaBadTok(e)) throw new Error("El permiso de Meta venció: hay que volver a darlo en Conexiones"); errs.push("Facebook: " + (e as Error).message); }
+  // Aviso solo para la dirección: la ficha de la marca dueña del permiso dice si falta el permiso de estadísticas (Conexiones muestra «Dar permiso»)
+  try { const s = (await getDoc(`clients/${src.src}/docs/social`)) || {}; if (s.meta) await put(`clients/${src.src}/docs/social`, { ...s, meta: { ...s.meta, stats, statsAt: now() } }); } catch (_) { /* */ }
+  if (!stats) errs.push("Meta: falta el permiso de estadísticas (" + META_STATS.join(", ") + "); se guardó solo lo que Meta deja leer");
+  return { got, errs, src: src.src };
+}
+
 async function syncOrganic(cid: string) {
-  const acc = ORG[cid];
+  const acc = ORG[cid] || {};
   const docs: any[] = [], errs: string[] = [];
   const today = dayOf(new Date().toISOString());
-  if (acc.instagram) try {
+  // primero Meta directo (gratis); Windsor solo para lo que Meta no pudo leer
+  let meta: any = null;
+  try { meta = await syncMeta(cid, docs, today); if (meta) errs.push(...meta.errs); } catch (e) { errs.push((e as Error).message); }
+  if (acc.instagram && !meta?.got?.ig) try {
     const a = acc.instagram;
     const posts = await win("instagram", a, "last_90d", ["media_id", "timestamp", "media_type", "media_product_type", "media_caption", "media_permalink", "media_reach", "media_views", "media_total_like_count", "media_total_comments_count", "media_saved", "media_shares", "media_engagement"]);
     posts.filter((x) => x.media_id && x.media_product_type !== "STORY" && x.media_product_type !== "AD").forEach((x) => docs.push({ id: "ig_" + x.media_id, net: "ig", kind: "post", date: dayOf(x.timestamp), type: String(x.media_type || ""), text: String(x.media_caption || "").slice(0, 600), url: String(x.media_permalink || ""), m: { reach: nz(x.media_reach), views: nz(x.media_views), likes: nz(x.media_total_like_count), comments: nz(x.media_total_comments_count), saves: nz(x.media_saved), shares: nz(x.media_shares), eng: nz(x.media_engagement) } }));
@@ -472,7 +601,7 @@ async function syncOrganic(cid: string) {
     const day = await win("instagram", a, "last_30d", ["date", "views", "accounts_engaged", "total_interactions", "reach"]);
     docs.push({ id: "sum_ig", net: "ig", kind: "summary", date: today, text: String(prof[0]?.username || ""), m: { followers: nz(prof[0]?.followers_count), media: nz(prof[0]?.media_count), views30: sumK(day, "views"), engaged30: sumK(day, "accounts_engaged"), inter30: sumK(day, "total_interactions"), reach30: sumK(day, "reach") } });
   } catch (e) { errs.push("Instagram: " + (e as Error).message); }
-  if (acc.facebook_organic) try {
+  if (acc.facebook_organic && !meta?.got?.fb) try {
     const a = acc.facebook_organic;
     const posts = await win("facebook_organic", a, "last_90d", ["post_id", "post_created_time", "post_message_oneline", "post_impressions", "post_total_media_view_unique", "post_reactions_total", "post_comments_total", "post_activity_by_action_type_share", "post_clicks", "post_engagements"]);
     posts.filter((x) => x.post_id).forEach((x) => docs.push({ id: "fb_" + String(x.post_id).replace(/[^0-9A-Za-z_-]/g, ""), net: "fb", kind: "post", date: dayOf(x.post_created_time), type: "", text: String(x.post_message_oneline || "").slice(0, 600), url: "https://www.facebook.com/" + String(x.post_id), m: { impressions: nz(x.post_impressions), reach: nz(x.post_total_media_view_unique), likes: nz(x.post_reactions_total), comments: nz(x.post_comments_total), shares: nz(x.post_activity_by_action_type_share), clicks: nz(x.post_clicks), eng: nz(x.post_engagements) } }));
@@ -670,10 +799,12 @@ Deno.serve(async (req) => {
     catch (err) { const m = (await getDoc(`clients/${id}/docs/mystery`)) || {}; await put(`clients/${id}/docs/mystery`, { ...m, error: String((err as Error).message || err), errorAt: now(), failMonth: mes, fails: (m.failMonth === mes ? (m.fails || 0) : 0) + 1 }).catch(() => {}); return json({ ok: false, cid: id, error: String((err as Error).message || err) }, 500); }
   }
   if (u.searchParams.get("mode") === "organic") {
-    if (!WINDSOR) return json({ error: "Falta WINDSOR_API_KEY" }, 500);
     const st = (await getDoc("agent/orgsync")) || {};
     const ak = (await getDoc("vault/agentkeys")) || {};
-    const ids = (cid ? [cid] : Object.keys(ORG)).filter((id) => ORG[id] && !pausadas.has(id) && !demo.has(id) && ak[id]?.w && (cid || now() - (st[id]?.at || 0) > 6 * 3600e3));
+    // marcas con redes: las de ORG y las que ya eligieron su página de Meta en Conexiones
+    const conMeta = (((await db.from("docs").select("path,data").like("path", "secrets/social/%")).data || []) as any[]).filter((r) => r.data?.meta?.page).map((r) => String(r.path).split("/").pop()!);
+    const conRedes = new Set([...Object.keys(ORG), ...conMeta]);
+    const ids = (cid ? [cid] : [...conRedes]).filter((id) => conRedes.has(id) && !pausadas.has(id) && !demo.has(id) && ak[id]?.w && (cid || now() - (st[id]?.at || 0) > 6 * 3600e3));
     const id = ids.sort((a, b) => (st[a]?.at || 0) - (st[b]?.at || 0))[0];
     if (!id) return json({ done: true });
     try { return json({ ok: true, ...(await syncOrganic(id)) }); }
