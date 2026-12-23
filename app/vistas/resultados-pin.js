@@ -114,7 +114,7 @@ function wrap(f,cls){return function(c){let h="";try{h=f.apply(this,arguments)}c
    su pantalla de puntos LED se enciende con el logo y su medidor sube hasta lo que esa red pesa en seguidores de la marca
    (la red sin datos se queda baja y lo dice). En Resultados en redes los canales son formato, tema, día y hora.
    Al final, la pantalla grande de arriba enciende el logo de Brandloop: los cuatro canales en una sola lectura.
-   El texto va pegado a la consola, no abajo. Ritmo tranquilo (~4,6 s), se cierra sola o con un toque. */
+   El texto va pegado a la consola, no abajo. Ritmo tranquilo (~5 s). Desde el 23 dic 2:43 AM («quisiera algo con más movimiento»): piso de rejilla que corre hacia la luz, chispas, señales de cada red que vuelan a su canal, cámara que gira suave y zoom final a la pantalla del logo, se cierra sola o con un toque. */
 const LOOPD=typeof LOOP_D!=="undefined"?LOOP_D:"M24 12C20 6.5 16.5 4 12.5 4a8 8 0 0 0 0 16c4 0 7.5-2.5 11.5-8s7.5-8 11.5-8a8 8 0 0 1 0 16c-4 0-7.5-2.5-11.5-8z";
 const GL={ig:'<rect x="6.2" y="6.2" width="11.6" height="11.6" rx="3.6" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/>',fb:'<path d="M13.2 20v-6.2h2.1l.3-2.5h-2.4V9.8c0-.7.2-1.2 1.2-1.2h1.3V6.4c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.5v2.5h2.1V20z" fill="#fff"/>',li:'<rect x="6.3" y="9.6" width="2.4" height="7.6" fill="#fff"/><circle cx="7.5" cy="7.2" r="1.4" fill="#fff"/><path d="M10.6 9.6h2.3v1.1c.4-.7 1.2-1.3 2.5-1.3 2.4 0 2.8 1.6 2.8 3.6v4.2h-2.4v-3.7c0-.9 0-2-1.2-2s-1.4.9-1.4 1.9v3.8h-2.4z" fill="#fff"/>',tt:'<path d="M14.6 5.5c.3 1.6 1.4 2.7 3 2.9v2.3c-1.1 0-2.1-.3-3-.9v4.6c0 2.4-1.9 4.1-4.2 4.1s-4-1.8-4-4 1.9-4.1 4.3-3.9v2.4c-1-.2-1.9.5-1.9 1.5 0 .9.7 1.6 1.6 1.6 1 0 1.7-.7 1.7-1.9V5.5z" fill="#fff"/>',
  fmt:'<rect x="5" y="5" width="6" height="6" rx="1.4" fill="#fff"/><rect x="13" y="5" width="6" height="6" rx="1.4" fill="#fff"/><rect x="5" y="13" width="6" height="6" rx="1.4" fill="#fff"/><rect x="13" y="13" width="6" height="6" rx="1.4" fill="#fff"/>',
@@ -127,7 +127,7 @@ const SAY={redes:[n=>"Leyendo "+n+"…","Juntando los números de tus redes","Li
   organic:[n=>"Revisando el "+n.toLowerCase()+" de cada publicación…","Cruzando formato, tema, día y hora","Listo: esto es lo que funciona"]};
 function rpCSS(){if(document.getElementById("rp-css"))return;const st=document.createElement("style");st.id="rp-css";st.textContent=`
 .cnl{position:fixed;inset:0;z-index:410;display:grid;place-items:center;cursor:pointer;overflow:hidden;opacity:0;transition:opacity .3s ease;
- background:radial-gradient(60% 46% at 50% 40%,rgba(255,176,87,.5),transparent 70%),linear-gradient(180deg,#fff7ef 0%,#fbe9d7 62%,#f1d6bd 100%)}
+ background:radial-gradient(60% 46% at 50% 44%,rgba(255,176,87,.55),transparent 70%),linear-gradient(180deg,#fff4ea 0%,#fbe3cc 50%,#f3cfae 100%)}
 .cnl.in{opacity:1}.cnl.out{opacity:0;transition-duration:.4s}
 .cnl-w{display:flex;flex-direction:column;align-items:center;gap:22px;transform:scale(clamp(.78,calc(100vh / 760px),1.2))}
 .cnl-c{position:relative;padding:18px 18px 22px;border-radius:30px;background:linear-gradient(180deg,#fbfbfc 0%,#e4e7ea 46%,#c5c9ce 100%);
@@ -165,7 +165,37 @@ function rpCSS(){if(document.getElementById("rp-css"))return;const st=document.c
 .cnl-k em{font-style:normal;font:500 11px/1 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;color:#7a7e85;min-height:11px}
 .cnl-t{margin:0;padding:12px 26px;border-radius:18px;background:rgba(40,22,10,.82);color:#fff;text-align:center;font:500 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;box-shadow:0 12px 30px rgba(90,50,20,.25);animation:cnUp .6s .15s cubic-bezier(.22,1,.36,1) both;min-width:300px}
 .cnl-t span{display:block;transition:opacity .25s}.cnl-t b{display:block;margin-top:6px;font-size:22px;font-weight:600;letter-spacing:-.01em}
-@media (prefers-reduced-motion:reduce){.cnl-c,.cnl-t{animation:none}.cnl-k.on .cnl-s .dt,.cnl.done .cnl-v i.lit{animation:none}.cnl.done .cnl-m path{animation:none;stroke-dashoffset:0}}`;document.head.appendChild(st)}
+/* escena (Lu, 23 dic: «los otros tenían un diseño en fondo… quisiera algo con más movimiento») */
+.cnl-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cnl-hz{position:absolute;left:-10%;right:-10%;top:44%;height:30%;background:radial-gradient(50% 60% at 50% 0%,rgba(255,122,26,.55),transparent 70%);filter:blur(10px);animation:cnHz 4s ease-in-out infinite alternate}
+@keyframes cnHz{to{opacity:.7;transform:scaleX(1.08)}}
+.cnl-fl{position:absolute;left:-60%;right:-60%;top:52%;height:120%;transform-origin:50% 0;transform:perspective(520px) rotateX(64deg);
+ background:linear-gradient(rgba(255,122,26,.55) 1.5px,transparent 1.5px) 0 0/100% 60px,linear-gradient(90deg,rgba(255,122,26,.45) 1.5px,transparent 1.5px) 0 0/60px 100%;
+ -webkit-mask:linear-gradient(#000,transparent 75%);mask:linear-gradient(#000,transparent 75%);animation:cnFl 1.2s linear infinite}
+@keyframes cnFl{to{background-position:0 60px,0 0}}
+.cnl-sk{position:absolute;left:-60%;right:-60%;bottom:48%;height:90%;transform-origin:50% 100%;transform:perspective(520px) rotateX(-64deg);
+ background:linear-gradient(rgba(255,176,87,.28) 1px,transparent 1px) 0 0/100% 70px,linear-gradient(90deg,rgba(255,176,87,.22) 1px,transparent 1px) 0 0/70px 100%;
+ -webkit-mask:linear-gradient(0deg,#000,transparent 70%);mask:linear-gradient(0deg,#000,transparent 70%);animation:cnSk 1.6s linear infinite}
+@keyframes cnSk{to{background-position:0 -70px,0 0}}
+.cnl-pt{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#ff8a2a;box-shadow:0 0 8px #ff7a1a,0 0 18px rgba(255,122,26,.7);left:var(--x);top:var(--y);opacity:0;animation:cnPt var(--d) ease-in-out var(--w) infinite}
+@keyframes cnPt{0%{opacity:0;transform:translateY(20px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-90px)}}
+.cnl-sg{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:11px;display:grid;place-items:center;background:var(--c);box-shadow:0 0 16px var(--c),0 0 34px var(--c);opacity:0;z-index:3;pointer-events:none;
+ animation:cnSg .78s cubic-bezier(.55,0,.35,1) both;animation-delay:var(--w)}
+.cnl-sg svg{width:20px;height:20px}
+.cnl-sg.tr{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;box-shadow:0 0 12px var(--c)}
+@keyframes cnSg{0%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.6);filter:blur(4px)}15%{opacity:1}70%{filter:blur(3px)}96%{opacity:1;transform:translate(0,0) scale(1);filter:blur(0)}100%{opacity:0;transform:scale(.4)}}
+.cnl-k:after{content:"";position:absolute;left:50%;top:44px;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:2px solid var(--c);opacity:0;pointer-events:none}
+.cnl-k.on:after{animation:cnRing .7s cubic-bezier(.22,1,.36,1)}
+@keyframes cnRing{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.9)}}
+.cnl-k.on .cnl-s{animation:cnFlash .5s ease-out}@keyframes cnFlash{0%{filter:brightness(2.4)}100%{filter:none}}
+.cnl-w{perspective:1100px}
+.cnl-cam{display:flex;flex-direction:column;align-items:center;gap:22px;transform-style:preserve-3d;animation:cnCam 4.4s cubic-bezier(.45,0,.55,1) both}
+@keyframes cnCam{0%{transform:translateY(30px) rotateX(16deg) rotateY(-14deg) scale(.84)}55%{transform:translateY(0) rotateX(6deg) rotateY(6deg) scale(.97)}100%{transform:rotateX(0) rotateY(0) scale(1)}}
+.cnl.zoom .cnl-cam{animation:cnZoom .75s cubic-bezier(.7,0,.84,0) forwards}
+@keyframes cnZoom{from{transform:none;filter:blur(0)}to{transform:translateY(var(--zy)) scale(5.2);filter:blur(5px);opacity:0}}
+.cnl.zoom .cnl-bg{transition:opacity .6s;opacity:0}
+.cnl.zoom{background-color:#fff7ef}
+@media (prefers-reduced-motion:reduce){.cnl-c,.cnl-t,.cnl-cam,.cnl-fl,.cnl-sk,.cnl-pt,.cnl-hz{animation:none}.cnl-sg{display:none}.cnl-k.on .cnl-s .dt,.cnl.done .cnl-v i.lit{animation:none}.cnl.done .cnl-m path{animation:none;stroke-dashoffset:0}}`;document.head.appendChild(st)}
 let rpBusy=null;
 function rpLoad(label,view){if(rpBusy||document.hidden)return;rpCSS();document.querySelectorAll(".blr,.bp,.rpl").forEach(x=>x.remove());
   view=CH[view]?view:"redes";const red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,C=CH[view],Y=SAY[view],c=typeof client==="function"?client():null;
@@ -174,22 +204,30 @@ function rpLoad(label,view){if(rpBusy||document.hidden)return;rpCSS();document.q
   const has=i=>view!=="redes"||lv[i]>0;
   const led=(g,cls)=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`;
   const el=document.createElement("div");el.className="cnl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
-  el.innerHTML=`<div class="cnl-w"><div class="cnl-c"><i class="sc a"></i><i class="sc b"></i><i class="sc c"></i><i class="sc d"></i>
+  el.innerHTML=`<div class="cnl-bg" aria-hidden="true"><i class="cnl-sk"></i><i class="cnl-hz"></i><i class="cnl-fl"></i><i class="cnl-pt" style="--x:0%;--y:55%;--s:2px;--d:2.2s;--w:0.00s"></i><i class="cnl-pt" style="--x:37%;--y:78%;--s:3px;--d:2.7s;--w:0.17s"></i><i class="cnl-pt" style="--x:74%;--y:61%;--s:4px;--d:3.2s;--w:0.34s"></i><i class="cnl-pt" style="--x:11%;--y:84%;--s:2px;--d:3.7s;--w:0.51s"></i><i class="cnl-pt" style="--x:48%;--y:67%;--s:3px;--d:4.2s;--w:0.68s"></i><i class="cnl-pt" style="--x:85%;--y:90%;--s:4px;--d:2.2s;--w:0.85s"></i><i class="cnl-pt" style="--x:22%;--y:73%;--s:2px;--d:2.7s;--w:1.02s"></i><i class="cnl-pt" style="--x:59%;--y:56%;--s:3px;--d:3.2s;--w:1.19s"></i><i class="cnl-pt" style="--x:96%;--y:79%;--s:4px;--d:3.7s;--w:1.36s"></i><i class="cnl-pt" style="--x:33%;--y:62%;--s:2px;--d:4.2s;--w:1.53s"></i><i class="cnl-pt" style="--x:70%;--y:85%;--s:3px;--d:2.2s;--w:1.70s"></i><i class="cnl-pt" style="--x:7%;--y:68%;--s:4px;--d:2.7s;--w:1.87s"></i><i class="cnl-pt" style="--x:44%;--y:91%;--s:2px;--d:3.2s;--w:0.04s"></i><i class="cnl-pt" style="--x:81%;--y:74%;--s:3px;--d:3.7s;--w:0.21s"></i><i class="cnl-pt" style="--x:18%;--y:57%;--s:4px;--d:4.2s;--w:0.38s"></i><i class="cnl-pt" style="--x:55%;--y:80%;--s:2px;--d:2.2s;--w:0.55s"></i><i class="cnl-pt" style="--x:92%;--y:63%;--s:3px;--d:2.7s;--w:0.72s"></i><i class="cnl-pt" style="--x:29%;--y:86%;--s:4px;--d:3.2s;--w:0.89s"></i><i class="cnl-pt" style="--x:66%;--y:69%;--s:2px;--d:3.7s;--w:1.06s"></i><i class="cnl-pt" style="--x:3%;--y:92%;--s:3px;--d:4.2s;--w:1.23s"></i><i class="cnl-pt" style="--x:40%;--y:75%;--s:4px;--d:2.2s;--w:1.40s"></i><i class="cnl-pt" style="--x:77%;--y:58%;--s:2px;--d:2.7s;--w:1.57s"></i></div><div class="cnl-w"><div class="cnl-cam"><div class="cnl-c"><i class="sc a"></i><i class="sc b"></i><i class="sc c"></i><i class="sc d"></i>
      <div class="cnl-m"><svg class="gw" viewBox="-2 0 52 24" aria-hidden="true"><path d="${LOOPD}" pathLength="1"/></svg><svg class="dt" viewBox="-2 0 52 24" aria-hidden="true"><path d="${LOOPD}" pathLength="1"/></svg></div>
      <div class="cnl-r">${C.map(([k,n,col],i)=>`<div class="cnl-k" style="--c:${col}"><span class="cnl-s">${led(GL[k].replace(/#fff/g,col),"gw")}${led(GL[k].replace(/#fff/g,col),"dt")}</span>
        <span class="cnl-v">${Array.from({length:10},(_,j)=>`<i style="--j:${j}" class="${j<lv[i]?"lit":""}${j<lv[i]&&j===lv[i]-1&&lv[i]>2?" hi":""}"></i>`).join("")}</span><b>${esc(n)}</b><em></em></div>`).join("")}</div></div>
-   <p class="cnl-t"><span data-cn>${esc(typeof Y[0]==="function"?Y[0](C[0][1]):Y[0])}</span><b>${esc(label)}${c&&c.name?" · "+esc(c.name):""}</b></p></div>`;
+   <p class="cnl-t"><span data-cn>${esc(typeof Y[0]==="function"?Y[0](C[0][1]):Y[0])}</span><b>${esc(label)}${c&&c.name?" · "+esc(c.name):""}</b></p></div></div>`;
   document.body.appendChild(el);rpBusy=el;requestAnimationFrame(()=>el.classList.add("in"));
   const K=[...el.querySelectorAll(".cnl-k")],t=el.querySelector("[data-cn]");let gone=false;
   const say=x=>{if(t)t.textContent=x};
   const end=()=>{if(gone)return;gone=true;el.classList.add("out");setTimeout(()=>{el.remove();if(rpBusy===el)rpBusy=null},420)};
   el.addEventListener("click",end);
   if(red){K.forEach(k=>k.classList.add("on"));el.classList.add("done");say(Y[2]);setTimeout(end,900);return}
-  const S0=500,ST=640;
+  const S0=650,ST=660,FLY=780;
+  /* señales: cada red (o cada dato) llega volando desde un borde hasta su canal; al llegar, el canal se enciende */
+  const fly=(k,i,t0)=>{const r=k.querySelector(".cnl-s").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,W=innerWidth,H=innerHeight;
+    const from=[[-cx-60,-cy*0.2],[W*0.2,-cy-60],[W*0.25-cx+W*0.55,-cy-60],[W-cx+60,H*0.1]][i]||[-cx,-cy];
+    const col=C[i][2],g=GL[C[i][0]];
+    [0,1,2].forEach(n=>{const d=document.createElement("i");d.className="cnl-sg"+(n?" tr":"");d.style.cssText=`left:${cx}px;top:${cy}px;--c:${col};--fx:${from[0]}px;--fy:${from[1]}px;--w:${t0+n*70}ms`;if(!n)d.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`;el.appendChild(d);setTimeout(()=>d.remove(),t0+FLY+400)})};
+  requestAnimationFrame(()=>K.forEach((k,i)=>fly(k,i,S0+i*ST-FLY+60)));
   K.forEach((k,i)=>setTimeout(()=>{if(gone)return;K.forEach(x=>x.classList.remove("cur"));k.classList.add("on","cur");k.querySelector("em").textContent=has(i)?"":"sin datos";say(Y[0](C[i][1]))},S0+i*ST));
   setTimeout(()=>{if(gone)return;K.forEach(x=>x.classList.remove("cur"));say(Y[1])},S0+4*ST);
-  setTimeout(()=>{if(gone)return;el.classList.add("done");say(Y[2])},S0+4*ST+500);
-  setTimeout(end,S0+4*ST+1700)}
+  setTimeout(()=>{if(gone)return;el.classList.add("done");say(Y[2])},S0+4*ST+450);
+  /* zoom final hacia la pantalla del logo, que abre la página */
+  setTimeout(()=>{if(gone)return;const m=el.querySelector(".cnl-m").getBoundingClientRect();el.querySelector(".cnl-cam").style.setProperty("--zy",(innerHeight/2-(m.top+m.height/2))*1.1+"px");el.querySelector(".cnl-cam").style.transformOrigin="50% "+(m.top-el.querySelector(".cnl-cam").getBoundingClientRect().top+m.height/2)+"px";el.classList.add("zoom")},S0+4*ST+1500);
+  setTimeout(end,S0+4*ST+2150)}
 window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>rpLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes"};
 if(typeof window.viewRedes==="function"&&!window.viewRedes.__pinx){const w=wrap(window.viewRedes,"pinx-redes");w.__pinx=1;window.viewRedes=w}
 if(typeof viewOrganic==="function"&&!viewOrganic.__pinx){const w=wrap(viewOrganic,"pinx-org");w.__pinx=1;viewOrganic=w}
