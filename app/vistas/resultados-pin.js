@@ -177,7 +177,7 @@ function rpCSS(){if(document.getElementById("rp-css"))return;const st=document.c
  background:linear-gradient(rgba(255,176,87,.28) 1px,transparent 1px) 0 0/100% 70px,linear-gradient(90deg,rgba(255,176,87,.22) 1px,transparent 1px) 0 0/70px 100%;
  -webkit-mask:linear-gradient(0deg,#000,transparent 70%);mask:linear-gradient(0deg,#000,transparent 70%);animation:cnSk 1.6s linear infinite}
 @keyframes cnSk{to{background-position:0 -70px,0 0}}
-.cnl-pt{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 10px #ffb057,0 0 20px rgba(255,122,26,.6);left:var(--x);top:var(--y);opacity:0;animation:cnPt var(--d) ease-in-out var(--w) infinite}
+.cnl-pt{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#ff8a2a;box-shadow:0 0 8px #ff7a1a,0 0 18px rgba(255,122,26,.7);left:var(--x);top:var(--y);opacity:0;animation:cnPt var(--d) ease-in-out var(--w) infinite}
 @keyframes cnPt{0%{opacity:0;transform:translateY(20px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-90px)}}
 .cnl-sg{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:11px;display:grid;place-items:center;background:var(--c);box-shadow:0 0 16px var(--c),0 0 34px var(--c);opacity:0;z-index:3;pointer-events:none;
  animation:cnSg .78s cubic-bezier(.55,0,.35,1) both;animation-delay:var(--w)}
