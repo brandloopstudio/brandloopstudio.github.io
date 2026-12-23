@@ -115,11 +115,11 @@ window.blCube=cube;
 /* Seguro de las pantallas de carga (Lu, 22 dic 7:25 PM, Safari: «Abriendo Métricas por red» se quedó pegada encima).
    Ninguna pantalla de carga puede quedarse: cada una se cierra sola a los 6 s aunque su temporizador falle,
    y también con un toque, con Esc o al cambiar de sección. Si el navegador no corre el código, la CSS la desvanece igual. */
-(function(){const SEL=".blr,.bp,.blb,.mkl,.mkq,.myl,.ipll,.rpl",MAX=6000;
+(function(){const SEL=".blr,.bp,.blb,.mkl,.mkq,.myl,.ipll,.rpl,.cnl",MAX=6000;
   if(!document.getElementById("bl-ld-safe")){const st=document.createElement("style");st.id="bl-ld-safe";
-    st.textContent=SEL.split(",").map(x=>x+"{animation:blLdSafe .4s "+(x===".rpl"?"8.5s":"6.5s")+" forwards}").join("")+"@keyframes blLdSafe{to{opacity:0;visibility:hidden;pointer-events:none}}";document.head.appendChild(st)}
+    st.textContent=SEL.split(",").map(x=>x+"{animation:blLdSafe .4s "+(x===".rpl"||x===".cnl"?"8.5s":"6.5s")+" forwards}").join("")+"@keyframes blLdSafe{to{opacity:0;visibility:hidden;pointer-events:none}}";document.head.appendChild(st)}
   const kill=el=>{try{el.style.transition="opacity .25s ease";el.style.opacity="0";el.style.pointerEvents="none";setTimeout(()=>{el.remove()},280)}catch(e){}};
-  const sweep=all=>{const now=Date.now();document.querySelectorAll(SEL).forEach(el=>{if(!el.dataset.blt){el.dataset.blt=String(now);return}if(all||now-(+el.dataset.blt)>(el.classList.contains("rpl")?8000:MAX))kill(el)});if(busy&&!busy.isConnected)busy=null};
+  const sweep=all=>{const now=Date.now();document.querySelectorAll(SEL).forEach(el=>{if(!el.dataset.blt){el.dataset.blt=String(now);return}if(all||now-(+el.dataset.blt)>((el.classList.contains("rpl")||el.classList.contains("cnl"))?8000:MAX))kill(el)});if(busy&&!busy.isConnected)busy=null};
   setInterval(()=>sweep(false),1000);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")sweep(true)});
   let lastV=S.view;setInterval(()=>{if(S.view!==lastV){lastV=S.view;document.querySelectorAll(SEL).forEach(el=>{if(el.dataset.blt&&Date.now()-(+el.dataset.blt)>1200)kill(el)})}},400);
