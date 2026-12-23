@@ -228,7 +228,82 @@ function rpLoad(label,view){if(rpBusy||document.hidden)return;rpCSS();document.q
   /* zoom final hacia la pantalla del logo, que abre la página */
   setTimeout(()=>{if(gone)return;const m=el.querySelector(".cnl-m").getBoundingClientRect();el.querySelector(".cnl-cam").style.setProperty("--zy",(innerHeight/2-(m.top+m.height/2))*1.1+"px");el.querySelector(".cnl-cam").style.transformOrigin="50% "+(m.top-el.querySelector(".cnl-cam").getBoundingClientRect().top+m.height/2)+"px";el.classList.add("zoom")},S0+4*ST+1500);
   setTimeout(end,S0+4*ST+2150)}
-window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>rpLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes"};
+
+/* ---------- Métricas por red: las redes salen de la cabeza (Lu, 23 dic 2026, 8:58 PM) ----------
+   Lu: «en métricas algo así, que salgan las redes así de la cabeza… y con un fondo vibrante» (collage de una mujer en blanco
+   y negro con la cabeza abierta y cosas que salen apiladas). Collage editorial: foto en blanco y negro recortada con borde de
+   papel (foto libre de Burst/Shopify, no la de la referencia), fondo vibrante con el degradado naranja de Brandloop y grano.
+   La parte de arriba de la cabeza se levanta y sale volando; de adentro salen, una por una y con rebote, burbujas brillantes
+   con el logo de cada red que la marca usa y sus seguidores reales; luego la cámara entra a la cabeza y aparece el logo. */
+const HN={ig:["Instagram","radial-gradient(circle at 30% 110%,#ffd36b 0%,#ff7a1a 28%,#ee2a7b 55%,#6228d7 100%)"],fb:["Facebook","radial-gradient(circle at 35% 30%,#6aa8ff,#1877f2 60%,#0b4fb3)"],
+  li:["LinkedIn","radial-gradient(circle at 35% 30%,#5fb0ff,#0a66c2 60%,#08457f)"],tt:["TikTok","radial-gradient(circle at 35% 30%,#3a3a44,#111116 65%)"]};
+const HP=[[-150,-40,-16,1],[150,-58,13,.96],[-10,-178,-5,1.04],[-200,-210,-24,.9],[205,-230,20,.92]];
+function headCSS(){if(document.getElementById("hd-css"))return;const st=document.createElement("style");st.id="hd-css";st.textContent=`
+.hdl{position:fixed;inset:0;z-index:410;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .3s ease;
+ background:radial-gradient(70% 60% at 70% 30%,#ffd36b 0%,transparent 55%),radial-gradient(60% 70% at 15% 85%,#ff3d8b 0%,transparent 60%),linear-gradient(135deg,#ff9a3c 0%,#ff7a1a 40%,#ff5a2a 70%,#ff3d6e 100%)}
+.hdl.in{opacity:1}.hdl.out{opacity:0;transition-duration:.45s}
+.hdl:before{content:"";position:absolute;inset:-50%;opacity:.22;mix-blend-mode:multiply;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:hdGrain .5s steps(4) infinite}
+@keyframes hdGrain{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-2%)}75%{transform:translate(-2%,-4%)}100%{transform:translate(0,0)}}
+.hdl-bl{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:hdBlob 5s ease-in-out infinite alternate}
+.hdl-bl.a{width:46vw;height:46vw;left:-10vw;top:-12vw;background:#ffd36b}.hdl-bl.b{width:38vw;height:38vw;right:-8vw;bottom:-14vw;background:#ff3d8b;animation-delay:-2s}
+@keyframes hdBlob{to{transform:translate(4vw,3vw) scale(1.12)}}
+.hdl-t{position:absolute;left:50%;top:5.5vh;transform:translateX(-50%);margin:0;z-index:5;text-align:center;color:#fff;font:600 15px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif;text-shadow:0 2px 14px rgba(120,30,0,.35);animation:hdIn .6s .1s cubic-bezier(.22,1,.36,1) both;white-space:nowrap}
+.hdl-t b{display:block;margin-top:4px;font-size:clamp(24px,3.2vw,36px);font-weight:700;letter-spacing:-.02em}
+.hdl-t span{display:inline-block;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@keyframes hdIn{from{opacity:0;transform:translate(-50%,-10px)}}
+.hdl-st{position:absolute;left:50%;bottom:0;width:min(98vw,calc(100vh * 1.13),1040px);aspect-ratio:1160/1030;transform:translateX(-50%);transform-origin:52% 54%}
+.hdl-st>*{position:absolute}
+.hdl-bot,.hdl-top{left:0;width:100%;height:auto;top:24.9%;filter:drop-shadow(0 18px 30px rgba(90,20,0,.28));animation:hdUp .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes hdUp{from{transform:translateY(40px);opacity:0}}
+.hdl-op{left:21.4%;width:51.2%;top:46.4%;height:7%;transform:rotate(-4deg);border-radius:50%;background:radial-gradient(60% 70% at 50% 40%,#5a0f24,#a8203f 55%,#e26781 85%,#f6d7dc 100%);box-shadow:0 0 0 4px #f8f4ec;opacity:0;transform-origin:50% 50%}
+.hdl.open .hdl-op{opacity:1;animation:hdOp .5s cubic-bezier(.22,1,.36,1)}
+@keyframes hdOp{from{transform:rotate(-4deg) scaleY(.1)}}
+.hdl.open .hdl-top{animation:hdCap 1s cubic-bezier(.55,0,.35,1) forwards}
+@keyframes hdCap{0%{transform:none;filter:drop-shadow(0 18px 30px rgba(90,20,0,.28))}25%{transform:translateY(-6%) rotate(-4deg)}100%{transform:translate(-55%,-120%) rotate(-38deg);filter:blur(6px);opacity:0}}
+.hdl-b{left:47%;top:51%;width:19%;aspect-ratio:2/1.08;margin:0 0 0 -9.5%;border-radius:999px;background:var(--g);display:flex;align-items:center;justify-content:center;gap:6%;color:#fff;
+ box-shadow:inset 0 -10px 18px rgba(0,0,0,.28),inset 0 8px 14px rgba(255,255,255,.35),0 16px 26px rgba(90,20,0,.3);opacity:0;z-index:3;transform:translate(0,30%) scale(.25) rotate(0);font:700 clamp(14px,1.9vw,22px)/1 "Plus Jakarta Sans","Figtree",system-ui,sans-serif}
+.hdl-b:before{content:"";position:absolute;left:14%;right:30%;top:9%;height:30%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0))}
+.hdl-b:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px #f8f4ec,0 0 0 4px rgba(0,0,0,.06)}
+.hdl-b svg{width:30%;height:auto;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.hdl-b em{font-style:normal;opacity:0;transition:opacity .3s .35s;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.hdl-b.go{animation:hdPop .9s cubic-bezier(.34,1.56,.64,1) forwards}.hdl-b.go em{opacity:1}
+@keyframes hdPop{0%{opacity:0;transform:translate(0,30%) scale(.25);filter:blur(4px)}20%{opacity:1}100%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s));filter:blur(0)}}
+.hdl.zoom .hdl-st{animation:hdZoom .8s cubic-bezier(.7,0,.84,0) forwards}
+@keyframes hdZoom{to{transform:translateX(-50%) scale(4.2);filter:blur(6px);opacity:0}}
+.hdl-lg{position:absolute;left:50%;top:50%;width:min(30vw,240px);transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:6;text-align:center;color:#fff;font:600 18px/1.3 "Plus Jakarta Sans","Figtree",system-ui,sans-serif}
+.hdl-lg svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 20px rgba(120,30,0,.35))}
+.hdl-lg path{fill:none;stroke:#fff;stroke-width:4.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.hdl.logo .hdl-lg{animation:hdLg .5s cubic-bezier(.22,1,.36,1) forwards}.hdl.logo .hdl-lg path{animation:cnDraw .8s .1s cubic-bezier(.45,0,.55,1) forwards}
+.hdl.logo .hdl-t{opacity:0;transition:opacity .3s}
+@keyframes hdLg{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes cnDraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.hdl:before,.hdl-bl,.hdl-t,.hdl-bot,.hdl-top{animation:none}}`;document.head.appendChild(st)}
+function headLoad(label){if(rpBusy||document.hidden)return;headCSS();document.querySelectorAll(".blr,.bp,.rpl,.cnl").forEach(x=>x.remove());
+  const red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,c=typeof client==="function"?client():null,D=data();
+  const nets=D.R.filter(r=>r.fol||r.seen).map(r=>r.k);const L=(nets.length?nets:["ig","fb","li","tt"]).slice(0,5);
+  const val=k=>{const r=D.R.find(x=>x.k===k)||{};return r.fol?nf(r.fol):r.seen?nk(r.seen):""};
+  const el=document.createElement("div");el.className="hdl";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+  el.innerHTML=`<i class="hdl-bl a"></i><i class="hdl-bl b"></i>
+   <p class="hdl-t"><span data-hd>Abriendo la cabeza de tus redes</span><b>${esc(label)}${c&&c.name?" · "+esc(c.name):""}</b></p>
+   <div class="hdl-st" aria-hidden="true"><img class="hdl-bot" src="img/carga/cabeza-bot.webp" alt=""><span class="hdl-op"></span>
+    ${L.map((k,i)=>{const p=HP[i];return `<span class="hdl-b" style="--g:${HN[k][1]};--x:${p[0]}%;--y:${p[1]}%;--r:${p[2]}deg;--s:${p[3]};z-index:${3+i}"><svg viewBox="0 0 24 24">${GL[k]}</svg>${val(k)?`<em>${val(k)}</em>`:""}</span>`}).join("")}
+    <img class="hdl-top" src="img/carga/cabeza-top.webp" alt=""></div>
+   <div class="hdl-lg" aria-hidden="true"><svg viewBox="-2 0 52 24"><path d="${LOOPD}" pathLength="1"/></svg></div>`;
+  document.body.appendChild(el);rpBusy=el;requestAnimationFrame(()=>el.classList.add("in"));let gone=false;
+  const t=el.querySelector("[data-hd]"),B=[...el.querySelectorAll(".hdl-b")],say=x=>{if(t)t.textContent=x};
+  const end=()=>{if(gone)return;gone=true;el.classList.add("out");setTimeout(()=>{el.remove();if(rpBusy===el)rpBusy=null},460)};
+  el.addEventListener("click",end);
+  const at=(ms,f)=>setTimeout(()=>{if(!gone)f()},red?0:ms);
+  if(red){el.classList.add("open");B.forEach(b=>b.classList.add("go"));say("Así le va a cada red");setTimeout(end,1200);return}
+  at(700,()=>{el.classList.add("open");say("Leyendo cada red…")});
+  B.forEach((b,i)=>at(1200+i*430,()=>{b.classList.add("go");say("Leyendo "+HN[L[i]][0]+"…")}));
+  const tB=1200+B.length*430;
+  at(tB+250,()=>say("Así le va a cada red"));
+  at(tB+1000,()=>el.classList.add("zoom"));
+  at(tB+1450,()=>el.classList.add("logo"));
+  setTimeout(end,tB+2500)}
+window.blResPin={views:new Set(["redes","organic"]),show:(l,v)=>v==="redes"?headLoad(l):rpLoad(l,v),label:v=>v==="redes"?"Métricas por red":"Resultados en redes"};
 if(typeof window.viewRedes==="function"&&!window.viewRedes.__pinx){const w=wrap(window.viewRedes,"pinx-redes");w.__pinx=1;window.viewRedes=w}
 if(typeof viewOrganic==="function"&&!viewOrganic.__pinx){const w=wrap(viewOrganic,"pinx-org");w.__pinx=1;viewOrganic=w}
 })();
