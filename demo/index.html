@@ -3035,8 +3035,10 @@ function ofHost(cid){
   const snap=rows=>({docs:rows.map(r=>({id:r.id,data:()=>JSON.parse(JSON.stringify(r))}))});
   const live=()=>OF.cid===cid&&S.cid===cid;
   const brands={where:()=>brands,
-    onSnapshot(cb,err){let cfg=null,pub=null,mas=null,got=0;const need=adm?3:1;const fire=()=>{if((got&need)===need&&live())cb(snap([{id:cid,...ofBrand(S.clients.find(x=>x.id===cid)||c,cfg,pub,mas)}]))};
+    onSnapshot(cb,err){let cfg=null,pub=null,mas=null,dir=null,got=0;const need=adm?3:1;const fire=()=>{if((got&need)===need&&live())cb(snap([{id:cid,...ofBrand(S.clients.find(x=>x.id===cid)||c,cfg,pub,ofMascot(mas)?mas:dir)}]))};
       const u=[raw.doc(`clients/${cid}/docs/office`).onSnapshot(d=>{pub=d.exists?d.data():null;got|=1;fire()},err),raw.doc(`clients/${cid}/docs/mascot`).onSnapshot(d=>{mas=d.exists?d.data():null;fire()},()=>{})];
+      /* director solo para la oficina nueva, mientras la marca no tenga su mascota puesta en toda la app: office/<marca>/cfg/director */
+      if(adm&&ofNueva())u.push(raw.doc(`office/${cid}/cfg/director`).onSnapshot(d=>{dir=d.exists?d.data():null;fire()},()=>{}));
       if(adm)u.push(raw.doc(`office/${cid}/cfg/main`).onSnapshot(d=>{cfg=d.exists?d.data():null;got|=2;fire()},err));
       return track(()=>u.forEach(f=>{try{f()}catch(e){}}))},
     doc:()=>({id:cid,set:async d=>{if(!adm)deny();await raw.doc(`office/${cid}/cfg/main`).set({about:String((d&&d.about)||"").slice(0,3000),off:Array.isArray(d&&d.off)?d.off.filter(x=>typeof x==="string").slice(0,20):[],tope:Math.max(0,Math.min(5,Number(d&&d.tope)||1)),ua:Date.now()});ofPublish(cid)},update:async()=>deny(),delete:async()=>deny()})};
