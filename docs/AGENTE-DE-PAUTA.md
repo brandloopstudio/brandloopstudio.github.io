@@ -29,22 +29,36 @@ Son dos piezas separadas que todavía no se hablan entre sí.
 | `functions/bl-ads/reparto.ts` | Decide qué proponer, sin tocar nada: `mover`, `bajar`, `parar`, `pausar_tope`, `revisar` o `nada`. |
 | `functions/bl-ads/ejecutar.ts` | Aplica un cambio: primero baja, después sube. Si algo falla a medias, el total nunca queda más alto. |
 | `functions/bl-ads/correr.ts` | Una revisión completa: candado para que no corran dos a la vez, avisos, aprobar, frenar y deshacer. |
-| `functions/bl-ads/meta.ts` | Lee y escribe en Meta. |
+| `functions/bl-ads/meta.ts` | Lee y escribe en Meta. También pregunta qué deja hacer el permiso (`permisos`). |
+| `functions/bl-ads/leer.ts` | Lectura de prueba, solo lectura: qué hay en la cuenta, qué deja hacer el permiso y qué haría la regla hoy. Sin desplegar. |
 
 #### Cuándo se dice cómo va una pauta
 
 | Estado | Cuándo |
 |---|---|
 | Generando | Lleva 7 días o más con gasto y trajo al menos un resultado en los últimos 7 días. |
-| Ya no genera | Cero resultados en 7 días con gasto, habiendo gastado lo que antes costaban 3 resultados. Si todo siguiera igual, eso pasa por suerte menos de 5 de cada 100 veces. |
+| Estancada | Cero resultados en 7 días con gasto, habiendo gastado lo que antes le costaban 3 resultados. Si todo siguiera igual, eso pasa por suerte menos de 5 de cada 100 veces. La que nunca trajo, o trajo menos de 5, no tiene con qué compararse: se le dan 14 días, o lo que tarde en gastar 3 veces lo que le cuesta un resultado a la otra. |
 | Todavía es pronto | Menos de 7 días con gasto, o todavía no gastó lo suficiente para saberlo. |
+| Por revisar | Parece que lo que falla es el registro, no la pauta (ver abajo). |
 
 #### Qué se hace
 
-- **Las dos generan:** nada. Si en una cada resultado cuesta la mitad o menos, y no puede ser suerte, solo se **sugiere** pasarle una parte. Siempre espera un sí, aunque la marca esté en automático (`pideSi`).
-- **Una ya no genera y la otra sí:** se pasa dinero de la primera a la segunda, de a poco: hasta 20 % más al día para la que recibe y hasta 50 % menos para la que da. Descanso de 3 días entre cambios de la misma pauta. La que recibe necesita 5 resultados y no estar en fase de aprendizaje.
-- **Ninguna genera, o solo hay una y dejó de generar:** se propone pararlas y preparar otra. La nueva nunca se enciende sola.
+Regla de Lu (27 dic 2026): «si ya no está trayendo leads y solo está generando gastos, se debe cambiar automáticamente». Vale en **cualquier** nivel de autonomía, siempre que el agente esté encendido en la marca.
+
+- **Una se estancó y la otra genera:** la estancada se **para sola** y su dinero pasa a la otra, de a poco: hasta 20 % más, cada 3 días, para que Meta no vuelva a empezar el aprendizaje. Lo que todavía no se le puede sumar **no se gasta** (`guardado`). La que recibe necesita 5 resultados y no estar en aprendizaje.
+- **Ninguna genera, o solo hay una y se estancó:** se paran solas y se pide escoger otra. La nueva nunca se enciende sin un sí.
+- **Las dos generan:** no cambia nada solo. Si en una cada resultado cuesta la mitad o menos, y no puede ser suerte, se **sugiere** pasarle una parte (`pideSi`). Siempre espera un sí.
 - **No se sabe la causa:** se dice «No sabemos la causa». No se inventa.
+- **Deshacer:** vuelve a encender la que se paró, con su presupuesto de antes, y baja la otra. No se vuelve a juzgar en 7 días. Lo mismo si alguien la enciende directo en Meta.
+
+#### Cuándo NO se toca nada
+
+- La pauta no busca resultados (alcance, reproducciones, interacción): nunca se juzga por leads. El objetivo se lee del conjunto de anuncios (`optimization_goal`).
+- Meta no contestó completo, o todavía no entrega los números de ayer.
+- Los resultados los cuenta la página de la marca (píxel: `registro: "sitio"`) y nunca llegó ninguno, o la gente sigue dando clic igual y ninguna otra que se cuente así está trayendo.
+- Dos o más se quedaron en cero el mismo día y la gente sigue dando clic igual.
+
+En los dos últimos casos se avisa una vez por semana («Hay que revisar cómo se registran los leads») y se pide probar el formulario.
 
 #### El tope del mes
 
@@ -54,9 +68,9 @@ El agente suma lo gastado y **lo peor que Meta podría gastar** de aquí a fin d
 
 #### Qué guarda cada movimiento (`docs/pautamov`)
 
-`{id, at, dia, tipo, sugerencia, estado, paso, porque, hace, monto, moneda, ajustes:[{nombre, antes, despues, pausar}], de, a, ver:{vista, comparar:[de, a]}, deshacer, sale, nota, urgente}`
+`{id, at, dia, tipo, sugerencia, estado, paso, porque, hace, monto, guarda, moneda, ajustes:[{id, nombre, antes, despues, pausar}], de, a, ver:{vista, comparar:[de, a]}, deshacer, sale, nota, urgente}`
 
-Es lo mismo que necesita el aviso de Bruno en la oficina: qué pasó (`paso`), por qué (`porque`), qué se propone (`hace`) y a dónde lleva «Muéstrame» (`BL_compararPauta(de, a)`). Una pauta sin leads **no** es una alarma: `urgente` solo va cuando se alcanzó el tope.
+Es lo mismo que necesita el aviso de Bruno en la oficina: qué pasó (`paso`), por qué (`porque`), qué se hizo o se sugiere (`hace`, ya en pasado cuando `estado` es `hecho`) y a dónde lleva «Muéstrame» (`BL_compararPauta(de, a)`). Una pauta sin leads **no** es una alarma: `urgente` solo va cuando se alcanzó el tope.
 
 #### Pruebas
 
@@ -65,7 +79,7 @@ Es lo mismo que necesita el aviso de Bruno en la oficina: qué pasó (`paso`), p
 ### 3. En la app
 
 - **Estrategia de pauta** (`app/vistas/pauta.js`, nuevo): tablero con planeado contra gastado, cómo trabaja el agente, el plan contra los anuncios reales línea por línea y qué pauta la competencia. Abajo queda el detalle del plan (pestañas de siempre).
-- **Comparativa de pauta** (`app/vistas/pauta-comparar.js`, sin publicar hasta que Lu lo apruebe): dos pautas lado a lado, escogidas de la parrilla, con el estado de cada una, el costo por resultado y el día en que dejó de generar. Lee `docs/pautaposts`, que llena `bl-ads`. Un anuncio se une a su post de la parrilla solo por el id de la publicación. Los hechos directo en Meta salen como «Con pauta, fuera de la parrilla».
+- **Comparativa de pauta** (`app/vistas/pauta-comparar.js`, sin publicar hasta que Lu lo apruebe): dos pautas lado a lado, escogidas de la parrilla, con los leads de cada una, si alguna se estancó y desde qué día, qué se cambió, por qué, un botón para deshacer y el historial de cambios (`docs/pautamov`). Lee `docs/pautaposts`, que llena `bl-ads`. Un anuncio se une a su post de la parrilla solo por el id de la publicación. Los hechos directo en Meta salen como «Con pauta, fuera de la parrilla».
 - **Resultados de pauta** (`viewAds` en `app/index.html`): campañas, tope mensual y propuesta de pausa.
 - La comparación de hoy la hace la app en el navegador: acomoda cada campaña en una línea del plan según su objetivo o su nombre (alcance → frío, mensajes o tráfico → tibio, leads, formularios o remarketing → caliente). Es una aproximación.
 
@@ -78,7 +92,7 @@ Es lo mismo que necesita el aviso de Bruno en la oficina: qué pasó (`paso`), p
 5. **Esfuerzo.** Contar cuántos anuncios y cuántas piezas de la parrilla (`posts[].ad.pautar`) se hicieron para cada línea, y cuántas horas del equipo, para ver si el esfuerzo va donde está el dinero.
 6. **Lecturas de Meta en pausa.** Windsor está en el plan gratis (1 cuenta) y hay 15 cuentas conectadas: desde el 29 nov devuelve un aviso en lugar de números. La sincronización de la app guardó ese aviso como si fuera una campaña (`clients/bex/ads/meta_Uh-oh…`). Hay que (a) leer Meta directo (ya escrito en la versión nueva, falta desplegarla) y (b) no guardar respuestas de error como campañas.
 7. **Más redes.** LinkedIn Ads, TikTok Ads y Google Ads no están en el piloto. El plan sí los menciona. Qué pide cada una: `docs/CONEXIONES.md`.
-8. **Panel de movimientos en la app** (ver, frenar, aprobar, deshacer). El servidor ya lo permite; falta la pantalla.
+8. **El permiso de Meta Ads de BEX e IsiCare (26 nov) se pidió con `ads_read`, casi seguro sin `ads_management`:** el código de ese día (`3f6cf3f`) solo pedía leer. Para pausar y cambiar presupuestos, cada marca tiene que volver a dar el permiso en Conexiones; `bl-publish` ya pide los dos. Vence de todos modos cerca del 25 ene 2027. `leer.ts` lo confirma.
 9. **`bl-publish?mode=ads` usa la versión 21 de la API de Marketing**, que venció el 9 sep 2025. La nueva usa la 25.
 10. **Informe semanal.** La app promete "cada lunes qué va a salir y cada viernes cómo fue". Revisar que el envío exista y que use la comparación plan contra real.
 
