@@ -49,9 +49,9 @@ test("se agrega sin permiso de nadie, y sin acceso de escritura no aparece el bo
 });
 test("agregar un país no gasta: solo al tocar Investigar, y son dos estudios", async () => {
   const pedidos = []; const x = app({ fn: async (_f, b) => { pedidos.push(b); return RES(b); } }); x.c.explore = ["Puerto Rico"]; x.ls["bl-xctry-m1"] = "Puerto Rico";
-  assert.match(x.ctx.bodyView(x.c), /Todavía no has investigado Puerto Rico/); assert.equal(pedidos.length, 0);
+  assert.match(x.ctx.bodyView(x.c), /aún no vende aquí[\s\S]*Investigar Puerto Rico[\s\S]*Quién compite ahí/); assert.equal(pedidos.length, 0);
   await x.ctx.A.xpGo(); assert.deepEqual(pedidos.map((b) => [b.task, b.country]), [["competencia", "Puerto Rico"], ["mercado", "Puerto Rico"]]);
-  const h = x.ctx.bodyView(x.c); assert.match(h, /1 competidor y 1 oportunidad/); assert.match(h, /Rival &lt;b&gt;/); assert.match(h, /https:\/\/a\.pr\/x/); assert.doesNotMatch(h, /javascript:/); assert.doesNotMatch(h, /<i>Uno/); assert.match(h, /Tamaño/);
+  const h = x.ctx.bodyView(x.c); assert.match(h, /Competidores<\/span><b>1<\/b>/); assert.match(h, /Oportunidades<\/span><b>1<\/b>/); assert.match(h, /primera oportunidad que encontró<\/small><b>Idea PR/); assert.match(h, /Rival &lt;b&gt;/); assert.match(h, /https:\/\/a\.pr\/x/); assert.doesNotMatch(h, /javascript:/); assert.doesNotMatch(h, /<i>Uno/); assert.match(h, /Tamaño/);
   assert.match(x.ctx.viewInnovation(x.c), /Idea PR/);
 });
 test("si cambian de marca mientras investiga, el resultado queda en la marca que lo pidió", async () => {
@@ -70,4 +70,9 @@ test("el país explorado se titula por el país, no como Competencia, y el menú
   for (const view of ["comp", "trends", "escucha"]) { const x = app({ view }); x.c.explore = ["Puerto Rico"]; assert.equal(x.ctx.xpMenu(), "");
     x.ls["bl-xctry-m1"] = "Puerto Rico"; const h = x.ctx.bodyView(x.c); assert.match(h, /<h1>Mercado en Puerto Rico<\/h1>/); assert.doesNotMatch(h, /<h1>(Competencia|Tendencias|Social)/); assert.match(x.ctx.xpMenu(), /data-x="1" aria-current="page">🇵🇷 Puerto Rico/); }
   const g = app({ view: "geo" }); g.c.explore = ["Puerto Rico"]; g.ls["bl-xctry-m1"] = "Puerto Rico"; assert.equal(g.ctx.xpMenu(), ""); assert.equal(g.ctx.ctryAct(g.c), "Puerto Rico");
+});
+test("las siluetas están completas: solo faltan archipiélagos y territorios mínimos, que muestran su bandera", () => {
+  const G = JSON.parse(lee("app/data/mundo/siluetas.json")), sin = P.PAISES_TODOS.filter((x) => !G[x.iso]);
+  assert.ok(sin.length <= 20, sin.map((x) => x.nombre).join()); for (const k of "GT SV HN NI CR PA BZ MX US PR DO CU CO ES AU MY".split(" ")) assert.ok(G[k], k);
+  for (const [k, [w, h, d, c]] of Object.entries(G)) { assert.ok(w > 0 && h > 0 && /^M[-\d]/.test(d) && !/NaN/.test(d), k); assert.ok(c.every(([n, x, y]) => n && x >= 0 && x <= w && y >= 0 && y <= h), k); }
 });
