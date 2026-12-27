@@ -13,11 +13,11 @@ const X = ctx.X;
 const semana = (l) => { const n = {}; l.forEach((d) => { const k = X.liWk(d); n[k] = (n[k] || 0) + 1; }); return n; };
 
 test("la voz de la marca y la de la persona salen separadas", () => {
-  const c = { name: "Marca A", voice: "Clara", brain: { frases: ["Paso a paso"], aprend: ["Nunca decir barato"] } };
+  const c = { name: "Marca A", voice: "Clara", brain: { frases: ["Paso a paso"], aprend: ["Nunca decir barato"], noHace: ["No vende software a medida"] } };
   const m = vozMarca(c, { tone: { words: ["Directa"], do: ["Dar ejemplos"], dont: ["Prometer"] } });
-  for (const t of ["MARCA A", "Clara", "«Paso a paso»", "Nunca decir barato", "Directa", "Prometer"]) assert.ok(m.includes(t), t);
-  const p = vozPersonas(c, [{ name: "Ana", tone: "Cercano", frases: ["Yo lo vi en planta"], avoid: "jerga\nemojis", trato: "usted" }]);
-  assert.ok(p.includes("«Yo lo vi en planta»") && p.includes("jerga; emojis") && p.includes("de usted"));
+  for (const t of ["MARCA A", "Clara", "«Paso a paso»", "Nunca decir barato", "Directa", "Prometer", "No vende software a medida"]) assert.ok(m.includes(t), t);
+  const p = vozPersonas(c, [{ name: "Ana", tone: "Cercano", frases: ["Yo lo vi en planta"], avoid: "jerga\nemojis", trato: "usted", noHace: ["Política"] }]);
+  assert.ok(p.includes("«Yo lo vi en planta»") && p.includes("jerga; emojis") && p.includes("de usted") && p.includes("De lo que no habla (nunca): Política"));
   assert.ok(!m.includes("planta") && !p.includes("Paso a paso"));
 });
 test("sin datos no se inventa nada", () => { assert.equal(vozMarca({ name: "B" }, null), ""); assert.equal(vozPersonas({ name: "B" }, []), ""); });

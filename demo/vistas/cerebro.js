@@ -14,7 +14,7 @@ const E=s=>esc(s==null?"":String(s));
 const L=x=>Array.isArray(x)?x.filter(Boolean):[];
 const T=x=>x&&typeof x==="object"?String(x.t||"").trim():String(x||"").trim();
 const lines=v=>(Array.isArray(v)?v:String(v||"").split("\n")).map(s=>String(s).trim()).filter(Boolean);
-const first=n=>String(n||"").trim().split(/\s+/)[0]||"";
+const first=n=>{const w=String(n||"").trim().split(/\s+/);return (/\.$/.test(w[0]||"")&&w[1]?w[0]+" "+w[1]:w[0])||""};
 const RM=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NARROW=()=>window.innerWidth<1180;
 const I=(d,s)=>`<svg width="${s||18}" height="${s||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -42,7 +42,8 @@ const CARDS_M=[
   f("industry","A qué se dedica","text","",x=>T(x.c.industry)),
   f("prods","Lo que ofrece","ro","Sale de Historias por producto.",x=>L(((S.prodstories||{}).products)||[]).map(p=>p.name).filter(Boolean),{as:"chips",go:["prodstory","Abrir Historias por producto"]}),
   f("diffLine","Por qué elegirla","area","Una frase.",x=>T((x.B.diff||{}).line),{part:"diff"}),
-  f("diffItems","Qué la hace distinta","lines","Uno por línea.",x=>L((x.B.diff||{}).items),{part:"diff"})]],
+  f("diffItems","Qué la hace distinta","lines","Uno por línea.",x=>L((x.B.diff||{}).items),{part:"diff"}),
+  f("noHace","Lo que no hace","lines","Servicios que no ofrece, promesas que no da o temas en los que no se mete. Uno por línea.",x=>L((x.c.brain||{}).noHace),{as:"no"})]],
  ["publico","Su público y su mensaje","A quién le habla y qué le dice",[
   f("audT","A quién le habla","area","En una o dos frases.",x=>T((x.B.audience||{}).t)||T(x.c.audience),{part:"audience"}),
   f("audItems","Sus públicos","lines","Uno por línea.",x=>L((x.B.audience||{}).items),{part:"audience"}),
@@ -85,6 +86,7 @@ const CARDS_P=[
   f("lang","Idioma","sel","",x=>T(x.p.lang)||"es",{opts:()=>[["es","Español"],["en","Inglés"]],opt:1})]],
  ["contenido","Su contenido","De qué habla",[
   f("topics","Temas que quiere posicionar","lines","Uno por línea.",x=>L(x.p.topics),{as:"chips"}),
+  f("noHace","De lo que no habla","lines","Temas, opiniones o cosas de las que no publica. Uno por línea.",x=>L(x.p.noHace),{as:"no"}),
   f("pilares","Pilares de su perfil","ro","Salen de «Optimizar su perfil», en Perfiles de LinkedIn.",x=>L((x.p.kit||{}).pillars),{opt:1})]],
  ["rumbo","Rumbo y aprendizajes","A dónde va y qué ya corregimos",[
   f("goal","Qué busca en LinkedIn","sel","",x=>T(x.p.goal),{opts:()=>GOALS}),
@@ -107,12 +109,12 @@ function published(c,p){const out=[];
 /* ---------- lo que lee la IA ---------- */
 const bl=(t,a)=>{a=lines(a);return a.length?`\n- ${t}: ${a.join("; ")}`:""};
 window.cbMarca=function(c){try{if(!c)return "";const x={c,B:bruj(c)},b=c.brain||{},to=x.B.tone||{},pe=x.B.personality||{};
- let s=bl("Cómo suena",to.words)+bl("Cómo es",pe.words)+bl("Frases que sí usa (úsalas con naturalidad, no todas a la vez)",L(b.frases).map(t=>`«${t}»`))+bl("Así sí",to.do)+bl("Así no (nunca)",to.dont)+bl("Temas de los que habla",b.temas)+bl("Correcciones que ya pidieron (cúmplelas siempre)",b.aprend)+(T(b.rumbo)?`\n- Qué quiere lograr con su contenido: ${T(b.rumbo)}`:"");
+ let s=bl("Cómo suena",to.words)+bl("Cómo es",pe.words)+bl("Frases que sí usa (úsalas con naturalidad, no todas a la vez)",L(b.frases).map(t=>`«${t}»`))+bl("Así sí",to.do)+bl("Así no (nunca)",to.dont)+bl("Lo que la marca no hace (no lo ofrezcas, no lo prometas ni lo menciones como suyo)",b.noHace)+bl("Temas de los que habla",b.temas)+bl("Correcciones que ya pidieron (cúmplelas siempre)",b.aprend)+(T(b.rumbo)?`\n- Qué quiere lograr con su contenido: ${T(b.rumbo)}`:"");
  let m=T(b.muestras);if(!m&&S.cid===c.id)m=published(c,null).slice(0,2).join("\n\n");
  if(m)s+=`\n- Así escribe la marca (imita el ritmo, el largo de las frases y el vocabulario; no copies el contenido ni sus datos):\n"""${m.slice(0,1800)}"""`;
  return s?`\nCEREBRO DE ${String(c.name).toUpperCase()} (así habla la marca; todo texto en su nombre tiene que sonar así; si choca con el idioma o el trato que pide una red, manda lo de la red):${s}`:""}catch(e){return ""}};
 window.cbPersona=function(p){try{if(!p)return "";
- return bl("Cómo suena",p.palabras)+bl("Frases que sí usa (úsalas con naturalidad, no todas a la vez)",L(p.frases).map(t=>`«${t}»`))+bl("Así sí",p.si)+(p.trato?`\n- Trata a quien lee ${TRATO_T[p.trato]||p.trato}`:"")+(T(p.mensaje)?`\n- La idea que quiere que recuerden: ${T(p.mensaje)}`:"")+(T(p.empresa)?`\n- Cómo menciona a su empresa: ${T(p.empresa)}`:"")+bl("Correcciones que ya pidió (cúmplelas siempre)",p.aprend)}catch(e){return ""}};
+ return bl("Cómo suena",p.palabras)+bl("Frases que sí usa (úsalas con naturalidad, no todas a la vez)",L(p.frases).map(t=>`«${t}»`))+bl("Así sí",p.si)+bl("De lo que no habla (nunca)",p.noHace)+(p.trato?`\n- Trata a quien lee ${TRATO_T[p.trato]||p.trato}`:"")+(T(p.mensaje)?`\n- La idea que quiere que recuerden: ${T(p.mensaje)}`:"")+(T(p.empresa)?`\n- Cómo menciona a su empresa: ${T(p.empresa)}`:"")+bl("Correcciones que ya pidió (cúmplelas siempre)",p.aprend)}catch(e){return ""}};
 /* para «Pregúntale»: si piden un texto a nombre de una persona, que use su voz y no la de la marca */
 window.cbPersonas=function(c){try{if(!c||S.cid!==c.id)return "";const ps=people().slice(0,6);if(!ps.length)return "";
  return `\n\nPERSONAS DE ${String(c.name).toUpperCase()} (si piden un texto a nombre de una de ellas, escribe en primera persona con la voz de esa persona, no con la de la marca):\n`+ps.map(p=>`${p.name}${p.role?", "+p.role:""}. Tono: ${p.tone||"-"}.${cbPersona(p)}${p.samples?`\n- Así escribe: """${String(p.samples).slice(0,500)}"""`:""}`).join("\n\n")}catch(e){return ""}};
@@ -192,6 +194,16 @@ function tryBox(m){const ps=people();const all=[["marca",m.c.name],...ps.map(p=>
   ${t.err?`<p class="cb-err" role="status">${E(t.err)}</p>`:""}
   ${L(t.res).length?`<div class="cb-tr" style="--n:${Math.min(3,t.res.length)}">${t.res.map((r,i)=>`<article><header><b>${E(r.name)}</b><button class="cb-ic" data-act="copyText" data-t="${E(r.text)}" aria-label="Copiar el texto de ${E(r.name)}">${I(COPY,16)}</button></header><p>${E(r.text)}</p></article>`).join("")}</div>`:""}</section>`}
 
+/* ---------- de un vistazo: quién es, cómo habla, qué hace y qué no (el orden del video que mandó Lu el 27 dic) ---------- */
+function vistazo(m){const x=m.x,h=x.H,b=m.c.brain||{},to=x.B.tone||{},pr=L((S.prodstories||{}).products).map(p=>p.name).filter(Boolean);
+ const corta=t=>{t=String(t||"").trim();const o=t.length>80&&/^.{20,130}?[.;](?=\s)/.exec(t);t=(o?o[0]:t).replace(/[.;]$/,"");return t.length>150?t.slice(0,146).replace(/[\s,;:]+\S*$/,"")+"…":t};const junta=(a,n)=>a.slice(0,n).join(", ");
+ const no=m.p?[["contenido",L(m.p.noHace)],["voz",lines(m.p.avoid)]]:[["negocio",L(b.noHace)],["voz",L(to.dont)],["contenido",lines(h.noDecir)]];const nk=no.filter(q=>q[1].length);
+ const hz=junta(pr,3)||T(x.B.mission);
+ const R=m.p?[["Quién es",m.p.role||m.p.about,"quien"],["Cómo habla",junta(L(m.p.palabras),4)||m.p.tone,"voz"],["De qué habla",junta(L(m.p.topics),3),"contenido"]]
+  :[["Quién es",(hz&&m.c.industry)||T(x.B.purpose)||(hz?"":junta(L((x.B.personality||{}).words),4)),hz&&m.c.industry?"negocio":"quien"],["Cómo habla",junta(L(to.words),4)||m.c.voice,"voz"],["Qué hace",hz||m.c.industry,pr.length||!hz?"negocio":"quien"]];
+ const nt=nk.flatMap(q=>q[1]);R.push(["Qué no",nt.length?(corta(nt[0]).length<40&&nt[1]?nt[0]+"; "+nt[1]:nt[0]):"",(nk[0]||no[0])[0]]);
+ return `<div class="cb-vz" role="group" aria-label="${E(m.name)} de un vistazo">${R.map(([t,v,k],i)=>`<button class="${i===3?"no":""}${v?"":" va"}" data-act="${v||!S.canWrite?"cbCard":"cbEdit"}" data-v="${k}"><b>${t}</b><span>${v?E(corta(v)):S.canWrite?"Falta. Toca para completarlo":"Falta completarlo"}</span></button>`).join("")}</div>`}
+
 /* ---------- la pantalla ---------- */
 function view(c){css();const ld=typeof bjLoad==="function"?bjLoad(c):{loaded:true};const who=whoOf();const m=model(c,who);const t=tones(c);
  if(typeof ensureFont==="function"&&c.fonts){try{ensureFont(c.fonts.display)}catch(e){}}
@@ -202,8 +214,8 @@ function view(c){css();const ld=typeof bjLoad==="function"?bjLoad(c):{loaded:tru
  setTimeout(start,0);
  return `<div class="cb" style="--c1:${t.c1};--c2:${t.c2};--con:${t.on};--gl:${t.glow};--df:${DF}">
  <section class="cb-stage" id="cb-stage"><svg class="cb-wires" id="cb-wires" aria-hidden="true"></svg>
-  <header class="cb-top">${window.loopiOpen?`<button class="cb-b sm cb-help" data-act="cbHelp">¿Dudas? Pregúntame</button>`:""}<div><h1>Cerebro de ${E(m.name)}</h1><p>${m.p?`Así habla ${E(first(m.name))}. Lo que se escribe a su nombre sale de aquí, no de la voz de ${E(c.name)}.`:`Así habla ${E(c.name)}. Todo lo que Brandloop escribe para la marca sale de aquí.`}</p></div>
-   <nav class="cb-whos" aria-label="Elige un cerebro">${chip(c,"marca",null)}${people().map(p=>chip(c,p.id,p)).join("")}${S.canWrite&&liRoom(c)?`<button class="cb-who add" data-act="cbNew">${I(PLUS,16)}<span>Agregar persona</span></button>`:""}${S.canWrite&&!liRoom(c)&&!c.liExtra&&V.user&&V.user.role==="admin"?`<button class="cb-who add" data-act="liExtra" title="Solo tú ves este botón">${I(PLUS,16)}<span>Habilitar un tercer perfil</span></button>`:""}</nav></header>
+  <header class="cb-top"><div class="cb-help">${window.loopiOpen?`<button class="cb-b sm" data-act="cbHelp">¿Dudas? Pregúntame</button>`:""}${S.canWrite?`<button class="cb-b sm on" data-act="cbTeach">${I(PLUS,16)} Enséñale algo nuevo</button>`:""}</div><div><h1>Cerebro de ${E(m.name)}</h1><p>${m.p?`Así habla ${E(first(m.name))}. Lo que se escribe a su nombre sale de aquí, no de la voz de ${E(c.name)}.`:`Así habla ${E(c.name)}. Todo lo que Brandloop escribe para la marca sale de aquí.`}</p></div>
+   <nav class="cb-whos" aria-label="Elige un cerebro">${chip(c,"marca",null)}${people().map(p=>chip(c,p.id,p)).join("")}${S.canWrite&&liRoom(c)?`<button class="cb-who add" data-act="cbNew">${I(PLUS,16)}<span>Agregar persona</span></button>`:""}${S.canWrite&&!liRoom(c)&&!c.liExtra&&V.user&&V.user.role==="admin"?`<button class="cb-who add" data-act="liExtra" title="Solo tú ves este botón">${I(PLUS,16)}<span>Habilitar un tercer perfil</span></button>`:""}</nav>${vistazo(m)}</header>
   ${ld.loaded?"":`<p class="cb-note">Cargando lo que ya sabemos…</p>`}
   <div class="cb-grid${!nar&&S.cbEd===sel.id&&S.canWrite?" ed":""}"><div class="cb-brain"><div class="cb-orb" id="cb-orb"><canvas id="cb-cv" data-f="${m.cards.map(k=>k.pc.toFixed(2)).join(",")}" data-on="${m.cards.indexOf(sel)}" data-c1="${t.c1}" data-c2="${t.c2}"></canvas><div class="cb-face">${face(m)}</div></div><b class="cb-nm">${E(m.name)}</b>${m.p?`<span class="cb-ro">${E(m.p.role||c.name)}</span>`:""}<div class="cb-pc"><b>${m.pct}<small>%</small></b><span>completo</span></div></div>
    <div class="cb-cards" id="cb-cards">${cards}</div>
@@ -252,6 +264,8 @@ A.cbCard=b=>{const same=S.cbCard===b.dataset.v;S.cbCard=b.dataset.v;S.cbEd=null;
 A.cbEdit=b=>{clr();S.cbProp=null;S.cbCard=S.cbEd=b.dataset.v;S.cbErr=null;render()};
 /* en esta pantalla la ayuda va dentro del encabezado: el botón flotante taparía las tarjetas */
 A.cbHelp=()=>{if(window.loopiOpen)loopiOpen()};
+/* una corrección rápida: queda como regla en «Lo que ya aprendimos» de la marca o de la persona abierta */
+A.cbTeach=async()=>{const m=model(client(),whoOf());const t=await blPrompt("Enséñale algo nuevo",{text:`Escribe una regla corta que ${m.p?first(m.name):m.name} siempre cumple al escribir.`,placeholder:"Ej.: el acento es dorado, nunca amarillo",ok:"Guardar"});if(t&&String(t).trim())await A.cbRule({dataset:{t:String(t).trim().slice(0,220)}});S.cbCard="rumbo";render()};
 A.cbTema=b=>{S.drafts["cb-topic"]=b.dataset.t;render()};
 A.cbCancel=()=>{clr();S.cbEd=null;S.cbProp=null;render()};
 A.cbMore=()=>{S.cbMore=!S.cbMore;render()};
@@ -272,7 +286,7 @@ async function save(m,k){const g=x=>{const q=k.F.find(z=>z.d.k===x);return q?Str
    if(h("perWords"))put("personality",{words:V0.perWords,desc:V0.perDesc});if(h("diffLine"))put("diff",{line:V0.diffLine,items:V0.diffItems});
    if(h("audT"))put("audience",{t:V0.audT,items:V0.audItems});if(h("tagline"))put("promise",{tagline:V0.tagline,t:V0.promise});if(h("words"))put("tone",{words:V0.words,do:V0.si,dont:V0.no});
    B.updatedAt=Date.now();B.updatedBy=(S.me&&S.me.name)||"";await ref.set(B);const o=S._bj&&S._bj[cid];if(o){o.data=B;o.loaded=true}}
-  const cp={};if("voice" in V0)cp.voice=V0.voice;if("industry" in V0)cp.industry=V0.industry;const bk=["frases","muestras","temas","rumbo","aprend"].filter(x=>x in V0);
+  const cp={};if("voice" in V0)cp.voice=V0.voice;if("industry" in V0)cp.industry=V0.industry;const bk=["frases","muestras","temas","rumbo","aprend","noHace"].filter(x=>x in V0);
   if(bk.length){cp.brain={...(m.c.brain||{})};bk.forEach(x=>cp.brain[x]=x==="muestras"?V0[x].slice(0,4000):V0[x]);cp.brain.at=Date.now()}
   if(Object.keys(cp).length)await S.db.doc("clients/"+cid).update({...cp,updatedAt:Date.now()});
   const hw=["noDecir","fmtYes","fmtNo"].filter(x=>x in V0);if(hw.length){const ref=S.db.doc(`clients/${cid}/docs/howwork`);const s=await ref.get();const n={...(s.exists?s.data():{}),updatedAt:Date.now(),by:(V.user&&V.user.uname)||""};hw.forEach(x=>n[x]=V0[x]);await ref.set(n);if(S.cid===cid)S.howwork=n}
@@ -380,7 +394,12 @@ function css(){if(document.getElementById("cb-css"))return;const s=document.crea
 .cb-tr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px}.cb-tr article{border-radius:20px;padding:18px 20px 20px;border:1px solid rgba(255,255,255,.17);background:rgba(18,18,23,.9);animation:cbIn .3s cubic-bezier(.23,1,.32,1) both}.cb-tr article+article{animation-delay:60ms}.cb-tr header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.cb-tr b{font:600 17px/1.3 var(--display);color:color-mix(in srgb,var(--c1) 78%,#fff)}.cb-tr p{margin:0;font-size:16px;line-height:1.6;white-space:pre-line;color:#f1efeb;overflow-wrap:anywhere}
 .cb-ic{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.08)}
 .cb-id b{display:block;font:600 15px/1.35 var(--display);color:rgba(244,242,238,.78);margin-bottom:10px}.cb-id>div{display:flex;flex-wrap:wrap;gap:10px}.cb-id .cb-b{height:auto;padding:9px 15px;text-align:left;line-height:1.3}
-.cb-help{align-self:flex-end;order:-1}@media (min-width:761px){.cb-help{position:absolute;right:0;top:0}.cb-top h1{padding-right:210px}}@media (max-width:760px){.cb-help{align-self:flex-start;order:3}}
+.cb-help{display:flex;flex-wrap:wrap;gap:10px;order:-1}@media (min-width:1180px){.cb-help{position:absolute;right:0;top:0}.cb-top h1{padding-right:420px}}@media (max-width:1179px){.cb-help{order:4}}
+.cb-vz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid rgba(255,255,255,.14);border-radius:20px;background:rgba(18,18,23,.6);overflow:hidden}
+.cb-vz button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;padding:15px 18px 16px;transition:background-color .18s ease}.cb-vz button+button{border-left:1px solid rgba(255,255,255,.1)}
+.cb-vz b{display:block;font:600 14.5px/1.3 var(--display);color:color-mix(in srgb,var(--c1) 78%,#fff)}.cb-vz .no b{color:#ff9a8f}.cb-vz span{display:block;margin-top:5px;font-size:15px;line-height:1.42;color:#f1efeb;overflow-wrap:anywhere}.cb-vz .va span{color:rgba(244,242,238,.6)}
+.cb-vz button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:18px}@media (hover:hover) and (pointer:fine){.cb-vz button:hover{background:rgba(255,255,255,.05)}}
+@media (max-width:1179px){.cb-vz{grid-template-columns:repeat(2,minmax(0,1fr))}.cb-vz button:nth-child(3){border-left:0}.cb-vz button:nth-child(n+3){border-top:1px solid rgba(255,255,255,.1)}}@media (max-width:480px){.cb-vz button{padding:13px 14px 14px}}
 body:has(.cb-stage) #loopi:not(.is-open) :is(.lp-fab,.lp-say2,.lp-hello,.lp-menu){display:none!important}
 .cb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .li-ex{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;margin:0 0 16px;border:1px solid var(--line);border-radius:18px;background:var(--card,var(--surface))}.li-ex span{min-width:0}.li-ex b{display:block;font:600 16px/1.3 var(--display)}.li-ex small{display:block;margin-top:3px;font-size:14.5px;line-height:1.45;color:var(--muted)}.li-ex button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:54px;height:32px;border-radius:999px;background:rgba(128,132,140,.42);position:relative;transition:background-color .18s ease}.li-ex button i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.23,1,.32,1)}.li-ex button[aria-checked=true]{background:#1f9d61}.li-ex button[aria-checked=true] i{transform:translateX(22px)}.li-ex button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
