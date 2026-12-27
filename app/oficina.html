@@ -660,7 +660,7 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
 .enc .bt{display:flex;gap:8px}.enc button{min-height:42px;border-radius:12px;padding:0 16px;font-weight:700;font-size:14px;border:0}
 .enc .si{background:var(--a1);color:var(--a1on)}.enc .no{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .enc .ok{display:flex;align-items:center;gap:8px;color:var(--work);font-weight:700}
-.paso{align-self:flex-start;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px}.paso .av{width:24px;height:24px;border-radius:50%}
+.paso{align-self:flex-start;font-size:14px;line-height:1.45;color:var(--muted);display:flex;align-items:flex-start;gap:10px}.paso p{margin:2px 0 0}.paso b{color:var(--ink)}#fTope{min-height:44px;min-width:160px;border:1px solid var(--gline);border-radius:12px;padding:0 12px;background:var(--rowh);font-weight:600}.paso .av{width:24px;height:24px;border-radius:50%}
 .ini{margin:auto 0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .ini>p{font-size:20px;font-weight:700;line-height:1.3;margin-bottom:4px;text-wrap:balance}
 .ini button{min-height:44px;text-align:left;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);background:none;border-radius:14px;padding:10px 14px;font-size:14.5px;font-weight:600;line-height:1.35}
@@ -1468,6 +1468,9 @@ function renderModal(){ keepFocus(function(){
   if(S.brandForm){ m.hidden = false; m.innerHTML = brandFormHTML(); return; }
   m.hidden = true; m.innerHTML = '';
 }); renderShow(); }
+/* lo más que se gasta al mes platicando con los agentes de una marca, en dólares */
+var TOPES = [0.5, 1, 2, 3, 5];
+function topeDe(v){ v = Number(v); return TOPES.indexOf(v) < 0 ? 1 : v; }
 function brandFormHTML(){
   var f = S.brandForm, isNew = !f.id;
   return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Marca"><button class="x" data-act="closeModal" aria-label="Cerrar">×</button>' +
@@ -1478,6 +1481,7 @@ function brandFormHTML(){
         '<div><label class="lbl" for="fC2">Color secundario (HEX)</label><div class="hexrow"><input type="color" id="fC2p" value="' + esc(f.c2) + '" aria-label="Elegir color secundario"><input type="text" id="fC2" maxlength="7" value="' + esc(f.c2) + '"></div></div></div>' +
       '<div><span class="lbl">Logo</span><div class="acts">' + (f.logo ? '<img class="logoprev" src="' + esc(blobUrl(f.logo)) + '" alt="Logo cargado">' : '') + '<button class="btn sm" data-act="pickLogo"' + (S.assets ? '' : ' disabled') + '>' + (f.logo ? 'Cambiar logo' : 'Subir logo') + '</button>' + (f.logo ? '<button class="btn txt sm" data-act="rmLogo">Quitar</button>' : '') + (S.assets ? '' : '<span class="note">Subir logos no está disponible en esta vista.</span>') + '</div></div>') +
       (S.ro ? '' : '<div><span class="lbl">Agentes de esta marca</span><div class="checks">' + AG.map(function(a){ return '<label><input type="checkbox" data-on="' + a.id + '"' + (f.off.indexOf(a.id) < 0 ? ' checked' : '') + (a.id === 'loop' ? ' disabled' : '') + '>' + esc(nm(a)) + ' · ' + esc(rl(a)) + '</label>'; }).join('') + '</div></div>') +
+      (S.ro || !HOST || !HOST.chat ? '' : '<div><label class="lbl" for="fTope">Tope de plática al mes</label><select id="fTope">' + TOPES.map(function(v){ return '<option value="' + v + '"' + (topeDe(f.tope) === v ? ' selected' : '') + '>' + (v < 1 ? '50 centavos' : '$' + v) + '</option>'; }).join('') + '</select><p class="note">Es lo más que se gasta platicando con los agentes de esta marca. Al llegar, la plática descansa hasta el otro mes y los encargos siguen.</p></div>') +
       '<div><span class="lbl">Biblioteca de la marca: precios, catálogo, manual</span>' + (isNew ? '<p class="note">Crea la marca y después sube aquí su lista de precios y su catálogo.</p>' :
         (S.kb.length ? '<ul class="kb">' + S.kb.map(function(k){ return '<li><b>' + esc(k.n) + '</b><select data-kbcat="' + esc(k.id) + '" aria-label="Tipo de archivo">' + Object.keys(KCAT).map(function(c){ return '<option value="' + c + '"' + (k.cat === c ? ' selected' : '') + '>' + KCAT[c] + '</option>'; }).join('') + '</select><button data-act="rmKb" data-id="' + esc(k.id) + '" aria-label="Quitar ' + esc(k.n) + '">×</button></li>'; }).join('') + '</ul>' : '') +
         '<div class="acts"><button class="btn sm" data-act="pickKb">Subir archivos</button><span class="note">Excel, Word, PowerPoint o texto. Los agentes los leen antes de cada trabajo y solo usan precios que estén aquí.</span></div>') + '</div>' +
@@ -1501,6 +1505,7 @@ function readForm(){
   var g = function(i){ var el = document.getElementById(i); return el ? el.value : ''; };
   if(document.getElementById('fName')) f.name = g('fName').trim().slice(0, 40); if(document.getElementById('fAbout')) f.about = g('fAbout').trim().slice(0, 3000);
   f.c1 = hexOk(g('fC1')) || hexOk(g('fC1p')) || f.c1; f.c2 = hexOk(g('fC2')) || hexOk(g('fC2p')) || f.c2;
+  if(document.getElementById('fTope')) f.tope = topeDe(g('fTope'));
   if(document.querySelector('[data-on]')) f.off = AG.filter(function(a){ var el = document.querySelector('[data-on="' + a.id + '"]'); return el && !el.checked; }).map(function(a){ return a.id; });
 }
 function closeModal(){ S.open = null; S.brandForm = null; S.fbFor = null; S.delAsk = null; renderModal(); renderQueue(); }
@@ -1516,7 +1521,7 @@ var EMPIEZA = {
   tomas:['¿Hay comentarios delicados?', 'Ayúdame a responder esto: '], renata:['Necesito una propuesta para: ', '¿Qué le falta a la última propuesta?'], victoria:['¿Cómo vamos contra la meta?', '¿Qué número me debería preocupar?'],
   mateo:['¿Qué eventos nos convienen?', '¿Hay un viaje que valga la pena?'], sofia:['¿Qué están diciendo de la marca?', '¿Hay algo urgente?'], iris:['¿La IA nos recomienda?', '¿Qué nos falta para aparecer más?'], rita:['¿Qué hace mejor la competencia?', '¿Dónde hay un hueco para nosotros?']};
 function chat(aid){ var k = S.bid + '/' + aid, c = chats[k]; if(!c){ c = chats[k] = {m:[], load:false, busy:false, err:''}; if(HOST && HOST.chat){ c.load = true; c.un = HOST.chat.on(aid, function(m){ c.m = m || []; c.load = false; if(S.sel === aid) renderPlat(true); }, function(){ c.load = false; if(S.sel === aid) renderPlat(); }); } } return c; }
-var ERRC = {chat_dia:'Hoy ya platicamos mucho con esta marca. Mañana seguimos; mientras, puedes dejarme un encargo.', chat_mes:'Llegamos al límite de plática de este mes para esta marca. Los encargos siguen funcionando.', chat_largo:'Ese archivo es muy largo para leerlo completo. Mándame solo la parte que te interesa.', paused:'Esta marca está en pausa. Reactívala para seguir platicando.', unauthorized:'Tu sesión se cerró. Vuelve a entrar a Brandloop.', forbidden:'Solo la dirección puede platicar con el equipo.'};
+var ERRC = {chat_dia:'Hoy ya platicamos mucho con esta marca. Mañana seguimos; mientras, puedes dejarme un encargo.', chat_mes:'Esta marca ya llegó a su tope de plática del mes. Lo puedes subir arriba, en los tres puntos. Los encargos siguen funcionando.', chat_largo:'Ese archivo es muy largo para leerlo completo. Mándame solo la parte que te interesa.', paused:'Esta marca está en pausa. Reactívala para seguir platicando.', unauthorized:'Tu sesión se cerró. Vuelve a entrar a Brandloop.', forbidden:'Solo la dirección puede platicar con el equipo.'};
 function b64(blob){ return new Promise(function(ok, no){ var f = new FileReader(); f.onload = function(){ ok(String(f.result).split(',')[1] || ''); }; f.onerror = no; f.readAsDataURL(blob); }); }
 /* las fotos viajan livianas: máximo 1,400 px */
 function foto(f){ return new Promise(function(ok, no){ var u = URL.createObjectURL(f.blob), im = new Image(); im.onload = function(){ var k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({k:'img', n:f.n, m:'image/jpeg', d:c.toDataURL('image/jpeg', .85).split(',')[1]}); }; im.onerror = no; im.src = u; }); }
@@ -1533,7 +1538,7 @@ function encKey(aid, m){ return S.bid + '/' + aid + '/' + m.at; }
 function encHTML(aid, m){ var e = m.enc, z = byId[e.agent]; if(!z) return ''; var k = encKey(aid, m), t = S.tasks.filter(function(q){ return q.agent === e.agent && q.brief === e.brief; })[0], no = (S.encNo || {})[k];
   if(no && !t) return '';
   return '<div class="enc"><div class="q">' + avatar(z) + 'Encargo para ' + esc(nm(z)) + '</div><p>' + esc(e.brief) + '</p>' + (t ? '<div class="ok">' + svg(IC.check, 2.4) + (t.st === 'revisar' ? 'Ya te lo dejó para revisar' : t.st === 'aprobado' ? 'Hecho y aprobado' : 'Ya está en eso') + '</div>' : '<div class="bt"><button class="si" data-act="encSi" data-id="' + m.at + '">Encargar</button><button class="no" data-act="encNo" data-id="' + m.at + '">Ahora no</button></div>') + '</div>'; }
-function msgHTML(aid, m){ return '<div class="m ' + (m.r === 'u' ? 'u' : 'a') + '">' + (m.r === 'u' ? '<p>' + esc(m.t).replace(/\n/g, '<br>') + '</p>' : md(m.t)) + ((m.f || []).length ? '<span class="arch">' + esc(m.f.join(', ')) + '</span>' : '') + '</div>' + (m.enc ? encHTML(aid, m) : '') + (m.nota && byId[m.nota.para] ? '<div class="paso">' + avatar(byId[m.nota.para]) + 'Se lo pasó a ' + esc(nm(byId[m.nota.para])) + '</div>' : ''); }
+function msgHTML(aid, m){ return '<div class="m ' + (m.r === 'u' ? 'u' : 'a') + '">' + (m.r === 'u' ? '<p>' + esc(m.t).replace(/\n/g, '<br>') + '</p>' : md(m.t)) + ((m.f || []).length ? '<span class="arch">' + esc(m.f.join(', ')) + '</span>' : '') + '</div>' + (m.enc ? encHTML(aid, m) : '') + (m.nota && byId[m.nota.para] && !(m.enc && m.enc.agent === m.nota.para) ? '<div class="paso">' + avatar(byId[m.nota.para]) + '<p>' + (m.enc ? 'Aparte, le avisó a ' : 'Le avisó a ') + '<b>' + esc(nm(byId[m.nota.para])) + '</b>' + (m.nota.t ? ': ' + esc(m.nota.t) : '') + '</p></div>' : ''); }
 function trabajoHTML(a){ var st = statusOf(a.id), list = tasksOf(a.id);
   return chip(st) + (list.length ? '<ul class="vault">' + list.slice(0, 10).map(function(t){ var busy = !!runners[t.id]; return '<li><button class="vrow" data-task="' + t.id + '" style="--k:' + ST[t.st].k + '"><span class="vi">' + svg(IC[t.out ? 'doc' : STIC[t.st]]) + '</span><span class="vt"><b>' + esc(short(t.brief, 60)) + '</b><span>' + ST[t.st].t + (busy ? ' · escribiendo' : t.err ? ' · se interrumpió' : '') + ' · ' + ago(t.ua) + '</span></span><span class="chev">' + svg(IC.chev) + '</span></button></li>'; }).join('') + '</ul>' : '<p class="none">Todavía no tiene entregas.</p>') +
     '<details class="sec"><summary>Qué hace</summary><p>' + esc(a.does) + '</p></details><details class="sec"><summary>Qué entrega</summary><p>' + esc(a.gives) + '</p></details><details class="sec"><summary>Cuándo trabaja</summary><p>' + esc(a.sched) + '</p></details><details class="sec stop"><summary>Lo que no hace</summary><ul>' + a.no.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' +
@@ -1660,14 +1665,14 @@ $('#kbPick').addEventListener('change', function(e){
 });
 document.addEventListener('change', function(e){ var t = e.target; if(t.dataset && t.dataset.kbcat && KCAT[t.value]){ var id = t.dataset.kbcat; write('kb/' + id, function(){ return S.db.collection('kb').doc(id).update({cat:t.value}); }); } });
 $('#bSel').addEventListener('change', function(e){ setBrand(e.target.value); });
-$('#bEdit').addEventListener('click', function(){ var b = brand(); if(!b) return; S.brandForm = {id:b.id, name:b.name || '', about:b.about || '', c1:hexOk(b.c1) || '#F2620A', c2:hexOk(b.c2) || '#FFB057', logo:b.logo || null, off:(b.off || []).slice(), order:b.order || 0, pal:(b.pal || []).slice()}; renderModal(); });
+$('#bEdit').addEventListener('click', function(){ var b = brand(); if(!b) return; S.brandForm = {id:b.id, tope:topeDe(b.tope), name:b.name || '', about:b.about || '', c1:hexOk(b.c1) || '#F2620A', c2:hexOk(b.c2) || '#FFB057', logo:b.logo || null, off:(b.off || []).slice(), order:b.order || 0, pal:(b.pal || []).slice()}; renderModal(); });
 $('#bNew').addEventListener('click', function(){ if(EMBED){ if(HOST && HOST.close) HOST.close(); return; } S.brandForm = {id:null, name:'', about:'', c1:'#1466C2', c2:'#39B6C8', logo:null, off:[], order:S.brands.length + 1, pal:[]}; renderModal(); var x = document.getElementById('fName'); if(x) x.focus(); });
 function saveBrand(){
   readForm(); var f = S.brandForm;
   if(!f.name){ f.msg = 'Escribe el nombre de la marca.'; renderModal(); return; }
   var id = f.id || (f.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'marca') + '-' + rid().slice(0, 4);
   var pal = [f.c1, f.c2].concat((f.pal || []).filter(function(h){ return hexOk(h) && hexOk(h) !== f.c1 && hexOk(h) !== f.c2; })).slice(0, 5);
-  var doc = {name:f.name, about:f.about, c1:f.c1, c2:f.c2, pal:pal, logo:f.logo || null, off:f.off, order:f.order, ua:Date.now()};
+  var doc = {name:f.name, about:f.about, c1:f.c1, c2:f.c2, pal:pal, logo:f.logo || null, off:f.off, tope:topeDe(f.tope), order:f.order, ua:Date.now()};
   f.msg = 'Guardando…'; renderModal();
   write('brands/' + id, function(){ return S.db.collection('brands').doc(id).set(doc); }).then(function(){ S.brandForm = null; if(!f.id) setBrand(id); else { applyTheme(); renderAll(); } }, function(){ if(S.brandForm){ S.brandForm.msg = 'No se pudo guardar. Revisa tu conexión.'; renderModal(); } });
 }

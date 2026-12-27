@@ -376,11 +376,13 @@ async function work(cid, path, t, a, team, tasks) {
 }
 
 // ---- la plática con cada agente (mode "chat"): solo la directora. Se guarda en office/<marca>/chat/<agente> ----
-const TOPE_DIA = Number(Deno.env.get("BL_CHAT_DIA") || 40), TOPE_MES = Number(Deno.env.get("BL_CHAT_MES_USD") || 3);
+const TOPE_DIA = Number(Deno.env.get("BL_CHAT_DIA") || 40), TOPE_MES = Number(Deno.env.get("BL_CHAT_MES_USD") || 1);
 const falla = (code, message) => { const e: any = new Error(message); e.code = code; return e; };
-async function gastoChat(cid, usd) {
+// el tope del mes se cambia por marca (cfg/main.tope, en dólares); nunca pasa de 5
+const topeMes = (cfg) => { const v = Number(cfg?.tope); return v > 0 ? Math.min(v, 5) : TOPE_MES; };
+async function gastoChat(cid, usd, cfg = null) {
   const p = `agent/chat_usage/${dayKey().slice(0, 7)}/${cid}`, u = (await getDoc(p)) || { usd: 0, n: 0, d: {} }, day = dayKey();
-  if (usd == null) { if ((u.d?.[day] || 0) >= TOPE_DIA) throw falla("chat_dia", "tope de mensajes de hoy"); if ((u.usd || 0) >= TOPE_MES) throw falla("chat_mes", "tope del mes"); return u; }
+  if (usd == null) { if ((u.d?.[day] || 0) >= TOPE_DIA) throw falla("chat_dia", "tope de mensajes de hoy"); if ((u.usd || 0) >= topeMes(cfg)) throw falla("chat_mes", "tope del mes"); return u; }
   await put(p, { usd: Math.round(((u.usd || 0) + usd) * 1e5) / 1e5, n: (u.n || 0) + 1, d: { ...(u.d || {}), [day]: (u.d?.[day] || 0) + 1 } });
 }
 async function anthropic(path, body, ms) {
@@ -392,7 +394,7 @@ async function platica(cid, body) {
   if (!a || !EQUIPO[id]) throw new Error("no existe ese agente");
   const texto = String(body.text || "").trim().slice(0, 4000), files = (Array.isArray(body.files) ? body.files : []).slice(0, 4);
   if (!texto && !files.length) throw new Error("mensaje vacío");
-  await gastoChat(cid, null);
+  await gastoChat(cid, null, await getDoc(`office/${cid}/cfg/main`));
   const cp = `office/${cid}/chat/${id}`, ch = (await getDoc(cp)) || { m: [] }, tasks = await listCol(`office/${cid}/tasks`), X = await brandCtx(cid);
   // lo estable va primero y se guarda en la memoria de lectura: los mensajes seguidos cuestan una fracción
   const kb = X.kb.map((k) => `--- ${KCAT[k.cat] || "Otro"} · ${k.n} ---\n${k.t}`).join("\n\n").slice(0, 14000);
