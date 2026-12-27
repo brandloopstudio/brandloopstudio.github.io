@@ -4038,7 +4038,7 @@ ${figs("a",A,B?"Diseño original":"Así la mira la gente")}${B?figs("b",B,"Versi
 <h2>Cómo se reparten 100 miradas</h2><table><tr><th>Qué</th><th>${B?"Antes":"Miradas"}</th>${B?"<th>Después</th>":""}</tr>${(L.reparto||[]).map(f=>`<tr><td>${esc(f.nombre)}</td><td>${f.antes}</td>${B?`<td>${f.despues!=null?f.despues:""}</td>`:""}</tr>`).join("")}</table>
 ${B?`<h2>Lo que cambió Brandloop</h2><ul>${li(L.cambios)}</ul><ul>${li(L.resultado)}</ul>${(L.falta||[]).length?`<p><b>Todavía falta:</b> ${L.falta.map(esc).join(" ")}</p>`:""}`:L.nota_cambios?`<p class="s">${esc(L.nota_cambios)}</p>`:""}
 ${(L.problemas||[]).length?`<h2>Lo que encontramos</h2><ul>${li(L.problemas)}</ul>`:""}${(L.consejos||[]).length?`<h2>Qué se puede hacer a mano</h2><ul>${li(L.consejos)}</ul>`:""}
-<p class="av">${esc(L.aviso||"")}</p><script src="t/h.js"></script></body></html>`;
+<p class="av">${esc(L.aviso||"")}</p></body></html>`;
   const u=URL.createObjectURL(new Blob([html],{type:"text/html"}));const w=window.open(u,"_blank");if(!w)toast("Permite ventanas emergentes para abrir el reporte.");setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function miradaRestaurar(hb,c,D){
   const doc=new DOMParser().parseFromString(`<div id="__r">${hb}</div>`,"text/html");const r=doc.getElementById("__r");const o=String(D.slides[0]||"");
