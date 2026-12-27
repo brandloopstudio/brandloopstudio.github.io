@@ -21,5 +21,5 @@ root.BLSonido = {on:on, pon:pon, calla:calla, cambia:function(f){ oyen.push(f); 
   /* una frase grabada; nunca dos a la vez */
   voz:function(clave){ calla(); return suena('voces/' + clave, .9).then(function(r){ if(!r) return null; voz = r; r.s.onended = function(){ if(voz === r) voz = null; }; var L = onda(r.b); return {dur:r.b.duration, boca:function(t){ return L[Math.max(0, Math.floor(t * 30))] || 0; }}; }); },
   /* aviso: el toque corto de quien entra · cafe: bajito, mientras alguien se sirve, y nunca encima de una voz */
-  aviso:function(){ return suena('sonidos/marimba', .55); }, cafe:function(){ return voz ? Promise.resolve(null) : suena('sonidos/cafe', .35); }};
+  aviso:function(){ return suena('sonidos/marimba', .8); }, cafe:function(){ return voz ? Promise.resolve(null) : suena('sonidos/cafe', .8); }};
 })(window);
