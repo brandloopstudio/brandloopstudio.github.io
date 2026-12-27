@@ -176,6 +176,7 @@ Deno.serve(async (req: Request) => {
   }
   const lista = await trabajos(cid), aj = await ajustes(), cu = cupo(lista, aj, Date.now());
   if (b.mode === "subir") {
+    if (!(await editor())) return err("sin_editor", "El editor todavía no está conectado");
     if (cu.quedan <= 0) return err("sin_cupo", aj.periodo === "mes" ? "Ya usaste los videos de este mes" : "Ya usaste los videos de tu cuenta");
     const size = +b.size || 0; if (size > MAX) return err("muy_grande", "El video pesa más de 1 GB");
     const ext = (clean(b.name, 200).toLowerCase().match(/\.(mp4|mov|m4v|webm)$/) || [, "mp4"])[1];
@@ -191,7 +192,8 @@ Deno.serve(async (req: Request) => {
   if (b.mode === "estado") {
     const list = lista.filter((j: any) => j.status !== "importado" && j.status !== "subiendo").slice(0, 24).map((j: any) => ({ id: j.id, name: j.guion?.titulo || j.name, status: j.status, estilo: j.estilo || "collage", paso: j.avance?.paso || "", pct: j.avance?.pct || 0, createdAt: j.createdAt, doneAt: j.doneAt || 0, poster: j.poster || "", final: j.final || "", postId: j.postId || "",
       cambios: Math.max(0, aj.cambios - (j.cambiosUsados || 0)), post: j.status === "listo_app" ? j.post : undefined, error: j.status === "error" ? "No se pudo editar este video." : "" }));
-    return json({ list, cupo: cu, estilo: aj.estilo, ...(admin ? { ajustes: aj, editor: !!(await editor()) } : {}) });
+    const abierto = !!(await editor()); // sin máquina conectada las marcas no ven la sección
+    return json({ list, cupo: cu, estilo: aj.estilo, abierto, ...(admin ? { ajustes: aj, editor: abierto } : {}) });
   }
   if (!job) return err("no_existe", "No existe el video");
   if (b.mode === "detalle") { // todo lo que la pantalla enseña de un video; los enlaces vencen

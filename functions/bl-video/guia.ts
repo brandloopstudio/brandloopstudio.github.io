@@ -12,11 +12,13 @@ Quien ve el video sin sonido entiende la idea solo con las palabras gigantes. L�
 - De 1 a 3 palabras seguidas y 17 letras o menos: «60 %», «sin cita», «tres años».
 - Una cada 1.5 a 3 segundos de video. Más cansa y menos aburre.
 - Una cifra dicha casi siempre es gigante, con su unidad si va pegada.
-- Dos gigantes en la misma escena van separadas al menos 0.7 s. Si caen más juntas, escoge la fuerte, salvo en primer_plano, donde se apilan.
+- Dos gigantes en la misma escena van separadas al menos 0.5 s. Si caen más juntas, escoge la fuerte, salvo en primer_plano, donde se apilan.
+- Una palabra sola se ve al doble de tamaño que una frase: si puedes, parte la frase en dos gigantes seguidas. Deja juntos los nombres propios y las cifras con su unidad.
 - "acento": posiciones, dentro de "gigantes", de las que van en el color de la marca. Una de cada tres o cuatro: el dato, el beneficio o el nombre propio. En la primera escena, la que remata el gancho.
 
 # Letra chica ("chicas")
 - Rangos [desde, hasta] de palabras que sí se leen en chico: las 2 a 5 que preparan a la gigante («by transcribing your» → AUDIO).
+- Van siempre antes de su gigante; lo que se dice después de la última gigante de la escena no se escribe. En primer_plano solo se muestran las que van antes de la primera.
 - No es un subtítulo de todo. Deja sin mostrar cerca de la mitad de lo que se dice: relleno, repeticiones y frases que se entienden con la voz.
 - Nunca más de 6 palabras chicas antes de una gigante, ni una gigante dentro de "chicas".
 
