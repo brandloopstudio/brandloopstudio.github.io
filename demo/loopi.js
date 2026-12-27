@@ -51,6 +51,7 @@ const T=[
  {id:"mirAB",v:"mirAB",t:"Pruebas A/B",k:"prueba ab a/b comparar versiones version ajustada mejora",a:"Cuando Brandloop encuentra un ajuste que mejora una pieza, guarda la versión ajustada y aquí se comparan las dos. Arrastra la línea para ver la diferencia."},
  {id:"mirHist",v:"mirHist",t:"Historial de mediciones",k:"historial mediciones evolucion puntaje promedio",a:"Cada medición queda guardada, así ves cómo sube el puntaje promedio con el tiempo. Toca una columna para ordenar."},
  {id:"mirRec",v:"mirRec",t:"Recomendaciones de diseño",k:"recomendaciones consejos diseño que se repite mejorar piezas",a:"Lo que más se repite en tus piezas y qué cambiar para que el mensaje se vea primero."},
+ {id:"cerebro",v:"cerebro",t:"Cerebro",k:"cerebro como habla hablar voz tono frases estilo escribir igual que yo aprender voz persona",a:"Cómo habla la marca y cómo habla cada persona que publica en su LinkedIn: su voz, sus frases, sus temas y lo que nunca se dice. Se edita ahí mismo y lo usa todo lo que escribe Brandloop."},
  {id:"brand",v:"brand",t:"Perfil de marca",k:"perfil marca voz tono tagline datos de la marca informacion",a:"La información que usan Loop y los agentes para escribir: a qué se dedica la marca, su voz, su tono y sus datos fijos. Mientras más precisa, mejores resultados."},
  {id:"identity",v:"identity",t:"Identidad visual",k:"identidad visual logo colores tipografia fuentes paleta firma de correo brandbook",a:"El sistema visual de la marca en una vista: logo, colores y tipografía. Desde aquí descargas el logo y la firma de correo, y todas las piezas lo usan."},
  {id:"mockups",v:"mockups",t:"Aplicaciones de marca",k:"aplicaciones mockups papeleria roll up gafete tarjetas",a:"Cómo se aplica la marca en papelería, roll-up, gafete y redes, según su brandbook."},
@@ -93,6 +94,7 @@ const T=[
  {id:"novedades",v:null,t:"¿Qué hay de nuevo?",k:"novedades nuevo cambios ultimas actualizaciones que cambio que hay de nuevo",news:1,a:"Esto es lo más reciente que se publicó en Brandloop:"}
 ];
 const NEWS=[
+ ["27 dic 2026","Cerebro: cómo habla la marca y cómo habla cada persona, en Marca → Cerebro."],
  ["14 dic 2026","Llegué yo, Loopi: el botón de ayuda que está en todas las pantallas."],
  ["14 dic 2026","El diseñador aprendió de tus posts favoritos: huecos vacíos de máximo 18 % de la pieza, la imagen principal puede salirse por un borde y los carruseles van sin numeración."],
  ["14 dic 2026","Reglas de diseño para los posts: márgenes de 60 a 100 px, titulares, rostros y logo dentro del cuadro central, y nada de texto encima de la imagen."],
@@ -165,6 +167,7 @@ const CSS=`
 :root[data-theme="dark"] #loopi{--lp-cream:linear-gradient(160deg,#2B1B13 0%,#3B2215 55%,#5B2D10 100%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #loopi{--lp-cream:linear-gradient(160deg,#2B1B13 0%,#3B2215 55%,#5B2D10 100%)}}
 #loopi[hidden]{display:none}
+#loopi .lp-peek{transition:opacity .3s ease,transform .35s cubic-bezier(.22,1,.36,1)}#loopi.lp-tuck:not(.is-open) .lp-peek{opacity:0;transform:translateY(24px);pointer-events:none}
 body:has(#apbar) #loopi{right:330px}
 #loopi .lp-fab{position:relative;width:84px;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
 #loopi .lp-fab:focus-visible{outline:2px solid var(--lp-o);outline-offset:4px;border-radius:20px}
@@ -554,6 +557,9 @@ const POS_KEY="bl-loopi-pos";
 function place(r,pos){if(!pos)return;const W=innerWidth,H=innerHeight,fw=196,fh=150;const x=Math.max(8,Math.min(W-fw-8,pos.x)),y=Math.max(8,Math.min(H-fh-8,pos.y));
   r.style.right=x+"px";r.style.bottom=y+"px";r.classList.toggle("lp-left",W-x-fw/2<W/2);r.classList.toggle("lp-down",H-y-fh<360)}
 function interact(r){
+  /* Lu, 23 dic: Loopi no puede tapar el contenido. Mientras la página se mueve, y al llegar al final, el robot se esconde y queda solo la pastilla */
+  const tuck=()=>{const end=innerHeight+scrollY>=document.documentElement.scrollHeight-160;r.classList.add("lp-tuck");clearTimeout(L.tkT);if(!end)L.tkT=setTimeout(()=>r.classList.remove("lp-tuck"),1400)};
+  addEventListener("scroll",()=>{if(!L.open)tuck()},{passive:true});
   let sy=scrollY;addEventListener("scroll",()=>{const fr=r.querySelector(".lp-fab .lp-rig");if(!fr||L.open||calm())return;const d=scrollY-sy;sy=scrollY;if(Math.abs(d)<4)return;fr.style.setProperty("--ey",(d>0?3.5:-3.5)+"px");clearTimeout(L.scT);L.scT=setTimeout(()=>fr.style.setProperty("--ey","0px"),500)},{passive:true});
   const fab=r.querySelector(".lp-fab"),look=r.querySelector(".lp-look");
   try{const p=JSON.parse(lg(POS_KEY)||"null");if(p&&innerWidth>720)place(r,p)}catch(e){}

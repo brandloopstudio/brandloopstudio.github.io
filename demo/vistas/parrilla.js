@@ -44,7 +44,7 @@ function realGroups(month,net){const R=window.BL_REAL;const c=typeof client==="f
 const realDays=()=>{const R=window.BL_REAL;const c=typeof client==="function"?client():null;return new Set(R&&c?R.posts(c).map(p=>p.date):[])};
 /* una pieza de Brandloop ya publicada el mismo día que una publicación real es la misma: queda la real, con su portada */
 const notDupe=(p,rd)=>!(p.status==="published"&&rd.has(p.date));
-const fakeOrg=x=>/not your real|real numbers/i.test(String(x.id||"")+" "+String(x.text||""));
+const fakeOrg=x=>/not ?your ?real|real ?numbers|uh-?oh/i.test(String(x.id||"")+" "+String(x.text||""));
 function orgGroups(month,net){const NKl={Instagram:"ig",Facebook:"fb",LinkedIn:"li"};
   const ps=(S.posts||[]).filter(p=>p.date&&p.date.startsWith(month));
   const og={};(S.organic||[]).filter(x=>x.kind==="post"&&!fakeOrg(x)&&String(x.date||"").startsWith(month)&&KN[x.net]&&(net==="all"||NKl[net]===x.net)).forEach(x=>{const d=String(x.date).slice(0,10);const key=d+"|"+String(x.text||"").slice(0,60).toLowerCase().replace(/\s+/g," ");
