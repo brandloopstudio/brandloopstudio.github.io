@@ -302,7 +302,7 @@ function heatData(it,lado){const R=(it.a&&it.a[lado])||(it.a&&it.a.a)||{};const 
   return {w:R.w||1080,h:R.h||1350,fx:R.fx||[],box,sh,ord:(L.orden||[]).map(o=>o.rol)}}
 /* el mapa y las fijaciones completas de la medición viven en el servidor: se piden una vez por pieza (leerlos no vuelve a medir) */
 const mirReal=(it,c)=>{if(window.BL_DEMO||!it.a||typeof mirWant!=="function")return null;mirWant(c,it);return (S.mirV||{})[it.a.rid]||{loading:true}};
-const mirAviso=V=>V&&V.err?`<span class="mr-av">Esta medición no guardó su mapa. ${mirPuede()?"Mide de nuevo para verlo.":"Pronto lo verás aquí."}</span>`:`<span class="mr-av">Cargando la medición…</span>`;
+const mirAviso=V=>V&&!V.loading?`<span class="mr-av">Esta medición no guardó su mapa. ${mirPuede()?"Mide de nuevo para verlo.":"Pronto lo verás aquí."}</span>`:`<span class="mr-av">Cargando la medición…</span>`;
 function heatCanvas(it,lado,c){if(!it.a)return "";const V=mirReal(it,c);
   if(V){const x=V[lado]||V.a;return x&&x.calor?`<img class="mr-img" src="${E(x.calor)}" alt="Mapa de calor">`:mirAviso(V)}
   return `<canvas class="so-heat" data-heat="${E(JSON.stringify(heatData(it,lado)))}" aria-hidden="true"></canvas>`}
@@ -333,7 +333,7 @@ function mirDetail(it,c){const M=S.soMirV||"calor";const hasB=!!(it.a&&it.a.b);c
    <div class="so-seg" role="group" aria-label="Cómo ver la pieza">${[["calor","Mapa de calor"],["orden","Orden de lectura"],["diseno","Diseño"]].map(([k,l])=>`<button data-act="soMirV" data-v="${k}" aria-pressed="${M===k}">${l}</button>`).join("")}</div>
    <div class="so-mfig">${piece(it.p,c,0,1.25)}${ov}</div>
    ${M==="calor"?BLCalor.leyenda():""}<p class="so-cap">${M==="calor"?BLCalor.TXT.calor:M==="orden"?BLCalor.TXT.orden:"La pieza tal como está en la parrilla."}</p>
-   <h4>En qué orden la leen</h4><ol class="so-steps">${orderList(it,lado).map(o=>`<li${/casi no/.test(o.cuando||"")?` class="no"`:""}><b>${E(o.nombre)}</b><span>${E(o.cuando||"")}</span></li>`).join("")}</ol>
+   <h4>En qué orden la leen</h4><ol class="so-steps">${orderList(it,lado).map(o=>`<li${/casi no/.test(o.cuando||"")?` class="no"`:""}><b>${E(BLCalor.nombre(o))}</b><span>${E(o.cuando||"")}</span></li>`).join("")}</ol>
    <h4>Qué tanto se ve cada cosa</h4>${(L.semaforo||[]).map(s=>bullet(s.nombre,s.antes,meta[s.rol]||10,s.despues,s.estado)).join("")}
    <p class="so-cap">La línea vertical marca lo ideal.${hasB?" La parte verde clara es lo que gana con el ajuste.":""}</p>
    <h4>Qué mejorar</h4>${(L.consejos||[]).length?`<ul class="so-todo">${L.consejos.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="so-note">Nada urgente: el logo, el titular y el botón se ven bien.</p>`}

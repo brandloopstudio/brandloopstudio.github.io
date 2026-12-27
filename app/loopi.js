@@ -25,6 +25,7 @@ const T=[
  {id:"audience",v:"audience",t:"Audiencia",k:"audiencia buyer persona publico objetivo clientes nicho mercado meta target",a:"Tu mercado, los clientes actuales y futuros, los buyer personas (retratos del cliente ideal) y la historia que le contamos a cada nicho."},
  {id:"compass",v:"compass",t:"Brújula de marca",k:"brujula marca pasos preguntas definir estrategia proposito",a:"Los pasos para definir la estrategia de la marca y las preguntas que toda marca debe poder responder."},
  {id:"trends",v:"trends:sector",t:"Tendencias del mercado",k:"tendencias mercado sector industria novedades que pasa afuera",a:"Lo que se movió esta semana en tu sector. Se investiga cada semana y solo se muestra lo que tiene impacto en tu estrategia. Desde cada tendencia puedes crear un post."},
+ {id:"paises",v:"comp",t:"Investigar otro país",k:"pais paises explorar mercado otro pais puerto rico extranjero expandir internacional",a:"En Mercado, arriba, toca «Otro país», busca el que quieras y pide la investigación. Ves quién compite ahí, tendencias, oportunidades y qué busca la gente. Mientras lo exploras, nada corre solo."},
  {id:"comp",v:"comp",t:"Competencia",k:"competencia competidores rivales mapa que hace diferenciarme oportunidad benchmark",a:"El mapa de competidores de tu país: qué hace cada uno, qué no hace y dónde está tu oportunidad. Puedes agregar competidores y pedir ideas para diferenciarte."},
  {id:"innovation",v:"innovation",t:"Oportunidades de negocio",k:"oportunidades negocio innovacion mercados nuevos ideas producto",a:"Mercados nuevos donde la marca puede entrar e ideas de producto, cruzando las tendencias con los huecos de la competencia. Cada idea se puede pasar a pendientes."},
  {id:"geo",v:"geo",t:"Visibilidad en IA: ¿las IA te recomiendan?",k:"ia search visibilidad chatgpt gemini claude perplexity recomiendan aparezco buscadores ia geo",a:"Mide si ChatGPT, Gemini y Claude recomiendan tu marca cuando alguien pregunta por tu categoría, y en qué lugar sale tu competencia. Se mide sola cada 15 días y también puedes tocar «Medir en las IA ahora»."},
@@ -127,7 +128,7 @@ function where(v){if(!v||typeof navG!=="function")return null;const G=navG();for
   if(/^trends:/.test(v)&&v!=="trends:sector"){const p=where("trends:sector");if(p)return {g:p.g,l:p.l+" › "+(v==="trends:social"?"En redes":v.split(":")[1]),ok:p.ok}}
   if(v==="access")return {g:"Menú",l:"Usuarios y accesos",ok:true};if(v==="intake")return {g:"Menú",l:"Clientes nuevos",ok:true};return null}
 const crumb=w=>w.g===w.l||w.g==="Menú"?`Menú › ${w.l}`:`Menú › ${w.g} › ${w.l}`;
-function screenTopic(){const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;return T.find(t=>t.v===v&&avail(t)&&!/^¿/.test(t.t))||null}
+function screenTopic(){if(typeof xpPag==="function"&&typeof client==="function"&&xpPag(client()))return T.find(t=>t.id==="paises")||null;const v=S.view==="trends"?"trends:"+(S.trendTab||"sector"):S.view;return T.find(t=>t.v===v&&avail(t)&&!/^¿/.test(t.t))||null}
 
 /* ---------- estado ---------- */
 const L={seen:new Set(),view:null,att:false,drag:null,dragged:false,menuT:0,msgs:[],mood:"joy",busy:false,cid:null,ctl:null,live:"",moodT:0,built:false,shown:false};
