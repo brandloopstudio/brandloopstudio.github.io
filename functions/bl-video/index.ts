@@ -5,8 +5,8 @@
 // Los trabajos viven en docs/videojobs/{id}: marca, estado, avance real de cada paso y rutas. Los topes son ajustes de la
 // directora (docs/ajustes/video): videos por cuenta, si el tope es al mes o en total, y rondas de cambios.
 // El criterio de edición está en guia.ts. La máquina nunca ve la llave de la IA ni la del servidor.
-// Mientras no haya máquina, la directora edita en su propio navegador (modos «nav-…»): el motor está en el bucket privado
-// (_motor/motor.js) y solo se le entrega a ella; aquí solo llegan las palabras dichas, nunca el video. No se guarda lo que se dijo.
+// Mientras no haya máquina, la directora edita en su propio navegador (modos «nav-…»): el motor está guardado en la
+// tabla privada (bl_agent_secret/motor) y solo se le entrega a ella; aquí solo llegan las palabras dichas, nunca el video. No se guarda lo que se dijo.
 // Dos tipos de llamada: la app (sesión + permiso sobre la marca) y la máquina (encabezado x-video-key, comparado por hash).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { FORMA, GUIA, pedido, sanea } from "./guia.ts";
@@ -47,8 +47,8 @@ async function worker(req: Request): Promise<"" | "real" | "prueba" | "motor"> {
 }
 async function ajustes() { return limpiaAjustes((await getDoc("ajustes/video")) || {}); }
 async function trabajos(cid: string) { const { data } = await db.from("docs").select("data").eq("parent", "videojobs").eq("data->>cid", cid).order("updated_at", { ascending: false }).limit(200); return (data || []).map((x: any) => x.data).filter(Boolean); }
-const MOTOR = "_motor/motor.js", NAV_DIA = 20;
-async function hayMotor() { const { data } = await db.storage.from(BUCKET).list("_motor", { limit: 5 }); return (data || []).some((x: any) => x.name === "motor.js"); }
+const NAV_DIA = 20;
+async function motor(): Promise<string> { const { data } = await db.from("bl_agent_secret").select("data").eq("id", "motor").maybeSingle(); return data?.data?.codigo || ""; }
 const firmada = async (path: string, seg = 3600) => (path ? (await db.storage.from(BUCKET).createSignedUrl(path, seg)).data?.signedUrl || "" : "");
 
 // ---------- llave de la marca (la misma que usan la oficina y la revisión nocturna) ----------
@@ -107,7 +107,8 @@ Deno.serve(async (req: Request) => {
     const quien = await worker(req); if (!quien) return err("not_granted", "Llave inválida", 401);
     if (quien === "motor" || b.mode === "motor") {
       if (quien === "prueba" || b.mode !== "motor") return err("not_granted", "Esta llave no sirve para eso", 403);
-      const s = await db.storage.from(BUCKET).createSignedUploadUrl(MOTOR, { upsert: true }); return s.data ? json({ url: s.data.signedUrl }) : err("failed", "No se pudo preparar la subida");
+      const codigo = String(b.codigo || ""); if (codigo.length < 1000 || codigo.length > 3e6) return err("failed", "Motor inválido");
+      const { error } = await db.from("bl_agent_secret").upsert({ id: "motor", data: { codigo, at: Date.now() } }); return error ? err("failed", "No se pudo guardar") : json({ ok: true, sha256: await sha256(codigo) });
     }
     if (b.mode === "prueba") { // solo para probar el recorrido con una marca de prueba (cid «prueba-…»), nunca con una marca real
       const cid = clean(b.cid, 40).replace(/[^a-z0-9_-]/gi, ""); if (!cid.startsWith("prueba-")) return err("not_granted", "Solo marcas de prueba");
@@ -185,7 +186,7 @@ Deno.serve(async (req: Request) => {
   }
   if (String(b.mode || "").startsWith("nav-")) { // editar en el navegador de la directora: prueba que no toca la parrilla ni el cupo
     if (!admin) return err("not_granted", "Solo la dirección prueba esto", 403);
-    if (b.mode === "nav-motor") { const { data } = await db.storage.from(BUCKET).download(MOTOR); return data ? json({ codigo: await data.text() }) : err("sin_editor", "El editor todavía no está listo"); }
+    if (b.mode === "nav-motor") { const codigo = await motor(); return codigo ? json({ codigo }) : err("sin_editor", "El editor todavía no está listo"); }
     if (b.mode === "nav-guion") {
       const hoy = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10), u = (await getDoc("ajustes/video-nav")) || {}, n = u.dia === hoy ? +u.n || 0 : 0; if (n >= NAV_DIA) return err("tope_dia", "Ya se hicieron las pruebas de hoy");
       const pal = (Array.isArray(b.palabras) ? b.palabras : []).slice(0, 600).map((p: any) => ({ w: clean(p.w, 40), s: +p.s || 0, e: +p.e || 0 })); if (pal.length < 3) return err("sin_voz", "No se escucha a nadie hablando");
@@ -221,7 +222,7 @@ Deno.serve(async (req: Request) => {
     const list = lista.filter((j: any) => j.status !== "importado" && j.status !== "subiendo").slice(0, 24).map((j: any) => ({ id: j.id, name: j.guion?.titulo || j.name, status: j.status, estilo: j.estilo || "collage", paso: j.avance?.paso || "", pct: j.avance?.pct || 0, createdAt: j.createdAt, doneAt: j.doneAt || 0, poster: j.poster || "", final: j.final || "", postId: j.postId || "",
       cambios: Math.max(0, aj.cambios - (j.cambiosUsados || 0)), post: j.status === "listo_app" ? j.post : undefined, error: j.status === "error" ? "No se pudo editar este video." : "" }));
     const abierto = !!(await editor()); // sin máquina conectada las marcas no ven la sección
-    return json({ list, cupo: cu, estilo: aj.estilo, abierto, ...(admin ? { ajustes: aj, editor: abierto, nav: !abierto && (await hayMotor()) } : {}) });
+    return json({ list, cupo: cu, estilo: aj.estilo, abierto, ...(admin ? { ajustes: aj, editor: abierto, nav: !abierto && !!(await motor()) } : {}) });
   }
   if (!job) return err("no_existe", "No existe el video");
   if (b.mode === "detalle") { // todo lo que la pantalla enseña de un video; los enlaces vencen
