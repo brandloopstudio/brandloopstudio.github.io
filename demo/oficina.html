@@ -761,11 +761,11 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
 <input type="file" id="kbPick" multiple hidden accept=".txt,.md,.csv,.tsv,.json,.docx,.pptx,.xlsx,.xls">
 <input type="file" id="logoPick" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml">
 
-<script src="oficina/pixel.js?v=2"></script>
-<script src="oficina/oficina.js?v=2"></script>
-<script src="oficina/vida.js?v=2"></script>
-<script src="oficina/sonidos.js?v=2"></script>
-<script src="oficina/viva.js?v=3"></script>
+<script src="oficina/pixel.js?v=3"></script>
+<script src="oficina/oficina.js?v=3"></script>
+<script src="oficina/vida.js?v=3"></script>
+<script src="oficina/sonidos.js?v=3"></script>
+<script src="oficina/viva.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -1614,7 +1614,7 @@ document.addEventListener('click', function(e){
   if(!el){ if(e.target === $('#modal')) closeModal(); return; }
   if(el.dataset.shi){ shGo(Number(el.dataset.shi)); return; }
   if(el.dataset.tab){ S.tab = el.dataset.tab; if(S.tab !== 'oficina') S.sel = null; S.fbFor = null; renderAll(); if(world) world.resize(); return; }
-  if(el.dataset.ag){ select(el.dataset.ag); return; }
+  if(el.dataset.ag){ var otra = S.sel !== el.dataset.ag; if(otra) S.ptab = null; select(el.dataset.ag); if(otra && el.closest('#tira')) saluda(el.dataset.ag, DI[el.dataset.ag] || {}); return; }
   if(el.classList.contains('lb')){ select(el.getAttribute('data-id')); return; }
   if(el.dataset.task){ openTask(el.dataset.task); return; }
   var act = el.dataset.act, id = el.dataset.id, a = target();
