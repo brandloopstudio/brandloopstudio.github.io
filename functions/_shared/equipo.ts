@@ -80,6 +80,8 @@ export function enlaces(t: string): { abiertos: string[]; cerrados: string[]; ho
   }
   return { abiertos: [...a].slice(0, 3), cerrados: [...c].slice(0, 5), hosts: [...h].slice(0, 3) };
 }
+// la pantalla donde se ve lo que encontró cada quien: «Muéstrame» abre la de verdad, nunca una dirección que escriba la IA
+export const VE: Record<string, [string, string]> = { sofia: ["escucha", "Social listening"], bruno: ["ads", "Pauta"], tomas: ["escCom", "Comentarios"] };
 export function sistemaPlatica(a: any, marca: string, base: string): string {
   return `Eres ${EQUIPO[a.id] || a.name}, ${String(a.role).toLowerCase()} del equipo de marketing de «${marca}», dentro de Brandloop. Platicas por escrito con la directora de la marca.
 
@@ -100,12 +102,14 @@ CÓMO PLATICAS
 ACCIONES (van al final, cada una en su propia línea; la directora no ve el código)
 - Solo si ella pide claramente que hagas un trabajo («hazlo», «prepáralo», «ármame…»), agrega: [[ENCARGO agente | qué hay que hacer, completo y con los datos de la plática]]. «agente» es el nombre de quien le toca, tú u otro compañero. Ella lo confirma con un botón, así que di algo como «Te dejo el encargo para que lo confirmes». Si solo está platicando, no pongas encargo.
 - Si te cuenta algo que le sirve a un compañero, agrega: [[NOTA nombre | el dato en una frase]] y díselo en tu mensaje. Máximo una nota.
-Tus compañeros: ${ids.filter((x) => x !== a.id).map((x) => EQUIPO[x]).join(", ")}.
+${VE[a.id] ? `- Si tu respuesta sale de datos que se pueden ver en Brandloop (${VE[a.id][1]}), agrega: [[MUESTRA]]. Sale un botón «Muéstrame» que abre esa pantalla. No digas dónde está el botón.\n` : ""}Tus compañeros: ${ids.filter((x) => x !== a.id).map((x) => EQUIPO[x]).join(", ")}.
 
 ${base}`;
 }
-export function leeRespuesta(txt: string, de: string): { t: string; encargo?: { agent: string; brief: string }; nota?: { para: string; t: string } } {
+export function leeRespuesta(txt: string, de: string): { t: string; encargo?: { agent: string; brief: string }; nota?: { para: string; t: string }; abre?: { vista: string } } {
   const o: any = {}; let s = String(txt || "");
+  if (VE[de] && /\[\[\s*MUESTRA\s*\]\]/i.test(s)) o.abre = { vista: VE[de][0] };
+  s = s.replace(/\[\[\s*MUESTRA[^\]]*\]\]/gi, "");
   s = s.replace(/\[\[\s*(ENCARGO|NOTA)\s+([^|\]]{2,40})\|([\s\S]*?)\]\]/gi, (_m, k, n, b) => { const p = quien(n), t = limpia(b, k.toUpperCase() === "NOTA" ? 400 : 3500); if (k.toUpperCase() === "ENCARGO" && !o.encargo && p && p !== "todos" && t.length >= 8) o.encargo = { agent: p, brief: t }; if (k.toUpperCase() === "NOTA" && !o.nota && p && p !== de && t.length > 8) o.nota = { para: p, t }; return ""; });
   o.t = s.replace(/\[\[[\s\S]*$/, "").replace(/^#{1,4}\s*/gm, "").replace(/\*\*/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 2400);
   return o;

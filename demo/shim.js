@@ -96,6 +96,9 @@
     "bl-documento":function(b){if(b&&b.mode==="html")return {html:"<!doctype html><meta charset=utf-8><body style='font:16px system-ui;padding:40px'><h1>Documento de ejemplo</h1><p>En la app real, aquí se abre el documento generado con la marca.</p></body>"};return {ok:true,demo:true}},
     "bl-ads":function(b){return b&&b.que==="deshacer"?{ok:true}:{error:{code:"demo"}}},
     "bl-office":async function(b){
+      /* &platica=1: respuestas escritas a mano con los datos de ejemplo, para ver la pantalla sin llamar a la IA */
+      if(b&&b.mode==="chat"){var R={sofia:{t:"Hay más cosas buenas que malas. De 26 menciones en 30 días, 14 son positivas y 3 negativas.\n\nLas 3 quejas son por lo mismo: la espera en WhatsApp. Yo empezaría por ahí.",abre:{vista:"escucha"}},bruno:{t:"En parte. «Formulario Suscripción mensual» ya trajo 38 leads.\n\n«Formulario Taller de barismo» lleva Q460 y no ha traído ninguno. Ese es el que hay que cambiar.",abre:{vista:"ads"}}}[b.agent]||{t:"Esta es una respuesta de ejemplo."};await new Promise(function(k){setTimeout(k,2600)});var y=Date.now();return {m:[{r:"u",t:String(b.text||""),at:y-1},{r:"a",t:R.t+"\n\n(Respuesta de ejemplo)",at:y,abre:R.abre}]}}
+      if(b&&b.mode==="avisos"&&/[?&]platica=1/.test(location.search))return {avisos:[]};
       if(!b||b.mode!=="avisos")return {ok:true,demo:true,text:"Respuesta de ejemplo de un agente."};
       /* los mismos avisos que arma el servidor, con los anuncios de ejemplo de la marca */
       var l=[];for(var i=0;i<6;i++){var a=await readDoc("clients/"+b.cid+"/ads/a"+i);if(a&&a.name)l.push(a)}
