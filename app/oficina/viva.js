@@ -40,7 +40,7 @@ function OficinaViva(o){ /* o: lienzo, capa, quieto, onToca, onLugar */
   function pie(){ return o.pie ? o.pie() : 0; } /* lo que tapan abajo las caras del equipo */
   function base(){ var z = 1, v = OP.W * (Hh - pie()) / W; z = v < OP.H ? Math.max(v / OP.H, .86) : Math.max(1, v / 1070); return z; }
   function mide(){ var r = cv.parentNode.getBoundingClientRect(); if(!r.width || !r.height) return; W = r.width; Hh = r.height; q = Math.min(lento > 1 ? 1.25 : 2, root.devicePixelRatio || 1); cv.width = Math.round(W * q); cv.height = Math.round(Hh * q); if(M){ M.mide(W, Hh); if(!manual) vuelve(true); escala(); } }
-  function escala(){ var k = W / OP.W * M.cam.z; M.gs = Math.max(1, Math.min(2.6, 15.5 / (25 * k))); }
+  function escala(){ var k = W / OP.W; M.platica = !!(panel.d || panel.b); M.gs = Math.max(1, Math.min(2.6, 15.5 / (25 * k))); }
   function vuelve(ya){ if(!M) return; manual = false; var z = base(), b = pie() / (W / OP.W * z); M.margen = 0; M.abajo = b; M.meta = {x:800, y:(Hh > W ? 560 : 470) + b / 2, z:z}; if(ya){ M.cam = {x:M.meta.x, y:M.meta.y, z:M.meta.z}; M.dentro(M.cam); } }
   /* acerca a quien se tocó y lo deja en la parte libre de la pantalla */
   function acerca(id){ if(!M) return; var A = id === 'loop' ? M.J : M.de(id); if(!A){ return; } var z = Math.max(base() * (W < 700 ? 1.12 : 1.5), 1.1), k = W / OP.W * z, X = id === 'loop' ? 800 : A.casa.x, Y = id === 'loop' ? 350 : A.casa.y - 78; manual = true; var pb = Math.max(panel.b, pie()); M.margen = panel.d / k; M.abajo = pb / k; M.meta = {x:X + panel.d / 2 / k, y:Y + (pb - (W < 700 ? 122 : 0)) / 2 / k + (W < 700 ? 8 : 26), z:z}; }
