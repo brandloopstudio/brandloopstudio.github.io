@@ -333,7 +333,7 @@ function mirDetail(it,c){const M=S.soMirV||"calor";const hasB=!!(it.a&&it.a.b);c
    <div class="so-seg" role="group" aria-label="Cómo ver la pieza">${[["calor","Mapa de calor"],["orden","Orden de lectura"],["diseno","Diseño"]].map(([k,l])=>`<button data-act="soMirV" data-v="${k}" aria-pressed="${M===k}">${l}</button>`).join("")}</div>
    <div class="so-mfig">${piece(it.p,c,0,1.25)}${ov}</div>
    ${M==="calor"?BLCalor.leyenda():""}<p class="so-cap">${M==="calor"?BLCalor.TXT.calor:M==="orden"?BLCalor.TXT.orden:"La pieza tal como está en la parrilla."}</p>
-   <h4>En qué orden la leen</h4><ol class="so-steps">${orderList(it,lado).map(o=>`<li><b>${E(o.nombre)}</b><span>${E(o.cuando||"")}</span></li>`).join("")}</ol>
+   <h4>En qué orden la leen</h4><ol class="so-steps">${orderList(it,lado).map(o=>`<li${/casi no/.test(o.cuando||"")?` class="no"`:""}><b>${E(o.nombre)}</b><span>${E(o.cuando||"")}</span></li>`).join("")}</ol>
    <h4>Qué tanto se ve cada cosa</h4>${(L.semaforo||[]).map(s=>bullet(s.nombre,s.antes,meta[s.rol]||10,s.despues,s.estado)).join("")}
    <p class="so-cap">La línea vertical marca lo ideal.${hasB?" La parte verde clara es lo que gana con el ajuste.":""}</p>
    <h4>Qué mejorar</h4>${(L.consejos||[]).length?`<ul class="so-todo">${L.consejos.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="so-note">Nada urgente: el logo, el titular y el botón se ven bien.</p>`}
@@ -822,6 +822,7 @@ img.lgo{width:68%!important;height:68%!important;object-fit:contain!important}
 .so-steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .so-steps li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-size:12px;font-weight:700}
 .so-steps span{color:var(--muted);font-size:13px}
+.so-steps li.no::before,.so-dk .so-steps li.no::before{content:"–";background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
 .so-todo{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
 /* resultados */
 .so-ncs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
