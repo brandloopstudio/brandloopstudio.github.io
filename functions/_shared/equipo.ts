@@ -122,11 +122,28 @@ export const PRECIO = { in: 2, out: 10, lee: .1, guarda: 2.5 };
 export const costo = (u: any, p = PRECIO) => ((Number(u?.input_tokens) || 0) * p.in + (Number(u?.output_tokens) || 0) * p.out + (Number(u?.cache_read_input_tokens) || 0) * p.lee + (Number(u?.cache_creation_input_tokens) || 0) * p.guarda) / 1e6;
 
 // ---- avisos en la esquina: solo con un dato real; quien llama decide si se muestran (solo a la directora) ----
-export type Aviso = { id: string; de: string; tipo: "urgente" | "listo"; t: string; abre: { vista?: string; tarea?: string }; nivel: number };
+// que: qué pasó, en una línea · porque: la causa con datos, o que todavía no se sabe · propone: qué sigue
+// tono: buena (algo que alegra), neutra (hay que mover algo) o delicada (con calma). La frase del agente siempre sale de su tono.
+export type Aviso = { id: string; de: string; tipo: "urgente" | "listo" | "buena"; tono: "buena" | "neutra" | "delicada"; t: string; que?: string; porque?: string; propone?: string; abre: { vista?: string; tarea?: string }; nivel: number };
+// lo que cuenta depende del objetivo: si busca leads o mensajes, los clics solos no son resultado
+const RINDE = (x: any) => (/lead|formular|mensaj|whatsapp|conversi/i.test(String(x?.objective || "")) ? [x?.leads, x?.messages] : [x?.leads, x?.messages, x?.clicks]).filter((v) => v != null && v !== "").map(num).filter((v) => v != null) as number[];
+const CORRE = (x: any) => !!x?.name && /activ|active|enabled/i.test(String(x.status || "")) && !/inactiv/i.test(String(x.status || ""));
 export function avisosDe(d: { escucha?: any; ads?: any[]; tasks?: any[]; hoy: string }): Aviso[] {
   const o: Aviso[] = [];
-  for (const a of d.escucha?.alertas || []) if (a && (a.nivel === "crisis" || a.nivel === "atencion")) o.push({ id: "esc-" + limpia(a.id || a.ventana, 60).replace(/[^\w-]/g, "_"), de: "sofia", tipo: "urgente", t: `${a.menciones_ventana} menciones entre ${a.ventana}, ${a.pct_negativas} % negativas`, abre: { vista: "escucha" }, nivel: a.nivel === "crisis" ? 3 : 2 });
-  for (const x of d.ads || []) { const g = num(x?.spent), r = [x?.leads, x?.messages, x?.clicks].map(num).filter((v) => v != null) as number[]; if (x?.name && /activ|active|enabled/i.test(String(x.status || "")) && g != null && g >= 20 && r.length && r.every((v) => v === 0)) o.push({ id: "ads-" + limpia(x.id || x.name, 60).replace(/[^\w-]/g, "_"), de: "bruno", tipo: "urgente", t: `«${limpia(x.name, 70)}» lleva gastado ${g} ${x.currency || ""} sin un solo clic ni lead`.trim(), abre: { vista: "ads" }, nivel: Math.min(3, 1 + Math.floor(g / 50)) }); }
-  for (const t of d.tasks || []) if (t && t.src === "encargo" && t.st === "revisar" && EQUIPO[t.agent]) o.push({ id: "listo-" + t.id + "-" + (t.ver || 1), de: t.agent, tipo: "listo", t: limpia(t.brief, 90), abre: { tarea: t.id }, nivel: 0 });
+  for (const a of d.escucha?.alertas || []) {
+    if (!a) continue; const id = "esc-" + limpia(a.id || a.ventana, 60).replace(/[^\w-]/g, "_"), temas = (a.temas || []).map((x: any) => limpia(x, 40)).filter(Boolean).slice(0, 2).join(" y ");
+    if (a.nivel === "crisis" || a.nivel === "atencion") o.push({ id, de: "sofia", tipo: "urgente", tono: "delicada", t: `${a.menciones_ventana} menciones entre ${a.ventana}, ${a.pct_negativas} % negativas`, que: "Hay comentarios que conviene responder hoy.",
+      porque: `De ${a.menciones_ventana} menciones en 7 días, ${a.pct_negativas} % son negativas.` + (temas ? ` Hablan de ${temas}.` : ""), propone: "Los vemos y preparamos la respuesta. Nada se publica sin tu sí.", abre: { vista: "escucha" }, nivel: a.nivel === "crisis" ? 3 : 2 });
+    else if (a.nivel === "pico" && num(a.pct_negativas) != null && a.pct_negativas <= 20) o.push({ id, de: "sofia", tipo: "buena", tono: "buena", t: `${a.menciones_ventana} menciones en 7 días` + (temas ? `, sobre ${temas}` : ""), abre: { vista: "escucha" }, nivel: 0 });
+  }
+  // un anuncio que no trae nada no es una alarma: se mueve lo que queda a otro que sí trae, o se para y se hace uno nuevo
+  const corren = (d.ads || []).filter(CORRE), bueno = corren.map((x) => ({ x, r: (num(x.leads) || 0) + (num(x.messages) || 0), g: num(x.spent) || 0 })).filter((y) => y.r > 0).sort((a, b) => b.r / Math.max(1, b.g) - a.r / Math.max(1, a.g))[0];
+  for (const x of corren) {
+    const g = num(x.spent), r = RINDE(x), v = num(x.impressions), k = num(x.clicks); if (g == null || g < 20 || !r.length || !r.every((n) => n === 0)) continue;
+    o.push({ id: "ads-" + limpia(x.id || x.name, 60).replace(/[^\w-]/g, "_"), de: "bruno", tipo: "urgente", tono: "neutra", t: `«${limpia(x.name, 70)}» lleva gastado ${g} ${x.currency || ""} sin un solo ${k ? "lead" : "clic ni lead"}`.trim(), que: "Un anuncio no está trayendo leads.",
+      porque: `«${limpia(x.name, 60)}» lleva gastado ${g} ${x.currency || ""}`.trim() + (v && !k ? ` y lo han visto ${v.toLocaleString("en-US")} veces, sin un clic.` : k ? ` y ${k.toLocaleString("en-US")} personas entraron, pero ninguna dejó sus datos.` : ". Todavía no sé la causa."),
+      propone: bueno ? `Pasar lo que queda a «${limpia(bueno.x.name, 60)}», que sí está trayendo. Sin gastar de más.` : "Pararlo y hacer otro. El nuevo espera tu sí.", abre: { vista: "ads" }, nivel: Math.min(3, 1 + Math.floor(g / 50)) });
+  }
+  for (const t of d.tasks || []) if (t && t.src === "encargo" && t.st === "revisar" && EQUIPO[t.agent]) o.push({ id: "listo-" + t.id + "-" + (t.ver || 1), de: t.agent, tipo: "listo", tono: "buena", t: limpia(t.brief, 90), abre: { tarea: t.id }, nivel: 0 });
   return o.sort((a, b) => b.nivel - a.nivel);
 }

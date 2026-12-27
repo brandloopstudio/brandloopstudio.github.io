@@ -1170,7 +1170,7 @@ fieldset.field{border:0;padding:0;margin:0}
 .ofc-vis{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ofc-vis .s{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
 .p27 h2{font-size:17px;margin:0 0 10px}.p27 ul{margin:0;padding-left:18px;display:grid;gap:9px}.p27 li,.p27 p{font-size:14.5px;line-height:1.5}.p27 p{margin:0 0 6px}.p27 p:last-child{margin:0}.p27 a{color:inherit;text-decoration:underline;word-break:break-word}
-#of-layer{position:fixed;inset:0;z-index:9990;background:#D3CEE0}
+#of-layer{position:fixed;inset:0;z-index:9990;background:#1b120d}
 .ofp{display:block;position:relative;width:100%;border:0;padding:0;margin:0 0 14px;border-radius:18px;overflow:hidden;cursor:pointer;background:#CDC8D8;aspect-ratio:16/9}[data-theme=dark] .ofp{background:#463F76}
 .ofp img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.23,1,.32,1)}.ofp:hover img{transform:scale(1.02)}
 .ofp-go{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.92);color:#16110D;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(40,30,70,.18)}.ofp-go svg{width:16px;height:16px}
@@ -2951,7 +2951,7 @@ const bellIc=()=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="current
    (las reglas de la base de datos no dejan leer esa ruta a nadie más). La marca ve a su equipo, en qué va cada
    agente (clients/{marca}/docs/office) y sube su biblioteca de precios y catálogo (clients/{marca}/office_kb). */
 const OF={layer:null,frame:null,cid:null,subs:[],pubT:null};
-const OF_AG=[["loop", "Loop", "#F2620A"], ["maya", "Maya", "#D6457A"], ["dani", "Dani", "#E0523A"], ["nico", "Nico", "#7D5CE0"], ["lia", "Lía", "#C48407"], ["elena", "Elena", "#1B8FB3"], ["iris", "Iris", "#2F9E6F"], ["bruno", "Bruno", "#8F5A2B"], ["tomas", "Armando", "#4A6FE3"], ["renata", "Renata", "#B0468F"], ["victoria", "Betty", "#0E7C66"], ["mateo", "Mateo", "#6B7A1F"], ["sofia", "Sofía", "#3D5A80"]];
+const OF_AG=[["loop", "Loop", "#F2620A"], ["maya", "Maya", "#D6457A"], ["dani", "Dani", "#E0523A"], ["nico", "Nico", "#7D5CE0"], ["lia", "Lía", "#C48407"], ["elena", "Elena", "#1B8FB3"], ["iris", "Iris", "#2F9E6F"], ["bruno", "Bruno", "#8F5A2B"], ["tomas", "Armando", "#4A6FE3"], ["renata", "Renata", "#B0468F"], ["victoria", "Betty", "#0E7C66"], ["mateo", "Mateo", "#6B7A1F"], ["sofia", "Sofía", "#3D5A80"], ["rita", "Rita", "#9E2A3C"]];
 const ofAdm=()=>!!(V.user&&V.user.role==="admin");
 /* ---------- pausa por marca ----------
    La admin pausa una marca en pauses/<cid> (documento que solo ella lee y escribe). Con la marca en pausa el
@@ -2990,7 +2990,7 @@ function ofBrand(c,cfg,pub,mas){
   const c1=ofHex(c.color)||pal[0]||"#FF6A00";
   const c2=pal.find(h=>h.toLowerCase()!==c1.toLowerCase()&&ofLum(h)<.85)||c1;
   const lg=logoFor(c,false),lgd=logoFor(c,true);
-  return {name:c.name||"Marca",about:(cfg&&cfg.about)||"",c1,c2,pal:[c1,c2,...pal.filter(h=>h!==c1&&h!==c2&&ofLum(h)<.85)].slice(0,5),logo:lg?lg.url:null,logoD:lgd?lgd.url:null,logoDf:lgd?lgd.f:"",
+  return {name:c.name||"Marca",about:(cfg&&cfg.about)||"",...(ofAdm()?{tope:Number(cfg&&cfg.tope)||1}:{}),c1,c2,pal:[c1,c2,...pal.filter(h=>h!==c1&&h!==c2&&ofLum(h)<.85)].slice(0,5),logo:lg?lg.url:null,logoD:lgd?lgd.url:null,logoDf:lgd?lgd.f:"",
     off:((ofAdm()?cfg&&cfg.off:pub&&pub.off)||[]).filter(x=>typeof x==="string"),order:0,live:(pub&&pub.live)||{},mascot:ofMascot(mas)};
 }
 function officeSubs(id){
@@ -3038,7 +3038,7 @@ function ofHost(cid){
       const u=[raw.doc(`clients/${cid}/docs/office`).onSnapshot(d=>{pub=d.exists?d.data():null;got|=1;fire()},err),raw.doc(`clients/${cid}/docs/mascot`).onSnapshot(d=>{mas=d.exists?d.data():null;fire()},()=>{})];
       if(adm)u.push(raw.doc(`office/${cid}/cfg/main`).onSnapshot(d=>{cfg=d.exists?d.data():null;got|=2;fire()},err));
       return track(()=>u.forEach(f=>{try{f()}catch(e){}}))},
-    doc:()=>({id:cid,set:async d=>{if(!adm)deny();await raw.doc(`office/${cid}/cfg/main`).set({about:String((d&&d.about)||"").slice(0,3000),off:Array.isArray(d&&d.off)?d.off.filter(x=>typeof x==="string").slice(0,20):[],ua:Date.now()});ofPublish(cid)},update:async()=>deny(),delete:async()=>deny()})};
+    doc:()=>({id:cid,set:async d=>{if(!adm)deny();await raw.doc(`office/${cid}/cfg/main`).set({about:String((d&&d.about)||"").slice(0,3000),off:Array.isArray(d&&d.off)?d.off.filter(x=>typeof x==="string").slice(0,20):[],tope:Math.max(0,Math.min(5,Number(d&&d.tope)||1)),ua:Date.now()});ofPublish(cid)},update:async()=>deny(),delete:async()=>deny()})};
   const tp=`office/${cid}/tasks`;
   const tasks={where:()=>tasks,
     onSnapshot(cb,err){
@@ -3051,22 +3051,48 @@ function ofHost(cid){
     doc:id=>{id=String(id||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,60);const r=raw.doc(`${kp}/${id}`);
       return {id,set:async d=>{if(!id)deny();const x={...d};delete x.id;x.brand=cid;await r.set(x)},update:async p=>{if(!id)deny();await r.update(p)},delete:async()=>{if(!id)deny();await r.delete()}}}};
   const none={where:()=>none,onSnapshot(cb){setTimeout(()=>cb(snap([])),0);return ()=>{}},doc:()=>({set:async()=>deny(),update:async()=>deny(),delete:async()=>deny()})};
-  return {v:1,cid,admin:adm,review:!adm,sample:adm?ofSample(cid):null,context:id=>ofContext(id),roster:adm?(l=>{ofRoster(l)}):null,db:{collection:n=>n==="brands"?brands:n==="tasks"?tasks:n==="kb"?kb:none},close:()=>closeOffice()};
+  return {v:1,cid,admin:adm,review:!adm,sample:adm?ofSample(cid):null,context:id=>ofContext(id),roster:adm?(l=>{ofRoster(l)}):null,db:{collection:n=>n==="brands"?brands:n==="tasks"?tasks:n==="kb"?kb:none},close:()=>closeOffice(),
+    /* solo la dirección platica con el equipo, lee el tablero común y recibe los avisos */
+    chat:adm?{on:(id,cb,err)=>track(raw.doc(`office/${cid}/chat/${String(id).replace(/[^a-z]/g,"")}`).onSnapshot(d=>{if(live())cb(JSON.parse(JSON.stringify((d.exists&&d.data().m)||[])))},err)),
+      send:(id,text,files)=>window.BL_FN("bl-office",{mode:"chat",cid,agent:String(id),text:String(text||""),files:files||[]}).then(d=>(d&&d.m)||[])}:null,
+    tablero:adm?(cb=>track(raw.collection(`office/${cid}/tablero`).onSnapshot(q=>{if(live())cb(q.docs.map(d=>JSON.parse(JSON.stringify(d.data()))))},()=>{}))):null,
+    avisos:adm?(()=>avTrae(cid)):null,abre:a=>{closeOffice();avAbre(a)}};
 }
+/* ---------- avisos del equipo ----------
+   Solo para la dirección y solo lo urgente. Lo que las rutinas ya encontraron: no gasta IA. Quien lo encontró entra caminando por la
+   esquina (oficina/paseo.js), uno a la vez, nunca mientras escribe o tiene algo abierto. «Ahorita no» lo guarda en la oficina y solo
+   regresa si empeora. Si nadie lo toca, se va solo y no vuelve a salir en esta visita. */
+const AV={cid:null,at:0,l:[],show:null,wait:{}};
+async function avTrae(cid,ya){if(!ya&&AV.cid===cid&&Date.now()-AV.at<3e5)return AV.l;const d=await window.BL_FN("bl-office",{mode:"avisos",cid});AV.cid=cid;AV.at=Date.now();AV.l=(d&&Array.isArray(d.avisos))?d.avisos:[];return AV.l}
+function avAbre(a){if(!a)return;if(a.tarea){openOffice(a.tarea);return}if(a.vista){S.view=a.vista;try{if(viewOn&&!viewOn(a.vista))S.view="home"}catch(e){}render();scrollTo(0,0)}}
+function avLibre(){const e=document.activeElement;return !!(ofAdm()&&!S.gate&&S.cid&&!OF.layer&&!document.hidden&&!(e&&(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)||e.isContentEditable))&&!document.querySelector("#loopi.is-open,#apbar,dialog[open],.bl-sheet,.ofsheet,.adlb,.bl-lupa-ov,.tour,.ut,.welcome,.blv")&&officeOn(client()))}
+function avQuita(){if(window.BLPaseo)BLPaseo.quita();AV.show=null}
+function avIdos(a){try{const k="bl-av-idos",l=JSON.parse(sessionStorage.getItem(k)||"[]");if(a){l.push(a);sessionStorage.setItem(k,JSON.stringify(l.slice(-60)))}return l}catch(e){return []}}
+async function avVisto(a){try{const r=S.rawdb.doc(`office/${AV.cid}/avisos/vistos`),d=await r.get(),v={...((d.exists&&d.data().v)||{}),[a.id]:a.nivel||0};const k=Object.keys(v);if(k.length>120)k.slice(0,k.length-120).forEach(x=>delete v[x]);await r.set({v,ua:Date.now()})}catch(e){}a.visto=true}
+async function avTurno(){
+  if(AV.show&&(AV.show.cid!==S.cid||OF.layer||S.gate))avQuita();
+  if(AV.show||!avLibre()||(window.BL_PAUSED&&window.BL_PAUSED(S.cid)))return;const cid=S.cid;let l;try{l=await avTrae(cid)}catch(e){AV.cid=cid;AV.at=Date.now();AV.l=[];return}
+  if(cid!==S.cid||AV.show||!avLibre()||Date.now()-(AV.wait[cid]||0)<6e5)return;const ya=avIdos(),kd=x=>cid+"|"+x.id+"|"+(x.nivel||0),a=l.find(x=>x.tipo==="urgente"&&x.que&&!x.visto&&!ya.includes(kd(x))&&OF_AG.some(g=>g[0]===x.de));if(!a)return;
+  if(!window.BLPaseo){try{for(const f of ["pixel","sonidos","paseo"])await new Promise((ok,no)=>{const z=document.createElement("script");z.src=`oficina/${f}.js?v=2`;z.onload=ok;z.onerror=no;document.head.appendChild(z)});BLSonido.de(V.user.uname)}catch(e){return}if(cid!==S.cid||!avLibre())return}
+  AV.show={cid,a};
+  const ok=BLPaseo.sale({id:a.de,nombre:OF_AG.find(x=>x[0]===a.de)[1],que:a.que,mas:[["Por qué",a.porque],["Qué propongo",a.propone]].filter(m=>m[1]),si:["Muéstrame"],no:["Ahorita no"],
+    alFin:m=>{AV.show=null;AV.wait[cid]=Date.now();avIdos(kd(a));if(m==="si"||m==="no")avVisto(a);if(m==="si"&&cid===S.cid)avAbre(a.abre)}});
+  if(!ok)AV.show=null;
+}
+setInterval(()=>{avTurno().catch(()=>{})},20000);
 /* el equipo trabaja al instante: la función bl-office corre en Brandloop y solo acepta a la dirección */
 function ofSample(cid){return (prompt,o)=>{o=o||{};
-  const run=window.BL_FN("bl-office",{mode:"sample",cid,agent:String(o.agent||""),prompt:String(prompt||"")}).then(d=>{if(!d||!d.text)throw {code:"empty"};return {text:String(d.text)}});
+  const run=window.BL_FN("bl-office",{mode:"sample",cid,agent:String(o.agent||""),src:String(o.src||""),prompt:String(prompt||"")}).then(d=>{if(!d||!d.text)throw {code:"empty"};return {text:String(d.text)}});
   if(!o.signal)return run;
   return new Promise((res,rej)=>{const ab=()=>rej({code:"cancelled"});if(o.signal.aborted)return ab();o.signal.addEventListener("abort",ab,{once:true});run.then(res,rej)})}}
 function ofContext(id){
   const L=[],v=x=>x==null||x===""?"sin dato":x;
-  if(id==="sofia")L.push(escAgentText());
-  if(id==="bruno"&&S.ads&&S.ads.length)L.push("Campañas pagadas de la marca (datos reales):\n"+S.ads.filter(a=>a&&a.name).slice(0,20).map(a=>`- ${a.name} · ${a.platform||""} · objetivo: ${a.objective||"sin dato"} · estado: ${a.status||"sin dato"} · ${a.period||""}: gastado ${v(a.spent)} ${a.currency||""}${a.budget?" de un presupuesto de "+a.budget:""}, impresiones ${v(a.impressions)}, alcance ${v(a.reach)}, clics al enlace ${v(a.clicks)}, leads ${v(a.leads)}, conversaciones ${v(a.messages)}`).join("\n"));
+  /* la pauta, los KPI, los posts con su eye tracking, los comentarios, la escucha y el Mystery Shopper los agrega bl-office (datosDe) */
   if(S.trends&&S.trends.length)L.push("Tendencias guardadas (con fuente):\n"+S.trends.slice(0,8).map(t=>`- ${t.title}: ${t.summary||""} (${t.source||"sin fuente"}${t.url?", "+t.url:""})`).join("\n"));
   const today=new Date().toISOString().slice(0,10),ev=(window.BL_events?window.BL_events():(S.events||[])).filter(e=>e.date&&e.date>=today).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,6);
   if(ev.length)L.push("Próximos eventos:\n"+ev.map(e=>`- ${e.date} · ${e.name}`).join("\n"));
-  /* la voz de la marca y de cada persona (Cerebro) y el ritmo de LinkedIn; finanzas no lo necesita */
-  if(id!=="victoria"&&id!=="tomas"){const c=client();if(window.cbMarca)L.push((cbMarca(c)+cbPersonas(c)).trim());L.push(LI_RITMO)}
+  /* la voz de la marca y de cada persona (Cerebro) y el ritmo de LinkedIn; los KPI no lo necesitan */
+  if(id!=="victoria"){const c=client();if(window.cbMarca)L.push((cbMarca(c)+cbPersonas(c)).trim());L.push(LI_RITMO)}
   return L.filter(Boolean).join("\n\n");
 }
 /* el turno de madrugada lee de aquí quién es cada agente y qué reglas tiene */
@@ -3074,10 +3100,10 @@ async function ofRoster(list){try{if(!ofAdm()||!Array.isArray(list)||!list.lengt
 
 window.blOfficeOpen=()=>openOffice();
 window.BLOffice={attach(win){try{if(!OF.frame||win!==OF.frame.contentWindow||!OF.cid||OF.cid!==S.cid||S.gate)return null;const c=client();if(!officeOn(c))return null;return ofHost(OF.cid)}catch(e){return null}}};
-function openOffice(){
-  const c=client();if(!c||!officeOn(c)||S.gate)return;closeOffice(true);
+function openOffice(tarea){
+  const c=client();if(!c||!officeOn(c)||S.gate)return;closeOffice(true);avQuita();
   const l=document.createElement("div");l.id="of-layer";
-  const f=document.createElement("iframe");f.title="Oficina de agentes de "+(c.name||"la marca");f.src="oficina.html?embed=1&v="+Math.floor(Date.now()/6e5);f.setAttribute("allow","clipboard-write");
+  const f=document.createElement("iframe");f.title="Oficina de agentes de "+(c.name||"la marca");f.src="oficina.html?embed=1&v="+Math.floor(Date.now()/6e5)+(typeof tarea==="string"&&/^[\w-]{1,60}$/.test(tarea)?"&t="+tarea:"");f.setAttribute("allow","clipboard-write");
   l.appendChild(f);document.body.appendChild(l);document.documentElement.classList.add("of-open");
   OF.layer=l;OF.frame=f;OF.cid=c.id;
 }
@@ -8480,7 +8506,7 @@ function startData(){
   },e=>{dbErr(e);S.clientsLoaded=true;render()});
 }
 </script>
-<script src="loopi.js?v=20261227cb"></script>
+<script src="loopi.js?v=20261227cc"></script>
 <script src="conexiones.js?v=20261227cb"></script>
 <script src="feed.js?v=20261222rp"></script>
 <script src="vistas/subida.js?v=20261222u2"></script>

@@ -617,6 +617,81 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
 .wr .lb.tu{gap:7px;padding:6px 11px;border-radius:99px;transform:translate(-50%,-50%)}.wr .lb.tu .i{width:14px;height:14px;color:var(--a1)}
 .wr .lb.hand{gap:8px}.wr .lb.hand>span:first-child{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--a1);color:var(--a1on)}.wr .lb.hand .i{width:13px;height:13px}
 
+/* ---------- oficina viva: el cuarto a pantalla completa, una línea abajo y la plática a un lado ---------- */
+.wv .stage{background:#120c09}[data-theme=light] .wv .stage{background:#dcb58a}
+.wv #cv{cursor:default;outline:none}
+.wv .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 62vw 62vw at 50% 52%,transparent 70%,rgba(10,4,2,.32))}[data-theme=light] .wv .stage::after{opacity:.4}
+.wv .team,.wv .now,.wv .graph,.wv .tools,.wv .cmd{display:none!important}
+.linea{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;max-width:min(720px,calc(100% - 36px));min-height:52px;padding:6px 6px 6px 8px;border-radius:99px;background:var(--glass2);font-size:14.5px}
+.linea .av{width:40px;height:40px;border-radius:50%}
+.linea p{min-width:0;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.linea p b{font-weight:700}.linea p span{color:var(--muted)}
+.linea button{flex:none;height:40px;padding:0 18px;border-radius:99px;border:0;font-weight:700;font-size:14px;background:var(--a1);color:var(--a1on);white-space:nowrap}
+.linea button.sec{background:none;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);color:var(--ink)}
+.linea button:hover{filter:brightness(1.06)}
+.con-panel .linea{left:calc(50% - 217px);max-width:calc(100% - 470px)}
+.tira{position:absolute;left:18px;bottom:84px;z-index:5;display:flex;gap:4px;list-style:none;padding:6px;margin:0;border-radius:20px;background:var(--glass2)}
+.tira:not(:focus-within){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.tira button{border:0;background:none;border-radius:14px;padding:6px 4px;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;position:relative}
+.tira button[aria-current=true]{background:var(--rowh)}
+.tira .av{width:46px;height:46px;border-radius:50%}
+.tira em{position:absolute;top:2px;right:8px;min-width:20px;height:20px;border-radius:99px;background:var(--a1);color:var(--a1on);font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center}
+.av.px{background-size:cover;background-position:center;background-color:color-mix(in srgb,var(--c,#888) 30%,#2b2320)}[data-theme=light] .av.px{background-color:color-mix(in srgb,var(--c,#888) 30%,#fff)}
+.wv .stage::before{content:"";position:absolute;left:0;right:0;top:0;height:128px;z-index:1;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(#17100c 45%,rgba(23,16,12,0))}[data-theme=light] .wv .stage::before{background:linear-gradient(#e6c39c 45%,rgba(230,195,156,0))}.con-panel .stage::before{opacity:1}
+.wv .side{width:416px;max-width:calc(100% - 36px);top:76px;bottom:18px;max-height:none;padding:0;gap:0;overflow:hidden;background:var(--glass2);border-radius:24px}
+[data-theme=dark] .wv .side{background:rgba(30,26,28,.94)}[data-theme=light] .wv .side{background:rgba(255,253,250,.96)}
+.pl-h{display:flex;align-items:center;gap:12px;padding:14px 14px 12px 16px}
+.pl-h .av{width:52px;height:52px;border-radius:16px}
+.pl-h h2{font-size:18px;font-weight:700;line-height:1.15}.pl-h div>span{font-size:14px;color:var(--muted)}
+.pl-h .xx{margin-left:auto;width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:var(--muted)}.pl-h .xx:hover{background:var(--row);color:var(--ink)}
+.pl-t{display:flex;gap:4px;padding:0 12px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.pl-t button{border:0;background:none;border-radius:10px;min-height:40px;padding:0 14px;font-weight:600;font-size:14.5px;color:var(--muted)}
+.pl-t button[aria-selected=true]{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.pl-b{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;overscroll-behavior:contain}
+.pl-b>.chip{align-self:flex-start}
+.m{max-width:88%;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.m.a{align-self:flex-start;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:6px 18px 18px 18px;padding:11px 15px}
+.m.u{align-self:flex-end;background:var(--a1);color:var(--a1on);border-radius:18px 18px 6px 18px;padding:11px 15px}
+.m p+p,.m ul+p,.m p+ul{margin-top:8px}.m ul{padding-left:18px}.m a{color:inherit;text-decoration:underline}
+.m .arch{display:block;font-size:13px;opacity:.85;margin-top:4px}
+.m.err{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--ink)}
+.enc{align-self:stretch;border:1px solid color-mix(in srgb,var(--a1) 45%,transparent);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:14.5px}
+.enc .q{display:flex;align-items:center;gap:10px;font-weight:700}.enc .q .av{width:34px;height:34px;border-radius:50%}
+.enc .bt{display:flex;gap:8px}.enc button{min-height:42px;border-radius:12px;padding:0 16px;font-weight:700;font-size:14px;border:0}
+.enc .si{background:var(--a1);color:var(--a1on)}.enc .no{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.enc .ok{display:flex;align-items:center;gap:8px;color:var(--work);font-weight:700}
+.paso{align-self:flex-start;font-size:14px;line-height:1.45;color:var(--muted);display:flex;align-items:flex-start;gap:10px}.paso p{margin:2px 0 0}.paso b{color:var(--ink)}#fTope{min-height:44px;min-width:160px;border:1px solid var(--gline);border-radius:12px;padding:0 12px;background:var(--rowh);font-weight:600}.paso .av{width:24px;height:24px;border-radius:50%}
+.ini{margin:auto 0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.ini>p{font-size:20px;font-weight:700;line-height:1.3;margin-bottom:4px;text-wrap:balance}
+.ini button{min-height:44px;text-align:left;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);background:none;border-radius:14px;padding:10px 14px;font-size:14.5px;font-weight:600;line-height:1.35}
+.ini button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.pens{align-self:flex-start;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14.5px;padding:4px 2px}
+.pens i{width:7px;height:7px;border-radius:50%;background:var(--a1);animation:pens 1.1s ease-in-out infinite}.pens i:nth-child(2){animation-delay:.15s}.pens i:nth-child(3){animation-delay:.3s}
+@keyframes pens{0%,100%{transform:none;opacity:.45}45%{transform:translateY(-5px);opacity:1}}
+.pl-f{padding:10px 12px 12px;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);display:flex;flex-direction:column;gap:8px}
+.pl-f .in{display:flex;align-items:flex-end;gap:4px;border-radius:18px;padding:5px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.pl-f .in:focus-within{box-shadow:0 0 0 2px var(--a1)}
+.pl-f textarea{flex:1;min-width:0;border:0;outline:0;background:none;resize:none;min-height:44px;max-height:140px;padding:11px 4px;font-size:16px;line-height:1.4}
+.pl-f .ico{width:44px;height:44px;border:0;background:none;border-radius:13px;display:grid;place-items:center;color:var(--muted);flex:none}.pl-f .ico:hover{color:var(--ink)}
+.pl-f .ico.go{background:var(--a1);color:var(--a1on);border-radius:50%}.pl-f .ico:disabled{opacity:.4;cursor:default}
+.pl-f .ats{display:flex;flex-wrap:wrap;gap:6px}.pl-f .ats span{display:flex;align-items:center;gap:4px;max-width:100%;padding:0 0 0 12px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--ink) 8%,transparent);font-size:13.5px}.pl-f .ats b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}.pl-f .ats button{border:0;background:none;width:36px;height:36px;font-size:18px}
+.pl-f .err{font-size:13.5px}
+.pl-f .dir{border:0;background:none;align-self:flex-start;min-height:36px;padding:0 6px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}.pl-f .dir:hover{color:var(--ink)}
+.av-c{border-radius:16px;padding:14px;background:color-mix(in srgb,var(--a1) 12%,transparent);display:flex;flex-direction:column;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}.av-c button{min-height:42px;border:0;border-radius:12px;padding:0 18px;font-weight:700;background:var(--a1);color:var(--a1on)}
+.nts{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:16px}.nts li{display:grid;grid-template-columns:40px 1fr;gap:12px;font-size:15px;line-height:1.45}.nts .av{width:40px;height:40px;border-radius:50%}.nts small{display:block;font-size:13.5px;color:var(--muted)}
+.wv .view{background:var(--glass2)}[data-theme=dark] .wv .view{background:rgba(30,26,28,.95)}
+@media (max-width:760px){
+  .wv .side[hidden]{display:none}
+  .wv .side{display:flex;left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;height:min(66%,620px);border-radius:26px 26px 0 0;animation:sube .34s var(--ease)}
+  .con-panel .linea,.con-panel .tira{display:none}
+  .tira,.tira:not(:focus-within){left:0;right:0;bottom:92px;width:auto;height:auto;padding:8px 12px;clip-path:none;border-radius:0;background:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .tira button{flex:none}
+  .linea,.con-panel .linea{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:none;max-width:none;border-radius:22px;padding:10px;min-height:66px}
+  .linea p{flex:1;font-size:14.5px}
+  .m{max-width:92%}
+}
+@keyframes sube{from{transform:translateY(40%);opacity:0}}
+#bSon .no{display:none}#bSon[aria-pressed=false] .no{display:inline}#bSon[aria-pressed=false] .si{display:none}#bSon[aria-pressed=false]{opacity:.72}
 </style>
 </head>
 <body>
@@ -640,6 +715,7 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
     </nav>
     <div class="rt">
       <div class="live glass" id="live"><i></i><b>En vivo</b><span id="liveN"></span></div>
+      <button class="ib glass" id="bSon" type="button" aria-pressed="true" aria-label="Voces y sonidos" title="Apagar voces y sonidos"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><g class="si"><path d="M15.5 9a4.4 4.4 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/></g><g class="no"><path d="m16 9.5 5 5m0-5-5 5"/></g></svg></button>
       <button class="ib glass" id="bEdit" aria-label="Marca y biblioteca" title="Marca y biblioteca"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
       <button class="ib glass txt" id="bNew" aria-label="Agregar marca">+</button>
     </div>
@@ -655,6 +731,8 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
   <div class="graph" id="graph" aria-label="Encargos en curso"></div>
   <div class="now glass" id="now" hidden></div>
   <aside class="side glass" id="side" aria-live="polite"></aside>
+  <ul class="tira" id="tira" aria-label="El equipo" hidden></ul>
+  <div class="linea glass" id="linea" hidden></div>
 
   <form class="cmd glass" id="cmd" autocomplete="off"></form>
 
@@ -672,10 +750,15 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
 </div>
 <div class="show" id="show" hidden></div>
 <div class="modal" id="modal" hidden></div>
-<input type="file" id="filePick" multiple hidden accept=".txt,.md,.csv,.tsv,.json,.docx,.pptx,.xlsx,.xls,image/png,image/jpeg,image/webp">
+<input type="file" id="filePick" multiple hidden accept=".txt,.md,.csv,.tsv,.json,.docx,.pptx,.xlsx,.xls,.pdf,image/png,image/jpeg,image/webp">
 <input type="file" id="kbPick" multiple hidden accept=".txt,.md,.csv,.tsv,.json,.docx,.pptx,.xlsx,.xls">
 <input type="file" id="logoPick" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml">
 
+<script src="oficina/pixel.js?v=2"></script>
+<script src="oficina/oficina.js?v=2"></script>
+<script src="oficina/vida.js?v=2"></script>
+<script src="oficina/sonidos.js?v=2"></script>
+<script src="oficina/viva.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -696,23 +779,23 @@ var AG = [
    no:['No aprueba nada por ti.','No cambia las prioridades que tú pusiste.','No asigna gasto ni contrata nada.'],
    routine:'Prepara el resumen del día para la directora con el estado del tablero que va abajo: qué entregas esperan revisión (de la más antigua a la más nueva), qué tareas llevan más tiempo abiertas y qué convendría encargar hoy y a qué agente.',
    color:'#F2620A', skin:'#E9B998', hair:'#2B1D16', style:'bun', top:'#1D120C', bottom:'#4A3B33'},
-  {id:'maya', name:'Maya', role:'Parrilla y copy', mode:'Programada y por encargo', sched:'Lunes · 2:00', plan:[[0,'2:00','Parrilla de la semana siguiente']], tier:'complex',
+  {id:'maya', name:'Maya', role:'Plan y parrilla', mode:'Programada y por encargo', sched:'Lunes · 2:00', plan:[[0,'2:00','Parrilla de la semana siguiente']], tier:'complex',
    does:'Arma la parrilla de la semana siguiente: qué pieza va cada día, en qué formato, con qué objetivo, y el copy para cada red con sus hashtags.',
    gives:'La parrilla semanal propuesta, pieza por pieza, con copy por red.',
    no:['No publica ni programa nada en redes.','No promete precios, ofertas ni fechas que no estén confirmados.','No copia textos de otras marcas.'],
-   routine:'Propón la parrilla de contenido de la semana siguiente para la marca: 5 piezas (al menos 2 reels y 2 carruseles). Para cada una: día, formato, objetivo, idea en una frase, copy para Instagram y hashtags. Si la marca usa LinkedIn, marca 3 o 4 de esas piezas para la página de la empresa, con su propio copy, y propone además 2 publicaciones para el LinkedIn personal de cada persona de la marca, en primera persona y con su voz. Nunca más de esas cantidades.',
+   routine:'Propón la parrilla de contenido de la semana siguiente para la marca: 5 piezas (al menos 2 reels y 2 carruseles). Para cada una: día, formato, objetivo, idea en una frase, copy para Instagram y hashtags. Si la marca usa LinkedIn, marca 3 o 4 de esas piezas para la página de la empresa, con su propio copy. Nunca más de esas cantidades.',
    color:'#D6457A', skin:'#C98E6B', hair:'#1F1512', style:'long', top:'#D6457A', bottom:'#2E2A3B'},
-  {id:'dani', name:'Dani', role:'Guiones de reels y video', mode:'Programada y por encargo', sched:'Martes · 1:00', plan:[[1,'1:00','Guiones de los reels de la parrilla aprobada']], tier:'complex',
-   does:'Escribe el guion de cada reel o video: gancho, escenas, texto en pantalla, voz en off, duración y cierre.',
-   gives:'Dos guiones por semana, cada uno con 3 opciones de gancho, la lista de escenas y su audio listo para producir: voz en off, música y sonidos.',
-   no:['No usa música ni audios con derechos de autor.','No inventa testimonios ni frases de clientes.','No graba, no edita y no publica.'],
-   routine:'Escribe los guiones de los 2 reels más importantes de la parrilla de esta semana. Si no tienes la parrilla en el encargo, propone 2 temas a partir de la descripción de la marca y dilo.',
+  {id:'dani', name:'Dani', role:'LinkedIn personal', mode:'Programada y por encargo', sched:'Martes · 1:00', plan:[[1,'1:00','Las 2 publicaciones de la semana de cada persona de la marca']], tier:'complex',
+   does:'Lleva el LinkedIn personal de las personas de la marca: escribe sus publicaciones en primera persona y con su voz, y arma su perfil (titular, «Acerca de» y cargo).',
+   gives:'Dos publicaciones por semana para cada persona, con su imagen, carrusel o video sugerido. Y, cuando se lo pides, su perfil completo.',
+   no:['No publica ni comenta en nombre de nadie.','No inventa anécdotas, logros ni opiniones de la persona: si falta, pregunta.','No mezcla la voz de una persona con la de otra ni con la de la marca.'],
+   routine:'Escribe las 2 publicaciones de esta semana para el LinkedIn personal de cada persona de la marca, en primera persona y con su voz. Parte de la parrilla de Maya, del radar de Elena y de los avisos del tablero, para que lo personal acompañe a lo de la marca sin repetirlo. Nunca más de 2 por persona.',
    color:'#E0523A', skin:'#EBC1A2', hair:'#4A2B1B', style:'pony', top:'#E0523A', bottom:'#33293A'},
-  {id:'nico', name:'Nico', role:'Producción de video', mode:'Programado y por encargo', sched:'Sábado · 1:00', plan:[[5,'Sábado · 1:00','Plan de producción de los guiones aprobados']], tier:'default',
-   does:'Convierte un guion aprobado en un plan de producción: estilo visual, escena por escena, movimiento, texto en pantalla, voz y sonido. Siempre propone 2 variantes.',
-   gives:'El plan de producción listo para animar o grabar, en 2 variantes de estilo.',
-   no:['No genera video, voz ni imágenes que gasten créditos sin tu aprobación.','No usa rostros ni voces de personas reales sin permiso.','No cambia los colores ni la tipografía de la marca.'],
-   routine:'Prepara el plan de producción de los guiones aprobados que vengan en el encargo. Si no viene ningún guion, dilo y pide cuál producir.',
+  {id:'nico', name:'Nico', role:'Video y guiones', mode:'Programado y por encargo', sched:'Martes · 1:30', plan:[[1,'1:30','Guiones de los reels de la parrilla']], tier:'complex',
+   does:'Escribe el guion de cada reel o video y lo deja listo para producir: gancho, escenas, texto en pantalla, voz en off, música, sonidos y estilo visual. Siempre propone 2 variantes de estilo.',
+   gives:'Dos guiones por semana, cada uno con 3 opciones de gancho, sus escenas, su audio y 2 variantes de estilo visual.',
+   no:['No genera video, voz ni imágenes que gasten créditos sin tu aprobación.','No usa música con derechos de autor ni rostros o voces de personas reales sin permiso.','No inventa testimonios ni cambia los colores o la tipografía de la marca.'],
+   routine:'Escribe los guiones de los 2 reels más importantes de la parrilla de esta semana. Si no hay parrilla, propone 2 temas a partir del radar de Elena o de la descripción de la marca y dilo.',
    color:'#7D5CE0', skin:'#F0C7A4', hair:'#6B4A2B', style:'short', top:'#7D5CE0', bottom:'#2B2F3A', glasses:true},
   {id:'lia', name:'Lía', role:'Carruseles y posts', mode:'Programada y por encargo', sched:'Sábado · 2:00', plan:[[5,'Sábado · 2:00','Carruseles y posts de la parrilla aprobada']], tier:'complex',
    does:'Estructura cada carrusel lámina por lámina: título, texto y qué imagen o gráfico lleva. Formato vertical, portada distinta en cada uno.',
@@ -720,7 +803,7 @@ var AG = [
    no:['No usa fotos sin licencia ni logos de terceros.','No pone textos chiquitos, numeración de láminas ni pies de página.','No publica.'],
    routine:'Estructura los carruseles y posts de la parrilla de la próxima semana: todas las piezas que no son video. Si no tienes la parrilla en el encargo, propone 2 temas a partir de la descripción de la marca y dilo.',
    color:'#C48407', skin:'#D9A47E', hair:'#3A2A22', style:'curly', top:'#E2A62B', bottom:'#3A3F4A'},
-  {id:'elena', name:'Elena', role:'Tendencias', mode:'Programada', sched:'Lunes · 1:00', plan:[[0,'1:00','Radar de tendencias de la semana']], tier:'default',
+  {id:'elena', name:'Elena', role:'Ideas y tendencias', mode:'Programada', sched:'Lunes · 1:00', plan:[[0,'1:00','Radar de tendencias de la semana']], tier:'default',
    does:'Revisa qué se está moviendo en el sector y en redes, y lo convierte en ideas de contenido para la marca.',
    gives:'El radar de la semana: de 3 a 5 tendencias con su fuente y una idea de contenido para cada una.',
    no:['No afirma una tendencia sin fuente: si no la tiene, lo dice.','No recomienda subirse a temas polémicos sin avisarte del riesgo.','No copia contenido de otros.'],
@@ -732,17 +815,17 @@ var AG = [
    no:['No edita la página web ni los perfiles de la marca.','No inventa resultados de medición: sin datos, dice «sin datos».','No promete posiciones.'],
    routine:'Analiza la medición real de esta semana (las respuestas de cada IA a 10 preguntas de posibles clientes): en qué IA y en qué preguntas aparece la marca, quién aparece en su lugar, y propone qué publicar o corregir para aparecer.',
    color:'#2F9E6F', skin:'#F2D0B3', hair:'#B5532A', style:'pony', top:'#2F9E6F', bottom:'#2A2F33'},
-  {id:'bruno', name:'Bruno', role:'Pauta', mode:'Programada y por encargo', sched:'Lunes y jueves · 3:00', plan:[[0,'3:00','Revisión de pauta'],[3,'3:00','Revisión de pauta']], tier:'default',
-   does:'Revisa cómo van las campañas pagadas y propone ajustes de presupuesto, público y creatividades.',
-   gives:'La revisión semanal de pauta con los ajustes propuestos y cuánto costaría cada uno.',
+  {id:'bruno', name:'Bruno', role:'Pauta y eye tracking', mode:'Programada y por encargo', sched:'Lunes y jueves · 3:00', plan:[[0,'3:00','Revisión de pauta'],[3,'3:00','Revisión de pauta']], tier:'default',
+   does:'Revisa cómo van las campañas pagadas y elige qué posts aprobados conviene pautar, según sus resultados y su lectura de eye tracking. Propone los ajustes de presupuesto de pauta, público y creatividades.',
+   gives:'La revisión de pauta con los ajustes propuestos, cuánto costaría cada uno y qué post conviene pautar.',
    no:['No lanza, pausa ni cambia campañas.','No toca presupuestos ni medios de pago: no gasta un centavo.','No inventa métricas: usa solo los datos que le pases.'],
-   routine:'Con los datos de campañas que haya en el encargo o en los archivos, prepara la revisión semanal de pauta: qué rindió, qué no, y qué ajustes propones. Si no hay datos, entrega la lista exacta de datos que necesitas.',
+   routine:'Con las campañas, los resultados de las redes y los posts aprobados que van abajo, prepara la revisión de pauta: qué rindió, qué no y qué ajustes propones. Después elige hasta 2 posts aprobados para pautar y explica por qué, usando su lectura de eye tracking si la tienen. Si no hay campañas activas, dilo y propone con cuál post empezar.',
    color:'#8F5A2B', skin:'#F0CFAE', hair:'#C9A36B', style:'short', top:'#F4EDE4', bottom:'#8F5A2B'},
-  {id:'tomas', name:'Armando', role:'Reportes y correo', mode:'Programada y por encargo', sched:'Día 1 de cada mes · 3:00', plan:[[6,'Día 1 · 3:00','Reporte mensual y análisis interno']], tier:'default',
-   does:'Prepara el reporte mensual de la marca y redacta borradores de correos, seguimientos y respuestas a clientes.',
-   gives:'El reporte del mes para el cliente, un análisis interno aparte, y los borradores de correo que le pidas.',
-   no:['No envía correos ni responde a clientes: todo queda como borrador.','No inventa métricas: si falta un número, escribe «sin datos».','No comparte información de una marca con otra.'],
-   routine:'Con los datos del mes que haya en el encargo o en los archivos, prepara el reporte mensual para el cliente (corto, en tono de análisis) y, aparte, el análisis interno. Si no hay datos, entrega la lista de datos que necesitas.',
+  {id:'tomas', name:'Armando', role:'Comentarios y mensajes', mode:'Programado y por encargo', sched:'Lunes, miércoles y viernes · 3:00', plan:[[0,'3:00','Respuestas para los comentarios que esperan'],[2,'3:00','Respuestas para los comentarios que esperan'],[4,'3:00','Respuestas para los comentarios que esperan']], tier:'default',
+   does:'Lee los comentarios y mensajes que esperan respuesta y deja lista la contestación de cada uno, con la voz de la marca. Si uno es delicado (queja, reclamo o crítica), te avisa y te aconseja qué hacer. También redacta los correos y seguimientos que le pidas.',
+   gives:'La respuesta lista para cada comentario, separando los sencillos de los delicados, y los borradores de correo que le pidas.',
+   no:['No contesta un comentario malo sin tu aprobación, nunca.','No borra ni oculta comentarios.','No promete devoluciones, precios ni fechas que no estén en la biblioteca.'],
+   routine:'Con los comentarios y mensajes que esperan respuesta, deja lista la contestación de cada uno. Primero los delicados: qué pasó, por qué importa, qué te conviene hacer y la respuesta propuesta. Después los sencillos, con su respuesta corta.',
    color:'#4A6FE3', skin:'#D9A47E', hair:'#3A2A22', style:'short', top:'#4A6FE3', bottom:'#3A3F4A', glasses:true},
   {id:'renata', name:'Renata', role:'Propuestas y presentaciones', mode:'Por encargo', sched:'Por encargo: lo que dejes antes de medianoche', plan:[[0,'2:30','Propuestas encargadas el día anterior'],[1,'2:30','Propuestas encargadas el día anterior'],[2,'2:30','Propuestas encargadas el día anterior'],[3,'2:30','Propuestas encargadas el día anterior'],[4,'2:30','Propuestas encargadas el día anterior']], tier:'default',
    does:'Arma la estructura de propuestas comerciales, cotizaciones y presentaciones: qué va en cada lámina o sección.',
@@ -750,39 +833,47 @@ var AG = [
    no:['No envía propuestas ni cotizaciones.','No pone precios, descuentos ni plazos que no estén en la biblioteca de la marca o en el encargo.','No promete resultados.'],
    routine:'',
    color:'#B0468F', skin:'#A9714F', hair:'#120D0B', style:'bun', top:'#B0468F', bottom:'#262B3B'},
-  {id:'victoria', name:'Betty', role:'Finanzas', mode:'Programada y por encargo', sched:'Viernes · 3:00 y día 1 de cada mes', plan:[[4,'3:00','Cierre financiero de la semana'],[6,'Día 1 · 3:30','Cierre financiero del mes']], tier:'complex',
-   does:'Lleva los números: flujo de caja, rentabilidad por cliente o por producto, presupuesto de marketing contra resultados, punto de equilibrio, precios y proyecciones con escenarios.',
-   gives:'El cierre de la semana o del mes: qué entró, qué salió, márgenes, alertas y qué decisión te toca tomar.',
-   no:['No mueve dinero: no paga, no cobra, no factura y no toca cuentas.','No presenta impuestos ni da asesoría fiscal o de inversión: eso lo confirma tu contador.','No inventa cifras: trabaja con tus archivos y marca cada supuesto.'],
-   routine:'Con las cifras que haya en el encargo o en los archivos, prepara el cierre financiero: ingresos, costos, margen, flujo de caja y alertas. Si no hay cifras, entrega la plantilla exacta de datos que necesitas.',
+  {id:'victoria', name:'Betty', role:'KPI y resultados', mode:'Programada y por encargo', sched:'Viernes · 3:00 y día 1 de cada mes', plan:[[4,'3:00','Los KPI de la semana'],[6,'Día 1 · 3:30','Reporte del mes']], tier:'complex',
+   does:'Lleva los KPI de la marca: compara cada resultado con su meta, dice si la pauta está funcionando o no con los datos reales, y qué cambiar primero. El único presupuesto que mira es el de pauta.',
+   gives:'Los KPI de la semana con su semáforo, el veredicto de la pauta y qué decisión te toca tomar. El día 1, el reporte del mes para el cliente.',
+   no:['No mueve dinero ni cambia la pauta: eso lo propone Bruno y lo apruebas tú.','No inventa cifras ni metas: si falta un dato, dice «sin dato».','No da asesoría contable, fiscal ni de inversión.'],
+   routine:'Con los datos reales que van abajo (KPI, pauta y resultados de las redes), prepara la lectura de la semana: cada KPI contra su meta, si la pauta está funcionando o no y por qué, y la decisión más importante. Si es día 1, agrega el reporte del mes para el cliente, corto y claro.',
    color:'#0E7C66', skin:'#F2D0B3', hair:'#1A1210', style:'long', top:'#0E7C66', bottom:'#22272B', glasses:true},
-  {id:'mateo', name:'Mateo', role:'Oportunidades de negocio', mode:'Programado y por encargo', sched:'Miércoles · 1:00', plan:[[2,'1:00','Oportunidades de negocio y eventos']], tier:'default',
+  {id:'mateo', name:'Mateo', role:'Oportunidades, eventos y viajes', mode:'Programado y por encargo', sched:'Miércoles · 1:00', plan:[[2,'1:00','Oportunidades de negocio y eventos']], tier:'default',
    does:'Busca oportunidades nuevas para la marca: empresas que podrían ser clientes y dan una señal reciente (anuncios, expansiones, lanzamientos, licitaciones), eventos donde conviene estar (networking, stand y premiaciones), gremiales y posibles alianzas. Todo con fuente y fecha.',
    gives:'La lista de oportunidades de la semana: quién es, por qué ahora, la fuente y el siguiente paso que te sugiere.',
    no:['No contacta a nadie: no escribe, no llama ni envía correos.','No inventa empresas, contactos, cifras ni fechas: cada oportunidad lleva su fuente.','No comparte oportunidades de una marca con otra.'],
    routine:'Busca en la web oportunidades nuevas para la marca: hasta 6 empresas o instituciones que podrían ser clientes y muestran una señal de los últimos 30 días, y los eventos, premiaciones o convocatorias de gremiales de los próximos 90 días donde conviene estar. Si no encuentras nada verificable, dilo.',
    color:'#6B7A1F', skin:'#E0B48F', hair:'#2A1D17', style:'short', top:'#6B7A1F', bottom:'#2A2F33'},
-  {id:'sofia', name:'Sofía', role:'Escucha social', mode:'Programada y por encargo', sched:'Domingo · 3:00', plan:[[5,'Domingo · 3:00','Informe semanal de escucha social']], tier:'default',
+  {id:'sofia', name:'Sofía', role:'Social listening', mode:'Programada y por encargo', sched:'Domingo · 3:00', plan:[[5,'Domingo · 3:00','Informe semanal de escucha social']], tier:'default',
    does:'Escucha lo que se dice de la marca: prensa, sitios, redes y los comentarios en sus propias cuentas. Mide el sentimiento neto y el share of voice frente a la competencia, vigila los picos de menciones y avisa en cuanto hay una posible crisis.',
-   gives:'El informe semanal de escucha social con las alertas, los temas, los comentarios que esperan respuesta (con su borrador) y 3 acciones recomendadas. Si aparece una posible crisis, deja la alerta en el tablero ese mismo día.',
+   gives:'El informe semanal de escucha social con las alertas, los temas, cuántos comentarios esperan respuesta y 3 acciones recomendadas. Si aparece una posible crisis, deja la alerta en el tablero ese mismo día.',
    no:['No responde comentarios ni publica nada: deja los borradores para que tú los apruebes.','No inventa menciones ni cifras: cada dato sale de una mención real con su enlace y fecha.','No mezcla datos de una marca con otra.'],
    routine:'Con los datos reales de la escucha social de la marca, prepara el informe semanal: qué pasó en la semana (cuántas menciones, sentimiento neto y share of voice frente a la competencia, comparado con la semana anterior), las alertas, los temas que más se mencionan, los comentarios en las cuentas de la marca que esperan respuesta y 3 acciones recomendadas.',
-   color:'#3D5A80', skin:'#C98E6B', hair:'#2B1D16', style:'long', top:'#3D5A80', bottom:'#2A2F33'}
+   color:'#3D5A80', skin:'#C98E6B', hair:'#2B1D16', style:'long', top:'#3D5A80', bottom:'#2A2F33'},
+  {id:'rita', name:'Rita', role:'Competencia y Mystery Shopper', mode:'Programada y por encargo', sched:'Primer y tercer jueves · 3:00', plan:[[3,'Dos veces al mes · 3:00','Informe de la competencia']], tier:'default',
+   does:'Sigue a la competencia de la marca y hace de compradora secreta: qué ofrecen, qué dicen, cómo atienden, qué hacen mejor y dónde está el hueco para la marca.',
+   gives:'El informe de la competencia con lo que cambió, lo que conviene aprender y 3 acciones concretas.',
+   no:['No contacta a la competencia ni se hace pasar por cliente con personas reales: revisa lo que es público.','No inventa precios, reseñas ni movimientos: cada dato sale de lo que se encontró.','No copia ni habla mal de otras marcas.'],
+   routine:'Con el Mystery Shopper y lo que Brandloop sabe de la competencia, prepara el informe: qué hace mejor cada competidor, dónde queda mejor la marca, qué hueco hay y las 3 acciones que más conviene tomar, en orden de impacto.',
+   color:'#9E2A3C', skin:'#E3B48E', hair:'#241A1E', style:'long', top:'#C9A06A', bottom:'#2B2A33'}
 ];
 var AG_TODOS = AG;
 var EXTRA = {
+  tomas:'Usa dos secciones: «## Delicados» y «## Sencillos». En cada comentario: la red y la fecha, qué dijo en una frase, y la respuesta lista entre comillas, corta, amable y en la voz de la marca. En los delicados agrega antes tu consejo: contestar en público, pasar a privado o esperar, y por qué. Nunca escribas el nombre de quien comentó.',
+  rita:'Empieza con «Datos al: AAAA-MM-DD» usando la fecha del Mystery Shopper. Usa estas secciones: «## Lo que cambió o llama la atención», «## Quién hace qué mejor» (una línea por competidor), «## El hueco para la marca» y «## 3 acciones». Si algo tiene más de 30 días, dilo.',
   mateo:'Empieza con «Fecha de investigación: AAAA-MM-DD». Investiga en la web y cita cada oportunidad con su fuente y enlace. Usa estas secciones: «## Empresas con señal reciente», «## Eventos y premiaciones» y «## Gremiales y alianzas». En cada punto: quién es, por qué ahora (la señal o la fecha), la fuente y el siguiente paso sugerido. No des teléfonos ni correos de personas: solo la empresa y su canal público. Si en una sección no hay nada verificable, dilo en una línea.',
-  victoria:'Trabaja como una directora financiera con experiencia: muestra cada cálculo con su fórmula y sus números, cuadra los totales, separa datos de supuestos, y cuando proyectes entrega tres escenarios (conservador, base y optimista) diciendo qué supuesto cambia en cada uno. Señala riesgos de caja antes que oportunidades. Usa la moneda de las cifras recibidas; si no viene indicada, pregunta en «Para tu revisión».',
-  dani:'Cada guion lleva: 3 opciones de gancho para los primeros 2 segundos, las escenas numeradas (qué se ve, texto en pantalla, voz en off), la duración estimada y el cierre con llamada a la acción. Además, para cada video agrega tres secciones de audio listas para producir: «## Voz en off (ElevenLabs)»: el texto exacto a locutar, el tono de voz (por ejemplo cálida, segura, femenina o masculina) y el ritmo; «## Música»: estado de ánimo, energía, tempo aproximado, duración y en qué segundo entra, baja o termina, siempre música libre de derechos o generada; «## Sonidos»: una tabla de momentos con segundo, qué pasa en pantalla y qué sonido va (golpe o pop al primer movimiento, swish en cambios de escena —máximo dos—, pop o tick cuando aparece un dato clave, subida antes de la revelación, una nota suave en el logo); unos 5 sonidos por cada 10 segundos, sin sonidos en cursor, scroll ni cortes duros.',
+  victoria:'Empieza con «## La semana en una mirada»: dos frases con lo que más importa. Luego «## KPI»: una línea por indicador con su valor, su meta, el cambio contra el periodo anterior y su semáforo (verde, amarillo o rojo); si no tiene meta, dilo y propone una con su razón. Después «## ¿Está funcionando la pauta?»: empieza con una de estas respuestas: «Sí», «A medias», «No» o «Todavía no se puede saber», y di por qué con los datos (gasto de pauta, resultados y costo por resultado; muestra la cuenta). Termina con «## Lo que te toca decidir». No hables de presupuesto de marketing, flujo de caja ni rentabilidad: el único presupuesto que existe aquí es el de pauta.',
+  dani:'Por cada persona, una sección con su nombre: «## Nombre». Por cada publicación: el gancho (primera línea), el texto completo listo para pegar, qué imagen, carrusel o video la acompaña, el día sugerido y 3 hashtags como máximo. Que suene a la persona, no a la marca: frases suyas, sin lugares comunes de LinkedIn. Solo datos de su perfil, del sitio oficial, de la biblioteca o de la directora; si para que quede buena hace falta una anécdota suya, pídela en «Para tu revisión».',
   lia:'Cada carrusel lleva de 5 a 8 láminas. Por lámina: título corto, texto (máximo 25 palabras) y dirección visual. Solo título, texto, imagen y logo: nada de numeración ni etiquetas pequeñas. La portada debe poder entenderse sola.',
-  nico:'Entrega dos variantes de estilo claramente distintas. En cada una: estilo visual, y por escena el movimiento de cámara o de elementos, las entradas (aparecer y subir), el texto en pantalla, la voz en off y el sonido. No describas personas reales.',
+  nico:'Cada guion lleva: 3 opciones de gancho para los primeros 2 segundos, las escenas numeradas (qué se ve, texto en pantalla, voz en off), la duración estimada y el cierre con llamada a la acción. Además, para cada video agrega tres secciones de audio listas para producir: «## Voz en off (ElevenLabs)»: el texto exacto a locutar, el tono de voz (por ejemplo cálida, segura, femenina o masculina) y el ritmo; «## Música»: estado de ánimo, energía, tempo aproximado, duración y en qué segundo entra, baja o termina, siempre música libre de derechos o generada; «## Sonidos»: una tabla de momentos con segundo, qué pasa en pantalla y qué sonido va (golpe o pop al primer movimiento, swish en cambios de escena —máximo dos—, pop o tick cuando aparece un dato clave, subida antes de la revelación, una nota suave en el logo); unos 5 sonidos por cada 10 segundos, sin sonidos en cursor, scroll ni cortes duros. Al final de cada guion agrega «## Estilo visual»: dos variantes claramente distintas, y en cada una el estilo, el movimiento de cámara o de elementos y las entradas (aparecer y subir). No describas personas reales.',
   maya:'Varía los formatos y los ángulos: que dos piezas de la semana no se parezcan.',
   loop:'Sé breve: el resumen debe leerse en un minuto.',
-  sofia:'Empieza con «## La semana en una mirada»: 3 frases con el dato más importante, el sentimiento neto y cómo se compara con la semana anterior. Luego «## Alertas», «## Qué se dijo» (temas, con el id y el enlace de las menciones que lo respaldan), «## Share of voice» (frente a la competencia, solo prensa y sitios), «## Comentarios que esperan respuesta» (por cada uno: qué pidió y un borrador de respuesta corto, amable y en la voz de la marca, para que la directora lo apruebe) y «## Acciones recomendadas» (3, en orden de impacto). Usa solo los datos de la escucha que vienen abajo; si una red no se pudo revisar, dilo. Nunca escribas nombres de personas que comentaron.'
+  sofia:'Empieza con «## La semana en una mirada»: 3 frases con el dato más importante, el sentimiento neto y cómo se compara con la semana anterior. Luego «## Alertas», «## Qué se dijo» (temas, con el id y el enlace de las menciones que lo respaldan), «## Share of voice» (frente a la competencia, solo prensa y sitios), «## Comentarios que piden atención» (cuántos esperan respuesta y cuáles son delicados; las respuestas las prepara Armando) y «## Acciones recomendadas» (3, en orden de impacto). Usa solo los datos de la escucha que vienen abajo; si una red no se pudo revisar, dilo. Nunca escribas nombres de personas que comentaron.'
 };
 var byId = {}; AG.forEach(function(a){ byId[a.id] = a; });
 EXTRA.bruno = 'Empieza con tu lectura en dos o tres frases: cómo crees que va la pauta y por qué. Después, qué rindió, qué no y los ajustes que propones, con el dato que respalda cada uno.';
-byId.elena.does += ' También arma el plan anual de la marca: en qué eventos estar (para networking, para stand y premiaciones), en qué gremiales, qué pautar y qué contenido hacer, por trimestre y sin montos. La agencia no hace email marketing: no incluye correos ni boletines. También investiga en la web lo que haga falta para la marca: la ficha de la marca a partir de su sitio oficial, siempre con fuente.'; byId.elena.gives += ' Y, cuando se lo pides, el plan anual de la marca.'; byId.lia.does += ' También prepara el perfil personal de LinkedIn de los voceros de la marca (titular, «Acerca de» y cargo) y sus publicaciones, siempre con imagen, carrusel o video y solo con datos del sitio oficial o de la directora.'; byId.lia.gives += ' Y, cuando se lo pides, el perfil y las publicaciones de LinkedIn de un vocero.'; var READS = {maya:['elena']}; byId.maya.routine = 'Arma la parrilla de contenido de la semana siguiente: 5 piezas, con al menos 2 reels y 2 carruseles y ningún post de una sola imagen. Parte del radar de tendencias de Elena de esta semana y de los próximos eventos de la marca.'; EXTRA.maya = 'Empieza con la sección «## La semana en una mirada»: objetivo de la semana, mezcla de pilares (educativo, entretenimiento, conexión y venta; como máximo 1 de las 5 piezas es de venta) y las fechas o eventos que se aprovechan. Después, una sección por pieza con un título como «## Lunes 17 · Carrusel · Educativo» (día, formato y pilar) y estas líneas, cada una escrita como «- **Etiqueta:** texto»: Objetivo; Etapa del embudo; De dónde sale (la tendencia del radar con su fuente, o el dato de la biblioteca); Gancho; Desarrollo (en carrusel, el título de cada lámina; en reel, cada escena en una frase); Copy Instagram y Facebook, variante 1; Copy Instagram y Facebook, variante 2 (otro ángulo, no un retoque); Copy LinkedIn; Hashtags (5 o 6: 1 de nicho, 1 o 2 de audiencia, 1 de ubicación y 2 del tema de la pieza; cortos y siempre los mismos para la marca); Llamada a la acción; Dirección visual (vertical 4:5, colores y logo de la marca, foto real o pantalla del producto); Hora sugerida; Qué medir. Reglas de copy: escribe desde lo que necesita quien lee, no desde lo que presume la marca; primero conecta y después informa; promueve sin exagerar; cada dato sale de la biblioteca, de la descripción de la marca o del radar con su fuente, sin escenas hipotéticas, testimonios ni cifras inventadas; termina con un siguiente paso claro, salvo en las piezas educativas.'; EXTRA.elena = 'Trabaja con información fresca: busca en la web y prioriza lo publicado en los últimos 7 días. Las tendencias que Brandloop tiene guardadas de la marca son solo punto de partida: úsalas si siguen vigentes y dilo con su fecha; no armes el radar solo con ellas. Si una búsqueda no trae nada nuevo, dilo. Empieza con la fecha en que investigaste.';
+byId.elena.does += ' También arma el plan anual de la marca: en qué eventos estar (para networking, para stand y premiaciones), en qué gremiales, qué pautar y qué contenido hacer, por trimestre y sin montos. La agencia no hace email marketing: no incluye correos ni boletines. También investiga en la web lo que haga falta para la marca: la ficha de la marca a partir de su sitio oficial, siempre con fuente.'; byId.elena.gives += ' Y, cuando se lo pides, el plan anual de la marca.'; var READS = {maya:['elena'], lia:['maya'], nico:['maya'], dani:['maya', 'elena'], victoria:['bruno'], mateo:['elena'], renata:['rita']}; byId.maya.routine = 'Arma la parrilla de contenido de la semana siguiente: 5 piezas, con al menos 2 reels y 2 carruseles y ningún post de una sola imagen. Parte del radar de tendencias de Elena de esta semana y de los próximos eventos de la marca. Las publicaciones del LinkedIn personal de cada persona las escribe Dani: no las incluyas.'; EXTRA.maya = 'Empieza con la sección «## La semana en una mirada»: objetivo de la semana, mezcla de pilares (educativo, entretenimiento, conexión y venta; como máximo 1 de las 5 piezas es de venta) y las fechas o eventos que se aprovechan. Después, una sección por pieza con un título como «## Lunes 17 · Carrusel · Educativo» (día, formato y pilar) y estas líneas, cada una escrita como «- **Etiqueta:** texto»: Objetivo; Etapa del embudo; De dónde sale (la tendencia del radar con su fuente, o el dato de la biblioteca); Gancho; Desarrollo (en carrusel, el título de cada lámina; en reel, cada escena en una frase); Copy Instagram y Facebook, variante 1; Copy Instagram y Facebook, variante 2 (otro ángulo, no un retoque); Copy LinkedIn; Hashtags (5 o 6: 1 de nicho, 1 o 2 de audiencia, 1 de ubicación y 2 del tema de la pieza; cortos y siempre los mismos para la marca); Llamada a la acción; Dirección visual (vertical 4:5, colores y logo de la marca, foto real o pantalla del producto); Hora sugerida; Qué medir. Reglas de copy: escribe desde lo que necesita quien lee, no desde lo que presume la marca; primero conecta y después informa; promueve sin exagerar; cada dato sale de la biblioteca, de la descripción de la marca o del radar con su fuente, sin escenas hipotéticas, testimonios ni cifras inventadas; termina con un siguiente paso claro, salvo en las piezas educativas.'; EXTRA.elena = 'Trabaja con información fresca: busca en la web y prioriza lo publicado en los últimos 7 días. Las tendencias que Brandloop tiene guardadas de la marca son solo punto de partida: úsalas si siguen vigentes y dilo con su fecha; no armes el radar solo con ellas. Si una búsqueda no trae nada nuevo, dilo. Empieza con la fecha en que investigaste.';
 byId.elena.routine = 'Investiga en la web qué se movió esta semana en el sector de la marca y en redes, en su país y región, y arma el radar: de 3 a 5 tendencias, cada una con fuente, enlace y fecha de publicación, y una idea de contenido para la marca.';
 
 var W2 = {"bg":"m/oficina-3d.webp","bgn":"m/oficina-3d-noche.webp","w":1280,"h":720,"ph":64,"you":[647,452],"c":[640,420],"ag":{"loop":{"s":"m/eda192ba49b4.webp","av":"m/eda192ba49b4a.webp","seat":[1132,470],"via":[],"spot":[868,478],"sf":2,"pf":2,"stand":1},"maya":{"s":"m/b9c68d60fb23.webp","av":"m/b9c68d60fb23a.webp","seat":[262,514],"via":[[330,545],[420,540]],"spot":[476,512],"sf":3,"pf":1},"dani":{"s":"m/ddba4184d054.webp","av":"m/ddba4184d054a.webp","seat":[379,436],"via":[[420,470]],"spot":[490,470],"sf":3,"pf":1},"nico":{"s":"m/13a7765bf134.webp","av":"m/13a7765bf134a.webp","seat":[561,381],"via":[],"spot":[586,398],"sf":3,"pf":0},"lia":{"s":"m/05a2c976429a.webp","av":"m/05a2c976429aa.webp","seat":[727,390],"via":[],"spot":[714,398],"sf":3,"pf":0},"elena":{"s":"m/3439a3afc42f.webp","av":"m/3439a3afc42fa.webp","seat":[802,302],"via":[[814,340],[814,420]],"spot":[806,470],"sf":2,"pf":2},"iris":{"s":"m/1ed021da1ee9.webp","av":"m/1ed021da1ee9a.webp","seat":[896,431],"via":[[862,470]],"spot":[822,512],"sf":3,"pf":2},"mateo":{"s":"m/60fd551d2473.webp","av":"m/60fd551d2473a.webp","seat":[1014,500],"via":[[950,545]],"spot":[842,555],"sf":3,"pf":2},"bruno":{"s":"m/1240851269f1.webp","av":"m/1240851269f1a.webp","seat":[968,356],"via":[[985,390],[960,455],[860,445]],"spot":[792,436],"sf":3,"pf":2},"tomas":{"s":"m/044aef09fd8a.webp","av":"m/044aef09fd8aa.webp","seat":[150,575],"via":[[300,560],[400,470]],"spot":[446,440],"sf":0,"pf":1,"stand":1},"renata":{"s":"m/ab6ab37f26f7.webp","av":"m/ab6ab37f26f7a.webp","seat":[1110,602],"via":[[1000,600]],"spot":[888,548],"sf":1,"pf":2,"stand":1},"victoria":{"s":"m/a6d1ec838f06.webp","av":"m/a6d1ec838f06a.webp","seat":[1176,594],"via":[[1040,575]],"spot":[860,522],"sf":2,"pf":2,"stand":1}}};
@@ -795,6 +886,8 @@ W2.iso = {"bg":"m/oficina-iso.webp","bgn":"m/oficina-iso-noche.webp","w":1280,"h
 var BOTS = {"loop":{"pres":"m/bot-loop.webp","av":"m/bot-loopa.webp"},"maya":{"pres":"m/bot-maya.webp","av":"m/bot-mayaa.webp"},"dani":{"pres":"m/bot-dani.webp","av":"m/bot-dania.webp"},"nico":{"pres":"m/bot-nico.webp","av":"m/bot-nicoa.webp"},"lia":{"pres":"m/bot-lia.webp","av":"m/bot-liaa.webp"},"elena":{"pres":"m/bot-elena.webp","av":"m/bot-elenaa.webp"},"iris":{"pres":"m/bot-iris.webp","av":"m/bot-irisa.webp"},"bruno":{"pres":"m/bot-bruno.webp","av":"m/bot-brunoa.webp"},"tomas":{"pres":"m/bot-tomas.webp","av":"m/bot-tomasa.webp"},"renata":{"pres":"m/bot-renata.webp","av":"m/bot-renataa.webp"},"victoria":{"pres":"m/bot-victoria.webp","av":"m/bot-victoriaa.webp"},"mateo":{"pres":"m/bot-mateo.webp","av":"m/bot-mateoa.webp"}};
 if(!/[?&]pers=munecos/.test(location.search)) Object.keys(BOTS).forEach(function(k){ if(W2.ag[k]){ W2.ag[k].av = BOTS[k].av; W2.ag[k].pres = BOTS[k].pres; } });
 /* ---------- estado ---------- */
+/* la oficina en pixel; con ?vista=antes se ve la anterior */
+var VIVA = !!(window.OficinaViva && window.OficinaPixel) && !/[?&]vista=/.test(location.search);
 var SITE=true;/*site-flag*/var EMBED = SITE && window.parent !== window && /[?&]embed=1/.test(location.search), HOST = null;
 function blobUrl(id){ id = String(id || ''); return /^(https?:|data:|blob:)/.test(id) ? id : '/_blob/' + id; }
 var S = {ro:false, brands:[], bid:null, tasks:[], sel:null, tab:'oficina', open:null, fbFor:null, brandForm:null, db:null, mem:false, sample:null, assets:null, imgOk:false, ready:false, loadErr:false};
@@ -847,6 +940,7 @@ function setBrand(id){
   unsubT = S.db.collection('tasks').where('brand', '==', id).onSnapshot(function(s){
     if(S.bid !== id) return;
     S.tasks = s.docs.map(function(d){ var x = d.data() || {}; x.id = d.id; return x; }).filter(function(t){ return t.brand === id && byId[t.agent] && ST[t.st]; }).sort(function(a, b){ return (b.ua || 0) - (a.ua || 0); });
+    var tq = /[?&]t=([\w-]{1,60})/.exec(location.search); if(tq && !S.tq && S.tasks.some(function(t){ return t.id === tq[1]; })){ S.tq = 1; S.open = tq[1]; }
     renderAll();
   }, function(){});
   unsubK = S.db.collection('kb').where('brand', '==', id).onSnapshot(function(s){
@@ -870,6 +964,7 @@ function readFile(f){
   var n = (f.name || 'archivo').toLowerCase();
   if(f.size > 15000000) return Promise.reject('pesa más de 15 MB');
   if(/^image\/(png|jpeg|webp)$/.test(f.type)) return Promise.resolve({n:f.name, k:'img', blob:f});
+  if(VIVA && /\.pdf$/.test(n)) return f.size > 4000000 ? Promise.reject('el PDF pesa más de 4 MB') : Promise.resolve({n:f.name, k:'pdf', blob:f});
   if(/\.(txt|md|csv|tsv|json)$/.test(n) || /^text\//.test(f.type)) return f.text().then(function(t){ return {n:f.name, k:'txt', t:t.slice(0, 24000)}; });
   if(/\.(docx|pptx)$/.test(n)) return lib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js').then(function(){ return JSZip.loadAsync(f); }).then(function(zip){
     if(/\.docx$/.test(n)) return zip.file('word/document.xml').async('string').then(function(x){ return paras(x, 'w:p', 'w:t').join('\n'); });
@@ -886,8 +981,8 @@ function addFiles(aid, list){
   var arr = pend[aid] = pend[aid] || [], msg = [];
   var jobs = Array.prototype.slice.call(list, 0, 6).map(function(f){
     return readFile(f).then(function(x){
-      if(x.k === 'img' && !S.imgOk){ msg.push(f.name + ': las imágenes no están disponibles en esta vista'); return; }
-      if(arr.length >= 6){ msg.push('Máximo 6 archivos por encargo'); return; }
+      if(x.k === 'img' && !S.imgOk && !VIVA){ msg.push(f.name + ': las imágenes no están disponibles en esta vista'); return; }
+      if(arr.length >= (VIVA ? 4 : 6)){ msg.push('Máximo ' + (VIVA ? 4 : 6) + ' archivos'); return; }
       arr.push(x);
     }).catch(function(e){ msg.push(f.name + ': ' + (typeof e === 'string' ? e : 'no se pudo leer')); });
   });
@@ -931,7 +1026,7 @@ function run(id){
   var a = byId[t.agent], b = brand(); if(!a || !b || t.brand !== b.id) return;
   var ctl = new AbortController(); runners[id] = ctl; live[id] = ''; renderAll();
   imagesOf(t).then(function(imgs){
-    var o = {agent:a.id, signal:ctl.signal, cache:false, modelTier:a.tier || 'default', onText:function(u){ live[id] = (u && u.text) || ''; var el = document.getElementById('live-' + id); if(el) el.textContent = live[id]; }};
+    var o = {agent:a.id, src:t.src || '', signal:ctl.signal, cache:false, modelTier:a.tier || 'default', onText:function(u){ live[id] = (u && u.text) || ''; var el = document.getElementById('live-' + id); if(el) el.textContent = live[id]; }};
     if(imgs.length && S.imgOk) o.images = imgs;
     return S.sample(prompt(t, a, b), o);
   }).then(function(r){
@@ -946,6 +1041,7 @@ function run(id){
 function assign(aid, brief, src){
   var a = byId[aid], b = brand(); if(!a || !b) return;
   brief = String(brief || '').trim(); if(brief.length < 8){ S.fileMsg = 'Escribe qué necesitas, con al menos una frase.'; renderPanel(); return; }
+  if(VIVA && (pend[aid] || []).some(function(f){ return f.k !== 'txt'; })){ S.fileMsg = 'Las fotos y los PDF los ve en la plática. Mándaselos ahí y de ahí sale el encargo.'; renderPanel(); return; }
   var files = (pend[aid] || []).slice(), id = rid(), now = Date.now();
   var up = Promise.all(files.map(function(f){
     if(f.k !== 'img') return {n:f.n, k:'txt', t:f.t};
@@ -971,7 +1067,7 @@ function askChanges(id, text){
 function sk(a){ var b = brand(); return (a && a.id === 'loop' && b && b.mascot) || null; }
 function nm(a){ var k = sk(a); return (k && k.name) || a.name; }
 function rl(a){ var k = sk(a); return (k && k.role) || a.role; }
-function avatar(a){ var k = sk(a); if(k && k.av) return '<span class="av pic" style="background-image:url(' + esc(k.av) + ');--c:' + a.color + '" aria-hidden="true"></span>'; if(SITE && W2 && W2.ag[a.id]) return '<span class="av pic" style="background-image:url(' + W2.ag[a.id].av + ');--c:' + a.color + '" aria-hidden="true"></span>'; return '<span class="av fc" style="--c:' + a.color + '" aria-hidden="true">' + face(a) + '</span>'; }
+function avatar(a){ var k = sk(a); if(VIVA && a.id !== 'loop'){ var u = window.OficinaViva.retrato(a.id); if(u) return '<span class="av px" style="background-image:url(' + u + ');--c:' + a.color + '" aria-hidden="true"></span>'; } if(k && k.av) return '<span class="av pic" style="background-image:url(' + esc(k.av) + ');--c:' + a.color + '" aria-hidden="true"></span>'; if(SITE && W2 && W2.ag[a.id]) return '<span class="av pic" style="background-image:url(' + W2.ag[a.id].av + ');--c:' + a.color + '" aria-hidden="true"></span>'; return '<span class="av fc" style="--c:' + a.color + '" aria-hidden="true">' + face(a) + '</span>'; }
 /* cara de cada agente en la lista: el mismo peinado, piel y lentes que su figura en la oficina */
 function face(a){
   var h = a.hair, s = a.skin, D = '#2A1F1A', p = '<svg viewBox="0 0 40 40" focusable="false">';
@@ -989,7 +1085,7 @@ function face(a){
 }
 function audioHTML(t){
   if(t.aerr && !(t.audio || []).length) return '<div><span class="lbl">Audio</span><p class="err">No se pudo generar el audio: ' + esc(t.aerr) + '</p></div>';
-  if(!(t.audio || []).length) return (t.agent === 'dani' && t.st === 'aprobado') ? '<div><span class="lbl">Audio</span><p class="note">La voz y la música se generan en el próximo turno de madrugada.</p></div>' : '';
+  if(!(t.audio || []).length) return ((t.agent === 'nico' || t.agent === 'dani') && t.st === 'aprobado' && /##\s*Voz en off/i.test(t.out || '')) ? '<div><span class="lbl">Audio</span><p class="note">La voz y la música se generan en el próximo turno de madrugada.</p></div>' : '';
   return '<div><span class="lbl">Audio listo</span>' + t.audio.map(function(v){ return '<div class="brief" style="margin-bottom:8px"><b>' + esc(v.titulo) + '</b>' +
     (v.voz ? '<div style="margin-top:6px">Voz en off<br><audio controls preload="none" src="' + esc(v.voz) + '" style="width:100%"></audio></div>' : '') +
     (v.musica ? '<div style="margin-top:6px">Música<br><audio controls preload="none" src="' + esc(v.musica) + '" style="width:100%"></audio></div>' : '') + '</div>'; }).join('') + '</div>';
@@ -1152,7 +1248,7 @@ function renderCmd(){ keepFocus(function(){
     '<p class="ft">' + (EMBED && !S.sample ? 'Lo que encargues entra en cola: el equipo lo trabaja de madrugada y lo deja aquí antes de las 5:00 a.m.' : '<b>Investiga</b> · <b>Propone</b> · <b>Deja borradores</b> · Tú apruebas') + '</p>';
   var ta = $('#brief'); if(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; }
 }); }
-function renderPanel(){ renderSide(); renderNow(); renderCmd(); }
+function renderPanel(){ if(VIVA){ renderPlat(); renderLinea(); return; } renderSide(); renderNow(); renderCmd(); }
 function taskRow(t, who){
   var a = byId[t.agent], busy = !!runners[t.id];
   return '<li><button class="tk" data-task="' + t.id + '">' + (who ? '<span class="who" style="--c:' + a.color + '">' + avatar(a) + esc(nm(a)) + '</span>' : '') +
@@ -1190,14 +1286,15 @@ var VISTA = {
   loop:'kpis con los encargos por estado y lista con lo más urgente',
   maya:'posts: un elemento por publicación de la parrilla (fecha, red, formato, titulo, texto corto)',
   lia:'posts: un elemento por carrusel o post (fecha si la hay, red, formato, titulo, texto con la idea de las láminas)',
-  dani:'escenas: las escenas del guion en orden (titulo, segundos, texto)',
-  nico:'escenas: las tomas del plan de producción en orden (titulo, segundos, texto)',
+  dani:'posts: un elemento por publicación (fecha, red LinkedIn, formato, titulo con el nombre de la persona, texto)',
+  nico:'escenas: las escenas del guion en orden (titulo, segundos, texto)',
   elena:'lista: una tarjeta por tendencia (titulo, detalle, etiqueta con su fuerza: Alta, Media o Baja)',
   iris:'barras con la visibilidad medida en cada IA (solo si la mediste) y lista con lo que hay que corregir',
   bruno:'reparto con el presupuesto por campaña o red, y kpis o barras con resultados si los tienes',
-  tomas:'kpis con las cifras del reporte, serie con la evolución en el tiempo y barras para comparar',
+  tomas:'kpis con cuántos comentarios esperan y cuántos son delicados, y lista: una tarjeta por comentario (titulo, detalle con la respuesta, etiqueta Delicado o Sencillo)',
   renata:'lista: una tarjeta por lámina de la propuesta (titulo, detalle)',
-  victoria:'kpis con totales y barras con ingresos y gastos por concepto',
+  victoria:'kpis con cada indicador, su valor y su cambio, y barras con el resultado contra la meta',
+  rita:'barras con la calificación de cada competidor y lista: una tarjeta por acción (titulo, detalle, etiqueta con su impacto)',
   mateo:'embudo con las etapas y cuántos hay en cada una, y lista: una tarjeta por oportunidad o lead (titulo, detalle, etiqueta con su estado)',
   sofia:'barras con menciones por fuente o por sentimiento y lista con las menciones que importan'
 };
@@ -1374,6 +1471,9 @@ function renderModal(){ keepFocus(function(){
   if(S.brandForm){ m.hidden = false; m.innerHTML = brandFormHTML(); return; }
   m.hidden = true; m.innerHTML = '';
 }); renderShow(); }
+/* lo más que se gasta al mes platicando con los agentes de una marca, en dólares */
+var TOPES = [0.5, 1, 2, 3, 5];
+function topeDe(v){ v = Number(v); return TOPES.indexOf(v) < 0 ? 1 : v; }
 function brandFormHTML(){
   var f = S.brandForm, isNew = !f.id;
   return '<div class="sheet" role="dialog" aria-modal="true" aria-label="Marca"><button class="x" data-act="closeModal" aria-label="Cerrar">×</button>' +
@@ -1384,6 +1484,7 @@ function brandFormHTML(){
         '<div><label class="lbl" for="fC2">Color secundario (HEX)</label><div class="hexrow"><input type="color" id="fC2p" value="' + esc(f.c2) + '" aria-label="Elegir color secundario"><input type="text" id="fC2" maxlength="7" value="' + esc(f.c2) + '"></div></div></div>' +
       '<div><span class="lbl">Logo</span><div class="acts">' + (f.logo ? '<img class="logoprev" src="' + esc(blobUrl(f.logo)) + '" alt="Logo cargado">' : '') + '<button class="btn sm" data-act="pickLogo"' + (S.assets ? '' : ' disabled') + '>' + (f.logo ? 'Cambiar logo' : 'Subir logo') + '</button>' + (f.logo ? '<button class="btn txt sm" data-act="rmLogo">Quitar</button>' : '') + (S.assets ? '' : '<span class="note">Subir logos no está disponible en esta vista.</span>') + '</div></div>') +
       (S.ro ? '' : '<div><span class="lbl">Agentes de esta marca</span><div class="checks">' + AG.map(function(a){ return '<label><input type="checkbox" data-on="' + a.id + '"' + (f.off.indexOf(a.id) < 0 ? ' checked' : '') + (a.id === 'loop' ? ' disabled' : '') + '>' + esc(nm(a)) + ' · ' + esc(rl(a)) + '</label>'; }).join('') + '</div></div>') +
+      (S.ro || !HOST || !HOST.chat ? '' : '<div><label class="lbl" for="fTope">Tope de plática al mes</label><select id="fTope">' + TOPES.map(function(v){ return '<option value="' + v + '"' + (topeDe(f.tope) === v ? ' selected' : '') + '>' + (v < 1 ? '50 centavos' : '$' + v) + '</option>'; }).join('') + '</select><p class="note">En dólares. Al llegar, la plática con los agentes descansa hasta el otro mes; los encargos siguen.</p></div>') +
       '<div><span class="lbl">Biblioteca de la marca: precios, catálogo, manual</span>' + (isNew ? '<p class="note">Crea la marca y después sube aquí su lista de precios y su catálogo.</p>' :
         (S.kb.length ? '<ul class="kb">' + S.kb.map(function(k){ return '<li><b>' + esc(k.n) + '</b><select data-kbcat="' + esc(k.id) + '" aria-label="Tipo de archivo">' + Object.keys(KCAT).map(function(c){ return '<option value="' + c + '"' + (k.cat === c ? ' selected' : '') + '>' + KCAT[c] + '</option>'; }).join('') + '</select><button data-act="rmKb" data-id="' + esc(k.id) + '" aria-label="Quitar ' + esc(k.n) + '">×</button></li>'; }).join('') + '</ul>' : '') +
         '<div class="acts"><button class="btn sm" data-act="pickKb">Subir archivos</button><span class="note">Excel, Word, PowerPoint o texto. Los agentes los leen antes de cada trabajo y solo usan precios que estén aquí.</span></div>') + '</div>' +
@@ -1391,14 +1492,14 @@ function brandFormHTML(){
     '<footer><div class="acts">' + (S.ro ? '<button class="btn pri" data-act="closeModal">Listo</button>' : '<button class="btn pri" data-act="saveBrand">' + (isNew ? 'Crear marca' : 'Guardar') + '</button><button class="btn txt" data-act="closeModal">Cancelar</button>') + '</div></footer></div>';
 }
 function renderAll(){
-  renderHead(); renderTeam(); renderGraph(); renderPanel(); renderQueue(); renderBoard(); renderSched(); renderModal();
+  renderHead(); if(!VIVA){ renderTeam(); renderGraph(); } renderPanel(); renderQueue(); renderBoard(); renderSched(); renderModal();
   if(world){ var st = {}, on = {}; active().forEach(function(a){ on[a.id] = true; st[a.id] = statusOf(a.id); }); world.sync(st, on, S.sel); }
 }
 /* tocar un robot: si tiene algo para revisar, te lo presenta de una vez; si no, abre su panel con sus pendientes, sin acercar la vista */
 function pickBot(id){ var l = tasksOf(id).filter(function(t){ return t.st === 'revisar' && t.out; }).sort(function(x, y){ return (y.ua || 0) - (x.ua || 0); });
-  if(l.length && !(S.ro && !S.rev)){ S.sel = id; renderAll(); openTask(l[0].id); return; } select(id, false); }
+  if(!VIVA && l.length && !(S.ro && !S.rev)){ S.sel = id; renderAll(); openTask(l[0].id); return; } select(id, false); }
 function select(id, focus){
-  S.sel = id && byId[id] ? id : null; S.fileMsg = '';
+  S.sel = id && byId[id] ? id : null; S.panel = null; S.fileMsg = '';
   if(S.sel && S.tab !== 'oficina') S.tab = 'oficina';
   renderAll(); if(world){ if(S.sel && focus !== false) world.focus(S.sel); else if(!S.sel) world.fit(true); }
 }
@@ -1407,11 +1508,97 @@ function readForm(){
   var g = function(i){ var el = document.getElementById(i); return el ? el.value : ''; };
   if(document.getElementById('fName')) f.name = g('fName').trim().slice(0, 40); if(document.getElementById('fAbout')) f.about = g('fAbout').trim().slice(0, 3000);
   f.c1 = hexOk(g('fC1')) || hexOk(g('fC1p')) || f.c1; f.c2 = hexOk(g('fC2')) || hexOk(g('fC2p')) || f.c2;
+  if(document.getElementById('fTope')) f.tope = topeDe(g('fTope'));
   if(document.querySelector('[data-on]')) f.off = AG.filter(function(a){ var el = document.querySelector('[data-on="' + a.id + '"]'); return el && !el.checked; }).map(function(a){ return a.id; });
 }
 function closeModal(){ S.open = null; S.brandForm = null; S.fbFor = null; S.delAsk = null; renderModal(); renderQueue(); }
 function openTask(id){ S.open = id; S.fbFor = null; S.delAsk = null; S.showT = null; renderModal(); renderQueue(); var b = document.querySelector('#show .vt button.back'); if(b) b.focus({preventScroll:true}); }
 function shGo(i){ var t = S.open && S.tasks.filter(function(x){ return x.id === S.open; })[0]; if(!t) return; var n = partsOf(t).length; S.showI = Math.max(0, Math.min(n - 1, i)); S.showAll = false; renderShow(); }
+/* ---------- la plática ----------
+   Al tocar a alguien se abre a un lado (en el celular sube desde abajo). La dirección platica; quien revisa ve su trabajo. */
+var chats = {}, DI = window.OficinaViva ? window.OficinaViva.DICE : {}, viva = null, avisos = [], tabl = [];
+var EMPIEZA = {
+  loop:['¿Cómo va el equipo esta semana?', '¿Qué me toca aprobar primero?'],
+  maya:['Tengo una idea para la parrilla: ', '¿Qué fechas vienen que nos sirvan?'], lia:['Quiero un carrusel de: ', '¿Qué cambiarías del último post?'], nico:['Quiero un reel de: ', 'Dame 3 ganchos para: '],
+  elena:['Vi esto y me gustó: ', '¿Qué está sonando esta semana?'], dani:['Quiero contar esto en LinkedIn: ', '¿De qué escribo esta semana?'], bruno:['¿Está funcionando la pauta?', '¿Qué post conviene pautar?'],
+  tomas:['¿Hay comentarios delicados?', 'Ayúdame a responder esto: '], renata:['Necesito una propuesta para: ', '¿Qué le falta a la última propuesta?'], victoria:['¿Cómo vamos contra la meta?', '¿Qué número me debería preocupar?'],
+  mateo:['¿Qué eventos nos convienen?', '¿Hay un viaje que valga la pena?'], sofia:['¿Qué están diciendo de la marca?', '¿Hay algo urgente?'], iris:['¿La IA nos recomienda?', '¿Qué nos falta para aparecer más?'], rita:['¿Qué hace mejor la competencia?', '¿Dónde hay un hueco para nosotros?']};
+function chat(aid){ var k = S.bid + '/' + aid, c = chats[k]; if(!c){ c = chats[k] = {m:[], load:false, busy:false, err:''}; if(HOST && HOST.chat){ c.load = true; c.un = HOST.chat.on(aid, function(m){ c.m = m || []; c.load = false; if(S.sel === aid) renderPlat(true); }, function(){ c.load = false; if(S.sel === aid) renderPlat(); }); } } return c; }
+var ERRC = {chat_dia:'Hoy ya platicamos mucho con esta marca. Mañana seguimos; mientras, puedes dejarme un encargo.', chat_mes:'Esta marca ya llegó a su tope de plática del mes. Lo puedes subir arriba, en los tres puntos. Los encargos siguen funcionando.', chat_largo:'Ese archivo es muy largo para leerlo completo. Mándame solo la parte que te interesa.', paused:'Esta marca está en pausa. Reactívala para seguir platicando.', unauthorized:'Tu sesión se cerró. Vuelve a entrar a Brandloop.', forbidden:'Solo la dirección puede platicar con el equipo.'};
+function b64(blob){ return new Promise(function(ok, no){ var f = new FileReader(); f.onload = function(){ ok(String(f.result).split(',')[1] || ''); }; f.onerror = no; f.readAsDataURL(blob); }); }
+/* las fotos viajan livianas: máximo 1,400 px */
+function foto(f){ return new Promise(function(ok, no){ var u = URL.createObjectURL(f.blob), im = new Image(); im.onload = function(){ var k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({k:'img', n:f.n, m:'image/jpeg', d:c.toDataURL('image/jpeg', .85).split(',')[1]}); }; im.onerror = no; im.src = u; }); }
+function envia(aid){
+  var c = chat(aid), t = String(draft[aid] || '').trim(), fs = (pend[aid] || []).slice(); if(c.busy || !HOST || !HOST.chat || (!t && !fs.length)) return;
+  c.busy = true; c.err = ''; c.pide = {r:'u', t:t || 'Te mando esto.', at:Date.now(), f:fs.map(function(f){ return f.n; })}; draft[aid] = ''; pend[aid] = []; S.fileMsg = ''; renderPlat(true);
+  var D = DI[aid] || {}; if(viva) viva.dice(aid, D.piensa || 'Pensando…', 'piensa', 60);
+  Promise.all(fs.map(function(f){ return f.k === 'img' ? foto(f) : f.k === 'pdf' ? b64(f.blob).then(function(d){ return {k:'pdf', n:f.n, d:d}; }) : {k:'txt', n:f.n, t:f.t}; }))
+    .then(function(l){ return HOST.chat.send(aid, t, l); })
+    .then(function(m){ c.busy = false; c.pide = null; if(m && m.length && !c.m.some(function(x){ return x.at === m[m.length - 1].at; })) c.m = c.m.concat(m); var a = m && m[m.length - 1], x = a ? String(a.t) : ''; if(viva) viva.dice(aid, /^(me (gusta|encanta)|¡?qué buena|buena idea|¡?uy, sí|eso (está|suena|puede|vende))/i.test(x) ? D.gusta || '' : '', /^(me (gusta|encanta)|¡?qué buena|buena idea)/i.test(x) ? 'gusta' : 'habla', 3.2, x.slice(0, 60)); if(S.sel === aid) renderPlat(true); })
+    .catch(function(e){ c.busy = false; c.pide = null; c.err = ERRC[e && e.code] || 'No me llegó tu mensaje. ¿Lo intentas otra vez?'; draft[aid] = draft[aid] || t; pend[aid] = (pend[aid] || []).length ? pend[aid] : fs; if(viva) viva.calma(aid); if(S.sel === aid) renderPlat(true); });
+}
+function encKey(aid, m){ return S.bid + '/' + aid + '/' + m.at; }
+function encHTML(aid, m){ var e = m.enc, z = byId[e.agent]; if(!z) return ''; var k = encKey(aid, m), t = S.tasks.filter(function(q){ return q.agent === e.agent && q.brief === e.brief; })[0], no = (S.encNo || {})[k];
+  if(no && !t) return '';
+  return '<div class="enc"><div class="q">' + avatar(z) + 'Encargo para ' + esc(nm(z)) + '</div><p>' + esc(e.brief) + '</p>' + (t ? '<div class="ok">' + svg(IC.check, 2.4) + (t.st === 'revisar' ? 'Ya te lo dejó para revisar' : t.st === 'aprobado' ? 'Hecho y aprobado' : 'Ya está en eso') + '</div>' : '<div class="bt"><button class="si" data-act="encSi" data-id="' + m.at + '">Encargar</button><button class="no" data-act="encNo" data-id="' + m.at + '">Ahora no</button></div>') + '</div>'; }
+function msgHTML(aid, m){ return '<div class="m ' + (m.r === 'u' ? 'u' : 'a') + '">' + (m.r === 'u' ? '<p>' + esc(m.t).replace(/\n/g, '<br>') + '</p>' : md(m.t)) + ((m.f || []).length ? '<span class="arch">' + esc(m.f.join(', ')) + '</span>' : '') + '</div>' + (m.enc ? encHTML(aid, m) : '') + (m.nota && byId[m.nota.para] && !(m.enc && m.enc.agent === m.nota.para) ? '<div class="paso">' + avatar(byId[m.nota.para]) + '<p>' + (m.enc ? 'Aparte, le avisó a ' : 'Le avisó a ') + '<b>' + esc(nm(byId[m.nota.para])) + '</b>' + (m.nota.t ? ': ' + esc(m.nota.t) : '') + '</p></div>' : ''); }
+function trabajoHTML(a){ var st = statusOf(a.id), list = tasksOf(a.id);
+  return chip(st) + (list.length ? '<ul class="vault">' + list.slice(0, 10).map(function(t){ var busy = !!runners[t.id]; return '<li><button class="vrow" data-task="' + t.id + '" style="--k:' + ST[t.st].k + '"><span class="vi">' + svg(IC[t.out ? 'doc' : STIC[t.st]]) + '</span><span class="vt"><b>' + esc(short(t.brief, 60)) + '</b><span>' + ST[t.st].t + (busy ? ' · escribiendo' : t.err ? ' · se interrumpió' : '') + ' · ' + ago(t.ua) + '</span></span><span class="chev">' + svg(IC.chev) + '</span></button></li>'; }).join('') + '</ul>' : '<p class="none">Todavía no tiene entregas.</p>') +
+    '<details class="sec"><summary>Qué hace</summary><p>' + esc(a.does) + '</p></details><details class="sec"><summary>Qué entrega</summary><p>' + esc(a.gives) + '</p></details><details class="sec"><summary>Cuándo trabaja</summary><p>' + esc(a.sched) + '</p></details><details class="sec stop"><summary>Lo que no hace</summary><ul>' + a.no.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' +
+    (!S.ro && a.routine ? '<button class="btn" data-act="routine"' + (S.sample || EMBED ? '' : ' disabled') + '>Pedirle su rutina ahora</button>' : ''); }
+function renderPlat(baja){ keepFocus(function(){
+  var p = $('#side'), a = S.sel && byId[S.sel], b = brand(), on = S.tab === 'oficina' && b && (a || S.panel === 'tablero'), tenia = !p.hidden; document.body.classList.toggle('con-panel', !!on);
+  if(!on){ p.hidden = true; p.innerHTML = ''; S.ptab = null; return; }
+  var bd = p.querySelector('.pl-b'), top = bd ? bd.scrollTop : 0, pega = !bd || bd.scrollHeight - bd.scrollTop - bd.clientHeight < 60, x = '<button class="xx" data-act="closePanel" aria-label="Cerrar">' + svg(IC.x) + '</button>';
+  p.className = 'side glass plat'; p.hidden = false;
+  if(!a){ p.innerHTML = '<div class="pl-h"><div><h2>Tablero del equipo</h2><span>Lo que se avisan entre ellos</span></div>' + x + '</div><div class="pl-b">' + (tabl.length ? '<ul class="nts">' + tabl.slice(0, 20).map(function(n){ var d = byId[n.de], q = byId[n.para]; return d ? '<li>' + avatar(d) + '<div><small><b>' + esc(nm(d)) + '</b>' + (q ? ' para ' + esc(nm(q)) : ' para todos') + ' · ' + ago(n.at) + '</small>' + esc(n.t) + '</div></li>' : ''; }).join('') + '</ul>' : '<p class="none">Todavía no hay avisos. Cuando un agente encuentra algo que le sirve a otro, lo deja aquí.</p>') + '</div>'; return; }
+  var habla = !!(HOST && HOST.chat), tab = habla ? S.ptab || 'chat' : 'trabajo', c = habla ? chat(a.id) : null, av = avisos.filter(function(v){ return v.de === a.id; })[0], D = DI[a.id] || {}, h = '';
+  if(tab === 'chat'){
+    if(av) h += '<div class="av-c"><span>' + (av.tipo === 'listo' ? '<b>' + esc(D.termina || 'Ya terminé.') + '</b> ' + esc(av.t) : '<b>' + esc(av.que || OficinaViva.frase(a.id, av.tono)) + '</b> ' + esc(av.porque || av.t) + (av.propone ? '<br>' + esc(av.propone) : '')) + '</span><button data-act="muestra" data-id="' + esc(av.id) + '">Muéstrame</button></div>';
+    if(c.load) h += '<div class="pens"><i></i><i></i><i></i></div>';
+    else if(!c.m.length && !c.pide) h += '<div class="ini"><p>' + esc(D.toca || 'Hola, vi que necesitas mi ayuda. ¿En qué te puedo ayudar?') + '</p>' + (EMPIEZA[a.id] || []).map(function(q){ return '<button data-act="empieza" data-q="' + esc(q) + '">' + esc(q.replace(/: $/, '…')) + '</button>'; }).join('') + '</div>';
+    h += c.m.slice(-40).map(function(m){ return msgHTML(a.id, m); }).join('') + (c.pide ? msgHTML(a.id, c.pide) : '') + (c.busy ? '<div class="pens"><i></i><i></i><i></i>' + esc(D.piensa || 'Pensando…') + '</div>' : '') + (c.err ? '<div class="m a err">' + esc(c.err) + '</div>' : '');
+  } else h = trabajoHTML(a);
+  var fs = pend[a.id] || [], pie = tab !== 'chat' ? '' : '<form class="pl-f" id="plF" autocomplete="off">' + (fs.length ? '<div class="ats">' + fs.map(function(f, i){ return '<span><b>' + esc(f.n) + '</b><button type="button" data-act="rmFile" data-i="' + i + '" aria-label="Quitar ' + esc(f.n) + '">×</button></span>'; }).join('') + '</div>' : '') + (S.fileMsg ? '<p class="err">' + esc(S.fileMsg) + '</p>' : '') +
+    '<div class="in"><button type="button" class="ico" data-act="pick" aria-label="Adjuntar foto o archivo">' + svg(IC.clip) + '</button><label class="sr" for="brief">Escríbele a ' + esc(nm(a)) + '</label><textarea id="brief" rows="1" maxlength="4000" placeholder="Escríbele a ' + esc(nm(a)) + '…">' + esc(draft[a.id] || '') + '</textarea><button type="submit" class="ico go" aria-label="Enviar"' + (c.busy ? ' disabled' : '') + '>' + svg(IC.up, 2.3) + '</button></div>' +
+    ((draft[a.id] || '').trim().length > 11 && a.id !== 'loop' ? '<button type="button" class="dir" data-act="assign">Dejárselo como encargo</button>' : '') + '</form>';
+  p.innerHTML = '<div class="pl-h">' + avatar(a) + '<div><h2>' + esc(nm(a)) + '</h2><span>' + esc(rl(a)) + '</span></div>' + x + '</div>' + (habla ? '<div class="pl-t" role="tablist"><button role="tab" data-act="ptab" data-id="chat" aria-selected="' + (tab === 'chat') + '">Plática</button><button role="tab" data-act="ptab" data-id="trabajo" aria-selected="' + (tab !== 'chat') + '">Su trabajo</button></div>' : '') + '<div class="pl-b">' + h + '</div>' + pie;
+  bd = p.querySelector('.pl-b'); bd.scrollTop = tab === 'chat' && (baja || pega) ? bd.scrollHeight : top; var ta = $('#brief'); if(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; if(!tenia && window.matchMedia('(min-width:761px)').matches) setTimeout(function(){ var q = $('#brief'); if(q && !p.hidden) q.focus({preventScroll:true}); }, 60); }
+}); }
+/* abajo, una sola línea: lo más importante que espera a la persona */
+function renderLinea(){
+  var l = $('#linea'), t = $('#tira'), b = brand(), on = b && S.tab === 'oficina' && S.ready !== false; t.hidden = l.hidden = !on; if(!on) return;
+  var rv = S.tasks.filter(function(x){ return x.st === 'revisar'; }).sort(function(x, y){ return (y.ua || 0) - (x.ua || 0); }), u = avisos.filter(function(v){ return v.tipo === 'urgente' && !v.visto; })[0], L = byId.loop, h;
+  if(u && byId[u.de]) h = avatar(byId[u.de]) + '<p><b>' + esc(nm(byId[u.de])) + ':</b> ' + esc(u.que || u.t) + '</p><button data-act="muestra" data-id="' + esc(u.id) + '">Muéstrame</button>';
+  else if(rv.length && !(S.ro && !S.rev)){ var a = byId[rv[0].agent] || L; h = avatar(a) + '<p><b>' + (rv.length === 1 ? '1 entrega espera tu sí' : rv.length + ' entregas esperan tu sí') + '</b> <span>' + esc(nm(a)) + ': ' + esc(short(rv[0].brief, 56)) + '</span></p><button data-tab="revisar">Revisar</button>'; }
+  else h = avatar(L) + '<p><b>Todo al día.</b> <span>' + (HOST && HOST.chat ? 'Toca a alguien para platicar.' : 'Toca a alguien para ver su trabajo.') + '</span></p>' + (HOST && HOST.chat ? '<button class="sec" data-ag="loop">Hablar con ' + esc(nm(L)) + '</button>' : '');
+  l.innerHTML = h;
+  t.innerHTML = active().map(function(a){ var n = tasksOf(a.id).filter(function(q){ return q.st === 'revisar'; }).length; return '<li><button data-ag="' + a.id + '" aria-current="' + (S.sel === a.id) + '">' + avatar(a) + esc(nm(a)) + (n ? '<em aria-label="' + n + ' para revisar">' + n + '</em>' : '') + '</button></li>'; }).join('');
+}
+function muestra(id){ var v = avisos.filter(function(x){ return x.id === id; })[0]; if(!v) return; if(v.abre && v.abre.tarea){ openTask(v.abre.tarea); return; } if(HOST && HOST.abre) HOST.abre(v.abre); }
+/* el mundo nuevo, con el mismo trato que los anteriores */
+function makeWorldV(){
+  document.body.classList.add('wv'); var cv = $('#cv'), stage = $('#v-oficina'); cv.setAttribute('role', 'img'); cv.removeAttribute('aria-hidden'); cv.setAttribute('aria-label', 'La oficina. Toca a una persona del equipo para platicar.');
+  viva = window.OficinaViva({lienzo:cv, quieto:REDUCE, robot:'m/bot-loop.webp', pie:function(){ return window.innerWidth <= 760 ? 214 : 0; },
+    onToca:function(id){ if(S.sel === id){ return; } S.ptab = null; select(id); var D = DI[id] || {}; saluda(id, D); }, momento:(/[?&]hora=(dia|tarde|noche)\b/.exec(location.search) || [])[1], alServir:function(){ if(!S.sel) SON.cafe(); },
+    onLugar:function(q){ if(q === 'tablero'){ S.sel = null; S.panel = 'tablero'; renderAll(); } else if(q === 'mesa'){ S.tab = S.ro && !S.rev ? 'pizarron' : 'revisar'; S.sel = null; S.panel = null; renderAll(); } else if(q === 'pantalla'){ S.tab = 'pizarron'; S.sel = null; S.panel = null; renderAll(); } else if(q === 'nada' && (S.sel || S.panel)) select(null); }});
+  window.__viva = viva;
+  function panel(){ var ph = window.innerWidth <= 760, on = S.sel || S.panel; viva.panel(on && !ph ? 434 : 0, on && ph ? $('#side').offsetHeight : 0); }
+  return {sync:function(st, on, sel){ var b = brand(); panel(); viva.pon({equipo:active().filter(function(a){ return a.id !== 'loop'; }).map(function(a){ return {id:a.id, name:nm(a)}; }), estado:st, sel:sel, revisar:S.tasks.filter(function(t){ return t.st === 'revisar'; }).length, notas:tabl.length}); },
+    focus:function(id){ panel(); viva.acerca(id); }, fit:function(){ if(!S.sel) viva.vuelve(); }, resize:viva.mide, pause:function(p){ viva.pausa(p); if(p) SON.calla(); }, theme:function(){},
+    brand:function(b){ if(!b) return; var m = b.mascot || {}; viva.marca({id:b.id, name:b.name, c1:b.c1, c2:b.c2, logo:b.logo ? blobUrl(b.logo) : null, logoN:b.logoD ? blobUrl(b.logoD) : null, hoja:m.sheet || null, solo:m.sheet ? null : m.img || null, jefe:m.name || 'Loop'}); llega(b.id); }};
+}
+/* al entrar a una marca: saluda el director, y si alguien tiene algo de verdad, lo dice */
+var llegue = null;
+/* voz solo cuando alguien toca a un agente: la primera vez saluda según la hora, después con su saludo. La frase siempre queda escrita */
+var SON = window.BLSonido || {on:function(){ return false; }, pon:function(){}, voz:function(){ return Promise.resolve(null); }, cafe:function(){}, calla:function(){}, cambia:function(){}}, saludados = {};
+function saluda(id, D){ if(!viva) return; if(id === 'loop'){ SON.calla(); viva.dice(id, OficinaViva.saludo(id).t, 'saluda', 2.6); return; } var n = saludados[id] = (saludados[id] || 0) + 1, h = OficinaViva.saludo(id), t = n === 1 ? h.t : n === 2 ? D.hola : D.toca, k = n === 1 ? id + '_' + h.k : n === 2 ? id + '_hola' : ''; viva.dice(id, t, 'saluda', 2.8); if(!k){ SON.calla(); return; }
+  SON.voz(k).then(function(v){ if(v && S.sel === id) viva.voz(id, v); }); }
+function llega(id){ if(llegue === id) return; llegue = id; avisos = []; tabl = []; if(viva) viva.entra(OficinaViva.saludo('loop').t);
+  if(HOST && HOST.tablero) HOST.tablero(function(l){ if(S.bid !== id) return; tabl = (l || []).filter(function(n){ return Date.now() - (n.at || 0) < 21 * 864e5; }).sort(function(x, y){ return (y.at || 0) - (x.at || 0); }); renderAll(); });
+  if(HOST && HOST.avisos) HOST.avisos().then(function(l){ if(S.bid !== id) return; avisos = l || []; renderPanel(); var v = avisos.filter(function(x){ return !x.visto; })[0]; if(v && viva) setTimeout(function(){ if(S.bid === id && !S.sel) viva.dice(v.de, v.tipo === 'listo' ? (DI[v.de] || {}).termina : OficinaViva.frase(v.de, v.tono), v.tipo === 'urgente' ? 'habla' : 'muestra', 4); }, 4200); }, function(){}); }
+function bocina(){ var b = $('#bSon'), on = SON.on(); if(!b) return; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Apagar voces y sonidos' : 'Encender voces y sonidos'; }
+if($('#bSon')){ $('#bSon').onclick = function(){ SON.pon(!SON.on()); }; SON.cambia(bocina); bocina(); }
 /* ---------- eventos ---------- */
 document.addEventListener('click', function(e){
   var el = e.target.closest ? e.target.closest('[data-act],[data-ag],[data-task],[data-tab],[data-shi],.lb[data-id]') : null;
@@ -1425,6 +1612,10 @@ document.addEventListener('click', function(e){
   if(act === 'assign' && el.type === 'submit') return;
   if(S.ro && (S.rev ? /^(pick|assign|routine|retry|stop|delAsk|del|saveBrand|pickLogo|rmLogo)$/ : /^(pick|assign|routine|approve|openFb|sendFb|retry|stop|delAsk|del|saveBrand|pickLogo|rmLogo)$/).test(act)) return;
   if(act === 'closePanel') select(null);
+  else if(act === 'ptab'){ S.ptab = id; S.fileMsg = ''; renderPlat(true); }
+  else if(act === 'empieza'){ draft[a] = el.dataset.q; if(/: $/.test(draft[a])){ renderPlat(); var bq = $('#brief'); if(bq){ bq.focus(); bq.setSelectionRange(bq.value.length, bq.value.length); } } else envia(a); }
+  else if(act === 'muestra') muestra(id);
+  else if(act === 'encSi' || act === 'encNo'){ var em = chat(a).m.filter(function(q){ return String(q.at) === id; })[0]; if(em && em.enc){ if(act === 'encNo'){ S.encNo = S.encNo || {}; S.encNo[encKey(a, em)] = 1; renderPlat(); } else { var gu = draft[em.enc.agent], gp = pend[em.enc.agent]; pend[em.enc.agent] = []; assign(em.enc.agent, em.enc.brief, 'encargo'); draft[em.enc.agent] = gu || ''; pend[em.enc.agent] = gp || []; if(viva) viva.dice(em.enc.agent, (DI[em.enc.agent] || {}).gusta, 'gusta', 3); } } }
   else if(act === 'pick') $('#filePick').click();
   else if(act === 'rmFile'){ (pend[a] || []).splice(Number(el.dataset.i), 1); renderCmd(); }
   else if(act === 'shPrev') shGo(S.showI - 1);
@@ -1452,7 +1643,7 @@ document.addEventListener('click', function(e){
 });
 document.addEventListener('input', function(e){
   var t = e.target;
-  if(t.id === 'brief'){ draft[target()] = t.value; t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; }
+  if(t.id === 'brief'){ var lg = (draft[target()] || '').trim().length > 11; draft[target()] = t.value; if(VIVA && lg !== t.value.trim().length > 11) renderPlat(); t = $('#brief'); t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; }
   else if(t.id === 'fbText') S.fbDraft = t.value;
   else if(t.id === 'fC1p') $('#fC1').value = t.value.toUpperCase();
   else if(t.id === 'fC2p') $('#fC2').value = t.value.toUpperCase();
@@ -1460,6 +1651,8 @@ document.addEventListener('input', function(e){
   else if(t.id === 'fC2' && hexOk(t.value)) $('#fC2p').value = t.value;
 });
 $('#filePick').addEventListener('change', function(e){ if(e.target.files.length) addFiles(target(), e.target.files); e.target.value = ''; });
+$('#side').addEventListener('submit', function(e){ if(e.target.id !== 'plF') return; e.preventDefault(); envia(target()); });
+$('#side').addEventListener('keydown', function(e){ if(e.target.id === 'brief' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(min-width:761px)').matches){ e.preventDefault(); envia(target()); } });
 $('#cmd').addEventListener('submit', function(e){ e.preventDefault(); if(S.ro) return; var a = target(); assign(a, draft[a]); });
 $('#cmd').addEventListener('keydown', function(e){ if(e.target.id === 'brief' && e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); if(!S.ro){ var a = target(); assign(a, draft[a]); } } });
 $('#logoPick').addEventListener('change', function(e){
@@ -1481,21 +1674,21 @@ $('#kbPick').addEventListener('change', function(e){
 });
 document.addEventListener('change', function(e){ var t = e.target; if(t.dataset && t.dataset.kbcat && KCAT[t.value]){ var id = t.dataset.kbcat; write('kb/' + id, function(){ return S.db.collection('kb').doc(id).update({cat:t.value}); }); } });
 $('#bSel').addEventListener('change', function(e){ setBrand(e.target.value); });
-$('#bEdit').addEventListener('click', function(){ var b = brand(); if(!b) return; S.brandForm = {id:b.id, name:b.name || '', about:b.about || '', c1:hexOk(b.c1) || '#F2620A', c2:hexOk(b.c2) || '#FFB057', logo:b.logo || null, off:(b.off || []).slice(), order:b.order || 0, pal:(b.pal || []).slice()}; renderModal(); });
+$('#bEdit').addEventListener('click', function(){ var b = brand(); if(!b) return; S.brandForm = {id:b.id, tope:topeDe(b.tope), name:b.name || '', about:b.about || '', c1:hexOk(b.c1) || '#F2620A', c2:hexOk(b.c2) || '#FFB057', logo:b.logo || null, off:(b.off || []).slice(), order:b.order || 0, pal:(b.pal || []).slice()}; renderModal(); });
 $('#bNew').addEventListener('click', function(){ if(EMBED){ if(HOST && HOST.close) HOST.close(); return; } S.brandForm = {id:null, name:'', about:'', c1:'#1466C2', c2:'#39B6C8', logo:null, off:[], order:S.brands.length + 1, pal:[]}; renderModal(); var x = document.getElementById('fName'); if(x) x.focus(); });
 function saveBrand(){
   readForm(); var f = S.brandForm;
   if(!f.name){ f.msg = 'Escribe el nombre de la marca.'; renderModal(); return; }
   var id = f.id || (f.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'marca') + '-' + rid().slice(0, 4);
   var pal = [f.c1, f.c2].concat((f.pal || []).filter(function(h){ return hexOk(h) && hexOk(h) !== f.c1 && hexOk(h) !== f.c2; })).slice(0, 5);
-  var doc = {name:f.name, about:f.about, c1:f.c1, c2:f.c2, pal:pal, logo:f.logo || null, off:f.off, order:f.order, ua:Date.now()};
+  var doc = {name:f.name, about:f.about, c1:f.c1, c2:f.c2, pal:pal, logo:f.logo || null, off:f.off, tope:topeDe(f.tope), order:f.order, ua:Date.now()};
   f.msg = 'Guardando…'; renderModal();
   write('brands/' + id, function(){ return S.db.collection('brands').doc(id).set(doc); }).then(function(){ S.brandForm = null; if(!f.id) setBrand(id); else { applyTheme(); renderAll(); } }, function(){ if(S.brandForm){ S.brandForm.msg = 'No se pudo guardar. Revisa tu conexión.'; renderModal(); } });
 }
 document.addEventListener('keydown', function(e){
   if(S.open && !S.brandForm && !/^(TEXTAREA|INPUT)$/.test((e.target && e.target.tagName) || '')){ if(e.key === 'ArrowRight' || e.key === 'ArrowDown'){ e.preventDefault(); shGo(S.showI + 1); return; } if(e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ e.preventDefault(); shGo(S.showI - 1); return; } }
   if(e.key !== 'Escape') return;
-  if(S.brandForm || S.open) closeModal(); else if(S.sel) select(null);
+  if(S.brandForm || S.open) closeModal(); else if(S.sel || S.panel) select(null);
 });
 
 /* ---------- la oficina: render isométrico con los robots sentados en su escritorio; etiquetas, y una línea de luz a la mesa cuando algo espera tu revisión ---------- */
@@ -1900,13 +2093,13 @@ function makeWorldR(){
   if(window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
   return {sync:sync, focus:focus, resize:resize, brand:setBrand, fit:fit, theme:theme, pause:function(p){ paused = !!p; }};
 }
-try{ world = WF && !/[?&]vista=arriba/.test(location.search) ? makeWorldF() : W2 && W2.iso && !/[?&]pers=munecos/.test(location.search) ? makeWorldI() : W2 ? makeWorldR() : null; }catch(e){ console.warn('oficina', e); window.__of3dErr = String(e && e.stack || e); world = null; }
+try{ world = VIVA ? makeWorldV() : WF && !/[?&]vista=arriba/.test(location.search) ? makeWorldF() : W2 && W2.iso && !/[?&]pers=munecos/.test(location.search) ? makeWorldI() : W2 ? makeWorldR() : null; }catch(e){ console.warn('oficina', e); window.__of3dErr = String(e && e.stack || e); world = null; }
 window.__ofw = world;
 /* claro u oscuro: sigue a Brandloop */
 function pTheme(){ var t = null; try{ t = window.parent !== window ? window.parent.document.documentElement.dataset.theme : null; }catch(e){} if(!t) t = /[?&]tema=oscuro/.test(location.search) ? 'dark' : /[?&]tema=claro/.test(location.search) ? 'light' : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); return t === 'dark' ? 'dark' : 'light'; }
 function syncTheme(){ var t = pTheme(); if(document.documentElement.dataset.theme !== t){ document.documentElement.dataset.theme = t; if(world && world.theme) world.theme(t === 'dark'); } }
 syncTheme(); try{ if(window.parent !== window) new MutationObserver(syncTheme).observe(window.parent.document.documentElement, {attributes:true, attributeFilter:['data-theme']}); }catch(e){}
-window.addEventListener('resize', function(){ renderGraph(); });
+window.addEventListener('resize', function(){ if(!VIVA) renderGraph(); });
 if(!world){ var n = document.createElement('div'); n.className = 'nogl'; n.innerHTML = '<p>La oficina no pudo abrirse en este navegador.<br>La fila de revisión y el pizarrón funcionan igual.</p>'; $('#v-oficina').appendChild(n); }
 (function(){
   if(SITE){
@@ -1915,7 +2108,7 @@ if(!world){ var n = document.createElement('div'); n.className = 'nogl'; n.inner
     S.db = HOST.db; S.mem = false; S.sample = HOST.sample || null; S.assets = null; S.ro = !HOST.admin; S.rev = !!HOST.review; if(HOST.roster) try{ HOST.roster(AG.map(function(a){ return {id:a.id, name:a.name, role:a.role, does:a.does, gives:a.gives, no:a.no, routine:a.routine || '', extra:EXTRA[a.id] || '', reads:READS[a.id] || []}; })); }catch(e){}
     document.body.classList.add('embed'); if(S.ro) document.body.classList.add('ro'); if(S.rev) document.body.classList.add('rev');
     var bn = $('#bNew'); bn.innerHTML = svg('<path d="m15 6-6 6 6 6"/>', 2) + '<span class=bk>Brandloop</span>'; bn.setAttribute('aria-label', 'Volver a Brandloop');
-    if(S.ro){ $('#bEdit').textContent = 'Biblioteca'; if(!S.rev) $('#tab-revisar').hidden = true; }
+    if(S.ro){ $('#bEdit').className = 'ib txt glass'; $('#bEdit').innerHTML = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5zM4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg><span class="bk">Biblioteca</span>'; if(!S.rev) $('#tab-revisar').hidden = true; }
     subscribeBrands(); return;
   }
   var c = window.claude, use = function(n){ return c && typeof c.use === 'function' ? Promise.resolve(c.use(n)).catch(function(){ return null; }) : Promise.resolve(null); };

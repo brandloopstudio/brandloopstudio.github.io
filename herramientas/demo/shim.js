@@ -94,7 +94,13 @@
     "bl-intake":function(b){return {ok:true,estado:"listo",pendientes:[],urls:[]}},
     "bl-alta":function(b){return b&&b.mode==="estado"?{ok:true,altas:[]}:{ok:true,demo:true}},
     "bl-documento":function(b){if(b&&b.mode==="html")return {html:"<!doctype html><meta charset=utf-8><body style='font:16px system-ui;padding:40px'><h1>Documento de ejemplo</h1><p>En la app real, aquí se abre el documento generado con la marca.</p></body>"};return {ok:true,demo:true}},
-    "bl-office":function(){return {ok:true,demo:true,text:"Respuesta de ejemplo de un agente."}},
+    "bl-office":async function(b){
+      if(!b||b.mode!=="avisos")return {ok:true,demo:true,text:"Respuesta de ejemplo de un agente."};
+      /* los mismos avisos que arma el servidor, con los anuncios de ejemplo de la marca */
+      var l=[];for(var i=0;i<6;i++){var a=await readDoc("clients/"+b.cid+"/ads/a"+i);if(a&&a.name)l.push(a)}
+      var malo=l.find(function(a){return a.status==="active"&&!a.leads&&!a.messages}),bueno=l.filter(function(a){return a.status==="active"&&a.leads>0})[0];
+      return {avisos:malo?[{id:"ads-demo",de:"bruno",tipo:"urgente",tono:"neutra",t:"«"+malo.name+"» lleva gastado Q"+malo.spent+" sin un solo lead",que:"Un anuncio no está trayendo leads.",porque:"«"+malo.name+"» lleva gastado Q"+malo.spent+" y "+malo.clicks+" personas entraron, pero ninguna dejó sus datos.",propone:bueno?"Pasar lo que queda a «"+bueno.name+"», que sí está trayendo. Sin gastar de más.":"Pararlo y hacer otro. El nuevo espera tu sí.",abre:{vista:"ads"},nivel:3}]:[]};
+    },
     "bl-research":function(){return {ok:true,demo:true}}
   };
   if(window.BL_DEMO_FN)Object.assign(FN,window.BL_DEMO_FN);

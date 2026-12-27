@@ -691,6 +691,7 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
   .m{max-width:92%}
 }
 @keyframes sube{from{transform:translateY(40%);opacity:0}}
+#bSon .no{display:none}#bSon[aria-pressed=false] .no{display:inline}#bSon[aria-pressed=false] .si{display:none}#bSon[aria-pressed=false]{opacity:.72}
 </style>
 </head>
 <body>
@@ -714,6 +715,7 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
     </nav>
     <div class="rt">
       <div class="live glass" id="live"><i></i><b>En vivo</b><span id="liveN"></span></div>
+      <button class="ib glass" id="bSon" type="button" aria-pressed="true" aria-label="Voces y sonidos" title="Apagar voces y sonidos"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><g class="si"><path d="M15.5 9a4.4 4.4 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/></g><g class="no"><path d="m16 9.5 5 5m0-5-5 5"/></g></svg></button>
       <button class="ib glass" id="bEdit" aria-label="Marca y biblioteca" title="Marca y biblioteca"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
       <button class="ib glass txt" id="bNew" aria-label="Agregar marca">+</button>
     </div>
@@ -752,10 +754,11 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
 <input type="file" id="kbPick" multiple hidden accept=".txt,.md,.csv,.tsv,.json,.docx,.pptx,.xlsx,.xls">
 <input type="file" id="logoPick" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml">
 
-<script src="oficina/pixel.js?v=1"></script>
-<script src="oficina/oficina.js?v=1"></script>
-<script src="oficina/vida.js?v=1"></script>
-<script src="oficina/viva.js?v=1"></script>
+<script src="oficina/pixel.js?v=2"></script>
+<script src="oficina/oficina.js?v=2"></script>
+<script src="oficina/vida.js?v=2"></script>
+<script src="oficina/sonidos.js?v=2"></script>
+<script src="oficina/viva.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -1551,7 +1554,7 @@ function renderPlat(baja){ keepFocus(function(){
   if(!a){ p.innerHTML = '<div class="pl-h"><div><h2>Tablero del equipo</h2><span>Lo que se avisan entre ellos</span></div>' + x + '</div><div class="pl-b">' + (tabl.length ? '<ul class="nts">' + tabl.slice(0, 20).map(function(n){ var d = byId[n.de], q = byId[n.para]; return d ? '<li>' + avatar(d) + '<div><small><b>' + esc(nm(d)) + '</b>' + (q ? ' para ' + esc(nm(q)) : ' para todos') + ' · ' + ago(n.at) + '</small>' + esc(n.t) + '</div></li>' : ''; }).join('') + '</ul>' : '<p class="none">Todavía no hay avisos. Cuando un agente encuentra algo que le sirve a otro, lo deja aquí.</p>') + '</div>'; return; }
   var habla = !!(HOST && HOST.chat), tab = habla ? S.ptab || 'chat' : 'trabajo', c = habla ? chat(a.id) : null, av = avisos.filter(function(v){ return v.de === a.id; })[0], D = DI[a.id] || {}, h = '';
   if(tab === 'chat'){
-    if(av) h += '<div class="av-c"><span>' + (av.tipo === 'urgente' ? '<b>' + esc(D.mala || 'Hay algo que quiero mostrarte.') + '</b> ' : '<b>' + esc(D.termina || 'Ya terminé.') + '</b> ') + esc(av.t) + '</span><button data-act="muestra" data-id="' + esc(av.id) + '">Muéstrame</button></div>';
+    if(av) h += '<div class="av-c"><span>' + (av.tipo === 'listo' ? '<b>' + esc(D.termina || 'Ya terminé.') + '</b> ' + esc(av.t) : '<b>' + esc(av.que || OficinaViva.frase(a.id, av.tono)) + '</b> ' + esc(av.porque || av.t) + (av.propone ? '<br>' + esc(av.propone) : '')) + '</span><button data-act="muestra" data-id="' + esc(av.id) + '">Muéstrame</button></div>';
     if(c.load) h += '<div class="pens"><i></i><i></i><i></i></div>';
     else if(!c.m.length && !c.pide) h += '<div class="ini"><p>' + esc(D.toca || 'Hola, vi que necesitas mi ayuda. ¿En qué te puedo ayudar?') + '</p>' + (EMPIEZA[a.id] || []).map(function(q){ return '<button data-act="empieza" data-q="' + esc(q) + '">' + esc(q.replace(/: $/, '…')) + '</button>'; }).join('') + '</div>';
     h += c.m.slice(-40).map(function(m){ return msgHTML(a.id, m); }).join('') + (c.pide ? msgHTML(a.id, c.pide) : '') + (c.busy ? '<div class="pens"><i></i><i></i><i></i>' + esc(D.piensa || 'Pensando…') + '</div>' : '') + (c.err ? '<div class="m a err">' + esc(c.err) + '</div>' : '');
@@ -1566,7 +1569,7 @@ function renderPlat(baja){ keepFocus(function(){
 function renderLinea(){
   var l = $('#linea'), t = $('#tira'), b = brand(), on = b && S.tab === 'oficina' && S.ready !== false; t.hidden = l.hidden = !on; if(!on) return;
   var rv = S.tasks.filter(function(x){ return x.st === 'revisar'; }).sort(function(x, y){ return (y.ua || 0) - (x.ua || 0); }), u = avisos.filter(function(v){ return v.tipo === 'urgente' && !v.visto; })[0], L = byId.loop, h;
-  if(u && byId[u.de]) h = avatar(byId[u.de]) + '<p><b>' + esc(nm(byId[u.de])) + ':</b> ' + esc(u.t) + '</p><button data-act="muestra" data-id="' + esc(u.id) + '">Muéstrame</button>';
+  if(u && byId[u.de]) h = avatar(byId[u.de]) + '<p><b>' + esc(nm(byId[u.de])) + ':</b> ' + esc(u.que || u.t) + '</p><button data-act="muestra" data-id="' + esc(u.id) + '">Muéstrame</button>';
   else if(rv.length && !(S.ro && !S.rev)){ var a = byId[rv[0].agent] || L; h = avatar(a) + '<p><b>' + (rv.length === 1 ? '1 entrega espera tu sí' : rv.length + ' entregas esperan tu sí') + '</b> <span>' + esc(nm(a)) + ': ' + esc(short(rv[0].brief, 56)) + '</span></p><button data-tab="revisar">Revisar</button>'; }
   else h = avatar(L) + '<p><b>Todo al día.</b> <span>' + (HOST && HOST.chat ? 'Toca a alguien para platicar.' : 'Toca a alguien para ver su trabajo.') + '</span></p>' + (HOST && HOST.chat ? '<button class="sec" data-ag="loop">Hablar con ' + esc(nm(L)) + '</button>' : '');
   l.innerHTML = h;
@@ -1577,19 +1580,25 @@ function muestra(id){ var v = avisos.filter(function(x){ return x.id === id; })[
 function makeWorldV(){
   document.body.classList.add('wv'); var cv = $('#cv'), stage = $('#v-oficina'); cv.setAttribute('role', 'img'); cv.removeAttribute('aria-hidden'); cv.setAttribute('aria-label', 'La oficina. Toca a una persona del equipo para platicar.');
   viva = window.OficinaViva({lienzo:cv, quieto:REDUCE, robot:'m/bot-loop.webp', pie:function(){ return window.innerWidth <= 760 ? 214 : 0; },
-    onToca:function(id){ if(S.sel === id){ return; } S.ptab = null; select(id); var D = DI[id] || {}; if(viva) viva.dice(id, id === 'loop' ? '¡Hola! ¿En qué te ayudo?' : D.toca, 'saluda', 2.6); },
+    onToca:function(id){ if(S.sel === id){ return; } S.ptab = null; select(id); var D = DI[id] || {}; saluda(id, D); }, momento:(/[?&]hora=(dia|tarde|noche)\b/.exec(location.search) || [])[1], alServir:function(){ if(!S.sel) SON.cafe(); },
     onLugar:function(q){ if(q === 'tablero'){ S.sel = null; S.panel = 'tablero'; renderAll(); } else if(q === 'mesa'){ S.tab = S.ro && !S.rev ? 'pizarron' : 'revisar'; S.sel = null; S.panel = null; renderAll(); } else if(q === 'pantalla'){ S.tab = 'pizarron'; S.sel = null; S.panel = null; renderAll(); } else if(q === 'nada' && (S.sel || S.panel)) select(null); }});
-  window.__viva = viva; viva.tema(document.documentElement.dataset.theme === 'dark' ? 'noche' : 'dia');
+  window.__viva = viva;
   function panel(){ var ph = window.innerWidth <= 760, on = S.sel || S.panel; viva.panel(on && !ph ? 434 : 0, on && ph ? $('#side').offsetHeight : 0); }
   return {sync:function(st, on, sel){ var b = brand(); panel(); viva.pon({equipo:active().filter(function(a){ return a.id !== 'loop'; }).map(function(a){ return {id:a.id, name:nm(a)}; }), estado:st, sel:sel, revisar:S.tasks.filter(function(t){ return t.st === 'revisar'; }).length, notas:tabl.length}); },
-    focus:function(id){ panel(); viva.acerca(id); }, fit:function(){ if(!S.sel) viva.vuelve(); }, resize:viva.mide, pause:viva.pausa, theme:function(d){ viva.tema(d ? 'noche' : 'dia'); },
+    focus:function(id){ panel(); viva.acerca(id); }, fit:function(){ if(!S.sel) viva.vuelve(); }, resize:viva.mide, pause:function(p){ viva.pausa(p); if(p) SON.calla(); }, theme:function(){},
     brand:function(b){ if(!b) return; var m = b.mascot || {}; viva.marca({id:b.id, name:b.name, c1:b.c1, c2:b.c2, logo:b.logo ? blobUrl(b.logo) : null, logoN:b.logoD ? blobUrl(b.logoD) : null, hoja:m.sheet || null, solo:m.sheet ? null : m.img || null, jefe:m.name || 'Loop'}); llega(b.id); }};
 }
 /* al entrar a una marca: saluda el director, y si alguien tiene algo de verdad, lo dice */
 var llegue = null;
-function llega(id){ if(llegue === id) return; llegue = id; avisos = []; tabl = []; if(viva) viva.entra('¡Hola! Aquí estamos todos.');
+/* voz solo cuando alguien toca a un agente: la primera vez saluda según la hora, después con su saludo. La frase siempre queda escrita */
+var SON = window.BLSonido || {on:function(){ return false; }, pon:function(){}, voz:function(){ return Promise.resolve(null); }, cafe:function(){}, calla:function(){}, cambia:function(){}}, saludados = {};
+function saluda(id, D){ if(!viva) return; if(id === 'loop'){ SON.calla(); viva.dice(id, OficinaViva.saludo(id).t, 'saluda', 2.6); return; } var n = saludados[id] = (saludados[id] || 0) + 1, h = OficinaViva.saludo(id), t = n === 1 ? h.t : n === 2 ? D.hola : D.toca, k = n === 1 ? id + '_' + h.k : n === 2 ? id + '_hola' : ''; viva.dice(id, t, 'saluda', 2.8); if(!k){ SON.calla(); return; }
+  SON.voz(k).then(function(v){ if(v && S.sel === id) viva.voz(id, v); }); }
+function llega(id){ if(llegue === id) return; llegue = id; avisos = []; tabl = []; if(viva) viva.entra(OficinaViva.saludo('loop').t);
   if(HOST && HOST.tablero) HOST.tablero(function(l){ if(S.bid !== id) return; tabl = (l || []).filter(function(n){ return Date.now() - (n.at || 0) < 21 * 864e5; }).sort(function(x, y){ return (y.at || 0) - (x.at || 0); }); renderAll(); });
-  if(HOST && HOST.avisos) HOST.avisos().then(function(l){ if(S.bid !== id) return; avisos = l || []; renderPanel(); var v = avisos[0]; if(v && viva) setTimeout(function(){ if(S.bid === id && !S.sel) viva.dice(v.de, v.tipo === 'urgente' ? 'Hear me out, hay algo urgente.' : (DI[v.de] || {}).termina, v.tipo === 'urgente' ? 'sorpresa' : 'habla', 4); }, 4200); }, function(){}); }
+  if(HOST && HOST.avisos) HOST.avisos().then(function(l){ if(S.bid !== id) return; avisos = l || []; renderPanel(); var v = avisos.filter(function(x){ return !x.visto; })[0]; if(v && viva) setTimeout(function(){ if(S.bid === id && !S.sel) viva.dice(v.de, v.tipo === 'listo' ? (DI[v.de] || {}).termina : OficinaViva.frase(v.de, v.tono), v.tipo === 'urgente' ? 'habla' : 'muestra', 4); }, 4200); }, function(){}); }
+function bocina(){ var b = $('#bSon'), on = SON.on(); if(!b) return; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Apagar voces y sonidos' : 'Encender voces y sonidos'; }
+if($('#bSon')){ $('#bSon').onclick = function(){ SON.pon(!SON.on()); }; SON.cambia(bocina); bocina(); }
 /* ---------- eventos ---------- */
 document.addEventListener('click', function(e){
   var el = e.target.closest ? e.target.closest('[data-act],[data-ag],[data-task],[data-tab],[data-shi],.lb[data-id]') : null;

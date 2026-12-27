@@ -139,7 +139,7 @@ function helpLeft(){if(isAdm())return Infinity;const n=+(lg("bl-loopi-q-"+today(
 function helpCount(){if(isAdm())return;const k="bl-loopi-q-"+today();ls(k,String(+(lg(k)||0)+1))}
 const robot=()=>(typeof botName==="function"?botName():"Loop");
 
-const SAY={joy:"Tu guía en Brandloop",search:"Buscando en Brandloop",think:"Pensando",ai:"Preguntándole a la IA",eureka:"¡Lo encontré!",sad:"No lo encontré",jump:"¡Te llevo!"};
+const SAY={joy:"Tu guía en Brandloop",search:"Déjame pensarlo",think:"Estoy buscando la mejor solución",ai:"Preguntándole a la IA",eureka:"¡Ya lo tengo!",sad:"Eso no lo sé",jump:"¡Te llevo!"};
 const POSE={search:"work",ai:"think",joy:"rig",jump:"rig"};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const calm=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -443,7 +443,7 @@ function msgHTML(m){
   let body="";
   if(m.kind==="prog")return `<div class="lp-m l lp-prog"><img class="lp-av" src="${IMG.face}" alt=""><div class="lp-b">${stepsHTML(m)}</div></div>`;
   if(m.kind==="hi"){const t=m.topic&&T.find(x=>x.id===m.topic);
-    body=`<p class="lp-say">Hola, soy Loopi. Te digo dónde está cada cosa y cómo se hace. Pregúntame con tus palabras.</p>${t?`<div class="lp-here"><span class="lp-eye">Estás en</span>${topicCard(t)}</div>`:""}${chips([...(REL[t&&t.v]||[]),...DEF_CHIPS].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),"Lo que más me preguntan")}`}
+    body=`<p class="lp-say">Hola, ¿en qué te puedo ayudar hoy?</p>${t?`<div class="lp-here"><span class="lp-eye">Estás en</span>${topicCard(t)}</div>`:""}${chips([...(REL[t&&t.v]||[]),...DEF_CHIPS].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),"Lo que más me preguntan")}`}
   else if(m.kind==="topic"){const t=T.find(x=>x.id===m.topic);body=(m.say?`<p class="lp-say">${E(m.say)}</p>`:"")+topicCard(t)+(m.rel&&m.rel.length?chips(m.rel,"También te puede servir"):"")}
   else if(m.kind==="ai")body=aiHTML(m.text)+(m.rel&&m.rel.length?chips(m.rel,"Quizá buscabas"):"");
   else if(m.kind==="live")return `<div class="lp-m l" id="lp-live"><img class="lp-av" src="${IMG.face}" alt=""><div class="lp-b">${m.text?`<div class="lp-card"><p>${E(m.text.replace(/\[\[ir:[^\]]*\]?\]?/g,""))}</p></div>`:`<div class="lp-typing" aria-label="Loopi está pensando"><i></i><i></i><i></i></div>`}</div></div>`;
