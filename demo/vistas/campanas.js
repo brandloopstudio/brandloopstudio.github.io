@@ -8,7 +8,7 @@ var CX_MAP={"us":"M603.9,164.8L631,159.3L631.9,155.6L635.8,155L638.9,146.3L639.1
 var CX_PX=[1541.420538,10.100757,-8.560822,-0.08753,-0.015577,-0.002305],CX_PY=[296.781477,-8.230717,-10.837302,0.024069,-0.03917,0.034585];
 function cxProj(lo,la){var f=[1,lo,la,lo*la,lo*lo,la*la],x=0,y=0;for(var i=0;i<6;i++){x+=f[i]*CX_PX[i];y+=f[i]*CX_PY[i]}return [x,y]}
 var CX_CITY={"miami beach":[-80.13,25.79],"miami":[-80.19,25.76],"austin":[-97.74,30.27],"ciudad de panamá":[-79.52,8.98],"ciudad de méxico":[-99.13,19.43],"nueva york":[-74.0,40.71],"las vegas":[-115.14,36.17],"ciudad de guatemala":[-90.51,14.63],"antigua guatemala":[-90.73,14.56],"quetzaltenango":[-91.52,14.84],"san salvador":[-89.19,13.69],"san josé":[-84.09,9.93],"tegucigalpa":[-87.2,14.07],"managua":[-86.25,12.13]};
-var CX_KIND={networking:["Networking","var(--info)"],stand:["Con stand","var(--accent)"],premiacion:["Premiación","var(--warn)"],gremial:["Gremial","var(--ok)"]};
+var CX_KIND={networking:["Networking","var(--info)"],stand:["Con stand","var(--accent)"],premiacion:["Premiación","var(--warn)"],negocio:["Negocio","#0c9a93"],gremial:["Gremial","var(--ok)"]};
 var CX_ST={ir:"Vamos",evaluar:"Evaluar",descartar:"Descartar"};
 var CX_MON=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 var CX_MONL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -252,6 +252,7 @@ var CX_MOTIF={
  networking:'<svg class="mo" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="22" cy="30" r="9"/><circle cx="74" cy="22" r="7"/><circle cx="60" cy="70" r="12"/><circle cx="20" cy="78" r="6"/><path d="M30 33 67 24M28 37 52 62M66 29 62 58M25 72 48 70"/></svg>',
  stand:'<svg class="mo" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.4"><path d="M18 40 50 24 82 40 50 56Z"/><path d="M18 40v34l32 16 32-16V40M50 56v34"/><path d="M30 46v20M70 46v20"/></svg>',
  premiacion:'<svg class="mo" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.4"><path d="M34 18h32v18a16 16 0 0 1-32 0Z"/><path d="M34 24H22a10 10 0 0 0 12 14M66 24h12a10 10 0 0 1-12 14M50 52v14M38 82h24l-3-16H41Z"/></svg>',
+ negocio:'<svg class="mo" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.4"><path d="M14 72 36 50l14 13 34-37M64 26h20v20"/><path d="M14 84h72"/></svg>',
  gremial:'<svg class="mo" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.4"><path d="M16 40 50 20l34 20M22 40v36M38 40v36M62 40v36M78 40v36M14 80h72"/></svg>'};
 /* Lu, 22 dic: «networking 0» arriba pero tarjetas de networking abajo, el mismo evento tres veces y notas internas a la vista.
    Cada evento se limpia una sola vez aquí y todo lo demás (conteos, mapa, calendario, tarjetas, ficha) usa esta lista:
@@ -262,7 +263,7 @@ var CX_NOTE=/(fuente|especific|actualiz|confirm|verific|dato|edici[oó]n|sede 20
 function cxIsNote(s){return /^\s*(no |por confirmar|sin confirmar|desconocid|pendiente)/i.test(String(s||""))||/(fuente|en lo visto)/i.test(String(s||""))}
 function cxNoNotes(s){s=String(s||"");return s.replace(/\s*\(([^)]*)\)/g,function(m,x){return CX_NOTE.test(x)?"":m}).replace(/\s*[:–—-]\s*[^:–—-]*\b(actualiz|fechas y formato|datos nuevos)[^:–—-]*$/i,"").replace(/\s{2,}/g," ").trim()}
 function cxKindOf(e){if(CX_KIND[e.kind])return e.kind;var t=String((e.type||"")+" "+(e.name||"")).toLowerCase();
-  if(/premi|award|galard|reconocimiento/.test(t))return "premiacion";if(/\bexpo|feria|exhibi|sal[oó]n |hospitalar/.test(t))return "stand";return "networking"}
+  if(/rueda de negocios|misi[oó]n comercial|convocatoria|licitaci[oó]n|acelerador/.test(String(e.type||"").toLowerCase()))return "negocio";if(/premi|award|galard|reconocimiento/.test(t))return "premiacion";if(/\bexpo|feria|exhibi|sal[oó]n |hospitalar/.test(t))return "stand";return "networking"}
 function cxCityOf(e){var c=cxNoNotes(e.city);var v=/\(([^)]+)\)\s*$/.exec(c);var venue=cxIsNote(e.venue)?"":(e.venue||"");if(v){venue=venue||v[1];c=c.replace(/\s*\([^)]*\)\s*$/,"")}
   if(/\b20\d\d\b|^\s*en /i.test(venue)||cxIsNote(venue))venue="";
   var co=cxIsNote(e.country)?"":cxNoNotes(e.country);if(!c||cxIsNote(c))c=co;return {city:c,venue:venue,country:co}}
@@ -274,12 +275,21 @@ function cxSame(a,b){var ka=normC(cxEvShortName(a)),kb=normC(cxEvShortName(b));i
   var ta=cxToks(a.name),tb=cxToks(b.name);return ta.filter(function(w){return tb.indexOf(w)>=0}).length>=1}
 function cxEvList(){var t=todayStr();var out=[];
   (S.events||[]).filter(function(e){return e&&!(e.date&&(e.end||e.date)<t)&&!/hito regulatorio|fecha l[ií]mite/i.test((e.type||"")+" "+(e.name||""))&&!(!e.date&&(/ya pas[oó]/i.test(e.name||"")||Number((/\b(20\d\d)\b/.exec(e.name||"")||[])[1]||9999)<Number(addDays(t,30).slice(0,4))))}).forEach(function(e){var cv=cxCityOf(e);
-    var x=Object.assign({},e,{kind:cxKindOf(e),name:cxNoNotes(e.name)||e.name,city:cv.city,venue:cv.venue,country:cv.country});
+    var x=Object.assign({},e,{kind:cxKindOf(e),cityRaw:e.city||"",name:cxNoNotes(e.name)||e.name,city:cv.city,venue:cv.venue,country:cv.country});
     var i=out.findIndex(function(o){return cxSame(o,x)});if(i<0)out.push(x);else if(cxScore(x)>cxScore(out[i]))out[i]=x});
   return out}
 window.BL_events=cxEvList;
 A.cxEvMore=function(){S.cxEvMore=!S.cxEvMore;render()};
-function cxEvReg(e){if(e.region)return e.region;var c=normC(e.country)+" "+normC(e.city);
+/* Lu, 27 dic: el mundo gira y muestra oportunidades de cualquier país; el lugar real sale de mundo.js (data/mundo/lugares.json) */
+function cxLugar(e){return window.BLMundo?BLMundo.lugar(e.city,e.country,e.cityRaw):undefined}
+/* convocatorias, licitaciones y aceleradoras: la fecha es el día en que cierran, no un día para viajar */
+function cxCierra(e){return e.kind==="negocio"&&!/rueda|misi[oó]n/i.test(e.type||"")}
+/* país desde donde viaja la marca (el primero de su lista) */
+function cxCasa(c){return ctryList(c)[0]||"Guatemala"}
+function cxFuera(e,c){var p=cxLugar(e);return !!(p&&p.iso&&p.iso!==BLMundo.iso(cxCasa(c)))}
+/* «investigacion» y «manual» son marcas internas: no se enseñan */
+function cxFuente(e){return /^(investigaci[oó]n|manual|agent)$/i.test(String(e.source||"").trim())?"":(e.source||"")}
+function cxEvReg(e){var p=cxLugar(e);if(p)return p.linea?"En línea":p.region;if(p===null)return "Lugar por confirmar";if(e.region)return e.region;var c=normC(e.country)+" "+normC(e.city);
   return !c.trim()?"Lugar por confirmar":/estados unidos|ee\. ?uu|usa/.test(c)?"EE. UU.":/mexico/.test(c)?"México":/guatemala/.test(c)?"Guatemala":/linea|virtual/.test(c)?"En línea":
     /espana|madrid|europa|francia|alemania|portugal|italia|reino unido/.test(c)?"Europa":/brasil|colombia|argentina|chile|peru|ecuador|uruguay|paraguay|bolivia|venezuela/.test(c)?"Sudamérica":
     /dominicana|cuba|puerto rico|jamaica/.test(c)?"Caribe":"Centroamérica"}
@@ -310,18 +320,18 @@ function cxEvCard(e,n,c,focus){var K=CX_KIND[e.kind]||CX_KIND.networking;var st=
    '<div class="cx-evb"><h3><button class="cx-evt" data-act="cxEvOpen" data-id="'+esc(e.id)+'">'+esc(e.name)+'</button></h3><span class="where">'+esc([e.type,e.venue,e.country].filter(Boolean).join(" · "))+'</span>'+
    (e.price?'<div class="cx-price"><span class="l">Cuánto cuesta</span><b>'+esc(e.price)+(e.priceWhat?'<small>'+esc(e.priceWhat)+'</small>':"")+'</b>'+(e.priceNote?'<p>'+esc(e.priceNote)+'</p>':"")+'</div>':'<div class="cx-price np"><span class="l">Cuánto cuesta</span><b>Precio aún no publicado</b>'+(e.priceNote?'<p>'+esc(e.priceNote)+'</p>':"")+'</div>')+
    (e.why?'<p class="cx-why"><b>Por qué conviene:</b> '+esc(e.why)+'</p>':"")+(e.play?'<p class="cx-play">'+ic("arrow")+'<span><b>Cómo estar:</b> '+esc(e.play)+'</span></p>':"")+
-   '<span class="cx-src">'+(e.ejemplo?"Evento de ejemplo para la versión de prueba (sin enlace).":esc(e.source||""))+'</span></div>'+
+   '<span class="cx-src">'+(e.ejemplo?"Evento de ejemplo para la versión de prueba (sin enlace).":esc(cxFuente(e)))+'</span></div>'+
    '<div class="cx-evf"><button class="btn sm ink" data-act="cxEvOpen" data-id="'+esc(e.id)+'">Ver detalle</button>'+(e.url&&/^https:\/\//.test(e.url)?'<a class="btn sm" href="'+esc(e.url)+'" target="_blank" rel="noopener">Sitio oficial '+ic("arrow")+'</a>':"")+
    (S.canWrite?'<div class="filters" role="group" aria-label="Decisión">'+["ir","evaluar","descartar"].map(function(s){return '<button data-act="evStatus" data-col="events" data-id="'+esc(e.id)+'" data-v="'+s+'" aria-pressed="'+(st===s)+'">'+CX_ST[s]+'</button>'}).join("")+'</div>'+(e.date?'<button class="btn sm" data-act="evCamp" data-id="'+esc(e.id)+'" title="Armar la campaña de este evento">'+ic("plus")+' Campaña</button>':""):'<span class="cx-chip">'+CX_ST[st]+'</span>')+'</div></article>'}
 function cxGremCard(a){var st=a.status||"evaluar";return '<article class="cx-g"><div class="hd">'+gxLogo(a)+'<div><h3>'+esc(a.name)+'</h3><span class="cx-type">'+esc(a.country||"")+(a.ejemplo?" · ejemplo":"")+'</span></div></div><p>'+esc(a.what||"")+'</p>'+(a.why?'<p class="why"><b style="color:var(--fg)">Por qué:</b> '+esc(a.why)+'</p>':"")+(a.how?'<p class="cx-play">'+ic("arrow")+'<span>'+esc(a.how)+'</span></p>':"")+
   '<div class="ft"><span class="cx-chip">'+esc(a.cost||"Cuota no publicada")+'</span>'+(a.url&&/^https:\/\//.test(a.url)?'<a class="btn sm" href="'+esc(a.url)+'" target="_blank" rel="noopener">Sitio oficial '+ic("arrow")+'</a>':"")+(S.canWrite?'<div class="filters" role="group" aria-label="Decisión">'+["ir","evaluar","descartar"].map(function(s){return '<button data-act="evStatus" data-col="associations" data-id="'+esc(a.id)+'" data-v="'+s+'" aria-pressed="'+(st===s)+'">'+CX_ST[s]+'</button>'}).join("")+'</div>':"")+'</div>'+(a.source&&!a.ejemplo?'<span class="cx-src">'+esc(a.source)+'</span>':"")+'</article>'}
 
 viewEvents=function(c){cxCSS();var t=todayStr();var kf=S.cxEvKind||"all",rf=S.cxEvReg||"all",mf=S.cxEvMonth||"",focus=S.cxEvFocus||"";var cur=cxCur(c);
-  var ca0=(typeof ctryAct==="function"&&ctryList(c).length>1)?ctryAct(c):"all";var all=cxEvList().filter(function(e){return ca0==="all"||!e.country||normC(e.country)===normC(ca0)}).sort(function(a,b){return String(a.date||"9999").localeCompare(String(b.date||"9999"))});
+  var all=cxEvList().sort(function(a,b){return String(a.date||"9999").localeCompare(String(b.date||"9999"))});
   var regsAll=[];all.forEach(function(e){var r=cxEvReg(e);if(regsAll.indexOf(r)<0)regsAll.push(r)});
   var byReg=all.filter(function(e){return rf==="all"||cxEvReg(e)===rf});
   var cnt=function(k){return k==="gremial"?(S.assocs||[]).length:byReg.filter(function(e){return k==="all"||e.kind===k}).length};
-  var evs=byReg.filter(function(e){return (kf==="all"||e.kind===kf)&&(!mf||(mf==="tbc"?!e.date:e.date&&String(cxD(e.date).getMonth())===mf))});
+  var pasa=function(e){return (kf==="all"||e.kind===kf)&&(!mf||(mf==="tbc"?!e.date:e.date&&String(cxD(e.date).getMonth())===mf))};var evs=byReg.filter(pasa);cxMundo(c,all,all.filter(pasa),evs,rf);
   var ord=evs.slice().sort(function(a,b){return (a.status==="descartar")-(b.status==="descartar")});
   var dated=all.filter(function(e){return e.date&&e.status!=="descartar"});var next=dated[0];
   var go=all.filter(function(e){return e.status==="ir"}),goA=(S.assocs||[]).filter(function(a){return a.status==="ir"});
@@ -337,15 +347,15 @@ viewEvents=function(c){cxCSS();var t=todayStr();var kf=S.cxEvKind||"all",rf=S.cx
   var upA=Math.max.apply(null,[0].concat((S.assocs||[]).map(function(a){return a.updatedAt||0})));var ck=Number(c.assocCheckedAt)||0;if(ck>upA)upA=ck;
   var upE=Math.max.apply(null,[0].concat(all.map(function(e){return e.updatedAt||0})));
   var auto=["Eventos: se buscan solos cada día"+(upE&&real?" · revisados el "+fmtTs(upE):""),"Gremios: se revisan solos cada mes"+(upA&&real?" · revisados el "+fmtTs(upA):"")];
-  return '<div class="cx">'+gxHero({title:"Gremios y eventos",sub:"Dónde conviene que "+esc(c.name)+" esté en 2027: gremios a los que vale la pena unirse, eventos para hacer contactos o poner stand y premios para postular. "+(real?"Fechas y precios tal como los publica cada página oficial.":"Son eventos de ejemplo para la versión de prueba."),
+  return '<div class="cx">'+gxHero({title:"Gremios y eventos",sub:"Dónde conviene que "+esc(c.name)+" esté en 2027: gremios a los que vale la pena unirse, eventos para hacer contactos o poner stand, premios para postular y oportunidades de negocio, aquí y en otros países. "+(real?"Fechas y precios tal como los publica cada página oficial.":"Son eventos de ejemplo para la versión de prueba."),
     pct:totD?dec/totD*100:0,pctLabel:"ya decididos",col:"#F26A0A",
     stats:[["Gremios sugeridos",String(nAs),goA.length+" con «Vamos»"],["Eventos en 2027",String(all.length),go.length+" con «Vamos»"],["Próximo evento",next?cxShort(next.date,next.end):"—",next?next.name:""],["Si vas a lo marcado",cxMoney(sum,cur),unk?unk+" sin precio publicado":""]],
     auto:auto})+
    (lead.length?'<div class="cx-lead"><span class="cx-lead-i">'+ic("geo")+'</span><div>'+lead.join(" ")+'</div></div>':"")+
    '<section class="cx-mcsec" ><div class="cx-ph"><h2>Gremios y asociaciones</h2><span class="s">Membresías que abren puertas todo el año. Las cuotas casi nunca se publican: hay que pedirlas.</span></div>'+((S.assocs||[]).length?'<div class="cx-gr">'+S.assocs.slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).map(cxGremCard).join("")+'</div>':emptyBox("Aún no hay gremiales","La investigación las agrega aquí."))+'</section>'+
-   '<div class="cx-ev-vis"><section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2><div class="cx-legend">'+["networking","stand","premiacion"].filter(function(k){return all.some(function(e){return e.kind===k})}).map(function(k){return '<span><i style="background:'+CX_KIND[k][1]+';border-radius:50%"></i>'+CX_KIND[k][0]+'</span>'}).join("")+'</div><span class="s">Toca una región para ver solo esa, o un evento para ver su ficha.</span></div>'+cxWhere(evs,all,rf)+'</section>'+
-   '<section class="cx-panel"><div class="cx-ph"><h2>Cuándo</h2>'+(mf?'<button class="btn sm" data-act="cxEvMonth" data-v="">'+ic("x")+' Ver todo el año</button>':"")+'<span class="s">Calendario 2027. Toca un evento para ver su detalle, o el mes para ver solo los de ese mes.</span></div>'+cxCal(byReg.filter(function(e){return kf==="all"||e.kind===kf}),mf)+'</section></div>'+
-   '<div class="cx-fbar"><div class="filters" role="group" aria-label="Tipo">'+[["all","Todos"],["networking","Networking"],["stand","Con stand"],["premiacion","Premiaciones"],["gremial","Gremiales"]].filter(function(o){return o[0]==="all"||o[0]===kf||cnt(o[0])>0}).map(function(o){return '<button data-act="cxEvKind" data-v="'+o[0]+'" aria-pressed="'+(kf===o[0])+'" style="--pc:'+(CX_KIND[o[0]]?CX_KIND[o[0]][1]:"var(--fg)")+'">'+(CX_KIND[o[0]]?"<i></i>":"")+o[1]+' <em style="font-style:normal;opacity:.6">'+cnt(o[0])+'</em></button>'}).join("")+'</div><span class="sep"></span>'+
+   '<div class="cx-ev-mundo" id="cx-mundo">'+(window.BLMundo?'<div class="cx-mload" role="status">Cargando el mundo…</div>':'<section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2></div>'+cxWhere(evs,all,rf)+'</section>')+'</div>'+(window.BLViaje&&window.BLMundo?'<div class="cx-libre">'+BLViaje.boletoLibre()+'</div>':"")+
+   '<section class="cx-panel cx-cuando"><div class="cx-ph"><h2>Cuándo</h2>'+(mf?'<button class="btn sm" data-act="cxEvMonth" data-v="">'+ic("x")+' Ver todo el año</button>':"")+'<span class="s">Calendario 2027. Toca un evento para ver su detalle, o el mes para ver solo los de ese mes.</span></div>'+cxCal(byReg.filter(function(e){return kf==="all"||e.kind===kf}),mf)+'</section>'+
+   '<div class="cx-fbar"><div class="filters" role="group" aria-label="Tipo">'+[["all","Todos"],["networking","Networking"],["stand","Con stand"],["premiacion","Premiaciones"],["negocio","De negocio"],["gremial","Gremiales"]].filter(function(o){return o[0]==="all"||o[0]===kf||cnt(o[0])>0}).map(function(o){return '<button data-act="cxEvKind" data-v="'+o[0]+'" aria-pressed="'+(kf===o[0])+'" style="--pc:'+(CX_KIND[o[0]]?CX_KIND[o[0]][1]:"var(--fg)")+'">'+(CX_KIND[o[0]]?"<i></i>":"")+o[1]+' <em style="font-style:normal;opacity:.6">'+cnt(o[0])+'</em></button>'}).join("")+'</div><span class="sep"></span>'+
     (rf!=="all"?'<button class="btn sm" data-act="cxEvReg" data-v="all">'+ic("x")+' Solo '+esc(rf)+'</button>':"")+
     (S.canWrite?'<button class="btn sm" data-act="toggleEv">'+ic("plus")+' Agregar evento</button>':"")+'</div>'+
    (S.showNewEv?evForm():"")+
@@ -443,9 +453,22 @@ A.cxEvKind=function(b){S.cxEvKind=b.dataset.v;render()};
 A.cxEvReg=function(b){S.cxEvReg=b.dataset.v;render()};
 A.cxEvMonth=function(b){var v=b.dataset.v||"";S.cxEvMonth=S.cxEvMonth===v?"":v;render()};
 A.cxEvPin=function(b){S.cxEvFocus=b.dataset.id;S.cxEvOpen=b.dataset.id;render()};
-A.cxEvOpen=function(b){S.cxEvFocus=b.dataset.id;S.cxEvOpen=b.dataset.id;render()};
-A.cxEvClose=function(){S.cxEvOpen="";render()};
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&S.cxEvOpen&&S.view==="events"){S.cxEvOpen="";render()}});
+A.cxEvOpen=function(b){S.cxTrip="";S.cxEvFocus=b.dataset.id;S.cxEvOpen=b.dataset.id;render()};
+A.cxEvClose=function(){S.cxEvOpen="";S.cxTrip="";render()};
+/* agente de viaje: se abre desde el mundo o desde la ficha, solo en eventos de otro país */
+A.cxTripOpen=function(b){var id=b.dataset.id;S.cxEvFocus=id;S.cxEvOpen=id;S.cxTrip=id;render()};
+A.cxTripLibre=function(){S.cxEvOpen="libre";S.cxTrip="libre";render()};
+A.cxTripBack=function(){S.cxTrip="";render()};
+/* pasa la lista de la marca abierta al globo (mundo.js). Si el globo no carga, queda la lista por región. */
+function cxMundo(c,all,base,evs,rf){var M=window.BLMundo;if(!M)return;var t=todayStr();
+  var it=function(e){var p=cxLugar(e),d=e.date?cxD(e.date):null,ci=cxCierra(e);return {id:e.id,name:e.name,short:cxEvShortName(e),kind:e.kind,date:e.date||"",status:e.status||"evaluar",cierra:ci,dia:d?String(d.getDate()):"",mes:d?CX_MON[d.getMonth()]:"",cuando:(ci&&e.date?"Cierra el ":"")+(e.date?(ci?cxShort(e.date)+" "+d.getFullYear():cxRange(e.date,e.end)):"Fecha 2027 por confirmar"),
+      dias:e.date?cxDays(t,e.date):null,p:p,region:cxEvReg(e),linea:!!(p&&p.linea),fuera:cxFuera(e,c),aprox:!!(p&&p.aprox),lugar:p&&p.nombre?(p.aprox||p.nombre===p.pais?p.pais:p.nombre+", "+p.pais):p&&p.linea?"En línea":"Lugar por confirmar",donde:p&&p.linea?"En línea":cxEvWhere(e)||"Lugar por confirmar"}};
+  var m={};all.forEach(function(e){m[e.id]=it(e)});var g=function(L){return L.map(function(e){return m[e.id]})};
+  Promise.resolve().then(function(){if(!document.getElementById("cx-mundo"))return;
+    if(!M.listo()){M.cargar().then(function(){render()}).catch(function(){var n=document.getElementById("cx-mundo");if(n)n.innerHTML='<section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2></div>'+cxWhere(evs,all,rf)+'</section>'});return}
+    M.poner({slot:"cx-mundo",marca:c.id,casa:cxCasa(c),all:g(all),base:g(base),evs:g(evs),rf:rf,focus:S.cxEvFocus||"",abierto:S.cxEvOpen||""});});
+}
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&S.cxEvOpen&&S.view==="events"){if(S.cxTrip)S.cxTrip="";else S.cxEvOpen="";render()}});
 A.cxEmSel=function(b){S.cxEmSel=b.dataset.v;render()};
 A.cxEmDev=function(b){S.cxEmDev=b.dataset.v;render()};
 A.cxCopyHTML=function(b){var c=client();var x=cxEmItems().find(function(i){return i._id===b.dataset.v});if(!c||!x)return;blCopy(cxMailHTML(c,x)).then(function(){toast("HTML copiado. Pégalo en tu herramienta de correo.")}).catch(function(){})};
@@ -459,30 +482,37 @@ function cxWhere(evs,all,rf){if(!evs.length)return "";var g={},ord=[];evs.forEac
   ord.sort(function(a,b){return g[b].length-g[a].length});var mx=Math.max.apply(null,ord.map(function(r){return g[r].length}));
   return '<div class="cx-wh">'+ord.map(function(r){var L=g[r];return '<div class="cx-whr"><button class="cx-whh" data-act="cxEvReg" data-v="'+esc(rf===r?"all":r)+'" aria-pressed="'+(rf===r)+'" title="'+(rf===r?"Ver todas las regiones":"Ver solo "+esc(r))+'"><b>'+esc(r)+'</b><span class="cx-whb"><i style="width:'+Math.round(L.length/mx*100)+'%"></i></span><em>'+L.length+'</em></button>'+
     '<div class="cx-whl">'+L.map(function(e){var K=CX_KIND[e.kind]||CX_KIND.networking;return '<button data-act="cxEvOpen" data-id="'+esc(e.id)+'" style="--pc:'+K[1]+'"><i>'+(all.indexOf(e)+1)+'</i><span><b>'+esc(cxEvShortName(e))+'</b><em>'+esc((e.date?cxShort(e.date,e.end):"Fecha por confirmar")+(e.city&&e.city!==r?" · "+e.city:""))+'</em></span></button>'}).join("")+'</div></div>'}).join("")+'</div>'}
-function cxEvShortName(e){return String(e.name||"").replace(/\s*20\d\d\b.*$/,"").replace(/\s*\(.*\)/,"").trim()||e.name||""}
+function cxEvShortName(e){return String(e.name||"").replace(/\s*20\d\d\b.*$/,"").replace(/\s*\(.*\)/,"").replace(/\s*\([^)]*$/,"").trim()||e.name||""}
 var CX_DOW=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 function cxEvWhen(e){if(!e.date)return "Fecha 2027 por confirmar";var A=cxD(e.date),B=e.end&&e.end!==e.date?cxD(e.end):null;
   var one=function(d){return CX_DOW[d.getDay()]+" "+d.getDate()+" de "+CX_MONL[d.getMonth()]};
   var s=one(A);if(B)s=(A.getMonth()===B.getMonth()?"Del "+one(A)+" al "+one(B):"Del "+one(A)+" al "+one(B));return s.charAt(0).toUpperCase()+s.slice(1)+" de "+A.getFullYear()}
 function cxEvWhere(e){return [e.venue,e.city,e.country].filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i}).join(", ")}
 function cxEvIndex(evs,all){if(!evs.length)return "";return '<ol class="cx-eix">'+evs.map(function(e){var K=CX_KIND[e.kind]||CX_KIND.networking;return '<li><button data-act="cxEvOpen" data-id="'+esc(e.id)+'" style="--pc:'+K[1]+'"><i>'+(all.indexOf(e)+1)+'</i><span><b>'+esc(cxEvShortName(e))+'</b><em>'+esc((e.date?cxShort(e.date,e.end):"Fecha por confirmar")+" · "+(e.city||e.country||""))+'</em></span></button></li>'}).join("")+'</ol>'}
-function cxEvDrawer(all,c){var id=S.cxEvOpen;if(!id)return "";var e=cxEvList().find(function(x){return x.id===id});if(!e)return "";
+function cxCasas(c){return ctryList(c).concat("Guatemala").map(function(x){return BLMundo.iso(x)})}
+function cxViaje(e,c,ventana,still){if(!window.BLViaje||!window.BLMundo||cxCierra(e)||!cxFuera(e,c))return "";
+  var o={e:e,p:cxLugar(e),marca:c.id,casas:cxCasas(c),hoy:todayStr(),mas:addDays};return ventana?BLViaje.ventana(o,still):BLViaje.html(o)}
+function cxEvDrawer(all,c){var id=S.cxEvOpen;
+  /* si la app se vuelve a dibujar con la misma ficha abierta, no repite la entrada ni pierde el lugar donde iba leyendo */
+  var old=document.querySelector(".cx-dr"),key=(S.cxTrip===id?"v:":"")+id,same=!!(id&&old&&old.dataset.ev===key),top=same?old.scrollTop:0;if(same&&top)Promise.resolve().then(function(){var n=document.querySelector(".cx-dr");if(n)n.scrollTop=top});
+  if(!id)return "";if(id==="libre"){if(!window.BLViaje||!window.BLMundo)return "";return BLViaje.ventana({libre:true,e:{id:"libre",name:"",date:""},p:null,marca:c.id,casas:cxCasas(c),hoy:todayStr(),mas:addDays},same)}var e=cxEvList().find(function(x){return x.id===id});if(!e)return "";if(S.cxTrip===id){var vw=cxViaje(e,c,true,same);if(vw)return vw}
   var K=CX_KIND[e.kind]||CX_KIND.networking,st=e.status||"evaluar",t=todayStr(),dd=e.date?cxDays(t,e.date):null,n=all.indexOf(e)+1,ok=e.url&&/^https:\/\//.test(e.url);
   var host=ok?String(e.url).replace(/^https:\/\//,"").split(/[\/?#]/)[0].replace(/^www\./,""):"";
-  return '<div class="cx-dr-bg" data-act="cxEvClose"></div><aside class="cx-dr" role="dialog" aria-modal="true" aria-label="'+esc(e.name)+'" style="--pc:'+K[1]+'">'+
-   '<header class="cx-drh"><div class="cx-drk"><span class="kb">'+(n>0?n+" · ":"")+esc(K[0])+'</span>'+(dd!=null&&dd>=0?'<span class="kb">'+(dd===0?"Es hoy":"Faltan "+dd+" días")+'</span>':"")+(e.ejemplo?'<span class="kb">Ejemplo</span>':"")+'</div><h2>'+esc(e.name)+'</h2>'+(e.type?'<p>'+esc(e.type)+'</p>':"")+'<button class="x" data-act="cxEvClose" aria-label="Cerrar detalle">'+ic("x")+'</button></header>'+
-   '<div class="cx-drb"><div class="cx-drf"><div><span>Cuándo</span><b>'+esc(cxEvWhen(e))+'</b></div><div><span>Dónde</span><b>'+esc(cxEvWhere(e)||"Lugar por confirmar")+'</b></div><div><span>Cuánto cuesta</span><b>'+esc(e.price||"Precio aún no publicado")+'</b>'+(e.priceWhat?'<em>'+esc(e.priceWhat)+'</em>':"")+'</div><div><span>Decisión</span><b>'+esc(CX_ST[st]||st)+'</b></div></div>'+
+  return '<div class="cx-dr-bg'+(same?" still":"")+'" data-act="cxEvClose"></div><aside class="cx-dr'+(same?" still":"")+'" data-ev="'+esc(id)+'" role="dialog" aria-modal="true" aria-label="'+esc(e.name)+'" style="--pc:'+K[1]+'">'+
+   '<header class="cx-drh"><div class="cx-drk"><span class="kb">'+(n>0?n+" · ":"")+esc(K[0])+'</span>'+(dd!=null&&dd>=0?'<span class="kb">'+(dd===0?"Es hoy":(cxCierra(e)?"Cierra en ":"Faltan ")+dd+" días")+'</span>':"")+(e.ejemplo?'<span class="kb">Ejemplo</span>':"")+'</div><h2>'+esc(e.name)+'</h2>'+(e.type?'<p>'+esc(e.type)+'</p>':"")+'<button class="x" data-act="cxEvClose" aria-label="Cerrar detalle">'+ic("x")+'</button></header>'+
+   '<div class="cx-drb"><div class="cx-drf"><div><span>'+(cxCierra(e)&&e.date?"Cierra":"Cuándo")+'</span><b>'+esc(cxEvWhen(e))+'</b></div><div><span>Dónde</span><b>'+esc(cxEvWhere(e)||"Lugar por confirmar")+'</b></div><div><span>Cuánto cuesta</span><b>'+esc(e.price||"Precio aún no publicado")+'</b>'+(e.priceWhat?'<em>'+esc(e.priceWhat)+'</em>':"")+'</div><div><span>Decisión</span><b>'+esc(CX_ST[st]||st)+'</b></div></div>'+
    (e.priceNote?'<p class="cx-drn">'+esc(e.priceNote)+'</p>':"")+
    (e.why?'<section><h3>Por qué conviene</h3><p>'+esc(e.why)+'</p></section>':"")+
-   (e.play?'<section><h3>Cómo estar</h3><p>'+esc(e.play)+'</p></section>':"")+
+   (e.play?'<section><h3>'+(cxCierra(e)?"Cómo participar":"Cómo estar")+'</h3><p>'+esc(e.play)+'</p></section>':"")+cxViaje(e,c)+
    (ok?'<a class="cx-drl" href="'+esc(e.url)+'" target="_blank" rel="noopener"><span><b>Sitio oficial del evento</b><em>'+esc(host)+'</em></span>'+ic("arrow")+'</a>':'<p class="cx-drn">'+(e.ejemplo?"Evento de ejemplo para la versión de prueba, sin sitio oficial.":"Este evento todavía no tiene un sitio oficial guardado.")+'</p>')+
-   (e.source&&!e.ejemplo?'<p class="cx-src">'+esc(e.source)+'</p>':"")+
+   (cxFuente(e)&&!e.ejemplo?'<p class="cx-src">'+esc(cxFuente(e))+'</p>':"")+
    (S.canWrite?'<div class="cx-dra"><div class="filters" role="group" aria-label="Decisión">'+["ir","evaluar","descartar"].map(function(s){return '<button data-act="evStatus" data-col="events" data-id="'+esc(e.id)+'" data-v="'+s+'" aria-pressed="'+(st===s)+'">'+CX_ST[s]+'</button>'}).join("")+'</div>'+(e.date?'<button class="btn sm" data-act="evCamp" data-id="'+esc(e.id)+'">'+ic("plus")+' Armar la campaña</button>':"")+'</div>':"")+
    '</div></aside>'}
 (function(){if(document.getElementById("cx-dr-css"))return;var st=document.createElement("style");st.id="cx-dr-css";st.textContent=[
 ".cx-dr-bg{position:fixed;inset:0;background:rgba(10,8,6,.45);backdrop-filter:blur(2px);z-index:80;animation:cxFade .2s ease}",
 ".cx-dr{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--panel);z-index:81;display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px rgba(0,0,0,.45);animation:cxIn .28s cubic-bezier(.2,.8,.2,1);overflow:auto}",
 "@keyframes cxIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes cxFade{from{opacity:0}to{opacity:1}}",
+".cx-dr.still,.cx-dr-bg.still{animation:none}.cx-mload{height:580px;border-radius:var(--r-lg);display:grid;place-items:center;color:rgba(246,239,231,.7);font-size:14px;background:radial-gradient(90% 110% at 50% 45%,#2a1a10 0%,#17100c 46%,#0d0a08 100%)}.cx-cuando .cx-cal{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}@media (max-width:760px){.cx-mload{height:420px}.cx-cuando .cx-cal{grid-template-columns:repeat(2,minmax(0,1fr))}}",
 ".cx-drh{position:relative;padding:26px 28px 22px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--pc) 38%,#140f0c),#0c0a09 75%);color:#fff}",
 ".cx-drh h2{margin:12px 0 0;font:600 26px/1.15 var(--display);letter-spacing:-.02em;color:#fff;padding-right:36px}.cx-drh p{margin:6px 0 0;color:rgba(255,255,255,.7);font-size:14px}",
 ".cx-drk{display:flex;gap:6px;flex-wrap:wrap}.cx-drk .kb{font-size:12px;font-weight:600;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px}",
