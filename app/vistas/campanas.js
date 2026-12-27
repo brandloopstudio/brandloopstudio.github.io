@@ -353,7 +353,7 @@ viewEvents=function(c){cxCSS();var t=todayStr();var kf=S.cxEvKind||"all",rf=S.cx
     auto:auto})+
    (lead.length?'<div class="cx-lead"><span class="cx-lead-i">'+ic("geo")+'</span><div>'+lead.join(" ")+'</div></div>':"")+
    '<section class="cx-mcsec" ><div class="cx-ph"><h2>Gremios y asociaciones</h2><span class="s">Membresías que abren puertas todo el año. Las cuotas casi nunca se publican: hay que pedirlas.</span></div>'+((S.assocs||[]).length?'<div class="cx-gr">'+S.assocs.slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).map(cxGremCard).join("")+'</div>':emptyBox("Aún no hay gremiales","La investigación las agrega aquí."))+'</section>'+
-   '<div class="cx-ev-mundo" id="cx-mundo">'+(window.BLMundo?'<div class="cx-mload" role="status">Cargando el mundo…</div>':'<section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2></div>'+cxWhere(evs,all,rf)+'</section>')+'</div>'+
+   '<div class="cx-ev-mundo" id="cx-mundo">'+(window.BLMundo?'<div class="cx-mload" role="status">Cargando el mundo…</div>':'<section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2></div>'+cxWhere(evs,all,rf)+'</section>')+'</div>'+(window.BLViaje&&window.BLMundo?'<div class="cx-libre">'+BLViaje.boletoLibre()+'</div>':"")+
    '<section class="cx-panel cx-cuando"><div class="cx-ph"><h2>Cuándo</h2>'+(mf?'<button class="btn sm" data-act="cxEvMonth" data-v="">'+ic("x")+' Ver todo el año</button>':"")+'<span class="s">Calendario 2027. Toca un evento para ver su detalle, o el mes para ver solo los de ese mes.</span></div>'+cxCal(byReg.filter(function(e){return kf==="all"||e.kind===kf}),mf)+'</section>'+
    '<div class="cx-fbar"><div class="filters" role="group" aria-label="Tipo">'+[["all","Todos"],["networking","Networking"],["stand","Con stand"],["premiacion","Premiaciones"],["negocio","De negocio"],["gremial","Gremiales"]].filter(function(o){return o[0]==="all"||o[0]===kf||cnt(o[0])>0}).map(function(o){return '<button data-act="cxEvKind" data-v="'+o[0]+'" aria-pressed="'+(kf===o[0])+'" style="--pc:'+(CX_KIND[o[0]]?CX_KIND[o[0]][1]:"var(--fg)")+'">'+(CX_KIND[o[0]]?"<i></i>":"")+o[1]+' <em style="font-style:normal;opacity:.6">'+cnt(o[0])+'</em></button>'}).join("")+'</div><span class="sep"></span>'+
     (rf!=="all"?'<button class="btn sm" data-act="cxEvReg" data-v="all">'+ic("x")+' Solo '+esc(rf)+'</button>':"")+
@@ -453,10 +453,12 @@ A.cxEvKind=function(b){S.cxEvKind=b.dataset.v;render()};
 A.cxEvReg=function(b){S.cxEvReg=b.dataset.v;render()};
 A.cxEvMonth=function(b){var v=b.dataset.v||"";S.cxEvMonth=S.cxEvMonth===v?"":v;render()};
 A.cxEvPin=function(b){S.cxEvFocus=b.dataset.id;S.cxEvOpen=b.dataset.id;render()};
-A.cxEvOpen=function(b){S.cxEvFocus=b.dataset.id;S.cxEvOpen=b.dataset.id;render()};
-A.cxEvClose=function(){S.cxEvOpen="";render()};
+A.cxEvOpen=function(b){S.cxTrip="";S.cxEvFocus=b.dataset.id;S.cxEvOpen=b.dataset.id;render()};
+A.cxEvClose=function(){S.cxEvOpen="";S.cxTrip="";render()};
 /* agente de viaje: se abre desde el mundo o desde la ficha, solo en eventos de otro país */
-A.cxTripOpen=function(b){var id=b.dataset.id;S.cxTrip=S.cxTrip||{};S.cxTrip[id]=1;S.cxEvFocus=id;S.cxEvOpen=id;S.cxTripGo=1;render()};
+A.cxTripOpen=function(b){var id=b.dataset.id;S.cxEvFocus=id;S.cxEvOpen=id;S.cxTrip=id;render()};
+A.cxTripLibre=function(){S.cxEvOpen="libre";S.cxTrip="libre";render()};
+A.cxTripBack=function(){S.cxTrip="";render()};
 /* pasa la lista de la marca abierta al globo (mundo.js). Si el globo no carga, queda la lista por región. */
 function cxMundo(c,all,base,evs,rf){var M=window.BLMundo;if(!M)return;var t=todayStr();
   var it=function(e){var p=cxLugar(e),d=e.date?cxD(e.date):null,ci=cxCierra(e);return {id:e.id,name:e.name,short:cxEvShortName(e),kind:e.kind,date:e.date||"",status:e.status||"evaluar",cierra:ci,dia:d?String(d.getDate()):"",mes:d?CX_MON[d.getMonth()]:"",cuando:(ci&&e.date?"Cierra el ":"")+(e.date?(ci?cxShort(e.date)+" "+d.getFullYear():cxRange(e.date,e.end)):"Fecha 2027 por confirmar"),
@@ -466,7 +468,7 @@ function cxMundo(c,all,base,evs,rf){var M=window.BLMundo;if(!M)return;var t=toda
     if(!M.listo()){M.cargar().then(function(){render()}).catch(function(){var n=document.getElementById("cx-mundo");if(n)n.innerHTML='<section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2></div>'+cxWhere(evs,all,rf)+'</section>'});return}
     M.poner({slot:"cx-mundo",marca:c.id,casa:cxCasa(c),all:g(all),base:g(base),evs:g(evs),rf:rf,focus:S.cxEvFocus||"",abierto:S.cxEvOpen||""});});
 }
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&S.cxEvOpen&&S.view==="events"){S.cxEvOpen="";render()}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&S.cxEvOpen&&S.view==="events"){if(!S.cxTrip||S.cxEvOpen==="libre")S.cxEvOpen="";S.cxTrip="";render()}});
 A.cxEmSel=function(b){S.cxEmSel=b.dataset.v;render()};
 A.cxEmDev=function(b){S.cxEmDev=b.dataset.v;render()};
 A.cxCopyHTML=function(b){var c=client();var x=cxEmItems().find(function(i){return i._id===b.dataset.v});if(!c||!x)return;blCopy(cxMailHTML(c,x)).then(function(){toast("HTML copiado. Pégalo en tu herramienta de correo.")}).catch(function(){})};
@@ -487,12 +489,13 @@ function cxEvWhen(e){if(!e.date)return "Fecha 2027 por confirmar";var A=cxD(e.da
   var s=one(A);if(B)s=(A.getMonth()===B.getMonth()?"Del "+one(A)+" al "+one(B):"Del "+one(A)+" al "+one(B));return s.charAt(0).toUpperCase()+s.slice(1)+" de "+A.getFullYear()}
 function cxEvWhere(e){return [e.venue,e.city,e.country].filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i}).join(", ")}
 function cxEvIndex(evs,all){if(!evs.length)return "";return '<ol class="cx-eix">'+evs.map(function(e){var K=CX_KIND[e.kind]||CX_KIND.networking;return '<li><button data-act="cxEvOpen" data-id="'+esc(e.id)+'" style="--pc:'+K[1]+'"><i>'+(all.indexOf(e)+1)+'</i><span><b>'+esc(cxEvShortName(e))+'</b><em>'+esc((e.date?cxShort(e.date,e.end):"Fecha por confirmar")+" · "+(e.city||e.country||""))+'</em></span></button></li>'}).join("")+'</ol>'}
-function cxViaje(e,c){if(!window.BLViaje||!window.BLMundo||cxCierra(e)||!cxFuera(e,c))return "";var ab=e.status==="ir"||!!(S.cxTrip&&S.cxTrip[e.id]);
-  return BLViaje.html({e:e,p:cxLugar(e),marca:c.id,casas:ctryList(c).concat("Guatemala").map(function(x){return BLMundo.iso(x)}),hoy:todayStr(),mas:addDays,abierto:ab,ir:S.cxTripGo?(S.cxTripGo=0,true):false})}
+function cxCasas(c){return ctryList(c).concat("Guatemala").map(function(x){return BLMundo.iso(x)})}
+function cxViaje(e,c,ventana,still){if(!window.BLViaje||!window.BLMundo||cxCierra(e)||!cxFuera(e,c))return "";
+  var o={e:e,p:cxLugar(e),marca:c.id,casas:cxCasas(c),hoy:todayStr(),mas:addDays};return ventana?BLViaje.ventana(o,still):BLViaje.html(o)}
 function cxEvDrawer(all,c){var id=S.cxEvOpen;
   /* si la app se vuelve a dibujar con la misma ficha abierta, no repite la entrada ni pierde el lugar donde iba leyendo */
-  var old=document.querySelector(".cx-dr"),same=!!(id&&old&&old.dataset.ev===id),top=same?old.scrollTop:0;if(same&&top)Promise.resolve().then(function(){var n=document.querySelector(".cx-dr");if(n)n.scrollTop=top});
-  if(!id)return "";var e=cxEvList().find(function(x){return x.id===id});if(!e)return "";
+  var old=document.querySelector(".cx-dr"),key=(S.cxTrip===id?"v:":"")+id,same=!!(id&&old&&old.dataset.ev===key),top=same?old.scrollTop:0;if(same&&top)Promise.resolve().then(function(){var n=document.querySelector(".cx-dr");if(n)n.scrollTop=top});
+  if(!id)return "";if(id==="libre"){if(!window.BLViaje||!window.BLMundo)return "";return BLViaje.ventana({libre:true,e:{id:"libre",name:"",date:""},p:null,marca:c.id,casas:cxCasas(c),hoy:todayStr(),mas:addDays},same)}var e=cxEvList().find(function(x){return x.id===id});if(!e)return "";if(S.cxTrip===id){var vw=cxViaje(e,c,true,same);if(vw)return vw}
   var K=CX_KIND[e.kind]||CX_KIND.networking,st=e.status||"evaluar",t=todayStr(),dd=e.date?cxDays(t,e.date):null,n=all.indexOf(e)+1,ok=e.url&&/^https:\/\//.test(e.url);
   var host=ok?String(e.url).replace(/^https:\/\//,"").split(/[\/?#]/)[0].replace(/^www\./,""):"";
   return '<div class="cx-dr-bg'+(same?" still":"")+'" data-act="cxEvClose"></div><aside class="cx-dr'+(same?" still":"")+'" data-ev="'+esc(id)+'" role="dialog" aria-modal="true" aria-label="'+esc(e.name)+'" style="--pc:'+K[1]+'">'+

@@ -1,12 +1,13 @@
 {
- "_": "Requisitos de entrada para pasaportes de Centroamérica. t título, d detalle, n nivel, c cuándo, p pasaportes, o solo si sale de, u página oficial, f fuente, v fecha en que se leyó.",
+ "_": "Requisitos de entrada. paises: por pasaporte (p), t título, d detalle, n nivel, c cuándo, s visa = pasos para sacar la visa, o solo si sale de, u página oficial, f fuente, v fecha en que se leyó. visas: listas oficiales por destino, para cualquier otro pasaporte (sin = sin visa, libres = entran libremente, cond, elec, exc, falta = no se afirma nada, exime = otras visas que sirven).",
  "pasaportes": {
   "GT": "Guatemala",
   "SV": "El Salvador",
   "HN": "Honduras",
   "NI": "Nicaragua",
   "CR": "Costa Rica",
-  "PA": "Panamá"
+  "PA": "Panamá",
+  "US": "Estados Unidos"
  },
  "general": {
   "u": "https://www.iata.org/en/travel-centre/",
@@ -40,7 +41,8 @@
     ],
     "u": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
     "f": "Departamento de Estado de EE. UU.",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Visa B1/B2 con fianza reembolsable",
@@ -52,7 +54,8 @@
     ],
     "u": "https://travel.state.gov/en/newsroom/visas/2026/countries-subject-to-visa-bonds.html",
     "f": "Departamento de Estado de EE. UU.",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Formulario DS-160, pago y entrevista",
@@ -64,7 +67,8 @@
     ],
     "u": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
     "f": "Departamento de Estado de EE. UU.",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Pide la cita con meses de anticipación",
@@ -76,7 +80,8 @@
     ],
     "u": "https://travel.state.gov/global-visa-wait-times",
     "f": "Departamento de Estado de EE. UU.",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Saca la cita en tu país",
@@ -88,7 +93,8 @@
     ],
     "u": "https://travel.state.gov/en/newsroom/visas/2026/adjudicating-nonimmigrant-visa--niv--applicants-in-their-country.html",
     "f": "Departamento de Estado de EE. UU.",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Posible cobro extra al aprobarse la visa",
@@ -100,7 +106,8 @@
     ],
     "u": "https://uscode.house.gov/us/usc/t8/s1806/",
     "f": "Código de Leyes de EE. UU. (Cámara de Representantes)",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Pasaporte con 6 meses de vigencia",
@@ -129,7 +136,8 @@
     ],
     "u": "https://embamex.sre.gob.mx/canada/index.php/en/countriesvisa",
     "f": "Embajada de México en Canadá",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Documentos que reemplazan la visa mexicana",
@@ -144,7 +152,8 @@
     ],
     "u": "https://embamex.sre.gob.mx/panama/visas",
     "f": "Embajada de México en Panamá",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Qué presentar para pedir la visa",
@@ -159,7 +168,8 @@
     ],
     "u": "https://embamex.sre.gob.mx/guatemala/index.php/seccion-consular/servicios-extranjeros/visas/tipos-de-visa-y-requisitos",
     "f": "Embajada de México en Guatemala",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Sin visa para costarricenses",
@@ -207,6 +217,54 @@
     ],
     "u": "https://www.inm.gob.mx/gobmx/word/index.php/paises-requieren-visa-para-mexico/",
     "f": "Instituto Nacional de Migración de México",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa hasta 180 días",
+    "d": "No necesitas visa para turismo o actividades sin pago en México, como reuniones de negocios. Si te van a pagar allá, necesitas otra visa.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://consulmex.sre.gob.mx/boston/visas-en",
+    "f": "Consulado de México en Boston",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte de libreta vigente",
+    "d": "Debe estar vigente al entrar y tener una página en blanco por sello. La tarjeta de pasaporte de EE. UU. no sirve para volar.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Mexico.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Revisa los días que te dan al entrar",
+    "d": "En los aeropuertos internacionales te dan el permiso de entrada digital (FMMD). El agente de migración decide cuántos días puedes quedarte.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Mexico.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Declara mercancía de más de 500 dólares",
+    "d": "Si llegas en avión con artículos que suman más de 500 dólares, decláralos para evitar multas o que te los quiten. Solo una computadora portátil entra sin impuesto.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Mexico.html",
+    "f": "Departamento de Estado de EE. UU.",
     "v": "2026-12-27"
    }
   ],
@@ -299,6 +357,66 @@
     "u": "https://www.exteriores.gob.es/Embajadas/panama/es/Comunicacion/Noticias/Paginas/Articulos/26052025_NOT.aspx",
     "f": "Embajada de España en Panamá",
     "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa para menos de 90 días",
+    "d": "No necesitas visa para una estancia de menos de 90 días.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Spain.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con 3 meses de vigencia extra",
+    "d": "Debe seguir vigente al menos 3 meses después de tu fecha de salida y tener dos páginas en blanco.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Spain.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Boleto de regreso y dinero suficiente",
+    "d": "Lleva a la mano tu boleto de regreso y algo que demuestre que puedes pagar tu estancia.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Spain.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Registro de huellas y foto en la frontera",
+    "d": "El sistema europeo de entradas y salidas (EES) guarda tus datos del pasaporte, tu foto y tus huellas. No tienes que solicitar nada antes.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "US"
+    ],
+    "u": "https://home-affairs.ec.europa.eu/news/main-differences-between-ees-and-etias-what-travellers-need-know-2026-04-28_en",
+    "f": "Comisión Europea",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "ETIAS todavía no se pide",
+    "d": "El permiso europeo en línea aún no funciona ni recibe solicitudes. Vuelve a revisar antes de viajar, porque la fecha de inicio se avisará con varios meses de anticipación.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://home-affairs.ec.europa.eu/policies/schengen/smart-borders/european-travel-information-authorisation-system_en",
+    "f": "Comisión Europea",
+    "v": "2026-12-27"
    }
   ],
   "PA": [
@@ -377,6 +495,66 @@
     "u": "https://www.minsa.gob.pa/centro-de-prensa/noticias/minsa-sigue-aplicando-la-vacuna-de-la-fiebre-amarilla-ante-casos-de-la",
     "f": "Ministerio de Salud de Panamá",
     "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa para menos de 180 días",
+    "d": "No necesitas visa para una estancia de menos de 180 días. Al llegar, confirma que te pongan el sello de entrada en el pasaporte.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Panama.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con 3 meses de vigencia",
+    "d": "Debe seguir vigente al menos 3 meses después de tu fecha de llegada.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Panama.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Boleto de regreso o de salida",
+    "d": "Te piden un boleto de regreso o de continuación del viaje, y lo revisan de forma estricta.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Panama.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Demuestra que llevas 500 dólares",
+    "d": "Debes tener al menos 500 dólares o un comprobante de fondos equivalentes.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Panama.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla según de dónde llegues",
+    "d": "Solo te piden la vacuna si llegas desde un país donde la fiebre amarilla es común.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Panama.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
    }
   ],
   "BR": [
@@ -447,6 +625,56 @@
     "o": [
      "GT"
     ]
+   },
+   {
+    "t": "Visa electrónica obligatoria",
+    "d": "Necesitas visa aprobada antes de viajar y la puedes pedir en línea. Tarda hasta 10 días hábiles, y el portal recomienda pedirla dos meses antes y no comprar vuelos sin reembolso hasta tenerla.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://brazil.vfsevisa.com/index.html",
+    "f": "Portal oficial de visa electrónica de Brasil",
+    "v": "2026-12-27",
+    "s": "visa"
+   },
+   {
+    "t": "Elige bien el tipo de visa",
+    "d": "La visa de turismo es para paseo o visitar familia y cuesta 80.90 dólares. Hay otra de negocios, así que confirma con el portal cuál corresponde a tu congreso o feria.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://brazil.vfsevisa.com/tourist-visa.html?country=United+States",
+    "f": "Portal oficial de visa electrónica de Brasil",
+    "v": "2026-12-27",
+    "s": "visa"
+   },
+   {
+    "t": "Pasaporte con 1 mes de vigencia",
+    "d": "Debe tener al menos un mes de vigencia al entrar y una página en blanco por sello. Brasil sella la entrada y la salida.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Brazil.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla: no la piden para entrar",
+    "d": "Brasil no exige la vacuna. Otros países cercanos sí pueden pedirla si estuviste hace poco en Brasil, y debe ponerse 10 días antes del viaje.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Brazil.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
    }
   ],
   "AR": [
@@ -513,6 +741,42 @@
     ],
     "u": "https://www.argentina.gob.ar/node/509987",
     "f": "Gobierno de Argentina, Ministerio de Salud",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa hasta 90 días",
+    "d": "No necesitas visa para visitas de 90 días o menos. Si viajas con pasaporte diplomático u oficial, sí la necesitas.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/argentina.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte vigente y en buen estado",
+    "d": "Debe estar vigente al entrar y tener al menos una página en blanco. Si está vencido o dañado, pueden negarte la entrada.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/argentina.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Seguro de viaje",
+    "d": "No es requisito para entrar, pero el Departamento de Estado recomienda mucho comprarlo antes de viajar.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/argentina.html",
+    "f": "Departamento de Estado de EE. UU.",
     "v": "2026-12-27"
    }
   ],
@@ -581,6 +845,54 @@
     "u": "https://serviciomigraciones.cl/permanencia-transitoria/subcategorias/turistas/",
     "f": "Servicio Nacional de Migraciones de Chile",
     "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa hasta 90 días",
+    "d": "No necesitas visa con pasaporte de turista. Al llegar te dan la Tarjeta de Turismo: guárdala, porque debes entregarla al salir.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Chile.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte vigente toda la estancia",
+    "d": "Debe estar vigente durante todo el viaje y tener al menos una página en blanco por sello.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Chile.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Demuestra 46 dólares por día",
+    "d": "Los turistas deben mostrar que tienen al menos 46 dólares diarios para sus gastos.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Chile.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Declaración jurada del SAG",
+    "d": "Es gratis, obligatoria y se puede llenar en línea. Declara cualquier producto vegetal o animal que lleves, porque no hacerlo puede traer multas.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "US"
+    ],
+    "u": "https://www.sag.gob.cl/ambitos-de-accion/declaracion-jurada-sag-de-ingreso-chile",
+    "f": "SAG, Gobierno de Chile",
+    "v": "2026-12-27"
    }
   ],
   "CO": [
@@ -610,7 +922,8 @@
     ],
     "u": "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_5488_2022.htm",
     "f": "Cancillería de Colombia, Resolución 5488 de 2022 actualizada",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Boleto de salida, hotel y motivo del viaje",
@@ -662,6 +975,66 @@
     "o": [
      "GT"
     ]
+   },
+   {
+    "t": "Sin visa hasta 90 días, con boleto de regreso",
+    "d": "No necesitas visa para turismo o negocios. Lleva tu boleto de regreso, porque sin él pueden negarte la entrada.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/colombia.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte vigente toda la estancia",
+    "d": "Debe estar vigente durante todo el viaje y tener una página en blanco. Se recomienda que tenga 6 meses de vigencia.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/colombia.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Formulario Check-Mig en línea",
+    "d": "Es gratis. Llénalo entre 72 horas y 1 hora antes del vuelo, tanto para entrar como para salir de Colombia.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/colombia.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla en algunos casos",
+    "d": "Te piden la vacuna si llegas desde ciertos países o si vas a visitar ciertos parques nacionales.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/colombia.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Aviso de viaje nivel 3",
+    "d": "EE. UU. pide reconsiderar el viaje por crimen, terrorismo, protestas, secuestro y desastres naturales. Revisa el aviso de la ciudad a la que vas.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/colombia.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
    }
   ],
   "CR": [
@@ -700,7 +1073,8 @@
     ],
     "u": "https://www.embajadadecostarica.org/wp-content/uploads/2025/12/Directrices-Generales-de-Visas-Noviembre-2025-Alcance-148-Gaceta-N%C2%B0-216-17-11-2025.pdf",
     "f": "Migración de Costa Rica, directrices de visas (en el sitio de la Embajada de Costa Rica)",
-    "v": "2026-12-27"
+    "v": "2026-12-27",
+    "s": "visa"
    },
    {
     "t": "Sin visa hasta 180 días",
@@ -736,6 +1110,54 @@
     ],
     "u": "https://travel.state.gov/en/international-travel/travel-advisories/costa-rica.html",
     "f": "Departamento de Estado de Estados Unidos, información de viaje de Costa Rica",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa hasta 180 días",
+    "d": "No necesitas visa para 180 días o menos. No siempre dan el máximo, así que revisa cuántos días te autorizan.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/CostaRica.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Boleto de regreso o de salida",
+    "d": "Debes mostrar un boleto de regreso o prueba de que sigues hacia otro país.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/CostaRica.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte vigente y sin daños",
+    "d": "Debe estar vigente durante toda tu estancia. Si está dañado, migración puede negarte la entrada.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/CostaRica.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla según de dónde llegues",
+    "d": "Te piden comprobante de la vacuna si llegas desde ciertos países de Sudamérica o África.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/CostaRica.html",
+    "f": "Departamento de Estado de EE. UU.",
     "v": "2026-12-27"
    }
   ],
@@ -804,6 +1226,42 @@
     ],
     "u": "https://elsalvador.travel/about-el-salvador/en/",
     "f": "Turismo de El Salvador, sitio oficial",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa hasta 90 días",
+    "d": "No necesitas visa. Los 90 días son en total para los cuatro países del acuerdo centroamericano CA-4, no para cada uno.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/ElSalvador.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte vigente",
+    "d": "Debe estar vigente al momento de entrar.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/ElSalvador.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla según de dónde llegues",
+    "d": "Te piden la vacuna si llegas desde países donde la enfermedad es común, por ejemplo Panamá, y desde ciertos países de Sudamérica o África.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/ElSalvador.html",
+    "f": "Departamento de Estado de EE. UU.",
     "v": "2026-12-27"
    }
   ],
@@ -882,7 +1340,856 @@
     "u": "https://travel.state.gov/en/international-travel/travel-advisories/honduras.html",
     "f": "Departamento de Estado de Estados Unidos, información de viaje de Honduras",
     "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa hasta 90 días, con boleto de regreso",
+    "d": "No necesitas visa para 90 días o menos. Sí te piden boleto de regreso o de salida hacia otro país.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/honduras.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con 6 meses de vigencia",
+    "d": "Debe seguir vigente 6 meses después de tu fecha de llegada y tener una página en blanco por sello.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/honduras.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Declaración de aduana en línea",
+    "d": "Llena el formulario de aduana del gobierno de Honduras antes de entrar y antes de salir. Guarda el código QR para mostrarlo.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://gov.uk/foreign-travel-advice/honduras/entry-requirements",
+    "f": "Gobierno del Reino Unido",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla según de dónde llegues",
+    "d": "Te piden la vacuna si llegas desde Panamá o cualquier país de Sudamérica.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Honduras.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Aviso de viaje nivel 3",
+    "d": "EE. UU. pide reconsiderar el viaje por crimen y terrorismo, y no ir al departamento de Gracias a Dios.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/honduras.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   }
+  ],
+  "NI": [
+   {
+    "t": "Sin visa: sello de turista de US$10",
+    "d": "Con pasaporte de Estados Unidos pagas US$10 en efectivo al llegar, de preferencia el monto exacto. El sello de turista vale hasta 90 días.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con 6 meses de vigencia",
+    "d": "Tiene que valer al menos 6 meses y cubrir toda tu estadía.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Boleto de regreso o de salida",
+    "d": "Tienes que llevarlo. También te pueden pedir que muestres fondos para el viaje.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Aviso de viaje: reconsiderar",
+    "d": "Estados Unidos mantiene a Nicaragua en nivel 3, reconsiderar el viaje. También avisa que pueden negar la entrada sin explicación.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Registra tu viaje antes de ir",
+    "d": "El gobierno de Nicaragua recomienda hacer un registro previo en la página de Migración, sobre todo si no viajas como turista.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla, si pasas por un país con riesgo",
+    "d": "Si estuviste o haces escala en un país con riesgo de América o África, lleva el certificado. La vacuna se pone al menos 10 días antes.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Deja el dron en casa",
+    "d": "Los drones están prohibidos y aduana los decomisa. También puede quitar cámaras, equipo de video y binoculares.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
    }
   ]
+ },
+ "visas": {
+  "US": {
+   "sin": [
+    "AD",
+    "AT",
+    "AU",
+    "BE",
+    "BN",
+    "CH",
+    "CL",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IL",
+    "IS",
+    "IT",
+    "JP",
+    "KR",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MC",
+    "MT",
+    "NL",
+    "NO",
+    "NZ",
+    "PL",
+    "PT",
+    "QA",
+    "SE",
+    "SG",
+    "SI",
+    "SK",
+    "SM",
+    "TW"
+   ],
+   "libres": [
+    "BM",
+    "CA"
+   ],
+   "nota": "Con el permiso ESTA aprobado puedes estar hasta 90 días. Pídelo en línea antes de viajar, con pasaporte electrónico.",
+   "u": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visa-waiver-program.html",
+   "f": "Departamento de Estado de EE. UU.",
+   "v": "2026-12-27",
+   "cond": {
+    "GB": "solo ciudadanos británicos con derecho de residencia permanente en el Reino Unido, islas del Canal o isla de Man"
+   },
+   "falta": [
+    "FM",
+    "MH",
+    "PW"
+   ]
+  },
+  "ES": {
+   "sin": [
+    "AD",
+    "AE",
+    "AG",
+    "AL",
+    "AR",
+    "AU",
+    "BA",
+    "BB",
+    "BN",
+    "BR",
+    "BS",
+    "CA",
+    "CL",
+    "CO",
+    "CR",
+    "DM",
+    "FM",
+    "GB",
+    "GD",
+    "GE",
+    "GT",
+    "HK",
+    "HN",
+    "IL",
+    "JP",
+    "KI",
+    "KN",
+    "KR",
+    "LC",
+    "MC",
+    "MD",
+    "ME",
+    "MH",
+    "MK",
+    "MO",
+    "MU",
+    "MX",
+    "MY",
+    "NI",
+    "NR",
+    "NZ",
+    "PA",
+    "PE",
+    "PW",
+    "PY",
+    "RS",
+    "SB",
+    "SC",
+    "SG",
+    "SM",
+    "SV",
+    "TL",
+    "TO",
+    "TT",
+    "TV",
+    "TW",
+    "UA",
+    "US",
+    "UY",
+    "VA",
+    "VC",
+    "VE",
+    "WS"
+   ],
+   "libres": [
+    "AT",
+    "BE",
+    "BG",
+    "CH",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IS",
+    "IT",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MT",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SI",
+    "SK"
+   ],
+   "nota": "Hasta 90 días en cualquier período de 180, en toda la zona Schengen.",
+   "u": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02018R1806-20251230",
+   "f": "Reglamento (UE) 2018/1806, anexos I y II",
+   "v": "2026-12-27",
+   "cond": {
+    "AL": "solo con pasaporte biométrico",
+    "BA": "solo con pasaporte biométrico",
+    "MK": "solo con pasaporte biométrico",
+    "ME": "solo con pasaporte biométrico",
+    "GE": "solo con pasaporte biométrico; suspendido para pasaportes diplomáticos, de servicio y oficiales",
+    "MD": "solo con pasaporte biométrico",
+    "RS": "solo con pasaporte biométrico",
+    "UA": "solo con pasaporte biométrico",
+    "HK": "con pasaporte de la RAE de Hong Kong",
+    "MO": "con pasaporte de la RAE de Macao",
+    "TW": "con pasaporte que incluya número de identidad"
+   },
+   "con": [
+    "AF",
+    "AM",
+    "AO",
+    "AZ",
+    "BD",
+    "BF",
+    "BH",
+    "BI",
+    "BJ",
+    "BO",
+    "BT",
+    "BW",
+    "BY",
+    "BZ",
+    "CD",
+    "CF",
+    "CG",
+    "CI",
+    "CM",
+    "CN",
+    "CU",
+    "CV",
+    "DJ",
+    "DO",
+    "DZ",
+    "EC",
+    "EG",
+    "ER",
+    "ET",
+    "FJ",
+    "GA",
+    "GH",
+    "GM",
+    "GN",
+    "GQ",
+    "GW",
+    "GY",
+    "HT",
+    "ID",
+    "IN",
+    "IQ",
+    "IR",
+    "JM",
+    "JO",
+    "KE",
+    "KG",
+    "KH",
+    "KM",
+    "KP",
+    "KW",
+    "KZ",
+    "LA",
+    "LB",
+    "LK",
+    "LR",
+    "LS",
+    "LY",
+    "MA",
+    "MG",
+    "ML",
+    "MM",
+    "MN",
+    "MR",
+    "MV",
+    "MW",
+    "MZ",
+    "NA",
+    "NE",
+    "NG",
+    "NP",
+    "OM",
+    "PG",
+    "PH",
+    "PK",
+    "PS",
+    "QA",
+    "RU",
+    "RW",
+    "SA",
+    "SD",
+    "SL",
+    "SN",
+    "SO",
+    "SR",
+    "SS",
+    "ST",
+    "SY",
+    "SZ",
+    "TD",
+    "TG",
+    "TH",
+    "TJ",
+    "TM",
+    "TN",
+    "TR",
+    "TZ",
+    "UG",
+    "UZ",
+    "VN",
+    "VU",
+    "YE",
+    "ZA",
+    "ZM",
+    "ZW"
+   ]
+  },
+  "MX": {
+   "sin": [
+    "AD",
+    "AE",
+    "AR",
+    "AT",
+    "AU",
+    "BB",
+    "BE",
+    "BG",
+    "BO",
+    "BS",
+    "BZ",
+    "CA",
+    "CH",
+    "CL",
+    "CO",
+    "CR",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FM",
+    "FR",
+    "GB",
+    "GR",
+    "HK",
+    "HR",
+    "HU",
+    "IE",
+    "IL",
+    "IS",
+    "IT",
+    "JM",
+    "JP",
+    "KR",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MC",
+    "MH",
+    "MO",
+    "MT",
+    "MY",
+    "NL",
+    "NO",
+    "NZ",
+    "PA",
+    "PL",
+    "PT",
+    "PW",
+    "PY",
+    "RO",
+    "SE",
+    "SG",
+    "SI",
+    "SK",
+    "SM",
+    "TT",
+    "US",
+    "UY"
+   ],
+   "libres": [],
+   "nota": "Hasta 180 días, si no te pagan en México.",
+   "u": "https://embamex.sre.gob.mx/irlanda/index.php/visas",
+   "f": "Embajada de México (SRE)",
+   "v": "2026-12-27",
+   "cond": {
+    "CO": "debe hacer prerregistro en línea del INM antes de viajar"
+   },
+   "elec": {
+    "BR": "autorización electrónica (SAE) si viaja en avión, desde el 5 feb 2026; si no la aprueban, visa en consulado"
+   },
+   "falta": [
+    "CK",
+    "NU"
+   ],
+   "exime": "EE. UU., Canadá, Japón, Reino Unido o Schengen"
+  },
+  "CO": {
+   "sin": [
+    "AD",
+    "AE",
+    "AG",
+    "AL",
+    "AR",
+    "AT",
+    "AU",
+    "AZ",
+    "BA",
+    "BB",
+    "BE",
+    "BG",
+    "BN",
+    "BO",
+    "BR",
+    "BS",
+    "BT",
+    "BZ",
+    "CA",
+    "CH",
+    "CL",
+    "CR",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "DM",
+    "DO",
+    "EC",
+    "EE",
+    "ES",
+    "FI",
+    "FJ",
+    "FM",
+    "FR",
+    "GB",
+    "GD",
+    "GE",
+    "GR",
+    "GT",
+    "GY",
+    "HK",
+    "HN",
+    "HR",
+    "HU",
+    "ID",
+    "IE",
+    "IL",
+    "IS",
+    "IT",
+    "JM",
+    "JP",
+    "KN",
+    "KR",
+    "KZ",
+    "LC",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MA",
+    "MC",
+    "MD",
+    "ME",
+    "MH",
+    "MK",
+    "MT",
+    "MX",
+    "NL",
+    "NO",
+    "NZ",
+    "OM",
+    "PA",
+    "PE",
+    "PG",
+    "PH",
+    "PL",
+    "PT",
+    "PW",
+    "PY",
+    "QA",
+    "RO",
+    "RS",
+    "RU",
+    "SB",
+    "SE",
+    "SG",
+    "SI",
+    "SK",
+    "SM",
+    "SR",
+    "SV",
+    "TR",
+    "TT",
+    "UA",
+    "US",
+    "UY",
+    "VA",
+    "VC",
+    "VE",
+    "WS"
+   ],
+   "libres": [],
+   "nota": "Para visitas cortas de hasta 90 días.",
+   "u": "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_12189_2026.htm",
+   "f": "Cancillería de Colombia, Resolución 12189 de 2026",
+   "v": "2026-12-27",
+   "exc": [
+    "CN",
+    "IN",
+    "KH",
+    "MM",
+    "NI",
+    "TH",
+    "TW",
+    "VN"
+   ],
+   "exime": "EE. UU. o Schengen"
+  },
+  "PA": {
+   "sin": [
+    "AD",
+    "AE",
+    "AG",
+    "AM",
+    "AR",
+    "AT",
+    "AU",
+    "BA",
+    "BB",
+    "BE",
+    "BG",
+    "BN",
+    "BO",
+    "BR",
+    "BS",
+    "BT",
+    "BW",
+    "BY",
+    "BZ",
+    "CA",
+    "CH",
+    "CL",
+    "CO",
+    "CR",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "DM",
+    "DO",
+    "EC",
+    "EE",
+    "EH",
+    "ES",
+    "FI",
+    "FJ",
+    "FM",
+    "FR",
+    "GB",
+    "GD",
+    "GR",
+    "GT",
+    "GY",
+    "HN",
+    "HR",
+    "HU",
+    "IE",
+    "IL",
+    "IS",
+    "IT",
+    "JM",
+    "JP",
+    "KH",
+    "KI",
+    "KM",
+    "KN",
+    "KR",
+    "KW",
+    "LC",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MC",
+    "MD",
+    "ME",
+    "MG",
+    "MH",
+    "MK",
+    "MN",
+    "MT",
+    "MU",
+    "MV",
+    "MX",
+    "MY",
+    "NA",
+    "NI",
+    "NL",
+    "NO",
+    "NR",
+    "NZ",
+    "PE",
+    "PG",
+    "PL",
+    "PT",
+    "PW",
+    "PY",
+    "QA",
+    "RO",
+    "RS",
+    "RU",
+    "SA",
+    "SB",
+    "SC",
+    "SE",
+    "SG",
+    "SI",
+    "SK",
+    "SM",
+    "SV",
+    "TH",
+    "TO",
+    "TR",
+    "TT",
+    "TV",
+    "UA",
+    "US",
+    "UY",
+    "VA",
+    "VC",
+    "VN",
+    "VU",
+    "WS",
+    "ZA"
+   ],
+   "libres": [],
+   "nota": "Con pasaporte ordinario, según la lista de Migración de Panamá.",
+   "u": "https://www.migracion.gob.pa/wp-content/uploads/2026/10/NacionalesquerequierenVisadeAcuerdoaPasaporteordinario.pdf",
+   "f": "Servicio Nacional de Migración de Panamá",
+   "v": "2026-12-27",
+   "falta": [
+    "HK",
+    "MO",
+    "TW"
+   ],
+   "con": [
+    "AF",
+    "AL",
+    "AO",
+    "AZ",
+    "BD",
+    "BF",
+    "BH",
+    "BI",
+    "BJ",
+    "CD",
+    "CF",
+    "CG",
+    "CI",
+    "CM",
+    "CN",
+    "CU",
+    "CV",
+    "DJ",
+    "DZ",
+    "EG",
+    "ER",
+    "ET",
+    "GA",
+    "GE",
+    "GH",
+    "GM",
+    "GN",
+    "GQ",
+    "GW",
+    "HT",
+    "ID",
+    "IN",
+    "IQ",
+    "IR",
+    "JO",
+    "KE",
+    "KG",
+    "KP",
+    "KZ",
+    "LA",
+    "LB",
+    "LK",
+    "LR",
+    "LS",
+    "LY",
+    "MA",
+    "ML",
+    "MM",
+    "MR",
+    "MW",
+    "MZ",
+    "NE",
+    "NG",
+    "NP",
+    "OM",
+    "PH",
+    "PK",
+    "PS",
+    "RW",
+    "SD",
+    "SL",
+    "SN",
+    "SO",
+    "SR",
+    "SS",
+    "ST",
+    "SY",
+    "SZ",
+    "TD",
+    "TG",
+    "TJ",
+    "TL",
+    "TM",
+    "TN",
+    "TZ",
+    "UG",
+    "UZ",
+    "VE",
+    "YE",
+    "ZM",
+    "ZW"
+   ],
+   "exime": "EE. UU., Canadá, Reino Unido, la Unión Europea, Australia, Japón, Corea del Sur o Singapur"
+  }
  }
 }
