@@ -79,7 +79,7 @@ Lu pidió que el equipo de desarrollo deje funcionando estas conexiones, desde l
 2. **LinkedIn de la empresa** (página de la marca).
 3. **Meta** (Facebook e Instagram).
 4. **TikTok** («si se puede, sería increíble»).
-5. **Manejo de pauta en Meta y en LinkedIn**: leer y administrar las campañas de cada marca desde Brandloop, con las reglas de `docs/AGENTE-DE-PAUTA.md`.
+5. **Manejo de pauta en Meta y en LinkedIn**: leer y administrar las campañas de cada marca desde Brandloop, con las reglas de `docs/AGENTE-DE-PAUTA.md`. La versión que mueve dinero ya está escrita y probada, apagada (rama `pauta-mueve-lo-que-queda`). Qué piden LinkedIn Ads y TikTok Ads: `docs/CONEXIONES.md`.
 
 **Reglas de Lu para LinkedIn (27 dic 2026):**
 - Cada marca lleva su página de empresa y **2 perfiles personales**. La directora puede habilitar **uno más** como excepción con un interruptor que solo ve la directora. Hoy la pantalla Conexiones muestra 5 espacios; ese cambio en la app lo hace la tarea del ADN (antes «Cerebro»; en el código sigue como `cerebro`).
