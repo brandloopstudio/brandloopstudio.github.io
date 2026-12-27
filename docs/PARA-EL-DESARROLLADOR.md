@@ -71,6 +71,21 @@ Está terminado cuando la revisión de seguridad de Supabase ya no marca esas fu
 
 **Lo que ya hace el servidor** (`functions/bl-conexiones`, sin publicar): los modos `status`, `overview`, `auth`, `cb`, `choose`, `disconnect` y `sweep` (revisión diaria de vencimientos, agente Rafa). OAuth listo para LinkedIn, TikTok y Google. Meta entra por `bl-publish`.
 
+### Lo que pidió Lu (27 dic 2026)
+
+Lu pidió que el equipo de desarrollo deje funcionando estas conexiones, desde la pantalla Conexiones de cada marca:
+
+1. **LinkedIn personal** de cada profesional de la marca.
+2. **LinkedIn de la empresa** (página de la marca).
+3. **Meta** (Facebook e Instagram).
+4. **TikTok** («si se puede, sería increíble»).
+5. **Manejo de pauta en Meta y en LinkedIn**: leer y administrar las campañas de cada marca desde Brandloop, con las reglas de `docs/AGENTE-DE-PAUTA.md`.
+
+**Cómo está Meta al 27 dic** (detalle en `docs/CONEXIONES.md`):
+- Ya publicado (PR #148): `bl-agent?mode=organic` lee Facebook e Instagram directo de la Graph API con el permiso guardado por `bl-publish`; Windsor queda de respaldo. BEX, IsiCare y T2D ya traen seguidores, me gusta y comentarios reales.
+- Ya hecho en la app de Meta «Brandloop» (id `2201698424065562`, modo desarrollo, Inicio de sesión con Facebook para empresas): el dominio `uejlnwahphvzdghroyzm.supabase.co` en «Dominios de la aplicación». La URI de redirección `https://uejlnwahphvzdghroyzm.supabase.co/functions/v1/bl-publish?mode=cb` ya estaba.
+- Falta: dar el permiso con los tres permisos de estadísticas (`read_insights`, `pages_read_user_content`, `instagram_manage_insights`) con «Dar permiso» en Conexiones de BEX. Si Meta los rechaza, agregarlos en «Casos de uso» de la app. Para que otras marcas (no administradas por Lu) se conecten, la app tiene que pasar a modo en vivo con revisión de Meta.
+
 ### Qué hay que construir por red
 
 | Red | Qué se lee y se hace | Permisos y trámite | Dónde se guarda |
@@ -78,6 +93,7 @@ Está terminado cuando la revisión de seguridad de Supabase ya no marca esas fu
 | **Facebook (páginas)** | Seguidores, alcance, interacción por post, posts con su enlace, comentarios, foto de perfil y portada reales, publicar | App de Meta en modo en vivo con revisión: `pages_show_list`, `pages_read_engagement`, `pages_read_user_content`, `pages_manage_posts`, `pages_manage_engagement`, `read_insights`. Negocio verificado y video de uso de cada permiso. | `clients/{marca}/docs/social` (página elegida, perfil), `clients/{marca}/organic/*` (posts con `url`) |
 | **Instagram (cuenta profesional)** | Seguidores, alcance, interacción, posts y reels con enlace, comentarios, foto de perfil, usuario y «seguidos», publicar | `instagram_basic`, `instagram_manage_insights`, `instagram_manage_comments`, `instagram_content_publish`, más `business_management` | Igual que Facebook |
 | **Meta Ads** | Gasto, resultados y leads por campaña, conjunto y anuncio; formularios de leads; pausar | `ads_read`, `ads_management`, `leads_retrieval`, `pages_manage_ads`. Usuario de sistema de Meta para una llave que no venza. | `clients/{marca}/ads/*` (solo ids numéricos de campaña), `clients/{marca}/docs/adsconn` |
+| **LinkedIn Ads** | Gasto, impresiones, clics, leads y costo por lead por campaña; formularios de leads (Lead Gen Forms); crear, editar y pausar campañas | Acceso a la Advertising API (se solicita en LinkedIn Developers, en la misma app de LinkedIn): `r_ads`, `rw_ads`, `r_ads_reporting`, y `r_marketing_leadgen_automation` para los leads. La persona que conecta tiene que tener rol en la cuenta publicitaria de la marca. | `clients/{marca}/ads/*` (con `platform: "LinkedIn"`), `secrets/conn/{marca}` |
 | **LinkedIn (página de empresa)** | Seguidores, impresiones, interacción por post, publicar | App en LinkedIn Developers con Community Management API: `r_organization_social`, `w_organization_social`, `rw_organization_admin`. Empresa registrada y página verificada. | `secrets/conn/{marca}`, `clients/{marca}/organic/li_*` |
 | **LinkedIn (perfil de cada profesional)** | Publicar en nombre de la persona lo que se aprueba; sus estadísticas cuando LinkedIn lo permita | «Sign In with LinkedIn» y `w_member_social`. Leer estadísticas personales (`r_member_social`) hoy LinkedIn no lo abre a nuevas apps. Cada persona autoriza con su cuenta; dura 60 días. | `clients/{marca}/people/{persona}.li` (estado y vencimiento; el token cifrado aparte) |
 | **TikTok** | Videos, vistas, interacción, publicar | TikTok for Developers: `user.info.basic`, `video.list`, `video.upload`, `video.publish`. Auditoría para que lo publicado no quede privado. | `secrets/conn/{marca}` |
