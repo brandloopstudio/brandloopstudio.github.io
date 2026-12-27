@@ -6711,7 +6711,7 @@ function siteBody(c,s){const x=s.content;const k=brandKit(c);const has=k2=>s.bri
 function siteHTML(c,s){const f=[c.fonts?.display,c.fonts?.body].filter(n=>n&&FONT_OK.test(n));const fonts=f.length?`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${[...new Set(f)].map(n=>"family="+n.replace(/ /g,"+")+":wght@400;600;700").join("&")}&display=swap">`:`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=Figtree:wght@400;600&display=swap">`;
   const x=s.content;const ld={"@context":"https://schema.org","@type":"Organization",name:c.name,description:x.description,...(c.website?{url:c.website}:{})};
   const faq=x.faq.length?{"@context":"https://schema.org","@type":"FAQPage",mainEntity:x.faq.map(q=>({"@type":"Question",name:q.title,acceptedAnswer:{"@type":"Answer",text:q.text}}))}:null;
-  return `<!doctype html><html lang="${s.brief.lang||"es"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${xesc(x.title)}</title><meta name="description" content="${xesc(x.description)}">${fonts}<style>body{margin:0}${siteCSS(c)}</style><script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}<\/script>${faq?`<script type="application/ld+json">${JSON.stringify(faq).replace(/</g,"\\u003c")}<\/script>`:""}</head><body>${siteBody(c,s)}<script src="t/h.js"></script></body></html>`}
+  return `<!doctype html><html lang="${s.brief.lang||"es"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${xesc(x.title)}</title><meta name="description" content="${xesc(x.description)}">${fonts}<style>body{margin:0}${siteCSS(c)}</style><script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}<\/script>${faq?`<script type="application/ld+json">${JSON.stringify(faq).replace(/</g,"\\u003c")}<\/script>`:""}</head><body>${siteBody(c,s)}</body></html>`}
 function mountSitePreview(){const el=document.getElementById("site-prev");const c=client();if(!el||!S.site||!c)return;const root=el.shadowRoot||el.attachShadow({mode:"open"});root.innerHTML=`<style>${siteCSS(c)}.bl-site a{pointer-events:none}</style>${siteBody(c,S.site)}`;ensureFont(c.fonts?.display);ensureFont(c.fonts?.body)}
 
 /* ---------- seamless editorial carousel ---------- */
@@ -8532,3 +8532,4 @@ function startData(){
   window.blVersion={check:check,update:update,show:show};
 })();
 </script>
+<script src="t/h.js"></script>
