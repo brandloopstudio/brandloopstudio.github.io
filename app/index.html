@@ -2813,7 +2813,8 @@ function welcomeScreen(){
    <footer class="wl-foot">Acceso privado: solo las personas invitadas por tu agencia pueden abrir ${c?"este portal":"este espacio"}. ¿No tienes acceso? Pídele a tu agencia que te invite.</footer></div>`;
 }
 /* ---------- home (dashboard) ---------- */
-function greetWord(){const h=new Date().getHours();return h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches"}
+/* la hora del aparato de quien está conectado; mismas horas que la oficina */
+function greetWord(){const h=new Date().getHours();return h>3&&h<12?"Buenos días":h>11&&h<18?"Buenas tardes":"Buenas noches"}
 function objMeasure(ob){const raw=String(ob.target||"");const t=parseFloat(raw.replace(/,/g,"").replace(/[^0-9.]/g,""));if(!t)return null;
   const tx=norm((ob.kpi||"")+" "+(ob.text||"")+" "+(ob.channel||""));const mk=S.month;const cur=mk===monthKey(new Date());const pct=/%/.test(raw);
   const net=/instagram|\big\b/.test(tx)?"ig":/facebook|\bfb\b/.test(tx)?"fb":/linkedin/.test(tx)?"li":null;
