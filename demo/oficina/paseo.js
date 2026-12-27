@@ -43,7 +43,7 @@ function sale(o){ if(vivo || !AP || !AP.CAST[o.id]) return null; if(!document.ge
     /* si nadie lo toca, a los 16 segundos se va solo: el aviso queda en la oficina */
     if(llego && !abierto && !motivo && !d.matches(':hover') && !d.contains(document.activeElement)){ solo += dt; if(solo > 16) vete('solo'); } else solo = 0; }
   if(quieto){ AP.step(A, .2, .03); A.pose = true; pinta('f', false); setTimeout(di, 60); setTimeout(function(){ if(!abierto) vete('solo'); }, 16000); } else setTimeout(function(){ raf = requestAnimationFrame(vuelta); }, 380);
-  if(o.sonido !== false && root.BLSonido) root.BLSonido.aviso();
+  if(root.BLSonido) root.BLSonido.aviso(o.tono, o.aviso);
   return vivo = {quita:cierra, vete:vete, nodo:d}; }
 root.BLPaseo = {sale:sale, hay:function(){ return !!vivo; }, quita:function(){ if(vivo) vivo.quita(); }};
 })(window);
