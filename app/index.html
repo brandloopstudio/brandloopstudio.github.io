@@ -1168,7 +1168,13 @@ fieldset.field{border:0;padding:0;margin:0}
 .ofc-vis{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ofc-vis .s{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
 .p27 h2{font-size:17px;margin:0 0 10px}.p27 ul{margin:0;padding-left:18px;display:grid;gap:9px}.p27 li,.p27 p{font-size:14.5px;line-height:1.5}.p27 p{margin:0 0 6px}.p27 p:last-child{margin:0}.p27 a{color:inherit;text-decoration:underline;word-break:break-word}
-#of-layer{position:fixed;inset:0;z-index:9990;background:#D3CEE0}
+#of-layer{position:fixed;inset:0;z-index:9990;background:#1b120d}
+#av-equipo{position:fixed;right:18px;bottom:calc(164px + env(safe-area-inset-bottom,0px));z-index:78;width:372px;max-width:calc(100vw - 28px);display:grid;grid-template-columns:72px 1fr;gap:14px;padding:14px 16px 14px 14px;border-radius:22px;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);box-shadow:0 20px 50px -18px rgba(0,0,0,.45);animation:avin .5s cubic-bezier(.22,1,.36,1)}
+#av-equipo .av-f{width:72px;height:72px;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--h) 30%,var(--card,#fff))}#av-equipo img{width:100%;height:100%;display:block;animation:avas .7s .15s cubic-bezier(.22,1,.36,1) both}
+#av-equipo b{font-size:15px}#av-equipo .av-d{margin:2px 0 6px;font-size:15.5px;font-weight:600;line-height:1.35}#av-equipo .av-q{margin:0 0 12px;font-size:14px;line-height:1.4;color:var(--muted)}
+#av-equipo .av-b{display:flex;gap:8px;flex-wrap:wrap}#av-equipo button{min-height:42px;padding:0 16px;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:14px;cursor:pointer}#av-equipo .si{background:var(--ink);color:var(--on-ink)}#av-equipo .no{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+@keyframes avin{from{transform:translateX(40px);opacity:0}}@keyframes avas{from{transform:translateY(70%)}}
+@media (max-width:760px){#av-equipo{right:14px;left:14px;width:auto;max-width:none}}@media (prefers-reduced-motion:reduce){#av-equipo,#av-equipo img{animation:none}}
 .ofp{display:block;position:relative;width:100%;border:0;padding:0;margin:0 0 14px;border-radius:18px;overflow:hidden;cursor:pointer;background:#CDC8D8;aspect-ratio:16/9}[data-theme=dark] .ofp{background:#463F76}
 .ofp img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.23,1,.32,1)}.ofp:hover img{transform:scale(1.02)}
 .ofp-go{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.92);color:#16110D;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(40,30,70,.18)}.ofp-go svg{width:16px;height:16px}
@@ -3173,8 +3179,33 @@ function ofHost(cid){
     doc:id=>{id=String(id||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,60);const r=raw.doc(`${kp}/${id}`);
       return {id,set:async d=>{if(!id)deny();const x={...d};delete x.id;x.brand=cid;await r.set(x)},update:async p=>{if(!id)deny();await r.update(p)},delete:async()=>{if(!id)deny();await r.delete()}}}};
   const none={where:()=>none,onSnapshot(cb){setTimeout(()=>cb(snap([])),0);return ()=>{}},doc:()=>({set:async()=>deny(),update:async()=>deny(),delete:async()=>deny()})};
-  return {v:1,cid,admin:adm,review:!adm,sample:adm?ofSample(cid):null,context:id=>ofContext(id),roster:adm?(l=>{ofRoster(l)}):null,db:{collection:n=>n==="brands"?brands:n==="tasks"?tasks:n==="kb"?kb:none},close:()=>closeOffice()};
+  return {v:1,cid,admin:adm,review:!adm,sample:adm?ofSample(cid):null,context:id=>ofContext(id),roster:adm?(l=>{ofRoster(l)}):null,db:{collection:n=>n==="brands"?brands:n==="tasks"?tasks:n==="kb"?kb:none},close:()=>closeOffice(),
+    /* solo la dirección platica con el equipo, lee el tablero común y recibe los avisos */
+    chat:adm?{on:(id,cb,err)=>track(raw.doc(`office/${cid}/chat/${String(id).replace(/[^a-z]/g,"")}`).onSnapshot(d=>{if(live())cb(JSON.parse(JSON.stringify((d.exists&&d.data().m)||[])))},err)),
+      send:(id,text,files)=>window.BL_FN("bl-office",{mode:"chat",cid,agent:String(id),text:String(text||""),files:files||[]}).then(d=>(d&&d.m)||[])}:null,
+    tablero:adm?(cb=>track(raw.collection(`office/${cid}/tablero`).onSnapshot(q=>{if(live())cb(q.docs.map(d=>JSON.parse(JSON.stringify(d.data()))))},()=>{}))):null,
+    avisos:adm?(()=>avTrae(cid)):null,abre:a=>{closeOffice();avAbre(a)}};
 }
+/* ---------- avisos del equipo en la esquina ----------
+   Solo para la dirección. Lo que las rutinas ya encontraron: no gasta IA. Uno a la vez, nunca mientras escribe o tiene algo abierto.
+   «Ahorita no» lo guarda en la oficina y solo regresa si empeora. */
+const AV={cid:null,at:0,l:[],show:null,wait:{}};
+async function avTrae(cid,ya){if(!ya&&AV.cid===cid&&Date.now()-AV.at<3e5)return AV.l;const d=await window.BL_FN("bl-office",{mode:"avisos",cid});AV.cid=cid;AV.at=Date.now();AV.l=(d&&Array.isArray(d.avisos))?d.avisos:[];return AV.l}
+function avAbre(a){if(!a)return;if(a.tarea){openOffice(a.tarea);return}if(a.vista){S.view=a.vista;try{if(viewOn&&!viewOn(a.vista))S.view="home"}catch(e){}render();scrollTo(0,0)}}
+function avLibre(){const e=document.activeElement;return !!(ofAdm()&&!S.gate&&S.cid&&!OF.layer&&!document.hidden&&!(e&&(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)||e.isContentEditable))&&!document.querySelector("dialog[open],.bl-sheet,.ofsheet,.adlb,.bl-lupa-ov,.tour,.ut,.welcome,.blv")&&officeOn(client()))}
+function avQuita(){const e=document.getElementById("av-equipo");if(e)e.remove();AV.show=null}
+async function avVisto(a){try{const r=S.rawdb.doc(`office/${AV.cid}/avisos/vistos`),d=await r.get(),v={...((d.exists&&d.data().v)||{}),[a.id]:a.nivel||0};const k=Object.keys(v);if(k.length>120)k.slice(0,k.length-120).forEach(x=>delete v[x]);await r.set({v,ua:Date.now()})}catch(e){}a.visto=true}
+async function avTurno(){
+  if(AV.show&&(AV.show.cid!==S.cid||OF.layer||S.gate))avQuita();
+  if(AV.show||!avLibre()||(window.BL_PAUSED&&window.BL_PAUSED(S.cid)))return;const cid=S.cid;let l;try{l=await avTrae(cid)}catch(e){AV.cid=cid;AV.at=Date.now();AV.l=[];return}
+  if(cid!==S.cid||AV.show||!avLibre()||Date.now()-(AV.wait[cid]||0)<6e5)return;const a=l.find(x=>!x.visto&&OF_AG.some(g=>g[0]===x.de));if(!a)return;
+  if(!window.OficinaViva){try{for(const f of ["pixel","oficina","vida","viva"])await new Promise((ok,no)=>{const z=document.createElement("script");z.src=`oficina/${f}.js?v=1`;z.onload=ok;z.onerror=no;document.head.appendChild(z)})}catch(e){}if(cid!==S.cid||!avLibre())return}
+  const g=OF_AG.find(x=>x[0]===a.de),u=a.tipo==="urgente",D=(window.OficinaViva&&OficinaViva.DICE[a.de])||{},foto=window.OficinaViva?OficinaViva.retrato(a.de,144):"";
+  const d=document.createElement("aside");d.id="av-equipo";d.setAttribute("role","status");d.style.setProperty("--h",g[2]);
+  d.innerHTML=`<span class="av-f">${foto?`<img src="${foto}" alt="">`:""}</span><div class="av-t"><b>${esc(g[1])}</b><p class="av-d">${esc(u?"Hear me out, hay algo urgente y quisiera mostrártelo.":D.termina||"Ya tengo algo que decirte.")}</p><p class="av-q">${esc(a.t)}</p><div class="av-b"><button type="button" class="si">Muéstrame</button><button type="button" class="no">Ahorita no</button></div></div>`;
+  AV.show={cid,a};d.querySelector(".si").onclick=()=>{avQuita();AV.wait[cid]=Date.now();avVisto(a);avAbre(a.abre)};d.querySelector(".no").onclick=()=>{avQuita();AV.wait[cid]=Date.now();avVisto(a)};document.body.appendChild(d);
+}
+setInterval(()=>{avTurno().catch(()=>{})},20000);
 /* el equipo trabaja al instante: la función bl-office corre en Brandloop y solo acepta a la dirección */
 function ofSample(cid){return (prompt,o)=>{o=o||{};
   const run=window.BL_FN("bl-office",{mode:"sample",cid,agent:String(o.agent||""),src:String(o.src||""),prompt:String(prompt||"")}).then(d=>{if(!d||!d.text)throw {code:"empty"};return {text:String(d.text)}});
@@ -3195,10 +3226,10 @@ async function ofRoster(list){try{if(!ofAdm()||!Array.isArray(list)||!list.lengt
 
 window.blOfficeOpen=()=>openOffice();
 window.BLOffice={attach(win){try{if(!OF.frame||win!==OF.frame.contentWindow||!OF.cid||OF.cid!==S.cid||S.gate)return null;const c=client();if(!officeOn(c))return null;return ofHost(OF.cid)}catch(e){return null}}};
-function openOffice(){
-  const c=client();if(!c||!officeOn(c)||S.gate)return;closeOffice(true);
+function openOffice(tarea){
+  const c=client();if(!c||!officeOn(c)||S.gate)return;closeOffice(true);avQuita();
   const l=document.createElement("div");l.id="of-layer";
-  const f=document.createElement("iframe");f.title="Oficina de agentes de "+(c.name||"la marca");f.src="oficina.html?embed=1&v="+Math.floor(Date.now()/6e5);f.setAttribute("allow","clipboard-write");
+  const f=document.createElement("iframe");f.title="Oficina de agentes de "+(c.name||"la marca");f.src="oficina.html?embed=1&v="+Math.floor(Date.now()/6e5)+(typeof tarea==="string"&&/^[\w-]{1,60}$/.test(tarea)?"&t="+tarea:"");f.setAttribute("allow","clipboard-write");
   l.appendChild(f);document.body.appendChild(l);document.documentElement.classList.add("of-open");
   OF.layer=l;OF.frame=f;OF.cid=c.id;
 }
@@ -8601,7 +8632,7 @@ function startData(){
   },e=>{dbErr(e);S.clientsLoaded=true;render()});
 }
 </script>
-<script src="loopi.js?v=20261227cb"></script>
+<script src="loopi.js?v=20261227cc"></script>
 <script src="conexiones.js?v=20261227cb"></script>
 <script src="feed.js?v=20261222rp"></script>
 <script src="vistas/subida.js?v=20261222u2"></script>

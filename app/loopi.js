@@ -443,7 +443,7 @@ function msgHTML(m){
   let body="";
   if(m.kind==="prog")return `<div class="lp-m l lp-prog"><img class="lp-av" src="${IMG.face}" alt=""><div class="lp-b">${stepsHTML(m)}</div></div>`;
   if(m.kind==="hi"){const t=m.topic&&T.find(x=>x.id===m.topic);
-    body=`<p class="lp-say">Hola, soy Loopi. Te digo dónde está cada cosa y cómo se hace. Pregúntame con tus palabras.</p>${t?`<div class="lp-here"><span class="lp-eye">Estás en</span>${topicCard(t)}</div>`:""}${chips([...(REL[t&&t.v]||[]),...DEF_CHIPS].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),"Lo que más me preguntan")}`}
+    body=`<p class="lp-say">Hola, vi que necesitas mi ayuda. ¿En qué te puedo ayudar?</p>${t?`<div class="lp-here"><span class="lp-eye">Estás en</span>${topicCard(t)}</div>`:""}${chips([...(REL[t&&t.v]||[]),...DEF_CHIPS].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),"Lo que más me preguntan")}`}
   else if(m.kind==="topic"){const t=T.find(x=>x.id===m.topic);body=(m.say?`<p class="lp-say">${E(m.say)}</p>`:"")+topicCard(t)+(m.rel&&m.rel.length?chips(m.rel,"También te puede servir"):"")}
   else if(m.kind==="ai")body=aiHTML(m.text)+(m.rel&&m.rel.length?chips(m.rel,"Quizá buscabas"):"");
   else if(m.kind==="live")return `<div class="lp-m l" id="lp-live"><img class="lp-av" src="${IMG.face}" alt=""><div class="lp-b">${m.text?`<div class="lp-card"><p>${E(m.text.replace(/\[\[ir:[^\]]*\]?\]?/g,""))}</p></div>`:`<div class="lp-typing" aria-label="Loopi está pensando"><i></i><i></i><i></i></div>`}</div></div>`;
