@@ -630,6 +630,11 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
 .linea button.sec{background:none;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);color:var(--ink)}
 .linea button:hover{filter:brightness(1.06)}
 .con-panel .linea{left:calc(50% - 217px);max-width:calc(100% - 470px)}
+/* en la compu va prendida en el tablero de la pared: ahí no tapa a nadie */
+.linea.en-corcho{left:var(--cx);top:var(--cy);bottom:auto;transform:none;width:var(--cw);max-width:none;min-height:0;display:grid;grid-template-columns:38px 1fr;gap:8px 10px;padding:12px 12px 11px;border-radius:8px;background:#fffaf1;color:#2b1c14;border:0;box-shadow:0 7px 16px -7px rgba(50,25,8,.6);backdrop-filter:none;-webkit-backdrop-filter:none}
+.linea.en-corcho:before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--a1);box-shadow:0 3px 4px -1px rgba(50,25,8,.55),inset 1px 2px 2px rgba(255,255,255,.45)}
+.linea.en-corcho .av{width:38px;height:38px}.linea.en-corcho p{align-self:center;-webkit-line-clamp:3}.linea.en-corcho p span{color:#6d5a4c}
+.linea.en-corcho button{grid-column:1/-1;justify-self:stretch;height:38px}.linea.en-corcho button.sec{color:#2b1c14;border-color:rgba(43,28,20,.25)}
 .tira{position:absolute;left:18px;bottom:84px;z-index:5;display:flex;gap:4px;list-style:none;padding:6px;margin:0;border-radius:20px;background:var(--glass2)}
 .tira:not(:focus-within){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 .tira button{border:0;background:none;border-radius:14px;padding:6px 4px;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;position:relative}
@@ -758,7 +763,7 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
 <script src="oficina/oficina.js?v=2"></script>
 <script src="oficina/vida.js?v=2"></script>
 <script src="oficina/sonidos.js?v=2"></script>
-<script src="oficina/viva.js?v=2"></script>
+<script src="oficina/viva.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -1579,7 +1584,7 @@ function muestra(id){ var v = avisos.filter(function(x){ return x.id === id; })[
 /* el mundo nuevo, con el mismo trato que los anteriores */
 function makeWorldV(){
   document.body.classList.add('wv'); var cv = $('#cv'), stage = $('#v-oficina'); cv.setAttribute('role', 'img'); cv.removeAttribute('aria-hidden'); cv.setAttribute('aria-label', 'La oficina. Toca a una persona del equipo para platicar.');
-  viva = window.OficinaViva({lienzo:cv, quieto:REDUCE, robot:'m/bot-loop.webp', pie:function(){ return window.innerWidth <= 760 ? 214 : 0; },
+  viva = window.OficinaViva({lienzo:cv, quieto:REDUCE, robot:'m/bot-loop.webp', pie:function(){ return window.innerWidth <= 760 ? 214 : 0; }, corcho:function(r){ var l = $('#linea'); l.classList.toggle('en-corcho', !!r); if(r){ l.style.setProperty('--cx', r.x + 'px'); l.style.setProperty('--cy', r.y + 'px'); l.style.setProperty('--cw', r.w + 'px'); } },
     onToca:function(id){ if(S.sel === id){ return; } S.ptab = null; select(id); var D = DI[id] || {}; saluda(id, D); }, momento:(/[?&]hora=(dia|tarde|noche)\b/.exec(location.search) || [])[1], alServir:function(){ if(!S.sel) SON.cafe(); },
     onLugar:function(q){ if(q === 'tablero'){ S.sel = null; S.panel = 'tablero'; renderAll(); } else if(q === 'mesa'){ S.tab = S.ro && !S.rev ? 'pizarron' : 'revisar'; S.sel = null; S.panel = null; renderAll(); } else if(q === 'pantalla'){ S.tab = 'pizarron'; S.sel = null; S.panel = null; renderAll(); } else if(q === 'nada' && (S.sel || S.panel)) select(null); }});
   window.__viva = viva;
