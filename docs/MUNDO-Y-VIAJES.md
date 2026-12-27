@@ -42,4 +42,5 @@ Son eventos con `kind: "negocio"`, o cuyo `type` dice rueda de negocios, misión
 - Solo se pregunta el país del pasaporte. Nunca el número ni una foto. Las respuestas viven en `localStorage` (`bl-viaje-origen`, `bl-viaje-pasaporte`, `bl-viaje-visa-PAS-ISO`).
 - Con visa se quitan los pasos para sacarla (`s:"visa"`) y queda un recordatorio de vigencia. «Tengo otra visa» aparece solo donde el país de destino la acepta.
 - `visas` en `requisitos.json`: listas oficiales de EE. UU., los 29 países de Schengen, México, Colombia y Panamá para cualquier pasaporte. `falta` son los que no se pudieron confirmar. Para los demás destinos hay datos de 7 pasaportes; el resto muestra «Confírmalo antes de comprar».
+- El texto de la cabecera va sobre cielo liso: en las preguntas el paisaje queda a la derecha (compu) o abajo (celular), y en el pase los códigos van sobre el suelo.
 - Hospedaje: enlaces de búsqueda a Booking y Airbnb con destino y fechas, cerca de la sede cuando se conoce. Sin hoteles elegidos por nosotros, sin precios y sin reservar.
