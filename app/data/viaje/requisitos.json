@@ -6,7 +6,8 @@
   "HN": "Honduras",
   "NI": "Nicaragua",
   "CR": "Costa Rica",
-  "PA": "Panamá"
+  "PA": "Panamá",
+  "US": "Estados Unidos"
  },
  "general": {
   "u": "https://www.iata.org/en/travel-centre/",
@@ -883,6 +884,97 @@
     "f": "Departamento de Estado de Estados Unidos, información de viaje de Honduras",
     "v": "2026-12-27"
    }
+  ],
+  "NI": [
+   {
+    "t": "Sin visa: sello de turista de US$10",
+    "d": "Con pasaporte de Estados Unidos pagas US$10 en efectivo al llegar, de preferencia el monto exacto. El sello de turista vale hasta 90 días.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con 6 meses de vigencia",
+    "d": "Tiene que valer al menos 6 meses y cubrir toda tu estadía.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Boleto de regreso o de salida",
+    "d": "Tienes que llevarlo. También te pueden pedir que muestres fondos para el viaje.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Aviso de viaje: reconsiderar",
+    "d": "Estados Unidos mantiene a Nicaragua en nivel 3, reconsiderar el viaje. También avisa que pueden negar la entrada sin explicación.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Registra tu viaje antes de ir",
+    "d": "El gobierno de Nicaragua recomienda hacer un registro previo en la página de Migración, sobre todo si no viajas como turista.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla, si pasas por un país con riesgo",
+    "d": "Si estuviste o haces escala en un país con riesgo de América o África, lleva el certificado. La vacuna se pone al menos 10 días antes.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Deja el dron en casa",
+    "d": "Los drones están prohibidos y aduana los decomisa. También puede quitar cámaras, equipo de video y binoculares.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "US"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/nicaragua.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   }
+  ]
+ },
+ "cubre": {
+  "US": [
+   "NI"
   ]
  }
 }

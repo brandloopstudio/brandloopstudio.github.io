@@ -28,3 +28,9 @@ Son eventos con `kind: "negocio"`, o cuyo `type` dice rueda de negocios, misión
 
 - Revisar `requisitos.json` cada pocos meses y cambiar `v` solo cuando se haya leído la página otra vez.
 - Precios dentro de la app: haría falta un servicio con llave (por ejemplo SerpApi). No está activado.
+
+## La pantalla del viaje (27 dic, segunda versión)
+- `vistas/viaje.js` abre su propia ventana: pase de abordar (salida, llegada, fechas y días), tres páginas para ver vuelos y los requisitos por etapas. Se entra desde un evento fuera del país o desde «Planea tu viaje», debajo del mundo, con cualquier salida y destino.
+- `vistas/paisajes.js` dibuja con código la entrada (el avión y las nubes, 2.6 segundos, se salta con un toque o Escape y no sale con «reducir movimiento») y el paisaje del destino. Cada país tiene un tipo de paisaje; lo que no está en la lista sale con colinas. Para cambiar uno: tablas `P` (país) y `CIU` (ciudad).
+- Al cambiar de destino, las nubes pasan otra vez y queda el paisaje nuevo.
+- `requisitos.json`: `cubre` dice para qué países está revisado un pasaporte que no los tiene todos (hoy, Estados Unidos solo para Nicaragua). Lo no revisado lo dice y manda a IATA; nunca se rellena.
