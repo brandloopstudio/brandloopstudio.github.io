@@ -305,6 +305,8 @@ function brandData(D,b,i){
   var adSt=["active","active","paused","ended"],plat=["Meta (Facebook e Instagram)","Meta (Facebook e Instagram)","Google Ads","LinkedIn Ads"],obj=["Mensajes (WhatsApp / DM)","Leads / formularios","Tráfico a la web","Reconocimiento de marca"];
   for(var a=0;a<4;a++)D[C+"/ads/a"+a]={name:["Mensajes "+mesN(0),"Formulario "+b.products[1],"Búsqueda de marca","Reconocimiento B2B"][a],platform:plat[a],objective:obj[a],status:adSt[a],budget:[1500,1200,800,1000][a],spent:[820,640,800,1000][a],impressions:[48000,31000,9200,22000][a],reach:[21000,15500,6100,12000][a],clicks:[960,610,540,180][a],leads:[0,38,0,6][a],messages:[64,0,0,0][a],currency:"GTQ",start:dayOfMonth(1,a===3?-1:0),end:dayOfMonth(28,a===3?-1:0),period:M0,audience:"Personas de 25 a 45 en "+b.country,source:"manual",createdAt:ago(14),updatedAt:ago(1)};
 
+  if(b.id==="cafe-volcan")D[C+"/ads/a4"]={name:"Formulario Taller de barismo",platform:plat[1],objective:obj[1],status:"active",budget:900,spent:460,impressions:26000,reach:9800,clicks:310,leads:0,messages:0,currency:"GTQ",start:dayOfMonth(1,0),end:dayOfMonth(28,0),period:M0,audience:"Personas de 25 a 45 en "+b.country,source:"manual",createdAt:ago(14),updatedAt:ago(1)};
+
   var rank=[b.name].concat(b.comps.map(function(c){return c[0]}));
   ["ChatGPT","Gemini"].forEach(function(e,k){D[C+"/geo/g"+k]={engine:e,country:b.country,results:D[C].geoPrompts.map(function(q,j){var r=rank.slice();if((j+k)%2)r.push(r.shift());return {prompt:q,ranking:r.slice(0,5),brandPos:r.indexOf(b.name)+1||0,searches:2}}),batch:"demo",via:"api",model:"modelo de ejemplo",createdAt:ago(3+k*7),createdBy:"demo-directora"}});
 
@@ -425,6 +427,8 @@ window.BL_DEMO_SEED=async function(){
   var BB=BRANDS.concat(window.BL_EXTRA_BRANDS||[]);
   BB.forEach(function(b,i){if(b.seed)b.seed(D,b,i,{clientDoc:clientDoc});else brandData(D,b,i)});
   D["config/office"]={on:BB.map(function(b){return b.id}),ua:ago(30)};
+  /* la oficina nueva todavía no sale en la versión de prueba: ?nueva=1 la enciende para revisarla, y &platica=1 también la plática */
+  if(/[?&]nueva=1/.test(location.search))D["config/office_nueva"]={quien:"direccion",platica:/[?&]platica=1/.test(location.search)};
   D["config/besttimes"]={Instagram:{days:["Martes","Miércoles","Jueves"],slots:["11-13","19-21"],b2b:"Martes 10:00",avoid:"Domingo temprano",source:"Datos de ejemplo"},Facebook:{days:["Miércoles","Viernes"],slots:["12-14","18-20"],source:"Datos de ejemplo"},LinkedIn:{days:["Martes","Miércoles"],slots:["8-10","12-13"],source:"Datos de ejemplo"},TikTok:{days:["Jueves","Sábado"],slots:["19-22"],source:"Datos de ejemplo"},general:"Horarios de ejemplo para Centroamérica."};
   await vault(D,BB.map(function(b){return b.id}));
   return D;
