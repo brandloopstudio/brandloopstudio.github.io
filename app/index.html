@@ -2358,7 +2358,7 @@ function body(){
   const c=client(); if(!c) return "";
   if(S.view!=="office"&&S.view!=="agents")S._ofAuto=0;
   if(S.view==="home")return `<div class="hm-slot" id="hm-slot-home" aria-label="Inicio"></div>`;
-  const rb=["comp","geo","escucha","escMen","escComp","escAlert","escCom","events","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
+  const rb=["comp","geo","escucha","escMen","escComp","escAlert","escCom","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
   return rb+(S.view==="home"&&window.cxNudge?cxNudge(c):"")+bodyView(c);
 }
 function bodyView(c){
@@ -8572,7 +8572,9 @@ function startData(){
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
 <script src="vistas/mercado.js?v=20261223ct2"></script>
-<script src="vistas/campanas.js?v=20261222e"></script>
+<script src="vistas/mundo.js?v=20261227"></script>
+<script src="vistas/viaje.js?v=20261227"></script>
+<script src="vistas/campanas.js?v=20261227mundo"></script>
 <script src="vistas/marca.js?v=20261223aa"></script>
 <script src="vistas/brujula.js?v=20261222b7"></script>
 <script src="vistas/presentaciones.js?v=20261223aa"></script>

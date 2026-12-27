@@ -118,7 +118,7 @@ Responde SOLO con un JSON con esta forma:
  "social":[{"title","summary","why","idea","source","url","platform","country"}] (${nR} por cada país de la lista),
  "tags":{"es":[8-15 hashtags vistos en su nicho],"en":[8-15]},
  "newCompetitors":[{"name","type":"directa|indirecta","url","country","does":[2-4],"doesnt":[2-4],"channels":["Instagram","Facebook","LinkedIn","TikTok","YouTube","Web"],"channelsNote","opportunity"}] (0-4, solo importantes y reales),
- "events":[{"name","type","date":"YYYY-MM-DD","end","date_confirmed":true|false,"city","country","url","audience","why","play","cost"}] (próximos 12 meses, 0-6, solo nuevos o con datos actualizados),
+ "events":[{"name","type","date":"YYYY-MM-DD","end","date_confirmed":true|false,"city","country","url","audience","why","play","cost"}] (próximos 12 meses, 0-6, solo nuevos o con datos actualizados; de cualquier país donde la marca pueda ganar algo, con "city" y "country" exactos o "city":"En línea". Además de eventos, busca oportunidades de negocio reales: en ese caso "type" empieza con "Rueda de negocios", "Misión comercial", "Convocatoria", "Licitación" o "Aceleradora", y en las tres últimas "date" es el día en que cierran),
  "summary":"1 frase con lo más importante para la marca esta semana"}`;
   const r = await claude(prompt);
   const t = now();

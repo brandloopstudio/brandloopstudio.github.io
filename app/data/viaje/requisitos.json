@@ -1,0 +1,888 @@
+{
+ "_": "Requisitos de entrada para pasaportes de Centroamérica. t título, d detalle, n nivel, c cuándo, p pasaportes, o solo si sale de, u página oficial, f fuente, v fecha en que se leyó.",
+ "pasaportes": {
+  "GT": "Guatemala",
+  "SV": "El Salvador",
+  "HN": "Honduras",
+  "NI": "Nicaragua",
+  "CR": "Costa Rica",
+  "PA": "Panamá"
+ },
+ "general": {
+  "u": "https://www.iata.org/en/travel-centre/",
+  "f": "IATA Travel Centre"
+ },
+ "escalaUS": {
+  "t": "Si tu vuelo hace escala en EE. UU.",
+  "d": "Aunque no salgas del aeropuerto, casi siempre necesitas visa de tránsito (C) o una visa de visitante vigente. Si no la tienes, busca un vuelo sin escala allí.",
+  "n": "obligatorio",
+  "c": "Antes de comprar el vuelo",
+  "p": [
+   "*"
+  ],
+  "u": "https://travel.state.gov/content/travel/en/us-visas/other-visa-categories/transit.html",
+  "f": "Departamento de Estado de EE. UU.",
+  "v": "2026-12-27"
+ },
+ "paises": {
+  "US": [
+   {
+    "t": "Visa de visitante B1/B2",
+    "d": "Necesitas la visa de visitante (B) para ir a un congreso o una feria. El Departamento de Estado pide no comprar boletos hasta tenerla.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "CR",
+     "PA"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Visa B1/B2 con fianza reembolsable",
+    "d": "Necesitas visa B1/B2. Si te la aprueban, debes dejar una fianza de $10,000, $15,000 o $20,000; el monto se fija en la entrevista y se devuelve si cumples las reglas.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "NI"
+    ],
+    "u": "https://travel.state.gov/en/newsroom/visas/2026/countries-subject-to-visa-bonds.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Formulario DS-160, pago y entrevista",
+    "d": "Llena el formulario DS-160 en línea, paga $185 (no se devuelve) y ve a la entrevista. Te pueden pedir pruebas del motivo del viaje, de que regresarás y de cómo lo pagas.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pide la cita con meses de anticipación",
+    "d": "Al 18 de diciembre de 2026, la próxima cita estaba a 7 meses en San José, a 2 en Ciudad de Panamá y a 1 en Ciudad de Guatemala. En San Salvador, Tegucigalpa y Managua, a menos de medio mes.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://travel.state.gov/global-visa-wait-times",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Saca la cita en tu país",
+    "d": "Programa la entrevista en el país de tu nacionalidad o donde resides. Si la pides en otro lugar, es más difícil que te la aprueben y el pago no se devuelve.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://travel.state.gov/en/newsroom/visas/2026/adjudicating-nonimmigrant-visa--niv--applicants-in-their-country.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Posible cobro extra al aprobarse la visa",
+    "d": "Una ley de EE. UU. creó un cobro adicional de $250 o más al emitir la visa. Pregunta en la embajada si ya lo cobra y cuánto es.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://uscode.house.gov/us/usc/t8/s1806/",
+    "f": "Código de Leyes de EE. UU. (Cámara de Representantes)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con 6 meses de vigencia",
+    "d": "Tu pasaporte debe valer al menos seis meses más que tu estancia en EE. UU. Algunos países tienen una excepción por acuerdo.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+    "f": "Departamento de Estado de EE. UU.",
+    "v": "2026-12-27"
+   }
+  ],
+  "MX": [
+   {
+    "t": "Visa mexicana de visitante",
+    "d": "Con pasaporte de tu país necesitas visa para entrar a México. Si ya tienes ciertas visas o residencias de otros países, puede que no la necesites.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "NI"
+    ],
+    "u": "https://embamex.sre.gob.mx/canada/index.php/en/countriesvisa",
+    "f": "Embajada de México en Canadá",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Documentos que reemplazan la visa mexicana",
+    "d": "Puedes entrar sin visa mexicana si tienes visa vigente o residencia permanente de EE. UU., Canadá, Japón, Reino Unido o un país Schengen. Lo más seguro es que la visa sea de varias entradas.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "NI"
+    ],
+    "u": "https://embamex.sre.gob.mx/panama/visas",
+    "f": "Embajada de México en Panamá",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Qué presentar para pedir la visa",
+    "d": "Pide cita en MiConsulado y lleva tu pasaporte vigente. Debes probar un motivo, por ejemplo la invitación de una organización o que tienes dinero suficiente.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "NI"
+    ],
+    "u": "https://embamex.sre.gob.mx/guatemala/index.php/seccion-consular/servicios-extranjeros/visas/tipos-de-visa-y-requisitos",
+    "f": "Embajada de México en Guatemala",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa para costarricenses",
+    "d": "No necesitas visa si vas menos de 180 días y no te pagan en México. Viaja con pasaporte vigente; recomiendan que tenga al menos seis meses de vigencia.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "CR"
+    ],
+    "u": "https://embamex.sre.gob.mx/costarica/index.php/visas2025",
+    "f": "Embajada de México en Costa Rica",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa para panameños",
+    "d": "No necesitas visa para turismo o negocios si vas menos de 180 días y no te pagan en México. Viaja con pasaporte vigente.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "PA"
+    ],
+    "u": "https://embamex.sre.gob.mx/panama/visas",
+    "f": "Embajada de México en Panamá",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Papeles que te pueden pedir al entrar",
+    "d": "Ten a mano la carta de invitación con el motivo y la duración, la reservación de hotel y el boleto de regreso. Sin visa mexicana, también cómo pagarás tu estancia.",
+    "n": "recomendado",
+    "c": "Al llegar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.inm.gob.mx/gobmx/word/index.php/paises-requieren-visa-para-mexico/",
+    "f": "Instituto Nacional de Migración de México",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "No tienes que llenar la FMM en el aeropuerto",
+    "d": "Si llegas por avión no debes llenar ni llevar la forma migratoria (FMM). Se genera cuando pasas por migración.",
+    "n": "recomendado",
+    "c": "Al llegar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.inm.gob.mx/gobmx/word/index.php/paises-requieren-visa-para-mexico/",
+    "f": "Instituto Nacional de Migración de México",
+    "v": "2026-12-27"
+   }
+  ],
+  "ES": [
+   {
+    "t": "Sin visa para viajes cortos",
+    "d": "Tu país está en la lista de los que no necesitan visa para entrar a España y al resto del espacio Schengen. Igual debes cumplir los demás requisitos de entrada.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "NI",
+     "CR",
+     "PA"
+    ],
+    "u": "https://www.exteriores.gob.es/Consulados/SAOPAULO/es/ServiciosConsulares/Documents/listapaisesvisado.pdf",
+    "f": "Ministerio de Asuntos Exteriores de España",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Permiso ETIAS: aún no se pide",
+    "d": "Este permiso en línea para quienes viajan sin visa todavía no funciona. Se espera para el segundo trimestre de 2027; revisa la fecha antes de tu viaje.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.exteriores.gob.es/Consulados/washington/en/ServiciosConsulares/Paginas/Consular/Condiciones-de-entrada-en-Espana.aspx?lang=en",
+    "f": "Consulado de España en Washington",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Registro de huellas y foto en la frontera",
+    "d": "Al entrar te toman la foto y las huellas, y registran tu pasaporte en el sistema europeo de entradas y salidas (EES). Reemplaza el sello en el pasaporte.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "*"
+    ],
+    "u": "https://home-affairs.ec.europa.eu/news/entryexit-system-ees-fully-operational-2026-04-10_en",
+    "f": "Comisión Europea",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte vigente 3 meses después de salir",
+    "d": "Tu pasaporte debe valer al menos tres meses más que tu fecha de salida de Schengen y haberse emitido en los diez años antes de entrar.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/extranjeria/regimen-general/entrada-requisitos-y-condiciones/",
+    "f": "Ministerio del Interior de España",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Boleto de regreso y prueba del motivo",
+    "d": "Lleva el boleto de vuelta a tu nombre y algo que pruebe el viaje: la invitación de una empresa o la tarjeta de acceso a la feria o congreso.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/extranjeria/regimen-general/entrada-requisitos-y-condiciones/",
+    "f": "Ministerio del Interior de España",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Dinero suficiente para tu estancia",
+    "d": "Te pueden pedir que demuestres al menos 1.098,90 euros por persona (monto de 2026). En estancias más largas se calcula por día.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/extranjeria/regimen-general/entrada-requisitos-y-condiciones/",
+    "f": "Ministerio del Interior de España",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Seguro médico de viaje",
+    "d": "Lleva un seguro médico que cubra tu estancia. La Embajada de España en Panamá lo pone entre los requisitos para viajar sin visa.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.exteriores.gob.es/Embajadas/panama/es/Comunicacion/Noticias/Paginas/Articulos/26052025_NOT.aspx",
+    "f": "Embajada de España en Panamá",
+    "v": "2026-12-27"
+   }
+  ],
+  "PA": [
+   {
+    "t": "Sin visa con pasaporte ordinario",
+    "d": "Tu país no necesita visa para entrar a Panamá con pasaporte ordinario, según la lista de Migración.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "NI",
+     "CR"
+    ],
+    "u": "https://www.migracion.gob.pa/wp-content/uploads/2026/10/NacionalesquerequierenVisadeAcuerdoaPasaporteordinario.pdf",
+    "f": "Servicio Nacional de Migración de Panamá",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con más de 3 meses de vigencia",
+    "d": "Tu pasaporte debe tener más de tres meses de vigencia. Si no, es normal que te nieguen la entrada.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=panama",
+    "f": "Ministerio de Asuntos Exteriores de España",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Boleto de regreso o de salida",
+    "d": "Lleva el boleto de regreso y los documentos de tu siguiente destino, si lo hay. Te pueden pedir que pruebes que vas a salir del país.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=panama",
+    "f": "Ministerio de Asuntos Exteriores de España",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Más de 500 dólares para tu estancia",
+    "d": "Debes mostrar más de 500 dólares en efectivo o una carta del banco sellada y firmada. No aceptan extractos bancarios simples ni saldo de tarjetas de crédito.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=panama",
+    "f": "Ministerio de Asuntos Exteriores de España",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Declara si llevas más de US$10,000",
+    "d": "Solo si llevas más de US$10,000 llenas la declaración jurada en línea y muestras el código QR en aduanas. Si no tienes nada que declarar, no llenas nada.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.tourismpanama.com/plan-your-trip/travel-requirements/",
+    "f": "Visit Panamá (promoción turística del país)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla: no la exigen al entrar",
+    "d": "El Ministerio de Salud informó en julio de 2025 que Panamá no pide el carné de esta vacuna al entrar. Si antes pasas por un país con fiebre amarilla, llévalo por si acaso.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.minsa.gob.pa/centro-de-prensa/noticias/minsa-sigue-aplicando-la-vacuna-de-la-fiebre-amarilla-ante-casos-de-la",
+    "f": "Ministerio de Salud de Panamá",
+    "v": "2026-12-27"
+   }
+  ],
+  "BR": [
+   {
+    "t": "Sin visa hasta 90 días",
+    "d": "Con pasaporte común de estos países no necesitas visa de visita para estadías de hasta 90 días.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "NI",
+     "CR",
+     "PA"
+    ],
+    "u": "https://cop30.br/pt-br/servicos-da-cop30/visto/2025-04_quadrogeral-regime-de-vistos_pt.pdf/@@download/file",
+    "f": "Cancillería de Brasil, cuadro general de visas (sitio oficial de la COP30)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Reuniones y ferias sí, trabajo pagado no",
+    "d": "Como visitante puedes ir a reuniones, ferias y eventos empresariales. No puedes hacer trabajo pagado en Brasil.",
+    "n": "obligatorio",
+    "c": "Durante el viaje",
+    "p": [
+     "*"
+    ],
+    "u": "https://planalto.gov.br/ccivil_03/_Ato2015-2018/2017/Decreto/D9199.htm",
+    "f": "Presidencia de Brasil, Decreto 9.199 de 2017",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con 6 meses de vigencia",
+    "d": "Viaja con un pasaporte que venza al menos 6 meses después de tu llegada. Es la regla que publica el Reino Unido para sus viajeros; confírmala con tu aerolínea.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.gov.uk/foreign-travel-advice/brazil/entry-requirements",
+    "f": "Gobierno del Reino Unido, requisitos de entrada a Brasil",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Vacuna de fiebre amarilla en Brasil",
+    "d": "Brasil no exige comprobante de vacunas para entrar. Recomienda la de fiebre amarilla, al menos 10 días antes, si vas a zonas con recomendación de vacuna.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-do-viajante/vacina-para-viajantes",
+    "f": "Ministerio de Salud de Brasil",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Vacuna de fiebre amarilla para volver a Guatemala",
+    "d": "Guatemala pide el comprobante a quien llega de un país con riesgo de fiebre amarilla, como Brasil. También cuenta una escala de 12 horas o más.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Guatemala.html",
+    "f": "Departamento de Estado de Estados Unidos, información de viaje de Guatemala",
+    "v": "2026-12-27",
+    "o": [
+     "GT"
+    ]
+   }
+  ],
+  "AR": [
+   {
+    "t": "Sin visa de consulado, con permiso en línea",
+    "d": "Para viajes de negocios no necesitas visa del consulado, pero sí el permiso en línea TIE 24H. Haz el trámite antes de viajar.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "NI",
+     "CR",
+     "PA"
+    ],
+    "u": "https://clang.cancilleria.gob.ar/en/traveling-argentina-business",
+    "f": "Cancillería de Argentina, Consulado en Los Ángeles",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Qué pide el permiso para ferias y congresos",
+    "d": "Carta firmada, prueba de tu actividad comercial, inscripción al evento, pasaporte vigente y foto. Lleva la autorización que recibes por correo para mostrarla al llegar.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.argentina.gob.ar/servicio/tramitacion-de-ingreso-electronica-ferias-y-estudio-de-mercado",
+    "f": "Gobierno de Argentina, permiso TIE 24H para ferias y congresos",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte vigente con una página libre",
+    "d": "Tu pasaporte debe estar vigente al entrar y tener al menos una página en blanco para sellos.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/argentina.html",
+    "f": "Departamento de Estado de Estados Unidos, información de viaje de Argentina",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Seguro de salud para el viaje",
+    "d": "La ley prevé que declares que tienes seguro de salud. Se exigirá cuando se reglamente, así que revisa si ya aplica y viaja con uno.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm",
+    "f": "Ley de Migraciones 25.871 de Argentina, texto actualizado",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Los hospitales nacionales cobran a visitantes",
+    "d": "Si no eres residente permanente, la atención que no es de emergencia en hospitales nacionales pide seguro vigente o pago por adelantado.",
+    "n": "recomendado",
+    "c": "Durante el viaje",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.argentina.gob.ar/node/509987",
+    "f": "Gobierno de Argentina, Ministerio de Salud",
+    "v": "2026-12-27"
+   }
+  ],
+  "CL": [
+   {
+    "t": "Sin visa hasta 90 días",
+    "d": "Con pasaporte común de estos países no necesitas visa para estadías de hasta 90 días.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "NI",
+     "CR",
+     "PA"
+    ],
+    "u": "https://www.consulado.gob.cl/consulados/site/docs/20190220/20190220161313/cuadro_de_visas_resumido_2025.pdf",
+    "f": "Consulados de Chile, cuadro de visas 2025",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Declaración jurada SAG",
+    "d": "Toda persona que entra a Chile debe completarla. Es gratis, se llena en línea hasta un día antes del viaje o en papel. No hacerla puede traer multas.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.sag.gob.cl/noticias/sag-insta-prepararse-y-completar-la-declaracion-jurada-con-anticipacion-para-un-ingreso-mas-agil-chile",
+    "f": "Servicio Agrícola y Ganadero de Chile (SAG)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Demostrar dinero para la estadía",
+    "d": "Debes poder demostrar medios económicos para tu estadía. El mínimo es de 46 dólares por día.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "*"
+    ],
+    "u": "https://chileatiende.gob.cl/fichas/104186/1/pdf",
+    "f": "ChileAtiende, permiso de permanencia transitoria",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte vigente para toda la estadía",
+    "d": "El permiso se da al llegar, es gratis y dura hasta 90 días. No puede durar más que la vigencia de tu documento.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "*"
+    ],
+    "u": "https://chileatiende.gob.cl/fichas/104186/1/pdf",
+    "f": "ChileAtiende, permiso de permanencia transitoria",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Negocios sí, trabajo pagado no",
+    "d": "Puedes entrar para gestiones de negocios, pero no cobrar por actividades en Chile. Si vas como conferencista con pago, pide antes la autorización de trabajo.",
+    "n": "obligatorio",
+    "c": "Durante el viaje",
+    "p": [
+     "*"
+    ],
+    "u": "https://serviciomigraciones.cl/permanencia-transitoria/subcategorias/turistas/",
+    "f": "Servicio Nacional de Migraciones de Chile",
+    "v": "2026-12-27"
+   }
+  ],
+  "CO": [
+   {
+    "t": "Sin visa para viajes de menos de 90 días",
+    "d": "Con pasaporte de estos países entras sin visa a estadías de menos de 90 días, si no recibes pago ni salario en Colombia.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "SV",
+     "HN",
+     "CR",
+     "PA"
+    ],
+    "u": "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_5488_2022.htm",
+    "f": "Cancillería de Colombia, Resolución 5488 de 2022 actualizada",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Necesitas visa, con excepciones",
+    "d": "Entras sin visa si tienes visa de Estados Unidos o Schengen con 180 días de vigencia al llegar, o residencia vigente allí. También si eres de la Costa Caribe Norte o Sur.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "NI"
+    ],
+    "u": "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_minrelaciones_5488_2022.htm",
+    "f": "Cancillería de Colombia, Resolución 5488 de 2022 actualizada",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Boleto de salida, hotel y motivo del viaje",
+    "d": "Lleva boleto de salida, reserva de hotel o carta de invitación, un documento del evento y prueba de dinero. No piden vigencia mínima del pasaporte, pero debe cubrir tu estadía.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.migracioncolombia.gov.co/fileadmin/user_upload/informes-garc/2026/junio/199211.pdf",
+    "f": "Migración Colombia, respuesta oficial de junio de 2026",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Formulario Check-Mig",
+    "d": "Es opcional y gratis, y acorta la espera en migración. Llénalo entre 72 horas y 1 hora antes del viaje, solo en la página oficial de Migración Colombia.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.migracioncolombia.gov.co/fileadmin/user_upload/informes-garc/2026/Abril/172669.pdf",
+    "f": "Migración Colombia, respuesta oficial de abril de 2026",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Vacuna de fiebre amarilla en Colombia",
+    "d": "Colombia la recomienda, al menos 10 días antes de entrar, a quien llega de zonas de riesgo. En municipios de riesgo muy alto y parques naturales pueden pedirte el carné.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.minsalud.gov.co/Normatividad_Nuevo/Resolucion%20No%20691%20de%202025.pdf",
+    "f": "Ministerio de Salud de Colombia, Resolución 691 de 2025",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Vacuna de fiebre amarilla para volver a Guatemala",
+    "d": "Guatemala pide el comprobante a quien llega de un país con riesgo de fiebre amarilla, como Colombia. También cuenta una escala de 12 horas o más.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Guatemala.html",
+    "f": "Departamento de Estado de Estados Unidos, información de viaje de Guatemala",
+    "v": "2026-12-27",
+    "o": [
+     "GT"
+    ]
+   }
+  ],
+  "CR": [
+   {
+    "t": "Sin visa hasta 30 días",
+    "d": "Entras sin visa hasta 30 días. El pasaporte guatemalteco debe tener al menos 90 días de vigencia; el salvadoreño solo debe estar vigente durante tu estadía.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "SV"
+    ],
+    "u": "https://www.embajadadecostarica.org/wp-content/uploads/2025/12/Directrices-Generales-de-Visas-Noviembre-2025-Alcance-148-Gaceta-N%C2%B0-216-17-11-2025.pdf",
+    "f": "Migración de Costa Rica, directrices de visas (en el sitio de la Embajada de Costa Rica)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa, con certificado de antecedentes",
+    "d": "Entras sin visa hasta 30 días. Desde los 18 años debes llevar certificado de antecedentes policiales de Honduras, sin apostilla. El pasaporte debe tener 90 días de vigencia.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "HN"
+    ],
+    "u": "https://www.embajadadecostarica.org/wp-content/uploads/2025/12/Directrices-Generales-de-Visas-Noviembre-2025-Alcance-148-Gaceta-N%C2%B0-216-17-11-2025.pdf",
+    "f": "Migración de Costa Rica, directrices de visas (en el sitio de la Embajada de Costa Rica)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Necesitas visa de consulado",
+    "d": "Pídela en un consulado de Costa Rica. No la necesitas si tienes visa de entradas múltiples o residencia vigente de Estados Unidos o Canadá. Pasaporte con 90 días de vigencia.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "NI"
+    ],
+    "u": "https://www.embajadadecostarica.org/wp-content/uploads/2025/12/Directrices-Generales-de-Visas-Noviembre-2025-Alcance-148-Gaceta-N%C2%B0-216-17-11-2025.pdf",
+    "f": "Migración de Costa Rica, directrices de visas (en el sitio de la Embajada de Costa Rica)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa hasta 180 días",
+    "d": "Entras sin visa hasta 180 días. Basta con que tu pasaporte tenga al menos un día de vigencia, pero lo mejor es que cubra todo el viaje.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "PA"
+    ],
+    "u": "https://www.embajadadecostarica.org/wp-content/uploads/2025/12/Directrices-Generales-de-Visas-Noviembre-2025-Alcance-148-Gaceta-N%C2%B0-216-17-11-2025.pdf",
+    "f": "Migración de Costa Rica, directrices de visas (en el sitio de la Embajada de Costa Rica)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Boleto de salida y US$100 por mes",
+    "d": "Debes demostrar un mínimo de USD$ 100.00 por mes o parte de mes de estadía, y mostrar boleto de regreso o de continuación del viaje.",
+    "n": "obligatorio",
+    "c": "Al llegar",
+    "p": [
+     "*"
+    ],
+    "u": "https://www.embajadadecostarica.org/wp-content/uploads/2025/12/Directrices-Generales-de-Visas-Noviembre-2025-Alcance-148-Gaceta-N%C2%B0-216-17-11-2025.pdf",
+    "f": "Migración de Costa Rica, directrices de visas (en el sitio de la Embajada de Costa Rica)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Vacuna de fiebre amarilla si vienes de zona de riesgo",
+    "d": "Piden el comprobante si llegas de ciertos países de Suramérica o África. Fíjate también en los países donde haces escala.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/costa-rica.html",
+    "f": "Departamento de Estado de Estados Unidos, información de viaje de Costa Rica",
+    "v": "2026-12-27"
+   }
+  ],
+  "SV": [
+   {
+    "t": "Entras con documento de identidad o pasaporte",
+    "d": "Las personas de Guatemala, Honduras y Nicaragua pueden entrar con su documento de identidad o su pasaporte, vigente y en buen estado.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "HN",
+     "NI"
+    ],
+    "u": "https://www.migracion.gob.sv/control-migratorio-preguntas/",
+    "f": "Migración de El Salvador",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Si vas en avión, lleva pasaporte",
+    "d": "La ficha oficial solo menciona el documento de identidad para entradas por tierra o mar. Para no tener problemas en el aeropuerto, viaja con pasaporte vigente.",
+    "n": "recomendado",
+    "c": "Antes de volar",
+    "p": [
+     "GT",
+     "HN",
+     "NI"
+    ],
+    "u": "https://www.transparencia.gob.sv/institutions/dgme/services/9721.pdf",
+    "f": "Migración de El Salvador, ficha de ingreso de centroamericanos",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa",
+    "d": "Con pasaporte común de Costa Rica o Panamá no necesitas visa para entrar a El Salvador.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "CR",
+     "PA"
+    ],
+    "u": "https://rree.gob.sv/emision-de-visa-consular-y-de-cortesia/",
+    "f": "Cancillería de El Salvador, lista de visas",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con 6 meses de vigencia",
+    "d": "El sitio oficial de turismo indica que el pasaporte debe tener al menos seis meses de vigencia al viajar.",
+    "n": "recomendado",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "CR",
+     "PA"
+    ],
+    "u": "https://elsalvador.travel/about-el-salvador/en/",
+    "f": "Turismo de El Salvador, sitio oficial",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla si llegas de Panamá o Suramérica",
+    "d": "Quien llega de Panamá, Suramérica o África debe tener la vacuna, puesta al menos 15 días antes del viaje. Tenlo en cuenta si tu vuelo hace escala allí.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://elsalvador.travel/about-el-salvador/en/",
+    "f": "Turismo de El Salvador, sitio oficial",
+    "v": "2026-12-27"
+   }
+  ],
+  "HN": [
+   {
+    "t": "Entras con documento de identidad o pasaporte",
+    "d": "Por el acuerdo regional CA-4 puedes entrar con tu documento de identidad o tu pasaporte vigente. En avión lleva mejor el pasaporte.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "GT",
+     "SV",
+     "NI"
+    ],
+    "u": "https://transparencia.gob.sv/institutions/dgme/documents/489398/download",
+    "f": "Normas de libre movilidad del CA-4 (publicadas por Migración de El Salvador)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa, con certificado de antecedentes",
+    "d": "Entras sin visa, pero debes presentar certificado de antecedentes penales. No lo piden si tienes visa o residencia vigente de Estados Unidos, Canadá o Schengen.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "CR"
+    ],
+    "u": "https://www.tsc.gob.hn/web/leyes/Acuerdo-003-SG-2026.pdf",
+    "f": "Cancillería de Honduras, Acuerdo 003-SG-2026",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Sin visa",
+    "d": "Con pasaporte común de Panamá no necesitas visa, según la lista regional de visas del CA-4. La lista es de 2011: confírmalo con el consulado de Honduras.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "PA"
+    ],
+    "u": "https://transparencia.gob.sv/institutions/dgme/documents/489400/download",
+    "f": "Manual regional de la visa única centroamericana (publicado por Migración de El Salvador)",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Declaración de aduanas en línea",
+    "d": "Debes llenar la declaración de aduanas de Honduras antes de entrar y antes de salir. Guarda el código QR en papel o en tu celular.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://gov.uk/foreign-travel-advice/honduras/entry-requirements",
+    "f": "Gobierno del Reino Unido, requisitos de entrada a Honduras",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Pasaporte con 6 meses y boleto de regreso",
+    "d": "Lleva un pasaporte con 6 meses de vigencia desde tu llegada y boleto de regreso o de continuación.",
+    "n": "obligatorio",
+    "c": "Antes de comprar el vuelo",
+    "p": [
+     "CR",
+     "PA"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/honduras.html",
+    "f": "Departamento de Estado de Estados Unidos, información de viaje de Honduras",
+    "v": "2026-12-27"
+   },
+   {
+    "t": "Fiebre amarilla si llegas de Panamá o Suramérica",
+    "d": "Piden comprobante de la vacuna si llegas de Panamá o de cualquier país de Suramérica. Tenlo en cuenta si tu vuelo hace escala allí.",
+    "n": "obligatorio",
+    "c": "Antes de volar",
+    "p": [
+     "*"
+    ],
+    "u": "https://travel.state.gov/en/international-travel/travel-advisories/honduras.html",
+    "f": "Departamento de Estado de Estados Unidos, información de viaje de Honduras",
+    "v": "2026-12-27"
+   }
+  ]
+ }
+}
