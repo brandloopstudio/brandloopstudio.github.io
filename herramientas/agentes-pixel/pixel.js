@@ -35,10 +35,23 @@ function hairline(P, u){ var H = P.hair;
   if(H.style === 'ondas') return -26.5 + Math.abs(u + 4) * (u > -4 ? .52 : .8) + (hash(u, 1, 3) - .5) * .8;
   if(H.style === 'afro') return -24.5 + u * u * .028 + (hash(u, 2, 5) - .5) * 1.4;
   if(H.style === 'corto') return -24.6 + (u > 0 ? -.5 : .4) + (hash(u >> 1, 4, 9) - .5) * 2.4 + (Math.abs(u) > 9 ? 3 : 0);
+  var a = Math.abs(u);
+  if(H.style === 'lacio') return a < 9.4 ? -20.6 + (hash(u, 3, 6) - .5) * 1.3 + (a < 1 ? -.8 : 0) : -26 + (a - 9) * 3;
+  if(H.style === 'cola') return -27.2 + a * a * .035;
+  if(H.style === 'bob') return -26 + Math.abs(u - 5) * (u < 5 ? .42 : .9);
+  if(H.style === 'raya') return -26.5 + (u < -5 ? (-5 - u) * .5 : (u + 5) * .2) + (a > 10 ? 2 : 0);
+  if(H.style === 'mono') return -27.5 + a * .55;
+  if(H.style === 'trenza') return -27 + Math.abs(u + 3) * .5;
+  if(H.style === 'rizocorto') return -25.4 + (hash(u >> 1, 5, 4) - .5) * 1.8 + (a > 9 ? 2.4 : 0);
+  if(H.style === 'rizos') return -26 + Math.abs(u - 3) * .5 + (hash(u >> 1, 2, 8) - .5) * 1.8;
   return -25; }
+var CURL = {rizocorto:1, rizos:1};
 function hairTone(P, u, w, R){ var H = P.hair, v;
   if(H.style === 'ondas'){ var s = Math.sin((u * .9 + Math.sin(w * .34 + (u > 0 ? 1.4 : 0)) * 2.4)); v = .4 + s * .17 + clamp((-w - 20) / 40, -.18, .22) - Math.abs(u) * .004 + (hash(u, w, 2) - .5) * .1; if(w < -29 && w > -34 && Math.abs(u + 5) < 7) v += .16; return tone(R, v, u, w, .6); }
   if(H.style === 'afro'){ var oy = Math.floor(hash(Math.floor((u + 90) / 3), 0, 7) * 3), ox2 = Math.floor(hash(0, Math.floor((w + 90 + oy) / 3), 6) * 3), cx = Math.floor((u + 90 + ox2) / 3), cy = Math.floor((w + 90 + oy) / 3), fx = (u + 90 + ox2) % 3, fy = (w + 90 + oy) % 3, k = hash(cx, cy, 7); v = .28 + k * .16 + (fx === 0 && fy === 0 ? .2 : fx === 2 || fy === 2 ? -.09 : .05) + clamp((-w - 22) / 60, -.1, .2) - u * .005; return tone(R, v, u, w, .5); }
+  if(CURL[H.style]){ var o1 = Math.floor(hash(Math.floor((u + 90) / 4), 1, 7) * 4), c1 = Math.floor((w + 90 + o1) / 4), k1 = hash(Math.floor((u + 90) / 4), c1, 9), lx = ((u + 90) % 4) - 1.5, ly = ((w + 90 + o1) % 4) - 1.5, rd = Math.hypot(lx, ly + .6); v = .36 + k1 * .14 + (rd < 1.1 ? .18 : rd > 2 ? -.16 : 0) + clamp((-w - 22) / 60, -.12, .2) - u * .005; return tone(R, v, u, w, .4); }
+  if(H.style === 'trenza' && w > -8 && u > 4){ var bz = (w + 40) % 5, sd = u > 9 ? 1 : 0; v = .44 + ((bz + (sd ? 0 : 2)) % 5 < 1 ? -.24 : .06) + (u === 9 ? -.12 : 0) + ((bz + (sd ? 0 : 2)) % 5 === 2 ? .12 : 0); return tone(R, v, u, w, .3); }
+  if(H.style !== 'corto'){ var ln = Math.sin(u * 2.1 + (H.style === 'raya' ? w * .5 : 0)) * .09; v = .4 + ln + clamp((-w - 24) / 34, -.14, .2) - Math.abs(u) * .004 + (hash(u, w, 3) - .5) * .07; var ban = H.style === 'cola' || H.style === 'mono' || H.style === 'raya' ? -32 + Math.abs(u) * .18 : -28 + Math.abs(u) * .2; if(Math.abs(w - ban) < 1.6 && Math.abs(u) < 10) v += .15; if(H.gris && Math.abs(u) > 9 && hash(u, w, 5) > .18) return tone(R.gris, .6, u, w, .5); return tone(R, v, u, w, .5); }
   v = .42 + Math.sin(u * 1.3 + w * .55) * .13 + clamp((-w - 26) / 26, -.12, .24) - u * .008 + (hash(u, w, 3) - .5) * .12; return tone(R, v, u, w, .6); }
 function hairFront(P, u, w){ var H = P.hair, a = Math.abs(u), hl = hairline(P, u);
   if(H.style === 'ondas'){
@@ -47,10 +60,25 @@ function hairFront(P, u, w){ var H = P.hair, a = Math.abs(u), hl = hairline(P, u
     var wav = Math.sin(w * .34 + (u > 0 ? 1.4 : 0)) * 1.3; var inn = w < -12 ? 10.8 : w < -4 ? 10.2 - (w + 12) * -.02 : 9.2 + (w + 4) * .12, out = 15.2 + wav + (w > -14 ? .9 : 0), end = 11 + (hash(u, 0, 4) - .5) * 5 - Math.abs(a - 13) * .8;
     return w >= hl - 1 && a >= inn - wav * .35 && a <= out && w <= end; }
   if(H.style === 'afro'){ var r = Math.hypot(u, (w + 26) * 1.02), rr = 18.4 + (hash(Math.round(Math.atan2(w + 26, u) * 7), 3, 1) - .5) * 1.8; return r < rr && (w < hl || (a > 11.6 && w < -15 + (hash(u, 9, 2) - .5) * 3)); }
+  var cap = function(top, side, k){ return w >= top + (a > 3 ? (a - 3) * (a - 3) * k * .62 : 0) && a <= side; };
+  if(H.style === 'lacio') return (cap(-35.5, 14.2, .09) && w < hl) || (w >= hl - 1 && a >= 10.6 && a <= 14.4 && w <= 9 + (hash(u, 0, 4) - .5) * 2 && w >= -28);
+  if(H.style === 'cola') return cap(-34.5, 13, .1) && w < hl || (a >= 11.2 && a <= 12.6 && w > -26 && w < -15);
+  if(H.style === 'bob') return (cap(-35.6, 14.6, .09) && w < hl) || (w > -29 && w <= -5 - Math.abs(a - 12) * .5 && a >= (w > -11 ? 10 - (w + 11) * .25 : 10.8) && a <= 15 + (w > -14 ? .8 : 0));
+  if(H.style === 'raya') return cap(-35.4 - (u > -5 ? 1 : 0), 12.8, .11) && w < hl || (a >= 11.2 && a <= 12.6 && w > -26 && w < -16);
+  if(H.style === 'mono') return cap(-34.6, 13, .1) && w < hl || (a >= 11 && a <= 13 && w > -27 && w < -14);
+  if(H.style === 'trenza') return cap(-35.4, 14.2, .1) && w < hl || (a >= 11 && a <= 14.2 && w > -27 && w < -11) || (w >= -11 && w <= 17 && Math.abs(u - 9.6) <= (w > 14 ? 2 : w < -8 ? 2.6 : 3.4 + (((w + 40) % 5) < 1 ? -.9 : 0)));
+  if(H.style === 'rizocorto') return w >= -36.4 + (hash(u >> 1, 7, 3) - .5) * 2.2 + (a > 8 ? (a - 8) * .8 : 0) && w < hl && a <= 13.4 || (a >= 11 && a <= 12.6 && w >= -28 && w < -18);
+  if(H.style === 'rizos'){ var rr2 = 16.6 + (hash(Math.floor((w + 90) / 3), u > 0 ? 1 : 2, 3) - .5) * 3; if(w < -18) return Math.hypot(u, (w + 20) * 1.02) < rr2 + 1 && w < hl; return a >= 10.8 - (w > -8 ? .8 : 0) && a <= rr2 && w <= 4 + (hash(u >> 1, 1, 6) - .5) * 5; }
   /* corto con copete */
   var t2 = -35.5 - (u > -8 && u < 9 ? 2.2 * Math.cos((u - 1) / 6) : 0) + (hash(u >> 1, 6, 2) - .5) * 1.6 + (a > 8 ? (a - 8) * 1.1 : 0);
   if(w >= t2 && w < hl && a <= 13) return true; return a >= 11 && a <= 12.6 && w >= -28 && w < -17 - (a < 12 ? 1 : 0); }
 function hairBack(P, u, w){ var H = P.hair, a = Math.abs(u);
+  if(H.style === 'lacio') return w > -30 && w < 9 && a < 14.4;
+  if(H.style === 'bob') return w > -30 && w < -5 && a < 14.6;
+  if(H.style === 'cola'){ var q = (w + 33) / 34, cx = 13 + Math.sin(q * 2.6) * 6.4; return w >= -35 && w <= 1 && Math.abs(u - cx) < 5.4 * Math.sin(Math.min(1, q * .9 + .25) * 3) + 1; }
+  if(H.style === 'mono') return Math.hypot(u - 12.5, (w + 5) * 1.05) < 6.4 || Math.hypot(u + 12.5, (w + 5) * 1.05) < 0;
+  if(H.style === 'trenza') return Math.hypot(u - 9, w + 11) < 6;
+  if(H.style === 'rizos') return w > -30 && w < 3 && a < 15.5;
   if(H.style === 'ondas') return w > -30 && w < 12 + (hash(u, 5, 5) - .5) * 4 && a < 14.6 + Math.sin(w * .34) * 1.1;
   if(H.style === 'afro') return Math.hypot(u, (w + 26) * 1.02) < 18.2; return false; }
 
@@ -62,6 +90,7 @@ function buildHead(P, f){ // f: {m:boca, b:parpadeo, l:mirada, br:cejas}
     if(hd && F && w < hl && w >= hl - 4 && a < 13.5){ var p = ((u + 60) % 4 < 2) !== ((Math.round(w - hl) + 8) % 4 < 2); return [tone(hd, .5 + (p ? .16 : -.06) - a * .012, u, w, .3), 1]; }
     if(F) return [hairTone(P, u, w, HR), .9];
     /* aretes */
+    if(P.arete && a >= 12 && a <= 15 && w >= -12 && w <= -5){ var ad = Math.hypot(a - 13.4, (w + 8.5) * .7); if(ad < 1.6) return [w < -9 ? [250, 226, 160] : hex(P.arete), .6]; }
     if(P.hoop && a >= 11 && a <= 17 && w >= -12 && w <= -5){ var ring = Math.hypot(a - 14, w + 8.6); if(ring > 1.7 && ring < 2.9) return [mix([226, 170, 70], [255, 224, 150], w < -9 ? .7 : .1), .6]; }
     /* orejas */
     if(a > 12 && a <= 14 && w >= -18 && w <= -12 && !(a > 13 && (w === -18 || w === -12))) return [tone(S, a > 13 ? .5 : .36, u, w, .4), .8];
@@ -71,6 +100,8 @@ function buildHead(P, f){ // f: {m:boca, b:parpadeo, l:mirada, br:cejas}
     if(P.hair.style === 'ondas' && a > 8.6) v -= .1;
     if(Math.abs(a - 7.5) < 2.2 && w >= -12 && w <= -10) return [mix(tone(S, v, u, w, .3), LIP[5], .22), .8];
     if(P.stubble && (w > -9 || (a > 9.6 && w > -15)) && !(w < -7 && a < 5)) v -= .10 + hash(u, w, 8) * .07;
+    if(P.beard){ var bb = (w > -9 && a <= 11) || (a > 9.4 && w > -16), mo = Math.abs(w + 7.6) < .8 && a <= 4; if((bb && !(w >= -8 && w <= -4 && a <= 4.4 && w < -3.5 && !(w === -8))) || mo) return [tone(HR, .42 - (a > hw - 2 ? .1 : 0) + (hash(u, w, 8) - .5) * .16 + (w > -5 ? -.08 : 0), u, w, .5), .9]; }
+    if(P.bigote && (w === -8 && a <= 4 && a > 0 || w === -7 && a >= 3 && a <= 5)) return [tone(P.R.big, .45 - a * .02, u, w, .4), .7];
     /* cejas */
     var by = -21 - (f.br > 0 ? 1 : 0) - (f.br === 2 && u > 0 ? 1 : 0), bx = a - (P.fem ? 3 : 2.6);
     if(bx >= 0 && bx <= 5.4 && (w === by - (bx > 1.5 && bx < 4.6 ? 1 : 0) || (!P.fem && w === by))) return [tone(HR, .24, u, w, .3), .5];
@@ -107,14 +138,28 @@ function glasses(P){ var c = hex(P.glasses), hi = mix(c, [255, 255, 255], .1);
   return sprite(34, 14, 17, 0, function(u, y){ var a = Math.abs(u), x = a - 1.4; // marco de y=0..8
     if(y === 2 && a <= 2) return [c, .4]; if(y === 1 && a >= 9 && a <= 13) return [c, .4];
     if(x < 0 || x > 8.2 || y > 8) return null; var ed = x < 1.1 || x > 7.2 || y === 0 || y === 8, co = (x < 1.1 || x > 7.2) && (y === 0 || y === 8);
-    if(co) return null; return ed ? [y === 0 ? hi : c, .4] : null; }); }
+    if(co) return null; if(P.redondos && ((x < 2.2 || x > 6.1) && (y === 1 || y === 7) )) return [c, .4]; return ed ? [y === 0 ? hi : c, .4] : null; }); }
 
 /* ---------- ropa ---------- */
 function torsoHW(P, y){ var t = [6, 9, 12, 14.4, 16, 16.9, 17.4], b = y < 7 ? t[Math.max(0, y)] : 17.6 - (y - 7) * (P.fem ? .13 : .05); return b + (P.fem ? -1.2 : .4); }
+function base(P, u, y){ var hw = torsoHW(P, y), n = u / hw; return Math.abs(u) > hw ? null : .6 - n * .12 - n * n * .22 - (y > 24 ? (y - 24) * .009 : 0) - (y < 3 ? .05 : 0) - (y > 7 && Math.abs(u) > hw - 6 ? .13 : 0); }
+function piel(S, u, y, a){ return [tone(S, .5 - (y < -1 ? .2 : 0) - u * .02 - (a > 3.4 ? .1 : 0), u, y, .4), .8]; }
+function punto(u, y){ return ((u + 60) % 4 < 2 ? 1 : -1) * ((y >> 1) % 2 ? 1 : -1) * .055; }
+var CUERPO = {
+  sueter:function(P, u, y, a, K, U, S){ if(y < 3 && a <= 4.6) return y >= -7 && y < 1 ? piel(S, u, y, a) : [tone(K, .74 - a * .02, u, y, .2), 1.2]; if(y < 1) return null; var v = base(P, u, y); if(v == null) return null; if(y < 5 && a < 8.6 - y * .6) return [tone(K, v + ((u + 40) % 2 ? .1 : -.02), u, y, .2), 1.2]; if(y >= 13 && y <= 21 && ((y + Math.abs((u + 64) % 8 - 4)) === 17 || (y + Math.abs((u + 64) % 8 - 4)) === 21)) return [tone(U, .66 + (v - .6), u, y, .2), 1.1]; return [tone(K, v + punto(u, y), u, y, .4), 1.2]; },
+  cuelloalto:function(P, u, y, a, K, U, S){ if(y < 1){ if(a > 5.4 || y < -7) return null; if(y < -5) return piel(S, u, y, a); return [tone(K, .55 - u * .03 + ((u + 40) % 2 ? .07 : -.05) - (y === -1 ? .12 : 0), u, y, .2), 1.1]; } var v = base(P, u, y); if(v == null) return null; if(P.dije){ if(Math.abs(a - (12 - y) * .42) < .6 && y >= 2 && y < 12) return [[226, 180, 92], .5]; if(Math.hypot(u, y - 13) < 1.8) return [y < 13 ? [255, 228, 160] : [222, 168, 76], .5]; } return [tone(K, v + ((u + 60) % 3 === 0 ? -.09 : .03), u, y, .4), 1.1]; },
+  lazo:function(P, u, y, a, K, U, S){ if(y < 1) return a <= 4.6 && y >= -7 ? piel(S, u, y, a) : null; var v = base(P, u, y); if(v == null) return null; if(y >= 2 && y <= 8 && a <= 9 && Math.abs(y - 5) <= .6 + a * .38 && a > 1) return [tone(U, .7 - (Math.abs(y - 5) < 1 ? .24 : 0) - a * .015, u, y, .3), 1]; if(y >= 3 && y <= 7 && a <= 1.4) return [tone(U, .46, u, y, .2), 1]; if(y > 7 && y < 21 && (Math.abs(u + 2.6 + (y - 8) * .12) < 1.8 || Math.abs(u - 2.6 - (y - 8) * .12) < 1.8 && y < 18)) return [tone(U, .6 - (hash(u, 1, 1) * .12), u, y, .3), 1]; v += Math.sin(u * .55 + y * .15) * .05; return [tone(K, v, u, y, .5), .9]; },
+  bomber:function(P, u, y, a, K, U, S){ if(y < 1){ if(a <= 4.6 && y >= -7) return piel(S, u, y, a); return null; } var v = base(P, u, y); if(v == null) return null; var op = 5 + y * .1; if(a < op){ if(y < 4 - a * a * .1 && a < 4.4) return piel(S, u, y, a); return [tone(U, .62 - Math.abs(u) * .02 - (a > op - 1.6 ? .2 : 0), u, y, .5), .9]; } if(y < 5 && a < op + 3.4) return [tone(K, .3 + ((u + 40) % 2 ? .08 : 0), u, y, .2), 1.1]; if(a < op + 1.2) return [y % 2 ? [238, 208, 150] : [168, 128, 70], .5]; if(y >= 14 && y <= 22 && a > 9 && a < 14 && Math.abs(a - 9 - (y - 14) * .5) < .9) return [tone(K, v - .22, u, y, .2), 1]; return [tone(K, v + Math.sin(u * .35 + y * .3) * .04, u, y, .5), .9]; },
+  campo:function(P, u, y, a, K, U, S){ if(y < 1){ if(a <= 4.6 && y >= -7) return piel(S, u, y, a); return null; } var v = base(P, u, y); if(v == null) return null; var op = 4.6 + y * .05; if(a < op){ if(y < 4 - a * a * .1) return piel(S, u, y, a); return [tone(U, .68 - a * .03 - (a > op - 1.6 ? .2 : 0), u, y, .5), .9]; } if(y < 8 && a < op + 5 - y * .35) return [tone(K, v + (a > op + 3.6 - y * .35 ? -.16 : .12), u, y, .3), 1]; if(a < op + 2) return [tone(K, v + (y % 6 === 2 ? .3 : .06), u, y, .2), 1]; if((y >= 12 && y <= 19 || y >= 25 && y <= 34) && a > op + 4 && a < op + 11){ var y0 = y < 20 ? 12 : 25; if(y <= y0 + 2) return [tone(K, v + (y === y0 + 2 ? -.2 : .13), u, y, .2), 1]; v -= .05; } return [tone(K, v, u, y, .7), 1.1]; },
+  chaleco:function(P, u, y, a, K, U, S){ if(y < 1){ if(a <= 4.6 && y >= -7) return y < -1 ? piel(S, u, y, a) : [tone(K, .75, u, y, .2), 1]; return null; } var v = base(P, u, y); if(v == null) return null; if(y < 6 && a < 7 - y * .5 && a > y * .7 - .4) return [tone(K, .84 - (a > 6 - y * .5 ? .24 : 0), u, y, .2), .9]; var ve = 9.6 - y * .5; if(a < ve) return [tone(K, .68 - (u === 0 ? .16 : 0) - (a > ve - 1.5 ? .16 : 0), u, y, .4), .9]; if(a > 13.4) return [tone(K, v + .06, u, y, .4), .9]; if(u >= -1 && u <= 0 && y % 7 === 3) return [[238, 206, 140], .5]; return [tone(U, v + (((u + y + 80) % 6 === 0 || (u - y + 200) % 6 === 0) ? -.09 : .04), u, y, .4), 1.1]; },
+  traje:function(P, u, y, a, K, U, S){ if(y < 1){ if(a <= 4.6 && y >= -7) return y < -2 ? piel(S, u, y, a) : [tone(U, .7 - a * .03, u, y, .2), 1]; return null; } var v = base(P, u, y); if(v == null) return null; var lap = 9 - y * .42; if(y < 21 && a < lap){ if(a <= (y < 3 ? 1.6 : 1 + y * .09)) return [tone(P.R.tie, .56 - u * .05 + ((u + y + 60) % 5 === 0 ? .2 : 0) - (y === 3 ? .16 : 0), u, y, .3), 1]; if(y < 5 && a > 2 + y * .5) return [tone(U, .85, u, y, .2), .9]; return [tone(U, .66 - (a > lap - 1.4 ? .2 : 0), u, y, .3), .9]; } if(y < 22 && a < lap + 4.6 - (y > 14 ? (y - 14) * .5 : 0)) return [y === 8 && a > lap + 2 ? tone(K, .2, u, y, .2) : tone(K, v + (a > lap + 3.4 ? -.2 : .14), u, y, .3), 1]; if(y === 13 && u > 9 && u < 14) return [tone(U, .85, u, y, .2), .8]; if(u === 1 && (y === 23 || y === 29)) return [tone(K, .16, u, y, .2), .6]; if(u === 0 && y >= 21) return [tone(K, v - .2, u, y, .2), 1]; return [tone(K, v + ((u + 60) % 6 === 0 ? .07 : 0), u, y, .5), 1]; },
+  mezclilla:function(P, u, y, a, K, U, S){ if(y < 1){ if(a <= 4.6 && y >= -7) return piel(S, u, y, a); return null; } var v = base(P, u, y); if(v == null) return null; var op = Math.max(0, 5.4 - y * .75); if(a < op) return piel(S, u, y, a); if(y < 8 && a < op + 5.4 - y * .2) return [tone(K, v + (a > op + 4 - y * .2 ? -.16 : .16), u, y, .2), 1.1]; if(a <= 1.6 && y >= 7) return y % 6 === 4 && a < 1 ? [[236, 222, 190], .5] : [tone(K, v + (a > 1 ? -.12 : .08), u, y, .2), 1]; if(y >= 13 && y <= 21 && a > 6 && a < 13){ if(y === 13 || y === 15 + Math.round(Math.abs(a - 9.5) * -.5) + 1) return [[214, 170, 96], .5]; v += .05; } return [tone(K, v + ((u * 2 + y + 200) % 4 === 0 ? .08 : 0) + (hash(u, y, 6) - .5) * .08, u, y, .4), 1.1]; }
+};
 function buildTorso(P){
   var K = P.R.top, U = P.R.under, S = P.R.skin, o = P.outfit;
   return sprite(48, 54, 24, 8, function(u, y){
     var a = Math.abs(u);
+    if(CUERPO[o]){ var cu = CUERPO[o](P, u, y, a, K, U, S); if(cu !== 0) return cu; }
     var neckOpen = o === 'sudadera' ? 2 : o === 'saco' ? 11 - a * 1.5 : 5 - a * a * .09;
     if(y < 1 || (y < neckOpen && a < 7)){ if(a <= 4.6 && y >= -7) return [tone(S, .5 - (y < -1 ? .2 : 0) - u * .02 - (a > 3.4 ? .1 : 0), u, y, .4), .8]; if(y < 1 && !(o === 'sudadera' && y >= -3 && a < 9.5 && a > 4)) return null; if(y >= 1 && a > 4.6 && y < neckOpen) return [tone(S, .56 - u * .015, u, y, .4), .8]; }
     var hw = torsoHW(P, y); if(y >= 1 && a > hw) return null;
@@ -140,11 +185,12 @@ function buildTorso(P){
     v += Math.sin(u * .4 - y * .25) * .03; return [tone(K, v + ((u + y) % 5 === 0 ? .03 : 0), u, y, .5), 1];
   });
 }
-function sleeve(P, len, w0, w1, cuff){ var K = P.R.top, o = P.outfit, W = 14;
+function o0(P){ return P.outfit === 'cardigan' || P.outfit === 'sueter'; }
+function sleeve(P, len, w0, w1, cuff){ var K = P.R.top, PT = o0(P), o = P.outfit, W = 14;
   return sprite(W, len + 6, 7, 3, function(u, y){ var k = clamp(y / len, 0, 1), hw = w0 + (w1 - w0) * k; if(y < (cuff ? 0 : 2)) hw = Math.sqrt(Math.max(0, hw * hw - (cuff ? y * y * 2.6 : (y - 2) * (y - 2) * 1.15))); if(y > len) hw = Math.sqrt(Math.max(0, hw * hw - (y - len) * (y - len) * (cuff ? 99 : 2.6)));
     var x = u + .5; if(Math.abs(x) > hw || hw <= 0) return null; var n = x / hw, v = (cuff ? .6 : .57 - (y > 9 ? (y - 9) * .012 : 0)) - n * .14 - n * n * .26;
-    if(cuff && y >= len - 3) return [o === 'saco' ? (y >= len - 1 ? tone(P.R.under, .7 - n * .1, u, y, .2) : tone(K, v - .03, u, y, .3)) : tone(K, v - .08 + ((u + 20) % 2 ? .08 : -.06), u, y, .2), 1];
-    if(o === 'cardigan') v += ((u + 60) % 4 < 2 ? 1 : -1) * ((y >> 1) % 2 ? 1 : -1) * .05; else v += Math.sin(y * .9 + u * .5) * (y > len - 7 ? .07 : .03);
+    if(cuff && y >= len - 3) return [o === 'saco' || o === 'traje' ? (y >= len - 1 ? tone(P.R.under, .7 - n * .1, u, y, .2) : tone(K, v - .03, u, y, .3)) : tone(K, v - .08 + ((u + 20) % 2 ? .08 : -.06), u, y, .2), 1];
+    if(PT) v += ((u + 60) % 4 < 2 ? 1 : -1) * ((y >> 1) % 2 ? 1 : -1) * .05; else v += Math.sin(y * .9 + u * .5) * (y > len - 7 ? .07 : .03);
     return [tone(K, v, u, y, .5), 1.1]; }); }
 var HANDS = {
   rest:['..55555..','.6666665.','.66666655','.66766655','.66666654','.65656454','.65656454','..5.5.4..'],
@@ -157,10 +203,10 @@ var HANDS = {
 var FLIP = {open:1, chin:1};
 
 function make(spec){
-  var P = {id:spec.id, fem:spec.fem, hair:{style:spec.hair}, outfit:spec.outfit, glasses:spec.glasses, band:spec.band, hoop:spec.hoop, chain:spec.chain, pin:spec.pin, stubble:spec.stubble, iris:hex(spec.iris || '#5b3a22'), iris2:mix(hex(spec.iris || '#5b3a22'), [255, 220, 170], .35),
-    R:{skin:ramp(spec.skin, .82), hair:ramp(spec.hairC), top:ramp(spec.top), under:ramp(spec.under || '#F1EBE2', .9), lip:ramp(spec.lip || '#B9545C')}};
+  var P = {id:spec.id, fem:spec.fem, hair:{style:spec.hair, gris:spec.gris}, outfit:spec.outfit, glasses:spec.glasses, band:spec.band, hoop:spec.hoop, chain:spec.chain, pin:spec.pin, stubble:spec.stubble, beard:spec.beard, bigote:spec.bigote, arete:spec.arete, dije:spec.dije, redondos:spec.redondos, iris:hex(spec.iris || '#5b3a22'), iris2:mix(hex(spec.iris || '#5b3a22'), [255, 220, 170], .35),
+    R:{skin:ramp(spec.skin, .82), hair:ramp(spec.hairC), top:ramp(spec.top), under:ramp(spec.under || '#F1EBE2', .9), lip:ramp(spec.lip || '#B9545C'), tie:ramp(spec.tie || '#8A2F3B'), big:ramp(spec.bigC || spec.hairC)}}; P.R.hair.gris = ramp('#A9A3A0');
   P.torso = buildTorso(P); P.up = sleeve(P, 15, P.fem ? 4.95 : 5.9, P.fem ? 4.52 : 5.52); P.lo = sleeve(P, 13, P.fem ? 4.52 : 4.9, P.fem ? 3.52 : 4.1, true); P.hands = {}; Object.keys(HANDS).forEach(function(k){ P.hands[k] = map(HANDS[k], P.R.skin, FLIP[k]); });
-  if(P.hair.style !== 'corto'){ var B = P.R.hair.map(function(c){ return mix(c, DK, .34); }); P.back = sprite(46, 62, 23, 43, function(u, w){ return hairBack(P, u, w) ? [hairTone(P, u, w, B), .9] : null; }); }
+  if(!{corto:1, raya:1, rizocorto:1}[P.hair.style]){ var B = P.R.hair.map(function(c){ return mix(c, DK, .34); }); P.back = sprite(46, 62, 23, 43, function(u, w){ return hairBack(P, u, w) ? [hairTone(P, u, w, B), .9] : null; }); }
   if(P.glasses) P.gl = glasses(P); P.heads = {};
   P.head = function(f){ var k = [f.m, f.b ? 1 : 0, f.l, f.br, f.dn ? 1 : 0].join(); return P.heads[k] || (P.heads[k] = buildHead(P, f)); };
   return P;
@@ -203,7 +249,16 @@ function draw(g, A, x, y, u, mid){ var P = A.P, s = A.s, hy = s.hy + s.dy; g.sav
 var CAST = {
   lia:{id:'lia', fem:true, hair:'ondas', hairC:'#6E3B22', skin:'#D9A078', top:'#D9982A', under:'#F4EEE4', outfit:'cardigan', chain:true, iris:'#6b4423', lip:'#B94F55'},
   nico:{id:'nico', fem:false, hair:'corto', hairC:'#7A5230', skin:'#EDC09A', top:'#6A4BC8', under:'#E9E4F2', outfit:'sudadera', glasses:'#1E1B26', stubble:true, iris:'#4a6a52', lip:'#B06A5C'},
-  elena:{id:'elena', fem:true, hair:'afro', hairC:'#38241C', skin:'#8E5A3C', top:'#1B8FB3', under:'#F3E3CC', outfit:'saco', band:'#E07A3C', hoop:true, pin:true, iris:'#3a2216', lip:'#A23E4B'}
+  elena:{id:'elena', fem:true, hair:'afro', hairC:'#38241C', skin:'#8E5A3C', top:'#1B8FB3', under:'#F3E3CC', outfit:'saco', band:'#E07A3C', hoop:true, pin:true, iris:'#3a2216', lip:'#A23E4B'},
+  maya:{id:'maya', fem:true, hair:'lacio', hairC:'#2A1A18', skin:'#C98E6B', top:'#D6457A', under:'#F6DCE4', outfit:'sueter', arete:'#E8B04A', iris:'#4a2c1c', lip:'#C2415E'},
+  dani:{id:'dani', fem:true, hair:'cola', hairC:'#5B3220', skin:'#EBC1A2', top:'#D9482F', under:'#2B2730', outfit:'bomber', hoop:true, iris:'#5f7a4a', lip:'#C4534F'},
+  iris:{id:'iris', fem:true, hair:'bob', hairC:'#B5532A', skin:'#F2D0B3', top:'#2F9E6F', outfit:'cuelloalto', dije:true, iris:'#3f7f86', lip:'#C65A55'},
+  bruno:{id:'bruno', hair:'corto', hairC:'#B98B4E', skin:'#F0CFAE', top:'#EDE3D4', under:'#8F5A2B', outfit:'chaleco', beard:true, iris:'#4d6f8a', lip:'#B06A5C'},
+  tomas:{id:'tomas', hair:'raya', gris:true, hairC:'#4A3F3B', skin:'#D9A47E', top:'#3F62CC', under:'#F3F1EE', outfit:'traje', tie:'#C98B2E', bigote:true, bigC:'#6B5F5A', glasses:'#3A2C22', iris:'#3e2a1c', lip:'#A85F52'},
+  renata:{id:'renata', fem:true, hair:'mono', hairC:'#1E1615', skin:'#A9714F', top:'#A83C87', under:'#F0C6DF', outfit:'lazo', arete:'#F0C24F', iris:'#3a2216', lip:'#B23A58'},
+  victoria:{id:'victoria', fem:true, hair:'trenza', hairC:'#3A2A26', skin:'#F2D0B3', top:'#0E7C66', under:'#F6F1E8', outfit:'saco', glasses:'#C08A3A', redondos:true, iris:'#5a4326', lip:'#B84C58'},
+  mateo:{id:'mateo', hair:'rizocorto', hairC:'#33221A', skin:'#E0B48F', top:'#6B7A2F', under:'#F2EDE4', outfit:'campo', stubble:true, iris:'#4b3420', lip:'#AF6656'},
+  sofia:{id:'sofia', fem:true, hair:'rizos', hairC:'#4A2C1F', skin:'#C98E6B', top:'#4A6E9C', outfit:'mezclilla', arete:'#5FC2C9', iris:'#4a2c1c', lip:'#B84E54'}
 };
 root.AgentesPixel = {make:make, actor:actor, step:step, draw:draw, CAST:CAST, ramp:ramp, hash:hash, setCanvas:function(f){ mk = f; }};
 })(typeof window !== 'undefined' ? window : globalThis);
