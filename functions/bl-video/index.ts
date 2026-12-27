@@ -1,15 +1,20 @@
-// Brandloop · bl-video: la «ventanilla» del editor de videos.
-// La marca sube su video crudo desde la app → queda en el bucket privado «videos» → se avisa al agente editor
-// (GitHub Actions del repo privado brandloop-editor) → el agente lo edita y lo devuelve → aquí se guarda como
-// pieza «Por aprobar» en la parrilla cifrada de esa marca (clients/{cid}/posts), con la llave de agentes.
-// Los trabajos viven en docs/videojobs/{id} (sin datos privados: solo marca, estado y rutas).
-// Dos tipos de llamada: la app (sesión + permiso sobre la marca) y el agente (encabezado x-video-key, comparado por hash).
+// Brandloop · bl-video: la «ventanilla» del editor de videos, para todas las marcas.
+// La persona sube su video desde la app → queda en el bucket privado «videos» → se despierta a la máquina editora
+// (Cloud Run, repo privado brandloop-editor) → edita con el estilo de la marca y lo devuelve → aquí se guarda como pieza
+// «Por aprobar» en la parrilla cifrada de esa marca (clients/{cid}/posts), con la llave de agentes.
+// Los trabajos viven en docs/videojobs/{id}: marca, estado, avance real de cada paso y rutas. Los topes son ajustes de la
+// directora (docs/ajustes/video): videos por cuenta, si el tope es al mes o en total, y rondas de cambios.
+// El criterio de edición está en guia.ts. La máquina nunca ve la llave de la IA ni la del servidor.
+// Dos tipos de llamada: la app (sesión + permiso sobre la marca) y la máquina (encabezado x-video-key, comparado por hash).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { FORMA, GUIA, pedido, sanea } from "./guia.ts";
+import { cupo, limpiaAjustes, PASOS } from "./topes.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const db = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const A_KEY = Deno.env.get("ANTHROPIC_API_KEY") || "";
 const MODEL = Deno.env.get("BL_VIDEO_MODEL") || "claude-sonnet-5-5";
+const API_VERSION = Deno.env.get("BL_API_VERSION") || "2026-10-21";
 const BUCKET = "videos", OUT = "assets", MAX = 1024 * 1024 * 1024;
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-video-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
@@ -31,11 +36,15 @@ async function member(req: Request) {
   return m && !m.disabled ? { ...m, uid: data.user.id } : null;
 }
 async function sha256(s: string) { return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(s)))).map((b) => b.toString(16).padStart(2, "0")).join(""); }
-async function isWorker(req: Request) {
-  const k = req.headers.get("x-video-key") || ""; if (k.length < 32) return false;
-  const { data } = await db.from("bl_agent_secret").select("data").eq("id", "video").maybeSingle();
-  return !!data?.data?.sha256 && (await sha256(k)) === data.data.sha256;
+// «video» es la llave de la máquina; «video-prueba» solo abre marcas de prueba (cid «prueba-…»)
+async function worker(req: Request): Promise<"" | "real" | "prueba"> {
+  const k = req.headers.get("x-video-key") || ""; if (k.length < 32) return "";
+  const { data } = await db.from("bl_agent_secret").select("id,data").in("id", ["video", "video-prueba"]); const h = await sha256(k);
+  const f = (data || []).find((x: any) => x.data?.sha256 && x.data.sha256 === h); return !f ? "" : f.id === "video" ? "real" : "prueba";
 }
+async function ajustes() { return limpiaAjustes((await getDoc("ajustes/video")) || {}); }
+async function trabajos(cid: string) { const { data } = await db.from("docs").select("data").eq("parent", "videojobs").eq("data->>cid", cid).order("updated_at", { ascending: false }).limit(200); return (data || []).map((x: any) => x.data).filter(Boolean); }
+const firmada = async (path: string, seg = 3600) => (path ? (await db.storage.from(BUCKET).createSignedUrl(path, seg)).data?.signedUrl || "" : "");
 
 // ---------- llave de la marca (la misma que usan la oficina y la revisión nocturna) ----------
 const ub64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -51,52 +60,46 @@ async function brandKey(cid: string) {
 }
 async function enc(k: CryptoKey, o: unknown, aad: string) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: te.encode(aad) }, k, te.encode(JSON.stringify(o)))); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64(out); }
 
-// ---------- aviso al agente editor (GitHub Actions) ----------
-async function dispatch(id: string) {
-  const { data } = await db.from("bl_agent_secret").select("data").eq("id", "github").maybeSingle();
-  const tok = Deno.env.get("GITHUB_DISPATCH_TOKEN") || data?.data?.token, repo = Deno.env.get("BL_EDITOR_REPO") || data?.data?.repo || "brandloopstudio/brandloop-editor";
-  if (!tok) return "sin_aviso";
-  const r = await fetch(`https://api.github.com/repos/${repo}/dispatches`, { method: "POST", headers: { authorization: `Bearer ${tok}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "brandloop-video" }, body: JSON.stringify({ event_type: "editar-video", client_payload: { id } }) });
-  return r.ok ? "avisado" : `aviso_fallo_${r.status}`;
+// ---------- despertar a la máquina editora (un trabajo de Cloud Run por video) ----------
+// Secreto bl_agent_secret/editor: { job: "projects/…/locations/…/jobs/…", sa: { client_email, private_key } }
+const b64u = (u: Uint8Array) => b64(u).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function editor() { const { data } = await db.from("bl_agent_secret").select("data").eq("id", "editor").maybeSingle(); const e = data?.data; return e?.job && e?.sa?.private_key ? e : null; }
+async function despertar(id: string) {
+  const e = await editor(); if (!e) return "sin_editor";
+  try {
+    const now = Math.floor(Date.now() / 1000), seg = (o: unknown) => b64u(te.encode(JSON.stringify(o)));
+    const tx = `${seg({ alg: "RS256", typ: "JWT" })}.${seg({ iss: e.sa.client_email, scope: "https://www.googleapis.com/auth/cloud-platform", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 600 })}`;
+    const key = await crypto.subtle.importKey("pkcs8", ub64(String(e.sa.private_key).replace(/-----[^-]+-----|\s/g, "")), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+    const jwt = `${tx}.${b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, te.encode(tx))))}`;
+    const t = await (await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: jwt }), signal: AbortSignal.timeout(20000) })).json();
+    if (!t.access_token) return "aviso_fallo_permiso";
+    const r = await fetch(`https://run.googleapis.com/v2/${e.job}:run`, { method: "POST", headers: { authorization: `Bearer ${t.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ overrides: { containerOverrides: [{ args: [id] }] } }), signal: AbortSignal.timeout(20000) });
+    return r.ok ? "avisado" : `aviso_fallo_${r.status}`;
+  } catch (_) { return "aviso_fallo"; }
 }
 
-// ---------- plan de edición: dónde va cada efecto (lo decide el modelo con las reglas de Luisa) ----------
-const REGLAS = `Eres el editor de videos de Brandloop. Recibes la transcripción palabra por palabra (con segundos) de un video de una persona hablando a cámara para la marca indicada. Devuelves SOLO un JSON con el plan de edición.
-Reglas (de la directora creativa, obligatorias):
-- Entre 3 y 4 efectos en todo el video, cada uno en el momento en que se dice lo que lo justifica. El resto del tiempo, nada.
-- Primeros segundos (0.2 a ~2.8 s): "orbit-objects" con 4 a 6 emojis de OBJETOS del tema exacto que se habla (ej. telemedicina → 📱|🩺|💻|💊|📋|🏥). Nunca caras, banderas ni símbolos sueltos.
-- La palabra o tema central, justo cuando se dice: "glass-type" (letras de vidrio detrás) o "pull-back" (se aleja y aparece detrás), con 1 a 2 palabras tomadas TAL CUAL de la transcripción.
-- Una cifra dicha (%, montos, años): "glass-type" con esa cifra exacta como se dijo.
-- Cambio de tema claro: "zoom-through" de 0.7 s.
-- Nada inventado: todo texto sale de lo que la persona dijo. Nunca la palabra "Claude".
-- Efectos de 1.5 a 3.5 s (zoom-through 0.7 s), sin encimarse, separados al menos 2 s.
-- "hook": título de arriba para los primeros 3 s, máx. 9 palabras, con la idea central de lo que se enseña (no un ejemplo de pasada), sin eslóganes.
-- "caption": texto del post en español de Guatemala, 2 a 4 frases, trato de usted, basado solo en lo dicho; "hashtags": 3 a 5 sin #.
-- "title": nombre corto de la pieza (máx. 8 palabras).
-Formato: {"hook":"","title":"","caption":"","hashtags":[],"effects":[{"fx":"orbit-objects","start":0.2,"end":2.8,"objects":"📱|🩺"},{"fx":"glass-type","start":0,"end":0,"text":""},{"fx":"pull-back","start":0,"end":0,"text":""},{"fx":"zoom-through","start":0,"end":0}]}`;
-
-async function plan(job: any, words: any[], dur: number) {
+// ---------- guion de edición: qué palabra va gigante y en qué escena (criterio en guia.ts) ----------
+async function guion(job: any, palabras: any[], dur: number) {
   if (!A_KEY) throw new Error("Falta la llave de IA en el servidor");
-  const tx = words.map((w) => `${Number(w.s).toFixed(2)} ${clean(w.w, 40)}`).join("\n").slice(0, 60000);
-  const body = { model: MODEL, max_tokens: 1500, system: REGLAS, messages: [{ role: "user", content: `Marca: ${clean(job.brand?.name, 80)}\nDuración: ${dur.toFixed(1)} s\nTranscripción (segundo palabra):\n${tx}` }] };
-  const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "anthropic-version": "2023-06-01", "content-type": "application/json", "x-api-key": A_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
+  const imgs = (job.imagenes || []).map((x: any) => x.desc || "imagen de la marca");
+  const body = { model: MODEL, max_tokens: 16000, output_config: { effort: "medium", format: { type: "json_schema", schema: FORMA } }, system: [{ type: "text", text: GUIA, cache_control: { type: "ephemeral" } }],
+    messages: [{ role: "user", content: pedido({ marca: job.brand?.name || "", tono: job.brand?.tono, dur, palabras, imagenes: imgs, notas: job.notas, previo: job.notas ? job.guion : undefined }) }] };
+  const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "anthropic-version": API_VERSION, "content-type": "application/json", "x-api-key": A_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(140000) });
   const j = await r.json(); if (!r.ok) throw new Error(j?.error?.message || `IA ${r.status}`);
-  const text = (j.content || []).map((c: any) => c.text || "").join(""); const m = text.match(/\{[\s\S]*\}/); if (!m) throw new Error("La IA no devolvió un plan");
-  const p = JSON.parse(m[0]);
-  const ok = new Set(["orbit-objects", "glass-type", "pull-back", "zoom-through"]);
-  const fx = (Array.isArray(p.effects) ? p.effects : []).filter((e: any) => ok.has(e.fx)).map((e: any) => ({ ...e, start: Math.max(0, +e.start || 0), end: Math.min(dur, +e.end || 0), text: clean(e.text, 24).replace(/claude/ig, "").trim() }))
-    .filter((e: any) => e.end - e.start >= 0.4 && (e.fx === "orbit-objects" || e.fx === "zoom-through" || e.text)).sort((a: any, b: any) => a.start - b.start).slice(0, 4);
+  if (j.stop_reason !== "end_turn") throw new Error(`La IA no terminó el guion (${j.stop_reason})`);
+  const g = sanea(JSON.parse((j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("")), palabras.length, imgs.length);
+  if (!g.escenas.length) throw new Error("La IA no devolvió escenas");
   const u = j.usage || {}; // se guardan los tokens; el costo lo calcula el agente financiero con la tarifa vigente
-  return { hook: clean(p.hook, 90), title: clean(p.title, 80), caption: clean(p.caption, 1200), hashtags: (p.hashtags || []).slice(0, 5).map((h: any) => clean(h, 40).replace(/^#/, "")), effects: fx, model: MODEL, tokens: { in: u.input_tokens || 0, out: u.output_tokens || 0 } };
+  return { ...g, model: MODEL, tokens: { in: u.input_tokens || 0, cache_w: u.cache_creation_input_tokens || 0, cache_r: u.cache_read_input_tokens || 0, out: u.output_tokens || 0 } };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let b: any; try { b = await req.json(); } catch { return err("failed", "Cuerpo inválido", 400); }
 
   // ===== el agente editor =====
   if (req.headers.get("x-video-key")) {
-    if (!(await isWorker(req))) return err("not_granted", "Llave inválida", 401);
+    const quien = await worker(req); if (!quien) return err("not_granted", "Llave inválida", 401);
     if (b.mode === "prueba") { // solo para probar el recorrido con una marca de prueba (cid «prueba-…»), nunca con una marca real
       const cid = clean(b.cid, 40).replace(/[^a-z0-9_-]/gi, ""); if (!cid.startsWith("prueba-")) return err("not_granted", "Solo marcas de prueba");
       const id = crypto.randomUUID(); const src = `${cid}/${id}/original.mp4`;
@@ -105,18 +108,34 @@ Deno.serve(async (req) => {
       return json({ id, url: s.data.signedUrl });
     }
     const id = idOk(b.id); const job = id ? await getDoc(`videojobs/${id}`) : null; if (!job) return err("no_existe", "No existe el trabajo");
+    if (quien === "prueba" && !String(job.cid).startsWith("prueba-")) return err("not_granted", "Esta llave solo abre marcas de prueba", 403);
     if (b.mode === "prueba-encolar") { if (!String(job.cid).startsWith("prueba-")) return err("not_granted"); const brand = b.brand || {};
-      await patchJob(id, { status: "en_cola", subs: b.subs === "minus" ? "minus" : "mayus", formats: b.formats || ["origen"], brand }); return json({ ok: true, aviso: await dispatch(id) }); }
+      await patchJob(id, { status: "en_cola", subs: b.subs === "minus" ? "minus" : "mayus", formats: b.formats || ["origen"], brand }); return json({ ok: true, aviso: await despertar(id) }); }
     if (b.mode === "tomar") {
-      if (job.status === "listo") return err("ya_listo", "Ese video ya se editó");
-      const dl = await db.storage.from(BUCKET).createSignedUrl(job.src, 3600);
-      await patchJob(id, { status: "editando", startedAt: Date.now(), run: clean(b.run, 200) });
-      return json({ job: { id, cid: job.cid, brand: job.brand, subs: job.subs, formats: job.formats, ext: job.ext }, download: dl.data?.signedUrl || "" });
+      if (job.status !== "en_cola" && job.status !== "error") return err("ya_tomado", "Ese video ya se editó o se está editando");
+      await patchJob(id, { status: "editando", startedAt: Date.now(), run: clean(b.run, 200), avance: { paso: "preparar", pct: 0 }, error: "" });
+      const imagenes = await Promise.all((job.imagenes || []).slice(0, 8).map(async (x: any) => ({ desc: x.desc || "", url: x.url || (await firmada(x.path)) })));
+      return json({ job: { id, cid: job.cid, brand: job.brand, estilo: job.estilo || "collage", imagenes, notas: job.notas || "", ext: job.ext }, download: await firmada(job.src) });
     }
-    if (b.mode === "paso") { await patchJob(id, { step: clean(b.step, 80) }); return json({ ok: true }); }
-    if (b.mode === "plan") {
-      try { const p = await plan(job, Array.isArray(b.words) ? b.words.slice(0, 6000) : [], +b.dur || 0); await patchJob(id, { plan: p, step: "plan" }); return json(p); }
-      catch (e: any) { return err("plan_fallo", String(e?.message || e).slice(0, 200)); }
+    if (b.mode === "paso") { // avance real: la máquina cuenta qué está haciendo y lo que ya sabe del video; la pantalla solo muestra esto
+      const av = { ...(job.avance || {}) }; const p = clean(b.paso, 20); if (PASOS.includes(p)) av.paso = p; av.pct = Math.max(0, Math.min(1, +b.pct || 0));
+      const N = (x: any) => Math.round((+x || 0) * 100) / 100; const A = (x: any, n: number) => (Array.isArray(x) ? x.slice(0, n) : []);
+      if (b.original) av.original = N(b.original);
+      if (b.cortes) av.cortes = A(b.cortes, 200).map((c: any) => [N(c[0]), N(c[1])]);
+      if (b.palabras) av.palabras = A(b.palabras, 1500).map((w: any) => ({ w: clean(w.w, 40), s: N(w.s), ...(w.k ? { k: 1 } : {}) }));
+      if (b.escenas) av.escenas = A(b.escenas, 90).map((e: any) => ({ t: clean(e.t, 16), i: N(e.i), f: N(e.f), g: A(e.g, 3).map((x: any) => clean(x, 30)) }));
+      if (b.revision) av.revision = { arreglos: +b.revision.arreglos || 0, pendientes: +b.revision.pendientes || 0 };
+      if (b.vistas) av.vistas = A(b.vistas, 8).map((x: any) => clean(x, 40).replace(/[^a-z0-9._-]/gi, ""));
+      if (b.final) av.final = N(b.final);
+      await patchJob(id, { avance: av }); return json({ ok: true });
+    }
+    if (b.mode === "guion") {
+      try { const g = await guion(job, Array.isArray(b.palabras) ? b.palabras.slice(0, 1500) : [], +b.dur || 0); await patchJob(id, { guion: g, gastos: [...(job.gastos || []), { que: "guion", model: g.model, ...g.tokens, at: Date.now() }] }); return json(g); }
+      catch (e: any) { return err("guion_fallo", String(e?.message || e).slice(0, 200)); }
+    }
+    if (b.mode === "vistas") { // cuadros de muestra mientras se edita: bucket privado, la app los ve con enlace que vence
+      const out: Record<string, string> = {}; for (const f of (b.files || []).slice(0, 8)) { const n = clean(f, 40).replace(/[^a-z0-9._-]/gi, ""); if (!n) continue; const x = await db.storage.from(BUCKET).createSignedUploadUrl(`${job.cid}/${id}/${n}`, { upsert: true }); if (x.data) out[n] = x.data.signedUrl; }
+      return json(out);
     }
     if (b.mode === "subidas") {
       const out: Record<string, any> = {};
@@ -130,14 +149,14 @@ Deno.serve(async (req) => {
     }
     if (b.mode === "terminar") {
       const files = b.files || {}; const main = files["reel.mp4"]; if (!main) return err("failed", "Falta el video");
-      const p = job.plan || {}; const createdAt = Date.now();
+      const p = { ...(job.guion || {}), title: job.guion?.titulo }; const createdAt = Date.now();
       const downloads = Object.entries(files).filter(([n]) => n.endsWith(".mp4")).map(([n, u]) => ({ name: n === "reel.mp4" ? `${clean(p.title || "reel", 60)}.mp4` : `${clean(p.title || "reel", 60)} (4x5).mp4`, url: u }));
       const post = { title: p.title || "Video editado", channel: "Instagram", format: "Reel / TikTok (video)", caption: p.caption || "", hashtags: p.hashtags || [], visual: "", date: "", status: "pending", comment: "", source: "editor-video", createdAt, createdBy: "Brandloop", video: main, vw: +b.vw || 1080, vh: +b.vh || 1920, poster: files["poster.jpg"] || "", downloads, videoJob: id };
       const k = await brandKey(job.cid);
-      if (!k) { await patchJob(id, { status: "listo_app", post, doneAt: createdAt, ms: +b.ms || 0 }); return json({ ok: true, via: "app" }); }
+      if (!k) { await patchJob(id, { status: "listo_app", post, final: main, poster: files["poster.jpg"] || "", doneAt: createdAt, ms: +b.ms || 0, version: (job.version || 0) + 1, notas: "" }); return json({ ok: true, via: "app" }); }
       const pid = `video-${id}`;
       await put(`clients/${job.cid}/posts/${pid}`, { e: await enc(k, post, `clients/${job.cid}/posts`), createdAt });
-      await patchJob(id, { status: "listo", postId: pid, doneAt: createdAt, ms: +b.ms || 0 });
+      await patchJob(id, { status: "listo", postId: pid, final: main, poster: files["poster.jpg"] || "", doneAt: createdAt, ms: +b.ms || 0, version: (job.version || 0) + 1, notas: "" });
       return json({ ok: true, via: "servidor", postId: pid });
     }
     if (b.mode === "fallar") { await patchJob(id, { status: "error", error: clean(b.message, 300), doneAt: Date.now() }); return json({ ok: true }); }
@@ -149,33 +168,55 @@ Deno.serve(async (req) => {
   const cid = clean(b.cid, 40).replace(/[^a-z0-9_-]/gi, ""); if (!cid) return err("failed", "Falta la marca", 400);
   if (m.role !== "admin" && !(m.brands || []).includes(cid)) return err("not_granted", "Sin acceso a esta marca", 403);
 
+  const admin = m.role === "admin";
+  if (b.mode === "ajustes") { // solo la directora cambia los topes
+    if (!admin) return err("not_granted", "Solo la dirección cambia esto", 403);
+    if (b.ajustes) await put("ajustes/video", { ...limpiaAjustes(b.ajustes), por: m.uname, at: Date.now() });
+    return json({ ajustes: await ajustes(), editor: !!(await editor()) });
+  }
+  const lista = await trabajos(cid), aj = await ajustes(), cu = cupo(lista, aj, Date.now());
   if (b.mode === "subir") {
+    if (cu.quedan <= 0) return err("sin_cupo", aj.periodo === "mes" ? "Ya usaste los videos de este mes" : "Ya usaste los videos de tu cuenta");
     const size = +b.size || 0; if (size > MAX) return err("muy_grande", "El video pesa más de 1 GB");
     const ext = (clean(b.name, 200).toLowerCase().match(/\.(mp4|mov|m4v|webm)$/) || [, "mp4"])[1];
     const id = crypto.randomUUID(); const src = `${cid}/${id}/original.${ext}`;
     const s = await db.storage.from(BUCKET).createSignedUploadUrl(src);
     if (s.error || !s.data) return err("failed", "No se pudo preparar la subida");
-    await put(`videojobs/${id}`, { id, cid, src, ext, status: "subiendo", name: clean(b.name, 120), size, by: m.uname, createdAt: Date.now() });
-    return json({ id, path: src, token: s.data.token, url: s.data.signedUrl });
+    const fotos = []; // imágenes opcionales que la persona suma a su video
+    for (let i = 0; i < Math.min(6, +b.fotos || 0); i++) { const path = `${cid}/${id}/foto-${i}.jpg`; const x = await db.storage.from(BUCKET).createSignedUploadUrl(path); if (x.data) fotos.push({ path, token: x.data.token, url: x.data.signedUrl }); }
+    await put(`videojobs/${id}`, { id, cid, src, ext, tipo: "subido", status: "subiendo", name: clean(b.name, 120), size, by: m.uname, createdAt: Date.now() });
+    return json({ id, path: src, token: s.data.token, url: s.data.signedUrl, fotos });
   }
-  const id = idOk(b.id);
-  if (b.mode === "encolar") {
-    const job = await getDoc(`videojobs/${id}`); if (!job || job.cid !== cid) return err("no_existe", "No existe el video");
-    const brand = b.brand || {};
-    const n = await patchJob(id, {
-      status: "en_cola", subs: b.subs === "minus" ? "minus" : "mayus", formats: b.formats?.includes?.("4:5") ? ["origen", "4:5"] : ["origen"],
-      brand: { name: clean(brand.name, 80), logoUrl: clean(brand.logoUrl, 400000), logoOnDark: clean(brand.logoOnDark, 400000), color: clean(brand.color, 20), palette: (brand.palette || []).slice(0, 8).map((x: any) => clean(typeof x === "string" ? x : x?.hex, 20)) },
-    });
-    const aviso = await dispatch(id); await patchJob(id, { aviso });
-    return json({ ok: true, status: n.status, aviso });
-  }
+  const id = idOk(b.id); const job = id ? lista.find((j: any) => j.id === id) : null;
   if (b.mode === "estado") {
-    const { data } = await db.from("docs").select("data").eq("parent", "videojobs").order("updated_at", { ascending: false }).limit(200);
-    const list = (data || []).map((r: any) => r.data).filter((j: any) => j && j.cid === cid && j.status !== "importado" && j.status !== "subiendo")
-      .slice(0, 20).map((j: any) => ({ id: j.id, name: j.name, status: j.status, step: j.step || "", createdAt: j.createdAt, doneAt: j.doneAt || 0, post: j.status === "listo_app" ? j.post : undefined, error: j.status === "error" ? "No se pudo editar este video." : "" }));
-    return json({ list });
+    const list = lista.filter((j: any) => j.status !== "importado" && j.status !== "subiendo").slice(0, 24).map((j: any) => ({ id: j.id, name: j.guion?.titulo || j.name, status: j.status, estilo: j.estilo || "collage", paso: j.avance?.paso || "", pct: j.avance?.pct || 0, createdAt: j.createdAt, doneAt: j.doneAt || 0, poster: j.poster || "", final: j.final || "", postId: j.postId || "",
+      cambios: Math.max(0, aj.cambios - (j.cambiosUsados || 0)), post: j.status === "listo_app" ? j.post : undefined, error: j.status === "error" ? "No se pudo editar este video." : "" }));
+    return json({ list, cupo: cu, estilo: aj.estilo, ...(admin ? { ajustes: aj, editor: !!(await editor()) } : {}) });
   }
-  if (b.mode === "importado") { const job = await getDoc(`videojobs/${id}`); if (job && job.cid === cid) await patchJob(id, { status: "importado", post: null }); return json({ ok: true }); }
-  if (b.mode === "reintentar") { const job = await getDoc(`videojobs/${id}`); if (!job || job.cid !== cid) return err("no_existe"); await patchJob(id, { status: "en_cola", error: "" }); return json({ ok: true, aviso: await dispatch(id) }); }
+  if (!job) return err("no_existe", "No existe el video");
+  if (b.mode === "detalle") { // todo lo que la pantalla enseña de un video; los enlaces vencen
+    const av = job.avance || {}; const vistas = await Promise.all((av.vistas || []).map((n: string) => firmada(`${cid}/${id}/${n}`)));
+    return json({ id, name: job.guion?.titulo || job.name, status: job.status, estilo: job.estilo || "collage", avance: { ...av, vistas }, original: await firmada(job.src), final: job.final || "", poster: job.poster || "", caption: job.guion?.caption || "", hashtags: job.guion?.hashtags || [], postId: job.postId || "", version: job.version || 0,
+      cambios: Math.max(0, aj.cambios - (job.cambiosUsados || 0)), createdAt: job.createdAt, doneAt: job.doneAt || 0, ...(admin && job.status === "error" ? { error: job.error } : {}) });
+  }
+  if (b.mode === "encolar") {
+    if (job.status !== "subiendo") return err("ya_encolado", "Ese video ya se mandó a editar");
+    if (cu.quedan <= 0) return err("sin_cupo", "Ya no quedan videos disponibles");
+    const brand = b.brand || {}, propio = `${URL_}/storage/v1/object/public/${OUT}/`;
+    const imagenes = (Array.isArray(b.imagenes) ? b.imagenes : []).slice(0, 8).map((x: any) => (Number.isInteger(x?.foto) && x.foto >= 0 && x.foto < 6 ? { path: `${cid}/${id}/foto-${x.foto}.jpg`, desc: clean(x.desc, 160) } : String(x?.url || "").startsWith(propio) ? { url: clean(x.url, 600), desc: clean(x.desc, 160) } : null)).filter(Boolean);
+    const n = await patchJob(id, { status: "en_cola", estilo: b.estilo === "cine" ? "cine" : "collage", imagenes, notas: clean(b.notas, 1200), queuedAt: Date.now(),
+      brand: { name: clean(brand.name, 80), tono: clean(brand.tono, 600), logoUrl: clean(brand.logoUrl, 400000), logoOnDark: clean(brand.logoOnDark, 400000), color: clean(brand.color, 20), palette: (brand.palette || []).slice(0, 8).map((x: any) => clean(typeof x === "string" ? x : x?.hex, 20)) } });
+    const aviso = await despertar(id); await patchJob(id, { aviso });
+    return json({ ok: true, status: n.status });
+  }
+  if (b.mode === "cambios") { // una nota y, si quiere, el otro estilo: se vuelve a armar con el mismo material
+    if (job.status !== "listo" && job.status !== "listo_app") return err("no_listo", "Espera a que el video esté listo");
+    if ((job.cambiosUsados || 0) >= aj.cambios && !admin) return err("sin_cambios", "Ya usaste los cambios de este video");
+    const notas = clean(b.notas, 1200).trim(), estilo = b.estilo === "cine" || b.estilo === "collage" ? b.estilo : job.estilo; if (!notas && estilo === job.estilo) return err("vacio", "Escribe qué quieres cambiar");
+    await patchJob(id, { status: "en_cola", notas, estilo, cambiosUsados: (job.cambiosUsados || 0) + 1, queuedAt: Date.now(), avance: {} }); const aviso = await despertar(id); await patchJob(id, { aviso });
+    return json({ ok: true });
+  }
+  if (b.mode === "importado") { await patchJob(id, { status: "importado", post: null }); return json({ ok: true }); }
+  if (b.mode === "reintentar") { if (job.status !== "error" && job.status !== "en_cola") return err("no_aplica", "Ese video no necesita reintento"); await patchJob(id, { status: "en_cola", error: "" }); await patchJob(id, { aviso: await despertar(id) }); return json({ ok: true }); }
   return err("failed", "Modo desconocido", 400);
 });
