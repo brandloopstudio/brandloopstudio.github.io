@@ -4010,11 +4010,7 @@ function miradaBody(m,p,c){
   const lados=!m.s?`<p class="s">${m.cargando?"Cargando las imágenes de la medición…":"Las imágenes de esta medición no se guardaron en el servidor. Mide de nuevo para verlas."}</p>`
     :B?`<div class="mir-lados"><div class="mir-lado"><h4><span class="mir-tag">Antes</span>Diseño original</h4>${fig("a",A)}</div><div class="mir-lado"><h4><span class="mir-tag b">Después</span>Ajustada por Brandloop</h4>${fig("b",B)}</div></div>`
     :`<div class="mir-lados uno"><div class="mir-lado">${fig("a",A)}</div></div>`;
-<<<<<<< HEAD
-  const pasos=`<ol class="mir-pasos">${(L.orden||[]).map(o=>`<li><span class="k${/casi no/.test(o.cuando||"")?" no":""}">${/casi no/.test(o.cuando||"")?"–":o.n}</span><div><b>${esc(o.nombre)}</b>${o.texto?`<span>«${esc(o.texto)}»</span>`:""}</div><em>${esc(o.cuando||"")}</em></li>`).join("")}</ol>`;
-=======
   const pasos=`<ol class="mir-pasos">${(L.orden||[]).map(o=>`<li><span class="k${/casi no/.test(o.cuando||"")?" no":""}">${/casi no/.test(o.cuando||"")?"–":o.n}</span><div><b>${esc(BLCalor.nombre(o))}</b>${o.texto?`<span>«${esc(o.texto)}»</span>`:""}</div><em>${esc(o.cuando||"")}</em></li>`).join("")}</ol>`;
->>>>>>> eye-tracking-mapa-de-calor
   const rep=(B?`<div class="mir-ley2"><span><i style="background:var(--faint)"></i>Antes</span><span><i style="background:var(--accent)"></i>Después</span></div>`:"")+`<div class="mir-rep">${(L.reparto||[]).map(f=>B&&f.despues!=null?`<div class="mir-fila"><div class="nm">${esc(f.nombre)}<span>${f.antes} → <b>${f.despues}</b></span></div><div class="mir-bar a"><i style="width:${f.antes}%"></i></div><div class="mir-bar"><i style="width:${f.despues}%"></i></div></div>`:`<div class="mir-fila"><div class="nm">${esc(f.nombre)}<span><b>${f.antes}</b> de 100</span></div><div class="mir-bar"><i style="width:${f.antes}%"></i></div></div>`).join("")}</div>`;
   const usado=p.design&&p.design.by==="atencion"&&p.design.rid===m.rid;
   const cambios=B?`<div class="mir-dos"><section class="mir-box"><h3>Lo que cambió Brandloop</h3><p class="s">Sobre el mismo diseño, sin imágenes nuevas.</p><ul class="mir-list">${(L.cambios||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
@@ -8486,13 +8482,9 @@ function startData(){
 <script src="vistas/base.js"></script>
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
-<<<<<<< HEAD
-<script src="vistas/mercado.js?v=20261223ct2"></script>
-=======
 <script src="vistas/mercado.js?v=20261227p"></script>
 <script src="vistas/paises-lista.js?v=20261227p"></script>
 <script src="vistas/paises.js?v=20261227q"></script>
->>>>>>> eye-tracking-mapa-de-calor
 <script src="vistas/mundo.js?v=20261227b"></script>
 <script src="vistas/viaje.js?v=20261227"></script>
 <script src="vistas/campanas.js?v=20261227mundo"></script>
