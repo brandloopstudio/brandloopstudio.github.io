@@ -76,7 +76,6 @@ try{SPEND_ACTS.add("xpGo")}catch(e){}
 
 /* ---------- la página de un país que se explora ---------- */
 const TABS=[["comp","Competidores"],["tend","Tendencias"],["opor","Oportunidades"],["busca","Qué busca la gente"],["datos","Datos y reglas"]];
-const VISTA={comp:["Competencia","comp"],trends:["Tendencias","tend"]};
 const flecha=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const url=u=>/^https?:\/\//i.test(String(u||""))?String(u):"";
 const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return "Fuente"}};
@@ -92,7 +91,7 @@ function cuerpo(t,c,p,K,M){const falta=x=>`<div class="empty"><b>${esc(x)}</b><s
   if(t==="busca")return rejilla(L(d.que_busca_la_gente).map(x=>carta(x.pregunta,"",x.fuente)),"No apareció qué busca la gente en "+p);
   return rejilla(L(d.datos).map(x=>carta(x.dato,x.fecha?"Dato de "+x.fecha:"Sin fecha publicada",x.fuente)).concat(L(d.regulacion).map(x=>carta(x.punto,"",x.fuente,`<header class="tr-h"><span class="ct-pill">Regla</span></header>`))),"No aparecieron datos ni reglas de "+p)}
 function pagina(c,p){const K=est(c,p,"competencia"),M=est(c,p,"mercado"),hay=K||M,R=S.xpRun&&S.xpRun.cid===c.id&&normC(S.xpRun.p)===normC(p)?S.xpRun:null,otro=S.xpRun&&S.xpRun.on&&!R,adm=ofAdm();
-  const esc_=/^esc/.test(S.view),V0=VISTA[S.view]||["Social listening","comp"],fl=(BLPais.fila(p)||[0,"📍"])[1];
+  const esc_=/^esc/.test(S.view),fl=(BLPais.fila(p)||[0,"📍"])[1];
   const comp=K?L(K.data.competidores):[],dir=comp.filter(k=>k.tipo==="directa").length,op=K?L(K.data.oportunidades):[],at=Math.max(K?K.at||0:0,M?M.at||0:0);
   const nF=new Set([K,M].filter(Boolean).flatMap(r=>L(r.fuentes).map(f=>f&&f.url))).size;
   const boton=S.canWrite?`<div class="xp-go"><button class="btn accent lg" data-act="xpGo" ${R&&R.on||otro?"disabled":""}>${R&&R.on?'<span class="spin"></span> Investigando '+esc(p)+"…":ic("spark")+" "+(hay?"Volver a investigar":"Investigar "+esc(p))}</button>${R&&R.on?"":`<span>${otro?"Espera a que termine "+esc(S.xpRun.p)+".":adm?"Cuesta cerca de 2 centavos de dólar. Solo tú ves esto.":"Tarda un par de minutos."}</span>`}</div>`:"";
@@ -103,13 +102,13 @@ function pagina(c,p){const K=est(c,p,"competencia"),M=est(c,p,"mercado"),hay=K||
     left:hay&&K?tbRing(comp.length?dir/comp.length:0,String(dir),"compiten<br>directo contigo","#ff7a1a"):`<ul class="dsh-pts"><li><span>Busca como alguien de <b>${esc(p)}</b></span></li><li><span>Cada dato trae su fuente</span></li><li><span>Lo que no encuentra, lo dice</span></li></ul>`,
     right:pasos||(op.length?`<span class="dsh-cap">Oportunidades que encontró</span><ol class="dsh-top">${op.slice(0,3).map((o,i)=>`<li style="--ic:#ff7a1a"><span class="dsh-tag">${i+1}</span><span>${esc(cut(o.idea,130))}</span></li>`).join("")}</ol>`:`<span class="dsh-cap">Lo que vas a ver</span><ol class="dsh-top">${["Quién compite ahí y qué vende","Qué se mueve en tu sector","Qué busca la gente y qué reglas hay"].map((x,i)=>`<li style="--ic:#ff7a1a"><span class="dsh-tag">${i+1}</span><span>${x}</span></li>`).join("")}</ol>`),
     foot:boton});
-  const on=(S.xpT||{})[S.view]||V0[1];
+  const on=(S.xpT||{})[S.view]||(S.view==="trends"?"tend":"comp");
   const noE=[K,M].filter(Boolean).flatMap(r=>L(r.data.no_encontrado)).filter(Boolean);
   const cuerpoH=hay?`<section class="mk-blk"><div class="mk-tabs" role="tablist" aria-label="Lo que se investigó">${TABS.map(([k,l])=>`<button role="tab" data-act="xpTab" data-v="${k}" aria-selected="${on===k}">${l}</button>`).join("")}</div>${on==="datos"&&M&&M.data.resumen?`<p class="xp-res0">${esc(M.data.resumen)}</p>`:""}${cuerpo(on,c,p,K,M)}</section>${noE.length?`<details class="mk-more"><summary>Lo que no encontró</summary><ul class="xp-no0">${noE.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}`:"";
   const si=S.xpSi&&normC(S.xpSi)===normC(p);
   const pie=S.canWrite&&!(R&&R.on)?`<section class="xp-pie">${si?`<div><b>¿Pasar ${esc(p)} a tus países?</b><p>Desde ese momento Brandloop lo mide solo cada 15 días, y los textos y el plan lo toman en cuenta.${adm?" Medirlo en las cuatro IA cuesta cerca de US$1 cada vez.":""}</p></div><div class="mk-row"><button class="btn ink" data-act="xpMio" data-v="${esc(p)}">Sí, ya vendemos ahí</button><button class="btn" data-act="xpSi" data-v="">Todavía no</button></div>`
     :`<div><b>¿${esc(c.name)} ya vende en ${esc(p)}?</b><p>Mientras lo exploras, nada corre solo.</p></div><div class="mk-row"><button class="btn" data-act="xpSi" data-v="${esc(p)}">Pasarlo a mis países</button><button class="btn ghost" data-act="xpQuita" data-v="${esc(p)}">Quitar de la lista</button></div>`}</section>`:"";
-  return `<section class="greet"><div class="hello"><h1>${V0[0]}</h1><p class="sub">${esc_?`La escucha sigue a ${esc(c.name)} en los países donde vende. De ${esc(p)} puedes ver el mercado.`:`Un vistazo a ${esc(p)} antes de entrar.`}</p></div></section><div class="mk xp-pg"><div class="mk dshk">${hero}</div>${R&&R.err?errLine(R.err):""}${cuerpoH}${pie}</div>`}
+  return `<section class="greet"><div class="hello"><h1>Mercado en ${esc(p)}</h1><p class="sub">${esc_?`La escucha sigue a ${esc(c.name)} en los países donde vende. De ${esc(p)} ves el mercado: quién compite, tendencias y oportunidades.`:`Quién compite, qué se mueve, qué busca la gente y qué oportunidades hay antes de entrar.`}</p></div></section><div class="mk xp-pg"><div class="mk dshk">${hero}</div>${R&&R.err?errLine(R.err):""}${cuerpoH}${pie}</div>`}
 /* Visibilidad en IA de un país que se explora y no se ha medido: dice qué falta, no que se está midiendo */
 window.xpIa=function(c,prompts){const p=geoCtry(c),adm=ofAdm(),n=Math.min(12,prompts.length);
   return `<section class="xp-pie xp-ia mk-fade"><div><b>Todavía no les hemos preguntado a las IA por ${esc(c.name)} en ${esc(p)}</b><p>${n?`Hay ${n} ${n===1?"pregunta lista":"preguntas listas"}. Toca «Medir en las IA ahora» y aparece a quién recomiendan.`:"Escribe abajo las preguntas que haría un cliente de ese país, guárdalas y toca «Medir en las IA ahora»."}${adm?` Medir ${n||6} preguntas cuesta cerca de US$${((n||6)*3*.17).toFixed(0)}. Solo tú ves esto.`:""}</p></div></section>`};
@@ -142,6 +141,13 @@ document.head.insertAdjacentHTML("beforeend",`<style id="xp-css">
 .xp-res0{margin:0;max-width:72ch;font-size:15.5px;line-height:1.55}.xp-no0{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.55}
 .xp-pie{display:flex;justify-content:space-between;align-items:center;gap:16px 28px;flex-wrap:wrap;padding:20px 24px;border-radius:22px;border:1px solid var(--line);background:var(--panel)}.xp-pie>div:first-child{flex:1 1 300px;min-width:0}.xp-pie b{font-size:16px}.xp-pie p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.5;max-width:70ch}
 .xp-ops{margin-top:28px}
+/* aquí la ayuda se recoge en el margen de la página para no tapar las tarjetas */
+body:has(.xp-pg) #loopi:not(.is-open):not(.lp-docked){right:3px!important;left:auto!important;top:auto!important;bottom:18px!important}
+body:has(.xp-pg) #loopi:not(.is-open) :is(.lp-peek,.lp-say2,.lp-hello,.lp-dock>*){display:none!important}
+body:has(.xp-pg) #loopi:not(.is-open) .lp-fab{width:36px;height:36px}
+body:has(.xp-pg) #loopi:not(.is-open) .lp-dock{height:36px;padding:0}
+body:has(.xp-pg) #loopi:not(.is-open) .lp-dock::after{content:"?";font:700 17px/1 var(--display);color:var(--fg)}
+@media(max-width:720px){body:has(.xp-pg) #loopi:not(.is-open) .lp-fab{width:32px;height:32px}body:has(.xp-pg) #loopi:not(.is-open) .lp-dock{height:32px}}
 @media(max-width:640px){.geo-q>.ph{flex-wrap:wrap}.geo-q>.ph .t{flex:1 1 100%}.xp-ov{padding:0;place-items:end center}.xp-box{border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:88dvh}.xp-grid{grid-template-columns:1fr}.xp-pg .mk-tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.xp-pg .mk-tabs button{flex:none}.xp-go .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.xp-op,.xp-pasos i{animation:none!important}.xp-box{transition:none}}
 </style>`);
