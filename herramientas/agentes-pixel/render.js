@@ -1,0 +1,14 @@
+const {createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas');const fs=require('fs');const {spawn}=require('child_process');
+for(const w of [500,700,800])GlobalFonts.registerFromPath(__dirname+`/node_modules/@fontsource/figtree/files/figtree-latin-${w}-normal.woff2`,'Figtree');
+require('./pixel.js');require('./scene.js');require('./team.js');const AP=globalThis.AgentesPixel,ES=globalThis.EstudioPixel,EQ=globalThis.EquipoPixel;const mk=(w,h)=>createCanvas(w,h);AP.setCanvas(mk);ES.setCanvas(mk);
+const INFO={lia:['Lía','Carruseles y posts'],nico:['Nico','Producción de video'],elena:['Elena','Tendencias']};
+const BR={brandloop:{id:'brandloop',name:'Brandloop',c:'#ff7a1a',c2:'#7b3fd1',logo:'loop',jefe:'Loop',m:'brandloop'},bex:{id:'bex',name:'BEX',c:'#d9ab4e',c2:'#8c6a2c',jefe:'Orbex',m:'bex'},t2d:{id:'t2d',name:'T2D',c:'#a6d63a',c2:'#4d6f14',jefe:'Ditu',m:'t2d'},isi:{id:'isi',name:'IsiCare',c:'#46b4ec',c2:'#e8862f',jefe:'Isilio',m:'isicare'}};
+async function team(b){const br=BR[b],M=await loadImage(`/tmp/w/m_${br.m}.png`);const cast=[{id:'jefe',name:br.jefe,role:'Coordina al equipo',mascot:M}];['lia','nico','elena'].forEach((id,i)=>{const A=AP.actor(AP.make(AP.CAST[id]),i+1);A.id=id;A.name=INFO[id][0];A.role=INFO[id][1];A.st='trabajando';A.mode='trabajando';cast.push(A);});return new EQ.Team(br,cast);}
+module.exports={team,mk,BR,AP,ES,EQ,loadImage};
+const SCRIPT=[[0,'big',1],[1.4,'say',1,'piensa','Mmm… a ver, a ver…'],[4.4,'rest',1],[5.4,'say',1,'muestra','¡Ya lo tengo listo!','revisar'],[8.6,'say',2,'saluda','¡Hola! Aquí estoy.'],[10.9,'rest',2],[12.2,'say',2,'habla','Estoy en eso.',null,true],[14.6,'say',3,'piensa','Mmm, déjame pensar…'],[17.4,'say',3,'habla','Te dejé algo para revisar.','revisar',true],[20.6,'rest',3],[21.4,'wave'],[23.6,'end']];
+if(require.main===module)(async()=>{const T=await team('brandloop');const W=1080,H=+process.argv[3]||1650,fps=30,c=createCanvas(W,H),g=c.getContext('2d');const stills=(process.argv[2]||'').startsWith('s')?process.argv[2].slice(1).split(',').map(Number):null;
+let ff=null;if(!stills){ff=spawn('ffmpeg',['-y','-v','error','-f','rawvideo','-pix_fmt','rgba','-s',`${W}x${H}`,'-r',''+fps,'-i','-','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-movflags','+faststart',process.argv[2]]);ff.stderr.pipe(process.stderr);}
+let q=0;T.big=T.prev=1;for(let f=0;f<23.6*fps;f++){const t=f/fps;while(q<SCRIPT.length&&SCRIPT[q][0]<=t){const e=SCRIPT[q++];if(e[1]==='say')T.say(e[2],e[3],e[4],e[5],e[6]);if(e[1]==='rest')T.rest(e[2]);if(e[1]==='wave')[1,2,3].forEach(i=>{const A=T.a[i];A.mode='saluda';A.t0=T.t;A.text='';});}
+T.step(1/fps);if(stills){if(stills.some(s=>Math.abs(s-t)<.5/fps)){T.draw(g,W,H);fs.writeFileSync(`/tmp/w/f${t.toFixed(1)}.png`,c.toBuffer('image/png'));}continue;}
+T.draw(g,W,H);if(!ff.stdin.write(Buffer.from(c.data())))await new Promise(r=>ff.stdin.once('drain',r));}
+if(ff){ff.stdin.end();await new Promise(r=>ff.on('close',r));}})();

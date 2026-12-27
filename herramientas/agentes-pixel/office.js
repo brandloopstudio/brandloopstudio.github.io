@@ -1,0 +1,15 @@
+const R=require('./render.js');const fs=require('fs');(async()=>{const T=await R.team('brandloop');const bg=await R.loadImage('/tmp/w/plate.png');const c=R.mk(1600,900),g=c.getContext('2d');
+T.a[1].mode='trabajando';T.a[2].mode='trabajando';T.a[3].mode='muestra';T.a[3].text='';for(let i=0;i<50;i++)T.step(1/30);T.a.forEach(a=>a.b=false);
+const G=(x,y,r,st)=>{const d=g.createRadialGradient(x,y,0,x,y,r);st.forEach(q=>d.addColorStop(q[0],q[1]));return d;};
+g.fillStyle='#3b3270';g.fillRect(0,0,1600,900);g.fillStyle=G(800,560,980,[[0,'#4d419a'],[.6,'#433887'],[1,'#372e69']]);g.fillRect(0,0,1600,900);
+g.save();g.beginPath();g.ellipse(800,600,1050,392,0,0,7);g.fillStyle=G(800,560,900,[[0,'rgba(104,90,190,.55)'],[1,'rgba(80,68,150,.25)']]);g.fill();g.restore();
+g.fillStyle=G(260,900,330,[[0,'rgba(190,120,210,.4)'],[1,'rgba(190,120,210,0)']]);g.fillRect(0,0,1600,900);g.fillStyle=G(1330,900,330,[[0,'rgba(130,180,230,.4)'],[1,'rgba(130,180,230,0)']]);g.fillRect(0,0,1600,900);
+g.strokeStyle='#8b78f2';g.lineWidth=3;g.beginPath();g.ellipse(800,592,651,250,0,0,7);g.stroke();
+g.fillStyle='rgba(20,12,50,.35)';g.beginPath();g.ellipse(840,300,250,26,0,0,7);g.fill();g.fillStyle='#e9e6f5';g.fillRect(650,250,8,52);g.fillRect(942,250,8,52);
+g.save();g.beginPath();g.moveTo(584,48);g.lineTo(1016,48);g.lineTo(1002,263);g.lineTo(598,263);g.clip();g.drawImage(bg,0,0,1600,900);g.restore();
+g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#ff7a1a';R.ES.loopPath(g,690,150,46);g.stroke();g.fillStyle='#fff';g.font='700 42px Figtree';g.textBaseline='middle';g.fillText('Brandloop',752,152);const br=T.br;
+const P=[[0,800,446,.27],[1,400,625,.43],[2,1200,625,.43],[3,800,812,.43]];
+for(const p of P)R.ES.mini(g,T.a[p[0]],br,T.t,p[1],p[2],p[3]);
+fs.writeFileSync('/tmp/w/office.png',c.toBuffer('image/png'));
+const d=R.mk(1600,900);T.say(3,'habla','Te dejé algo para revisar.','revisar',true);for(let i=0;i<35;i++)T.step(1/30);T.a.forEach(a=>a.b=false);T.draw(d.getContext('2d'),1600,900);fs.writeFileSync('/tmp/w/desk.png',d.toBuffer('image/png'));
+})();
