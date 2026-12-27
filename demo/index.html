@@ -3076,9 +3076,9 @@ async function avTurno(){
   if(AV.show&&(AV.show.cid!==S.cid||OF.layer||S.gate))avQuita();
   if(AV.show||!avLibre()||(window.BL_PAUSED&&window.BL_PAUSED(S.cid)))return;const cid=S.cid;let l;try{l=await avTrae(cid)}catch(e){AV.cid=cid;AV.at=Date.now();AV.l=[];return}
   if(cid!==S.cid||AV.show||!avLibre()||Date.now()-(AV.wait[cid]||0)<6e5)return;const ya=avIdos(),kd=x=>cid+"|"+x.id+"|"+(x.nivel||0),sal=l.filter(x=>x.que&&!x.visto&&!ya.includes(kd(x))&&OF_AG.some(g=>g[0]===x.de)),a=sal.find(x=>x.tipo==="urgente")||sal.find(x=>x.tipo==="hecho")||sal.find(x=>x.tipo==="buena");if(!a)return;
-  if(!window.BLPaseo){try{for(const f of ["pixel","sonidos","paseo"])await new Promise((ok,no)=>{const z=document.createElement("script");z.src=`oficina/${f}.js?v=3`;z.onload=ok;z.onerror=no;document.head.appendChild(z)});BLSonido.de(V.user.uname)}catch(e){return}if(cid!==S.cid||!avLibre())return}
+  if(!window.BLPaseo){try{for(const f of ["pixel","sonidos","paseo"])await new Promise((ok,no)=>{const z=document.createElement("script");z.src=`oficina/${f}.js?v=4`;z.onload=ok;z.onerror=no;document.head.appendChild(z)});BLSonido.de(V.user.uname)}catch(e){return}if(cid!==S.cid||!avLibre())return}
   AV.show={cid,a};
-  const ok=BLPaseo.sale({id:a.de,tono:a.tono,aviso:kd(a),nombre:OF_AG.find(x=>x[0]===a.de)[1],que:a.que,mas:[["Qué pasó",a.paso],["Por qué",a.porque],["Qué hice",a.hizo],["Qué propongo",a.propone]].filter(m=>m[1]),si:["Muéstrame"],no:["Ahorita no"],
+  const ok=BLPaseo.sale({id:a.de,tono:a.tono,aviso:kd(a),nombre:OF_AG.find(x=>x[0]===a.de)[1],que:a.que,mas:[["Por qué",[a.paso,a.porque].filter(Boolean).join(" ")],["Qué hice",a.hizo],["Qué propongo",a.propone]].filter(m=>m[1]),si:["Muéstrame"],no:["Ahorita no"],
     deshacer:a.deshacer?()=>window.BL_FN("bl-ads",{mode:"decidir",cid,que:"deshacer",id:a.deshacer}):null,
     alFin:(m,vio)=>{AV.show=null;AV.wait[cid]=Date.now();avIdos(kd(a));if(m==="si"||m==="no"||m==="deshecho"||(vio&&a.tipo==="hecho"))avVisto(a);if(m==="si"&&cid===S.cid)avVer(a.abre)}});
   if(!ok)AV.show=null;
