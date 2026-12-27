@@ -10,6 +10,7 @@
 //   · Lo que espera la revisión de Luisa vive en alta/<cid>/borrador (solo administración). La marca ve solo lo aprobado.
 //   · Los avisos de claves, saldo y fallas quedan en alta/<cid>.avisos (solo administración), nunca en clients/<cid>.
 //   · Lo que pasa a la marca no nombra a Claude ni a Anthropic como autor (`textoMarcaLimpio`).
+import { PAISES_TODOS, paisInfo } from "../_shared/paises.ts";
 
 export type Estado =
   | "pendiente" | "corriendo" | "revisar" | "aprobado" | "rechazado" | "sin_datos"
@@ -65,7 +66,8 @@ const PAISES: Record<string, { nombre: string; iso: string }> = {
 };
 export const norm = (x: unknown) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 export const slug = (x: unknown) => norm(String(x ?? "").split(/[(,;]/)[0]).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
-export const paisDe = (x: unknown) => PAISES[norm(String(x ?? "").split(/[(,;]/)[0])] || null;
+// cualquier país del mundo (_shared/paises.ts); los de arriba son los que se atienden más
+export const paisDe = (x: unknown): { nombre: string; iso: string } | null => PAISES[norm(String(x ?? "").split(/[(,;]/)[0])] || paisInfo(x);
 const r4 = (n: number) => Math.round((Number(n) || 0) * 10000) / 10000;
 const esUrl = (u: unknown) => /^https?:\/\/[^\s/]+\.[^\s]+/.test(String(u ?? "").trim());
 const conFuente = (f: unknown) => (Array.isArray(f) ? f : []).map(String).filter(esUrl);
@@ -187,10 +189,14 @@ export async function leerNotas(d: Deps, cid: string): Promise<string> {
   if (cur?.e) { try { return String((await d.descifrar(cid, cur.e, `notas/${cid}`)).texto || ""); } catch (_) { return ""; } }
   return String(((await d.base.get(ALTA(cid))) || {}).notas_pendientes || "");
 }
+const AMBIGUOS = new Set("GD GE JE RE GP SH MF LC DM MS ML TD BJ TG OM NE MT MU WS TO GN JO LA NU GG".split(" "));
 /** países que Luisa nombra en sus comentarios (solo nombres de país conocidos, nada deducido) */
 export function paisesEnTexto(t: string): string[] {
   const n = " " + norm(t).replace(/[^a-z ]/g, " ") + " ";
-  return Object.entries(PAISES).filter(([k]) => n.includes(" " + k + " ")).map(([, v]) => v.nombre);
+  const cerca = Object.entries(PAISES).filter(([k]) => n.includes(" " + k + " ")).map(([, v]) => v.nombre);
+  // del resto del mundo, solo los nombres que no son también otra cosa (Granada, Reunión, Guadalupe, Chad…)
+  const otros = PAISES_TODOS.filter((p) => !cerca.includes(p.nombre) && !AMBIGUOS.has(p.iso) && n.includes(" " + norm(p.nombre).replace(/[^a-z ]/g, " ") + " ")).map((p) => p.nombre);
+  return [...cerca, ...otros];
 }
 export const urlsEnTexto = (t: string) => (String(t || "").match(/https?:\/\/[^\s)<>"']+/g) || []).map((u) => u.replace(/[.,;]+$/, ""));
 
@@ -448,7 +454,7 @@ const HACER: Record<Tipo, (d: Deps, a: Alta, p: Paso) => Promise<Hecho>> = {
   async ia(d, a, p) {
     const prompts: string[] = a.datos.preguntas?.[p.pais as string] || [];
     if (!prompts.length) return { estado: "sin_datos", resumen: "Sin preguntas para medir." };
-    const r = await d.llamar("bl-geo", { cid: a.cid, engine: String(p.motor).toLowerCase(), prompts, brand: a.nombre, country: paisDe(p.pais)?.iso || "GT" });
+    const r = await d.llamar("bl-geo", { cid: a.cid, engine: String(p.motor).toLowerCase(), prompts, brand: a.nombre, country: paisDe(p.pais)?.iso || "" });
     const results = (r?.results || []).map((x: any) => ({ prompt: String(x.prompt || ""), ranking: (x.ranking || []).slice(0, 12).map(String), brandPos: Number(x.brandPos) || 0, ...(x.error ? { error: String(x.error).slice(0, 200) } : { sources: conFuente(x.sources).slice(0, 8) }) }));
     const ok = results.filter((x: any) => !x.error);
     if (!ok.length) throw new Error(results[0]?.error || "La medición no devolvió resultados");

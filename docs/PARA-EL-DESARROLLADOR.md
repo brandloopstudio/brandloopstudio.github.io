@@ -327,3 +327,7 @@ Para todas las marcas. La persona sube un video hablando a la cámara y vuelve e
 ## Mundo de oportunidades y agente de viaje (27 dic 2026)
 
 En «Gremios y eventos» el bloque «Dónde» es un globo que gira. Es otra vista de los mismos eventos: no tiene datos propios. Todo está explicado en [MUNDO-Y-VIAJES.md](MUNDO-Y-VIAJES.md).
+
+## Países que investiga cada marca (27 dic 2026)
+
+Publicado. Cada marca elige cualquier país y separa dónde vende (`countries`) de lo que solo explora (`explore`). Ver `docs/PAISES.md`.
