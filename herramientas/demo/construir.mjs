@@ -57,8 +57,8 @@ if (existsSync(join(APP, "img"))) cpSync(join(APP, "img"), join(OUT, "img"), {re
 if (existsSync(join(APP, "data"))) cpSync(join(APP, "data"), join(OUT, "data"), {recursive: true});
 // los .js y .json que la app carga a su lado (Loopi, Conexiones, Feed, reglas de composición)
 for (const f of readdirSync(APP)) if (/\.(js|json)$/.test(f)) cpSync(join(APP, f), join(OUT, f));
-// m/: imágenes de agentes y maquetas; las mascotas de marcas reales (masc*) no se copian
-cpSync(join(APP, "m"), join(OUT, "m"), {recursive: true, filter: (src) => !/[\\/]masc[^\\/]*$/.test(src)});
+// m/: imágenes de agentes y maquetas; las mascotas de marcas reales (masc*) no se copian; Loop (mascbrandloop) sí, porque dirige a toda marca sin mascota
+cpSync(join(APP, "m"), join(OUT, "m"), {recursive: true, filter: (src) => !/[\\/]masc(?!brandloop)[^\\/]*$/.test(src)});
 cpSync(join(AQUI, "shim.js"), join(OUT, "shim.js"));
 cpSync(join(AQUI, "datos.js"), join(OUT, "datos.js"));
 writeFileSync(join(OUT, "robots.txt"), "User-agent: *\nDisallow: /\n");
