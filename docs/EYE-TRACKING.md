@@ -29,6 +29,18 @@ Lo que estaba mal era **cómo se contaba**:
 
 Pruebas: `node --experimental-strip-types --test pruebas/mirada.test.ts` (5 pasan).
 
+## Cómo se dibuja (27 de diciembre de 2026)
+
+Todo el dibujo vive en `app/vistas/calor.js` (`window.BLCalor`) y lo usan la pantalla principal, la medición completa, las miniaturas, las pruebas A/B y el reporte.
+
+- **Mapa de calor.** Sale del mapa de atención que guarda el servidor. Antes, la pantalla principal lo armaba con manchas a partir de las cajas y de 5 fijaciones, y podía pintar de rojo una zona que casi no se mira. Ahora pide el mapa real a `bl-mirada/v1/datos` (solo lee lo guardado: no vuelve a medir). Si la medición no guardó su mapa, lo dice.
+- **Color.** Se ordena la pieza de lo más mirado a lo menos mirado y se va sumando: del amarillo al rojo está la mitad de las miradas; lo que queda sin color junta lo último. No depende de un tope inventado.
+- **Texto legible.** Las letras y los bordes se vuelven a poner encima del color.
+- **Orden de la mirada.** Sin flechas: se ilumina cada parte que la mirada alcanza, con su número y su nombre por fuera, donde la foto tiene menos detalle. Los números son los mismos de la lista. Lo que «casi no llega» va oscuro y sin número. Usa las 10 fijaciones y la misma regla del servidor (`lectura.ts`).
+- En la versión de prueba (`demo/`) no hay servidor: el mapa es de ejemplo, con el mismo pincel.
+
+Pruebas: `node --test pruebas/calor.test.mjs`.
+
 ## Lo que la medición no hace
 
 - Es una predicción, no una prueba con personas. No usa cámaras, no mide clics ni ventas.

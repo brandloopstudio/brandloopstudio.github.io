@@ -100,7 +100,9 @@
       var l=[];for(var i=0;i<6;i++){var a=await readDoc("clients/"+b.cid+"/ads/a"+i);if(a&&a.name)l.push(a)}
       var malo=l.find(function(a){return a.status==="active"&&!a.leads&&!a.messages}),bueno=l.filter(function(a){return a.status==="active"&&a.leads>0})[0];
       var bien={id:"bien-demo",de:"sofia",tipo:"buena",tono:"buena",t:"9 menciones en 7 días",que:"Se está hablando más de la marca.",porque:"9 menciones en 7 días, y ninguna es negativa. Hablan de la cata de los sábados.",propone:"Aprovecharlo con un post esta semana. Nada sale sin tu sí.",abre:{vista:"escucha"},nivel:0};
-      return {avisos:malo?[{id:"ads-demo",de:"bruno",tipo:"urgente",tono:"neutra",t:"«"+malo.name+"» lleva gastado Q"+malo.spent+" sin un solo lead",que:"Un anuncio no está trayendo leads.",porque:"«"+malo.name+"» lleva gastado Q"+malo.spent+" y "+malo.clicks+" personas entraron, pero ninguna dejó sus datos.",propone:bueno?"Pasar lo que queda a «"+bueno.name+"», que sí está trayendo. Sin gastar de más.":"Pararlo y hacer otro. El nuevo espera tu sí.",abre:{vista:"ads"},nivel:3},bien]:[bien]};
+      /* así se ve el registro del agente de pauta cuando ya hizo un cambio */
+      var bruno=malo&&bueno?{id:"pauta-demo",de:"bruno",tipo:"hecho",tono:"informa",t:"«"+malo.name+"» dejó de traer leads",que:"Pasé dinero al anuncio que sí funciona.",paso:"«"+malo.name+"» dejó de traer leads el 19.",porque:"Desde ese día gastó Q"+malo.spent+" y "+malo.clicks+" personas entraron, pero ninguna dejó sus datos.",hizo:"Pasé Q30 al día a «"+bueno.name+"», que sí está trayendo. El total no subió.",deshacer:"demo",abre:{vista:"ads"},nivel:1}:null;
+      return {avisos:bruno?[bruno,bien]:[bien]};
     },
     "bl-research":function(){return {ok:true,demo:true}}
   };

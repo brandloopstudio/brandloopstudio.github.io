@@ -434,9 +434,9 @@ async function platica(cid, body) {
 }
 // avisos en la esquina: lo que las rutinas ya encontraron. Los descartados quedan en office/<marca>/avisos/vistos y vuelven solo si empeoran
 async function avisos(cid) {
-  const [escucha, ads, tasks, vistos] = [await decDoc(cid, "escucha"), await decCol(cid, "ads"), await listCol(`office/${cid}/tasks`), (await getDoc(`office/${cid}/avisos/vistos`)) || {}];
+  const [escucha, pauta, tasks, vistos] = [await decDoc(cid, "escucha"), await decDoc(cid, "pautamov"), await listCol(`office/${cid}/tasks`), (await getDoc(`office/${cid}/avisos/vistos`)) || {}];
   // visto: ella dijo «Ahorita no». Se queda en la oficina, y en la esquina solo regresa si empeora
-  return avisosDe({ escucha, ads, tasks, hoy: dayKey() }).map((x) => ({ ...x, visto: x.id in (vistos.v || {}) && x.nivel <= vistos.v[x.id] })).slice(0, 8);
+  return avisosDe({ escucha, pauta, tasks, ahora: Date.now() }).map((x) => ({ ...x, visto: x.id in (vistos.v || {}) && x.nivel <= vistos.v[x.id] })).slice(0, 8);
 }
 
 async function night(only, force, onlyCid) {

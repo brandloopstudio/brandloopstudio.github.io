@@ -82,7 +82,7 @@ Lu pidió que el equipo de desarrollo deje funcionando estas conexiones, desde l
 5. **Manejo de pauta en Meta y en LinkedIn**: leer y administrar las campañas de cada marca desde Brandloop, con las reglas de `docs/AGENTE-DE-PAUTA.md`.
 
 **Reglas de Lu para LinkedIn (27 dic 2026):**
-- Cada marca lleva su página de empresa y **2 perfiles personales**. La directora puede habilitar **uno más** como excepción con un interruptor que solo ve la directora. Hoy la pantalla Conexiones muestra 5 espacios; ese cambio en la app lo hace la tarea del Cerebro.
+- Cada marca lleva su página de empresa y **2 perfiles personales**. La directora puede habilitar **uno más** como excepción con un interruptor que solo ve la directora. Hoy la pantalla Conexiones muestra 5 espacios; ese cambio en la app lo hace la tarea del ADN (antes «Cerebro»; en el código sigue como `cerebro`).
 - Ritmo de publicación: **2 publicaciones a la semana** en cada LinkedIn personal y **de 3 a 4 a la semana** en la página de la empresa. El plan del mes y la parrilla tienen que respetarlo.
 
 **Cómo está Meta al 27 dic** (detalle en `docs/CONEXIONES.md`):
@@ -312,8 +312,11 @@ Esto lo hace el equipo de Brandloop en la app, no el desarrollador, pero se deja
 Para todas las marcas. La persona sube un video hablando a la cámara y vuelve editado con la identidad de esa marca.
 
 - **Pantalla:** `app/vistas/video.js` (Contenido › Editor de video). Muestra el avance real que manda el servidor; no simula nada. Mientras no haya máquina conectada solo la ve la directora. Para abrirla a las marcas, agregar `"video"` a `CLIENT` en `app/vistas/menu.js`.
-- **Servidor:** función `bl-video` (sin publicar todavía la versión nueva). `guia.ts` es el criterio de edición que recibe la IA; `topes.ts`, los límites: 2 videos por cuenta al mes, 1 ronda de cambios y estilo Collage de entrada. Los cambia solo la directora desde la pantalla (`docs/ajustes/video`).
-- **Máquina que edita:** repositorio privado `brandloop-editor`, carpeta `editor/` (`editar.py`). Es un trabajo de Google Cloud Run que la función despierta por cada video. Falta: cuenta de Google Cloud, subir la caja y guardar los secretos `editor` y `video` en `bl_agent_secret`.
+- **Servidor:** función `bl-video`. `guia.ts` es el criterio de edición que recibe la IA; `topes.ts`, los límites: 2 videos por cuenta al mes, 1 ronda de cambios y estilo Collage de entrada. Los cambia solo la directora desde la pantalla (`docs/ajustes/video`).
+- **Editar en la computadora de quien sube (en prueba, solo la directora):** mientras no haya máquina conectada, el video se edita en el navegador, sin nube y sin tarjeta. El video y el sonido no salen de la computadora; solo viaja el texto de lo que se dijo, para elegir las palabras clave. No toca la parrilla ni el cupo, y se quita al aceptarlo o rechazarlo. Modos `nav-…` de `bl-video`; la bitácora (tiempos, costo, decisión y nota) queda en `docs/videopruebas/{id}`, sin el texto dicho.
+- **Motor del navegador:** repositorio privado `brandloop-editor`, carpeta `web/`. Se empaqueta con esbuild y se guarda en la tabla privada `bl_agent_secret`, fila `motor`; la función solo se lo entrega a la directora. Para subir una versión nueva: guardar en `bl_agent_secret` una llave temporal `video-motor` (`{"sha256": …}`), mandar el archivo con el modo `motor` (`{"mode":"motor","codigo":"…"}`), comparar el `sha256` que responde y borrar la llave. Para apagarlo, borrar la fila `motor`. Usa CanvasKit, Mediabunny, MediaPipe y Transformers.js desde jsDelivr; fuentes y sonidos están en `app/editor/`.
+- **Banco de pruebas:** `herramientas/prueba-editor.html` corre un motor y un video elegidos de la computadora, sin servidor.
+- **Máquina que edita (opcional, en pausa):** repositorio privado `brandloop-editor`, carpeta `editor/` (`editar.py`). Es un trabajo de Google Cloud Run que la función despierta por cada video. Lu prefirió no poner tarjeta; para activarla falta la cuenta de Google Cloud, subir la caja y guardar los secretos `editor` y `video` en `bl_agent_secret`.
 - **Tiempo de máquina medido:** 183 s con 4 procesadores para un video de 12 s, o sea unos 15 minutos para uno de 1 minuto.
 - **La IA no escribe tiempos ni textos:** solo señala palabras por su número. El motor calcula los tiempos, y una revisión automática mide que nada quede tapado, encimado o fuera del cuadro.
 

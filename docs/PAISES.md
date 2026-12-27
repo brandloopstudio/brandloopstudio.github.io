@@ -8,6 +8,7 @@ Para todas las marcas. Cada marca guarda su propia lista.
 ## Dónde se eligen
 
 - Barra «País» en Competencia, Tendencias, Social listening y Visibilidad en IA: botón «Otro país».
+- El país explorado tiene su propia página, «Mercado en …», con su entrada en el menú. Tocar Competencia, Tendencias o Social listening en el menú vuelve a los países donde vende la marca.
 - Perfil de marca (editar) y cliente nuevo: «Buscar otro país».
 
 El buscador (`app/vistas/paises.js`, `BLPais.abrir`) muestra primero Centroamérica, México y Estados Unidos, y encuentra 241 países y territorios sin tildes, a medias o en inglés.

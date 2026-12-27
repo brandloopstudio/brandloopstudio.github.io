@@ -218,5 +218,5 @@ function pintar(){if(!O)return;var slot=document.getElementById(O.slot);if(!slot
   else if(O.focus&&O.focus!==prevFocus&&!(sel&&sel.ev===O.focus)&&O.abierto)enEvento(O.focus);
   prevFocus=O.focus;tarjeta();marcarLista();calcRutas();arrancar(true)}
 function encuadrar(){if(!pts.length)return;var s=[0,0,0];pts.forEach(function(p){for(var i=0;i<3;i++)s[i]+=p.v[i]});var l=Math.hypot(s[0],s[1],s[2])||1;s=s.map(function(x){return x/l});var m=0;pts.forEach(function(p){m=Math.max(m,dist(s,p.v))});wait=performance.now()+12000;ir(Math.atan2(s[0],s[2])/RAD,Math.asin(s[1])/RAD,Math.min(4,Math.max(1,.55/Math.max(.05,Math.sin(Math.min(1.5,m))))),1100)}
-window.BLMundo={poner:poner,lugar:lugar,cargar:cargar,listo:function(){return !!D},iso:iso,pais:function(k){return D&&D.l.paises[k]},vista:function(){return {lo:V.lo,la:V.la,z:V.z,W:W,H:H,cls:cls.length,sel:sel}}};
+window.BLMundo={poner:poner,lugar:lugar,cargar:cargar,listo:function(){return !!D},iso:iso,pais:function(k){return D&&D.l.paises[k]},todos:function(){return D?Object.keys(D.l.paises):[]},ciudades:function(k){return D&&D.l.ciudades[k]||[]},vista:function(){return {lo:V.lo,la:V.la,z:V.z,W:W,H:H,cls:cls.length,sel:sel}}};
 })();

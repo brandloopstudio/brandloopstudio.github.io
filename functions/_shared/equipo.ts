@@ -123,12 +123,24 @@ export const costo = (u: any, p = PRECIO) => ((Number(u?.input_tokens) || 0) * p
 
 // ---- avisos en la esquina: solo con un dato real; quien llama decide si se muestran (solo a la directora) ----
 // que: qué pasó, en una línea · porque: la causa con datos, o que todavía no se sabe · propone: qué sigue
-// tono: buena (algo que alegra), neutra (hay que mover algo) o delicada (con calma). La frase del agente siempre sale de su tono.
-export type Aviso = { id: string; de: string; tipo: "urgente" | "listo" | "buena"; tono: "buena" | "neutra" | "delicada"; t: string; que?: string; porque?: string; propone?: string; abre: { vista?: string; tarea?: string }; nivel: number };
-// lo que cuenta depende del objetivo: si busca leads o mensajes, los clics solos no son resultado
-const RINDE = (x: any) => (/lead|formular|mensaj|whatsapp|conversi/i.test(String(x?.objective || "")) ? [x?.leads, x?.messages] : [x?.leads, x?.messages, x?.clicks]).filter((v) => v != null && v !== "").map(num).filter((v) => v != null) as number[];
-const CORRE = (x: any) => !!x?.name && /activ|active|enabled/i.test(String(x.status || "")) && !/inactiv/i.test(String(x.status || ""));
-export function avisosDe(d: { escucha?: any; ads?: any[]; tasks?: any[]; hoy: string }): Aviso[] {
+// tono: buena (algo que alegra), neutra (espera un sí), delicada (con calma) o informa (ya se hizo: no suena). La frase del agente siempre sale de su tono.
+export type Aviso = { id: string; de: string; tipo: "urgente" | "hecho" | "listo" | "buena"; tono: "buena" | "neutra" | "delicada" | "informa"; t: string; que?: string; paso?: string; porque?: string; propone?: string; hizo?: string; deshacer?: string; abre: { vista?: string; tarea?: string; comparar?: string[] }; nivel: number };
+/* La pauta: Bruno solo cuenta lo que el agente de pauta ya registró en clients/<marca>/docs/pautamov (se escribe cuando está encendido de verdad;
+   en simulación no hay registro, así que no sale nada). Lo que ya hizo es informativo: no suena. Solo suena lo que espera un sí. */
+export function avisosPauta(mov: any, ahora: number): Aviso[] {
+  const o: Aviso[] = [];
+  for (const m of Array.isArray(mov?.avisos) ? mov.avisos : []) {
+    if (!m?.id || !m.paso || m.estado === "simulado") continue;
+    const id = "pauta-" + limpia(m.id, 60).replace(/[^\w-]/g, "_"), par = [m.de, m.a].filter((x) => typeof x === "string" && x).slice(0, 2), abre = { vista: "ads", ...(par.length ? { comparar: par } : {}) };
+    const que = m.estado === "hecho" ? ({ mover: m.sugerencia ? "Pasé dinero entre dos anuncios, como aprobaste." : "Pasé dinero al anuncio que sí funciona.", parar: "Paré un anuncio que ya no funciona.", bajar: "Bajé la pauta para no pasar del tope.", pausar_tope: "Paré la pauta: llegó a su tope." } as any)[m.tipo] : m.estado === "espera" && (m.tipo === "mover" || m.tipo === "parar") ? "Un cambio de pauta espera tu sí." : "";
+    if (!que || (m.tipo === "mover" && par.length < 2)) continue; // regresar el dinero también se registra como «mover», pero no es noticia
+    const base = { id, de: "bruno", t: limpia(m.paso, 140), que, paso: limpia(m.paso, 240), porque: limpia(m.porque, 240), abre };
+    if (m.estado === "hecho") { if (ahora - (num(m.hecho ?? m.at) || 0) > 7 * 864e5) continue; o.push({ ...base, tipo: "hecho", tono: "informa", hizo: limpia(m.hace, 240), ...(m.deshacer === true ? { deshacer: String(m.id) } : {}), nivel: 1 }); }
+    else o.push({ ...base, tipo: "urgente", tono: "neutra", propone: limpia(m.hace, 240), nivel: 2 });
+  }
+  return o;
+}
+export function avisosDe(d: { escucha?: any; pauta?: any; tasks?: any[]; ahora: number }): Aviso[] {
   const o: Aviso[] = [];
   for (const a of d.escucha?.alertas || []) {
     if (!a) continue; const id = "esc-" + limpia(a.id || a.ventana, 60).replace(/[^\w-]/g, "_"), temas = (a.temas || []).map((x: any) => limpia(x, 40)).filter(Boolean).slice(0, 2).join(" y ");
@@ -137,14 +149,7 @@ export function avisosDe(d: { escucha?: any; ads?: any[]; tasks?: any[]; hoy: st
     else if (a.nivel === "pico" && num(a.pct_negativas) != null && a.pct_negativas <= 20) o.push({ id, de: "sofia", tipo: "buena", tono: "buena", t: `${a.menciones_ventana} menciones en 7 días` + (temas ? `, sobre ${temas}` : ""), que: "Se está hablando más de la marca.",
       porque: `${a.menciones_ventana} menciones en 7 días` + (a.pct_negativas ? `, y solo ${a.pct_negativas} % son negativas.` : ", y ninguna es negativa.") + (temas ? ` Hablan de ${temas}.` : ""), propone: "Aprovecharlo con un post esta semana. Nada sale sin tu sí.", abre: { vista: "escucha" }, nivel: 0 });
   }
-  // un anuncio que no trae nada no es una alarma: se mueve lo que queda a otro que sí trae, o se para y se hace uno nuevo
-  const corren = (d.ads || []).filter(CORRE), bueno = corren.map((x) => ({ x, r: (num(x.leads) || 0) + (num(x.messages) || 0), g: num(x.spent) || 0 })).filter((y) => y.r > 0).sort((a, b) => b.r / Math.max(1, b.g) - a.r / Math.max(1, a.g))[0];
-  for (const x of corren) {
-    const g = num(x.spent), r = RINDE(x), v = num(x.impressions), k = num(x.clicks); if (g == null || g < 20 || !r.length || !r.every((n) => n === 0)) continue;
-    o.push({ id: "ads-" + limpia(x.id || x.name, 60).replace(/[^\w-]/g, "_"), de: "bruno", tipo: "urgente", tono: "neutra", t: `«${limpia(x.name, 70)}» lleva gastado ${g} ${x.currency || ""} sin un solo ${k ? "lead" : "clic ni lead"}`.trim(), que: "Un anuncio no está trayendo leads.",
-      porque: `«${limpia(x.name, 60)}» lleva gastado ${g} ${x.currency || ""}`.trim() + (v && !k ? ` y lo han visto ${v.toLocaleString("en-US")} veces, sin un clic.` : k ? ` y ${k.toLocaleString("en-US")} personas entraron, pero ninguna dejó sus datos.` : ". Todavía no sé la causa."),
-      propone: bueno ? `Pasar lo que queda a «${limpia(bueno.x.name, 60)}», que sí está trayendo. Sin gastar de más.` : "Pararlo y hacer otro. El nuevo espera tu sí.", abre: { vista: "ads" }, nivel: Math.min(3, 1 + Math.floor(g / 50)) });
-  }
+  o.push(...avisosPauta(d.pauta, d.ahora));
   for (const t of d.tasks || []) if (t && t.src === "encargo" && t.st === "revisar" && EQUIPO[t.agent]) o.push({ id: "listo-" + t.id + "-" + (t.ver || 1), de: t.agent, tipo: "listo", tono: "buena", t: limpia(t.brief, 90), abre: { tarea: t.id }, nivel: 0 });
   return o.sort((a, b) => b.nivel - a.nivel);
 }

@@ -111,7 +111,7 @@ function loader(view,c){if(document.hidden||document.querySelector(".mkq,.mkl"))
    <div class="mkq-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
    <div class="mkq-mk"><div class="mkq-lp" aria-hidden="true"><svg class="w" viewBox="2.6 1.8 42.8 20.4"><path d="${LD}"/></svg>
     <svg class="c" viewBox="2.6 1.8 42.8 20.4"><defs><linearGradient id="mkq-g" x1="0" x2="1"><stop offset="0" stop-color="#d0540f"/><stop offset=".5" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffb057"/></linearGradient></defs><path d="${LD}" stroke="url(#mkq-g)" style="stroke-dashoffset:0;animation:none"/></svg></div>
-   <p class="mkq-tx">${wm}<span class="mkq-v">${esc(VIEWS[view])}${c&&c.name?" · "+esc(c.name):""}</span></p></div>`;
+   <p class="mkq-tx">${wm}<span class="mkq-v">${esc(typeof xpPag==="function"&&xpPag(c)?"Mercado en "+xpPag(c):VIEWS[view])}${c&&c.name?" · "+esc(c.name):""}</span></p></div>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add("in"));
   let gone=false;const end=()=>{if(gone)return;gone=true;el.classList.add("out");setTimeout(()=>el.remove(),420)};
   el.addEventListener("click",end);setTimeout(end,red?700:4100)}
