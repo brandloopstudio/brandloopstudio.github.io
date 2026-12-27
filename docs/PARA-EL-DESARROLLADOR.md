@@ -323,3 +323,7 @@ Para todas las marcas. La persona sube un video hablando a la cámara y vuelve e
 - El costo de X y de WhatsApp depende del plan que se elija.
 - Que los secretos `BL_OPENAI_MODEL` y `OPENAI_MODEL` sigan o no en un modelo viejo no se puede leer desde aquí; el código ya cambia a `gpt-6.1-terra` si lo encuentra.
 - Los precios de Perplexity Sonar salen de una fuente secundaria (amnic.com, junio 2026); conviene confirmarlos en la cuenta de Perplexity.
+
+## Mundo de oportunidades y agente de viaje (27 dic 2026)
+
+En «Gremios y eventos» el bloque «Dónde» es un globo que gira. Es otra vista de los mismos eventos: no tiene datos propios. Todo está explicado en [MUNDO-Y-VIAJES.md](MUNDO-Y-VIAJES.md).

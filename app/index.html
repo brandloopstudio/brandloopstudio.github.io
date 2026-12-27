@@ -1646,6 +1646,8 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 .top .tb-mini:hover{color:var(--accent)}
 @media (max-width:900px){.top .tb-theme{display:none}}/* en celular el interruptor ya está arriba a la derecha del menú */
 @media (max-width:560px){.top .hi{flex:1 1 100%}.top .hi>span{min-width:0}.top .hi b,.top .hi>span>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* tableta: el menú de arriba se desliza dentro de su franja y ya no estira toda la app (27 dic 2026) */
+@media (max-width:1100px){#app>.side,#app>main.main{min-width:0}#app>.side .nav{min-width:0;max-width:100%}}
 @media (max-width:900px){.side .ws{flex:1 1 0}.bl-tg-m{display:flex;align-items:center;padding:0 4px}}
 .bl-dial{--dl-bg:#ffffff;--dl-disc:#16171a;--dl-disc2:#2b2d33;--dl-on:#111214;--dl-off:#a3a7af;--dl-line:rgba(0,0,0,.07);
   position:relative;height:300px;border-radius:20px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;outline-offset:3px;background:var(--dl-bg);border:1px solid var(--line)}
@@ -2358,7 +2360,7 @@ function body(){
   const c=client(); if(!c) return "";
   if(S.view!=="office"&&S.view!=="agents")S._ofAuto=0;
   if(S.view==="home")return `<div class="hm-slot" id="hm-slot-home" aria-label="Inicio"></div>`;
-  const rb=["comp","geo","escucha","escMen","escComp","escAlert","escCom","events","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
+  const rb=["comp","geo","escucha","escMen","escComp","escAlert","escCom","trends","strategy","cal"].includes(S.view)?regionBar(c):"";
   return rb+(S.view==="home"&&window.cxNudge?cxNudge(c):"")+bodyView(c);
 }
 function bodyView(c){
@@ -8595,7 +8597,9 @@ function startData(){
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
 <script src="vistas/mercado.js?v=20261223ct2"></script>
-<script src="vistas/campanas.js?v=20261222e"></script>
+<script src="vistas/mundo.js?v=20261227b"></script>
+<script src="vistas/viaje.js?v=20261227"></script>
+<script src="vistas/campanas.js?v=20261227mundo"></script>
 <script src="vistas/marca.js?v=20261223aa"></script>
 <script src="vistas/brujula.js?v=20261222b7"></script>
 <script src="vistas/cerebro.js?v=20261227d"></script>
