@@ -76,6 +76,7 @@ h1,h2,h3,h4,p,ul{margin:0}
 .brand .sw.logo{background:none}
 .brand .sw .lgd{display:none}html[data-theme="dark"] .brand .sw .lgd{display:block}html[data-theme="dark"] .brand .sw .lgl{display:none}
 /* de noche en la oficina, con el tema claro: el logo usa su versión clara y el menú se vuelve casi blanco, para que todo se lea */
+@media (max-width:760px){body.htarde .tira button,body.hnoche .tira button{color:#fff6ea;text-shadow:0 1px 3px rgba(40,18,6,.75)}}
 body.hnoche:has(#v-oficina:not([hidden])) .brand .sw .lgd{display:block}body.hnoche:has(#v-oficina:not([hidden])) .brand .sw .lgl{display:none}html:not([data-theme="dark"]) body.hnoche:has(#v-oficina:not([hidden])) header .glass,html:not([data-theme="dark"]) body.hnoche:has(#v-oficina:not([hidden])) header{--glass:rgba(255,250,243,.93);--glass2:rgba(255,250,243,.96)}
 .brand.only{padding:0 6px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.brand.only .sw{width:auto;height:28px;border-radius:0}.brand.only .sw img{width:auto;max-width:150px;height:28px}.brand.only select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .wi #graph{display:none!important}
@@ -1588,7 +1589,7 @@ function muestra(id){ var v = avisos.filter(function(x){ return x.id === id; })[
 /* el mundo nuevo, con el mismo trato que los anteriores */
 function makeWorldV(){
   document.body.classList.add('wv'); var cv = $('#cv'), stage = $('#v-oficina'); cv.setAttribute('role', 'img'); cv.removeAttribute('aria-hidden'); cv.setAttribute('aria-label', 'La oficina. Toca a una persona del equipo para platicar.');
-  viva = window.OficinaViva({lienzo:cv, quieto:REDUCE, robot:LOOP.sheet, alMomento:function(m){ document.body.classList.toggle('hnoche', m === 'noche'); }, pie:function(){ return window.innerWidth <= 760 ? 214 : 0; }, corcho:function(r){ var l = $('#linea'); l.classList.toggle('en-corcho', !!r); if(r){ l.style.setProperty('--cx', r.x + 'px'); l.style.setProperty('--cy', r.y + 'px'); l.style.setProperty('--cw', r.w + 'px'); } },
+  viva = window.OficinaViva({lienzo:cv, quieto:REDUCE, robot:LOOP.sheet, alMomento:function(m){ document.body.classList.toggle('hnoche', m === 'noche'); document.body.classList.toggle('htarde', m === 'tarde'); }, pie:function(){ return window.innerWidth <= 760 ? 214 : 0; }, corcho:function(r){ var l = $('#linea'); l.classList.toggle('en-corcho', !!r); if(r){ l.style.setProperty('--cx', r.x + 'px'); l.style.setProperty('--cy', r.y + 'px'); l.style.setProperty('--cw', r.w + 'px'); } },
     onToca:function(id){ if(S.sel === id){ return; } S.ptab = null; select(id); var D = DI[id] || {}; saluda(id, D); }, momento:(/[?&]hora=(dia|tarde|noche)\b/.exec(location.search) || [])[1], alServir:function(){ if(!S.sel) SON.cafe(); },
     onLugar:function(q){ if(q === 'tablero'){ S.sel = null; S.panel = 'tablero'; renderAll(); } else if(q === 'mesa'){ S.tab = S.ro && !S.rev ? 'pizarron' : 'revisar'; S.sel = null; S.panel = null; renderAll(); } else if(q === 'pantalla'){ S.tab = 'pizarron'; S.sel = null; S.panel = null; renderAll(); } else if(q === 'nada' && (S.sel || S.panel)) select(null); }});
   window.__viva = viva;
