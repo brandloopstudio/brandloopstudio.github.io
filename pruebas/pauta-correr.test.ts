@@ -4,7 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { correr, HORA, topeDe, type Base, type Nivel } from "../functions/bl-ads/correr.ts";
-import { armar, metaReal, type Meta } from "../functions/bl-ads/meta.ts";
+import { ejecutar } from "../functions/bl-ads/ejecutar.ts";
+import { permisosDe, armar, metaReal, type Meta } from "../functions/bl-ads/meta.ts";
 import { mas } from "../functions/bl-ads/reparto.ts";
 
 const T0 = Date.parse("2026-12-14T13:00:00Z"); // lunes, 7 de la mañana en Guatemala
@@ -25,10 +26,11 @@ function mundo(o: { gastado?: number; moneda?: string; diario?: [number, number]
   const total = () => Object.values(P).reduce((t, x) => t + (x.s === "ACTIVE" ? x.b : 0), 0); w.maxTotal = total();
   const hoy = () => new Date(w.ahora - 6 * HORA).toISOString().slice(0, 10);
   const cambia = async (id: string, que: string, f: () => void) => { if (w.lento) await new Promise((r) => setTimeout(r, w.lento)); const x = w.falla(id, que); if (x === "antes") throw new Error("se cayó la conexión"); w.escritos.push(id + ":" + que); f(); w.maxTotal = Math.max(w.maxTotal, total()); if (x === "despues") throw new Error("Meta no respondió a tiempo"); };
+  const par: Record<string, string> = {}; // qué día se pausó cada una: después ya no gasta
   const meta: Meta = {
     async leer() {
       if (w.lento) await new Promise((r) => setTimeout(r, w.lento)); const h = hoy(), ids = Object.keys(P), dia: any[] = [];
-      for (const id of ids) for (let i = 21; i >= 1; i--) dia.push({ campaign_id: id, adset_id: id + "0", date_start: mas(h, -i), date_stop: mas(h, -i), spend: "50.00", impressions: "2000", inline_link_clicks: id === "1" && i <= 7 ? "12" : "40", actions: (id === "1" ? (i > 7 ? 2 : 0) : 2) ? [{ action_type: "lead", value: "2" }] : [] });
+      for (const id of ids) for (let i = 21; i >= 1; i--) if (!par[id] || mas(h, -i) <= par[id]) dia.push({ campaign_id: id, adset_id: id + "0", date_start: mas(h, -i), date_stop: mas(h, -i), spend: "50.00", impressions: "2000", inline_link_clicks: id === "1" && i <= 7 ? "12" : "40", actions: (id === "1" ? (i > 7 ? 2 : 0) : 2) ? [{ action_type: "lead", value: "2" }] : [] });
       return armar({ account_id: "99", currency: o.moneda ?? "GTQ", timezone_name: "America/Guatemala", account_status: 1, min_daily_budget: 800, spend_cap: "0" },
         ids.map((id) => ({ id, name: "Campaña " + id, effective_status: P[id].s, daily_budget: String(P[id].b), start_time: "2026-11-01T08:00:00-0600" })),
         ids.map((id) => ({ id: id + "0", campaign_id: id, name: "Conjunto", effective_status: P[id].s === "ACTIVE" ? "ACTIVE" : "CAMPAIGN_PAUSED", optimization_goal: "LEAD_GENERATION", learning_stage_info: { status: "SUCCESS" } })),
@@ -36,7 +38,7 @@ function mundo(o: { gastado?: number; moneda?: string; diario?: [number, number]
         dia, ids.flatMap((id) => [7, 14, 30].map((d) => ({ campaign_id: id, date_start: mas(h, -d), date_stop: mas(h, -1), frequency: String(id === "1" ? 4.2 : 1.6) }))), [{ spend: String(w.gastado) }], w.ahora);
     },
     async presupuesto(id) { return { diario: P[id].b, activa: P[id].s === "ACTIVE" }; },
-    poner: (id, d) => cambia(id, "pone", () => { P[id].b = d; }), pausar: (id) => cambia(id, "pausa", () => { P[id].s = "PAUSED"; }), encender: (id) => cambia(id, "enciende", () => { P[id].s = "ACTIVE"; }) };
+    poner: (id, d) => cambia(id, "pone", () => { P[id].b = d; }), pausar: (id) => cambia(id, "pausa", () => { P[id].s = "PAUSED"; par[id] = hoy(); }), encender: (id) => cambia(id, "enciende", () => { P[id].s = "ACTIVE"; delete par[id]; }) };
   return Object.assign(w, { meta, total });
 }
 let nf = 0;
@@ -59,66 +61,85 @@ test("apagado: guarda lo que habría hecho, no escribe nada en Meta y no se lo e
   }
 });
 
-test("automático: baja una, sube la otra, el total no sube en ningún momento y queda escrito con antes y después", async () => {
-  const b = base(), w = mundo(), antes = w.total(); await va(b, w);
-  assert.deepEqual(w.escritos, ["1:pone", "2:pone"]); assert.equal(w.P["1"].b, 4000); assert.equal(w.P["2"].b, 6000); assert.equal(w.maxTotal, antes);
-  const a = avisos(b)[0]; assert.equal(a.estado, "hecho"); assert.equal(a.monto, 10); assert.equal(a.moneda, "GTQ"); assert.deepEqual(a.ajustes.map((x: any) => [x.nombre, x.antes, x.despues]), [["Taller", 50, 40], ["Catas", 50, 60]]);
-  assert.match(a.paso, /«Taller» ya no está generando leads/); assert.match(a.porque, /clic/); assert.match(a.hace, /^Pasó Q10 al día/); assert.deepEqual(a.ver.comparar, ["1", "2"]); assert.equal(a.deshacer, true); assert.equal(b.log.length, 1);
-  // al día siguiente descansa: no la vuelve a mover
-  w.ahora += 24 * HORA; await va(b, w); assert.equal(w.escritos.length, 2);
+test("la que solo gasta se para sola en cualquier nivel, la otra recibe de a poco y el total no sube en ningún momento", async () => {
+  for (const nivel of ["auto", "avisar", "aprobar"] as Nivel[]) {
+    const b = base(), w = mundo(), antes = w.total(); await va(b, w, { nivel });
+    assert.deepEqual(w.escritos, ["1:pausa", "2:pone"], nivel); assert.equal(w.P["1"].s, "PAUSED"); assert.equal(w.P["2"].b, 6000); assert.equal(w.maxTotal, antes);
+    const a = avisos(b)[0]; assert.equal(a.estado, "hecho"); assert.equal(a.monto, 10); assert.equal(a.guarda, 40); assert.equal(a.moneda, "GTQ"); assert.deepEqual(a.ajustes.map((x: any) => [x.nombre, x.antes, x.despues, x.pausar]), [["Taller", 50, null, true], ["Catas", 50, 60, false]]);
+    assert.match(a.paso, /«Taller» ya no está generando leads: gastó Q350 en 7 días y no llegó ninguno/); assert.match(a.porque, /clic/); assert.match(a.porque, /«Catas» trajo 28 leads a Q25 cada uno/); assert.equal(a.hace, "Se paró «Taller» y «Catas» recibió Q10 más al día. Los otros Q40 no se gastan: se le van sumando de a poco."); assert.deepEqual(a.ver.comparar, ["1", "2"]); assert.equal(a.deshacer, true); assert.equal(b.log.length, 1);
+    assert.ok(b.D[`clients/${CID}/docs/pautaposts`].posts.find((x: any) => x.id === "1").parada);
+    // descansa 3 días y le sigue sumando lo que quedó apartado, sin pasar nunca de lo que gastaban las dos
+    w.ahora += 24 * HORA; await va(b, w, { nivel }); assert.equal(w.escritos.length, 2);
+    for (let d = 0; d < 14; d++) { w.ahora += 24 * HORA; await va(b, w, { nivel }); assert.ok(w.total() <= antes); }
+    assert.equal(w.P["2"].b, 10000); assert.equal(b.D["pautaestado/" + CID].guardado.lead.monto, 0); assert.equal(w.P["1"].s, "PAUSED"); assert.match(avisos(b)[0].porque, /es el que dejó de gastar «Taller»/); assert.ok(!w.escritos.includes("1:enciende"));
+  }
 });
 
-test("deshacer regresa los dos presupuestos, tampoco sube el total, y no lo vuelve a proponer esa semana", async () => {
-  const b = base(), w = mundo(); await va(b, w); const id = avisos(b)[0].id; w.ahora += HORA;
-  await va(b, w, { orden: { que: "deshacer", id, por: "lu" } }); assert.equal(w.P["1"].b, 5000); assert.equal(w.P["2"].b, 5000); assert.equal(w.maxTotal, 10000);
-  assert.equal(avisos(b).find((x: any) => x.id === id).estado, "deshecho"); const n = w.escritos.length;
-  for (let d = 0; d < 6; d++) { w.ahora += 24 * HORA; await va(b, w); } assert.equal(w.escritos.length, n);
-  await assert.rejects(va(b, w, { orden: { que: "deshacer", id, por: "lu" } }), /ya no se puede/);
+test("deshacer: vuelve a encender la que se paró y baja la otra; no la vuelve a parar esa semana", async () => {
+  for (const espera of [1, 4 * 24]) { // también si después ya le habían sumado más
+    const b = base(), w = mundo(); await va(b, w); const id = avisos(b)[0].id; w.ahora += espera * HORA; if (espera > 1) { await va(b, w); assert.equal(w.P["2"].b, 7200); }
+    await va(b, w, { orden: { que: "deshacer", id, por: "lu" } }); assert.equal(w.P["1"].b, 5000); assert.equal(w.P["1"].s, "ACTIVE"); assert.equal(w.P["2"].b, 5000); assert.equal(w.maxTotal, 10000);
+    assert.equal(avisos(b).find((x: any) => x.id === id).estado, "deshecho"); const n = w.escritos.length;
+    for (let d = 0; d < 6; d++) { w.ahora += 24 * HORA; await va(b, w); } assert.equal(w.escritos.length, n);
+    await assert.rejects(va(b, w, { orden: { que: "deshacer", id, por: "lu" } }), /ya no se puede/);
+  }
 });
 
-test("«espera mi sí»: no toca nada hasta que alguien aprueba, y aprobar dos veces no lo hace dos veces", async () => {
-  const b = base(), w = mundo(); await va(b, w, { nivel: "aprobar" }); const id = avisos(b)[0].id; assert.equal(avisos(b)[0].estado, "espera"); assert.deepEqual(w.escritos, []);
-  w.ahora += 48 * HORA; await va(b, w, { nivel: "aprobar" }); assert.deepEqual(w.escritos, []); // el tiempo solo no lo aprueba
-  await va(b, w, { nivel: "aprobar", orden: { que: "aprobar", id, por: "lu" } }); assert.equal(w.escritos.length, 2); assert.equal(avisos(b).find((x: any) => x.id === id).por, "lu");
-  await assert.rejects(va(b, w, { nivel: "aprobar", orden: { que: "aprobar", id, por: "lu" } }), /ya no está esperando/); assert.equal(w.escritos.length, 2);
+test("si alguien la vuelve a encender en Meta, se respeta 7 días y ya no se reparte su dinero", async () => {
+  const b = base(), w = mundo(); await va(b, w); await w.meta.encender("1"); w.escritos.length = 0;
+  for (let d = 0; d < 6; d++) { w.ahora += 24 * HORA; await va(b, w); } assert.deepEqual(w.escritos, []); assert.equal(b.D["pautaestado/" + CID].guardado.lead.monto, 0);
 });
 
-test("«me avisas antes»: sale a las 24 horas; si alguien lo frena, no sale", async () => {
-  const b = base(), w = mundo(); await va(b, w, { nivel: "avisar" }); assert.equal(avisos(b)[0].estado, "avisado"); assert.equal(avisos(b)[0].sale, T0 + 24 * HORA);
-  w.ahora += 3 * HORA; await va(b, w, { nivel: "avisar" }); assert.deepEqual(w.escritos, []); w.ahora = T0 + 24 * HORA; await va(b, w, { nivel: "avisar" }); assert.equal(w.escritos.length, 2); assert.equal(avisos(b)[0].estado, "hecho");
-  const c = base(), v = mundo(); await va(c, v, { nivel: "avisar" }); await va(c, v, { nivel: "avisar", orden: { que: "frenar", id: avisos(c)[0].id, por: "lu" } }); v.ahora += 24 * HORA; await va(c, v, { nivel: "avisar" }); assert.deepEqual(v.escritos, []); assert.equal(avisos(c).find((x: any) => x.nota?.includes("@lu")).estado, "frenado");
+test("si lo que falla es el registro o la lectura de Meta, no se toca nada y se avisa", async () => {
+  const con = (f: (l: any) => void) => { const w = mundo(), leer = w.meta.leer; w.meta.leer = async () => { const l = await leer(); f(l); return l; }; return w; };
+  // la página de la marca cuenta los leads, la gente sigue dando clic igual y dejaron de llegar
+  { const b = base(), w = con((l) => { for (const u of l.unidades) { u.registro = "sitio"; u.dias.forEach((d: any, i: number) => { d.clics = 40; d.res = i < 14 ? 2 : 0; }); } }); await va(b, w); assert.deepEqual(w.escritos, []); assert.equal(avisos(b)[0].tipo, "revisar"); assert.equal(avisos(b)[0].estado, "aviso"); assert.match(avisos(b)[0].porque, /no le esté avisando a Meta/); w.ahora += 24 * HORA; await va(b, w); assert.equal(avisos(b).length, 1); }
+  // con formulario de Meta, las dos se quedan en cero el mismo día y los clics siguen iguales
+  { const b = base(), w = con((l) => { for (const u of l.unidades) u.dias.forEach((d: any, i: number) => { d.clics = 40; d.res = i < 14 ? 2 : 0; }); }); await va(b, w); assert.deepEqual(w.escritos, []); assert.match(avisos(b)[0].porque, /al mismo tiempo/); }
+  // si otra que se cuenta igual sí está trayendo, el registro funciona: se para
+  { const b = base(), w = con((l) => { for (const u of l.unidades) u.registro = "sitio"; }); await va(b, w); assert.deepEqual(w.escritos, ["1:pausa", "2:pone"]); }
+  // Meta todavía no entrega ayer
+  { const b = base(), w = con((l) => { for (const u of l.unidades) u.dias = u.dias.slice(0, -1); }), r: any = await va(b, w); assert.deepEqual(w.escritos, []); assert.match(r.plan.motivo, /números de ayer/); }
+  // la lectura falla: no hay ni aviso ni cambio
+  { const b = base(), w = mundo(); w.meta.leer = async () => { throw new Error("Meta: respuesta incompleta"); }; await assert.rejects(va(b, w)); assert.deepEqual(w.escritos, []); }
+});
+
+test("una pauta que no busca leads nunca se para por no traer leads", async () => {
+  const b = base(), w = mundo(), leer = w.meta.leer; w.meta.leer = async () => { const l = await leer(); l.unidades[0].tipo = "otro"; return l; }; for (let d = 0; d < 10; d++) { await va(b, w); w.ahora += 24 * HORA; } assert.deepEqual(w.escritos, []);
 });
 
 test("las dos generan: no se mueve nada; si una rinde el doble, solo se sugiere y espera un sí aunque esté en automático", async () => {
   const par = (caro: number) => { const w = mundo(), leer = w.meta.leer; w.meta.leer = async () => { const l = await leer(); for (const u of l.unidades) u.dias = u.dias.map((d, i) => ({ ...d, clics: 40, res: u.id === "2" ? 3 : caro ? (i % caro === 0 ? 1 : 0) : 3 })); return l; }; return w; };
   const b = base(), w = par(0), r: any = await va(b, w); assert.equal(r.plan.tipo, "nada"); assert.deepEqual(w.escritos, []); assert.equal(avisos(b).length, 0);
-  for (const nivel of ["auto", "avisar", "aprobar"] as Nivel[]) { const c = base(), v = par(2); await va(c, v, { nivel }); const a = avisos(c)[0]; assert.equal(a.sugerencia, true); assert.equal(a.estado, "espera"); assert.equal(a.sale, null); v.ahora += 72 * HORA; await va(c, v, { nivel }); assert.deepEqual(v.escritos, [], nivel);
+  for (const nivel of ["auto", "avisar", "aprobar"] as Nivel[]) { const c = base(), v = par(2); await va(c, v, { nivel }); const a = avisos(c)[0]; assert.equal(a.sugerencia, true); assert.equal(a.estado, "espera"); v.ahora += 72 * HORA; await va(c, v, { nivel }); assert.deepEqual(v.escritos, [], nivel);
     await va(c, v, { nivel, orden: { que: "aprobar", id: a.id, por: "lu" } }); assert.equal(v.escritos.length, 2); assert.ok(v.maxTotal <= 10000); }
 });
 
-test("ninguna genera: propone parar las dos y preparar otra, y no enciende nada", async () => {
-  const b = base(), w = mundo(), leer = w.meta.leer; w.meta.leer = async () => { const l = await leer(); l.unidades[1].dias = clon(l.unidades[0].dias); return l; };
-  await va(b, w, { nivel: "aprobar" }); const a = avisos(b)[0]; assert.equal(a.tipo, "parar"); assert.match(a.paso, /^Ninguna está generando leads/); assert.equal(a.ajustes.length, 2); assert.equal(a.ver.comparar.length, 2); assert.deepEqual(w.escritos, []);
-  await va(b, w, { nivel: "aprobar", orden: { que: "aprobar", id: a.id, por: "lu" } }); assert.deepEqual(w.escritos.sort(), ["1:pausa", "2:pausa"]); assert.match(avisos(b)[0].hace, /^Se pararon estas pautas/);
+test("ninguna genera: para las dos y pide escoger otra; no enciende nada", async () => {
+  const b = base(), w = mundo(), leer = w.meta.leer; w.meta.leer = async () => { const l = await leer(); l.unidades[1].dias = clon(l.unidades[0].dias); for (const u of l.unidades) if (!u.activa) u.dias.length = 0; return l; };
+  await va(b, w, { nivel: "aprobar" }); const a = avisos(b)[0]; assert.equal(a.tipo, "parar"); assert.match(a.paso, /^Ninguna está generando leads/); assert.equal(a.ajustes.length, 2); assert.equal(a.ver.comparar.length, 2); assert.deepEqual(w.escritos.sort(), ["1:pausa", "2:pausa"]); assert.match(a.hace, /^Se pararon «.*escoger otra; la nueva se enciende solo con tu sí/);
+  for (let d = 0; d < 5; d++) { w.ahora += 24 * HORA; await va(b, w); } assert.equal(w.escritos.length, 2);
 });
 
 test("dos revisiones a la vez: solo una trabaja y el dinero se mueve una sola vez", async () => {
   const b = base(), w = mundo(); w.lento = 5; const rs: any[] = await Promise.all([va(b, w), va(b, w), va(b, w)]);
-  assert.equal(rs.filter((r) => r.salto).length, 2); assert.deepEqual(w.escritos, ["1:pone", "2:pone"]); assert.equal(w.maxTotal, 10000); assert.equal(b.D["pautacandado/" + CID], undefined);
+  assert.equal(rs.filter((r) => r.salto).length, 2); assert.deepEqual(w.escritos, ["1:pausa", "2:pone"]); assert.equal(w.maxTotal, 10000); assert.equal(b.D["pautacandado/" + CID], undefined);
   // un candado viejo, de una revisión que se murió, no bloquea para siempre; uno reciente sí
   b.D["pautacandado/" + CID] = { ficha: "vieja", at: w.ahora - 16 * 60e3 }; assert.equal(((await va(b, w)) as any).salto, undefined);
   b.D["pautacandado/" + CID] = { ficha: "otra", at: w.ahora - 60e3 }; assert.ok(((await va(b, w)) as any).salto);
 });
 
 test("si Meta falla a medias, el total nunca sube", async () => {
-  const casos: [string, "antes" | "despues", string, number, number][] = [
-    ["1", "antes", "sin_cambio", 5000, 5000],   // no se pudo bajar: no se sube
-    ["1", "despues", "hecho", 4000, 6000],      // sí bajó aunque la respuesta se perdió: se comprueba y sigue
-    ["2", "antes", "sin_cambio", 5000, 5000],   // no se pudo subir: se regresa la primera
-    ["2", "despues", "hecho", 4000, 6000]];
-  for (const [id, cuando, estado, a, z] of casos) { const b = base(), w = mundo(); w.falla = (i, q) => i === id && q === "pone" ? cuando : ""; await va(b, w); assert.equal(avisos(b)[0].estado, estado, id + cuando); assert.equal(w.P["1"].b, a); assert.equal(w.P["2"].b, z); assert.ok(w.maxTotal <= 10000); }
-  // no se pudo subir ni regresar: queda gastando menos y lo dice
-  const b = base(), w = mundo(); let n = 0; w.falla = (i) => i === "2" || (i === "1" && n++ > 0) ? "antes" : ""; await va(b, w); assert.equal(avisos(b)[0].estado, "a_medias"); assert.equal(w.total(), 9000); assert.match(avisos(b)[0].nota, /se gasta menos/);
+  const casos: [string, "antes" | "despues", string, string, number, number][] = [
+    ["1", "antes", "sin_cambio", "ACTIVE", 5000, 0],    // no se pudo parar: no se sube la otra
+    ["1", "despues", "hecho", "PAUSED", 6000, 4000],    // sí paró aunque la respuesta se perdió: se comprueba y sigue
+    ["2", "antes", "a_medias", "PAUSED", 5000, 5000],   // no se pudo subir: la que solo gastaba queda parada y su dinero, apartado
+    ["2", "despues", "hecho", "PAUSED", 6000, 4000]];
+  for (const [id, cuando, estado, s, z, g] of casos) { const b = base(), w = mundo(); w.falla = (i) => i === id ? cuando : ""; await va(b, w); assert.equal(avisos(b)[0].estado, estado, id + cuando); assert.equal(w.P["1"].s, s); assert.equal(w.P["2"].b, z); assert.equal(b.D["pautaestado/" + CID].guardado?.lead?.monto ?? 0, g); assert.ok(w.maxTotal <= 10000); }
+  // una sugerencia aprobada: si no se puede subir la segunda, se regresa la primera; si tampoco, queda gastando menos y lo dice
+  const as = [{ id: "1", nombre: "A", camp: "1", antes: 5000, despues: 4000 }, { id: "2", nombre: "B", camp: "2", antes: 5000, despues: 6000 }];
+  { const w = mundo(); w.falla = (i) => i === "2" ? "antes" : ""; assert.equal((await ejecutar(w.meta, as)).estado, "sin_cambio"); assert.equal(w.total(), 10000); }
+  { const w = mundo(); let n = 0; w.falla = (i) => i === "2" || (i === "1" && n++ > 0) ? "antes" : ""; const r = await ejecutar(w.meta, as); assert.equal(r.estado, "a_medias"); assert.equal(w.total(), 9000); assert.match(r.nota, /se gasta menos/); }
 });
 
 test("si alguien cambia el presupuesto en Meta mientras tanto, no se pisa", async () => {
@@ -127,11 +148,11 @@ test("si alguien cambia el presupuesto en Meta mientras tanto, no se pisa", asyn
 });
 
 test("si la revisión se corta a medio cambio, la siguiente mira cómo quedó antes de seguir", async () => {
-  const b = base(), w = mundo(), put = b.put; let corta = false; const poner = w.meta.poner;
-  w.meta.poner = async (id, d) => { await poner(id, d); if (id === "1") { corta = true; } if (corta) { b.put = async () => { throw new Error("se apagó"); }; w.meta.presupuesto = async () => { throw new Error("se apagó"); }; throw new Error("se apagó"); } };
-  await va(b, w).catch(() => {}); assert.equal(w.P["1"].b, 4000); assert.equal(w.P["2"].b, 5000); assert.ok(b.D["pautaestado/" + CID].enCurso);
-  b.put = put; delete b.D["pautacandado/" + CID]; const w2 = Object.assign(mundo(), {}); w2.P["1"].b = 4000; w2.ahora = T0 + HORA; await va(b, w2);
-  const e = b.D["pautaestado/" + CID]; assert.equal(e.enCurso, null); assert.equal(e.avisos.find((x: any) => x.nota?.includes("se interrumpió")).estado, "a_medias"); assert.ok(w2.total() <= 10000);
+  const b = base(), w = mundo(), put = b.put, pausar = w.meta.pausar;
+  w.meta.pausar = async (id) => { await pausar(id); b.put = async () => { throw new Error("se apagó"); }; w.meta.presupuesto = async () => { throw new Error("se apagó"); }; throw new Error("se apagó"); };
+  await va(b, w).catch(() => {}); assert.equal(w.P["1"].s, "PAUSED"); assert.equal(w.P["2"].b, 5000); assert.ok(b.D["pautaestado/" + CID].enCurso);
+  b.put = put; delete b.D["pautacandado/" + CID]; const w2 = mundo(); await w2.meta.pausar("1"); w2.escritos.length = 0; w2.ahora = T0 + HORA; await va(b, w2);
+  const e = b.D["pautaestado/" + CID]; assert.equal(e.enCurso, null); assert.equal(e.avisos.find((x: any) => x.nota?.includes("se interrumpió")).estado, "a_medias"); assert.deepEqual(w2.escritos, ["2:pone"]); assert.equal(w2.P["2"].b, 6000); assert.equal(e.guardado.lead.monto, 4000); assert.ok(w2.total() <= 10000);
 });
 
 test("al llegar al tope se pausa todo en cualquier nivel; con el tope en otra moneda o sin tope no se mueve nada", async () => {
@@ -142,9 +163,8 @@ test("al llegar al tope se pausa todo en cualquier nivel; con el tope en otra mo
   assert.equal(topeDe(ON, { cap: 9000 }, "GTQ", 100).tope, 300000); assert.ok(topeDe({ on: true }, null, "GTQ", 100).error); assert.ok(topeDe(null, { cap: 500 }, "USD", 100).error);
 });
 
-test("un solo post que dejó de traer: propone pararlo y hacer otro; nunca enciende nada", async () => {
-  const b = base(), w = mundo({ solo: true }); await va(b, w, { nivel: "aprobar" }); const a = avisos(b)[0]; assert.equal(a.tipo, "parar"); assert.equal(a.estado, "espera"); assert.match(a.hace, /hacer otra/); assert.deepEqual(a.ver.comparar, ["1"]);
-  await va(b, w, { nivel: "aprobar", orden: { que: "aprobar", id: a.id, por: "lu" } }); assert.deepEqual(w.escritos, ["1:pausa"]);
+test("una sola pauta que dejó de traer: se para sola y pide escoger otra; nunca enciende nada", async () => {
+  const b = base(), w = mundo({ solo: true }); await va(b, w, { nivel: "aprobar" }); const a = avisos(b)[0]; assert.equal(a.tipo, "parar"); assert.equal(a.estado, "hecho"); assert.match(a.hace, /^Se paró «Taller»\. Lo que sigue es escoger otra; la nueva se enciende solo con tu sí/); assert.deepEqual(a.ver.comparar, ["1"]); assert.deepEqual(w.escritos, ["1:pausa"]);
 });
 
 test("la conexión real: apagada no escribe, no acepta otra cuenta y nunca deja ver el permiso", async () => {
@@ -155,4 +175,10 @@ test("la conexión real: apagada no escribe, no acepta otra cuenta y nunca deja 
   on = true; await m.poner("1", 4000); assert.deepEqual(pedidos[0], ["POST", "https://graph.facebook.com/v25.0/1", "daily_budget=4000"]); await assert.rejects(m.poner("1", 40.5), /no válido/); await assert.rejects(m.pausar("1/../2"), /no válida/);
   resp = { account_id: "77", currency: "GTQ" }; await assert.rejects(m.leer(), /no es la de esta marca/); assert.ok(pedidos.every((p) => !p[1].includes("SECRETO123")));
   resp = { error: { message: "token SECRETO123 vencido", code: 190 } }; await assert.rejects(m.presupuesto("1"), (e: any) => !/SECRETO123/.test(e.message));
+});
+
+test("el permiso de la marca: qué deja hacer y qué le falta", () => {
+  const g = (...p: string[]) => p.map((permission) => ({ permission, status: "granted" }));
+  assert.deepEqual(permisosDe(g("ads_read", "ads_management"), ["ANALYZE", "ADVERTISE"]), { leer: true, cambiar: true, falta: [], tareas: ["ANALYZE", "ADVERTISE"] });
+  assert.equal(permisosDe(g("ads_read"), ["MANAGE"]).cambiar, false); assert.equal(permisosDe(g("ads_management"), ["ANALYZE"]).cambiar, false); assert.equal(permisosDe([{ permission: "ads_management", status: "declined" }], ["MANAGE"]).leer, false);
 });

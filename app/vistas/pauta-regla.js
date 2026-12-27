@@ -1,10 +1,14 @@
 /* La regla con la que se comparan dos posts de pauta. Es UNA sola, y la usan los dos:
-   la pantalla «Comparar posts» (app/vistas/pauta-comparar.js) y el agente que mueve el dinero (functions/bl-ads/reparto.ts).
+   la pantalla «Comparativa de pauta» (app/vistas/pauta-comparar.js) y el agente que mueve el dinero (functions/bl-ads/reparto.ts).
    Así la pantalla y Bruno nunca dicen cosas distintas. Sin red, sin pantalla y sin datos guardados: solo cuentas.
 
    ¿Cuándo se dice que una pauta DEJÓ de generar? Cuando no trajo ninguno en 7 días con gasto y en esos días ya gastó lo que
    cuestan 3 resultados (los suyos de antes, o los de la otra pauta). Si siguiera rindiendo igual, la probabilidad de no traer
    ninguno habiendo gastado eso es de 5 % (e^-3), la «regla del tres» (Hanley y Lippman-Hand, JAMA, 1983).
+   Regla de Lu (27 dic 2026): «si ya no está trayendo leads y solo está generando gastos, se debe cambiar automáticamente». Entonces
+   la que dejó de generar se para sola y su dinero se le va sumando de a poco a la que sí genera. Dos frenos: una pauta que no
+   busca resultados (alcance, reproducciones) nunca se juzga, y si parece que lo que falla es el REGISTRO y no la pauta, no se toca
+   nada y se avisa (ver «duda»).
    ¿Cuándo es muy pronto? Con menos de 7 días de gasto. Meta: «las pruebas de menos de 7 días pueden no ser concluyentes»
    (facebook.com/business/help/290009911394576). Y para PASARLE dinero a la otra, esa tiene que llevar 5 resultados, al menos
    uno en la última semana, y no estar en fase de aprendizaje (facebook.com/business/help/112167992830700).
@@ -69,36 +73,62 @@ function leGana(B, A, desde, hasta) {
 }
 const ultima = (u, hasta) => u.dias.reduce((f, x) => x.res > 0 && x.f <= hasta && x.f > f ? x.f : f, "");
 
+const corte = (u, hasta) => !u.activa && u.parada && mas(u.parada, -1) < hasta ? mas(u.parada, -1) : hasta; // la que se paró se mira hasta el día antes de pararla
+
 /* Cómo va UNA pauta, por sí sola (Lu, 27 dic: «ambos están generando… o esta ya no está generando»).
-   k: genera · seco (dejó de generar; «desde» es el día de su último resultado) · pronto · alcance · pausa */
-export function estadoDe(u, hasta) {
-  if (!u.activa) return { k: "pausa", desde: "" };
+   k: genera · seco (dejó de generar; «desde» es el día de su último resultado) · pronto · alcance · pausa
+   parada: el día en que Brandloop la paró, si ya la paró.
+   Con historia propia bastan 7 días sin resultados. La que nunca trajo, o trajo menos de 5, no tiene con qué compararse: se le dan
+   14 días (y si otra ya genera, haber gastado lo que a esa le cuestan 3 resultados: ref). */
+export function estadoDe(u, hasta, ref = 0) {
+  if (!u.activa) return u.parada ? { k: "seco", desde: ultima(u, hasta), parada: u.parada } : { k: "pausa", desde: "" };
   if (u.tipo === "otro") return { k: "alcance", desde: "" };
   const r = suma(u, mas(hasta, 1 - R.reciente), hasta), p = suma(u, mas(hasta, 1 - R.reciente - R.ventana), mas(hasta, -R.reciente)), todo = suma(u, "0000", hasta);
   if (todo.dias < R.minDias) return { k: "pronto", desde: "" };
   if (r.res > 0) return { k: "genera", desde: "" };
   if (p.res >= R.minResultados && r.dias >= R.minDias && r.gasto >= R.minCostos * p.gasto / p.res) return { k: "seco", desde: ultima(u, hasta) };
+  const q = suma(u, mas(hasta, 1 - 2 * R.minDias), hasta); if (q.res === 0 && q.dias >= 2 * R.minDias && q.gasto >= R.minCostos * ref) return { k: "seco", desde: ultima(u, hasta) };
   return { k: "pronto", desde: ultima(u, hasta) };
 }
 
+/* Dejó de traer, ¿o dejó de REGISTRARSE? Devuelve la razón de la duda, o "" si los datos son confiables.
+   - Si el resultado lo cuenta la página de la marca (registro «sitio»: píxel) y nunca llegó ninguno, o la gente sigue dando clic
+     igual y ninguna otra que se cuente así está trayendo, puede ser que la página ya no le avise a Meta.
+   - Si dos o más se quedaron en cero el mismo día y la gente sigue dando clic igual, es raro que sean las pautas. */
+export function duda(u, grupo, hasta) {
+  if (!u.activa) return "";
+  const n2 = nom(u.tipo, 2), igual = x => { const a = suma(x, mas(hasta, 1 - R.reciente), hasta), b = suma(x, mas(hasta, 1 - R.reciente - R.ventana), mas(hasta, -R.reciente)); return a.clics >= 30 && b.clics >= 30 && a.clics / a.imp >= 0.7 * b.clics / b.imp; };
+  const g = grupo.filter(x => x.activa && x.tipo === u.tipo && x.id !== u.id), trae = x => suma(x, mas(hasta, 1 - R.reciente), hasta).res > 0;
+  if (u.registro === "sitio") {
+    if (!ultima(u, hasta)) return `Meta no ha registrado ${ninguno(u.tipo)} desde que empezó «${u.nombre}». Puede ser que la página no le esté avisando a Meta.`;
+    if (igual(u) && !g.some(x => x.registro === "sitio" && trae(x))) return `La gente sigue dando clic igual en «${u.nombre}», pero Meta dejó de registrar ${n2}. Puede ser que la página ya no le esté avisando a Meta.`;
+  }
+  const f = ultima(u, hasta), juntas = f && !g.some(trae) && igual(u) ? g.filter(x => { const y = ultima(x, hasta); return y && Math.abs(entre(y, f)) <= 1 && igual(x); }) : [];
+  return juntas.length ? `«${u.nombre}» y «${juntas[0].nombre}» dejaron de registrar ${n2} al mismo tiempo, y la gente sigue dando clic igual. Puede ser que el registro esté fallando.` : "";
+}
+
 /* La comparativa completa, en palabras. $ convierte centavos en texto («Q25»).
-   estado: ambas (las dos generan: no se mueve nada) · una (una dejó de generar) · ninguna · pronto · distinto
+   estado: ambas (las dos generan: no se mueve nada) · una (una dejó de generar) · ninguna · duda · pronto · distinto
    En «una», gana = la que recibe el dinero, o null si la otra todavía tiene pocos datos para recibirlo.
-   En «ambas», mejor = la que trae cada resultado a la mitad del costo o menos: solo se sugiere, y siempre espera un sí. */
-export function comparar(A, B, desde, hasta, $) {
-  const a = suma(A, desde, hasta), b = suma(B, desde, hasta), t = A.tipo, ea = estadoDe(A, hasta), eb = estadoDe(B, hasta), out = { a, b, ea, eb, gana: null, mejor: null, seca: null, como: null, falta: [] };
+   En «ambas», mejor = la que trae cada resultado a la mitad del costo o menos: solo se sugiere, y siempre espera un sí.
+   detalle = lo que pasó; accion = lo que toca hacer (quien pregunta sabe si ya se hizo). */
+export function comparar(A, B, desde, hasta, $, grupo = [A, B]) {
+  const a = suma(A, desde, hasta), b = suma(B, desde, hasta), t = A.tipo, ea = estadoDe(A, hasta, b.res ? b.gasto / b.res : 0), eb = estadoDe(B, hasta, a.res ? a.gasto / a.res : 0), out = { a, b, ea, eb, gana: null, mejor: null, seca: null, como: null, falta: [], accion: "" };
   if (A.tipo !== B.tipo) return { ...out, estado: "distinto", titular: "Cada una busca algo distinto", detalle: `«${A.nombre}» busca ${busca(A.tipo)} y «${B.nombre}» busca ${busca(B.tipo)}. Para compararlas bien, escoge dos que busquen lo mismo.` };
   if (t === "otro") return { ...out, estado: "distinto", titular: "Las dos buscan que más gente vea la marca", detalle: "No traen leads ni mensajes, así que no se mueve dinero entre ellas. Aquí se ve cuánto cuesta que las vean." };
-  const ga = leGana(A, B, desde, hasta), gb = ga ? null : leGana(B, A, desde, hasta), n2 = nom(t, 2);
-  if (ga === "seco") out.eb = { k: "seco", desde: ultima(B, hasta) }; if (gb === "seco") out.ea = { k: "seco", desde: ultima(A, hasta) };
+  const pa = ea.parada, pb = eb.parada, ga = pa ? null : pb ? (ea.k === "genera" ? "seco" : null) : leGana(A, B, desde, hasta), gb = ga || pb ? null : pa ? (eb.k === "genera" ? "seco" : null) : leGana(B, A, desde, hasta), n2 = nom(t, 2);
+  if (ga === "seco" && !pb) out.eb = { k: "seco", desde: ultima(B, hasta) }; if (gb === "seco" && !pa) out.ea = { k: "seco", desde: ultima(A, hasta) };
   const sa = out.ea.k === "seco", sb = out.eb.k === "seco";
-  if (sa && sb) return { ...out, estado: "ninguna", titular: `Ninguna está generando ${n2}`, detalle: "Se propone parar las dos y preparar otra pauta.", paso: `«${A.nombre}» y «${B.nombre}» ya no están generando ${n2}.`, causa: causa(A, hasta), causas: [A, B].map(u => [u.nombre, causa(u, hasta)]) };
+  const dd = (sa && duda(A, grupo, hasta)) || (sb && duda(B, grupo, hasta));
+  if (dd) return { ...out, ...(sa ? { ea: { ...out.ea, k: "duda" } } : {}), ...(sb ? { eb: { ...out.eb, k: "duda" } } : {}), estado: "duda", titular: `Hay que revisar cómo se registran los ${n2}`, detalle: dd + " No se toca nada hasta confirmarlo." };
+  if (sa && sb) return { ...out, estado: "ninguna", titular: `Ninguna está generando ${n2}`, detalle: `Las dos gastaron 7 días sin traer ${ninguno(t)}.`, accion: "Parar las dos. Lo que sigue es escoger otra; la nueva se enciende solo con tu sí.",
+    paso: `«${A.nombre}» y «${B.nombre}» ya no están generando ${n2}.`, causa: causa(A, corte(A, hasta)), causas: [A, B].map(u => [u.nombre, causa(u, corte(u, hasta))]) };
   if (sa || sb) {
-    const W = sa ? B : A, P = sa ? A : B, w = sa ? b : a, g = (sa ? gb : ga) === "seco", r = suma(P, mas(hasta, 1 - R.reciente), hasta), antes = suma(P, "0000", mas(hasta, -R.reciente));
-    const gasto = `gastó ${$(r.gasto)} en los últimos 7 días y no llegó ${ninguno(t)}`, viva = (sa ? out.eb : out.ea).k === "genera";
-    return { ...out, estado: "una", gana: g ? (sa ? "b" : "a") : null, seca: sa ? "a" : "b", como: "seco", causa: causa(P, hasta),
-      titular: antes.res ? `«${P.nombre}» ya no está generando ${n2}` : `«${P.nombre}» no ha generado ${n2}`,
-      detalle: `${gasto[0].toUpperCase() + gasto.slice(1)}. ${g ? `Se propone pasar lo que queda a «${W.nombre}», que sí está generando.` : viva ? `«${W.nombre}» sí genera, pero todavía tiene pocos datos para pasarle más dinero. Se propone parar «${P.nombre}».` : `Se propone pararla. «${W.nombre}» todavía es muy nueva para pasarle dinero.`}`,
+    const W = sa ? B : A, P = sa ? A : B, w = sa ? b : a, h = corte(P, hasta), g = (sa ? gb : ga) === "seco", r = suma(P, mas(h, 1 - R.reciente), h), antes = suma(P, "0000", mas(h, -R.reciente));
+    const gasto = `gastó ${$(r.gasto)} en 7 días y no llegó ${ninguno(t)}`, viva = (sa ? out.eb : out.ea).k === "genera";
+    return { ...out, estado: "una", gana: g ? (sa ? "b" : "a") : null, seca: sa ? "a" : "b", como: "seco", causa: causa(P, h),
+      titular: antes.res ? `«${P.nombre}» ya no está generando ${n2}` : `«${P.nombre}» no ha generado ${n2}`, detalle: `${gasto[0].toUpperCase() + gasto.slice(1)}.`,
+      accion: g ? `Parar «${P.nombre}» y pasar su dinero a «${W.nombre}», de a poco y sin gastar más en el mes.` : `Parar «${P.nombre}». «${W.nombre}» ${viva ? "sí genera, pero todavía tiene pocos datos para recibir más dinero" : "todavía es muy nueva para recibir más dinero"}.`,
       paso: `«${P.nombre}» ${antes.res ? "ya no está generando" : "no ha generado"} ${n2}: ${gasto}.`, prueba: w.res ? `«${W.nombre}» trajo ${w.res} ${nom(t, w.res)} a ${$(Math.round(w.gasto / w.res))} cada ${uno(t)}.` : "" };
   }
   if (out.ea.k === "genera" && out.eb.k === "genera") {
@@ -130,12 +160,13 @@ export const cuanto = (dondeBaja, dondeSube, piso) => Math.min(Math.floor(dondeS
    (Lu, 27 dic: «simplemente hay que parar esa pauta y tal vez hacer otra, si no es que hay dos corriendo»).
    estado: parar · bien · pronto */
 export function solo(u, hasta, $) {
-  const e = estadoDe(u, hasta), r = suma(u, mas(hasta, 1 - R.reciente), hasta), p = suma(u, mas(hasta, 1 - R.reciente - R.ventana), mas(hasta, -R.reciente)), t = u.tipo, n2 = nom(t, 2), base = { ea: e };
-  if (e.k === "seco") { const g = `gastó ${$(r.gasto)} en los últimos 7 días y no llegó ${ninguno(t)}`; return { ...base, estado: "parar", titular: `«${u.nombre}» ya no está generando ${n2}`, detalle: `${g[0].toUpperCase() + g.slice(1)}. Es la única pauta corriendo: se propone pararla y preparar otra.`,
-    paso: `«${u.nombre}» ya no está generando ${n2}: ${g}. Antes traía ${uno(t)} por cada ${$(Math.round(p.gasto / p.res))}.`, causa: causa(u, hasta) }; }
+  const e = estadoDe(u, hasta), h = corte(u, hasta), r = suma(u, mas(h, 1 - R.reciente), h), p = suma(u, mas(h, 1 - R.reciente - R.ventana), mas(h, -R.reciente)), t = u.tipo, n2 = nom(t, 2), base = { ea: e, accion: "" };
+  const dd = e.k === "seco" && duda(u, [u], hasta); if (dd) return { ea: { ...e, k: "duda" }, accion: "", estado: "duda", titular: `Hay que revisar cómo se registran los ${n2}`, detalle: dd + " No se toca nada hasta confirmarlo." };
+  if (e.k === "seco") { const g = `gastó ${$(r.gasto)} en 7 días y no llegó ${ninguno(t)}`, ya = e.desde ? "ya no está generando" : "no ha generado"; return { ...base, estado: "parar", titular: `«${u.nombre}» ${ya} ${n2}`, detalle: `${g[0].toUpperCase() + g.slice(1)}. Era la única pauta corriendo.`, accion: "Pararla. Lo que sigue es escoger otra; la nueva se enciende solo con tu sí.",
+    paso: `«${u.nombre}» ${ya} ${n2}: ${g}.${p.res ? ` Antes traía ${uno(t)} por cada ${$(Math.round(p.gasto / p.res))}.` : ""}`, causa: causa(u, h) }; }
   if (e.k === "genera") return { ...base, estado: "bien", titular: `«${u.nombre}» está generando ${n2}`, detalle: `Es la única pauta corriendo. Trajo ${r.res} ${nom(t, r.res)} en los últimos 7 días. Con otra se podrían comparar.` };
   if (e.k === "alcance") return { ...base, estado: "bien", titular: `«${u.nombre}» es la única corriendo`, detalle: "Busca que más gente vea la marca. Con otra pauta se podrían comparar." };
   if (e.k === "pausa") return { ...base, estado: "bien", titular: `«${u.nombre}» está en pausa`, detalle: "Escoge otra pauta para compararlas." };
   return { ...base, estado: "pronto", titular: "Todavía es pronto", detalle: `«${u.nombre}» es la única pauta corriendo y todavía tiene pocos datos para saber cómo va.` };
 }
-if (typeof window !== "undefined") window.BL_REGLA_PAUTA = { R, nom, fem, uno, mas, entre, suma, porAzar, causa, estadoDe, comparar, solo, cuanto };
+if (typeof window !== "undefined") window.BL_REGLA_PAUTA = { R, nom, fem, uno, mas, entre, suma, porAzar, causa, estadoDe, duda, comparar, solo, cuanto };

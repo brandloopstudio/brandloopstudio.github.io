@@ -5,7 +5,9 @@ import { entre, mas, type Dia, type Tipo, type Unidad } from "./reparto.ts";
 
 export type Cuenta = { id: string; moneda: string; zona: string; estado: number; factor: number; minDiario: number; topeMeta: number | null; hoy: string };
 export type Post = { id: string; nombre: string; img: string; activo: boolean; ids: string[] };
-export type Lectura = { cuenta: Cuenta; gastadoMes: number; unidades: (Unidad & { posts: Post[]; frec: Record<string, number>; enlace: string })[] };
+/* Lo que el permiso de la marca deja hacer. null = Meta no lo dijo. */
+export type Permisos = { leer: boolean; cambiar: boolean; falta: string[]; tareas: string[] };
+export type Lectura = { permisos?: Permisos | null; cuenta: Cuenta; gastadoMes: number; unidades: (Unidad & { posts: Post[]; frec: Record<string, number>; enlace: string })[] };
 export interface Meta {
   leer(): Promise<Lectura>;
   presupuesto(id: string): Promise<{ diario: number | null; activa: boolean }>;
@@ -27,6 +29,8 @@ export function tipoDe(a: any): Tipo {
   if (g === "LINK_CLICKS" || g === "LANDING_PAGE_VIEWS") return /WHATSAPP|MESSENGER|INSTAGRAM_DIRECT/.test(d) ? "mensaje" : "visita";
   return "otro"; // alcance, reproducciones, interacción: no se comparan con las demás
 }
+/* ¿Quién cuenta el resultado? Los formularios y los mensajes los cuenta Meta. Lo que pasa en la página de la marca lo cuenta su píxel, y ese puede fallar. */
+export const registroDe = (a: any): "meta" | "sitio" => /^(OFFSITE_CONVERSIONS|VALUE)$/.test(String(a.optimization_goal || "")) ? "sitio" : "meta";
 export function resultados(t: Tipo, fila: any): number {
   const v = (k: string) => Number((fila.actions || []).find((x: any) => x.action_type === k)?.value) || 0;
   if (t === "lead") return v("lead") || Math.max(v("onsite_conversion.lead_grouped"), v("offsite_conversion.fb_pixel_lead"));
@@ -54,7 +58,7 @@ export function armar(cu: any, camps: any[], sets: any[], ads: any[], diario: an
     const est = String(o.effective_status || o.status || ""), viv = posts.filter((p) => p.activo);
     unidades.push({ id: String(o.id), nivel, campId: String(c.id), camp: String(c.name || ""), nombre: viv.length === 1 && viv[0].nombre ? viv[0].nombre : nivel === "campaña" ? String(c.name || "") : `${c.name} · ${o.name}`,
       activa: !FUERA.test(est), diario: n(o.daily_budget) || null, total: n(o.lifetime_budget) || null, restante: n(o.lifetime_budget) ? n(o.budget_remaining) : null,
-      inicio: fecha(o.start_time), fin: fecha(o.end_time || o.stop_time), tipo, compartido: nivel === "conjunto" && c.is_adset_budget_sharing_enabled === true, calendario: o.is_budget_schedule_enabled === true || c.is_budget_schedule_enabled === true,
+      inicio: fecha(o.start_time), fin: fecha(o.end_time || o.stop_time), tipo, registro: ss.some((s) => registroDe(s) === "sitio") ? "sitio" : "meta", compartido: nivel === "conjunto" && c.is_adset_budget_sharing_enabled === true, calendario: o.is_budget_schedule_enabled === true || c.is_budget_schedule_enabled === true,
       aprendiendo: ss.some((s) => !FUERA.test(s.effective_status) && s.learning_stage_info?.status === "LEARNING"), dias: [...dias.values()].sort((a, b) => a.f < b.f ? -1 : 1), frec7: fr["7"] || null, desde: null, maxHoy: null, movida: null,
       posts: posts.slice(0, 6), frec: fr, enlace: `https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${cuenta.id}&selected_campaign_ids=${c.id}` });
   };
@@ -66,6 +70,12 @@ export function armar(cu: any, camps: any[], sets: any[], ads: any[], diario: an
   const veces = new Map<string, number>(); for (const u of unidades) veces.set(u.nombre, (veces.get(u.nombre) || 0) + 1);
   for (const u of unidades) if (veces.get(u.nombre)! > 1 && u.camp && !u.nombre.includes(u.camp)) u.nombre = `${u.nombre} (${u.camp})`;
   return { cuenta, gastadoMes: mes.reduce((t, r) => t + cent(r.spend), 0), unidades };
+}
+
+export function permisosDe(dados: any[], tareas: any): Permisos {
+  const si = new Set((dados || []).filter((x) => x.status === "granted").map((x) => String(x.permission))), t = (tareas || []).map(String), falta: string[] = [];
+  if (!si.has("ads_management")) falta.push("ads_management"); if (!t.some((x: string) => x === "ADVERTISE" || x === "MANAGE")) falta.push("rol para administrar anuncios en la cuenta");
+  return { leer: si.has("ads_read") || si.has("ads_management"), cambiar: !falta.length, falta, tareas: t };
 }
 
 /* ---------- la conexión de verdad ---------- */
@@ -104,7 +114,9 @@ export function metaReal(cuenta: string, permiso: string, version: string, puede
         todo(`${act}/insights`, { level: "adset", time_ranges: JSON.stringify(vistas), fields: "campaign_id,adset_id,frequency" }), todo(`${act}/insights`, { level: "campaign", time_ranges: JSON.stringify(vistas), fields: "campaign_id,frequency" }),
         todo(`${act}/insights`, { level: "account", time_range: rango(hoy.slice(0, 8) + "01", hoy), fields: "spend" }),
       ]);
-      return armar(cu, camps, sets, ads, dia, [...f1, ...f2], mes);
+      // ¿el permiso deja cambiar presupuestos y pausar? Solo se pregunta; si Meta no contesta, se guarda «no se sabe»
+      const permisos = await Promise.all([pide(`${G}/me/permissions`), pide(`${G}/${act}?fields=user_tasks`)]).then(([p, t]) => permisosDe(p.data, t.user_tasks)).catch(() => null);
+      return { ...armar(cu, camps, sets, ads, dia, [...f1, ...f2], mes), permisos };
     },
     async presupuesto(id) { const j = await pide(`${G}/${id}?fields=daily_budget,effective_status`); return { diario: Number(j.daily_budget) || null, activa: !FUERA.test(String(j.effective_status || "")) }; },
     poner: (id, diario) => { if (!Number.isInteger(diario) || diario <= 0) return Promise.reject(new Error("Presupuesto no válido")); return escribe(id, { daily_budget: String(diario) }); },

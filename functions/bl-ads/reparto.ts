@@ -8,13 +8,17 @@
 //    hasta 175 % del presupuesto diario en un día y hasta 7 veces el diario por semana (domingo a sábado); con presupuesto
 //    compartido entre conjuntos, 210 % y 8.4 veces. (facebook.com/business/help/190490051321426)
 //  - Mover es un traspaso: lo que se le quita a una campaña es lo que se le pone a otra. El total nunca sube.
+//  - «Si ya no está trayendo leads y solo está generando gastos, se debe cambiar automáticamente» (Lu, 27 dic): la que dejó de
+//    generar se PARA sola, y su dinero se le suma a la que sí genera, hasta 20 % más cada 3 días para que Meta no vuelva a
+//    empezar el aprendizaje. Lo que todavía no se le puede sumar no se gasta («guardado»).
+//  - Si las dos generan, nada cambia solo: que una cueste más es una sugerencia y espera un sí.
 //  - Solo se comparan campañas que buscan lo mismo (leads con leads, mensajes con mensajes) y con datos suficientes.
 //
-// La comparación entre dos campañas vive en app/vistas/pauta-regla.js, la misma que usa la pantalla «Comparar posts».
+// La comparación entre dos campañas vive en app/vistas/pauta-regla.js, la misma que usa la pantalla «Comparativa de pauta».
 //
 // Todo el dinero va en unidades mínimas de la moneda (centavos) y en enteros, para que las sumas sean exactas.
 
-import { R, causa, comparar, cuanto, entre, estadoDe, mas, nom, porAzar, solo, suma } from "../../app/vistas/pauta-regla.js";
+import { R, causa, comparar, cuanto, duda, entre, estadoDe, mas, nom, porAzar, solo, suma, uno } from "../../app/vistas/pauta-regla.js";
 export { R, causa, comparar, entre, mas, nom, porAzar, solo, suma };
 
 export type Dia = { f: string; gasto: number; imp: number; clics: number; res: number };
@@ -23,24 +27,27 @@ export type Unidad = {
   id: string; nivel: "campaña" | "conjunto"; nombre: string; camp: string; campId: string;
   activa: boolean; diario: number | null; total: number | null; restante: number | null;
   inicio: string | null; fin: string | null; // fechas AAAA-MM-DD en la zona de la cuenta
-  tipo: Tipo; compartido: boolean; calendario: boolean; aprendiendo: boolean;
+  tipo: Tipo; registro?: "meta" | "sitio"; // quién cuenta el resultado: Meta mismo o la página de la marca (píxel)
+  compartido: boolean; calendario: boolean; aprendiendo: boolean;
   dias: Dia[]; frec7: number | null;
   desde: string | null;   // desde qué día tiene este mismo presupuesto (null = no se sabe)
   maxHoy: number | null;  // el presupuesto más alto que tuvo hoy
   movida: string | null;  // último día en que el agente le cambió el presupuesto
 };
-export type Entrada = { tope: number | null; gastado: number; hoy: string; minDiario: number; unidades: Unidad[]; dinero: (n: number) => string; reanudables?: Unidad[] };
-export type Ajuste = { id: string; nombre: string; camp: string; antes: number | null; despues: number | null; pausar?: boolean };
+export type Entrada = { tope: number | null; gastado: number; hoy: string; minDiario: number; unidades: Unidad[]; dinero: (n: number) => string; guardado?: Record<string, { monto: number; de: string }>; quietas?: string[] }; // quietas: las que la gente volvió a encender o frenó hace poco
+export type Ajuste = { id: string; nombre: string; camp: string; antes: number | null; despues: number | null; pausar?: boolean; encender?: boolean };
 export type Plan = {
   tipo: "mover" | "bajar" | "pausar_tope" | "parar" | "revisar" | "nada";
   ajustes: Ajuste[]; monto: number; paso: string; porque: string; hace: string; motivo?: string;
   gastado: number; queda: number | null; comprometido: number; comprometidoDespues: number;
   de?: string; a?: string; res?: Tipo;
+  hecho?: string;   // lo mismo que «hace», ya en pasado
+  guarda?: number;  // de lo que se paró, lo que todavía no se le puede sumar a la otra y por eso no se gasta (al día)
   pideSi?: boolean; // las dos generan: es solo una sugerencia y siempre espera un sí, aunque el nivel sea automático
 };
 
 // La propuesta se escribe en infinitivo («Pasar…»); cuando ya se hizo, en pasado («Pasó…»).
-export const enPasado = (s: string) => s.replace(/^Pasar\b/, "Pasó").replace(/^Bajar\b/, "Bajó").replace(/^Pausar\b/, "Pausó").replace(/^Parar esta pauta y hacer otra\./, "Se paró esta pauta. Lo que sigue es hacer otra.").replace(/^Parar estas pautas y hacer otra\./, "Se pararon estas pautas. Lo que sigue es hacer otra.");
+export const enPasado = (s: string) => s.replace(/^Pasar\b/, "Se pasó").replace(/^Bajar\b/, "Se bajó").replace(/^Pausar\b/, "Se pausó").replace(/^Regresar\b/, "Se regresó");
 
 /* ---------- fechas (texto AAAA-MM-DD, sin horas) ---------- */
 const ms = (f: string) => Date.parse(f + "T00:00:00Z");
@@ -124,18 +131,63 @@ export function decidir(e: Entrada): Plan {
       hace: `Bajar el presupuesto de ${$(antes)} a ${$(desp)} al día${ps ? ` (${ps === 1 ? "una campaña se pausa" : ps + " campañas se pausan"} porque quedaría debajo del mínimo de Meta)` : ""}.` };
   }
 
-  // 3. Mover de lo que no rinde a lo que sí, entre campañas que buscan lo mismo.
-  const v0 = mas(hoy, -R.ventana), ayer = mas(hoy, -1);
+  const v0 = mas(hoy, -R.ventana), ayer = mas(hoy, -1), quietas = new Set(e.quietas || []);
+  // Sin los números completos de ayer no se juzga a nadie: puede ser que Meta vaya atrasado y no que la pauta falle.
+  if (!act.some((u) => u.dias.some((d) => d.f === ayer && d.gasto > 0)) && act.some((u) => suma(u, mas(hoy, -8), ayer).gasto > 0)) return nada("Meta todavía no entrega los números de ayer. No se cambia nada hasta tenerlos.");
   const libre = (u: Unidad) => u.diario != null && !u.calendario && u.tipo !== "otro" && (!u.movida || entre(u.movida, hoy) >= R.descansoDias) && (!u.fin || entre(hoy, u.fin) >= 2) && (!u.inicio || u.inicio <= hoy);
-  type Par = { D: Unidad; B: Unidad; c: any; seco: boolean; sobra: number; costo: number };
+  const vs = (u: Unidad, v: Unidad, g: Unidad[]) => comparar(u, v, v0, ayer, $, g);
+  const cabeCon = (m: Map<string, number>) => { const c = comprometido(poner(act, m, hoy), hoy); return tope == null || (c != null && c <= limite!); };
+  // lo más que se le puede sumar hoy a una: 20 %, lo que haya para darle y lo que quepa en el tope
+  const sube = (v: Unidad, hay: number, m: Map<string, number>) => {
+    const ok = (n: number) => cabeCon(new Map([...m, [v.id, v.diario! + n]])); let hi = Math.min(Math.floor(v.diario! * R.subeMax), hay), lo = 0;
+    if (hi > 0 && !ok(hi)) { while (lo < hi) { const k = (lo + hi + 1) >> 1; if (ok(k)) lo = k; else hi = k - 1; } hi = lo; }
+    return hi < Math.max(1, Math.min(hay, Math.ceil(v.diario! * R.movMin))) ? 0 : hi;
+  };
+  const costo = (u: Unidad) => { const x = suma(u, v0, ayer); return x.res ? x.gasto / x.res : Infinity; }, trajo = (u: Unidad) => { const x = suma(u, v0, ayer); return `«${nombreDe(u)}» trajo ${x.res} ${nom(u.tipo, x.res)} a ${$(Math.round(costo(u)))} cada ${uno(u.tipo)}.`; };
+  const lista = (us: Unidad[]) => us.map((u) => `«${nombreDe(u)}»`).join(us.length === 2 ? " y " : ", ");
+  let revisar: Plan | null = null;
+
+  // 3. La que dejó de generar y solo gasta se para, y su dinero pasa a la que sí genera. Esto se hace solo.
+  for (const t of ["lead", "mensaje", "venta", "visita"] as Tipo[]) {
+    const g = act.filter((u) => u.tipo === t), ref = Math.min(...g.filter((u) => suma(u, mas(hoy, -R.reciente), ayer).res > 0).map(costo)), guard = e.guardado?.[t]?.monto || 0;
+    const secas = g.filter((u) => !quietas.has(u.id) && (estadoDe(u, ayer, isFinite(ref) ? ref : 0).k === "seco" || g.some((v) => v.id !== u.id && ["una", "duda"].includes(vs(u, v, g).estado) && ["seco", "duda"].includes(vs(u, v, g).ea.k)))).sort((x, y) => (y.diario ?? 0) - (x.diario ?? 0));
+    const dudas = secas.filter((u) => duda(u, g, ayer)), firmes = secas.filter((u) => !dudas.includes(u));
+    if (dudas.length && !revisar) revisar = { ...base, tipo: "revisar", res: t, de: dudas[0].id, a: dudas[1]?.id, paso: `Hay que revisar cómo se registran los ${nom(t, 2)}.`, porque: duda(dudas[0], g, ayer), hace: `No se tocó ${dudas.length === 1 ? "la pauta" : "ninguna pauta"}. Conviene probar el formulario o la página.` };
+    const vivas = g.filter((v) => !secas.includes(v) && v.diario != null), reciben = vivas.filter((v) => { const x = suma(v, v0, ayer); return estadoDe(v, ayer).k === "genera" && !v.aprendiendo && x.res >= R.minResultados && x.dias >= R.minDias; }).sort((x, y) => costo(x) - costo(y)), hoyRecibe = reciben.filter(libre);
+    if (firmes.length) {
+      const libera = firmes.reduce((s, u) => s + (u.diario ?? 0), 0), fuera = new Map(firmes.map((u) => [u.id, -1])), hay = libera + guard;
+      let v: Unidad | undefined, monto = 0; for (const x of hoyRecibe) { monto = sube(x, hay, fuera); if (monto) { v = x; break; } }
+      const w = v || reciben[0], sola = !vivas.length, u0 = firmes[0], s0: any = solo(u0, ayer, $), c0: any = w ? vs(u0, w, g) : null, quien = firmes.length === 1 ? `«${nombreDe(u0)}»` : lista(firmes), n = firmes.length > 1 ? "n" : "", guarda = sola ? 0 : hay - monto;
+      const cola = v ? (guarda > 0 ? ` Los otros ${$(guarda)} no se gastan: se le van sumando de a poco.` : "") : sola ? "" : ` Su${n ? "s" : ""} ${$(libera)} al día no se gastan hasta que ${lista(w ? [w] : vivas)} los pueda${!w && vivas.length > 1 ? "n" : ""} recibir.`;
+      return { ...base, tipo: v ? "mover" : "parar", res: t, de: u0.id, a: v?.id ?? w?.id ?? firmes[1]?.id, monto: v ? monto : libera, guarda,
+        comprometidoDespues: comprometido(poner(act, new Map([...fuera, ...(v ? [[v.id, v.diario! + monto] as [string, number]] : [])]), hoy), hoy) ?? 0,
+        ajustes: [...firmes.map((u) => ({ id: u.id, nombre: nombreDe(u), camp: u.campId, antes: u.diario, despues: null, pausar: true })), ...(v ? [{ id: v.id, nombre: nombreDe(v), camp: v.campId, antes: v.diario, despues: v.diario! + monto }] : [])],
+        paso: firmes.length > 1 ? `${sola ? `Ninguna está generando ${nom(t, 2)}: ` : ""}${lista(firmes)}${sola ? "." : ` ya no están generando ${nom(t, 2)}.`}` : c0?.paso && c0.seca ? c0.paso : s0.paso || `«${nombreDe(u0)}» ya no está generando ${nom(t, 2)}.`,
+        porque: causa(u0, ayer) + (w ? " " + trajo(w) : sola && firmes.length === 1 ? " Era la única pauta que buscaba esto." : ""),
+        hace: v ? `Parar ${quien} y pasarle ${$(monto)} al día a «${nombreDe(v)}».${cola}` : `Parar ${quien}.${cola}${sola ? " Lo que sigue es escoger otra; la nueva se enciende solo con tu sí." : ""}`,
+        hecho: v ? `Se paró${n ? "n" : ""} ${quien} y «${nombreDe(v)}» recibió ${$(monto)} más al día.${cola}`.replace("Se parón", "Se pararon") : `Se paró${n ? "n" : ""} ${quien}.${cola}${sola ? " Lo que sigue es escoger otra; la nueva se enciende solo con tu sí." : ""}`.replace("Se parón", "Se pararon") };
+    }
+    if (guard > 0) for (const v of hoyRecibe) { // sigue pasando, de a poco, lo de la que se paró antes
+      const monto = sube(v, guard, new Map()); if (!monto) continue; const resto = guard - monto, cola = resto > 0 ? ` Faltan ${$(resto)} por sumarle.` : " Con esto ya recibió todo.";
+      return { ...base, tipo: "mover", res: t, a: v.id, monto, guarda: resto, comprometidoDespues: comprometido(poner(act, new Map([[v.id, v.diario! + monto]]), hoy), hoy) ?? 0,
+        ajustes: [{ id: v.id, nombre: nombreDe(v), camp: v.campId, antes: v.diario, despues: v.diario! + monto }],
+        paso: `«${nombreDe(v)}» sigue generando ${nom(t, 2)}.`, porque: `${trajo(v)} Este dinero es el que dejó de gastar «${e.guardado![t].de}».`,
+        hace: `Pasarle ${$(monto)} más al día.${cola}`, hecho: `«${nombreDe(v)}» recibió ${$(monto)} más al día.${cola}` };
+    }
+  }
+  if (revisar) return revisar;
+
+  // 4. Las dos generan, pero en una cada resultado cuesta la mitad o menos: solo se sugiere.
+  type Par = { D: Unidad; B: Unidad; c: any; sobra: number; costo: number };
   const pares: Par[] = [];
   for (let i = 0; i < act.length; i++) for (let j = i + 1; j < act.length; j++) {
     if (!libre(act[i]) || !libre(act[j]) || act[i].tipo !== act[j].tipo) continue;
-    const c = comparar(act[i], act[j], v0, ayer, $); const cual = c.gana || c.mejor; if (!cual) continue;
+    if (quietas.has(act[i].id) || quietas.has(act[j].id)) continue;
+    const c: any = vs(act[i], act[j], act.filter((x) => x.tipo === act[i].tipo)), cual = c.mejor; if (!cual) continue;
     const [B, D, b, d] = cual === "a" ? [act[i], act[j], c.a, c.b] : [act[j], act[i], c.b, c.a];
-    pares.push({ D, B, c, seco: c.como === "seco", costo: b.gasto / b.res, sobra: d.gasto - d.res * b.gasto / b.res });
+    pares.push({ D, B, c, costo: b.gasto / b.res, sobra: d.gasto - d.res * b.gasto / b.res });
   }
-  pares.sort((x, y) => Number(y.seco) - Number(x.seco) || y.sobra - x.sobra || x.costo - y.costo);
+  pares.sort((x, y) => y.sobra - x.sobra || x.costo - y.costo);
   let corto = false;
   for (const { D, B, c: cmp } of pares) {
     const t = D.tipo;
@@ -145,30 +197,14 @@ export function decidir(e: Entrada): Plan {
     if (monto > 0 && !cabe(monto)) { let lo = 0, hi = monto; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cabe(m)) lo = m; else hi = m - 1; } monto = lo; }
     if (monto < Math.max(1, Math.ceil(B.diario! * R.movMin))) { corto = true; continue; }
     const da = D.diario! - monto, ba = B.diario! + monto;
-    return { ...base, tipo: "mover", monto, res: t, pideSi: cmp.como === "caro", de: D.id, a: B.id,
+    return { ...base, tipo: "mover", monto, res: t, pideSi: true, de: D.id, a: B.id,
       comprometidoDespues: comprometido(poner(act, new Map([[D.id, da], [B.id, ba]]), hoy), hoy) ?? 0,
       ajustes: [{ id: D.id, nombre: nombreDe(D), camp: D.campId, antes: D.diario, despues: da }, { id: B.id, nombre: nombreDe(B), camp: B.campId, antes: B.diario, despues: ba }],
-      paso: cmp.paso, porque: (cmp.causa ? cmp.causa + " " : "") + cmp.prueba,
+      paso: cmp.paso, porque: cmp.prueba,
       hace: `Pasar ${$(monto)} al día de una a la otra. Son hasta ${$(monto * quedan)} de aquí a fin de mes, y el total no sube.` };
   }
-
-  // 4. Dejaron de generar y no hay otra a donde pasar el dinero: se paran y se propone hacer otra pauta.
-  // (Lu, 27 dic: «simplemente hay que parar esa pauta y tal vez hacer otra, si no es que hay dos corriendo».)
-  for (const t of ["lead", "mensaje", "venta", "visita"] as Tipo[]) {
-    const g = act.filter((u) => u.tipo === t && u.diario != null), secas = g.filter((u) => libre(u) && solo(u, ayer, $).estado === "parar").sort((x, y) => y.diario! - x.diario!);
-    if (!secas.length) continue;
-    const vivas = g.filter((u) => !secas.includes(u));
-    // hay otra que sí genera y puede recibir, pero hoy no se le puede poner más: no se para, se espera
-    if (vivas.some((v) => secas.some((u) => comparar(u, v, v0, ayer, $).gana === "b"))) { corto = true; continue; }
-    const x = solo(secas[0], ayer, $), varias = secas.length > 1;
-    return { ...base, tipo: "parar", res: t, de: secas[0].id, a: secas[1]?.id, monto: secas.reduce((s, u) => s + u.diario!, 0), comprometidoDespues: comprometido(poner(act, new Map(secas.map((u) => [u.id, -1])), hoy), hoy) ?? 0,
-      ajustes: secas.map((u) => ({ id: u.id, nombre: nombreDe(u), camp: u.campId, antes: u.diario, despues: null, pausar: true })),
-      paso: varias ? `Ninguna está generando ${nom(t, 2)}: ${secas.map((u) => `«${nombreDe(u)}»`).join(", ")}.` : x.paso!,
-      porque: x.causa + (vivas.length ? " La otra todavía tiene pocos datos para pasarle dinero." : varias ? "" : " Es la única pauta que busca esto, así que no hay a dónde pasar el dinero."),
-      hace: varias ? "Parar estas pautas y hacer otra. La nueva se enciende solo con tu sí." : "Parar esta pauta y hacer otra. La nueva se enciende solo con tu sí." };
-  }
-  if (corto) return nada("Hay una campaña que rinde peor, pero hoy no cabe un cambio que valga la pena dentro de los límites.");
+  if (corto) return nada("Las dos generan. En una cuesta más, pero hoy no cabe un cambio que valga la pena dentro de los límites.");
   if (act.filter((u) => u.diario != null && u.tipo !== "otro").length < 2) return nada("Se necesitan al menos dos campañas que busquen lo mismo para comparar.");
   if (!act.some((u) => { const x = suma(u, v0, ayer); return x.res >= R.minResultados && x.dias >= R.minDias; })) return nada(`Todavía es pronto: se necesitan ${R.minDias} días con gasto y al menos ${R.minResultados} resultados.`);
-  return nada("Las campañas rinden parecido. No hace falta mover nada.");
+  return nada("Las campañas están generando. No hace falta mover nada.");
 }
