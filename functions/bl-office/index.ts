@@ -5,6 +5,7 @@
 // Todo queda en office/{marca}/tasks como "para revisar". Nada se publica, se envía ni se paga.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { textoAgente } from "../bl-escucha/nucleo.ts";
+import { LI_RITMO, vozMarca, vozPersonas } from "../_shared/voz.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL");
 const db = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
@@ -127,6 +128,15 @@ const NOTES = {
   cyntia: "En esta marca cualquier dirección visual usa solo blanco, negro y gris: nada de morado ni azul.",
 };
 const KCAT = { precios: "Precios y servicios", producto: "Catálogo o productos", marca: "Manual de marca y tono", otro: "Otro" };
+// la voz de la marca y de sus personas (sección «Cerebro»); si algo no se puede abrir, el agente trabaja sin ese bloque
+async function vozDe(cid, c) {
+  try {
+    const k = await brandKey(cid); let full = c;
+    if (k && c.e) try { const u = ub64(c.e); full = { ...c, ...JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: te.encode("clients/" + cid) }, k, u.slice(12)))) }; } catch (_) { /* sin la parte privada */ }
+    const bj = await getDoc(`clients/${cid}/docs/brujula`);
+    return [vozMarca(full, bj), vozPersonas(full, await decCol(cid, "people"))].filter(Boolean).join("\n\n");
+  } catch (_) { return ""; }
+}
 async function brandCtx(cid) {
   const c = (await getDoc(`clients/${cid}`)) || {};
   const cfg = (await getDoc(`office/${cid}/cfg/main`)) || {};
@@ -135,12 +145,13 @@ async function brandCtx(cid) {
   const comps = (await listCol(`clients/${cid}/competitors`)).slice(0, 6);
   const today = dayKey();
   const events = (await listCol(`clients/${cid}/events`)).filter((e) => e.date && e.date >= today).sort((x, y) => String(x.date).localeCompare(String(y.date))).slice(0, 6);
-  return { c, cfg, kb, trends, comps, events };
+  return { c, cfg, kb, trends, comps, events, voz: await vozDe(cid, c) };
 }
 function buildPrompt(a, cid, X, t, team, extra) {
-  const { c, cfg, kb, trends, comps, events } = X;
+  const { c, cfg, kb, trends, comps, events, voz } = X;
   const p = [`Eres ${a.name}, ${String(a.role).toLowerCase()} del equipo de marketing de la marca «${c.name || cid}», dentro de Brandloop. Quien te encarga el trabajo es la directora: ella revisa y aprueba todo. Hoy es ${dayKey()}.`,
     `SOBRE LA MARCA\nSector: ${c.industry || "-"} · País: ${c.country || "Guatemala"} · Sitio: ${c.website || "-"}${c.tagline ? " · Lema: " + c.tagline : ""}\n${cfg.about || "La directora aún no escribió la descripción de la marca para el equipo. No supongas nada que no esté aquí."}${NOTES[cid] ? "\n" + NOTES[cid] : ""}`,
+    ...(["victoria", "tomas"].includes(a.id) ? [] : [voz, LI_RITMO].filter(Boolean)),
     `TU OFICIO\n${a.does}\nLo que entregas: ${a.gives}${a.extra ? "\n" + a.extra : ""}`,
     `REGLAS QUE NO SE NEGOCIAN\n- Solo investigas, propones y dejas borradores para revisión. No publicas, no envías, no programas, no pagas ni gastas nada. Si el encargo pide algo de eso, prepara el borrador y di en «Para tu revisión» qué tendría que aprobar la directora.\n- No inventes cifras, clientes, testimonios, precios, fechas ni resultados. Usa solo lo que está aquí. Si falta un dato, escribe «[dato por confirmar]».\n${(a.no || []).map((x) => "- " + x).join("\n")}\n- Si el encargo no es de tu oficio, dilo en una línea y sugiere a qué agente pedirlo. El equipo es: ${team}.\n- Escribe en español, salvo que el encargo o la descripción de la marca pidan otro idioma. Frases claras y completas, sin relleno.`,
     "FORMATO\nTexto simple. Títulos de sección en líneas que empiezan con «## ». Listas con «- ». Sin tablas ni bloques de código. Entrega solo el trabajo final, sin contar tu proceso. Termina con la sección «## Para tu revisión»: de 1 a 4 puntos con lo que la directora debe decidir o confirmar."];

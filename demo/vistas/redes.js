@@ -37,12 +37,17 @@ const has=v=>v!=null&&v!==""&&isFinite(v);
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 /* ---------- datos ---------- */
-const O=()=>(S.organicCid==null||S.organicCid===S.cid)?(S.organic||[]):[];
-const sumOf=n=>(O().find(x=>x.id==="sum_"+n)||{}).m||null;
+/* los avisos de Windsor («Uh-oh, these are not your real numbers…») no son datos de la marca: se dejan fuera */
+const fakeO=x=>/not ?your ?real|real ?numbers|uh-?oh/i.test(String(x&&x.id||"")+" "+String(x&&x.text||""));
+const O=()=>((S.organicCid==null||S.organicCid===S.cid)?(S.organic||[]):[]).filter(x=>!fakeO(x));
+/* un resumen sin ninguna cifra mayor que cero es una lectura vacía (la red no se pudo leer), no «0 seguidores» */
+const sumOf=n=>{const m=(O().find(x=>x.id==="sum_"+n)||{}).m;return m&&Object.values(m).some(v=>+v>0)?m:null};
 const postsOf=n=>O().filter(x=>x.net===n&&x.kind==="post"&&x.m);
 const storiesOf=n=>O().filter(x=>x.net===n&&x.kind==="story"&&x.m);
 const hasData=n=>!!sumOf(n)||postsOf(n).length>0;
 const lastSync=n=>Math.max(0,...O().filter(x=>x.net===n).map(x=>Number(x.syncedAt)||0));
+/* sin el permiso de estadísticas de Meta no hay alcance ni impresiones: esas cifras se ocultan, nunca se muestran en cero (Lu, 23 dic) */
+const seenOk=n=>postsOf(n).some(x=>has(x.m.reach)||has(x.m.impressions));
 const seenOf=(n,x)=>n==="ig"?(+x.m.reach||0):(+x.m.impressions||+x.m.reach||0);
 const interOf=(n,x)=>(+x.m.likes||0)+(+x.m.comments||0)+(+x.m.shares||0)+(n==="ig"?(+x.m.saves||0):(+x.m.clicks||0));
 const ageD=x=>{const d=pd(x.date);return d?(Date.now()-d.getTime())/DAY:null};
@@ -94,17 +99,17 @@ function kpis(n,s){
   /* audiencia */
   aud.push({l:"Seguidores",v:nf(fol),big:1,sub:has(s.newF30)?`+${nf(s.newF30)} nuevos en 30 días${has(s.lostF30)?` · ${nf(s.lostF30)} ${+s.lostF30===1?"se fue":"se fueron"}`:""}`:"",w:"Cuántas cuentas siguen a la marca en esta red hoy."});
   if(has(s.newF30)&&fol){const net=s.newF30-(+s.lostF30||0),base=fol-net;aud.push({l:"Crecimiento de la comunidad",v:base>0?p1(net/base):"—",sub:`neto ${net>=0?"+":""}${nf(net)} en 30 días`,w:"Cuánto creció la comunidad en el mes, ya restando a quienes dejaron de seguir."})}
-  if(fol&&C.n){const r=(n==="ig"?C.reach:(C.reach||C.seen))/C.n;aud.push({l:"Comunidad alcanzada por publicación",v:p1(r/fol),sub:`${nf(r)} de ${nf(fol)} seguidores`,w:"De cada 100 seguidores, a cuántos llega en promedio cada publicación. Puede pasar de 100 % si llega a gente que no sigue la cuenta."})}
+  if(fol&&C.n&&seenOk(n)){const r=(n==="ig"?C.reach:(C.reach||C.seen))/C.n;aud.push({l:"Comunidad alcanzada por publicación",v:p1(r/fol),sub:`${nf(r)} de ${nf(fol)} seguidores`,w:"De cada 100 seguidores, a cuántos llega en promedio cada publicación. Puede pasar de 100 % si llega a gente que no sigue la cuenta."})}
   if(n==="ig"&&has(s.engaged30))aud.push({l:"Personas que interactuaron",v:nf(s.engaged30),sub:"últimos 30 días",w:"Cuentas distintas que dieron me gusta, comentaron, guardaron o compartieron."});
   /* alcance */
   if(n==="ig"){if(has(s.reach30))alc.push({l:"Alcance de la cuenta",v:nk(s.reach30),big:1,sub:"últimos 30 días",w:"Personas distintas que vieron algo de la cuenta: publicaciones, historias o perfil."});
     if(has(s.views30))alc.push({l:"Vistas",v:nk(s.views30),sub:"últimos 30 días",w:"Veces que se vio el contenido, contando las repeticiones."})}
   else{if(has(s.impr30))alc.push({l:"Impresiones de la página",v:nk(s.impr30),big:1,sub:"últimos 30 días",w:"Veces que algo de la página apareció en la pantalla de alguien."});
     if(has(s.views30))alc.push({l:"Visitas al perfil",v:nf(s.views30),sub:"últimos 30 días",w:"Veces que alguien abrió la página de la marca."})}
-  alc.push({l:n==="ig"?"Alcance de las publicaciones":"Impresiones de las publicaciones",v:nk(C.seen),d:delta(C.seen,P.seen),sp:spark(W.map(x=>x.seen),"n"),w:"Suma de lo que lograron las publicaciones del último mes."});
-  if(C.n)alc.push({l:"Promedio por publicación",v:nf(C.seen/C.n),sub:seenL,d:P.n?delta(C.seen/C.n,P.seen/P.n):"",w:"Cuánto logra, en promedio, cada publicación."});
+  if(seenOk(n))alc.push({l:n==="ig"?"Alcance de las publicaciones":"Impresiones de las publicaciones",v:nk(C.seen),d:delta(C.seen,P.seen),sp:spark(W.map(x=>x.seen),"n"),w:"Suma de lo que lograron las publicaciones del último mes."});
+  if(C.n&&seenOk(n))alc.push({l:"Promedio por publicación",v:nf(C.seen/C.n),sub:seenL,d:P.n?delta(C.seen/C.n,P.seen/P.n):"",w:"Cuánto logra, en promedio, cada publicación."});
   /* interacción */
-  int.push({l:"Tasa de interacción",v:p1(C.er),big:1,d:delta(C.er,P.er,"pts"),sp:spark(W.map(x=>x.er),"p"),w:n==="ig"?"Interacciones ÷ personas alcanzadas. De cada 100 que vieron, cuántas hicieron algo.":"Interacciones ÷ impresiones. De cada 100 veces que apareció, cuántas veces hicieron algo."});
+  if(C.er!=null)int.push({l:"Tasa de interacción",v:p1(C.er),big:1,d:delta(C.er,P.er,"pts"),sp:spark(W.map(x=>x.er),"p"),w:n==="ig"?"Interacciones ÷ personas alcanzadas. De cada 100 que vieron, cuántas hicieron algo.":"Interacciones ÷ impresiones. De cada 100 veces que apareció, cuántas veces hicieron algo."});
   if(has(s.inter30))int.push({l:n==="ig"?"Interacciones de la cuenta":"Interacciones de la página",v:nf(s.inter30),sub:"últimos 30 días",w:n==="ig"?"Me gusta, comentarios, guardados y compartidos en todo el contenido.":"Reacciones, comentarios, compartidos y clics en todo el contenido."});
   if(C.n)int.push({l:"Interacciones por publicación",v:nf(C.inter/C.n),d:P.n?delta(C.inter/C.n,P.inter/P.n):"",w:"Promedio de interacciones que recibe cada publicación."});
   if(C.n)int.push({l:"Comentarios por publicación",v:(C.comments/C.n).toFixed(1),d:P.n?delta(C.comments/C.n,P.comments/P.n):"",w:"Las conversaciones que abre cada publicación. Es la señal más fuerte de interés."});
@@ -191,21 +196,28 @@ function emptyHTML(c,n){const N=NET[n];
 /* ---------- resumen general: lo más importante de la red elegida ---------- */
 function bestOf(n,keyFn){const G={};win(n,0,90).forEach(x=>{const k=keyFn(x);if(k==null||k==="")return;(G[k]=G[k]||[]).push(x)});
   const R=Object.entries(G).filter(([,L])=>L.length>=2).map(([k,L])=>[k,agg(n,L).er]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);return R.length>=2?R[0]:null}
+/* cápsula de neón del pin de Lu (22 dic): la luz llena la cápsula hasta este mes y la raya marca el mes anterior.
+   Solo sale cuando hay los dos números reales para comparar. */
+/* siempre sale: si falta el mes anterior se muestra solo el actual (cápsula llena, sin raya); nada inventado */
+const capOk=m=>Array.isArray(m);
+function capHTML(m,l){if(!capOk(m))return "";const a=has(m[0])?Math.max(0,+m[0]):0,b=has(m[1])?Math.max(0,+m[1]):null,mx=Math.max(a,b||0),f=mx>0?Math.max(.06,a/mx):.04,pv=b!=null&&mx>0?b/mx:null;
+  return `<span class="nx-cap" role="img" aria-label="${E(l)}${pv!=null?": este mes contra el mes anterior":""}" style="--f:${f.toFixed(3)}${pv!=null?";--pv:"+pv.toFixed(3):""}"><i class="fl"></i>${pv!=null?'<i class="pv"></i>':""}<i class="kb"></i></span>`}
 function sumHTML(c,n){const N=NET[n];if(!hasData(n))return emptyHTML(c,n);
   const s=sumOf(n)||{},C=agg(n,win(n,0,30)),P=agg(n,win(n,30,60)),fol=has(s.followers)?+s.followers:null;
   const last=lastSync(n),old=last&&Date.now()-last>2*DAY,handle=n==="ig"?(O().find(x=>x.id==="sum_ig")||{}).text:"";
   const seenW=n==="ig"?"alcance":"impresiones",seenL=n==="ig"?"Alcance de publicaciones":"Impresiones de publicaciones";
   const big=[
-    ["Seguidores",nf(fol),has(s.newF30)?`<span class="rd-d up">+${nf(s.newF30-(+s.lostF30||0))} netos en 30 días</span>`:""],
-    [seenL,nk(C.seen),delta(C.seen,P.seen)],
-    ["Tasa de interacción",p1(C.er),delta(C.er,P.er,"pts")],
-    ["Publicaciones del mes",nf(C.n),delta(C.n,P.n)]];
+    ["Seguidores",nf(fol),has(s.newF30)?`<span class="rd-d up">+${nf(s.newF30-(+s.lostF30||0))} netos en 30 días</span>`:"",[fol,fol!=null&&has(s.newF30)?fol-(s.newF30-(+s.lostF30||0)):null]],
+    seenOk(n)?[seenL,nk(C.seen),delta(C.seen,P.seen),[C.seen,P.seen]]:["Interacciones del mes",nf(C.inter),delta(C.inter,P.inter),[C.inter,P.inter]],
+    C.er!=null?["Tasa de interacción",p1(C.er),delta(C.er,P.er,"pts"),[C.er,P.er]]:["Interacciones por publicación",C.n?nf(C.inter/C.n):"—",P.n&&C.n?delta(C.inter/C.n,P.inter/P.n):"",[C.n?C.inter/C.n:null,P.n?P.inter/P.n:null]],
+    ["Publicaciones del mes",nf(C.n),delta(C.n,P.n),[C.n,P.n]]];
   const B=[];
-  if(P.seen>0&&C.n){const d=(C.seen-P.seen)/P.seen;B.push([d>=0?"up":"dn",`${n==="ig"?"El alcance de las publicaciones "+(d>=0?"subió":"bajó"):"Las impresiones de las publicaciones "+(d>=0?"subieron":"bajaron")} ${Math.round(Math.abs(d)*100)} % frente a los 30 días anteriores: ${nk(C.seen)} contra ${nk(P.seen)}.`])}
-  else if(C.n)B.push(["eq",`Las ${C.n} publicaciones del mes sumaron ${nk(C.seen)} de ${seenW}.`]);
+  if(P.seen>0&&C.n&&seenOk(n)){const d=(C.seen-P.seen)/P.seen;B.push([d>=0?"up":"dn",`${n==="ig"?"El alcance de las publicaciones "+(d>=0?"subió":"bajó"):"Las impresiones de las publicaciones "+(d>=0?"subieron":"bajaron")} ${Math.round(Math.abs(d)*100)} % frente a los 30 días anteriores: ${nk(C.seen)} contra ${nk(P.seen)}.`])}
+  else if(C.n&&seenOk(n))B.push(["eq",`Las ${C.n} publicaciones del mes sumaron ${nk(C.seen)} de ${seenW}.`]);
+  else if(C.n)B.push(["eq",`Las ${C.n} publicaciones del mes sumaron ${nf(C.inter)} ${C.inter===1?"interacción":"interacciones"}.`]);
   if(C.er!=null){const d=P.er!=null?(C.er-P.er)*100:null;B.push([d==null?"eq":d>=0?"up":"dn",`${n==="ig"?"De cada 100 personas que vieron las publicaciones":"De cada 100 veces que aparecieron las publicaciones"}, hubo ${(C.er*100).toFixed(1)} interacciones${d==null||Math.abs(d)<.05?".":`, ${Math.abs(d).toFixed(1)} puntos ${d>0?"más":"menos"} que el mes anterior.`}`])}
   if(has(s.newF30)){const net=s.newF30-(+s.lostF30||0);B.push([net>0?"up":net<0?"dn":"eq",`La comunidad ${net>=0?"ganó":"perdió"} ${nf(Math.abs(net))} ${Math.abs(net)===1?"seguidor":"seguidores"} netos en 30 días${fol&&fol-net>0?` (${p1(net/(fol-net))})`:""}.`])}
-  else if(fol&&C.n){const r=(C.reach||C.seen)/C.n;B.push(["eq",`Cada publicación llega en promedio al ${p1(r/fol)} de los seguidores.`])}
+  else if(fol&&C.n&&seenOk(n)){const r=(C.reach||C.seen)/C.n;B.push(["eq",`Cada publicación llega en promedio al ${p1(r/fol)} de los seguidores.`])}
   const bf=bestOf(n,x=>typeName(x.type)),bd=bestOf(n,x=>{const d=pd(x.date);return d?d.getDay():null});
   if(bf||bd)B.push(["star",`Lo que mejor funciona${bf?`: ${bf[0].toLowerCase()} (${p1(bf[1])} de interacción)`:""}${bf&&bd?" y":""}${bd?`${bf?"":":"} publicar los ${DIAS[+bd[0]].toLowerCase()}`:""}.`]);
   if(P.n&&C.n<P.n)B.push(["dn",`Se publicó menos: ${C.n} publicaciones contra ${P.n} el mes anterior.`]);
@@ -213,14 +225,14 @@ function sumHTML(c,n){const N=NET[n];if(!hasData(n))return emptyHTML(c,n);
   return `<div class="rd-sum">
     <div class="rd-sh"><span class="rd-chip"><i class="gl" style="background-image:${N.gr}"></i>${LOGO[n]}</span><div class="rd-hid"><h2>${E(N.name)}</h2><span>${handle?"@"+E(handle)+" · ":""}${E(c.name)}</span></div>
       <div class="rd-src ${old?"old":""}"><i></i>${last?`Última lectura ${E(fts(last))}`:"Sin fecha de lectura"}${old?" · sin actualizar desde entonces":""}</div></div>
-    <div class="rd-big">${big.map(([l,v,d],i)=>`<div class="rd-bg" style="animation-delay:${80+i*60}ms"><span>${E(l)}</span><b>${v}</b>${d||""}</div>`).join("")}</div>
+    <div class="rd-big">${big.map(([l,v,d,m],i)=>`<div class="rd-bg${capOk(m)?" nx":""}" style="animation-delay:${80+i*60}ms"><span>${E(l)}</span><b>${v}</b>${d||""}${capHTML(m,l)}</div>`).join("")}</div>
     ${B.length?`<div class="rd-imp"><h3>Lo más importante</h3><ul>${B.slice(0,4).map(([t,x],i)=>`<li class="${t}" style="animation-delay:${260+i*70}ms"><i aria-hidden="true">${ico[t]}</i><span>${E(x)}</span></li>`).join("")}</ul></div>`:""}</div>`}
 /* ---------- todas las redes de un vistazo ---------- */
 function allHTML(n){const R=ORDER.map(k=>{const s=sumOf(k)||{},C=agg(k,win(k,0,30));return {k,ok:hasData(k),s,C}});
   const best=R.filter(r=>r.ok&&r.C.er!=null&&r.C.n>=2).sort((a,b)=>b.C.er-a.C.er)[0];
   return `<section class="rd-all" aria-label="Todas las redes"><div class="rd-ah"><h3>Todas las redes</h3><p>Últimos 30 días. Toca una red para verla en detalle.</p></div><div class="rd-ag">${R.map(r=>{const N=NET[r.k];
     return `<button type="button" class="rd-ac" data-act="rdNet" data-v="${r.k}" aria-pressed="${r.k===n}" style="--c:${N.hi}"><span class="t"><span class="rd-chip sm"><i class="gl" style="background-image:${N.gr}"></i>${LOGO[r.k]}</span><b>${E(N.name)}</b>${best&&best.k===r.k?`<em>Mejor respuesta</em>`:""}</span>
-      ${r.ok?`<span class="f"><span>Seguidores</span><b>${nf(r.s.followers)}</b></span><span class="f"><span>${r.k==="ig"?"Alcance":"Impresiones"}</span><b>${nk(r.C.seen)}</b></span><span class="f"><span>Interacción</span><b>${p1(r.C.er)}</b></span><span class="f"><span>Publicaciones</span><b>${nf(r.C.n)}</b></span>`
+      ${r.ok?`<span class="f"><span>Seguidores</span><b>${nf(r.s.followers)}</b></span>${seenOk(r.k)?`<span class="f"><span>${r.k==="ig"?"Alcance":"Impresiones"}</span><b>${nk(r.C.seen)}</b></span>`:`<span class="f"><span>Interacciones</span><b>${nf(r.C.inter)}</b></span>`}${r.C.er!=null?`<span class="f"><span>Interacción</span><b>${p1(r.C.er)}</b></span>`:`<span class="f"><span>Por publicación</span><b>${r.C.n?nf(r.C.inter/r.C.n):"—"}</b></span>`}<span class="f"><span>Publicaciones</span><b>${nf(r.C.n)}</b></span>`
         :`<span class="na">${r.k==="tt"?"No está conectado":"Sin datos todavía"}</span>`}</button>`}).join("")}</div></section>`}
 /* ---------- detalle ---------- */
 function outHTML(c,n){if(!hasData(n))return "";
@@ -239,7 +251,7 @@ function navHTML(cur){const P=ORDER[cur-1],N=ORDER[cur+1];
   const btn=(k,dir)=>`<button type="button" class="rd-nb" data-act="rdStep" data-v="${dir}" ${k?"":"disabled"} aria-label="${k?(dir<0?"Red de arriba: ":"Red de abajo: ")+NET[k].name:(dir<0?"No hay más redes arriba":"No hay más redes abajo")}"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${dir<0?"M6 15l6-6 6 6":"M6 9l6 6 6-6"}"/></svg></span>${k?`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>${E(NET[k].name)}</span>`:`<span class="nm"><em>${dir<0?"Arriba":"Abajo"}</em>No hay más</span>`}</button>`;
   return `${btn(P,-1)}<div class="rd-dots" aria-hidden="true">${ORDER.map((k,i)=>`<i class="${i===cur?"on":""}" style="--c:${NET[k].hi}"></i>`).join("")}</div>${btn(N,1)}`}
 /* lista de redes junto al círculo: siempre a la vista, la activa con su rayo hacia el círculo */
-function railHTML(cur){return `<div class="rd-rail" id="rd-rail"><span class="rd-rl">Métricas de</span>${ORDER.map((k,i)=>{const s=sumOf(k),ok=hasData(k);
+function railHTML(cur){return `<div class="rd-rail" id="rd-rail"><span class="rd-rl">Elige una red</span>${ORDER.map((k,i)=>{const s=sumOf(k),ok=hasData(k);
   return `<button type="button" class="rd-ri${i===cur?" on":""}" data-act="rdNet" data-v="${k}" aria-pressed="${i===cur}" style="--c:${NET[k].hi}"><span class="rd-chip xs"><i class="gl" style="background-image:${NET[k].gr}"></i>${LOGO[k]}</span><span class="tx"><b>${E(NET[k].name)}</b><em>${ok?(s&&has(s.followers)?nf(s.followers)+" seguidores":"Con datos"):k==="tt"?"No conectado":"Sin datos"}</em></span><span class="ray" aria-hidden="true"></span></button>`}).join("")}</div>`}
 function railPos(){const el=document.querySelector(".rd-pick .bl-dial"),rl=document.getElementById("rd-rail");if(!el||!rl)return;if(!el.dataset.ready)return setTimeout(railPos,120);
   const d=el.querySelector(".disc");rl.style.top=(d.offsetTop+d.offsetHeight/2)+"px";rl.style.width=Math.max(150,d.offsetLeft-22)+"px";rl.classList.add("ok")}
@@ -424,9 +436,20 @@ document.head.insertAdjacentHTML("beforeend",`<style id="rd-css">
 .rd-sumw[data-st="ok"] .rd-sum>*{animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
 .rd-sh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .rd-sh .rd-hid{flex:1 1 140px}
-.rd-big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rd-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
 .rd-bg{display:grid;gap:3px;padding:16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--ckl)}
-.rd-bg span{font-size:12.5px;font-weight:600;color:var(--ckm)}
+/* ---- pin de neón (Lu, 22 dic): cápsula con luz y perilla blanca, líneas finas, degradado atardecer ---- */
+.rd-bg.nx{position:relative;padding-right:52px;min-width:0;background:radial-gradient(120% 80% at 100% 100%,rgba(255,61,139,.14),transparent 60%),#07060b;border-color:rgba(255,120,180,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.nx-cap{position:absolute;right:14px;top:14px;bottom:14px;width:20px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--nc) 70%,#fff);box-shadow:0 0 12px color-mix(in srgb,var(--nc) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--nc) 35%,transparent);overflow:hidden}
+.nx-cap .fl{position:absolute;left:0;right:0;bottom:0;height:calc(var(--f)*100%);background:linear-gradient(0deg,#5b2bff,#c13bff 45%,#ff3d8b 80%,#ffb36b);box-shadow:0 0 16px #ff3d8b;transform-origin:bottom;animation:nxUp .9s cubic-bezier(.23,1,.32,1) both}
+.nx-cap .pv{position:absolute;left:-2px;right:-2px;bottom:calc(var(--pv)*100%);height:2px;background:#9fd0ff;box-shadow:0 0 8px #9fd0ff;opacity:.9}
+.nx-cap .kb{position:absolute;left:2px;right:2px;height:16px;border-radius:99px;bottom:calc(var(--f)*100% - 9px);background:#fff;box-shadow:0 0 12px #fff,0 0 26px color-mix(in srgb,var(--nc) 80%,#fff);animation:nxKb .9s cubic-bezier(.23,1,.32,1) both}
+@keyframes nxUp{from{transform:scaleY(0)}}
+@keyframes nxKb{from{bottom:-9px}}
+@media (prefers-reduced-motion:reduce){.nx-cap .fl,.nx-cap .kb{animation:none}}
+.rd-bg span{font-size:12.5px;font-weight:600;color:var(--ckm);overflow-wrap:break-word;hyphens:auto;min-width:0}
+/* Lu, 23 dic: «se sale de cuadros». El número va en una sola línea y se achica si no cabe; el texto nunca pasa por debajo de la cápsula */
+.rd-bg b{white-space:nowrap;font-size:clamp(22px,2.6vw,34px)!important}.rd-bg>*{min-width:0;max-width:100%}
 .rd-bg b{font:700 34px/1.05 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--nc) 40%,transparent)}
 .rd-sumw[data-st="ok"] .rd-bg{animation:blup 520ms cubic-bezier(.23,1,.32,1) both}
 .rd-imp{padding:16px 18px;border-radius:20px;background:linear-gradient(140deg,color-mix(in srgb,var(--nc) 16%,rgba(255,255,255,.04)),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--nc) 30%,var(--ckl))}

@@ -4,6 +4,7 @@
 // Cada llamada procesa UNA marca (la que tenga la investigación más vieja), para no pasar el tiempo límite.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { crearRevision } from "../_shared/revision.ts";
+import { LI_RITMO, vozMarca } from "../_shared/voz.ts";
 import { jsonrepair } from "npm:jsonrepair@3.8.0";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -289,6 +290,8 @@ Productos de la marca (de sus historias por producto):
 ${prods || "- (aún no hay historias por producto; usa solo los productos de su sitio oficial)"}
 Tagline: ${c.tagline || "-"}
 Voz y tono: ${c.voice || "-"}
+${vozMarca({ ...c, voice: "" }, await getDoc(`clients/${cid}/docs/brujula`).catch(() => null))}
+${LI_RITMO}
 Resumen de la última investigación: ${res.summary || "-"}
 Tendencias:
 ${trends.slice(0, 8).map((t: any) => `- ${t.title}: ${t.summary}`).join("\n") || "- (sin tendencias)"}

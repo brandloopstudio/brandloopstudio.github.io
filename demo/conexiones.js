@@ -17,9 +17,9 @@ const CX_GROUPS=[
 ];
 const CX_ST={
   conectada:["Conectada","ok"],falta_elegir:["Falta elegir la cuenta","warn"],por_vencer:["Vence pronto","warn"],
-  reconectar:["Hay que volver a conectar","bad"],sin_conectar:["Sin conectar","off"],pronto:["Muy pronto","soon"],faltan_personas:["Faltan personas","warn"]
+  reconectar:["Hay que volver a conectar","bad"],falta_permiso:["Falta el permiso de estadísticas","warn"],sin_conectar:["Sin conectar","off"],pronto:["Muy pronto","soon"],faltan_personas:["Faltan personas","warn"]
 };
-const CX_SHORT={reconectar:"Volver a conectar",falta_elegir:"Elegir cuenta"};
+const CX_SHORT={reconectar:"Volver a conectar",falta_elegir:"Elegir cuenta",falta_permiso:"Falta un permiso"};
 const CX_ACC={x:"Cuenta",lipersonal:"Perfiles",facebook:"Página",instagram:"Cuenta",metaads:"Cuenta de anuncios",linkedin:"Página de empresa",tiktok:"Cuenta",youtube:"Canal",googleads:"Cuenta",analytics:"Propiedad",searchconsole:"Sitio",business:"Perfil",whatsapp:"Número"};
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const fd=t=>{if(!t)return"";const d=new Date(t);return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`};
@@ -57,7 +57,8 @@ const SETUP={linkedin:"Falta publicar bl-conexiones y registrar la app en Linked
 function localItems(c){const m=(S.socialCfg&&S.socialCfg.meta)||{},on=!!m.on,pg=(m.pages||[]).find(z=>z.id===m.page)||(m.pages||[])[0];
   const it=(key,state,extra)=>Object.assign({key,name:NAMES[key][0],what:NAMES[key][1],state,account:null,options:[],at:null,by:null,exp:null},extra||{});
   return [
-    it("facebook",on?(pg?"conectada":"falta_elegir"):"sin_conectar",{account:pg?{id:pg.id,name:pg.name}:null,options:on&&!pg?(m.pages||[]).map(z=>({id:z.id,name:z.name})):[]}),
+    /* Lu (23 dic): las estadísticas se leen directo de Meta; si al permiso le faltan las de estadísticas, solo la directora ve «Dar permiso» */
+    it("facebook",on?(pg?(m.stats===false&&V.user&&V.user.role==="admin"?"falta_permiso":"conectada"):"falta_elegir"):"sin_conectar",{account:pg?{id:pg.id,name:pg.name}:null,options:on&&!pg?(m.pages||[]).map(z=>({id:z.id,name:z.name})):[]}),
     it("instagram",on&&pg&&pg.ig?"conectada":"sin_conectar",{with:"facebook",account:on&&pg&&pg.ig?{id:"ig",name:"@"+(pg.igUser||"")}:null,note:on?"La página no tiene una cuenta de Instagram profesional vinculada":"Se conecta junto con Facebook"}),
     it("metaads",m.ads&&m.ads.on?"conectada":"pronto",{setup:SETUP.metaads}),
     ...["linkedin","tiktok","x","youtube","googleads","analytics","searchconsole","business","whatsapp"].map(k=>it(k,"pronto",{setup:SETUP[k]}))]}
@@ -84,6 +85,7 @@ function card(it,c){
   else if(st==="falta_elegir")main=it.options.length?`<button class="btn accent sm" data-act="cxPick" data-k="${it.key}">Elegir ${E((CX_ACC[it.key]||"cuenta").toLowerCase())}</button>`:`<span class="cx-soon">${E(it.note||"Falta elegir la cuenta: quien la conectó o tu agencia la elige")}</span>`;
   else if(st==="sin_conectar")main=`<button class="btn ink sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Conectar"}</button>`;
   else if(st==="reconectar")main=`<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Volver a conectar"}</button>`;
+  else if(st==="falta_permiso")main=`<button class="btn accent sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Dar permiso"}</button>`;
   else if(st==="por_vencer")main=`<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>Renovar ahora</button>`;
   const canOff=(st!=="pronto"&&st!=="sin_conectar"&&!it.with&&!it.go);
   const canChange=(st==="conectada"||st==="por_vencer")&&it.options&&it.options.length>1;
@@ -132,11 +134,11 @@ function peopleBox(c){const ps=[...(S.people||[])].sort((a,b)=>(a.order||0)-(b.o
      <footer class="cx-f"><button class="btn ${st==="conectada"?"ghost":"ink"} sm" data-act="cxPerson" data-id="${E(p.id)}">${st==="conectada"?"Ver perfil":st==="sin_conectar"?"Conectar su LinkedIn":"Renovar"}</button></footer></article>`}).join("")}</div>`
    :`<div class="cx-empty">Todavía no hay profesionales de ${E(c.name)}. <button class="btn ink sm" data-act="view" data-v="people">Agregar personas</button></div>`}</section>`}
 /* Lu (22 dic, 2.ª vuelta): «tiene que ser más pequeño y fácil de entender». Solo las redes que se usan:
-   LinkedIn empresa, LinkedIn personales (5 espacios: LinkedIn da acceso a 5 perfiles como máximo), Meta Ads, Instagram,
+   LinkedIn empresa, LinkedIn personales (regla de Lu, 27 dic: 2 por marca, 3 si la directora habilita la excepción), Meta Ads, Instagram,
    Facebook y TikTok. Nada de «muy pronto». Las fuentes de Google solo aparecen, plegadas, si alguna ya está conectada. */
 const CX_MAIN=["facebook","instagram","metaads","linkedin","tiktok"];
 const CX_GOOG=["googleads","analytics","searchconsole","business"];
-const LI_MAX=5;
+const liTot=c=>Math.max(typeof liMax==="function"?liMax(c):2,(S.people||[]).length);
 const SHORT={facebook:"Facebook",instagram:"Instagram",metaads:"Meta Ads",linkedin:"LinkedIn empresa",tiktok:"TikTok",googleads:"Google Ads",analytics:"Google Analytics",searchconsole:"Search Console",business:"Perfil de Google"};
 const HELP={facebook:"Publica en la página y lee sus resultados",instagram:"Se conecta junto con Facebook",metaads:"Lee y ordena tus campañas y leads",linkedin:"Publica en la página de la empresa",tiktok:"Publica videos y lee sus vistas",googleads:"Campañas de búsqueda",analytics:"Visitas de la página web",searchconsole:"Cómo te encuentran en Google",business:"Ficha en Google Maps"};
 function rowAct(it){const x=X(),busy=x.busy[it.key],st=it.state;
@@ -145,6 +147,7 @@ function rowAct(it){const x=X(),busy=x.busy[it.key],st=it.state;
   if(st==="falta_elegir")return it.options&&it.options.length?`<button class="btn accent sm" data-act="cxPick" data-k="${it.key}">Elegir</button>`:`<span class="cxr-note">Falta elegir la cuenta</span>`;
   if(st==="sin_conectar")return `<button class="btn ink sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Conectar"}</button>`;
   if(st==="reconectar")return `<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Reconectar"}</button>`;
+  if(st==="falta_permiso")return `<button class="btn accent sm" data-act="cxConnect" data-k="${it.key}" ${busy?"disabled":""}>${busy?"Abriendo…":"Dar permiso"}</button>`;
   if(st==="por_vencer")return `<button class="btn accent sm" data-act="cxConnect" data-k="${it.with||it.key}" ${busy?"disabled":""}>Renovar</button>`;
   return ""}
 function rowMenu(it){const st=it.state;const canOff=(st!=="pronto"&&st!=="sin_conectar"&&!it.with);const canChange=(st==="conectada"||st==="por_vencer")&&it.options&&it.options.length>1;
@@ -159,13 +162,12 @@ function row(it){const [t,cl]=CX_ST[it.state]||[it.state,"off"];const acc=it.acc
 function liSlots(c){const ps=[...(S.people||[])].sort((a,b)=>(a.order||0)-(b.order||0));const now=Date.now();
   const stOf=p=>{const l=p.li||{};if(l.status!=="connected")return "sin_conectar";if(l.exp&&l.exp<now)return "reconectar";if(l.exp&&l.exp-now<15*864e5)return "por_vencer";return "conectada"};
   const rank=p=>({conectada:0,por_vencer:1,reconectar:2,sin_conectar:3})[stOf(p)];
-  const list=ps.slice().sort((a,b)=>rank(a)-rank(b)).slice(0,LI_MAX);const on=ps.filter(p=>stOf(p)==="conectada"||stOf(p)==="por_vencer").length;
+  const LI_MAX=liTot(c);const list=ps.slice().sort((a,b)=>rank(a)-rank(b));const on=ps.filter(p=>stOf(p)==="conectada"||stOf(p)==="por_vencer").length;
   const ini=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join("");
   const slot=p=>{const st=stOf(p);const [t,cl]=CX_ST[st];return `<button class="cxl ${cl}" data-act="cxPerson" data-id="${E(p.id)}" title="${E(p.name||"")}: ${E(t)}"><span class="cxl-av">${p.photo&&/^https:\/\//.test(p.photo)?`<img src="${E(p.photo)}" alt="">`:E(ini(p.name))}<i aria-hidden="true"></i></span><b>${E(String(p.name||"Persona").split(" ").slice(0,2).join(" "))}</b><span>${E(st==="sin_conectar"?"Conectar":st==="conectada"?"Conectado":CX_SHORT[st]||t)}</span></button>`};
   const empty=n=>Array.from({length:n},()=>`<button class="cxl empty" data-act="view" data-v="people"><span class="cxl-av">+</span><b>Libre</b><span>Agregar</span></button>`).join("");
-  return `<section class="cxr-box" aria-labelledby="cx-lip"><div class="cxr-h"><span class="cx-logo">${CX_LOGO.lipersonal||""}</span><div><h2 id="cx-lip">LinkedIn personales</h2><span>${on} de ${LI_MAX} perfiles conectados. LinkedIn permite ${LI_MAX} por marca.</span></div></div>
-   <div class="cxl-row">${list.map(slot).join("")}${empty(Math.max(0,LI_MAX-list.length))}</div>
-   ${ps.length>LI_MAX?`<p class="cxr-foot">${E(c.name)} tiene ${ps.length} personas; aquí van las ${LI_MAX} con LinkedIn. Cambia cuáles en Equipo.</p>`:""}</section>`}
+  return `<section class="cxr-box" aria-labelledby="cx-lip"><div class="cxr-h"><span class="cx-logo">${CX_LOGO.lipersonal||""}</span><div><h2 id="cx-lip">LinkedIn personales</h2><span>${on} de ${LI_MAX} perfiles conectados. Cada marca lleva su página y ${LI_MAX===2?"2 perfiles personales":"hasta "+LI_MAX+" perfiles personales"}.</span></div></div>
+   <div class="cxl-row" style="--n:${LI_MAX}">${list.map(slot).join("")}${empty(Math.max(0,LI_MAX-list.length))}</div></section>`}
 function webRow(c){const w=S.canWrite;const host=String(c.website||"").replace(/^https?:\/\//,"").replace(/\/$/,"");
   return `<section class="cxr-box" aria-labelledby="cx-web"><div class="cxr-h"><span class="cx-logo cxr-globe"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6 20h28M20 6c4.3 4 6.2 8.8 6.2 14S24.3 30 20 34M20 6c-4.3 4-6.2 8.8-6.2 14S15.7 30 20 34" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span><div><h2 id="cx-web">Página web</h2><span>${host?E(host):"Sin página guardada"}</span></div></div>
     <form class="cxr-web" data-form="website"><label class="sr" for="wb-url">Dirección de la página</label><input type="url" id="wb-url" data-draft="wb-url-${E(c.id)}" value="${E(c.website||"")}" placeholder="https://www.tumarca.com" ${w?"":"disabled"}>${w?`<button class="btn ink sm">Guardar</button>`:""}${host?`<a class="btn ghost sm" href="${E(/^https?:\/\//.test(c.website)?c.website:"https://"+host)}" target="_blank" rel="noopener">Abrir</a>`:""}</form></section>`}
@@ -175,9 +177,9 @@ window.viewConexiones=function(c){
   const items0=(d&&d.items)||[];const items=d&&d.items?withPersonal(items0,c):items0;
   const main=CX_MAIN.map(k=>items.find(i=>i.key===k)).filter(Boolean);
   const goog=CX_GOOG.map(k=>items.find(i=>i.key===k)).filter(i=>i&&i.state!=="pronto"&&i.state!=="sin_conectar");
-  const ps=S.people||[];const liOn=ps.filter(p=>p.li&&p.li.status==="connected"&&!(p.li.exp&&p.li.exp<Date.now())).length;
+  const LI_MAX=liTot(c);const ps=S.people||[];const liOn=ps.filter(p=>p.li&&p.li.status==="connected"&&!(p.li.exp&&p.li.exp<Date.now())).length;
   const okN=main.filter(i=>i.state==="conectada"||i.state==="por_vencer").length+Math.min(liOn,LI_MAX),tot=main.length+LI_MAX;
-  const att=main.concat(goog).filter(i=>i.state==="reconectar"||i.state==="por_vencer"||(i.state==="falta_elegir"&&i.options&&i.options.length));
+  const att=main.concat(goog).filter(i=>i.state==="reconectar"||i.state==="por_vencer"||i.state==="falta_permiso"||(i.state==="falta_elegir"&&i.options&&i.options.length));
   const head=`<section class="cxr-hd"><div><span class="cx-kick">Conexiones</span><h1>Las redes de ${E(c.name)}</h1><p>Conecta cada cuenta una vez y Brandloop publica y mide solo en las de ${E(c.name)}.</p></div>
     ${d&&d.items?`<div class="cxr-n" role="img" aria-label="${okN} de ${tot} conectadas"><b>${okN}</b><span>de ${tot} conectadas</span><i style="--p:${tot?Math.round(okN/tot*100):0}%"></i></div>`:""}</section>`;
   const tabs=admin?`<div class="cx-tabs" role="tablist" aria-label="Vista"><button role="tab" aria-selected="${x.tab!=="todas"}" data-act="cxTab" data-v="marca">${E(c.name)}</button><button role="tab" aria-selected="${x.tab==="todas"}" data-act="cxTab" data-v="todas">Todas las marcas</button></div>`:"";
@@ -356,7 +358,7 @@ function cssOnce(){if(document.getElementById("cxn-css"))return;const s=document
 .cxr-more>div{position:absolute;right:0;top:34px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 16px 40px -14px rgba(0,0,0,.35);display:flex;flex-direction:column;min-width:160px}
 .cxr-more>div button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;font-size:13px}.cxr-more>div button:hover{background:var(--inner)}.cxr-more>div .cx-off{color:var(--bad)}
 .cxr-g{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.cxr-g>summary{cursor:pointer;font-size:13px;color:var(--muted);padding:6px 2px}
-.cxl-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cxl-row{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px}
 .cxl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 4px 10px;border-radius:14px;background:var(--inner);border:1px solid transparent;min-width:0;transition:border-color .2s,transform .2s}
 .cxl:hover{border-color:var(--line);transform:translateY(-1px)}.cxl:focus-visible{outline:2px solid var(--accent,#ff7a1a);outline-offset:2px}
 .cxl-av{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-weight:700;font-size:13px;margin-bottom:4px}
@@ -371,6 +373,6 @@ function cssOnce(){if(document.getElementById("cxn-css"))return;const s=document
 .cxr-web{display:flex;gap:8px;align-items:center}.cxr-web input{flex:1;min-width:0}
 @media (max-width:980px){.cxr-grid{grid-template-columns:1fr}}
 @media (max-width:560px){.cxr{grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"l n a" "l p a";row-gap:2px}.cxr .cx-logo{grid-area:l;width:30px;height:30px}.cxr-nm{grid-area:n}.cxr .cx-pill{grid-area:p}.cxr-a{grid-area:a;min-width:0}
- .cxl-row{grid-template-columns:repeat(3,minmax(0,1fr))}.cxr-box{padding:14px}.cxr-web{flex-wrap:wrap}}
+ .cxl-row{grid-template-columns:repeat(min(3,var(--n,2)),minmax(0,1fr))}.cxr-box{padding:14px}.cxr-web{flex-wrap:wrap}}
 `;document.head.appendChild(s)}
 })();
