@@ -137,10 +137,23 @@ function tones(c,dark){const pal=brandPal(c).map(p=>p.hex);const sat=h=>{const a
 
 /* ---------- piezas ---------- */
 const ini=n=>String(n||"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+/* logo nítido: algunas marcas subieron su logo pequeño y al centro se veía pixelado (Lu, 27 dic). Se recorta el aire que trae el archivo, y si la
+   otra versión del mismo logo (clara u oscura) es más grande y de un solo color, se usa esa con el color de la que toca. Nada se redibuja. */
+const NIT={};
+async function leerLogo(u){const b=await(await fetch(u)).blob(),o=URL.createObjectURL(b);try{const i=new Image();i.src=o;await i.decode();const svg=/svg/.test(b.type),e=svg?600/(i.naturalWidth||600):Math.min(1,1600/i.naturalWidth),w=Math.max(1,Math.round((i.naturalWidth||600)*e)),h=Math.max(1,Math.round((i.naturalHeight||300)*e));
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1,n=0;const s=[0,0,0],mn=[255,255,255],mx=[0,0,0];
+  for(let y=0;y<h;y++)for(let q=0;q<w;q++){const p=(y*w+q)*4,a=d[p+3];if(a<20)continue;if(q<x0)x0=q;if(q>x1)x1=q;if(y<y0)y0=y;if(y>y1)y1=y;if(a>240){n++;for(let k=0;k<3;k++){const v=d[p+k];s[k]+=v;if(v<mn[k])mn[k]=v;if(v>mx[k])mx[k]=v}}}
+  if(x1<0||!n)return null;return {c,svg,x0,y0,w:x1-x0+1,h:y1-y0+1,col:s.map(v=>Math.round(v/n)),uno:mx.every((v,k)=>v-mn[k]<70)}}finally{URL.revokeObjectURL(o)}}
+async function nitido(im){const k=im.dataset.k;im.dataset.v="1";let L={w:null,src:""};try{const a=await leerLogo(im.dataset.u);if(a){let g=a,tinte=null;
+   if(!a.svg&&a.w<700&&a.uno&&im.dataset.o){const o=await leerLogo(im.dataset.o).catch(()=>null);if(o&&o.uno&&o.w>a.w*1.25&&Math.abs(o.w/o.h/(a.w/a.h)-1)<.12){g=o;tinte=a.col}}
+   const r=g.w/g.h;let w=Math.max(27,Math.min(50,29*Math.sqrt(r)));const orb=document.getElementById("cb-orb");if(!g.svg&&orb)w=Math.max(27,Math.min(w,g.w*1.4/(window.devicePixelRatio||1)/orb.offsetWidth*100));
+   if(g.svg&&!(g.w<g.c.width*.94||g.h<g.c.height*.94))L={w:w.toFixed(1),src:im.dataset.u};
+   else{const c=document.createElement("canvas");c.width=g.w;c.height=g.h;const x=c.getContext("2d");x.drawImage(g.c,-g.x0,-g.y0);if(tinte){x.globalCompositeOperation="source-in";x.fillStyle=`rgb(${tinte})`;x.fillRect(0,0,g.w,g.h)}L={w:w.toFixed(1),src:c.toDataURL()}}}}catch(e){}
+ if(L.w)NIT[k]=L;if(!im.isConnected)return;if(L.w){im.src=L.src;im.style.width=L.w+"%";try{await im.decode()}catch(e){}}im.classList.remove("por");hueco()}
 /* al centro va el logo solo, sin círculo ni fondo: su símbolo si la marca lo tiene; los puntos le abren espacio (hueco en draw) */
 function face(m,dark){const on=dark?"dark":"light";if(m.p){const ph=typeof pPhoto==="function"?pPhoto(m.p):m.p.photo;return ph?`<img class="ph" src="${E(ph)}" alt="Foto de ${E(m.name)}">`:`<span class="in">${E(ini(m.name))}</span>`}
  if(typeof mkHas==="function"&&mkHas(m.c)&&typeof mbLogo==="function"){const w=m.c.id==="brandloop";return `<span class="lg${w?" an":" sy"}">${mbLogo(m.c,w?"h":"sym",on,w?40:120)}</span>`}
- const lf=logoFor(m.c,dark);return lf?`<img class="lgi" src="${E(lf.url)}" alt="Logo de ${E(m.name)}" style="${lf.f?"filter:"+E(lf.f):""}">`:`<span class="nom">${E(m.name)}</span>`}
+ const lf=logoFor(m.c,dark);if(lf){const ot=dark?m.c.logoUrl:m.c.logoOnDark,k=lf.url+"|"+(ot||""),L=NIT[k];return `<img class="lgi${L?"":" por"}" src="${E(L&&L.src||lf.url)}" data-k="${E(k)}" data-u="${E(lf.url)}" data-o="${E(ot&&ot!==lf.url?ot:"")}" alt="Logo de ${E(m.name)}" style="${L?`width:${L.w}%;`:""}${lf.f?"filter:"+E(lf.f):""}">`}return `<span class="nom">${E(m.name)}</span>`}
 function chip(c,who,p){const on=whoOf()===who;const nm=p?p.name:c.name;const ph=p?(typeof pPhoto==="function"?pPhoto(p):p.photo):"";
  return `<button class="cb-who${on?" on":""}" data-act="cbWho" data-v="${E(who)}" aria-pressed="${on}">${ph?`<img src="${E(ph)}" alt="">`:`<i>${E(ini(nm))}</i>`}<span>${E(nm)}</span></button>`}
 const val=(m,q)=>{const D=S.drafts||{},k=dk(m,q.d.k);if(k in D)return D[k];return Array.isArray(q.v)?q.v.join("\n"):q.v};
@@ -219,14 +232,14 @@ function view(c){css();const ld=typeof bjLoad==="function"?bjLoad(c):{loaded:tru
  const card=(k,i)=>{const on=!prueba&&abre&&k.id===sel.id,r=resumen(k);return `<div class="cb-ci"><button class="cb-card${on?" on":""}" data-act="cbCard" data-v="${k.id}" data-i="${i}" aria-expanded="${on}"><i class="${k.n===k.tot?"ok":""}" style="--p:${Math.round(k.pc*100)}%" title="${k.n} de ${k.tot} partes">${i+1}</i><span><b>${E(k.t)}</b><em class="${r?"":"va"}">${r?E(r):"Por completar"}</em></span></button>${nar&&on?panel(m,k):""}</div>`};
  const cs=m.cards.map(card);const lado=prueba?tryBox(m):panel(m,sel);
  setTimeout(start,0);
- const orb=`<div class="cb-brain"><div class="cb-orb" id="cb-orb"><canvas id="cb-cv" data-f="${m.cards.map(k=>k.pc.toFixed(2)).join(",")}" data-on="${prueba||!abre?-1:m.cards.indexOf(sel)}" data-c1="${t.c1}" data-c2="${t.c2}" data-n="${dark?"#8d99b5":"#687793"}"></canvas><div class="cb-face" id="cb-face">${face(m,dark)}</div></div><div class="cb-pie"><div class="cb-pc"><b>${m.pct}<small>%</small></b><span>completo</span></div><button class="cb-b sm${prueba&&abre?" act":""}" data-act="cbProbar" aria-expanded="${prueba&&abre}">Probar cómo habla</button></div>${nar&&prueba&&abre?tryBox(m):""}</div>`;
+ const orb=`<div class="cb-brain"><div class="cb-orb" id="cb-orb"><canvas id="cb-cv" data-f="${m.cards.map(k=>k.pc.toFixed(2)).join(",")}" data-on="${prueba||!abre?-1:m.cards.indexOf(sel)}" data-c1="${t.c1}" data-c2="${t.c2}" data-n="${dark?"#8d99b5":"#687793"}"></canvas><div class="cb-face" id="cb-face">${face(m,dark)}</div></div><div class="cb-pie"><div class="cb-pc"><b>${m.pct}<small>%</small></b><span>completo</span></div><button class="cb-b sm${prueba&&abre?" act":""}" data-act="cbProbar" aria-expanded="${prueba&&abre}">Probar cómo habla</button>${S.canWrite?`<button class="cb-b sm on tch2" data-act="cbTeach">${I(PLUS,16)} Enséñale algo nuevo</button>`:""}</div>${nar&&prueba&&abre?tryBox(m):""}</div>`;
  const cards=abre||nar?`<div class="cb-cards">${cs.join("")}</div>`:"";
  return `<div class="cb${dark?" osc":""}${cambia?" cambia":""}" style="--c1:${t.c1};--c2:${t.c2};--ct:${t.ct}">
  <section class="cb-stage" id="cb-stage"><div class="cb-cielo dia" aria-hidden="true"></div><div class="cb-cielo noche" aria-hidden="true"></div><svg class="cb-wires" id="cb-wires" aria-hidden="true"></svg>
  <header class="cb-top"><h1>Cerebro <span>de ${E(m.name)}</span></h1>
- <div class="cb-help">${son.boton()}${window.loopiOpen?`<button class="cb-b sm ic" data-act="cbHelp" aria-label="¿Dudas? Pregúntame" title="¿Dudas? Pregúntame">?</button>`:""}${S.canWrite?`<button class="cb-b sm on" data-act="cbTeach">${I(PLUS,16)} Enséñale algo nuevo</button>`:""}</div></header>
+ <div class="cb-help">${son.boton()}${window.loopiOpen?`<button class="cb-b sm ic" data-act="cbHelp" aria-label="¿Dudas? Pregúntame" title="¿Dudas? Pregúntame">?</button>`:""}${S.canWrite?`<button class="cb-b sm on tch" data-act="cbTeach">${I(PLUS,16)} Enséñale algo nuevo</button>`:""}</div></header>
  <nav class="cb-whos" aria-label="Elige un cerebro">${chip(c,"marca",null)}${people().map(p=>chip(c,p.id,p)).join("")}${S.canWrite&&liRoom(c)?`<button class="cb-who add" data-act="cbNew">${I(PLUS,16)}<span>Agregar persona</span></button>`:""}</nav>
- <p class="cb-de">${!ld.loaded?"Cargando lo que ya sabemos…":m.p?`Con esto se escriben los posts del LinkedIn personal de ${E(corto(m.name))}. <button class="cb-ln" data-act="cbPosts" data-id="${E(m.p.id)}">Ver sus posts</button>`:`Con esto se escribe todo lo de ${E(c.name)}.`}</p>
+ <p class="cb-de">${!ld.loaded?"Cargando lo que ya sabemos…":m.p?`<span class="lar">Con esto se escriben los posts del LinkedIn personal de ${E(corto(m.name))}.</span><span class="cor">Alimenta su LinkedIn.</span> <button class="cb-ln" data-act="cbPosts" data-id="${E(m.p.id)}">Ver sus posts</button>`:`<span class="lar">Con esto se escribe todo lo de ${E(c.name)}.</span><span class="cor">Alimenta todo lo de la marca.</span>`}</p>
  ${nar?`<div class="cb-orbita est">${orb}${cards}</div>`:abre?`<div class="cb-orbita abre${ed?" ed":""}">${cards}${orb}<aside class="cb-side">${lado}</aside></div>`:`<div class="cb-orbita"><div class="cb-cards">${cs.slice(0,3).join("")}</div>${orb}<div class="cb-cards">${cs.slice(3).join("")}</div></div>`}
  </section></div>`}
 const corto=n=>{const w=String(n||"").trim().split(/\s+/);return w.length>2&&/^(mar[ií]a|jos[eé]|juan|ana|luis|carlos)$/i.test(w[0])?w[0]+" "+w[1]:first(n)};
@@ -270,7 +283,9 @@ function loop(ms){const cv=document.getElementById("cb-cv");if(!cv||S.view!=="ce
  if(!document.hidden){const r=cv.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)draw(cv,ms/1000,false);
   if(++tick%12===0){const st=document.getElementById("cb-stage"),k=document.querySelector(".cb-card.on");const s=st?[st.offsetWidth,st.offsetHeight,k&&k.offsetTop,cv.dataset.on].join():"";if(s!==lastW){lastW=s;wire()}}}
  raf=requestAnimationFrame(loop)}
-function start(){const cv=document.getElementById("cb-cv");if(!cv)return;lastW="";wire();if(RM()){draw(cv,2.4,true);return}draw(cv,performance.now()/1000,false);if(!raf)raf=requestAnimationFrame(loop)}
+/* en el celular, la marca o persona elegida siempre queda completa a la vista; y el logo se afina una sola vez */
+function aLaVista(){const n=document.querySelector(".cb-stage>.cb-whos"),o=n&&n.querySelector(".on");if(o&&n.scrollWidth>n.clientWidth+1)n.scrollLeft+=o.getBoundingClientRect().left-n.getBoundingClientRect().left-(n.clientWidth-o.offsetWidth)/2;const im=document.querySelector("#cb-face .lgi.por:not([data-v])");if(im)nitido(im)}
+function start(){const cv=document.getElementById("cb-cv");if(!cv)return;lastW="";wire();aLaVista();if(RM()){draw(cv,2.4,true);return}draw(cv,performance.now()/1000,false);if(!raf)raf=requestAnimationFrame(loop)}
 document.addEventListener("pointerover",e=>{const b=e.target.closest&&e.target.closest(".cb-card");const cv=document.getElementById("cb-cv");if(cv&&e.pointerType==="mouse"){if(b)cv.dataset.h=b.dataset.i;else delete cv.dataset.h}});
 
 /* ---------- música de fondo (Lu, 27 dic: «un sonidito al fondo, que suene como relajación») ----------
@@ -383,7 +398,7 @@ function css(){if(document.getElementById("cb-css"))return;const s=document.crea
 @keyframes cbFl{from{stroke-dashoffset:161}to{stroke-dashoffset:0}}
 .cb-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:16px 24px}.cb-top h1{min-width:0}
 .cb-top h1{margin:0;font:700 clamp(27px,2.7vw,38px)/1.12 var(--display);letter-spacing:-.03em;color:var(--ink);overflow-wrap:anywhere}.cb-top h1 span{font-weight:400}
-.cb-de{position:relative;z-index:1;margin:13px 0 0;font-size:16px;line-height:1.5;color:var(--mut)}.cb-de .cb-ln{margin:0 0 0 4px;padding:4px 0}
+.cb-de{position:relative;z-index:1;margin:13px 0 0;font-size:16px;line-height:1.5;color:var(--mut)}.cb-de .cb-ln{margin:0 0 0 4px;padding:4px 0}.cb-de .cor{display:none}
 .cb-help{display:flex;gap:9px;flex:none}
 .cb-whos,.cb-tw{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px}.cb-stage>.cb-whos{margin-top:18px}
 .cb-who{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:100%;padding:5px 17px 5px 6px;border-radius:999px;border:1px solid var(--ln);background:var(--cd);font-size:15px;font-weight:600;color:var(--mut);transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .16s cubic-bezier(.23,1,.32,1)}
@@ -396,7 +411,7 @@ function css(){if(document.getElementById("cb-css"))return;const s=document.crea
 .cb-orb{position:relative;width:100%;max-width:460px;aspect-ratio:1;margin:0 auto}
 .cb-orb canvas{position:absolute;inset:-12%;width:124%;height:124%;display:block;touch-action:pan-y}
 .cb-face{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.cb-face .ph{width:34%;aspect-ratio:1;border-radius:50%;object-fit:cover}.cb-face .lgi{max-width:41%;max-height:21%;object-fit:contain}
+.cb-face .ph{width:34%;aspect-ratio:1;border-radius:50%;object-fit:cover}.cb-face .lgi{max-width:50%;max-height:44%;object-fit:contain;transition:opacity .25s ease}.cb-face .lgi.por{opacity:0;max-width:41%;max-height:21%}.tch2{display:none!important}
 .cb-face .lg{display:grid;place-items:center;width:27%}.cb-face .lg.an{width:52%}.cb-face .mb-lg{--h:auto!important;display:block;width:100%}.cb-face .mb-lg svg{display:block;width:100%!important;height:auto!important}
 .cb-face .in{font:700 clamp(40px,4.6vw,66px)/1 var(--display);letter-spacing:-.05em;color:var(--ink)}.cb-face .nom{max-width:48%;text-align:center;font:700 clamp(20px,2vw,30px)/1.1 var(--display);letter-spacing:-.03em;color:var(--ink);overflow-wrap:anywhere}
 .cb-pie{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 20px;margin-top:-6px}
@@ -444,7 +459,7 @@ body:has(.cb-stage) #loopi:not(.is-open) :is(.lp-fab,.lp-say2,.lp-hello,.lp-menu
 .cb-link{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}.cb-link b{font:600 17px/1.3 var(--display)}.cb-link p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
 @media (max-width:1439px){.cb-orbita{gap:0 18px;grid-template-columns:minmax(220px,1fr) minmax(270px,400px) minmax(220px,1fr)}.cb-orbita.abre{gap:0 24px;grid-template-columns:minmax(220px,1fr) minmax(190px,.8fr) minmax(300px,1.25fr)}}
 @media (max-width:1179px){.cb-stage{min-height:0}.cb-orbita.est{display:flex;flex-direction:column;gap:26px;align-items:stretch}.est .cb-orb{max-width:380px}.cb-ci .cb-panel,.cb-brain .cb-panel{margin-top:9px;text-align:left;width:100%}}
-@media (max-width:760px){.cb-stage{padding:22px 16px 24px;border-radius:24px}.cb-cielo{background:linear-gradient(transparent 520px,#eef4fb 1040px),url(img/cielo.webp) 50% 0/auto 1100px no-repeat,#eef4fb}.cb-cielo.noche{background:linear-gradient(transparent 520px,#1d2a49 1040px),url(img/noche.webp) 50% 0/auto 1100px no-repeat,#1d2a49}.cb-top{flex-direction:column}.cb-help{flex-wrap:wrap;max-width:100%}.cb-stage>.cb-whos{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px;scrollbar-width:none}.cb-stage>.cb-whos>*{flex:none}.est .cb-orb{max-width:310px}.cb-panel{padding:20px 16px 22px}.cb-tf{flex-direction:column}.cb-tf input{flex:none}.cb-card{scroll-margin-top:76px}}
+@media (max-width:760px){.cb-stage{padding:22px 16px 24px;border-radius:24px}.cb-cielo{background:linear-gradient(transparent 520px,#eef4fb 1040px),url(img/cielo.webp) 50% 0/auto 1100px no-repeat,#eef4fb}.cb-cielo.noche{background:linear-gradient(transparent 520px,#1d2a49 1040px),url(img/noche.webp) 50% 0/auto 1100px no-repeat,#1d2a49}.cb-top{gap:12px}.cb-top h1{font-size:26px;padding-top:4px}.cb-de .lar{display:none}.cb-de .cor{display:inline}.tch{display:none!important}.tch2{display:inline-flex!important}.cb-stage>.cb-whos{margin-top:14px}.cb-de{margin-top:10px;font-size:15px}.cb-orbita.est{gap:22px}.cb-pie{gap:9px 10px}.cb-pc{flex-basis:100%;justify-content:center}.cb-stage>.cb-whos{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px;scrollbar-width:none}.cb-stage>.cb-whos>*{flex:none}.est .cb-orb{max-width:310px}.cb-panel{padding:20px 16px 22px}.cb-tf{flex-direction:column}.cb-tf input{flex:none}.cb-card{scroll-margin-top:76px}}
 @media (prefers-reduced-motion:reduce){.cb-wires .fl{display:none}.cb-panel,.cb-tr article,.mus.suena .eq i,.cambia .cb-cielo.noche,.cambia .cb-stage>:not(.cb-cielo){animation:none}.cb-card,.cb-who,.cb-b{transition:none}}
 
 `;document.head.appendChild(s)}
