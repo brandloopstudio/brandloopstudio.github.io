@@ -2530,7 +2530,7 @@ let MRAW_SESSION=null;
 const V={enabled:false,meta:null,keys:{},M:null,user:null,cache:{}};
 const KDF_ITERS=600000;
 const SECRET_COLS=new Set(["posts","people","lposts","tasks","deals","metrics","plan","campaigns","ads","geo","organic","emailcamps","wishes","documents"]);
-const SECRET_DOCS=new Set(["escucha","howwork","nightly","finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
+const SECRET_DOCS=new Set(["escucha","howwork","nightly","finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas","pautaposts","pautamov"]);
 const PUBLIC_CLIENT=new Set(["name","short","industry","country","countries","website","lang","order","color","logoUrl","logoOnDark","trendTags","createdAt","tagline","fonts","palette","portalUrl","updatedAt"]);
 const te=new TextEncoder(),td=new TextDecoder();
 function b64(buf){const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
@@ -8636,6 +8636,8 @@ function startData(){
 <script src="vistas/planclaro.js?v=20261222d"></script>
 <script src="vistas/plananual.js?v=20261222e"></script>
 <script src="vistas/pauta2.js?v=20261222b"></script>
+<script type="module" src="vistas/pauta-regla.js?v=20261227a"></script>
+<script src="vistas/pauta-comparar.js?v=20261227a"></script>
 <script src="vistas/modos.js?v=20261222"></script>
 <script src="vistas/ventanas.js?v=20261222"></script>
 <script src="vistas/ajuste.js?v=20261223b"></script>

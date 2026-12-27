@@ -21,6 +21,7 @@ export const R = {
 };
 const NOM = { lead: ["lead", "leads"], mensaje: ["mensaje", "mensajes"], venta: ["venta", "ventas"], visita: ["visita", "visitas"], otro: ["resultado", "resultados"] };
 export const nom = (t, n) => (NOM[t] || NOM.otro)[n === 1 ? 0 : 1];
+const busca = t => t === "otro" ? "que más gente vea la marca" : nom(t, 2);
 export const fem = t => t === "venta" || t === "visita";
 export const uno = t => fem(t) ? "una" : "uno";
 const ninguno = t => fem(t) ? "ninguna" : "ninguno";
@@ -42,7 +43,7 @@ export function porAzar(resMala, gastoMala, resBuena, gastoBuena) {
   return Math.min(1, t);
 }
 
-const pc = x => (x * 100).toFixed(x < 0.1 ? 1 : 0).replace(/\.0$/, "") + " %";
+const pc = x => (x * 100).toFixed(x < 0.1 ? 1 : 0).replace(/\.0$/, "") + "\u00a0%";
 /* Por qué dejó de traer: solo lo que dicen los números. Si no se sabe, se dice. */
 export function causa(u, hasta) {
   const a = suma(u, mas(hasta, 1 - R.reciente), hasta), b = suma(u, mas(hasta, 1 - R.reciente - R.ventana), mas(hasta, -R.reciente));
@@ -71,7 +72,8 @@ function leGana(B, A, desde, hasta) {
    estado: gana · parejo · pronto · distinto */
 export function comparar(A, B, desde, hasta, $) {
   const a = suma(A, desde, hasta), b = suma(B, desde, hasta), t = A.tipo, out = { a, b, gana: null, como: null, falta: [] };
-  if (A.tipo !== B.tipo || t === "otro") return { ...out, estado: "distinto", titular: "Estos dos no se pueden comparar", detalle: A.tipo !== B.tipo ? `Uno busca ${nom(A.tipo, 2)} y el otro ${nom(B.tipo, 2)}. Escoge dos con el mismo objetivo.` : "Son anuncios para que más gente vea la marca. Se miden por alcance, no por resultados." };
+  if (A.tipo !== B.tipo) return { ...out, estado: "distinto", titular: "Cada uno busca algo distinto", detalle: `«${A.nombre}» busca ${busca(A.tipo)} y «${B.nombre}» busca ${busca(B.tipo)}. Para decidir, escoge dos que busquen lo mismo.` };
+  if (t === "otro") return { ...out, estado: "distinto", titular: "Los dos buscan que más gente vea la marca", detalle: "No traen leads ni mensajes, así que no se mueve dinero entre ellos. Aquí se ve cuánto cuesta que los vean." };
   const g = leGana(B, A, desde, hasta), h = g ? null : leGana(A, B, desde, hasta);
   if (g || h) {
     const W = g ? B : A, P = g ? A : B, w = g ? b : a, p = g ? a : b, como = g || h, c = Math.round(w.gasto / w.res);
@@ -90,4 +92,15 @@ export function comparar(A, B, desde, hasta, $) {
   if (f.length) return { ...out, estado: "pronto", titular: "Todavía es pronto", detalle: "Con tan pocos datos, la diferencia puede ser suerte. Nadie gana todavía y no se mueve dinero." };
   return { ...out, estado: "parejo", titular: "Van parejos", detalle: "La diferencia es chica o puede ser suerte. Los dos se quedan con su presupuesto." };
 }
-if (typeof window !== "undefined") window.BL_REGLA_PAUTA = { R, nom, fem, uno, mas, entre, suma, porAzar, causa, comparar };
+/* Un post que está solo: no hay a dónde pasar el dinero. Si dejó de traer, se para y se propone hacer otro
+   (Lu, 27 dic: «simplemente hay que parar esa pauta y tal vez hacer otra, si no es que hay dos corriendo»).
+   estado: parar · bien · pronto */
+export function solo(u, hasta, $) {
+  const r = suma(u, mas(hasta, 1 - R.reciente), hasta), p = suma(u, mas(hasta, 1 - R.reciente - R.ventana), mas(hasta, -R.reciente)), t = u.tipo;
+  if (t !== "otro" && p.res >= R.minResultados && r.res === 0 && r.dias >= R.minDias && r.gasto >= R.minCostos * p.gasto / p.res) return { estado: "parar",
+    titular: `Conviene parar «${u.nombre}» y hacer otro`, detalle: `Ya no está trayendo ${nom(t, 2)}: gastó ${$(r.gasto)} en los últimos 7 días y no llegó ${ninguno(t)}.`,
+    paso: `«${u.nombre}» ya no está trayendo ${nom(t, 2)}: gastó ${$(r.gasto)} en los últimos 7 días y no llegó ${ninguno(t)}. Antes traía ${uno(t)} por cada ${$(Math.round(p.gasto / p.res))}.`, causa: causa(u, hasta) };
+  if (r.dias < R.minDias) return { estado: "pronto", titular: "Todavía es pronto", detalle: `«${u.nombre}» lleva ${r.dias} de ${R.minDias} días con gasto. Con uno solo no hay con qué comparar.` };
+  return { estado: "bien", titular: `«${u.nombre}» está solo`, detalle: r.res ? `Trajo ${r.res} ${nom(t, r.res)} en los últimos 7 días. Con otro post corriendo se podría saber cuál rinde más.` : "Con otro post corriendo se podría saber cuál rinde más." };
+}
+if (typeof window !== "undefined") window.BL_REGLA_PAUTA = { R, nom, fem, uno, mas, entre, suma, porAzar, causa, comparar, solo };

@@ -14,8 +14,8 @@
 //
 // Todo el dinero va en unidades mínimas de la moneda (centavos) y en enteros, para que las sumas sean exactas.
 
-import { R, causa, comparar, entre, fem, mas, nom, porAzar, suma } from "../../app/vistas/pauta-regla.js";
-export { R, causa, comparar, entre, mas, nom, porAzar, suma };
+import { R, causa, comparar, entre, mas, nom, porAzar, solo, suma } from "../../app/vistas/pauta-regla.js";
+export { R, causa, comparar, entre, mas, nom, porAzar, solo, suma };
 
 export type Dia = { f: string; gasto: number; imp: number; clics: number; res: number };
 export type Tipo = "lead" | "mensaje" | "venta" | "visita" | "otro";
@@ -156,15 +156,14 @@ export function decidir(e: Entrada): Plan {
   let espera = false;
   for (const u of [...act].sort((x, y) => (y.diario ?? 0) - (x.diario ?? 0))) {
     if (!libre(u)) continue;
-    const r = suma(u, mas(hoy, -R.reciente), ayer), p = suma(u, mas(hoy, -R.reciente - R.ventana), mas(hoy, -R.reciente - 1));
-    if (p.res < R.minResultados || r.res > 0 || r.dias < R.minDias || r.gasto < R.minCostos * p.gasto / p.res) continue;
+    const x = solo(u, ayer, $); if (x.estado !== "parar") continue;
     // hay otra que sí rinde, pero hoy no se le puede poner más: no se para, se espera
     if (act.some((x) => { if (x.id === u.id || x.tipo !== u.tipo) return false; const c = comparar(u, x, v0, ayer, $); return c.estado === "gana" && c.gana === "b"; })) { espera = true; continue; }
-    const m = new Map([[u.id, -1]]), una = fem(u.tipo);
+    const m = new Map([[u.id, -1]]);
     return { ...base, tipo: "parar", res: u.tipo, de: u.id, monto: u.diario!, comprometidoDespues: comprometido(poner(act, m, hoy), hoy) ?? 0,
       ajustes: [{ id: u.id, nombre: nombreDe(u), camp: u.campId, antes: u.diario, despues: null, pausar: true }],
-      paso: `«${nombreDe(u)}» ya no está trayendo ${nom(u.tipo, 2)}: gastó ${$(r.gasto)} en los últimos 7 días y no llegó ${una ? "ninguna" : "ninguno"}. Antes traía ${una ? "una" : "uno"} por cada ${$(Math.round(p.gasto / p.res))}.`,
-      porque: causa(u, ayer) + " Es el único que busca esto, así que no hay a dónde pasar el dinero.", hace: "Parar este anuncio y hacer otro. El nuevo se enciende solo con tu sí." };
+      paso: x.paso!,
+      porque: x.causa + " Es el único que busca esto, así que no hay a dónde pasar el dinero.", hace: "Parar este anuncio y hacer otro. El nuevo se enciende solo con tu sí." };
   }
   if (espera) corto = true;
   if (corto) return nada("Hay una campaña que rinde peor, pero hoy no cabe un cambio que valga la pena dentro de los límites.");

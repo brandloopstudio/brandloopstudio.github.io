@@ -130,7 +130,7 @@ export async function correr(o: { cid: string; base: Base; meta: Meta; piloto: a
     const resumen = { at: ahora, hoy, fin: finDeMes(hoy), moneda, tope: d(t.tope), gastado: d(l.gastadoMes), queda: t.tope == null ? null : d(Math.max(0, t.tope - l.gastadoMes)), comprometido: d(c), motivo };
     Object.assign(est, { at: ahora, resumen, errores, nivel, vivo, topeMeta: d(l.cuenta.topeMeta) }); await base.put(E, est);
     // los números de sus propios anuncios los ve la marca; lo que «habría hecho» apagado, no
-    await base.secreto(cid, "pautaposts", { ...resumen, factor, motivo: "", posts: l.unidades.map((u) => ({ id: u.id, nombre: u.nombre, camp: u.camp, tipo: u.tipo, activa: u.activa, aprendiendo: u.aprendiendo, diario: d(u.diario), total: d(u.total), dias: u.dias, frec: u.frec, frec7: u.frec7, posts: u.posts, enlace: u.enlace })) });
+    await base.secreto(cid, "pautaposts", { ...resumen, vivo, nivel, factor, motivo: "", posts: l.unidades.map((u) => ({ id: u.id, nombre: u.nombre, camp: u.camp, tipo: u.tipo, activa: u.activa, aprendiendo: u.aprendiendo, diario: d(u.diario), total: d(u.total), dias: u.dias, frec: u.frec, frec7: u.frec7, posts: u.posts, enlace: u.enlace })) });
     if (vivo) await base.secreto(cid, "pautamov", { ...resumen, nivel, avisos: est.avisos.filter((x: any) => x.estado !== "simulado").slice(0, 30) });
     return { cid, vivo, resumen, errores, plan: plan ? { tipo: plan.tipo, motivo: plan.motivo } : null, aviso: est.avisos[0]?.at === ahora ? est.avisos[0] : null };
   } finally { await base.soltar(L, ficha).catch(() => {}); }
