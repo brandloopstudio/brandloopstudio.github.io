@@ -51,6 +51,9 @@ export function aviso(id: string, p: Plan, estado: string, ctx: { moneda: string
     de: p.de || null, a: p.a || null, resultado: p.res || null, ver: { vista: "comparativa", comparar: [p.de, p.a].filter(Boolean) }, deshacer: estado === "hecho" && sePuede(p), sale: null, nota: "", ...extra };
 }
 
+/* Lo que ve la pantalla de cada pauta. */
+export const postsDe = (l: Lectura, paradas: any = {}) => { const d = (n: number | null) => n == null ? null : n / l.cuenta.factor; return l.unidades.map((u) => ({ id: u.id, nombre: u.nombre, camp: u.camp, tipo: u.tipo, activa: u.activa, parada: paradas?.[u.id]?.dia || null, registro: u.registro || "meta", aprendiendo: u.aprendiendo, diario: d(u.diario), total: d(u.total), dias: u.dias, frec: u.frec, frec7: u.frec7, posts: u.posts, enlace: u.enlace })); };
+
 export async function correr(o: { cid: string; base: Base; meta: Meta; piloto: any; cfg: any; nivel: Nivel; ahora: number; ficha: string; orden?: { que: "aprobar" | "frenar" | "deshacer"; id: string; por: string } }) {
   const { cid, base, meta, piloto, nivel, ahora, ficha } = o, E = `pautaestado/${cid}`, L = `pautacandado/${cid}`;
   if (!await base.tomar(L, { ficha, at: ahora }, 15 * 60e3)) return { cid, salto: "ya hay otra revisión corriendo" };
@@ -138,7 +141,7 @@ export async function correr(o: { cid: string; base: Base; meta: Meta; piloto: a
     const resumen = { at: ahora, hoy, fin: finDeMes(hoy), moneda, tope: d(t.tope), gastado: d(l.gastadoMes), queda: t.tope == null ? null : d(Math.max(0, t.tope - l.gastadoMes)), comprometido: d(c), motivo };
     Object.assign(est, { at: ahora, resumen, permisos: l.permisos || null, errores, nivel, vivo, topeMeta: d(l.cuenta.topeMeta) }); await base.put(E, est);
     // los números de sus propios anuncios los ve la marca; lo que «habría hecho» apagado, no
-    await base.secreto(cid, "pautaposts", { ...resumen, vivo, nivel, factor, minDiario: d(l.cuenta.minDiario), motivo: "", posts: l.unidades.map((u) => ({ id: u.id, nombre: u.nombre, camp: u.camp, tipo: u.tipo, activa: u.activa, parada: est.paradas?.[u.id]?.dia || null, registro: u.registro || "meta", aprendiendo: u.aprendiendo, diario: d(u.diario), total: d(u.total), dias: u.dias, frec: u.frec, frec7: u.frec7, posts: u.posts, enlace: u.enlace })) });
+    await base.secreto(cid, "pautaposts", { ...resumen, vivo, nivel, factor, minDiario: d(l.cuenta.minDiario), motivo: "", posts: postsDe(l, est.paradas) });
     if (vivo) await base.secreto(cid, "pautamov", { ...resumen, nivel, avisos: est.avisos.filter((x: any) => x.estado !== "simulado").slice(0, 30) });
     return { cid, vivo, resumen, errores, plan: plan ? { tipo: plan.tipo, motivo: plan.motivo } : null, aviso: est.avisos[0]?.at === ahora ? est.avisos[0] : null };
   } finally { await base.soltar(L, ficha).catch(() => {}); }

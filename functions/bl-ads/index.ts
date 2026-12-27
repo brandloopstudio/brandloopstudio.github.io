@@ -11,25 +11,17 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { correr, HORA, type Base, type Nivel } from "./correr.ts";
 import { metaReal } from "./meta.ts";
+import { guardarSecreto } from "./guardar.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const AGENT_KEY = Deno.env.get("AGENT_KEY") || "", VERSION = Deno.env.get("META_ADS_VERSION") || "v25.0";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-agent-key", "access-control-allow-methods": "POST, GET, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json", ...CORS } });
-const te = new TextEncoder();
 const parentOf = (p: string) => p.split("/").slice(0, -1).join("/");
 
 /* ---------- base de datos ---------- */
 async function get(path: string) { const { data, error } = await db.from("docs").select("data").eq("path", path).maybeSingle(); if (error) throw error; return data ? data.data : null; }
 async function put(path: string, data: unknown) { const { error } = await db.from("docs").upsert({ path, parent: parentOf(path), data, updated_at: new Date().toISOString() }); if (error) throw error; }
-// La llave de la marca, la misma que usan los demás agentes: los números de la pauta se guardan cifrados.
-const ub64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
-async function llave(cid: string) {
-  const { data } = await db.from("bl_agent_secret").select("data").eq("id", "rsa").maybeSingle(), jwk = data?.data?.priv, w = ((await get("vault/agentkeys")) || {})[cid]?.w; if (!jwk || !w) return null;
-  const priv = await crypto.subtle.importKey("jwk", jwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]);
-  return crypto.subtle.importKey("raw", new Uint8Array(await crypto.subtle.decrypt({ name: "RSA-OAEP" }, priv, ub64(w))), { name: "AES-GCM" }, false, ["encrypt"]);
-}
 const base: Base = {
   get, put,
   async tomar(path, d, viejo) { // candado: solo una revisión por marca a la vez
@@ -38,11 +30,7 @@ const base: Base = {
     const { data } = await db.from("docs").update(fila).eq("path", path).lt("updated_at", new Date(Date.now() - viejo).toISOString()).select("path"); return !!data?.length;
   },
   async soltar(path, ficha) { await db.from("docs").delete().eq("path", path).eq("data->>ficha", ficha); },
-  async secreto(cid, doc, d) { // sin la llave de la marca no se guarda nada: nunca en claro
-    const k = await llave(cid); if (!k) return; const aad = `clients/${cid}/docs`, iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: te.encode(aad) }, k, te.encode(JSON.stringify(d)))), out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
-    await put(`${aad}/${doc}`, { e: b64(out) });
-  },
+  secreto: (cid, doc, d) => guardarSecreto(db, get, put, cid, doc, d).then(() => {}),
   async bitacora(cid, texto, extra = {}) { const c = (await get(`clients/${cid}/docs/activity`)) || {}; await put(`clients/${cid}/docs/activity`, { items: [{ at: Date.now(), by: "bruno", role: "system", type: "pauta", text: texto.slice(0, 220), ...extra }, ...(c.items || [])].slice(0, 200), ua: Date.now() }); },
 };
 
