@@ -620,6 +620,7 @@ html[data-theme="dark"] .show .txti li{background:rgba(255,255,255,.06)}
 /* ---------- oficina viva: el cuarto a pantalla completa, una línea abajo y la plática a un lado ---------- */
 .wv .stage{background:#120c09}[data-theme=light] .wv .stage{background:#dcb58a}
 .wv #cv{cursor:default;outline:none}
+.wv .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 62vw 62vw at 50% 52%,transparent 70%,rgba(10,4,2,.32))}[data-theme=light] .wv .stage::after{opacity:.4}
 .wv .team,.wv .now,.wv .graph,.wv .tools,.wv .cmd{display:none!important}
 .linea{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;max-width:min(720px,calc(100% - 36px));min-height:52px;padding:6px 6px 6px 8px;border-radius:99px;background:var(--glass2);font-size:14.5px}
 .linea .av{width:40px;height:40px;border-radius:50%}
