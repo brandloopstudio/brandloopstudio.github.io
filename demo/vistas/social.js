@@ -299,20 +299,25 @@ function mirList(c){const mf=curMF();
    .sort((x,y)=>(x.a?0:1)-(y.a?0:1)||String(y.p.date||"").localeCompare(String(x.p.date||"")))}
 function heatData(it,lado){const R=(it.a&&it.a[lado])||(it.a&&it.a.a)||{};const L=it.L||{};const sh={};(L.reparto||[]).forEach(r=>sh[r.rol]=(lado==="b"&&r.despues!=null?r.despues:r.antes)||0);
   const box=Object.assign({},R.box||{});(R.el||[]).forEach(e=>{if(!box[e.rol])box[e.rol]=e.caja});
-  return {w:R.w||1080,h:R.h||1350,fx:R.fx||[],box,sh,ord:(L.orden||[]).map(o=>o.rol),m:R.mapa&&R.mapa.d?R.mapa:null}}
-function heatCanvas(it,lado){if(!it.a)return "";return `<canvas class="so-heat" data-heat="${E(JSON.stringify(heatData(it,lado)))}" aria-hidden="true"></canvas>`}
-function orderSvg(it,lado){const H=heatData(it,lado);const P0=H.ord.map(r=>{const b=H.box[r];return b?[b[0]+b[2]/2,b[1]+b[3]/2]:null}).filter(Boolean);
-  const P=P0.length>=2?P0:H.fx.slice(0,5);if(!P.length)return "";const r=34;
-  return `<svg class="so-ordsvg" viewBox="0 0 ${H.w} ${H.h}" aria-hidden="true"><rect width="${H.w}" height="${H.h}" fill="rgba(0,0,0,.28)"/><polyline points="${P.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="14 12"/>${P.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#15171d" stroke="#fff" stroke-width="5"/><text x="${p[0]}" y="${p[1]}" fill="#fff" font-size="34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">${i+1}</text>`).join("")}</svg>`}
+  return {w:R.w||1080,h:R.h||1350,fx:R.fx||[],box,sh,ord:(L.orden||[]).map(o=>o.rol)}}
+/* el mapa y las fijaciones completas de la medición viven en el servidor: se piden una vez por pieza (leerlos no vuelve a medir) */
+const mirReal=(it,c)=>{if(window.BL_DEMO||!it.a||typeof mirWant!=="function")return null;mirWant(c,it);return (S.mirV||{})[it.a.rid]||{loading:true}};
+const mirAviso=V=>V&&!V.loading?`<span class="mr-av">Esta medición no guardó su mapa. ${mirPuede()?"Mide de nuevo para verlo.":"Pronto lo verás aquí."}</span>`:`<span class="mr-av">Cargando la medición…</span>`;
+function heatCanvas(it,lado,c){if(!it.a)return "";const V=mirReal(it,c);
+  if(V){const x=V[lado]||V.a;return x&&x.calor?`<img class="mr-img" src="${E(x.calor)}" alt="Mapa de calor">`:mirAviso(V)}
+  return `<canvas class="so-heat" data-heat="${E(JSON.stringify(heatData(it,lado)))}" aria-hidden="true"></canvas>`}
+function orderSvg(it,lado,c){const V=mirReal(it,c),x=V&&(V[lado]||V.a);if(x&&x.R)return `<img class="mr-img" src="${E(x.original)}" alt="">`+BLCalor.svg(x.R,{det:x.det,clave:"so"+it.a.rid+lado});if(V&&V.loading)return mirAviso(V);
+  const H=heatData(it,lado);return BLCalor.svg({w:H.w,h:H.h,fx:H.fx,el:Object.keys(H.box).map(rol=>({rol,caja:H.box[rol]}))},{orden:it.L.orden,clave:"so"+it.a.rid+lado})}
+/* la lista «en qué orden la leen» lleva los mismos números que el dibujo, también al cambiar entre original y ajustada */
+function orderList(it,lado){const V=(S.mirV||{})[it.a.rid],x=V&&(V[lado]||V.a);const P=x&&x.R&&(x.R.el||[]).length?BLCalor.recorrido(x.R):null;return P&&P.length?P:(it.L.orden||[])}
 function paintHeat(cv){if(cv.dataset.done===cv.dataset.heat)return;let H;try{H=JSON.parse(cv.dataset.heat)}catch(e){return}
   const k=10,w=Math.round(H.w/k),h=Math.round(H.h/k);const o=document.createElement("canvas");o.width=w;o.height=h;const x=o.getContext("2d");x.globalCompositeOperation="lighter";
   const blob=(cx,cy,rad,a)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,rad);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.beginPath();x.arc(cx,cy,rad,0,7);x.fill()};
-  if(H.m){/* mapa real del modelo de atención (UNISAL): se pinta tal cual sobre la pieza */const sm=document.createElement("canvas");sm.width=H.m.w;sm.height=H.m.h;const sx=sm.getContext("2d");const id=sx.createImageData(H.m.w,H.m.h);const raw=atob(H.m.d);for(let i=0;i<raw.length;i++){id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=255;id.data[i*4+3]=Math.round(Math.sqrt(raw.charCodeAt(i)/255)*255)}/* raíz: deja ver también las zonas que reciben pocas miradas */sx.putImageData(id,0,0);x.globalCompositeOperation="source-over";x.imageSmoothingEnabled=true;x.drawImage(sm,0,0,w,h)}else{Object.keys(H.box).forEach(r=>{const b=H.box[r],s=(H.sh[r]||8)/100;const n=Math.max(2,Math.round(b[2]*b[3]/60000));for(let i=0;i<n;i++){const t=(i+.5)/n;blob((b[0]+b[2]*(.15+.7*((t*7.3)%1)))/k,(b[1]+b[3]*(.3+.4*((t*3.1)%1)))/k,Math.max(5,Math.min(b[2],b[3])/k*.42),Math.min(.4,s*1.3)/Math.sqrt(n))}});
-  H.fx.forEach((f,i)=>blob(f[0]/k,f[1]/k,9,Math.max(.1,.38-i*.025)));}
-  const d=x.getImageData(0,0,w,h),D=d.data;let mx=1;for(let i=0;i<D.length;i+=4)mx=Math.max(mx,D[i+3]);
-  const ramp=t=>t<.4?[40+t/.4*210,170+t/.4*40,90-t/.4*50]:t<.75?[250,210-(t-.4)/.35*110,40-(t-.4)/.35*20]:[250-(t-.75)/.25*40,100-(t-.75)/.25*65,20+(t-.75)/.25*10];
-  for(let i=0;i<D.length;i+=4){const t=D[i+3]/mx;if(t<.12){D[i+3]=0;continue}const c2=ramp(t);D[i]=c2[0];D[i+1]=c2[1];D[i+2]=c2[2];D[i+3]=Math.round(Math.min(.78,Math.pow(t,.75)*.85)*255)}
-  x.globalCompositeOperation="source-over";x.putImageData(d,0,0);cv.width=w*4;cv.height=h*4;const z=cv.getContext("2d");z.imageSmoothingEnabled=true;z.filter="blur(6px)";z.drawImage(o,0,0,w*4,h*4);cv.dataset.done=cv.dataset.heat}
+  /* solo en la versión de prueba, que no tiene servidor: un mapa de ejemplo a partir de los datos de ejemplo, con el mismo pincel */
+  Object.keys(H.box).forEach(r=>{const b=H.box[r],s=(H.sh[r]||8)/100;const n=Math.max(2,Math.round(b[2]*b[3]/60000));for(let i=0;i<n;i++){const t=(i+.5)/n;blob((b[0]+b[2]*(.15+.7*((t*7.3)%1)))/k,(b[1]+b[3]*(.3+.4*((t*3.1)%1)))/k,Math.max(9,Math.min(b[2],b[3])/k*.6),Math.min(.4,s*1.3)/Math.sqrt(n))}});
+  H.fx.forEach((f,i)=>blob(f[0]/k,f[1]/k,15,Math.max(.1,.38-i*.025)));
+  const D=x.getImageData(0,0,w,h).data;let mx=1,t="";for(let i=3;i<D.length;i+=4)mx=Math.max(mx,D[i]);for(let i=3;i<D.length;i+=4)t+=String.fromCharCode(Math.round(D[i]/mx*255));
+  const o2=BLCalor.capa({w,h,d:btoa(t)},Math.round(H.w/2),Math.round(H.h/2));cv.width=o2.width;cv.height=o2.height;cv.getContext("2d").drawImage(o2,0,0);cv.dataset.done=cv.dataset.heat}
 function paintAll(){document.querySelectorAll("canvas.so-heat").forEach(paintHeat)}
 let paintQ=0;new MutationObserver(()=>{if(paintQ)return;paintQ=requestAnimationFrame(()=>{paintQ=0;if(document.querySelector("canvas.so-heat"))paintAll()})}).observe(document.documentElement,{childList:true,subtree:true});
 function bullet(name,v,meta,b,es){const mx=Math.max(meta*2.2,v,b||0);/* el estado que manda el servidor (cuenta también si la mirada llega a tiempo) gana sobre el cálculo solo con el porcentaje */const st=es==="bien"?"ok":es==="regular"?"mid":es==="mal"?"low":v>=meta?"ok":v>=meta/2?"mid":"low";
@@ -322,13 +327,13 @@ const mirPuede=()=>{try{return typeof miradaOk!=="function"||miradaOk()}catch(e)
 function mirDetail(it,c){const M=S.soMirV||"calor";const hasB=!!(it.a&&it.a.b);const lado=hasB&&S.soMirL==="b"?"b":"a";
   if(!it.a)return `<aside class="so-mdet so-dk" style="--nc:${netHi(it.net)}"><span class="so-eb">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))}</span><h3>${E(it.p.title||"Sin título")}</h3><div class="so-mfig">${piece(it.p,c,0,1.25)}</div>${mirPuede()?`<p class="so-note">Todavía no está medida. Tarda unos segundos y no cambia nada del diseño.</p><div class="so-lba"><button class="btn ink" data-act="miradaRun" data-id="${E(it.p.id)}">${I.eye} Medir ahora</button></div>`:`<p class="so-note">Todavía no tiene medición. Cuando esté lista, aquí verás dónde mira la gente.</p>`}</aside>`;
   const L=it.L,sc=lado==="b"?it.pb:it.pa,st=stOf(sc);const meta=META();
-  const ov=M==="calor"?heatCanvas(it,lado):M==="orden"?orderSvg(it,lado):"";
+  const ov=M==="calor"?heatCanvas(it,lado,c):M==="orden"?orderSvg(it,lado,c):"";
   return `<aside class="so-mdet so-dk" style="--nc:${netHi(it.net)}"><span class="so-eb">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))} · medida el ${E(fts(it.a.at||Date.now()))}</span><h3>${E(it.p.title||"Sin título")}</h3>
    <div class="so-score">${gauge(sc,stCol(st),"de 100","sm")}<span class="so-stt" style="--tc:${stCol(st)}"><i></i>${E(stTxt[st])}</span>${hasB?`<div class="so-seg sm" role="group" aria-label="Versión"><button data-act="soMirL" data-v="a" aria-pressed="${lado==="a"}">Original · ${it.pa}</button><button data-act="soMirL" data-v="b" aria-pressed="${lado==="b"}">Ajustada · ${it.pb}</button></div>`:""}</div>
    <div class="so-seg" role="group" aria-label="Cómo ver la pieza">${[["calor","Mapa de calor"],["orden","Orden de lectura"],["diseno","Diseño"]].map(([k,l])=>`<button data-act="soMirV" data-v="${k}" aria-pressed="${M===k}">${l}</button>`).join("")}</div>
    <div class="so-mfig">${piece(it.p,c,0,1.25)}${ov}</div>
-   <p class="so-cap">${M==="calor"?"Rojo: donde más se mira. Amarillo: se mira poco. Sin color: casi nadie mira ahí.":M==="orden"?"El recorrido de la mirada en los primeros 3 segundos.":"La pieza tal como está en la parrilla."}</p>
-   <h4>En qué orden la leen</h4><ol class="so-steps">${(L.orden||[]).map(o=>`<li><b>${E(o.nombre)}</b><span>${E(o.cuando||"")}</span></li>`).join("")}</ol>
+   ${M==="calor"?BLCalor.leyenda():""}<p class="so-cap">${M==="calor"?BLCalor.TXT.calor:M==="orden"?BLCalor.TXT.orden:"La pieza tal como está en la parrilla."}</p>
+   <h4>En qué orden la leen</h4><ol class="so-steps">${orderList(it,lado).map(o=>`<li${/casi no/.test(o.cuando||"")?` class="no"`:""}><b>${E(BLCalor.nombre(o))}</b><span>${E(o.cuando||"")}</span></li>`).join("")}</ol>
    <h4>Qué tanto se ve cada cosa</h4>${(L.semaforo||[]).map(s=>bullet(s.nombre,s.antes,meta[s.rol]||10,s.despues,s.estado)).join("")}
    <p class="so-cap">La línea vertical marca lo ideal.${hasB?" La parte verde clara es lo que gana con el ajuste.":""}</p>
    <h4>Qué mejorar</h4>${(L.consejos||[]).length?`<ul class="so-todo">${L.consejos.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:`<p class="so-note">Nada urgente: el logo, el titular y el botón se ven bien.</p>`}
@@ -346,7 +351,7 @@ viewMirada=function(c){const all=mirList(c);const F=S.soMirF||"all",N=S.soMirN||
     `${worst.mal?`${worst.nombre} se ve poco en ${worst.mal} de ${med.length} piezas.`:"Lo importante se ve en todas las piezas medidas."} ${sb>sa?`Con los ajustes que propone Brandloop, el puntaje promedio sube de ${sa} a ${sb}.`:`El puntaje promedio es ${sa} de 100.`}`;
   const nets=[...new Set(all.map(it=>it.net))];
   const card=it=>{const cur=it.uso?it.pb:it.pa;const st=stOf(cur);const on=it.p.id===S.soMir;const V=S.soMirT==="calor";
-    return `<button type="button" class="so-mc${on?" on":""}${it.a?"":" off"}" data-act="soMir" data-id="${E(it.p.id)}" aria-pressed="${on}"><div class="so-mth">${piece(it.p,c,0,1.25)}${V&&it.a?heatCanvas(it,"a"):""}</div>
+    return `<button type="button" class="so-mc${on?" on":""}${it.a?"":" off"}" data-act="soMir" data-id="${E(it.p.id)}" aria-pressed="${on}"><div class="so-mth">${piece(it.p,c,0,1.25)}${V&&it.a?heatCanvas(it,"a",c):""}</div>
       <span class="so-mt">${E(it.p.title||"Sin título")}</span><span class="so-mm">${chip(it.net,"xs")}${E(it.net)} · ${E(fd(it.p.date))}</span>
       <span class="so-ms">${it.a?`<b>${cur}</b><em class="t-${st}"><i></i>${E(stTxt[st])}</em>`:`<em class="t-none"><i></i>Sin medir</em>`}</span></button>`};
   const segB=(act,cur,k,l)=>`<button data-act="${act}" data-v="${E(k)}" aria-pressed="${cur===k}">${E(l)}</button>`;
@@ -809,7 +814,6 @@ img.lgo{width:68%!important;height:68%!important;object-fit:contain!important}
 .so-ms em,.so-pc header em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .so-ms em i,.so-pc header em i{width:7px;height:7px;border-radius:50%;background:var(--tc)}
 .so-heat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.so-ordsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .so-mdet{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto}
 .so-mdet h3{margin:0;font:600 19px/1.25 var(--display);letter-spacing:-.01em}.so-mdet h4{margin:6px 0 0;font:600 14px var(--display)}
 .so-mfig{position:relative;border-radius:8px;overflow:hidden}.so-mdet>*,.so-lbs>*{flex-shrink:0}
@@ -818,6 +822,7 @@ img.lgo{width:68%!important;height:68%!important;object-fit:contain!important}
 .so-steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .so-steps li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-size:12px;font-weight:700}
 .so-steps span{color:var(--muted);font-size:13px}
+.so-steps li.no::before,.so-dk .so-steps li.no::before{content:"–";background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
 .so-todo{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
 /* resultados */
 .so-ncs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
