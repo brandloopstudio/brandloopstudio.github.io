@@ -13,7 +13,7 @@
 const $=i=>document.getElementById(i),log=t=>{$("l").textContent+=t+"\n"};let ult="";
 async function corre(solo){$("l").textContent="";$("e").textContent="Empezando";const t0=performance.now(),M=await import(URL.createObjectURL(new Blob([await $("m").files[0].text()],{type:"text/javascript"}))),D=$("d").files[0]?JSON.parse(await $("d").files[0].text()):{};
  const paso=(p,k,x)=>{$("e").textContent=`${p} ${Math.round(k*100)} %`;if(p!==ult||k===1){ult=p;log(`${((performance.now()-t0)/1000).toFixed(1)} s · ${p} ${Math.round(k*100)} %${x&&x.descarga?" · baja "+x.descarga+" MB":""}`)}};
- try{const o={file:$("v").files[0],marca:D.marca||{name:"Prueba",color:"#F2620A"},base:new URL("../app/editor/",location.href).href,lienzo:$("c"),paso,chico:$("chico").checked,idioma:D.idioma||"es",piensa:async w=>{log("oyó: "+w.map(p=>p.w+"@"+p.s).join(" "));if(solo)throw Error("solo escuchar");return D.guion}};
+ try{const o={file:$("v").files[0],estilo:D.estilo,marca:D.marca||{name:"Prueba",color:"#F2620A"},base:new URL("../app/editor/",location.href).href,lienzo:$("c"),paso,chico:$("chico").checked,idioma:D.idioma||"es",piensa:async w=>{log("oyó: "+w.map(p=>p.w+"@"+p.s).join(" "));if(solo)throw Error("solo escuchar");return D.guion}};
   if(D.palabras&&!solo)o.escribe=async()=>({texto:"",palabras:D.palabras,cual:"dado"});const r=await M.edita(o);$("r").src=URL.createObjectURL(r.video);log(JSON.stringify(r.informe,null,1));log(JSON.stringify(r.revision));$("e").textContent="Terminó"}
  catch(e){log("ERROR "+(e&&e.stack||e));$("e").textContent="Se detuvo"}}
 $("b").onclick=()=>corre(0);$("s").onclick=()=>corre(1);
