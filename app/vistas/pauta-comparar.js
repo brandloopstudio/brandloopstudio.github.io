@@ -132,7 +132,7 @@ function cuerpo(){lee();let pr=[];const d=D(),q=st(),barra=(x="")=>`<div class="
   const c=B?G().comparar(A,B,desde,hasta,$):G().solo(A,ayer,$),s=u=>G().suma(u,desde,hasta),key=[S.cid,A.id,B&&B.id,c.estado].join("|"),ex=sigue(c,d,A,B);
   const nuevo=q.visto!==key;q.visto=key;if(nuevo)q.t0=performance.now();requestAnimationFrame(()=>anima(q.t0));
   return `${barra(fechas(q,d,desde,hasta))}<div class="pc${nuevo?" nuevo":""}">
-   <section class="pc-p pc-st${B?([A,B].some(x=>x.nombre.length>17)?" largo":""):" uno"}">${ficha("a",q,A,s(A),c,$)}${centro(c,d,q,A,B)}${B?ficha("b",q,B,s(B),c,$):hueco(A)}</section>
+   <section class="pc-p pc-st${B?([A,B].some(x=>x.nombre.length>19)?" largo":""):" uno"}">${ficha("a",q,A,s(A),c,$)}${centro(c,d,q,A,B)}${B?ficha("b",q,B,s(B),c,$):hueco(A)}</section>
    <section class="pc-p pc-ab${ex?"":" sola"}">${lineas(A,B,desde,hasta,c)}${ex}</section>
    <p class="pc-pie">Números de Meta${d.at?` leídos el ${E(new Date(d.at).toLocaleDateString("es-GT",{day:"numeric",month:"long"}))}`:""}. Antes de ${G().R.minDias} días con gasto todavía es pronto para saber cómo va una pauta.${B&&q.rango!==14&&c.estado!=="distinto"&&c.estado!=="pronto"?" Para mover dinero siempre se miran los últimos 14 días.":""}</p></div>${parrilla(d,q,A,B)}`}
 
