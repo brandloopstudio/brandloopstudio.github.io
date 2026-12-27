@@ -21,7 +21,7 @@ El ritmo es parejo de principio a fin: el segundo 40 tiene tanto texto y tantos 
 # Letra chica ("chicas")
 - Rangos [desde, hasta] de palabras que sí se leen en chico: las que preparan a la gigante («by transcribing your» → AUDIO).
 - Van siempre antes de su gigante. Lo que se dice después de la última gigante ya es de la escena siguiente: termina la escena ahí. En primer_plano solo se muestran las que van antes de la primera.
-- Casi todo lo que se dice se lee, en chico o en gigante. Solo se quedan fuera muletillas y repeticiones.
+- Casi todo lo que se dice se lee, en chico o en gigante. Solo se quedan fuera muletillas y repeticiones. Un «no» nunca se queda fuera: sin él, la frase dice lo contrario.
 - Hasta 7 palabras chicas antes de una gigante, y nunca una gigante dentro de "chicas".
 
 # Escenas
