@@ -1987,7 +1987,7 @@ const modOf=v=>MOD_VIEWS[v]||MOD_VIEWS[String(v).split(":")[0]]||null;
 const modOn=k=>{const m=(S.modCfg&&S.modCfg.m)||{};return !(m[k]&&m[k].on===false)};
 const viewOn=v=>{if(S.showAll)return true;const k=modOf(v);return !k||modOn(k)};
 
-const navG=()=>GROUPS_ALL.map(g=>[g[0],g[1],g[2],g[3].filter(([k])=>viewOn(k)&&(k!=="escInf"||ofAdm()))]).filter(g=>g[3].length);
+const navG=()=>GROUPS_ALL.map(g=>[g[0],g[1],g[2],g[3].filter(([k])=>viewOn(k)&&(k!=="escInf"||ofAdm())&&(k!=="comparativa"||!!(window.BL_hayPauta&&BL_hayPauta())))]).filter(g=>g[3].length);
 const CLIENT_VIEWS=new Set(["home","plan","mes","strategy","campaigns","ads","comparativa","email","cal","wish","posts","mc","organic","redes","geo","brand"]);
 
 function moveDeal(id,stage,msg){const d=S.deals.find(x=>x.id===id);if(!d||d.stage===stage)return;write(()=>col("deals").doc(id).update({stage,updatedAt:Date.now()}),msg||"Etapa actualizada")}
@@ -8638,7 +8638,7 @@ function startData(){
 <script src="vistas/plananual.js?v=20261222e"></script>
 <script src="vistas/pauta2.js?v=20261222b"></script>
 <script type="module" src="vistas/pauta-regla.js?v=20261227d"></script>
-<script src="vistas/pauta-comparar.js?v=20261227d"></script>
+<script src="vistas/pauta-comparar.js?v=20261227e"></script>
 <script src="vistas/modos.js?v=20261222"></script>
 <script src="vistas/ventanas.js?v=20261222"></script>
 <script src="vistas/ajuste.js?v=20261223b"></script>

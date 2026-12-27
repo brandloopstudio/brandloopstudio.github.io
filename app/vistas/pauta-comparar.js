@@ -36,9 +36,26 @@ let _un=null,_u2=null,_cid=null;
 function lee(){const id=S.cid;if(!id||_cid===id||!S.db)return;_cid=id;try{_un&&_un();_u2&&_u2()}catch(e){}
   S.pautaMov=null;
   S.pautaPosts=null;S.pautaPostsSeen=false;S.pautaPostsErr=false;
-  const pinta=()=>{S.pautaPostsSeen=true;if(S.view==="comparativa")render()};
+  const pinta=()=>{const nuevo=!S.pautaPostsSeen&&S.pautaPosts;S.pautaPostsSeen=true;if(nuevo||S.view==="comparativa")render()};
   _un=S.db.doc(`clients/${id}/docs/pautaposts`).onSnapshot(x=>{if(S.cid!==id)return;S.pautaPosts=x.exists?x.data():null;S.pautaPostsCid=id;pinta()},()=>{if(S.cid!==id)return;S.pautaPostsErr=true;pinta()});
   _u2=S.db.doc(`clients/${id}/docs/pautamov`).onSnapshot(x=>{if(S.cid!==id)return;S.pautaMov=x.exists?x.data():null;S.pautaMovCid=id;if(S.view==="comparativa")render()},()=>{})}
+
+/* La pantalla solo sale donde hay pauta real leída de Meta. La directora la ve además en las marcas con cuenta de anuncios
+   conectada, porque es quien corre la primera lectura. (Una marca sin datos no ve la opción en el menú.) */
+const dir=()=>typeof ofAdm==="function"&&ofAdm(),conMeta=()=>{try{return !!META_ACC[S.cid]}catch(e){return false}};
+window.BL_hayPauta=()=>{const d=D0();return !!(d&&L(d.posts).length)||(dir()&&conMeta())};
+/* leer Meta ahora: solo la directora, solo lectura (functions/bl-ads/leer.ts). Al abrir se actualiza sola si lo guardado tiene más de 20 horas */
+const LEE={};
+async function leeMeta(){const cid=S.cid,x=LEE[cid]||(LEE[cid]={});if(x.va||!dir()||!conMeta()||!window.BL_FN)return;x.va=true;x.ya=Date.now();x.msg="";render();
+  try{const r=await window.BL_FN("bl-ads-leer",{cid});x.permisos=r.permisos;x.msg=r.salto?"Esta marca no tiene lista su cuenta de anuncios en Conexiones.":r.guardado?"":"Meta contestó, pero esta cuenta no tuvo gasto en los últimos 45 días. A la marca no le sale esta pantalla."}
+  catch(e){x.msg="Meta no contestó bien. Prueba de nuevo en unos minutos."}
+  x.va=false;if(S.cid===cid&&S.view==="comparativa")render()}
+A.pcLee=()=>leeMeta();
+const viejo=d=>d&&!d.ejemplo&&Date.now()-(d.at||0)>20*36e5;
+/* solo la directora: cómo va la lectura y si el permiso alcanza */
+function lectura(d){if(!dir()||(d&&d.ejemplo)||!conMeta())return "";const x=LEE[S.cid]||{};if(viejo(d)&&!x.ya)setTimeout(leeMeta,0);
+  const p=x.permisos&&!x.permisos.cambiar?"El permiso de Meta deja ver los anuncios, pero no pausarlos ni cambiar presupuestos. Hay que darlo otra vez en Conexiones.":"";
+  return d&&!x.va&&!x.msg&&!p?"":`<p class="pc-le" role="status">${x.va?'<i class="spin"></i> Leyendo los anuncios en Meta':E([x.msg,p].filter(Boolean).join(" "))}</p>`}
 
 const gasta=(u,d)=>G().suma(u,G().mas(d.hoy,-30),G().mas(d.hoy,-1)).gasto;
 const foto=u=>{const p=L(u.posts).find(x=>x.img&&x.activo)||L(u.posts).find(x=>x.img);return p&&/^(https:\/\/|extras\/pauta\/)/.test(p.img)?p.img:""};
@@ -127,7 +144,7 @@ function lineas(A,B,desde,hasta,c){const N=G().nom,dias=[];for(let f=desde;f<=ha
 function sigue(c,d,A,B,a){if(!["una","ninguna","parar","duda"].includes(c.estado)&&!c.mejor)return "";const x=c.gana||c.mejor,W=x==="a"?A:B,P=x==="a"?B:A,hecho=a&&a.estado==="hecho";
   const h=c.mejor?(hecho?"Qué se hizo":"Qué toca"):c.estado==="duda"?"Qué toca":hecho?"Qué se hizo":"Qué toca";
   const que=hecho?a.hace:c.estado==="duda"?"Llenar el formulario una vez y ver si el lead llega. Mientras tanto, las dos siguen como están.":c.mejor?`Nada, si así te gusta. Si quieres, se pasa una parte de «${P.nombre}» a «${W.nombre}»: hasta ${Math.round(G().R.subeMax*100)} % más al día, sin gastar más en el mes.`:a&&a.estado==="deshecho"?"Nada por ahora: tú la dejaste corriendo.":c.accion;
-  const quien=!d.vivo?"El cambio automático todavía no está encendido en esta marca. Por ahora solo se compara.":hecho&&!a.sugerencia?"Se hizo solo.":hecho?"Se hizo con tu sí.":c.mejor?"Solo se hace si tú dices que sí.":c.estado==="duda"||a?"":"Se hace solo en la próxima revisión del día.";
+  const quien=!d.vivo?"El cambio automático está apagado hasta tener el tope del mes. Por ahora solo se mira.":hecho&&!a.sugerencia?"Se hizo solo.":hecho?"Se hizo con tu sí.":c.mejor?"Solo se hace si tú dices que sí.":c.estado==="duda"||a?"":"Se hace solo en la próxima revisión del día.";
   const por=c.mejor?`<p>${E(c.paso)}</p>`:c.causas?L(c.causas).map(([n,t])=>`<p><b>${E(n)}.</b> ${E(t)}</p>`).join(""):c.estado==="duda"?"<p>Si solo fallara la pauta, la gente también dejaría de darle clic. Pararla sin saber podría apagar algo que sí funciona.</p>":`<p>${E(c.causa)}</p>${c.gana&&c.prueba?`<p>${E(c.prueba)}</p>`:""}`;
   return `<aside class="pc-ex"><div><h3>${c.mejor?"Qué tan distinto":c.estado==="duda"?"Por qué no se paró":"Por qué"}</h3>${por}</div><div><h3>${h}</h3><p>${E(que)}</p>${quien?`<p class="q">${E(quien)}</p>`:""}</div></aside>`}
 
@@ -153,15 +170,16 @@ function parrilla(d,q,A,B){if(!q.abre)return "";const k=q.abre,otro=k==="a"?B:A,
 /* ---------- la pantalla ---------- */
 function cuerpo(){lee();let pr=[];const d=D(),q=st(),barra=(x="")=>`<div class="pc-top">${d&&d.ejemplo?`<span class="pc-ej">Ejemplo, no son datos reales</span>`:""}${x}</div>${d&&d.ejemplo&&L(d.casos).length?`<div class="pc-cs" role="group" aria-label="Casos de ejemplo"><span>Mira cada caso</span>${d.casos.map((k,i)=>`<button aria-pressed="${[k.a,k.b||"nada"].sort().join()===pr.join()}" data-act="pcCaso" data-v="${i}">${E(k.t)}</button>`).join("")}</div>`:""}`,aviso=t=>`${barra()}<section class="pc-p"><p class="pc-nt">${t}</p></section>`;
   if(!S.pautaPostsSeen||!G())return `${barra()}<section class="pc-p pc-car" role="status"><i class="spin"></i> Leyendo la pauta</section>`;
+  if((!d||!L(d.posts).length)&&dir()&&conMeta()&&!S.pautaPostsErr)return `${barra()}<section class="pc-p pc-ini"><h2>Falta leer los anuncios de esta marca</h2><p>Brandloop mira en Meta los anuncios, su gasto y sus leads. Solo lee: no pausa, no cambia presupuestos y no crea nada.</p>${lectura(d)}${(LEE[S.cid]||{}).va?"":`<button class="pc-b si" data-act="pcLee">Leer los anuncios</button>`}</section>`;
   if(!d||!d.hoy||!L(d.posts).length)return aviso(S.pautaPostsErr?"No se pudo leer la pauta. Prueba de nuevo en un momento.":"Todavía no hay pautas para comparar. Cuando la cuenta de anuncios de Meta tenga posts corriendo, aparecen aquí con su imagen y sus números.");
   const $=plata(d),ayer=G().mas(d.hoy,-1);let hasta=q.rango==="x"?q.hasta||ayer:ayer,desde=q.rango==="x"?q.desde||G().mas(ayer,-13):G().mas(d.hoy,-q.rango);if(desde>hasta)[desde,hasta]=[hasta,desde];
   const {a:A,b:B}=par(d,q,desde,hasta,$);if(!A)return aviso("Todavía no hay pautas con gasto para comparar.");pr=[A.id,B?B.id:"nada"].sort();
   const c=B?G().comparar(A,B,desde,hasta,$,L(d.posts)):G().solo(A,ayer,$),s=u=>G().suma(u,desde,hasta),mv=cambio(d,c,A,B),key=[S.cid,A.id,B&&B.id,c.estado,mv&&mv.estado].join("|"),ex=sigue(c,d,A,B,mv);
   const nuevo=q.visto!==key;q.visto=key;if(nuevo)q.t0=performance.now();requestAnimationFrame(()=>anima(q.t0));
-  return `${barra(fechas(q,d,desde,hasta))}<div class="pc${nuevo?" nuevo":""}">
+  return `${barra(fechas(q,d,desde,hasta))}${lectura(d)}<div class="pc${nuevo?" nuevo":""}">
    <section class="pc-p pc-st${B?([A,B].some(x=>x.nombre.length>19)?" largo":""):" uno"}">${ficha("a",q,A,s(A),c,$)}${centro(c,d,q,A,B,mv)}${B?ficha("b",q,B,s(B),c,$):hueco(A)}</section>
    <section class="pc-p pc-ab${ex?"":" sola"}">${lineas(A,B,desde,hasta,c)}${ex}</section>${historial(d,q)}
-   <p class="pc-pie">Números de Meta${d.at?` leídos el ${E(new Date(d.at).toLocaleDateString("es-GT",{day:"numeric",month:"long"}))}`:""}. Una pauta se para sola solo después de ${G().R.minDias} días gastando sin traer nada.${B&&q.rango!==14&&c.estado!=="distinto"&&c.estado!=="pronto"?" Para decidir siempre se miran los últimos 14 días.":""}</p></div>${parrilla(d,q,A,B)}`}
+   <p class="pc-pie">Números de Meta${d.at?` leídos el ${E(new Date(d.at).toLocaleDateString("es-GT",{day:"numeric",month:"long"}))}`:""}.${d.vivo?` Una pauta se para sola solo después de ${G().R.minDias} días gastando sin traer nada.`:""}${B&&q.rango!==14&&c.estado!=="distinto"&&c.estado!=="pronto"?" Para decidir siempre se miran los últimos 14 días.":""}</p></div>${parrilla(d,q,A,B)}`}
 
 window.viewComparativa=function(){css();estilo();
   return `<section class="greet"><div class="hello"><h1>Comparativa de pauta</h1><p class="sub">Cuántos leads trae cada una, si alguna se estancó, qué se cambió y por qué.</p></div><div class="row"><button class="btn" data-act="pcDudas">¿Dudas? Pregúntame</button><button class="btn" data-act="view" data-v="ads">Resultados de pauta</button></div></section>${cuerpo()}`};
@@ -173,7 +191,7 @@ function anima(ini){cancelAnimationFrame(_raf);const N=[...document.querySelecto
   const paso=t=>{if(!N[0].isConnected)return;const x=Math.max(0,Math.min(1,(t-t0)/T)),k=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;pon(k);if(x<1)_raf=requestAnimationFrame(paso)};_raf=requestAnimationFrame(paso)}
 
 /* Loopi nunca encima del contenido (regla de Lu): mientras se ve esta comparación no flota; se abre con el botón de arriba */
-const marca=()=>{const on=S.view==="comparativa"&&!S.gate,h=document.documentElement.classList;h.toggle("pc-on",on);h.toggle("pc-abierta",on&&!!(S.pc&&S.pc.abre))};
+const marca=()=>{if(S.cid&&S.db&&!S.gate)lee();const on=S.view==="comparativa"&&!S.gate,h=document.documentElement.classList;h.toggle("pc-on",on);h.toggle("pc-abierta",on&&!!(S.pc&&S.pc.abre))};
 new MutationObserver(marca).observe(document.getElementById("app")||document.body,{childList:true});
 A.pcDudas=()=>{const f=document.querySelector("#loopi .lp-fab");if(f&&!document.querySelector("#loopi.is-open"))f.click()};
 
@@ -217,6 +235,7 @@ function estilo(){if(document.getElementById("pc-css"))return;const s=document.c
 .pc-fx{display:flex;gap:10px;flex-wrap:wrap}.pc-fx label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.pc-fx input{width:auto!important;min-height:44px;padding:0 10px!important;border-radius:12px;font-size:14px}
 .pc{display:flex;flex-direction:column;gap:18px;min-width:0}.pc *,.pc-md *{box-sizing:border-box}
 .pc-p{position:relative;isolation:isolate;border-radius:30px;background:#050609;color:#eef0f4;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.2);min-width:0}
+.pc-ini{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:40px 34px}.pc-ini h2{margin:0;font:700 26px/1.2 var(--display);letter-spacing:-.02em;color:#fff}.pc-ini>p{margin:0;font-size:15.5px;line-height:1.55;color:#c9ced7;max-width:58ch}.pc-le{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14px;line-height:1.5;color:var(--muted)}.pc-ini .pc-le{color:#f5c542}
 .pc-car{display:flex;gap:12px;align-items:center;color:#c3c8d1}
 .pc-st{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.94fr) minmax(0,1fr);gap:34px;align-items:start;overflow:hidden}
 .pc-st::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(46% 60% at 0% 20%,color-mix(in srgb,${COL.a} 20%,transparent),transparent 72%),radial-gradient(46% 60% at 100% 20%,color-mix(in srgb,${COL.b} 18%,transparent),transparent 72%)}
