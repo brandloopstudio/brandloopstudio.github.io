@@ -1945,7 +1945,7 @@ const GROUPS_ALL=[
   ["market","Mercado","trends",[["trends:sector","Tendencias"],["comp","Competencia"],["escucha","Social listening"],["geo","Visibilidad en IA"],["innovation","Oportunidades de negocio"]]],
   ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["subir","Subir post"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["pauta","Estrategia de pauta"],["ads","Pauta"],["organic","Resultados en redes"]]],
   ["ads","Campañas","ads",[["campaigns","Campañas y eventos"],["mc","Masterclass"],["events","Eventos y gremiales"],["email","Email marketing"]]],
-  ["brandg","Marca","brand",[["cerebro","Cerebro"],["compass","Brújula de marca"],["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["docs","Documentos con la marca"],["prodstory","Historias por producto"],["web","Página web"],["people","Perfiles profesionales"]]],
+  ["brandg","Marca","brand",[["cerebro","ADN"],["compass","Brújula de marca"],["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["docs","Documentos con la marca"],["prodstory","Historias por producto"],["web","Página web"],["people","Perfiles profesionales"]]],
   ["sales","Ventas","pipe",[["pipe","Pipeline"],["track","Indicadores"],["export","Documentos"]]],
   ["ai","Equipo de IA","spark",[["office","Oficina de agentes"],["loop","Pregúntale"]]]
 ];
@@ -3183,7 +3183,7 @@ function ofContext(id){
   if(S.trends&&S.trends.length)L.push("Tendencias guardadas (con fuente):\n"+S.trends.slice(0,8).map(t=>`- ${t.title}: ${t.summary||""} (${t.source||"sin fuente"}${t.url?", "+t.url:""})`).join("\n"));
   const today=new Date().toISOString().slice(0,10),ev=(window.BL_events?window.BL_events():(S.events||[])).filter(e=>e.date&&e.date>=today).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,6);
   if(ev.length)L.push("Próximos eventos:\n"+ev.map(e=>`- ${e.date} · ${e.name}`).join("\n"));
-  /* la voz de la marca y de cada persona (Cerebro) y el ritmo de LinkedIn; finanzas no lo necesita */
+  /* la voz de la marca y de cada persona (ADN) y el ritmo de LinkedIn; finanzas no lo necesita */
   if(id!=="victoria"&&id!=="tomas"){const c=client();if(window.cbMarca)L.push((cbMarca(c)+cbPersonas(c)).trim());L.push(LI_RITMO)}
   return L.filter(Boolean).join("\n\n");
 }
@@ -8597,7 +8597,7 @@ function startData(){
   },e=>{dbErr(e);S.clientsLoaded=true;render()});
 }
 </script>
-<script src="loopi.js?v=20261227q"></script>
+<script src="loopi.js?v=20261227r"></script>
 <script src="conexiones.js?v=20261227cb"></script>
 <script src="feed.js?v=20261222rp"></script>
 <script src="vistas/subida.js?v=20261222u2"></script>
@@ -8613,7 +8613,7 @@ function startData(){
 <script src="vistas/campanas.js?v=20261227f"></script>
 <script src="vistas/marca.js?v=20261223aa"></script>
 <script src="vistas/brujula.js?v=20261222b7"></script>
-<script src="vistas/cerebro.js?v=20261227e"></script>
+<script src="vistas/cerebro.js?v=20261227f"></script>
 <script src="vistas/presentaciones.js?v=20261223aa"></script>
 <script src="vistas/ventas.js"></script>
 <script src="vistas/calor.js?v=20261227"></script>
@@ -8630,7 +8630,7 @@ function startData(){
 <script src="vistas/documentos.js?v=20261222e2"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/video.js?v=20261227"></script>
-<script src="vistas/menu.js?v=20261227cbv"></script>
+<script src="vistas/menu.js?v=20261227adn"></script>
 <script src="vistas/parrilla.js?v=20261223fk"></script>
 <script src="vistas/pauta.js"></script>
 <script src="vistas/planclaro.js?v=20261222d"></script>

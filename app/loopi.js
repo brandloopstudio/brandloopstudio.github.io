@@ -52,7 +52,7 @@ const T=[
  {id:"mirAB",v:"mirAB",t:"Pruebas A/B",k:"prueba ab a/b comparar versiones version ajustada mejora",a:"Cuando Brandloop encuentra un ajuste que mejora una pieza, guarda la versión ajustada y aquí se comparan las dos. Arrastra la línea para ver la diferencia."},
  {id:"mirHist",v:"mirHist",t:"Historial de mediciones",k:"historial mediciones evolucion puntaje promedio",a:"Cada medición queda guardada, así ves cómo sube el puntaje promedio con el tiempo. Toca una columna para ordenar."},
  {id:"mirRec",v:"mirRec",t:"Recomendaciones de diseño",k:"recomendaciones consejos diseño que se repite mejorar piezas",a:"Lo que más se repite en tus piezas y qué cambiar para que el mensaje se vea primero."},
- {id:"cerebro",v:"cerebro",t:"Cerebro",k:"cerebro como habla hablar voz tono frases estilo escribir igual que yo aprender voz persona",a:"Cómo habla la marca y cómo habla cada persona que publica en su LinkedIn: su voz, sus frases, sus temas y lo que nunca se dice. Se edita ahí mismo y lo usa todo lo que escribe Brandloop."},
+ {id:"cerebro",v:"cerebro",t:"ADN",k:"adn cerebro esencia personalidad como habla hablar voz tono frases estilo escribir igual que yo aprender voz persona",a:"Cómo habla la marca y cómo habla cada persona que publica en su LinkedIn: su voz, sus frases, sus temas y lo que nunca se dice. Se edita ahí mismo y lo usa todo lo que escribe Brandloop."},
  {id:"brand",v:"brand",t:"Perfil de marca",k:"perfil marca voz tono tagline datos de la marca informacion",a:"La información que usan Loop y los agentes para escribir: a qué se dedica la marca, su voz, su tono y sus datos fijos. Mientras más precisa, mejores resultados."},
  {id:"identity",v:"identity",t:"Identidad visual",k:"identidad visual logo colores tipografia fuentes paleta firma de correo brandbook",a:"El sistema visual de la marca en una vista: logo, colores y tipografía. Desde aquí descargas el logo y la firma de correo, y todas las piezas lo usan."},
  {id:"mockups",v:"mockups",t:"Aplicaciones de marca",k:"aplicaciones mockups papeleria roll up gafete tarjetas",a:"Cómo se aplica la marca en papelería, roll-up, gafete y redes, según su brandbook."},
@@ -95,7 +95,7 @@ const T=[
  {id:"novedades",v:null,t:"¿Qué hay de nuevo?",k:"novedades nuevo cambios ultimas actualizaciones que cambio que hay de nuevo",news:1,a:"Esto es lo más reciente que se publicó en Brandloop:"}
 ];
 const NEWS=[
- ["27 dic 2026","Cerebro: cómo habla la marca y cómo habla cada persona, en Marca → Cerebro."],
+ ["27 dic 2026","ADN: cómo habla la marca y cómo habla cada persona, en Marca → ADN."],
  ["14 dic 2026","Llegué yo, Loopi: el botón de ayuda que está en todas las pantallas."],
  ["14 dic 2026","El diseñador aprendió de tus posts favoritos: huecos vacíos de máximo 18 % de la pieza, la imagen principal puede salirse por un borde y los carruseles van sin numeración."],
  ["14 dic 2026","Reglas de diseño para los posts: márgenes de 60 a 100 px, titulares, rostros y logo dentro del cuadro central, y nada de texto encima de la imagen."],

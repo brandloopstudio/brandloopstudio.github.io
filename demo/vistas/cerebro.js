@@ -1,4 +1,4 @@
-/* Brandloop · Cerebro (Lu, 27 dic 2026: «un cerebro que se esté medio moviendo… y que se pueda poner cómo se habla, mi voz, tono,
+/* Brandloop · ADN (se llamó «Cerebro» hasta el 27 dic 2026, cuando Lu eligió «ADN»; por dentro el código sigue diciendo cerebro). (Lu, 27 dic 2026: «un cerebro que se esté medio moviendo… y que se pueda poner cómo se habla, mi voz, tono,
    para que Brandloop entienda cómo habla la marca. Cerebro BEX, cerebro Daniel… para entender cómo habla cada uno»).
    Un cerebro por marca y uno por cada persona que publica en su propio LinkedIn.
    - No guarda copias: lee y escribe donde ya vive cada dato. Marca: clients/{cid} (voice, tone, industry y brain, cifrados),
@@ -20,7 +20,7 @@ const NARROW=()=>window.innerWidth<1180;
 const I=(d,s)=>`<svg width="${s||18}" height="${s||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PEN='<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',PLUS='<path d="M12 5v14M5 12h14"/>',SPARK='<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',COPY='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>';
 
-try{const g=GROUPS_ALL.find(x=>x[3].some(it=>it[0]==="compass"||it[0]==="brand"));if(g&&!g[3].some(it=>it[0]==="cerebro"))g[3].splice(1,0,["cerebro","Cerebro"])}catch(e){}
+try{const g=GROUPS_ALL.find(x=>x[3].some(it=>it[0]==="compass"||it[0]==="brand"));if(g&&!g[3].some(it=>it[0]==="cerebro"))g[3].splice(1,0,["cerebro","ADN"])}catch(e){}
 
 /* ---------- datos ---------- */
 const people=()=>[...(S.people||[])].sort((a,b)=>(a.order||0)-(b.order||0)||(a.createdAt||0)-(b.createdAt||0));
@@ -112,7 +112,7 @@ window.cbMarca=function(c){try{if(!c)return "";const x={c,B:bruj(c)},b=c.brain||
  let s=bl("Cómo suena",to.words)+bl("Cómo es",pe.words)+bl("Frases que sí usa (úsalas con naturalidad, no todas a la vez)",L(b.frases).map(t=>`«${t}»`))+bl("Así sí",to.do)+bl("Así no (nunca)",to.dont)+bl("Lo que la marca no hace (no lo ofrezcas, no lo prometas ni lo menciones como suyo)",b.noHace)+bl("Temas de los que habla",b.temas)+bl("Correcciones que ya pidieron (cúmplelas siempre)",b.aprend)+(T(b.rumbo)?`\n- Qué quiere lograr con su contenido: ${T(b.rumbo)}`:"");
  let m=T(b.muestras);if(!m&&S.cid===c.id)m=published(c,null).slice(0,2).join("\n\n");
  if(m)s+=`\n- Así escribe la marca (imita el ritmo, el largo de las frases y el vocabulario; no copies el contenido ni sus datos):\n"""${m.slice(0,1800)}"""`;
- return s?`\nCEREBRO DE ${String(c.name).toUpperCase()} (así habla la marca; todo texto en su nombre tiene que sonar así; si choca con el idioma o el trato que pide una red, manda lo de la red):${s}`:""}catch(e){return ""}};
+ return s?`\nADN DE ${String(c.name).toUpperCase()} (así habla la marca; todo texto en su nombre tiene que sonar así; si choca con el idioma o el trato que pide una red, manda lo de la red):${s}`:""}catch(e){return ""}};
 window.cbPersona=function(p){try{if(!p)return "";
  return bl("Cómo suena",p.palabras)+bl("Frases que sí usa (úsalas con naturalidad, no todas a la vez)",L(p.frases).map(t=>`«${t}»`))+bl("Así sí",p.si)+bl("De lo que no habla (nunca)",p.noHace)+(p.trato?`\n- Trata a quien lee ${TRATO_T[p.trato]||p.trato}`:"")+(T(p.mensaje)?`\n- La idea que quiere que recuerden: ${T(p.mensaje)}`:"")+(T(p.empresa)?`\n- Cómo menciona a su empresa: ${T(p.empresa)}`:"")+bl("Correcciones que ya pidió (cúmplelas siempre)",p.aprend)}catch(e){return ""}};
 /* para «Pregúntale»: si piden un texto a nombre de una persona, que use su voz y no la de la marca */
@@ -184,7 +184,7 @@ function panel(m,k){const ed=S.cbEd===k.id&&S.canWrite;const miss=k.F.filter(q=>
   if(si>=0&&no>=0&&F[si]&&F[no]){F[si]=`<div class="cb-2">${F[si]}${F[no]}</div>`;F[no]=""}
   const ch=k.id==="rumbo"?changes(m):[];const go=k.F.map(q=>q.d.go&&filled(q.v)?q.d.go:null).find(Boolean);
   body=F.join("")
-   +(k.id==="negocio"&&m.p?`<section class="cb-f"><h4>La empresa</h4><p>${E(m.c.name)}${m.c.industry?". "+E(m.c.industry):""}.</p><button class="cb-ln" data-act="cbWho" data-v="marca">Abrir el cerebro de ${E(m.c.name)}</button></section>`:"")
+   +(k.id==="negocio"&&m.p?`<section class="cb-f"><h4>La empresa</h4><p>${E(m.c.name)}${m.c.industry?". "+E(m.c.industry):""}.</p><button class="cb-ln" data-act="cbWho" data-v="marca">Abrir el ADN de ${E(m.c.name)}</button></section>`:"")
    +(k.id==="contenido"?ritmo(m):"")
    +(k.id==="voz"&&!m.p?voiceNets(m.c):"")
    +(miss.length?`<section class="cb-f cb-miss"><h4>${miss.length===1?"Falta una parte":"Faltan "+miss.length+" partes"}</h4><p>${E(miss.map(q=>q.d.l).join(", "))}.</p></section>`:"")
@@ -192,7 +192,7 @@ function panel(m,k){const ed=S.cbEd===k.id&&S.canWrite;const miss=k.F.filter(q=>
    +(go?`<button class="cb-ln" data-act="view" data-v="${go[0]}">${E(go[1])}</button>`:"")
    +(S.canWrite?`<div class="cb-act">${k.F.some(q=>q.d.ty!=="ro")?`<button class="cb-b on" data-act="cbEdit" data-v="${k.id}">${I(PEN,16)} ${miss.length&&k.n===0?"Completar":"Editar"}</button>`:""}${k.id==="voz"&&ai()?`<button class="cb-b" data-act="cbLearn" ${busy?"disabled":""}>${I(SPARK,16)} ${busy?"Leyendo sus textos…":"Aprender de lo publicado"}</button>`:""}</div>`:"")
    +(k.id==="voz"&&S.cbErr?`<p class="cb-err" role="status">${E(S.cbErr)}</p>`:"")}
- return `<article class="cb-panel" id="cb-panel" aria-live="off"><header><div><h3>${E(k.t)}</h3><p>${E(k.sub)}</p></div>${k.prop&&!ed?`<span class="cb-prop" title="Brandloop lo propuso con lo que la marca publica. Al editar y guardar queda confirmado.">Propuesta</span>`:""}${cerrar()}</header>${saved&&!ed?`<div class="cb-note"><p>${E(m.p.prop.src||"Hay una propuesta para este cerebro.")}</p>${S.canWrite?`<div class="cb-act"><button class="cb-b on sm" data-act="cbProp">Revisar propuesta</button><button class="cb-b sm" data-act="cbPropX">Descartar</button></div>`:""}</div>`:""}${body}</article>`}
+ return `<article class="cb-panel" id="cb-panel" aria-live="off"><header><div><h3>${E(k.t)}</h3><p>${E(k.sub)}</p></div>${k.prop&&!ed?`<span class="cb-prop" title="Brandloop lo propuso con lo que la marca publica. Al editar y guardar queda confirmado.">Propuesta</span>`:""}${cerrar()}</header>${saved&&!ed?`<div class="cb-note"><p>${E(m.p.prop.src||"Hay una propuesta para este ADN.")}</p>${S.canWrite?`<div class="cb-act"><button class="cb-b on sm" data-act="cbProp">Revisar propuesta</button><button class="cb-b sm" data-act="cbPropX">Descartar</button></div>`:""}</div>`:""}${body}</article>`}
 /* el ritmo de LinkedIn es el mismo para todas las marcas; aquí se ve cuánto va de esta semana */
 function ritmo(m){const hoy=dstr(new Date()),wk=liWk(hoy),en=x=>x.date&&liWk(x.date)===wk;
  const n=m.p?L(S.lposts).filter(x=>x.personId===m.p.id&&en(x)).length:L(S.posts).filter(x=>en(x)&&netsOf(x).includes("LinkedIn")).length;
@@ -236,9 +236,9 @@ function view(c){css();const ld=typeof bjLoad==="function"?bjLoad(c):{loaded:tru
  const cards=abre||nar?`<div class="cb-cards">${cs.join("")}</div>`:"";
  return `<div class="cb${dark?" osc":""}${cambia?" cambia":""}" style="--c1:${t.c1};--c2:${t.c2};--ct:${t.ct}">
  <section class="cb-stage" id="cb-stage"><div class="cb-cielo dia" aria-hidden="true"></div><div class="cb-cielo noche" aria-hidden="true"></div><svg class="cb-wires" id="cb-wires" aria-hidden="true"></svg>
- <header class="cb-top"><h1>Cerebro <span>de ${E(m.name)}</span></h1>
+ <header class="cb-top"><h1>ADN <span>de ${E(m.name)}</span></h1>
  <div class="cb-help">${son.boton()}${window.loopiOpen?`<button class="cb-b sm ic" data-act="cbHelp" aria-label="¿Dudas? Pregúntame" title="¿Dudas? Pregúntame">?</button>`:""}${S.canWrite?`<button class="cb-b sm on tch" data-act="cbTeach">${I(PLUS,16)} Enséñale algo nuevo</button>`:""}</div></header>
- <nav class="cb-whos" aria-label="Elige un cerebro">${chip(c,"marca",null)}${people().map(p=>chip(c,p.id,p)).join("")}${S.canWrite&&liRoom(c)?`<button class="cb-who add" data-act="cbNew">${I(PLUS,16)}<span>Agregar persona</span></button>`:""}</nav>
+ <nav class="cb-whos" aria-label="Elige de quién ver el ADN">${chip(c,"marca",null)}${people().map(p=>chip(c,p.id,p)).join("")}${S.canWrite&&liRoom(c)?`<button class="cb-who add" data-act="cbNew">${I(PLUS,16)}<span>Agregar persona</span></button>`:""}</nav>
  <p class="cb-de">${!ld.loaded?"Cargando lo que ya sabemos…":m.p?`<span class="lar">Con esto se escriben los posts del LinkedIn personal de ${E(corto(m.name))}.</span><span class="cor">Alimenta su LinkedIn.</span> <button class="cb-ln" data-act="cbPosts" data-id="${E(m.p.id)}">Ver sus posts</button>`:`<span class="lar">Con esto se escribe todo lo de ${E(c.name)}.</span><span class="cor">Alimenta todo lo de la marca.</span>`}</p>
  ${nar?`<div class="cb-orbita est">${orb}${cards}</div>`:abre?`<div class="cb-orbita abre${ed?" ed":""}">${cards}${orb}<aside class="cb-side">${lado}</aside></div>`:`<div class="cb-orbita"><div class="cb-cards">${cs.slice(0,3).join("")}</div>${orb}<div class="cb-cards">${cs.slice(3).join("")}</div></div>`}
  </section></div>`}
@@ -325,9 +325,9 @@ A.cbTeach=async()=>{const m=model(client(),whoOf());const t=await blPrompt("Ens�
 A.cbTema=b=>{S.drafts["cb-topic"]=b.dataset.t;render()};
 A.cbCancel=()=>{clr();S.cbEd=null;S.cbProp=null;render()};
 A.cbMore=()=>{S.cbMore=!S.cbMore;render()};
-A.cbNew=async()=>{if(!liRoom(client())){toast(liLleno(client())+".");return}const n=await blPrompt("¿Quién es?",{text:"Nombre y apellido de la persona que publica en su propio LinkedIn.",placeholder:"Nombre y apellido",ok:"Crear su cerebro"});if(!n)return;
+A.cbNew=async()=>{if(!liRoom(client())){toast(liLleno(client())+".");return}const n=await blPrompt("¿Quién es?",{text:"Nombre y apellido de la persona que publica en su propio LinkedIn.",placeholder:"Nombre y apellido",ok:"Crear su ADN"});if(!n)return;
  const ya=people().find(p=>norm(p.name)===norm(n));if(ya){S.cbWho=ya.id;render();return}
- let id=null;const ok=await write(async()=>{const r=await col("people").add({name:n.slice(0,80),lang:"es",order:people().length+1,createdAt:Date.now(),createdBy:myId()});id=r.id},"Listo: ya tiene su cerebro");if(ok&&id){S.cbWho=id;S.cbCard="quien";S.cbEd="quien";render()}};
+ let id=null;const ok=await write(async()=>{const r=await col("people").add({name:n.slice(0,80),lang:"es",order:people().length+1,createdAt:Date.now(),createdBy:myId()});id=r.id},"Listo: ya tiene su ADN");if(ok&&id){S.cbWho=id;S.cbCard="quien";S.cbEd="quien";render()}};
 async function save(m,k){const g=x=>{const q=k.F.find(z=>z.d.k===x);return q?String(val(m,q)||"").trim():undefined};const V0={};k.F.forEach(q=>{if(q.d.ty!=="ro")V0[q.d.k]=q.d.ty==="lines"?lines(val(m,q)):g(q.d.k)});const cid=m.c.id;
  return write(async()=>{
   if(m.p){const d={...V0,updatedAt:Date.now()};if("avoid" in d)d.avoid=d.avoid.join("\n");if("samples" in d)d.samples=d.samples.slice(0,4000);if("topics" in d)d.topics=d.topics.slice(0,8);if("linkedin" in d&&!/^https?:\/\//.test(d.linkedin))d.linkedin="";
@@ -378,7 +378,7 @@ F.cbTry=async()=>{const c=client();const topic=String((S.drafts||{})["cb-topic"]
  catch(e){S.cbTry={sel,err:typeof sampleMsg==="function"?sampleMsg(e&&e.code):"No se pudo escribir ahora. Intenta otra vez."}}render()};
 
 /* desde Perfiles de LinkedIn se llega al cerebro de cada persona */
-if(typeof personForm==="function"){const _pf=personForm;personForm=function(p,c){const h=_pf.apply(this,arguments);css();return p?`<div class="panel cb-link"><div><b>El cerebro de ${E(first(p.name))}</b><p>Su voz, sus frases y sus temas, en una sola pantalla. Usa los mismos datos de este perfil.</p></div><button type="button" class="btn ink" data-act="cbOpen" data-id="${E(p.id)}">Abrir su cerebro</button></div>${h}`:h}}
+if(typeof personForm==="function"){const _pf=personForm;personForm=function(p,c){const h=_pf.apply(this,arguments);css();return p?`<div class="panel cb-link"><div><b>El ADN de ${E(first(p.name))}</b><p>Su voz, sus frases y sus temas, en una sola pantalla. Usa los mismos datos de este perfil.</p></div><button type="button" class="btn ink" data-act="cbOpen" data-id="${E(p.id)}">Abrir su ADN</button></div>${h}`:h}}
 A.cbOpen=b=>{S.cbWho=b.dataset.id;S.cbCard="voz";S.cbEd=null;S.view="cerebro";try{history.pushState({bl:"cerebro"},"","#cerebro")}catch(e){}window.scrollTo(0,0);render()};
 
 /* ---------- estilos ---------- */

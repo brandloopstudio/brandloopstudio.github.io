@@ -82,7 +82,7 @@ Lu pidió que el equipo de desarrollo deje funcionando estas conexiones, desde l
 5. **Manejo de pauta en Meta y en LinkedIn**: leer y administrar las campañas de cada marca desde Brandloop, con las reglas de `docs/AGENTE-DE-PAUTA.md`.
 
 **Reglas de Lu para LinkedIn (27 dic 2026):**
-- Cada marca lleva su página de empresa y **2 perfiles personales**. La directora puede habilitar **uno más** como excepción con un interruptor que solo ve la directora. Hoy la pantalla Conexiones muestra 5 espacios; ese cambio en la app lo hace la tarea del Cerebro.
+- Cada marca lleva su página de empresa y **2 perfiles personales**. La directora puede habilitar **uno más** como excepción con un interruptor que solo ve la directora. Hoy la pantalla Conexiones muestra 5 espacios; ese cambio en la app lo hace la tarea del ADN (antes «Cerebro»; en el código sigue como `cerebro`).
 - Ritmo de publicación: **2 publicaciones a la semana** en cada LinkedIn personal y **de 3 a 4 a la semana** en la página de la empresa. El plan del mes y la parrilla tienen que respetarlo.
 
 **Cómo está Meta al 27 dic** (detalle en `docs/CONEXIONES.md`):
