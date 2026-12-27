@@ -2,7 +2,7 @@
 <!-- Abre la versión de prueba (datos de ejemplo, sin servidor) ya adentro, para revisar pantallas. ?v=ads abre esa sección · ?tema=light -->
 <iframe id="f" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe><script>
 /* sin barras de scroll, como en Mac */
-setInterval(function(){try{(function p(w){var d=w.document;if(!d.getElementById('sinbarra')&&d.head){var s=d.createElement('style');s.id='sinbarra';s.textContent='*{scrollbar-width:none!important}';d.head.appendChild(s)}for(var i=0;i<w.frames.length;i++)p(w.frames[i])})(window)}catch(e){}},200);
+setInterval(function(){try{(function p(w){var d=w.document;if(!d.getElementById('sinbarra')&&d.head){var s=d.createElement('style');s.id='sinbarra';s.textContent='*{scrollbar-width:none!important}'+(new URLSearchParams(top.location.search).get('fondo')?'#loopi,#bl-paseo{display:none!important}':'');d.head.appendChild(s)}for(var i=0;i<w.frames.length;i++)p(w.frames[i])})(window)}catch(e){}},200);
 var Q=new URLSearchParams(location.search),f=document.getElementById('f'),n=0;
 try{if(Q.get('tema'))localStorage.setItem('bl-theme',Q.get('tema'));localStorage.removeItem('bl-demo-v1');sessionStorage.clear()}catch(e){}f.src='../demo/index.html';
 var t=setInterval(function(){var w=f.contentWindow;if(++n>200)return clearInterval(t);try{if(!w.eval('typeof vaultLogin==="function"&&!!S.rawdb'))return;clearInterval(t);
