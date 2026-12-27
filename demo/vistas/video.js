@@ -4,7 +4,8 @@
    La pantalla enseña cómo se va editando: original y editado lado a lado, la lista de pasos y la línea de tiempo.
    Todo lo que se ve sale del trabajo real (función bl-video, modos estado y detalle); aquí no se inventa ningún avance.
    Los topes (videos por cuenta, rondas de cambios) son ajustes que solo cambia la directora.
-   Mientras la máquina que edita no esté conectada, solo la administradora ve esta sección.
+   Mientras la máquina que edita no esté conectada, solo la administradora ve esta sección, y para ella el video se edita aquí
+   mismo, en su computadora (modo «aquí»): no se sube, no queda en ninguna marca y se borra al aceptarlo o rechazarlo.
    Carga antes de menu.js. */
 (function(){
 "use strict";
@@ -17,6 +18,7 @@ const VD={cid:null,r:null,err:"",sel:null,det:null,f:null,fotos:[],marca:null,es
 window.BL_VIDEO=VD;
 
 const PASOS=[["preparar","Preparar tu video",3],["escribir","Escuchar y escribir lo que dices",6],["guion","Elegir las palabras clave",5],["cortar","Quitar silencios y muletillas",3],["recortar","Separarte del fondo",30],["revisar","Armar las escenas y revisar que nada se encime",3],["dibujar","Dibujar cada cuadro",38],["sonido","Poner los sonidos y el volumen",9],["entregar","Dejarlo en tu parrilla",3]];
+const PESO=[4,22,5,1,24,1,40,2,1];                       /* cuánto pesa cada paso cuando se edita en esta computadora */
 const NESC={gancho:"Gancho",carrusel:"Tarjetas",papel:"Papel",primer_plano:"Primer plano",marco:"Recorte",lista:"Lista",foto:"Tu foto",limpio:"Respiro",cierre:"Logo"};
 const ESTILOS={collage:["Collage","Papel, color fuerte de la marca y palabras gigantes detrás de ti."],cine:["Cine","Fondo oscuro, luz de la marca y letra encendida."]};
 const I=(p,c)=>`<svg class="${c||"i"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -42,6 +44,7 @@ function muestra(c,k){const T=tonos(c);const p=k==="cine"?"luz":"idea";
 /* ---------- servidor ---------- */
 const fn=(mode,b)=>window.BL_FN("bl-video",{mode,cid:VD.cid,...(b||{})});
 const abierto=()=>!!(VD.r&&VD.r.cupo&&(VD.r.abierto||VD.r.editor));
+const aqui=()=>!!(adm()&&VD.r&&VD.r.nav&&!abierto());    /* se edita en la computadora de la directora */
 async function carga(){const cid=VD.cid;if(!cid||VD.busy)return;VD.busy=1;
   try{const r=await fn("estado");if(cid!==VD.cid)return;VD.r=r||{};VD.err="";if(!VD.estilo)VD.estilo=(r&&r.estilo)||"collage";
     const L=VD.r.list||[];for(const j of L)if(j.status==="listo_app"&&j.post)await aParrilla(cid,j);
@@ -52,11 +55,11 @@ async function carga(){const cid=VD.cid;if(!cid||VD.busy)return;VD.busy=1;
 const vivo=j=>j&&(j.status==="en_cola"||j.status==="editando");
 /* marcas sin llave de agentes: la página guarda la pieza en la parrilla con la llave de quien está dentro */
 async function aParrilla(cid,j){if(S.cid!==cid||!S.canWrite)return;try{await S.db.doc(`clients/${cid}/posts/video-${j.id}`).set(j.post);await window.BL_FN("bl-video",{mode:"importado",cid,id:j.id});j.postId="video-"+j.id;j.status="listo"}catch(e){}}
-async function detalle(id){const cid=VD.cid;try{const d=await fn("detalle",{id});if(cid!==VD.cid||VD.sel!==id)return;const a=VD.det;VD.det=d;
+async function detalle(id){if(id==="aqui")return;const cid=VD.cid;try{const d=await fn("detalle",{id});if(cid!==VD.cid||VD.sel!==id)return;const a=VD.det;VD.det=d;
     if(a&&a.id===d.id&&a.status===d.status&&vivo(d)&&document.getElementById("vd-steps"))parche(a,d);else{if(a&&a.id===d.id&&vivo(a)&&!vivo(d)){toast(d.status==="error"?"No se pudo editar ese video":"Tu video está listo");carga()}pinta()}}
   catch(e){if(VD.sel===id&&!VD.det){VD.sel=null;toast("No se pudo abrir ese video");pinta()}}
   reloj()}
-function reloj(){clearTimeout(VD.t);if(!VD.sel||(VD.det&&!vivo(VD.det)))return;VD.t=setTimeout(()=>{if(S.view!=="video")return;if(document.hidden)return reloj();detalle(VD.sel)},window.BL_DEMO?1200:5000)}
+function reloj(){clearTimeout(VD.t);if(!VD.sel||VD.sel==="aqui"||(VD.det&&!vivo(VD.det)))return;VD.t=setTimeout(()=>{if(S.view!=="video")return;if(document.hidden)return reloj();detalle(VD.sel)},window.BL_DEMO?1200:5000)}
 function abre(id){VD.sel=id;VD.det=null;VD.cam=null;detalle(id)}
 async function fotosMarca(cid){VD.marca=[];try{const q=await S.db.collection(`clients/${cid}/archivos`).get();if(cid!==VD.cid)return;
     VD.marca=q.docs.map(d=>d.data()).filter(x=>x&&/^https:/.test(x.url||"")&&/\/object\/public\/assets\//.test(x.url)&&(/^image\/(png|jpe?g|webp)/.test(x.type||"")||/\.(png|jpe?g|webp)$/i.test(x.name||""))).slice(0,12).map(x=>({url:x.url,name:x.name||"Foto de la marca"}));if(VD.marca.length)pinta()}catch(e){}}
@@ -66,11 +69,11 @@ function put(url,file,type,on){return new Promise((ok,ko)=>{const x=new XMLHttpR
 function mide(file){return new Promise(ok=>{const url=URL.createObjectURL(file),v=document.createElement("video");v.preload="metadata";v.muted=true;v.onloadedmetadata=()=>ok({url,dur:v.duration,w:v.videoWidth,h:v.videoHeight});v.onerror=()=>ok({url,dur:0,w:0,h:0});v.src=url})}
 async function elige(file){if(!file)return;if(!/^video\//.test(file.type||"")&&!/\.(mp4|mov|m4v|webm)$/i.test(file.name||"")){toast("Sube un video MP4 o MOV");return}
   if(file.size>1024*1024*1024){toast("El video pesa más de 1 GB. Grábalo en 1080p y vuelve a subirlo");return}
-  const m=await mide(file);if(isFinite(m.dur)&&m.dur){if(m.dur>MAXS+1){toast("El video dura más de 3 minutos. Sube uno más corto");return}if(m.dur<MINS){toast("El video es muy corto. Graba al menos 5 segundos");return}}
+  const m=await mide(file);if(isFinite(m.dur)&&m.dur){if(aqui()&&m.dur>95){toast("Por ahora aquí se editan videos de hasta 90 segundos");return}if(m.dur>MAXS+1){toast("El video dura más de 3 minutos. Sube uno más corto");return}if(m.dur<MINS){toast("El video es muy corto. Graba al menos 5 segundos");return}}
   if(VD.f)URL.revokeObjectURL(VD.f.url);VD.f={file,...m};pinta()}
 async function achica(file){const im=await createImageBitmap(file),k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);return new Promise(ok=>cv.toBlob(ok,"image/jpeg",.9))}
 async function sumaFotos(fs){for(const f of [...fs]){if(VD.fotos.length>=6){toast("Puedes sumar hasta 6 fotos");break}if(!/^image\//.test(f.type||""))continue;try{const b=await achica(f);VD.fotos.push({blob:b,url:URL.createObjectURL(b),name:f.name})}catch(e){toast("No se pudo leer una de las fotos")}}pinta()}
-async function manda(){const c=client(),f=VD.f;if(!c||!f||VD.up)return;const cid=VD.cid;VD.up={p:0,t:"Subiendo tu video"};pinta();
+async function manda(){const c=client(),f=VD.f;if(!c||!f||VD.up)return;if(aqui())return edita(c,f);const cid=VD.cid;VD.up={p:0,t:"Subiendo tu video"};pinta();
   const prop=VD.fotos.filter(x=>x.blob);
   try{const r=await fn("subir",{name:f.file.name,size:f.file.size,fotos:prop.length});
     const avanza=p=>{if(!VD.up)return;VD.up.p=p;const el=document.getElementById("vd-up");if(el){el.style.setProperty("--p",(p*100).toFixed(1)+"%");const n=el.querySelector("em");if(n)n.textContent=Math.round(p*100)+" %"}};
@@ -82,18 +85,40 @@ async function manda(){const c=client(),f=VD.f;if(!c||!f||VD.up)return;const cid
     if(cid!==VD.cid)return;URL.revokeObjectURL(f.url);VD.f=null;VD.fotos=[];VD.nota="";VD.up=null;abre(r.id);carga();pinta();scrollTo({top:0,behavior:RM()?"auto":"smooth"})}
   catch(e){if(cid!==VD.cid)return;VD.up=null;toast(e&&e.code==="sin_cupo"?"Ya no quedan videos disponibles":e&&e.code==="paused"?"La marca está en pausa":"No se pudo subir. Revisa tu conexión e intenta otra vez");carga();pinta()}}
 
+/* ---------- editar aquí: el motor corre en esta computadora ---------- */
+let motor;
+async function trae(){if(!motor){const r=await fn("nav-motor");const u=URL.createObjectURL(new Blob([r.codigo],{type:"text/javascript"}));try{motor=await import(u)}finally{URL.revokeObjectURL(u)}}return motor}
+const NOTA_AQUI="No se pudo editar en esta computadora. Abre Brandloop otra vez en Chrome y vuelve a intentar.";
+async function edita(c,f){const cid=VD.cid,k=VD.vez=(VD.vez||0)+1,sigo=()=>VD.cid===cid&&VD.vez===k;let id="",luz=null;
+  VD.sel="aqui";VD.vivo=null;VD.det={id:"aqui",aqui:1,name:f.file.name.replace(/\.[a-z0-9]+$/i,""),status:"editando",estilo:"collage",original:f.url,avance:{paso:"preparar",pct:0}};pinta();scrollTo({top:0,behavior:RM()?"auto":"smooth"});
+  const pon=(ch,av)=>{if(!sigo())return;const a=VD.det;VD.det={...a,...ch,avance:{...a.avance,...(av||{})}};if(S.view!=="video")return;if(ch.status||!document.getElementById("vd-steps"))pinta();else{parche(a,VD.det);vivoPon()}};
+  try{luz=await navigator.wakeLock.request("screen")}catch(e){}
+  try{const m=await trae();VD.vivo=document.createElement("canvas");VD.vivo.width=540;VD.vivo.height=960;
+    const r=await m.edita({file:f.file,base:new URL("editor/",document.baseURI).href,marca:{name:c.name,color:c.color||"",palette:brandPal(c).map(p=>p.hex),logoUrl:c.logoUrl||"",logoOnDark:c.logoOnDark||""},fotos:VD.fotos.map(x=>x.url),lienzo:VD.vivo,seguir:sigo,
+      piensa:async(palabras,dur)=>{const g=await fn("nav-guion",{palabras,dur,notas:VD.nota,brand:{name:c.name,tono:c.voice||c.tone||""},imagenes:VD.fotos.map(x=>x.name||"")});id=g.id;return g},
+      paso:(p,pct,x)=>pon({},{paso:p,pct,...(x||{})})});
+    if(!sigo())return;pon({status:"listo",prueba:id,informe:r.informe,file:r.video,final:URL.createObjectURL(r.video),poster:r.poster?URL.createObjectURL(r.poster):"",caption:r.guion.caption||"",hashtags:r.guion.hashtags||[],name:r.guion.titulo||VD.det.name});toast("Tu video está listo");
+    fn("nav-fin",{id,que:"listo",informe:r.informe}).catch(()=>{})}
+  catch(e){if(window.console)console.error("editor:",e);if(sigo()){pon({status:"error",error:(e&&e.amable)||NOTA_AQUI});fn("nav-fin",{id,que:"error",informe:{error:String((e&&e.message)||(e&&e.code)||e).slice(0,300),nav:navigator.userAgent.slice(0,200),paso:VD.det&&VD.det.avance.paso}}).catch(()=>{})}}
+  finally{VD.vivo=null;try{luz&&luz.release()}catch(e){}}}
+function vivoPon(){const d=VD.det,el=document.getElementById("vd-edi");if(!el||!d||!d.aqui||!VD.vivo||d.status!=="editando"||!["dibujar","sonido","entregar"].includes(d.avance.paso)||VD.vivo.parentNode===el)return;el.innerHTML='<span class="vd-cap">Así se va dibujando</span>';el.prepend(VD.vivo)}
+function suelta(){const d=VD.det||{};if(d.aqui)[d.final,d.poster].forEach(u=>u&&URL.revokeObjectURL(u));if(VD.f)URL.revokeObjectURL(VD.f.url);VD.f=null;VD.fotos=[];VD.nota="";VD.cam=null;VD.sel=null;VD.det=null}
+async function decide(que){const d=VD.det;if(!d||!d.aqui)return;const nota=(VD.cam&&VD.cam.txt||"").trim();suelta();pinta();scrollTo({top:0});toast(que==="aceptado"?"Aceptado. El video de prueba ya se quitó":"Rechazado. El video de prueba ya se quitó");try{await fn("nav-fin",{id:d.prueba,que,nota})}catch(e){}}
+window.addEventListener&&window.addEventListener("beforeunload",e=>{if(VD.det&&VD.det.aqui&&VD.det.status!=="error"){e.preventDefault();e.returnValue=""}});
+
 /* ---------- la mesa: pasos, texto y línea de tiempo ---------- */
 const iPaso=d=>d.status==="listo"||d.status==="listo_app"||d.status==="importado"?PASOS.length:d.status==="en_cola"?-1:Math.max(0,PASOS.findIndex(p=>p[0]===((d.avance||{}).paso||"preparar")));
-function total(d){const k=iPaso(d);if(k>=PASOS.length)return 1;let s=0;PASOS.forEach((p,i)=>{if(i<k)s+=p[2];else if(i===k)s+=p[2]*(+((d.avance||{}).pct)||0)});return s/100}
+function total(d){const k=iPaso(d);if(k>=PASOS.length)return 1;let s=0;const W=i=>d.aqui?PESO[i]:PASOS[i][2];PASOS.forEach((p,i)=>{if(i<k)s+=W(i);else if(i===k)s+=W(i)*(+((d.avance||{}).pct)||0)});return s/100}
 function dato(d,k){const a=d.avance||{};
   if(k==="preparar"&&a.original)return `${seg(a.original)} de grabación`;
+  if(k==="escribir"&&a.descarga&&!a.palabras)return `Descargando lo necesario (${a.descarga} MB). Solo pasa la primera vez`;
   if(k==="escribir"&&a.palabras)return pl(a.palabras.length,"palabra","palabras");
   if(k==="guion"&&a.escenas)return pl(a.escenas.reduce((n,e)=>n+(e.g||[]).length,0),"palabra clave","palabras clave");
   if(k==="cortar"&&a.cortes&&a.original){const q=a.original-a.cortes.reduce((n,c)=>n+c[1]-c[0],0);return q>.15?`${s1(q)} s de silencio fuera`:"No había silencios que quitar"}
   if(k==="revisar"&&a.escenas)return `${pl(a.escenas.length,"escena","escenas")}${a.revision?a.revision.arreglos?`, ${pl(a.revision.arreglos,"corrección","correcciones")}`:", todo en su lugar":""}`;
   return ""}
 function pasosHTML(d){const k=iPaso(d),a=d.avance||{};return PASOS.map((p,i)=>{const st=i<k?"ok":i===k?"on":"";const x=dato(d,p[0]);const pc=i===k&&a.pct>0&&a.pct<1?Math.round(a.pct*100)+" %":"";
-  return `<li class="${st}"${st==="on"?' aria-current="step"':""}><i>${i<k?I(ICO.ok):""}</i><span><b>${p[1]}</b>${x&&i<=k?`<em>${E(x)}</em>`:""}</span>${pc?`<u>${pc}</u>`:""}</li>`}).join("")}
+  return `<li class="${st}"${st==="on"?' aria-current="step"':""}><i>${i<k?I(ICO.ok):""}</i><span><b>${d.aqui&&p[0]==="entregar"?"Guardar el video":p[1]}</b>${x&&i<=k?`<em>${E(x)}</em>`:""}</span>${pc?`<u>${pc}</u>`:""}</li>`}).join("")}
 function palabrasHTML(d){const P=(d.avance||{}).palabras;if(!P||!P.length)return `<p class="vd-vac">Aquí aparece lo que dices en el video, con las palabras clave marcadas.</p>`;
   const nuevo=VD.seen.pal!==d.id+P.some(w=>w.k);VD.seen.pal=d.id+P.some(w=>w.k);
   return `<p class="vd-pal${nuevo&&!RM()?" in":""}">${P.map((w,i)=>`<span style="--i:${Math.min(i,60)}"${w.k?' class="k"':""}>${E(w.w)}</span>`).join(" ")}</p>`}
@@ -119,19 +144,22 @@ function parche(a,d){const q=(id,h)=>{const el=document.getElementById(id);if(el
   q("vd-steps",pasosHTML(d));if(JSON.stringify([A.palabras])!==JSON.stringify([B.palabras]))q("vd-pal",palabrasHTML(d));q("vd-time",tiempoHTML(d));if((A.vistas||[]).length!==(B.vistas||[]).length)q("vd-edi",vistasHTML(d));
   const t=total(d),p=document.getElementById("vd-tot");if(p){p.style.setProperty("--p",(t*100).toFixed(1)+"%");p.setAttribute("aria-valuenow",Math.round(t*100));p.querySelector("b").textContent=Math.round(t*100)+" %"}}
 function mesa(c,d){const listo=!vivo(d)&&d.status!=="error",t=total(d);
-  if(d.status==="error")return `<section class="vd-mesa err"><div class="vd-mh"><button class="vd-bk" data-act="vdCierra">${I(ICO.atras)}Volver</button></div><h2>No se pudo editar este video</h2><p>Pasa cuando no se escucha a la persona o el archivo llegó incompleto. Este video no cuenta en tu cupo.</p>${adm()&&d.error?`<p class="vd-adm">Solo lo ves tú: ${E(d.error)}</p>`:""}<div class="vd-row"><button class="btn accent lg" data-act="vdReintenta">Intentar otra vez</button><button class="btn lg" data-act="vdCierra">Subir otro video</button></div></section>`;
-  const head=listo?`<div class="vd-lt"><span class="vd-okb">${I(ICO.ok)}</span><div><h2>Tu video está listo</h2><p>${d.postId?"Ya está en la parrilla, en «Por aprobar».":E(d.name||"")}</p></div></div>
-      <div class="vd-row">${d.final?`<a class="btn accent" href="${E(d.final)}${/\?/.test(d.final)?"&":"?"}download=${encodeURIComponent((d.name||"video")+".mp4")}" download>${I(ICO.baja)}Descargar</a>`:""}<button class="btn" data-act="view" data-v="posts">Ver en la parrilla</button></div>`
-    :`<div class="vd-lt"><div><h2>${d.status==="en_cola"?"Tu video está en la fila":"Editando tu video"}</h2><p>Puedes cerrar esta página: el trabajo sigue solo.</p></div></div>
+  if(d.status==="error")return `<section class="vd-mesa err"><div class="vd-mh"><button class="vd-bk" data-act="vdCierra">${I(ICO.atras)}Volver</button></div><h2>No se pudo editar este video</h2><p>${d.aqui?E(d.error):"Pasa cuando no se escucha a la persona o el archivo llegó incompleto. Este video no cuenta en tu cupo."}</p>${adm()&&d.error&&!d.aqui?`<p class="vd-adm">Solo lo ves tú: ${E(d.error)}</p>`:""}<div class="vd-row"><button class="btn accent lg" data-act="vdReintenta">Intentar otra vez</button><button class="btn lg" data-act="vdCierra">Subir otro video</button></div></section>`;
+  const head=listo?`<div class="vd-lt"><span class="vd-okb">${I(ICO.ok)}</span><div><h2>Tu video está listo</h2><p>${d.aqui?tardo(d):d.postId?"Ya está en la parrilla, en «Por aprobar».":E(d.name||"")}</p></div></div>
+      <div class="vd-row">${d.final?`<a class="btn accent" ${d.aqui?`href="${E(d.final)}" download="${E((d.name||"video")+".mp4")}"`:`href="${E(d.final)}${/\?/.test(d.final)?"&":"?"}download=${encodeURIComponent((d.name||"video")+".mp4")}" download`}>${I(ICO.baja)}Descargar</a>`:""}${d.aqui?"":`<button class="btn" data-act="view" data-v="posts">Ver en la parrilla</button>`}</div>`
+    :`<div class="vd-lt"><div><h2>${d.status==="en_cola"?"Tu video está en la fila":"Editando tu video"}</h2><p>${d.aqui?"Se edita en esta computadora. Deja esta pestaña abierta y a la vista.":"Puedes cerrar esta página: el trabajo sigue solo."}</p></div></div>
       <div class="vd-tot" id="vd-tot" role="progressbar" aria-label="Avance de la edición" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t*100)}" style="--p:${(t*100).toFixed(1)}%"><i></i><b>${Math.round(t*100)} %</b></div>`;
-  return `<section class="vd-mesa${listo?" listo":""}"><div class="vd-mh"><button class="vd-bk" data-act="vdCierra">${I(ICO.atras)}Tus videos</button><span class="vd-tag">${(ESTILOS[d.estilo]||ESTILOS.collage)[0]}</span></div>
+  return `<section class="vd-mesa${listo?" listo":""}"><div class="vd-mh"><button class="vd-bk" data-act="${d.aqui?"vdPara":"vdCierra"}">${I(ICO.atras)}${d.aqui?listo?"Salir de la prueba":"Detener":"Tus videos"}</button><span class="vd-tag">${(ESTILOS[d.estilo]||ESTILOS.collage)[0]}</span></div>
    <header class="vd-mhd">${head}</header>
    <div class="vd-tri"><figure class="vd-tel"><div class="vd-scr">${d.original?`<video id="vd-ori" src="${E(d.original)}" muted playsinline preload="metadata"${listo?"":" loop autoplay"}></video>`:""}</div><figcaption>Original</figcaption></figure>
     <figure class="vd-tel ed"><div class="vd-scr" id="vd-edi">${listo&&d.final?`<video id="vd-fin" src="${E(d.final)}"${d.poster?` poster="${E(d.poster)}"`:""} playsinline preload="metadata"></video><button class="vd-play" data-act="vdPlay" aria-label="Reproducir los dos videos">${I(ICO.play)}</button>`:vistasHTML(d)}</div><figcaption>Editado</figcaption></figure>
     <div class="vd-lado">${listo?`<h3>Lo que hizo Brandloop</h3>`:`<h3>Paso a paso</h3>`}<ol class="vd-steps" id="vd-steps">${pasosHTML(d)}</ol></div></div>
    <div id="vd-time">${tiempoHTML(d)}</div>
    <div class="vd-txt"><h3>Lo que dices</h3><div id="vd-pal">${palabrasHTML(d)}</div></div></section>
-   ${listo?despues(c,d):""}`}
+   ${listo?d.aqui?veredicto(d):despues(c,d):""}`}
+function tardo(d){const s=Math.round(((d.informe||{}).tiempos||{}).total/1000);return s?`Se editó en esta computadora en ${s<60?pl(s,"segundo","segundos"):`${Math.floor(s/60)} min ${s%60} s`}.`:"Se editó en esta computadora."}
+function veredicto(d){const o=VD.cam||(VD.cam={txt:"",estilo:"collage"});return `<div class="vd-dos"><section class="vd-card vd-ver"><h3>¿Aceptas este video?</h3><p class="hint">Es una prueba: ninguna marca lo ve. Al aceptarlo o rechazarlo se quita de Brandloop. Si lo quieres guardar, descárgalo antes.</p><textarea id="vd-cam" data-vd="cam" rows="3" maxlength="1200" placeholder="Si algo no te gustó, escríbelo aquí">${E(o.txt)}</textarea><div class="vd-row"><button class="btn accent lg" data-act="vdDecide" data-v="aceptado">Aceptar</button><button class="btn lg" data-act="vdDecide" data-v="rechazado">Rechazar</button></div></section>
+   <section class="vd-card"><h3>Texto para publicarlo</h3>${d.caption?`<p class="vd-cp">${E(d.caption)}</p>${(d.hashtags||[]).length?`<p class="vd-hs">${d.hashtags.map(h=>"#"+E(String(h).replace(/^#/,""))).join(" ")}</p>`:""}<div class="vd-row"><button class="btn sm" data-act="vdCopia">${ic("copy")}Copiar texto</button></div>`:`<p class="hint">Este video no trae texto.</p>`}</section></div>`}
 function despues(c,d){const q=+d.cambios||0,o=VD.cam||(VD.cam={txt:"",estilo:d.estilo||"collage"}),otro=o.estilo!==(d.estilo||"collage");
   return `<div class="vd-dos"><section class="vd-card"><h3>Texto para publicarlo</h3>${d.caption?`<p class="vd-cp">${E(d.caption)}</p>${(d.hashtags||[]).length?`<p class="vd-hs">${d.hashtags.map(h=>"#"+E(String(h).replace(/^#/,""))).join(" ")}</p>`:""}<div class="vd-row"><button class="btn sm" data-act="vdCopia">${ic("copy")}Copiar texto</button></div>`:`<p class="hint">Este video no trae texto.</p>`}</section>
    <section class="vd-card"><h3>¿Quieres cambiar algo?</h3>${q>0?`<p class="hint">Te ${q===1?"queda 1 ronda":`quedan ${q} rondas`} de cambios en este video.</p><textarea id="vd-cam" data-vd="cam" rows="3" maxlength="1200" placeholder="Por ejemplo: resalta «sin enganche» y quita la última frase">${E(o.txt)}</textarea>
@@ -139,16 +167,16 @@ function despues(c,d){const q=+d.cambios||0,o=VD.cam||(VD.cam={txt:"",estilo:d.e
      <div class="vd-row"><button class="btn accent" id="vd-camb" data-act="vdCambia"${o.txt.trim()||otro?"":" disabled"}>Volver a editar</button></div>`:`<p class="hint">Ya usaste los cambios de este video.</p>`}</section></div>`}
 
 /* ---------- inicio: subir ---------- */
-function sube(c){const f=VD.f,r=VD.r||{},cu=r.cupo,ab=abierto(),sin=cu&&cu.quedan<=0,no=!ab||sin||VD.err,ok=f&&!VD.up&&!no;
+function sube(c){const f=VD.f,r=VD.r||{},cu=r.cupo,aq=aqui(),ab=abierto()||aq,sin=!aq&&cu&&cu.quedan<=0,no=!ab||sin||VD.err,ok=f&&!VD.up&&!no;
   const caja=f?`<div class="vd-scr"><video src="${E(f.url)}" muted loop autoplay playsinline></video></div><div class="vd-fi"><b>${E(f.file.name)}</b><span>${f.dur?seg(f.dur)+" · ":""}${(f.file.size/1048576).toFixed(0)} MB</span></div>${VD.up?"":`<button class="btn sm" data-act="vdQuita">Elegir otro</button>`}`
-    :`<div class="vd-dz"><span class="vd-dzi">${I(ICO.cam)}</span><h2>Sube tu video</h2><p>Habla a la cámara, en vertical y con buena luz. De 5 segundos a 3 minutos.</p>${window.BLUP?window.BLUP.pill({id:"vd-in",label:"Elegir video",accept:"video/mp4,video/quicktime,video/webm,.mov,.m4v",disabled:!!no}):""}</div>`;
+    :`<div class="vd-dz"><span class="vd-dzi">${I(ICO.cam)}</span><h2>Sube tu video</h2><p>Habla a la cámara, en vertical y con buena luz. De 5 segundos a ${aq?"90 segundos":"3 minutos"}.</p>${window.BLUP?window.BLUP.pill({id:"vd-in",label:"Elegir video",accept:"video/mp4,video/quicktime,video/webm,.mov,.m4v",disabled:!!no}):""}</div>`;
   return `<div class="vd-ini"><section class="vd-sube${f?" con":""}">${caja}</section>
-   <div class="vd-op"><section class="vd-card"><h3>Estilo</h3><div class="vd-est" role="radiogroup" aria-label="Estilo de edición">${Object.keys(ESTILOS).map(k=>`<button role="radio" aria-checked="${VD.estilo===k}" data-act="vdEstilo" data-v="${k}">${muestra(c,k)}<span><b>${ESTILOS[k][0]}</b><em>${ESTILOS[k][1]}</em></span></button>`).join("")}</div></section>
+   <div class="vd-op"><section class="vd-card"><h3>Estilo</h3><div class="vd-est" role="radiogroup" aria-label="Estilo de edición">${Object.keys(ESTILOS).filter(k=>!aq||k==="collage").map(k=>`<button role="radio" aria-checked="${aq||VD.estilo===k}" data-act="vdEstilo" data-v="${k}">${muestra(c,k)}<span><b>${ESTILOS[k][0]}</b><em>${ESTILOS[k][1]}</em></span></button>`).join("")}</div></section>
     <section class="vd-card"><h3>Fotos de apoyo <small>opcional</small></h3><p class="hint">Sin fotos también queda completo. Si las sumas, salen cuando hablas de ellas.</p>
      <div class="vd-fo">${VD.fotos.map((x,i)=>`<span class="vd-ft"><img src="${E(x.url)}" alt="${E(x.name||"Foto")}"><button data-act="vdSinFoto" data-i="${i}" aria-label="Quitar foto">${I(ICO.x)}</button></span>`).join("")}${VD.fotos.length<6?`<label class="vd-ad" tabindex="0" role="button">${I(ICO.foto)}<span>Sumar</span><input type="file" id="vd-fo" accept="image/*" multiple hidden></label>`:""}</div>
      ${VD.marca&&VD.marca.length?`<p class="vd-mm">Material de ${E(c.name)}</p><div class="vd-fo ma">${VD.marca.map((x,i)=>{const on=VD.fotos.some(q=>q.url===x.url);return `<button class="vd-ft" data-act="vdMarca" data-i="${i}" aria-pressed="${on}" aria-label="${on?"Quitar":"Usar"} ${E(x.name)}"><img src="${E(x.url)}" alt="" loading="lazy">${on?`<i>${I(ICO.ok)}</i>`:""}</button>`}).join("")}</div>`:""}</section>
     <section class="vd-card"><h3>Algo que quieras cuidar <small>opcional</small></h3><textarea id="vd-no" data-vd="nota" rows="2" maxlength="1200" placeholder="Por ejemplo: resalta la fecha del evento">${E(VD.nota)}</textarea></section>
-    <div class="vd-go">${VD.up?`<div class="vd-up" id="vd-up" style="--p:${(VD.up.p*100).toFixed(1)}%" role="status"><i></i><span>${E(VD.up.t)}</span><em>${Math.round(VD.up.p*100)} %</em></div>`:`<button class="btn accent lg" data-act="vdManda"${ok?"":" disabled"}>Editar mi video</button><p class="hint">${sin?`Ya usaste los videos de ${cu.periodo==="mes"?"este mes":"tu cuenta"}.${cu.renueva?` Se renuevan el ${dia(cu.renueva)}.`:""}`:!f?"Primero elige tu video.":"Lleva los colores y el logo de "+E(c.name)+"."}</p>`}</div></div></div>`}
+    <div class="vd-go">${VD.up?`<div class="vd-up" id="vd-up" style="--p:${(VD.up.p*100).toFixed(1)}%" role="status"><i></i><span>${E(VD.up.t)}</span><em>${Math.round(VD.up.p*100)} %</em></div>`:`<button class="btn accent lg" data-act="vdManda"${ok?"":" disabled"}>Editar mi video</button><p class="hint">${sin?`Ya usaste los videos de ${cu.periodo==="mes"?"este mes":"tu cuenta"}.${cu.renueva?` Se renuevan el ${dia(cu.renueva)}.`:""}`:!f?"Primero elige tu video.":aq?"Se edita en esta computadora, con los colores y el logo de "+E(c.name)+".":"Lleva los colores y el logo de "+E(c.name)+"."}</p>`}</div></div></div>`}
 function listaHTML(){const L=((VD.r||{}).list||[]);if(!L.length)return "";const ES={en_cola:"En la fila",editando:"Editando",listo:"Listo",listo_app:"Listo",error:"No se pudo editar"};
   return `<section class="vd-tus"><h3>Tus videos</h3><div class="vd-li">${L.map(j=>`<button data-act="vdAbre" data-v="${E(j.id)}"><span class="p">${j.poster?`<img src="${E(j.poster)}" alt="" loading="lazy">`:I(ICO.cam)}</span><span class="t"><b>${E(j.name||"Video")}</b><em class="${E(j.status)}">${ES[j.status]||""}${j.createdAt?` · ${dia(j.createdAt)}`:""}</em></span></button>`).join("")}</div></section>`}
 function ajusHTML(){if(!adm())return "";const a=VD.aj||(VD.r&&VD.r.ajustes);if(!a)return "";const st=(k,l,h)=>`<div class="vd-aj"><span><b>${l}</b><em>${h}</em></span><div class="vd-nu"><button data-act="vdAj" data-k="${k}" data-d="-1" aria-label="Menos">${I(ICO.menos)}</button><b>${a[k]}</b><button data-act="vdAj" data-k="${k}" data-d="1" aria-label="Más">${I(ICO.mas)}</button></div></div>`;
@@ -157,9 +185,9 @@ function ajusHTML(){if(!adm())return "";const a=VD.aj||(VD.r&&VD.r.ajustes);if(!
 
 /* ---------- vista ---------- */
 function html(c){const r=VD.r,cu=r&&r.cupo;
-  const gr=`<section class="greet"><div class="hello"><h1>Editor de video</h1><p class="sub">Sube a una persona hablando a la cámara y vuelve editado con la identidad de ${E(c.name)}.</p></div>${cu?`<div class="vd-cu" title="${cu.renueva?"Se renuevan el "+dia(cu.renueva):""}"><b>${cu.quedan}</b><span>${cu.quedan===1?"video disponible":"videos disponibles"}<em>${cu.periodo==="mes"?"este mes":"en tu cuenta"}, de ${cu.tope}</em></span></div>`:""}</section>`;
+  const gr=`<section class="greet"><div class="hello"><h1>Editor de video</h1><p class="sub">Sube a una persona hablando a la cámara y vuelve editado con la identidad de ${E(c.name)}.</p></div>${cu&&!aqui()?`<div class="vd-cu" title="${cu.renueva?"Se renuevan el "+dia(cu.renueva):""}"><b>${cu.quedan}</b><span>${cu.quedan===1?"video disponible":"videos disponibles"}<em>${cu.periodo==="mes"?"este mes":"en tu cuenta"}, de ${cu.tope}</em></span></div>`:""}</section>`;
   if(!r)return gr+`<div class="vd-ini"><div class="vd-sk a"></div><div class="vd-sk"></div></div>`;
-  const av=adm()&&!abierto()?`<p class="vd-adm">Solo lo ves tú: falta conectar la máquina que edita los videos. Hasta entonces las marcas no ven esta sección.</p>`:"";
+  const av=aqui()?`<p class="vd-adm">Solo lo ves tú. Es una prueba: el video se edita en esta computadora, no se sube a internet ni queda en ninguna marca, y se quita cuando lo aceptes o lo rechaces.</p>`:adm()&&!abierto()?`<p class="vd-adm">Solo lo ves tú: falta conectar la máquina que edita los videos. Hasta entonces las marcas no ven esta sección.</p>`:"";
   if(VD.sel)return gr+av+(VD.det?mesa(c,VD.det):`<div class="vd-sk a"></div>`);
   return gr+av+sube(c)+listaHTML()+ajusHTML()}
 function pinta(){const el=document.getElementById("vd"),c=client();if(!el||!c||S.view!=="video")return;const a=document.activeElement,id=a&&a.id,p=a&&a.selectionStart;el.innerHTML=html(c);const n=id&&document.getElementById(id);if(n&&/^vd-(cam|no)$/.test(id)){n.focus({preventScroll:true});try{n.setSelectionRange(p,p)}catch(e){}}monta()}
@@ -168,7 +196,7 @@ const _bv=bodyView;bodyView=function(c){return S.view==="video"&&c?viewVideo(c):
 
 /* los dos videos juntos: el original se coloca en el mismo momento que el editado, saltando lo que se cortó */
 function origen(t){const C=((VD.det||{}).avance||{}).cortes;if(!C||!C.length)return t;let a=0;for(const c of C){const l=c[1]-c[0];if(t<=a+l)return c[0]+t-a;a+=l}return C[C.length-1][1]}
-function monta(){const f=document.getElementById("vd-fin"),o=document.getElementById("vd-ori");if(!f||f.dataset.m)return;f.dataset.m=1;const b=document.querySelector(".vd-play"),ph=document.querySelector(".vd-ph");
+function monta(){vivoPon();const f=document.getElementById("vd-fin"),o=document.getElementById("vd-ori");if(!f||f.dataset.m)return;f.dataset.m=1;const b=document.querySelector(".vd-play"),ph=document.querySelector(".vd-ph");
   const pon=()=>{if(ph){const d=+((document.querySelector(".vd-tl")||{}).dataset||{}).d||f.duration;ph.hidden=false;ph.style.setProperty("--x",Math.min(1,f.currentTime/d))}};
   const cuadra=()=>{if(o&&o.readyState>0){const t=origen(f.currentTime);if(Math.abs(o.currentTime-t)>.3)o.currentTime=t}pon()};
   f.addEventListener("play",()=>{b.classList.add("on");b.innerHTML=I(ICO.pausa);b.setAttribute("aria-label","Pausar");cuadra();o&&o.play().catch(()=>{});const g=()=>{if(!f.isConnected||f.paused)return;pon();requestAnimationFrame(g)};g()});
@@ -185,11 +213,13 @@ Object.assign(A,{
   vdManda:manda,
   vdAbre:b=>{abre(b.dataset.v);pinta();scrollTo({top:0})},
   vdCierra:()=>{clearTimeout(VD.t);VD.sel=null;VD.det=null;carga();pinta()},
+  vdPara:()=>{if(VD.det&&VD.det.status==="listo"&&!VD.sal){VD.sal=1;setTimeout(()=>{VD.sal=0},4000);return toast("Al salir se quita el video. Toca otra vez para salir")}VD.sal=0;VD.vez=(VD.vez||0)+1;if(VD.det&&VD.det.status==="listo")suelta();else{VD.sel=null;VD.det=null}pinta()},
+  vdDecide:b=>decide(b.dataset.v),
   vdPlay:()=>{const f=document.getElementById("vd-fin");if(!f)return;f.paused?f.play().catch(()=>toast("No se pudo reproducir el video")):f.pause()},
   vdCopia:()=>{const d=VD.det||{};navigator.clipboard.writeText([d.caption,(d.hashtags||[]).map(h=>"#"+String(h).replace(/^#/,"")).join(" ")].filter(Boolean).join("\n\n")).then(()=>toast("Texto copiado")).catch(()=>toast("No se pudo copiar"))},
   vdCamE:b=>{if(VD.cam){VD.cam.estilo=b.dataset.v;pinta()}},
   vdCambia:async b=>{const o=VD.cam,id=VD.sel;if(!o||!id)return;b.disabled=true;try{await fn("cambios",{id,notas:o.txt,estilo:o.estilo});VD.cam=null;VD.det=null;detalle(id);pinta();scrollTo({top:0})}catch(e){toast(e&&e.code==="sin_cambios"?"Ya usaste los cambios de este video":"No se pudo pedir el cambio. Intenta otra vez");b.disabled=false}},
-  vdReintenta:async()=>{const id=VD.sel;try{await fn("reintentar",{id});VD.det=null;detalle(id);pinta()}catch(e){toast("No se pudo volver a intentar")}},
+  vdReintenta:async()=>{const id=VD.sel;if(id==="aqui"){VD.sel=null;VD.det=null;return manda()}try{await fn("reintentar",{id});VD.det=null;detalle(id);pinta()}catch(e){toast("No se pudo volver a intentar")}},
   vdAj:async b=>{const a={...(VD.aj||(VD.r||{}).ajustes||{})};if(b.dataset.d)a[b.dataset.k]=Math.max(0,Math.min(b.dataset.k==="cambios"?10:50,a[b.dataset.k]+ +b.dataset.d));else a[b.dataset.k]=b.dataset.v;VD.aj=a;pinta();clearTimeout(VD.ajT);VD.ajT=setTimeout(async()=>{try{await fn("ajustes",{ajustes:a});VD.aj=null;toast("Ajustes guardados");carga()}catch(e){VD.aj=null;toast("No se pudieron guardar los ajustes");carga()}},900)}
 });
 document.addEventListener("change",e=>{const t=e.target;if(!t||!t.files||!t.files.length)return;if(t.id==="vd-in"){const f=t.files[0];t.value="";elige(f)}else if(t.id==="vd-fo"){const f=[...t.files];t.value="";sumaFotos(f)}});
@@ -219,7 +249,7 @@ function css(){if(document.getElementById("vd-css"))return;const st=document.cre
 .vd-dzi{width:76px;height:76px;display:grid;place-items:center;border-radius:24px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--ckl);color:#fff}.vd-dzi svg{width:34px;height:34px}
 .vd-sube.con .vd-scr{width:min(240px,100%)}.vd-fi{display:grid;gap:2px;max-width:100%}.vd-fi b{font-size:14.5px;overflow-wrap:anywhere;color:#fff}.vd-fi span{font-size:13px;color:var(--ckm)}
 .vd-scr{position:relative;width:100%;aspect-ratio:9/16;border-radius:24px;overflow:hidden;background:#101319;box-shadow:0 0 0 5px #1b1f27,0 0 0 6px rgba(255,255,255,.1),0 24px 50px rgba(0,0,0,.45)}
-.vd-scr video,.vd-scr>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vd-scr video,.vd-scr>canvas,.vd-scr>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .vd-est{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vd-est>button{display:grid;gap:12px;padding:10px 10px 14px;border-radius:20px;border:1px solid var(--line);background:var(--inner);text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s;min-width:0;align-content:start}
 .vd-est>button[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
