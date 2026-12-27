@@ -1352,7 +1352,7 @@ function head(){
  $('#mBrand').innerHTML=Object.entries(B).map(([k,x])=>`<button type="button" data-b="${k}" aria-current="${k===S.b}"><span class="mono" style="background:${x.mono[0]};color:${x.mono[1]}">${esc(x.name.slice(0,3))}</span><span>${esc(x.name)}<small>${esc(x.sub)}</small></span></button>`).join('');
  $('#mReg').innerHTML=`<button type="button" data-g="all">Toda la región</button><hr><span class="lab">Donde vende</span>${b.ops.map(k=>`<button type="button" data-g="${k}">${CN[k]}</button>`).join('')}${b.exp.length?`<span class="lab">Por explorar</span>${b.exp.map(k=>`<button type="button" data-g="${k}">${CN[k]}</button>`).join('')}`:''}<hr><button type="button" data-g="edit">${ic('pin')}Países que investigamos</button>`;
  $('#rName').textContent=S.reg==='all'?'Toda la región':CN[S.reg];
- const hr=new Date().getHours(),sal=hr>3&&hr<12?'Buenos días':hr>11&&hr<18?'Buenas tardes':'Buenas noches';
+ const hr=new Date().getHours(),nv=(()=>{try{return !!parent.BL_ofNueva()}catch(e){return false}})(),sal=!nv?(hr<12?'Buenos días':hr<19?'Buenas tardes':'Buenas noches'):hr>3&&hr<12?'Buenos días':hr>11&&hr<18?'Buenas tardes':'Buenas noches';
  $('#hello').innerHTML=`${sal}, <em>${esc(b.name)}</em>`;$('#me').textContent=H&&H.initials?H.initials:(S.r==='dir'?'LL':b.name.slice(0,2));
  $('#askT').textContent=`Pregúntale a ${b.mn}`;$('#askAv').src=b.mav||`img/${b.m}.webp`;$('#askAv').style.objectFit=b.mav?'cover':'';$('#akT').textContent=`Pregúntale a ${b.mn}`;$('#akImg').src=b.mimg||`img/${b.m}-body.webp`;
  $$('#done img,#rdone img').forEach(i=>{i.src=b.mimg||'img/loopi-joy.webp';i.style.objectFit='contain'});$('#tbT').textContent=b.mn;

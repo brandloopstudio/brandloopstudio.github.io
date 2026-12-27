@@ -46,6 +46,7 @@ if (existsSync(OUT)) rmSync(OUT, {recursive: true, force: true});
 mkdirSync(OUT, {recursive: true});
 writeFileSync(join(OUT, "index.html"), demo);
 cpSync(join(APP, "oficina.html"), join(OUT, "oficina.html"));
+cpSync(join(APP, "oficina-nueva.html"), join(OUT, "oficina-nueva.html"));
 if (existsSync(join(APP, "inicio.html"))) cpSync(join(APP, "inicio.html"), join(OUT, "inicio.html"));
 // la oficina: personajes, cuarto, sonidos y voces cortas
 if (existsSync(join(APP, "oficina"))) cpSync(join(APP, "oficina"), join(OUT, "oficina"), {recursive: true});
