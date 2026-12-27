@@ -14,7 +14,7 @@
 //
 // Todo el dinero va en unidades mínimas de la moneda (centavos) y en enteros, para que las sumas sean exactas.
 
-import { R, causa, comparar, entre, mas, nom, porAzar, solo, suma } from "../../app/vistas/pauta-regla.js";
+import { R, causa, comparar, cuanto, entre, estadoDe, mas, nom, porAzar, solo, suma } from "../../app/vistas/pauta-regla.js";
 export { R, causa, comparar, entre, mas, nom, porAzar, solo, suma };
 
 export type Dia = { f: string; gasto: number; imp: number; clics: number; res: number };
@@ -36,10 +36,11 @@ export type Plan = {
   ajustes: Ajuste[]; monto: number; paso: string; porque: string; hace: string; motivo?: string;
   gastado: number; queda: number | null; comprometido: number; comprometidoDespues: number;
   de?: string; a?: string; res?: Tipo;
+  pideSi?: boolean; // las dos generan: es solo una sugerencia y siempre espera un sí, aunque el nivel sea automático
 };
 
 // La propuesta se escribe en infinitivo («Pasar…»); cuando ya se hizo, en pasado («Pasó…»).
-export const enPasado = (s: string) => s.replace(/^Pasar\b/, "Pasó").replace(/^Bajar\b/, "Bajó").replace(/^Pausar\b/, "Pausó").replace(/^Parar este anuncio y hacer otro\./, "Se paró este anuncio. Lo que sigue es hacer otro.");
+export const enPasado = (s: string) => s.replace(/^Pasar\b/, "Pasó").replace(/^Bajar\b/, "Bajó").replace(/^Pausar\b/, "Pausó").replace(/^Parar esta pauta y hacer otra\./, "Se paró esta pauta. Lo que sigue es hacer otra.").replace(/^Parar estas pautas y hacer otra\./, "Se pararon estas pautas. Lo que sigue es hacer otra.");
 
 /* ---------- fechas (texto AAAA-MM-DD, sin horas) ---------- */
 const ms = (f: string) => Date.parse(f + "T00:00:00Z");
@@ -130,42 +131,42 @@ export function decidir(e: Entrada): Plan {
   const pares: Par[] = [];
   for (let i = 0; i < act.length; i++) for (let j = i + 1; j < act.length; j++) {
     if (!libre(act[i]) || !libre(act[j]) || act[i].tipo !== act[j].tipo) continue;
-    const c = comparar(act[i], act[j], v0, ayer, $); if (c.estado !== "gana") continue;
-    const [B, D, b, d] = c.gana === "a" ? [act[i], act[j], c.a, c.b] : [act[j], act[i], c.b, c.a];
+    const c = comparar(act[i], act[j], v0, ayer, $); const cual = c.gana || c.mejor; if (!cual) continue;
+    const [B, D, b, d] = cual === "a" ? [act[i], act[j], c.a, c.b] : [act[j], act[i], c.b, c.a];
     pares.push({ D, B, c, seco: c.como === "seco", costo: b.gasto / b.res, sobra: d.gasto - d.res * b.gasto / b.res });
   }
   pares.sort((x, y) => Number(y.seco) - Number(x.seco) || y.sobra - x.sobra || x.costo - y.costo);
   let corto = false;
   for (const { D, B, c: cmp } of pares) {
     const t = D.tipo;
-    let monto = Math.min(Math.floor(B.diario! * R.subeMax), Math.floor(D.diario! * R.bajaMax), D.diario! - piso(D, hoy, e.minDiario));
+    let monto = cuanto(D.diario!, B.diario!, piso(D, hoy, e.minDiario));
     const cabe = (n: number) => { const c = comprometido(poner(act, new Map([[D.id, D.diario! - n], [B.id, B.diario! + n]]), hoy), hoy); return tope == null || (c != null && c <= limite!); };
     // hoy mismo las dos podrían gastar con su presupuesto más alto: si no cabe, se mueve menos
     if (monto > 0 && !cabe(monto)) { let lo = 0, hi = monto; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cabe(m)) lo = m; else hi = m - 1; } monto = lo; }
     if (monto < Math.max(1, Math.ceil(B.diario! * R.movMin))) { corto = true; continue; }
     const da = D.diario! - monto, ba = B.diario! + monto;
-    return { ...base, tipo: "mover", monto, res: t, de: D.id, a: B.id,
+    return { ...base, tipo: "mover", monto, res: t, pideSi: cmp.como === "caro", de: D.id, a: B.id,
       comprometidoDespues: comprometido(poner(act, new Map([[D.id, da], [B.id, ba]]), hoy), hoy) ?? 0,
       ajustes: [{ id: D.id, nombre: nombreDe(D), camp: D.campId, antes: D.diario, despues: da }, { id: B.id, nombre: nombreDe(B), camp: B.campId, antes: B.diario, despues: ba }],
       paso: cmp.paso, porque: (cmp.causa ? cmp.causa + " " : "") + cmp.prueba,
       hace: `Pasar ${$(monto)} al día de una a la otra. Son hasta ${$(monto * quedan)} de aquí a fin de mes, y el total no sube.` };
   }
 
-  // 4. Una dejó de traer y no hay otra a donde pasar el dinero: se para y se propone hacer otro anuncio.
+  // 4. Dejaron de generar y no hay otra a donde pasar el dinero: se paran y se propone hacer otra pauta.
   // (Lu, 27 dic: «simplemente hay que parar esa pauta y tal vez hacer otra, si no es que hay dos corriendo».)
-  let espera = false;
-  for (const u of [...act].sort((x, y) => (y.diario ?? 0) - (x.diario ?? 0))) {
-    if (!libre(u)) continue;
-    const x = solo(u, ayer, $); if (x.estado !== "parar") continue;
-    // hay otra que sí rinde, pero hoy no se le puede poner más: no se para, se espera
-    if (act.some((x) => { if (x.id === u.id || x.tipo !== u.tipo) return false; const c = comparar(u, x, v0, ayer, $); return c.estado === "gana" && c.gana === "b"; })) { espera = true; continue; }
-    const m = new Map([[u.id, -1]]);
-    return { ...base, tipo: "parar", res: u.tipo, de: u.id, monto: u.diario!, comprometidoDespues: comprometido(poner(act, m, hoy), hoy) ?? 0,
-      ajustes: [{ id: u.id, nombre: nombreDe(u), camp: u.campId, antes: u.diario, despues: null, pausar: true }],
-      paso: x.paso!,
-      porque: x.causa + " Es el único que busca esto, así que no hay a dónde pasar el dinero.", hace: "Parar este anuncio y hacer otro. El nuevo se enciende solo con tu sí." };
+  for (const t of ["lead", "mensaje", "venta", "visita"] as Tipo[]) {
+    const g = act.filter((u) => u.tipo === t && u.diario != null), secas = g.filter((u) => libre(u) && solo(u, ayer, $).estado === "parar").sort((x, y) => y.diario! - x.diario!);
+    if (!secas.length) continue;
+    const vivas = g.filter((u) => !secas.includes(u));
+    // hay otra que sí genera y puede recibir, pero hoy no se le puede poner más: no se para, se espera
+    if (vivas.some((v) => secas.some((u) => comparar(u, v, v0, ayer, $).gana === "b"))) { corto = true; continue; }
+    const x = solo(secas[0], ayer, $), varias = secas.length > 1;
+    return { ...base, tipo: "parar", res: t, de: secas[0].id, a: secas[1]?.id, monto: secas.reduce((s, u) => s + u.diario!, 0), comprometidoDespues: comprometido(poner(act, new Map(secas.map((u) => [u.id, -1])), hoy), hoy) ?? 0,
+      ajustes: secas.map((u) => ({ id: u.id, nombre: nombreDe(u), camp: u.campId, antes: u.diario, despues: null, pausar: true })),
+      paso: varias ? `Ninguna está generando ${nom(t, 2)}: ${secas.map((u) => `«${nombreDe(u)}»`).join(", ")}.` : x.paso!,
+      porque: x.causa + (vivas.length ? " La otra todavía tiene pocos datos para pasarle dinero." : varias ? "" : " Es la única pauta que busca esto, así que no hay a dónde pasar el dinero."),
+      hace: varias ? "Parar estas pautas y hacer otra. La nueva se enciende solo con tu sí." : "Parar esta pauta y hacer otra. La nueva se enciende solo con tu sí." };
   }
-  if (espera) corto = true;
   if (corto) return nada("Hay una campaña que rinde peor, pero hoy no cabe un cambio que valga la pena dentro de los límites.");
   if (act.filter((u) => u.diario != null && u.tipo !== "otro").length < 2) return nada("Se necesitan al menos dos campañas que busquen lo mismo para comparar.");
   if (!act.some((u) => { const x = suma(u, v0, ayer); return x.res >= R.minResultados && x.dias >= R.minDias; })) return nada(`Todavía es pronto: se necesitan ${R.minDias} días con gasto y al menos ${R.minResultados} resultados.`);

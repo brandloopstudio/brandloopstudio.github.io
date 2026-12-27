@@ -31,7 +31,7 @@ test("bajar hoy no quita lo que Meta todavía puede gastar hoy con el presupuest
 test("pasa dinero de la que dejó de traer leads a la que sí trae, sin subir el total", () => {
   const p = decidir(E([mala(), buena()])); assert.equal(p.tipo, "mover"); assert.equal(p.de, "Formulario A"); assert.equal(p.a, "Formulario B");
   const [d, r] = p.ajustes; assert.equal(d.antes! - d.despues!, p.monto); assert.equal(r.despues! - r.antes!, p.monto); assert.equal(p.monto, 1000); // 20 % de Q50
-  assert.match(p.paso, /ya no está trayendo leads: gastó Q350 en los últimos 7 días/); assert.match(p.porque, /trajo 28 leads a Q25 cada uno/); assert.match(p.hace, /^Pasar Q10 al día/); assert.match(enPasado(p.hace), /^Pasó Q10/);
+  assert.match(p.paso, /ya no está generando leads: gastó Q350 en los últimos 7 días/); assert.match(p.porque, /trajo 28 leads a Q25 cada uno/); assert.match(p.hace, /^Pasar Q10 al día/); assert.match(enPasado(p.hace), /^Pasó Q10/);
   assert.ok(p.comprometidoDespues <= p.queda!);
 });
 
@@ -45,18 +45,22 @@ test("nunca compara cosas distintas ni decide con pocos datos", () => {
 });
 
 test("con un solo post que dejó de traer: se para y se propone otro; si hay otro que rinde, no se para", () => {
-  const p = decidir(E([mala()])); assert.equal(p.tipo, "parar"); assert.ok(p.ajustes[0].pausar); assert.equal(p.comprometidoDespues, 0); assert.match(p.hace, /solo con tu sí/); assert.match(p.porque, /único/);
+  const p = decidir(E([mala()])); assert.equal(p.tipo, "parar"); assert.ok(p.ajustes[0].pausar); assert.equal(p.comprometidoDespues, 0); assert.match(p.hace, /solo con tu sí/); assert.match(p.porque, /única/);
   const q = decidir(E([mala(), { ...buena(), movida: mas(HOY, -1) }])); assert.equal(q.tipo, "nada"); // el bueno descansa: mañana se mueve
   assert.equal(decidir(E([buena()])).tipo, "nada");
 });
 
 test("la pantalla y el agente dicen lo mismo: usan la misma comparación", () => {
   const a = mala(), b = buena(), c = comparar(a, b, mas(HOY, -14), mas(HOY, -1), $), p = decidir(E([a, b]));
-  assert.equal(c.estado, "gana"); assert.equal(c.gana, "b"); assert.equal(p.paso, c.paso); assert.ok(p.porque.includes(c.prueba));
+  assert.equal(c.estado, "una"); assert.equal(c.gana, "b"); assert.equal(c.ea.k, "seco"); assert.equal(c.ea.desde, mas(HOY, -8)); assert.equal(c.eb.k, "genera"); assert.equal(p.paso, c.paso); assert.ok(p.porque.includes(c.prueba));
   assert.equal(comparar(b, a, mas(HOY, -14), mas(HOY, -1), $).gana, "a"); // el orden no cambia al ganador
   assert.equal(comparar(a, { ...b, tipo: "mensaje" }, mas(HOY, -14), mas(HOY, -1), $).estado, "distinto");
   const nuevo = U("n", { dias: dias(HOY, 4, 1500, () => 1) }), e = comparar(nuevo, b, mas(HOY, -14), mas(HOY, -1), $); assert.equal(e.estado, "pronto"); assert.equal(e.falta[0].txt, "4 de 7 días");
-  assert.equal(comparar(U("x", { dias: dias(HOY, 14, 5000, () => 2) }), b, mas(HOY, -14), mas(HOY, -1), $).estado, "parejo");
+  assert.equal(comparar(U("x", { dias: dias(HOY, 14, 5000, () => 2) }), b, mas(HOY, -14), mas(HOY, -1), $).estado, "ambas");
+  const cmp = (x: Unidad, y: Unidad) => comparar(x, y, mas(HOY, -14), mas(HOY, -1), $), barata = U("barata", { dias: dias(HOY, 21, 5000, () => 3) }), doble = U("doble", { dias: dias(HOY, 21, 5000, (i) => i % 2) }), poco = U("poco", { dias: dias(HOY, 21, 5000, () => 2) });
+  assert.equal(cmp(barata, poco).mejor, null); assert.equal(cmp(barata, doble).estado, "ambas"); assert.equal(cmp(barata, doble).mejor, "a"); assert.equal(cmp(barata, doble).gana, null); // generar las dos nunca da una ganadora
+  assert.equal(cmp(mala(), mala()).estado, "ninguna");
+  const w = cmp(mala(), nuevo); assert.equal(w.estado, "una"); assert.equal(w.gana, null); assert.match(w.detalle, /muy nueva/); // dejó de generar, pero la otra aún no puede recibir
 });
 
 test("descansa 3 días entre cambios de la misma campaña y no toca la que está en aprendizaje", () => {

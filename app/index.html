@@ -1889,7 +1889,7 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 <script>
 "use strict";
 const PORTAL=null; /*portal-id*/
-const TEAM_VIEWS=new Set(["plan","mes","invest","adcalc","pauta","prodstory","track","home","posts","people","cal","pipe","campaigns","ads","organic","redes","email","loop","reply","agents","trends"]);
+const TEAM_VIEWS=new Set(["plan","mes","invest","adcalc","pauta","comparativa","prodstory","track","home","posts","people","cal","pipe","campaigns","ads","organic","redes","email","loop","reply","agents","trends"]);
 /* ---------- constants ---------- */
 const LOOP_D="M24 12C20 6.5 16.5 4 12.5 4a8 8 0 0 0 0 16c4 0 7.5-2.5 11.5-8s7.5-8 11.5-8a8 8 0 0 1 0 16c-4 0-7.5-2.5-11.5-8z";
 const SITE_URL="../";
@@ -1943,7 +1943,7 @@ const GROUPS_ALL=[
   ["home","Inicio","home",[["home","Inicio"]]],
   ["mkt","Plan y estrategia","plan",[["plan","Plan 2027"],["mes","Plan del mes"],["strategy","Estrategia del trimestre"],["audience","Audiencia"],["funnel","Embudo de ventas"]]],
   ["market","Mercado","trends",[["trends:sector","Tendencias"],["comp","Competencia"],["escucha","Social listening"],["geo","Visibilidad en IA"],["innovation","Oportunidades de negocio"]]],
-  ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["subir","Subir post"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["pauta","Estrategia de pauta"],["ads","Pauta"],["organic","Resultados en redes"]]],
+  ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["subir","Subir post"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["pauta","Estrategia de pauta"],["comparativa","Comparativa de pauta"],["ads","Pauta"],["organic","Resultados en redes"]]],
   ["ads","Campañas","ads",[["campaigns","Campañas y eventos"],["mc","Masterclass"],["events","Eventos y gremiales"],["email","Email marketing"]]],
   ["brandg","Marca","brand",[["cerebro","ADN"],["compass","Brújula de marca"],["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["docs","Documentos con la marca"],["prodstory","Historias por producto"],["web","Página web"],["people","Perfiles profesionales"]]],
   ["sales","Ventas","pipe",[["pipe","Pipeline"],["track","Indicadores"],["export","Documentos"]]],
@@ -1972,7 +1972,7 @@ const MODULES=[
   ["mirada","Eye tracking predictivo","Qué se ve primero en cada pieza antes de publicarla: puntaje, mapas de calor, pruebas A/B y recomendaciones.","Cada pieza de la parrilla se mide con un modelo de atención; aquí se ven todas juntas, cómo mejoran con los ajustes y qué se repite.",["mirada","mirPz","mirAB","mirHist","mirRec"],true],
   ["geo","Visibilidad en IA","Si ChatGPT, Gemini y Claude te recomiendan cuando un cliente pregunta.","Dos veces al mes se hacen 10 preguntas reales a cada IA y se mide en cuántas respuestas apareces; luego se propone qué publicar para entrar.",["geo"],true],
   ["social","Social Media","Calendario del mes, parrilla diaria, carruseles y videos.","El equipo propone la parrilla cada semana a partir del plan y las tendencias; nada se publica sin tu aprobación.",["cal","posts","mc","organic","trends:social"],true],
-  ["pauta","Pauta","Campañas pagadas en Meta: cuánto se invierte y qué rinde.","Se lee el gasto y los resultados reales de Meta; puedes pausar o activar campañas desde aquí y el equipo propone ajustes.",["pauta","ads"],true],
+  ["pauta","Pauta","Campañas pagadas en Meta: cuánto se invierte y qué rinde.","Se lee el gasto y los resultados reales de Meta; puedes pausar o activar campañas desde aquí y el equipo propone ajustes.",["pauta","comparativa","ads"],true],
   ["campaigns","Campañas","Campañas por evento, lanzamiento o temporada.","Se proponen campañas ligadas al plan y tú decides cuáles salen.",["campaigns","email","events"],true],
   ["brand","Marca","Perfil, identidad visual, historias por producto, página web y perfiles de LinkedIn.","La identidad de la marca es la base de todo lo demás: el equipo la usa para que cada pieza suene a ti.",["cerebro","brand","identity","mockups","prodstory","web","people"],false],
   ["sales","Ventas","Pipeline de prospectos, indicadores y documentos.","Se registran los prospectos y su etapa; los indicadores se cruzan con el resto para medir resultados.",["pipe","track","export"],false],
@@ -1988,7 +1988,7 @@ const modOn=k=>{const m=(S.modCfg&&S.modCfg.m)||{};return !(m[k]&&m[k].on===fals
 const viewOn=v=>{if(S.showAll)return true;const k=modOf(v);return !k||modOn(k)};
 
 const navG=()=>GROUPS_ALL.map(g=>[g[0],g[1],g[2],g[3].filter(([k])=>viewOn(k)&&(k!=="escInf"||ofAdm()))]).filter(g=>g[3].length);
-const CLIENT_VIEWS=new Set(["home","plan","mes","strategy","campaigns","ads","email","cal","wish","posts","mc","organic","redes","geo","brand"]);
+const CLIENT_VIEWS=new Set(["home","plan","mes","strategy","campaigns","ads","comparativa","email","cal","wish","posts","mc","organic","redes","geo","brand"]);
 
 function moveDeal(id,stage,msg){const d=S.deals.find(x=>x.id===id);if(!d||d.stage===stage)return;write(()=>col("deals").doc(id).update({stage,updatedAt:Date.now()}),msg||"Etapa actualizada")}
 (function(){let dragId=null;
@@ -2410,6 +2410,7 @@ function bodyView(c){
     case "invest": return viewInvest(c);
     case "adcalc": return viewAdCalc(c);
     case "pauta": return viewPauta(c);
+    case "comparativa": return window.viewComparativa?viewComparativa(c):"";
     case "funnel": return viewFunnel(c);
     case "compass": return viewCompass(c);
     case "prodstory": return viewProdStory(c);
@@ -8630,14 +8631,14 @@ function startData(){
 <script src="vistas/documentos.js?v=20261222e2"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/video.js?v=20261227"></script>
-<script src="vistas/menu.js?v=20261227adn"></script>
-<script src="vistas/parrilla.js?v=20261223fk"></script>
+<script src="vistas/menu.js?v=20261227c"></script>
+<script src="vistas/parrilla.js?v=20261227c"></script>
 <script src="vistas/pauta.js"></script>
 <script src="vistas/planclaro.js?v=20261222d"></script>
 <script src="vistas/plananual.js?v=20261222e"></script>
 <script src="vistas/pauta2.js?v=20261222b"></script>
-<script type="module" src="vistas/pauta-regla.js?v=20261227a"></script>
-<script src="vistas/pauta-comparar.js?v=20261227a"></script>
+<script type="module" src="vistas/pauta-regla.js?v=20261227c"></script>
+<script src="vistas/pauta-comparar.js?v=20261227c"></script>
 <script src="vistas/modos.js?v=20261222"></script>
 <script src="vistas/ventanas.js?v=20261222"></script>
 <script src="vistas/ajuste.js?v=20261223b"></script>

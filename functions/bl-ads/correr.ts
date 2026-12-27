@@ -38,7 +38,7 @@ function anotar(est: any, as: Ajuste[], ids: string[], hoy: string, mov: boolean
 
 /* Lo que ve la gente y lo que lee la oficina. Un aviso siempre trae qué pasó, por qué y qué se hizo o se propone. */
 export function aviso(id: string, p: Plan, estado: string, ctx: { moneda: string; factor: number; ahora: number; hoy: string }, extra: any = {}) {
-  return { id, at: ctx.ahora, dia: ctx.hoy, tipo: p.tipo, estado, paso: p.paso, porque: p.porque, hace: estado === "hecho" ? enPasado(p.hace) : p.hace, monto: p.monto / ctx.factor, moneda: ctx.moneda, cada: "día",
+  return { id, at: ctx.ahora, dia: ctx.hoy, tipo: p.tipo, sugerencia: !!p.pideSi, estado, paso: p.paso, porque: p.porque, hace: estado === "hecho" ? enPasado(p.hace) : p.hace, monto: p.monto / ctx.factor, moneda: ctx.moneda, cada: "día",
     ajustes: p.ajustes.map((a) => ({ id: a.id, nombre: a.nombre, antes: a.antes == null ? null : a.antes / ctx.factor, despues: a.despues == null ? null : a.despues / ctx.factor, pausar: !!a.pausar })),
     de: p.de || null, a: p.a || null, resultado: p.res || null, ver: { vista: "pauta", comparar: [p.de, p.a].filter(Boolean) }, deshacer: estado === "hecho" && p.tipo === "mover", sale: null, nota: "", ...extra };
 }
@@ -112,11 +112,11 @@ export async function correr(o: { cid: string; base: Base; meta: Meta; piloto: a
         const ya = est.avisos[0]; pon({ ...aviso(ya && ya.dia === hoy && ya.estado === "simulado" ? ya.id : nuevoId(), p, "simulado", ctx), sinTope: t.tope == null });
       } else if (p.tipo === "pausar_tope" || p.tipo === "bajar") await aplica(pon(aviso(nuevoId(), p, "espera", ctx, { urgente: p.tipo === "pausar_tope" })), p, false); // el tope se cuida en cualquier nivel
       else if (p.tipo === "revisar") { const ya = est.avisos.find((x: any) => x.tipo === "revisar" && x.paso.slice(0, 20) === p.paso.slice(0, 20) && x.dia > mas(hoy, -7)); if (!ya) pon(aviso(nuevoId(), p, "aviso", ctx)); motivo = p.paso; }
-      else if (nivel === "auto") await aplica(pon(aviso(nuevoId(), p, "espera", ctx)), p);
+      else if (nivel === "auto" && !p.pideSi) await aplica(pon(aviso(nuevoId(), p, "espera", ctx)), p);
       else if (est.pend) { // ya se avisó: en «Me avisas antes» sale a las 24 horas si nadie lo frenó
         if (est.pend.sale && ahora >= est.pend.sale - HORA / 2 && p.monto <= est.pend.monto) { const a = busca(est.pend.id); est.pend = null; await aplica(a, p); }
         else if (est.pend.sale && p.monto > est.pend.monto) { const a = busca(est.pend.id); est.pend = null; Object.assign(a, { estado: "retirado", nota: "El monto cambió. Se avisa otra vez.", sale: null }); }
-      } else { const sale = nivel === "avisar" ? ahora + 24 * HORA : null, a = pon(aviso(nuevoId(), p, nivel === "avisar" ? "avisado" : "espera", ctx, { sale })); est.pend = { id: a.id, tipo: p.tipo, de: p.de, a: p.a, monto: p.monto, sale }; await base.bitacora(cid, `${p.paso} Propone: ${p.hace}`, { aviso: a.id }); }
+      } else { const solo = nivel === "avisar" && !p.pideSi, sale = solo ? ahora + 24 * HORA : null, a = pon(aviso(nuevoId(), p, solo ? "avisado" : "espera", ctx, { sale })); est.pend = { id: a.id, tipo: p.tipo, de: p.de, a: p.a, monto: p.monto, sale }; await base.bitacora(cid, `${p.paso} Propone: ${p.hace}`, { aviso: a.id }); }
       // aviso de 80 %: una sola vez por mes
       if (vivo && t.tope && l.gastadoMes >= t.tope * R.avisoTope && l.gastadoMes < t.tope && !est.aviso80) { est.aviso80 = true; await base.bitacora(cid, `Van ${$(l.gastadoMes)} de ${$(t.tope)} de pauta este mes.`); }
       // mes nuevo: lo que se pausó por el tope no se enciende solo; se propone
@@ -130,7 +130,7 @@ export async function correr(o: { cid: string; base: Base; meta: Meta; piloto: a
     const resumen = { at: ahora, hoy, fin: finDeMes(hoy), moneda, tope: d(t.tope), gastado: d(l.gastadoMes), queda: t.tope == null ? null : d(Math.max(0, t.tope - l.gastadoMes)), comprometido: d(c), motivo };
     Object.assign(est, { at: ahora, resumen, errores, nivel, vivo, topeMeta: d(l.cuenta.topeMeta) }); await base.put(E, est);
     // los números de sus propios anuncios los ve la marca; lo que «habría hecho» apagado, no
-    await base.secreto(cid, "pautaposts", { ...resumen, vivo, nivel, factor, motivo: "", posts: l.unidades.map((u) => ({ id: u.id, nombre: u.nombre, camp: u.camp, tipo: u.tipo, activa: u.activa, aprendiendo: u.aprendiendo, diario: d(u.diario), total: d(u.total), dias: u.dias, frec: u.frec, frec7: u.frec7, posts: u.posts, enlace: u.enlace })) });
+    await base.secreto(cid, "pautaposts", { ...resumen, vivo, nivel, factor, minDiario: d(l.cuenta.minDiario), motivo: "", posts: l.unidades.map((u) => ({ id: u.id, nombre: u.nombre, camp: u.camp, tipo: u.tipo, activa: u.activa, aprendiendo: u.aprendiendo, diario: d(u.diario), total: d(u.total), dias: u.dias, frec: u.frec, frec7: u.frec7, posts: u.posts, enlace: u.enlace })) });
     if (vivo) await base.secreto(cid, "pautamov", { ...resumen, nivel, avisos: est.avisos.filter((x: any) => x.estado !== "simulado").slice(0, 30) });
     return { cid, vivo, resumen, errores, plan: plan ? { tipo: plan.tipo, motivo: plan.motivo } : null, aviso: est.avisos[0]?.at === ahora ? est.avisos[0] : null };
   } finally { await base.soltar(L, ficha).catch(() => {}); }

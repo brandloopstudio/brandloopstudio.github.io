@@ -4,7 +4,7 @@
 import { entre, mas, type Dia, type Tipo, type Unidad } from "./reparto.ts";
 
 export type Cuenta = { id: string; moneda: string; zona: string; estado: number; factor: number; minDiario: number; topeMeta: number | null; hoy: string };
-export type Post = { id: string; nombre: string; img: string; activo: boolean };
+export type Post = { id: string; nombre: string; img: string; activo: boolean; ids: string[] };
 export type Lectura = { cuenta: Cuenta; gastadoMes: number; unidades: (Unidad & { posts: Post[]; frec: Record<string, number>; enlace: string })[] };
 export interface Meta {
   leer(): Promise<Lectura>;
@@ -48,7 +48,8 @@ export function armar(cu: any, camps: any[], sets: any[], ads: any[], diario: an
     const tipo: Tipo = vivos.length === 1 ? vivos[0] : "otro";
     const dias = new Map<string, Dia>();
     for (const r of diario) if (ids.has(String(r.adset_id))) { const d = dias.get(r.date_start) || { f: r.date_start, gasto: 0, imp: 0, clics: 0, res: 0 }; d.gasto += cent(r.spend); d.imp += Number(r.impressions) || 0; d.clics += Number(r.inline_link_clicks) || 0; d.res += resultados(tipo, r); dias.set(r.date_start, d); }
-    const posts: Post[] = ads.filter((a) => ids.has(String(a.adset_id))).map((a) => ({ id: String(a.id), nombre: String(a.name || ""), img: /^https:\/\//.test(a.creative?.image_url || a.creative?.thumbnail_url || "") ? a.creative.image_url || a.creative.thumbnail_url : "", activo: !FUERA.test(a.effective_status) })).sort((x, y) => Number(y.activo) - Number(x.activo));
+    const posts: Post[] = ads.filter((a) => ids.has(String(a.adset_id))).map((a) => ({ id: String(a.id), nombre: String(a.name || ""), img: /^https:\/\//.test(a.creative?.image_url || a.creative?.thumbnail_url || "") ? a.creative.image_url || a.creative.thumbnail_url : "", activo: !FUERA.test(a.effective_status),
+      ids: [...new Set([a.creative?.effective_object_story_id, a.creative?.source_instagram_media_id, a.creative?.effective_instagram_media_id].filter(Boolean).map(String))] })).sort((x, y) => Number(y.activo) - Number(x.activo));
     const fr: Record<string, number> = {}; for (const r of frec) if (String(nivel === "campaña" ? r.campaign_id : r.adset_id) === String(o.id) && (nivel === "campaña") === !r.adset_id) fr[String(entre(r.date_start, r.date_stop) + 1)] = Number(r.frequency) || 0;
     const est = String(o.effective_status || o.status || ""), viv = posts.filter((p) => p.activo);
     unidades.push({ id: String(o.id), nivel, campId: String(c.id), camp: String(c.name || ""), nombre: viv.length === 1 && viv[0].nombre ? viv[0].nombre : nivel === "campaña" ? String(c.name || "") : `${c.name} · ${o.name}`,
@@ -98,7 +99,7 @@ export function metaReal(cuenta: string, permiso: string, version: string, puede
       const vivos = JSON.stringify([{ field: "effective_status", operator: "NOT_IN", value: ["DELETED", "ARCHIVED"] }]);
       const [camps, sets, ads, dia, f1, f2, mes] = await Promise.all([
         todo(`${act}/campaigns`, { fields: CAMPOS_C, filtering: vivos }), todo(`${act}/adsets`, { fields: CAMPOS_S, filtering: vivos }),
-        todo(`${act}/ads`, { fields: "id,name,adset_id,campaign_id,effective_status,creative{image_url,thumbnail_url}", filtering: vivos, thumbnail_width: "720", thumbnail_height: "720" }),
+        todo(`${act}/ads`, { fields: "id,name,adset_id,campaign_id,effective_status,creative{image_url,thumbnail_url,effective_object_story_id,source_instagram_media_id,effective_instagram_media_id}", filtering: vivos, thumbnail_width: "720", thumbnail_height: "720" }),
         todo(`${act}/insights`, { level: "adset", time_increment: "1", time_range: rango(mas(hoy, -45), hoy), fields: "campaign_id,adset_id,spend,impressions,inline_link_clicks,actions" }),
         todo(`${act}/insights`, { level: "adset", time_ranges: JSON.stringify(vistas), fields: "campaign_id,adset_id,frequency" }), todo(`${act}/insights`, { level: "campaign", time_ranges: JSON.stringify(vistas), fields: "campaign_id,frequency" }),
         todo(`${act}/insights`, { level: "account", time_range: rango(hoy.slice(0, 8) + "01", hoy), fields: "spend" }),
