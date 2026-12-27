@@ -6,6 +6,19 @@ Nota para el equipo de desarrollo (22 dic 2026). Lu pidió dejar por escrito qu�
 
 Armar cada mes el plan de anuncios pagados de cada marca, y después comparar todos los días ese plan contra lo que de verdad se gastó y lo que trajo, para avisar a tiempo y mover el dinero a lo que funciona, siempre dentro del tope que fijó la marca.
 
+## La regla: una pauta se pausa si ya no está funcionando
+
+Decidida por Lu el 27 dic 2026. Vale para todas las marcas y manda sobre cualquier otra parte de este documento.
+
+1. **Se pausa sola.** Si una pauta lleva 7 días gastando y no trae leads, se pausa sin preguntar. Si otra sí está funcionando, el dinero que queda pasa a esa, de a poco.
+2. **El tope del mes nunca se pasa.** Se puede gastar menos, nunca más.
+3. **Hay casos en que no se toca nada.** Cuando la pauta no busca leads, y cuando parece que lo que falla es el registro de leads o la lectura de los números. En esos dos últimos se avisa.
+4. **Todo cambio se explica y se puede deshacer.** Dice qué se cambió, por qué y cuándo.
+5. **Una pauta nueva espera un sí.** Crearla o encenderla siempre necesita el sí de la directora.
+6. **La pantalla se mantiene gráfica.** La «Comparativa de pauta» cuenta todo esto con los posts en grande, números grandes, colores y una sola gráfica. Si hay que agregar algo, se dibuja; no se llena de texto ni de tablas.
+
+El cambio automático solo corre en las marcas donde la directora lo encendió, con su tope. El detalle de cómo se mide está en «El piloto diario».
+
 ## Qué existe hoy
 
 Son dos piezas separadas que todavía no se hablan entre sí.
@@ -88,16 +101,16 @@ Es lo mismo que necesita el aviso de Bruno en la oficina: qué pasó (`paso`), p
 1. **Que el plan y el piloto se conecten.** El piloto solo mira el tope y el costo por clic; no sabe qué decía el plan. Debería leer `pautastrat` del mes y avisar cuando una línea se pasa de lo planeado o se queda atrás, no solo cuando se toca el tope.
 2. **Montos numéricos en el plan.** Pedir al agente `amount` y `parts[].a` como números (y el rango aparte si lo hay), en la moneda de la marca.
 3. **Etiquetar cada campaña con su línea del plan.** Al crear o importar una campaña, guardar `planLine` (temperatura y etiqueta). Hoy la app lo adivina por el nombre y el objetivo.
-4. **Medir por resultado, no solo por clic.** Ya escrito en la versión nueva (leads, mensajes, ventas o visitas). Falta desplegarla y confirmar una lectura real de BEX e IsiCare.
+4. **Medir por resultado, no solo por clic.** Ya escrito en la versión nueva (leads, mensajes, ventas o visitas). Falta desplegarla y confirmar una lectura real.
 5. **Esfuerzo.** Contar cuántos anuncios y cuántas piezas de la parrilla (`posts[].ad.pautar`) se hicieron para cada línea, y cuántas horas del equipo, para ver si el esfuerzo va donde está el dinero.
 6. **Lecturas de Meta en pausa.** Windsor está en el plan gratis (1 cuenta) y hay 15 cuentas conectadas: desde el 29 nov devuelve un aviso en lugar de números. La sincronización de la app guardó ese aviso como si fuera una campaña (`clients/bex/ads/meta_Uh-oh…`). Hay que (a) leer Meta directo (ya escrito en la versión nueva, falta desplegarla) y (b) no guardar respuestas de error como campañas.
 7. **Más redes.** LinkedIn Ads, TikTok Ads y Google Ads no están en el piloto. El plan sí los menciona. Qué pide cada una: `docs/CONEXIONES.md`.
-8. **El permiso de Meta Ads de BEX e IsiCare (26 nov) se pidió con `ads_read`, casi seguro sin `ads_management`:** el código de ese día (`3f6cf3f`) solo pedía leer. Para pausar y cambiar presupuestos, cada marca tiene que volver a dar el permiso en Conexiones; `bl-publish` ya pide los dos. Vence de todos modos cerca del 25 ene 2027. `leer.ts` lo confirma.
+8. **El permiso de Meta Ads tiene que incluir `ads_management`.** Con `ads_read` solo se puede leer, no pausar ni cambiar presupuestos. Los permisos dados antes de que `bl-publish` pidiera los dos hay que darlos otra vez en Conexiones. `leer.ts` dice qué deja hacer cada uno.
 9. **`bl-publish?mode=ads` usa la versión 21 de la API de Marketing**, que venció el 9 sep 2025. La nueva usa la 25.
 10. **Informe semanal.** La app promete "cada lunes qué va a salir y cada viernes cómo fue". Revisar que el envío exista y que use la comparación plan contra real.
 
 ## Qué no debe hacer nunca
 
-- Gastar dinero nuevo, subir presupuestos o crear campañas sin el sí de la marca.
+- Gastar dinero nuevo, o crear o encender campañas, sin el sí de la directora. Lo único que sube solo es el presupuesto de la pauta que sí funciona, y solo con el dinero que dejó de gastar la que se pausó.
 - Pasar el tope mensual.
 - Inventar cifras: si no hay dato, se deja vacío y se dice.
