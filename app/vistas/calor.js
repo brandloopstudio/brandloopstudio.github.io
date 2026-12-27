@@ -39,6 +39,8 @@ function pintar(im,mp){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.
 function capa(mp,w,h){const cv=lienzo(w,h),x=cv.getContext("2d"),D=x.createImageData(w,h),T=capaDatos(mp,w,h);for(let q=0;q<w*h;q++){const l=Math.min(1023,T[q]*1023|0)*4;D.data[q*4]=LUT[l];D.data[q*4+1]=LUT[l+1];D.data[q*4+2]=LUT[l+2];D.data[q*4+3]=LUT[l+3]*235}x.putImageData(D,0,0);return cv}
 /* ---------- recorrido ---------- */
 const ORDEN=["cta","logo","titular","subtitulo","imagen"],NOM={cta:"Botón",logo:"Logo",titular:"Titular",subtitulo:"Texto de apoyo",imagen:"Imagen"};
+/* la medición solo sabe que la mirada cae dentro de la imagen, no qué hay ahí (un texto, una cara): se dice «Zona de la imagen» y se marca el punto */
+const nombre=o=>o.rol==="imagen"&&!/casi no/.test(o.cuando||"")?"Zona de la imagen":o.nombre;
 /* igual que el servidor (functions/bl-mirada/lectura.ts): 10 fijaciones en 3 segundos */
 const cuando=k=>{const t=(k+1)*.3;return k<0?"casi no llega":t<=1?"en el primer segundo":t<=2?"entre 1 y 2 s":"entre 2 y 3 s"};
 /* a qué parte cae cada fijación (misma regla del servidor: un margen pequeño y, si hay dos encimadas, gana la más importante).
@@ -73,15 +75,15 @@ let UID=0;const r1=v=>Math.round(v*10)/10;
 /* recorrido numerado sobre la pieza: cada parte que la mirada alcanza queda iluminada, más clara la primera; el número y el nombre
    van en una etiqueta por fuera del cuadro para no tapar el texto. Lo que casi no se mira se queda oscuro. */
 function svg(R,o){o=o||{};const W=R.w||1080,H=R.h||1350,P=recorrido(R,o.orden),si=P.filter(p=>p.k>=0);if(!si.length)return "";const u=Math.min(W,H)/1080,id="mr"+(++UID),al=52*u,mar=14*u,fs=30*u;
-  const caja=p=>{if(!p.caja){const r=70*u;return [p.x-r,p.y-r,2*r,2*r]}/* la imagen puede ser casi toda la pieza: se marca la zona donde cae la mirada */if(p.rol==="imagen"){const [x,y,w,h]=p.caja,m=Math.min(w,h,300*u),x0=Math.max(x,Math.min(x+w-m,p.x-m/2)),y0=Math.max(y,Math.min(y+h-m,p.y-m/2));return [x0,y0,m,m]}
+  const caja=p=>{if(!p.caja){const r=70*u;return [p.x-r,p.y-r,2*r,2*r]}/* la imagen puede ser casi toda la pieza: el círculo va centrado justo donde cae la mirada */if(p.rol==="imagen"){const m=Math.min(270*u,Math.max(p.caja[2],p.caja[3])),q=8*u;return [Math.max(q,Math.min(W-m-q,p.x-m/2)),Math.max(q,Math.min(H-m-q,p.y-m/2)),m,m]}
     const g=16*u,[x,y,w,h]=p.caja,x0=Math.max(8*u,x-g),y0=Math.max(8*u,y-g);return [x0,y0,Math.min(W-8*u,x+w+g)-x0,Math.min(H-8*u,y+h+g)-y0]};
   const C=si.map(caja),usadas=[];const choca=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
-  const eti=si.map((p,i)=>{const [x,y,w,h]=C[i],nm=p.nombre||p.cuando,an=al+ancho(nm)*fs+20*u;let best=null;
+  const eti=si.map((p,i)=>{const [x,y,w,h]=C[i],nm=nombre(p)||p.cuando,an=al+ancho(nm)*fs+20*u;let best=null;
     for(const [ex,ey,c] of [[x,y-al-mar/2,0],[x+w-an,y-al-mar/2,1],[x,y+h+mar/2,2],[x+w-an,y+h+mar/2,3],[x+w+mar/2,y,4],[x-an-mar/2,y,4],[x+mar,y+mar,8]]){if(ex<6*u||ey<6*u||ex+an>W-6*u||ey+al>H-6*u)continue;const r=[ex,ey,an,al];let s=c;C.forEach((q,j)=>{if(j!==i&&choca(r,q))s+=10});P.forEach(q=>{if(q.caja&&q.rol!=="imagen"&&choca(r,q.caja))s+=12});usadas.forEach(q=>{if(choca(r,q))s+=40});s+=lleno(o.det,r,W,H)*60;if(!best||s<best.s)best={r,s}}
     const r=best?best.r:[Math.max(6*u,Math.min(W-an-6*u,x)),Math.max(6*u,y),an,al];usadas.push(r);return {r,nm}});
   const an=o.clave?avance(o.clave):null;
   const rr=(i,x)=>{const [a,b,w,h]=C[i];return `x="${r1(a)}" y="${r1(b)}" width="${r1(w)}" height="${r1(h)}" rx="${r1(Math.min(si[i].rol==="imagen"||!si[i].caja?w/2:20*u,h/2))}"${x||""}`};
-  return `<svg class="mr${an!=null?" an":""}"${an!=null?` style="--t:-${an}ms"`:""} viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${si.map(p=>p.n+": "+(p.nombre||"punto")+", "+p.cuando).join("; ")}"><defs><filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${r1(7*u)}"/></filter><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${si.map((p,i)=>`<rect ${rr(i)} fill="#000" opacity="${[1,.8,.66,.55,.48][i]||.45}" filter="url(#${id}f)"/>`).reverse().join("")}</mask></defs>
+  return `<svg class="mr${an!=null?" an":""}"${an!=null?` style="--t:-${an}ms"`:""} viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${si.map(p=>p.n+": "+(nombre(p)||"punto")+", "+p.cuando).join("; ")}"><defs><filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${r1(7*u)}"/></filter><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${si.map((p,i)=>`<rect ${rr(i)} fill="#000" opacity="${[1,.8,.66,.55,.48][i]||.45}" filter="url(#${id}f)"/>`).reverse().join("")}</mask></defs>
    <rect width="${W}" height="${H}" fill="#080a10" opacity=".54" mask="url(#${id}m)"/>${si.map((p,i)=>{const {r,nm}=eti[i];return `<g class="mr-p" style="--i:${i}"><rect class="mr-a" ${rr(i)} stroke-width="${r1((5-Math.min(i,3)*.8)*u)}"/><rect class="mr-e" x="${r1(r[0])}" y="${r1(r[1])}" width="${r1(r[2])}" height="${r1(r[3])}" rx="${r1(al/2)}"/><circle class="mr-b" cx="${r1(r[0]+al/2)}" cy="${r1(r[1]+al/2)}" r="${r1(al/2-5*u)}"/><text class="mr-n" x="${r1(r[0]+al/2)}" y="${r1(r[1]+al/2)}" dy=".355em" font-size="${r1(28*u)}">${p.n}</text><text class="mr-t" x="${r1(r[0]+al+4*u)}" y="${r1(r[1]+al/2)}" dy=".355em" font-size="${r1(fs)}">${nm}</text></g>`}).join("")}</svg>`}
-window.BLCalor={pintar,capa,recorrido,svg,detalle,leyenda,TXT,CSS};
+window.BLCalor={pintar,capa,recorrido,nombre,svg,detalle,leyenda,TXT,CSS};
 })();

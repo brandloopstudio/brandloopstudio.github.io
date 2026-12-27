@@ -19,7 +19,7 @@ test("recorrido: mediciones viejas (5 fijaciones) usan el orden que calculó el 
 });
 test("dibujo: solo lleva número lo que la mirada alcanza, dentro de la pieza y sin etiquetas encimadas", () => {
   const s = B.svg({ w: 1080, h: 1350, fx, el });
-  assert.deepEqual([...s.matchAll(/class="mr-t"[^>]*>([^<]+)</g)].map((m) => m[1]), ["Titular", "Imagen", "Logo"]);
+  assert.deepEqual([...s.matchAll(/class="mr-t"[^>]*>([^<]+)</g)].map((m) => m[1]), ["Titular", "Zona de la imagen", "Logo"]);
   const R = [...s.matchAll(/class="mr-e" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => m.slice(1).map(Number));
   for (const [x, y, w, h] of R) assert.ok(x >= 0 && y >= 0 && x + w <= 1080 && y + h <= 1350);
   R.forEach((a, i) => R.slice(i + 1).forEach((b) => assert.ok(!(a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]))));
