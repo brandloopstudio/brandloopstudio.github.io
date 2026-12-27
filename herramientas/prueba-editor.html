@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Banco de pruebas del editor de video</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#16181d}label{display:block;margin:10px 0}textarea{width:100%;height:70px}.f{display:flex;gap:20px;flex-wrap:wrap;margin:16px 0}canvas,video{width:270px;height:480px;background:#111;border-radius:14px}button{min-height:44px;padding:0 20px}pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:#f3f4f6;padding:12px;border-radius:10px}</style>
+<h1>Banco de pruebas del editor de video</h1>
+<p>Para desarrollo. Corre en este navegador un motor y un video que tú elijas de tu computadora. No trae el motor, no sube nada y no se conecta a ninguna marca.</p>
+<label>Motor (.js) <input type="file" id="m"></label><label>Video <input type="file" id="v"></label>
+<label>Datos (JSON con marca, palabras y guion) <input type="file" id="d"></label>
+<label><input type="checkbox" id="chico"> Usar el oído chico (sin tarjeta gráfica)</label>
+<button id="b">Editar</button> <button id="s">Solo escuchar</button><p id="e" role="status">Listo para empezar</p>
+<div class="f"><canvas id="c" width="540" height="960"></canvas><video id="r" controls playsinline></video></div><pre id="l"></pre>
+<script type="module">
+const $=i=>document.getElementById(i),log=t=>{$("l").textContent+=t+"\n"};let ult="";
+async function corre(solo){$("l").textContent="";$("e").textContent="Empezando";const t0=performance.now(),M=await import(URL.createObjectURL(new Blob([await $("m").files[0].text()],{type:"text/javascript"}))),D=$("d").files[0]?JSON.parse(await $("d").files[0].text()):{};
+ const paso=(p,k,x)=>{$("e").textContent=`${p} ${Math.round(k*100)} %`;if(p!==ult||k===1){ult=p;log(`${((performance.now()-t0)/1000).toFixed(1)} s · ${p} ${Math.round(k*100)} %${x&&x.descarga?" · baja "+x.descarga+" MB":""}`)}};
+ try{const o={file:$("v").files[0],marca:D.marca||{name:"Prueba",color:"#F2620A"},base:new URL("../app/editor/",location.href).href,lienzo:$("c"),paso,chico:$("chico").checked,idioma:D.idioma||"es",piensa:async w=>{log("oyó: "+w.map(p=>p.w+"@"+p.s).join(" "));if(solo)throw Error("solo escuchar");return D.guion}};
+  if(D.palabras&&!solo)o.escribe=async()=>({texto:"",palabras:D.palabras,cual:"dado"});const r=await M.edita(o);$("r").src=URL.createObjectURL(r.video);log(JSON.stringify(r.informe,null,1));log(JSON.stringify(r.revision));$("e").textContent="Terminó"}
+ catch(e){log("ERROR "+(e&&e.stack||e));$("e").textContent="Se detuvo"}}
+$("b").onclick=()=>corre(0);$("s").onclick=()=>corre(1);
+log("GPU: "+(()=>{try{const g=document.createElement("canvas").getContext("webgl2"),x=g.getExtension("WEBGL_debug_renderer_info");return g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)}catch(e){return "no"}})()+" · procesadores "+navigator.hardwareConcurrency+" · WebGPU "+!!navigator.gpu+" · "+navigator.userAgent);
+</script></html>
