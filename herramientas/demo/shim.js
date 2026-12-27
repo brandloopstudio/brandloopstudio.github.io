@@ -94,6 +94,7 @@
     "bl-intake":function(b){return {ok:true,estado:"listo",pendientes:[],urls:[]}},
     "bl-alta":function(b){return b&&b.mode==="estado"?{ok:true,altas:[]}:{ok:true,demo:true}},
     "bl-documento":function(b){if(b&&b.mode==="html")return {html:"<!doctype html><meta charset=utf-8><body style='font:16px system-ui;padding:40px'><h1>Documento de ejemplo</h1><p>En la app real, aquí se abre el documento generado con la marca.</p></body>"};return {ok:true,demo:true}},
+    "bl-ads":function(b){return b&&b.que==="deshacer"?{ok:true}:{error:{code:"demo"}}},
     "bl-office":async function(b){
       if(!b||b.mode!=="avisos")return {ok:true,demo:true,text:"Respuesta de ejemplo de un agente."};
       /* los mismos avisos que arma el servidor, con los anuncios de ejemplo de la marca */
