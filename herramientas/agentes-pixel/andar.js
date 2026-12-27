@@ -1,0 +1,18 @@
+const {mk,BR,AP,ES,loadImage}=require('./render.js');require('./oficina.js');const OP=globalThis.OficinaPixel;OP.setCanvas(mk);const fs=require('fs'),{spawn}=require('child_process');
+const N={maya:'Maya',lia:'Lía',nico:'Nico',elena:'Elena',dani:'Dani',iris:'Iris',bruno:'Bruno',tomas:'Armando',renata:'Renata',victoria:'Betty',mateo:'Mateo',sofia:'Sofía',rita:'Rita'};
+function notas(br){const C=['#e9604d','#f0a83c','#3e93ac','#d6457a','#59a77f','#6A4BC8','#3f62cc','#c98b2e'];const o=[];for(let i=0;i<9;i++){const x=112+(i%5)*58,y=98+(i/5|0)*62;o.push({x,y,r:(AP.hash(i,2,3)-.5)*.16,c:C[i%8],k:[0,1,2,3][(i*3+1)%4]});}return o;}
+async function mundo(b,op){const br=op.br||BR[b];let J=op.jefe;if(!J)J=await loadImage(`/tmp/w/m_${br.m}.png`);const G=Object.keys(OP.LUGAR).map((id,i)=>{const A=AP.actor(AP.make(AP.CAST[id]),i+1);A.id=id;A.name=N[id];A.mode='trabajando';A.manosAparte=true;return A;});const M=new OP.Mundo(br,G,J,{tema:op.tema,revisar:op.revisar||0,notas:notas(br),escala:op.escala||2});for(let i=0;i<40;i++)M.step(1/30);M.t=0;M.a.forEach(A=>{A.t0=0;A.bt=.4+AP.hash(A.seed,1,2)*3;});return M;}
+module.exports={mundo,OP,N};
+const cam=(x,y,z)=>[x,y,z];
+let FIN=99;
+const inicia={
+ lia:M=>{const A=M.de('lia');A.carga=OP.lamina(M.br);M.sigue={id:'lia',z:1.95,dx:60};M.haz('lia',[['para'],['ir',596,612],['ir',686,628],['mira','r'],['espera',.3],['haz',a=>{a.carga=null;M.revisar++;}],['espera',.35],['mira','f'],['di','Te dejé algo para revisar.',2.3],['espera',2.4],['haz',a=>{a.mode='libre';inicia.elena(M);}],['ir',596,612],['ir',495,620],['sienta']]);},
+ elena:M=>{const A=M.de('elena');A.ritmo=1.18;A.carga=OP.nota('#E9A93A');M.sigue={id:'elena',z:1.8};M.haz('elena',[['para'],['ir',700,770],['ir',650,680],['ir',640,404],['ir',300,378],['ir',290,350],['mira','b'],['espera',.35],['haz',a=>{a.carga=null;M.notas.push({x:344,y:160,r:.05,c:'#E9A93A',k:1,t0:M.t});}],['espera',.6],['mira','f'],['di','Dejé una tendencia en el tablero.',2.5],['espera',2.6],['haz',a=>{a.mode='libre';inicia.rita(M);}],['ir',300,378],['ir',640,404],['ir',650,680],['ir',700,770],['ir',800,804],['sienta']]);},
+ rita:M=>{const R=M.de('rita');R.donde='pie';R.sube=1;R.x=1560;R.y=704;R.carga=OP.compra;R.ritmo=1.1;M.sigue={id:'rita',z:1.8,dx:-60};M.haz('rita',[['ir',1236,704],['ir',1232,802],['mira','f'],['di','Volví de mi Mystery Shopper.',2.4],['espera',2.5],['haz',a=>{a.carga=null;a.mode='libre';}],['ir',1138,804],['sienta'],['haz',()=>{M.sigue=null;M.meta={x:800,y:450,z:1};FIN=M.t+3.4;}]]);}
+};
+const GUION=[[0,M=>{M.cam={x:800,y:450,z:1};}],[1.3,M=>inicia.lia(M)]];
+async function main(){const out=process.argv[2],W=1920,H=1080,fps=30,M=await mundo('brandloop',{tema:process.argv[4]||'noche',revisar:1});M.t=0;{const R=M.de('rita');R.donde='fuera';}
+const c=mk(W,H),g=c.getContext('2d');const st=out[0]==='s'?out.slice(1).split(',').map(Number):null;const [t0,t1]=(process.argv[3]||'0,60').split(',').map(Number);let ff;if(!st){ff=spawn('ffmpeg',['-y','-v','error','-f','rawvideo','-pix_fmt','rgba','-s',`${W}x${H}`,'-r',''+fps,'-i','-','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p',out]);ff.stderr.pipe(process.stderr);}
+let q=0;for(let f=0;f<Math.round((st?Math.max(...st)+.1:t1)*fps);f++){const t=f/fps;while(q<GUION.length&&GUION[q][0]<=t)GUION[q++][1](M);M.step(1/fps);if(t>FIN){if(!global.dicho)console.log('fin',FIN.toFixed(2));global.dicho=1;break;}if(st){if(st.some(s=>Math.abs(s-t)<.5/fps)){M.draw(g,W,H);fs.writeFileSync(`/tmp/w/o${t.toFixed(1)}.png`,c.toBuffer('image/png'));}continue;}if(t<t0-1e-6)continue;M.draw(g,W,H);if(!ff.stdin.write(Buffer.from(c.data())))await new Promise(r=>ff.stdin.once('drain',r));}
+if(ff){ff.stdin.end();await new Promise(r=>ff.on('close',r));}}
+if(require.main===module)main();
