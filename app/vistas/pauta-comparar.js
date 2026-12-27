@@ -1,6 +1,7 @@
 /* Comparativa de pauta (Lu, 27 dic 2026: «comparar las pautas y que tú puedas llevar esa comparativa: ambos están generando, o esta ya
-   no está generando»). No escoge un ganador: dice cómo va cada una. Dos pautas lado a lado, grandes, con un número principal (cuánto
-   cuesta cada resultado) y los demás debajo; en medio, cómo van, y si una dejó de generar, el dinero pasando a la otra.
+   no está generando»). No escoge un ganador: dice cómo va cada una. Dos pautas lado a lado, grandes, con un número principal (cuántos
+   leads trajo) y los demás debajo; en medio, cómo van. Si una solo gasta y ya no trae, Brandloop la para solo y le pasa el dinero a la otra (Lu: «se debe cambiar
+   automáticamente»); la pantalla cuenta qué se cambió, por qué y cuándo, y se puede deshacer.
    Es su propia opción del menú, junto a «Estrategia de pauta» y «Resultados de pauta».
    - Los posts se escogen desde la parrilla de la marca («habría que seleccionar desde la parrilla»). Solo los que llevan pauta
      tienen costo por resultado; los demás se pueden proponer para pauta, que no crea ni enciende nada.
@@ -21,21 +22,27 @@ const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const nf=n=>Math.round(n).toLocaleString("en-US");
 const RM=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const st=()=>S.pc&&S.pc.cid===S.cid?S.pc:(S.pc={cid:S.cid,rango:14});
-const D=()=>S.pautaPosts&&S.pautaPostsCid===S.cid?S.pautaPosts:null;
+const D0=()=>S.pautaPosts&&S.pautaPostsCid===S.cid?S.pautaPosts:null;
+/* La versión de prueba trae varios casos de ejemplo; cada uno es un momento distinto, con sus propios cambios. Una marca real no tiene «casos». */
+const idsDe=k=>[k.a,k.b||"nada"].sort().join(),casoDe=d=>{const q=st(),y=q.a&&q.b&&[q.a,q.b].sort().join();return y&&L(d&&d.casos).find(k=>idsDe(k)===y)};
+const D=()=>{const d=D0();if(!d||!d.casos)return d;const k=casoDe(d);return {...d,posts:L(d.posts).map(u=>k&&k.u&&k.u[u.id]?{...u,...k.u[u.id]}:u),avisos:[...L(k&&k.avisos),...L(d.antes)]}};
+const avisos=d=>L(d.avisos||(S.pautaMov&&S.pautaMovCid===S.cid?S.pautaMov.avisos:null)).filter(a=>a&&a.estado!=="simulado"&&a.estado!=="retirado");
 /* dinero en centavos de la moneda de la cuenta */
 function plata(d,fijo){const F=(d&&d.factor)||100,p=d&&d.moneda==="USD"?"US$\u00a0":d&&d.moneda&&d.moneda!=="GTQ"?d.moneda+"\u00a0":"Q\u00a0";
   return c=>{const v=c/F;return p+(fijo||(v<100&&Math.round(v*100)%100)?v.toFixed(2):Math.round(v).toLocaleString("en-US"))}}
 
 /* ---------- los datos: se leen una vez por marca y se actualizan solos ---------- */
-let _un=null,_cid=null;
-function lee(){const id=S.cid;if(!id||_cid===id||!S.db)return;_cid=id;try{_un&&_un()}catch(e){}
+let _un=null,_u2=null,_cid=null;
+function lee(){const id=S.cid;if(!id||_cid===id||!S.db)return;_cid=id;try{_un&&_un();_u2&&_u2()}catch(e){}
+  S.pautaMov=null;
   S.pautaPosts=null;S.pautaPostsSeen=false;S.pautaPostsErr=false;
   const pinta=()=>{S.pautaPostsSeen=true;if(S.view==="comparativa")render()};
-  _un=S.db.doc(`clients/${id}/docs/pautaposts`).onSnapshot(x=>{if(S.cid!==id)return;S.pautaPosts=x.exists?x.data():null;S.pautaPostsCid=id;pinta()},()=>{if(S.cid!==id)return;S.pautaPostsErr=true;pinta()})}
+  _un=S.db.doc(`clients/${id}/docs/pautaposts`).onSnapshot(x=>{if(S.cid!==id)return;S.pautaPosts=x.exists?x.data():null;S.pautaPostsCid=id;pinta()},()=>{if(S.cid!==id)return;S.pautaPostsErr=true;pinta()});
+  _u2=S.db.doc(`clients/${id}/docs/pautamov`).onSnapshot(x=>{if(S.cid!==id)return;S.pautaMov=x.exists?x.data():null;S.pautaMovCid=id;if(S.view==="comparativa")render()},()=>{})}
 
 const gasta=(u,d)=>G().suma(u,G().mas(d.hoy,-30),G().mas(d.hoy,-1)).gasto;
 const foto=u=>{const p=L(u.posts).find(x=>x.img&&x.activo)||L(u.posts).find(x=>x.img);return p&&/^(https:\/\/|extras\/pauta\/)/.test(p.img)?p.img:""};
-const est=(u,e)=>e.k==="pausa"?["En pausa","off"]:e.k==="genera"?["Generando "+G().nom(u.tipo,2),"on"]:e.k==="seco"?[e.desde?`Ya no genera desde el ${fd(e.desde)}`:"No ha generado "+G().nom(u.tipo,2),"no"]:e.k==="alcance"?["Corriendo","on"]:["Todavía es pronto","new"];
+const est=(u,e)=>e.k==="pausa"?["En pausa","off"]:e.k==="genera"?["Generando "+G().nom(u.tipo,2),"on"]:e.k==="seco"?[(e.desde?`Estancada desde el ${fd(e.desde)}`:"Nunca generó "+G().nom(u.tipo,2)),"no"]:e.k==="duda"?["Por revisar","no"]:e.k==="alcance"?["Corriendo","on"]:["Todavía es pronto","new"];
 
 /* ---------- cómo se une un anuncio de Meta con su post de la parrilla ----------
    Si el anuncio se hizo desde un post que publicó Brandloop, Meta devuelve el número de esa publicación y es el mismo que
@@ -50,10 +57,10 @@ function enlaces(d){const R={},P=new Map((S.posts||[]).map(p=>[p.id,p])),Q=Objec
 /* cuáles dos se abren: los que pidió el aviso, los que escogió la persona o, si no, el par con una decisión más clara */
 function par(d,q,desde,hasta,$){const P=L(d.posts).filter(u=>L(u.dias).length);const by=id=>P.find(u=>u.id===id||L(u.posts).some(p=>p.id===id));
   let a=by(q.a),b=by(q.b);if(a&&q.b==="nada")return {P,a,b:null};if(a&&b&&a!==b)return {P,a,b};
-  const act=P.filter(u=>u.activa).sort((x,y)=>gasta(y,d)-gasta(x,d));
+  const act=P.filter(u=>u.activa||u.parada).sort((x,y)=>gasta(y,d)-gasta(x,d));
   if(a||b){const o=a||b,r=[...act,...P].find(u=>u!==o&&u.tipo===o.tipo)||[...act,...P].find(u=>u!==o)||null;return a?{P,a,b:r}:{P,a:r||o,b:r?o:null}}
-  let best=null;const V={una:4,ninguna:3,ambas:2,pronto:1,distinto:0};
-  for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const c=G().comparar(act[i],act[j],desde,hasta,$),v=V[c.estado];if(!best||v>best.v)best={v,a:act[i],b:act[j],g:c.gana||c.mejor}}
+  let best=null;const V={una:5,duda:4,ninguna:3,ambas:2,pronto:1,distinto:0};
+  for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const c=G().comparar(act[i],act[j],desde,hasta,$,P),v=V[c.estado];if(!best||v>best.v)best={v,a:act[i],b:act[j],g:c.gana||c.mejor}}
   if(best){return best.g==="b"?{P,a:best.b,b:best.a}:{P,a:best.a,b:best.b}}
   return {P,a:act[0]||P[0]||null,b:null}}
 
@@ -64,23 +71,36 @@ function fechas(q,d,desde,hasta){const min=G().mas(d.hoy,-45),max=G().mas(d.hoy,
 
 /* ---------- cada post: grande, con un solo número principal y los demás debajo ---------- */
 function numeros(q,u,s,otro,$){const N=G().nom,t=u.tipo,alc=t==="otro",per=q.rango==="x"?null:String(q.rango),f=per&&u.frec?Number(u.frec[per])||0:0;
-  const big=alc?(s.imp?[$(Math.round(s.gasto/s.imp*1000)),"por cada mil vistas"]:["Sin vistas",""]):s.res?[$(Math.round(s.gasto/s.res)),"por "+N(t,1)]:[`0 ${N(t,2)}`,"en estas fechas"];
+  const big=alc?(s.imp?[$(Math.round(s.gasto/s.imp*1000)),"por cada mil vistas"]:["Sin vistas",""]):[nf(s.res),N(t,s.res)];
   const alt=!f&&q.rango==="x"?"Meta solo da este dato para 7, 14 y 30 días":"";
   return `<div class="pc-n"><b>${E(big[0])}</b><span>${E(big[1])}</span></div>
-   <dl class="pc-k"><div><dt>${alc?"Vistas":cap1(N(t,2))}</dt><dd>${alc?nf(s.imp):s.res}</dd></div><div><dt>Gasto</dt><dd>${E($(s.gasto))}</dd></div><div${alt?` title="${alt}"`:""}><dt>Lo vieron</dt><dd>${f?f.toFixed(1)+"<small> veces</small>":"<small>Sin dato</small>"}</dd></div></dl>`}
+   <dl class="pc-k"><div><dt>${alc?"Vistas":"Por "+N(t,1)}</dt><dd>${alc?nf(s.imp):s.res?E($(Math.round(s.gasto/s.res))):`<small>${G().fem(t)?"Ninguna":"Ninguno"}</small>`}</dd></div><div><dt>Gasto</dt><dd>${E($(s.gasto))}</dd></div><div${alt?` title="${alt}"`:""}><dt>Lo vieron</dt><dd>${f?f.toFixed(1)+"<small> veces</small>":"<small>Sin dato</small>"}</dd></div></dl>`}
 function ficha(k,q,u,s,c,$){const im=foto(u),n=L(u.posts).length,e=c[k==="a"?"ea":"eb"]||c.ea,[t,cl]=est(u,e),w=e.k==="genera"?"w":e.k==="seco"||e.k==="pausa"?"l":"";
   return `<article class="pc-c ${k} ${w}" style="--pcol:${COL[k]}"><button class="pc-im" data-act="pcAbre" data-v="${k}" aria-haspopup="dialog" aria-label="Cambiar «${E(u.nombre)}» por otro de la parrilla">${im?`<img src="${E(im)}" alt="">`:`<span class="pc-ni">${I("chart",26)}<span>Meta no compartió la imagen de este anuncio</span></span>`}<span class="pc-cb">${I("layers",15)}<span>Cambiar</span></span></button>
    <p class="pc-nm"><b>${E(u.nombre)}</b>${n>1?`<small>${n} versiones</small>`:""}</p><p class="pc-es ${cl}"><i></i>${E(t)}</p>${numeros(q,u,s,null,$)}</article>`}
-const hueco=u=>`<article class="pc-c b pc-v"><button class="pc-im" data-act="pcAbre" data-v="b" aria-haspopup="dialog"><span class="pc-ni">${I("layers",28)}<b>Aquí va la siguiente pauta</b><span>Escógela de la parrilla para compararla con esta.</span><span class="pc-bt">Ver la parrilla</span></span></button><p class="pc-nt">No se enciende ni gasta sin tu sí.</p></article>`;
+const hueco=u=>`<article class="pc-c b pc-v"><button class="pc-im" data-act="pcAbre" data-v="b" aria-haspopup="dialog"><span class="pc-ni">${I("layers",28)}<b>Aquí va la siguiente pauta</b><span>Escógela de la parrilla para compararla con esta.</span><span class="pc-bt">Ver la parrilla</span></span></button><p class="pc-nt">La nueva no se enciende ni gasta sin tu sí.</p></article>`;
 
-/* ---------- en medio: la decisión y el dinero pasando de uno al otro ---------- */
-function traspaso(c,d,A,B){const x=c.gana||c.mejor;if(!x||!A||!B)return null;const F=d.factor||100,W=x==="a"?A:B,P=x==="a"?B:A;if(!(W.diario>0&&P.diario>0))return null;
-  const w=Math.round(W.diario*F),p=Math.round(P.diario*F),m=G().cuanto(p,w,Math.round((d.minDiario||0)*F));if(!(m>0))return null;
-  return {w,p,m,total:w+p,ladoW:x}}
-function centro(c,d,q,A,B){const t=traspaso(c,d,A,B),$=plata(d),$2=plata(d,1);
-  const lado=x=>{const g=t.ladoW===x,v0=g?t.w:t.p,v1=g?t.w+t.m:t.p-t.m;return `<div class="${x}" style="--pcol:${COL[x]}"><b data-n0="${v0}" data-n1="${v1}">${E($2(v1))}</b><small>antes ${E($(v0))}</small></div>`};
-  return `<div class="pc-m ${c.estado}"><h2>${E(c.titular)}</h2><p>${E(c.detalle)}</p>
-   ${t?`<div class="pc-tr to-${t.ladoW}" role="img" aria-label="${E(`Pasarían ${$(t.m)} al día. El total sigue en ${$(t.total)} al día.`)}"><div class="pc-tv">${lado("a")}${lado("b")}</div><div class="pc-tl"><i></i><i></i><i></i><span>${I("arrow",16)}</span></div><p>${c.gana?`${E($(t.m))} al día cambian de lugar.<br>El total sigue en ${E($(t.total))}.`:`Así quedaría si tú dices que sí.<br>El total sigue en ${E($(t.total))} al día.`}</p></div>`:""}
+/* ---------- en medio: cómo van, qué se cambió y el dinero pasando a la otra ---------- */
+const pausa=a=>L(a&&a.ajustes).filter(x=>x.pausar),va=(a,u)=>!!u&&L(a.ajustes).some(x=>x.id===u.id);
+/* el cambio que explica lo que se ve: el último que paró a una de estas dos, o la sugerencia que espera un sí */
+function cambio(d,c,A,B){const M=avisos(d);if(c.mejor)return M.find(a=>a.sugerencia&&["espera","hecho","frenado","deshecho"].includes(a.estado)&&va(a,A)&&va(a,B))||null;
+  if(!["una","ninguna","parar"].includes(c.estado))return null;return M.find(a=>["hecho","a_medias","deshecho"].includes(a.estado)&&pausa(a).some(x=>[A,B].some(u=>u&&u.id===x.id&&(u.parada||a.estado==="deshecho"))))||null}
+const cuando=a=>`${a.dia===(D()||{}).hoy?"Hoy":"El "+fd(a.dia)}${a.at?" a las "+new Date(a.at).toLocaleTimeString("es-GT",{hour:"numeric",minute:"2-digit"}):""}`;
+/* lo que se movió: antes y después de cada una. «guarda» es lo de la parada que todavía no se le suma a la otra: no se gasta */
+function traspaso(c,d,A,B,a){if(!A||!B)return null;const F=d.factor||100,x=c.gana||c.mejor;if(!x)return null;const W=x==="a"?A:B,P=x==="a"?B:A;
+  if(a&&a.estado==="hecho"){const w=L(a.ajustes).find(y=>y.id===W.id),p=L(a.ajustes).find(y=>y.id===P.id);if(!w||!p||!(w.antes>0&&p.antes>0))return null;const n=v=>Math.round(v*F);return {hecho:!!p.pausar,w0:n(w.antes),w1:n(w.despues),p0:n(p.antes),p1:p.pausar?0:n(p.despues),g:n(a.guarda||0),total:n(w.antes)+n(p.antes),ladoW:x}}
+  if(!c.mejor||!(W.diario>0&&P.diario>0))return null;const w=Math.round(W.diario*F),p=Math.round(P.diario*F),m=G().cuanto(p,w,Math.round((d.minDiario||0)*F));return m>0?{w0:w,w1:w+m,p0:p,p1:p-m,g:0,total:w+p,ladoW:x}:null}
+const boton=(t,act,id,x="")=>`<button class="pc-b ${x}" data-act="${act}" data-id="${E(id)}">${E(t)}</button>`;
+function deshace(d,q,a){if(!a||!a.deshacer||a.estado!=="hecho"||!(d.ejemplo||S.canWrite))return "";const n=pausa(a).length;
+  return q.conf===a.id?`<div class="pc-bs"><p>${n?`Se ${n>1?"vuelven":"vuelve"} a encender ${E(pausa(a).map(x=>`«${x.nombre}»`).join(" y "))} y ${n>1?"vuelven":"vuelve"} a gastar.`:"Los presupuestos vuelven a como estaban."}</p>${boton("Sí, deshacer","pcDeshace",a.id,"si")}${boton("No","pcNo",a.id)}</div>`:`<div class="pc-bs">${boton("Deshacer","pcConf",a.id)}</div>`}
+function centro(c,d,q,A,B,a){const t=traspaso(c,d,A,B,a),$=plata(d),$2=plata(d,1),hecho=a&&a.estado==="hecho",sug=c.mejor&&a&&a.estado==="espera";
+  const lado=x=>{const g=t.ladoW===x,v0=g?t.w0:t.p0,v1=g?t.w1:t.p1;return `<div class="${x}" style="--pcol:${COL[x]}"><b ${!g&&t.hecho?"":`data-n0="${v0}" data-n1="${v1}"`}>${!g&&t.hecho?"Parada":E($2(v1))}</b><small>antes ${E($(v0))} al día</small></div>`};
+  const bar=t&&t.hecho?`<div class="pc-br to-${t.ladoW}" style="--w1:${(t.w1/t.total*100).toFixed(2)}%;--k:${(t.w0/t.w1).toFixed(4)};--p0:${(t.p0/t.total*100).toFixed(2)}%"><i class="w"></i><i class="p"></i></div>`:t?`<div class="pc-tl"><i></i><i></i><i></i><span>${I("arrow",16)}</span></div>`:"";
+  const pie=!t?"":t.hecho?(t.g?`${E($(t.g))} al día ya no se gastan. Se le van sumando de a poco.`:"Ya recibió todo el dinero."):`${hecho?"Así quedó.":"Así quedaría si tú dices que sí."}<br>El total sigue en ${E($(t.total))} al día.`;
+  const luz=hecho?`<p class="pc-he"><i>${I("check",13)}</i>Cambio hecho. ${E(cuando(a))}</p>`:a&&a.estado==="deshecho"?`<p class="pc-he no">Lo regresaste a como estaba. No se vuelve a parar en 7 días.</p>`:"";
+  return `<div class="pc-m ${c.estado}">${luz}<h2>${E(c.titular)}</h2><p>${E(c.mejor&&hecho?"Van bien las dos. Ya se le pasó una parte a la que cuesta menos.":c.detalle)}</p>
+   ${t?`<div class="pc-tr to-${t.ladoW}" role="img" aria-label="${E(t.hecho?`Una se paró y la otra pasó de ${$(t.w0)} a ${$(t.w1)} al día.`:`Pasarían ${$(t.w1-t.w0)} al día. El total sigue en ${$(t.total)} al día.`)}"><div class="pc-tv">${lado("a")}${lado("b")}</div>${bar}<p>${pie}</p></div>`:""}
+   ${sug&&(d.ejemplo||S.canWrite)?`<div class="pc-bs">${boton("Sí, pásale una parte","pcAprueba",a.id,"si")}${boton("Déjalas así","pcFrena",a.id)}</div>`:c.mejor&&a&&a.estado==="frenado"?`<p class="pc-he no">Se quedan como están.</p>`:""}${deshace(d,q,a)}
    ${c.falta&&c.falta.length?`<div class="pc-fa"><span>Para saberlo falta</span>${c.falta.map(f=>`<div><p><b>${E(f.que)}</b><em>${E(f.txt)}</em></p><div class="pc-pr"><i style="width:${Math.min(100,Math.max(2,f.va/f.meta*100)).toFixed(0)}%"></i></div></div>`).join("")}</div>`:""}</div>`}
 
 /* ---------- una sola gráfica: lo que lleva sumado cada uno. Si la línea se queda plana, dejó de traer ---------- */
@@ -92,7 +112,7 @@ function lineas(A,B,desde,hasta,c){const N=G().nom,dias=[];for(let f=desde;f<=ha
   const P=U.map(x=>x.y.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean));
   const mks=U.filter(x=>(c[x.q==="a"?"ea":"eb"]||{}).k==="seco"&&x.ult>=0&&x.ult<n-2);
   const junta=U.length>1&&Math.abs(Y(U[0].t)-Y(U[1].t))<11,datos=dias.map((f,i)=>({f:fd(f),v:U.map(x=>[x.u.nombre,x.v[i]?x.v[i][key(x.u)]:0,x.v[i]&&x.v[i].gasto>0?(x.u.tipo==="otro"?"vistas":N(x.u.tipo,x.v[i][key(x.u)])):"",x.q])}));
-  return `<div class="pc-g${mks.length>1?" dosm":""}"><header><h3>${igual?`${cap1(que(A))} que van sumando`:"Resultados que van sumando"}</h3><p>Cuando la línea se queda plana, esa pauta dejó de generar.</p></header>
+  return `<div class="pc-g${mks.length>1?" dosm":""}"><header><h3>${igual?`${cap1(que(A))} que van sumando`:"Resultados que van sumando"}</h3><p>Cuando la línea se queda plana, esa pauta se estancó.</p></header>
    <div class="pc-gx" data-g="${E(JSON.stringify(datos))}" role="img" aria-label="${E(U.map(x=>`${x.u.nombre}: ${x.t} ${que(x.u)}`).join(". "))}">
     <div class="pc-pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>${U.map(x=>`<linearGradient id="pcg-${x.q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COL[x.q]}" stop-opacity=".28"/><stop offset="1" stop-color="${COL[x.q]}" stop-opacity="0"/></linearGradient>`).join("")}</defs>
      ${[0,50,100].map(y=>`<line x1="0" x2="100" y1="${y}" y2="${y}" class="gd"/>`).join("")}
@@ -103,11 +123,18 @@ function lineas(A,B,desde,hasta,c){const N=G().nom,dias=[];for(let f=desde;f<=ha
    </div><div class="pc-ax"><span>${fd(desde)}</span><span>${fd(hasta)}</span></div>
    <ul class="pc-lg">${U.map(x=>`<li style="--pcol:${COL[x.q]}"><i></i>${E(x.u.nombre)}</li>`).join("")}</ul></div>`}
 
-/* al lado de la gráfica: por qué y qué sigue, solo cuando hay algo que hacer */
-function sigue(c,d,A,B){const x=c.gana||c.mejor,W=x==="a"?A:B,P=x==="a"?B:A;if(!["una","ninguna","parar"].includes(c.estado)&&!c.mejor)return "";
-  const S1=c.seca==="a"?A:B,quien=!d.vivo?"Por ahora Brandloop solo compara. No mueve dinero en Meta.":c.mejor?"Solo se hace si tú dices que sí.":d.nivel==="auto"?"Se hace solo y te queda el aviso con los números.":d.nivel==="avisar"?"Te avisa un día antes, por si quieres frenarlo.":"Espera tu sí antes de hacerlo.";
-  const que=c.mejor?`Nada, si así te gusta. Si quieres, se pasa una parte de «${P.nombre}» a «${W.nombre}»: hasta ${Math.round(G().R.subeMax*100)} % más al día, sin gastar más en el mes.`:c.gana?`Pasar lo que queda de «${P.nombre}» a «${W.nombre}» de a poco, sin gastar más en el mes.`:c.estado==="una"?`Parar «${S1.nombre}» y esperar a que la otra junte más datos.`:c.estado==="ninguna"?"Parar las dos y preparar otra. La nueva se enciende solo con tu sí.":"Pararla y preparar otra. La nueva se enciende solo con tu sí.";
-  return `<aside class="pc-ex"><div><h3>${c.mejor?"Qué tan distinto":"Por qué"}</h3>${c.causas?L(c.causas).map(([n,t])=>`<p><b>${E(n)}.</b> ${E(t)}</p>`).join(""):`<p>${E(c.mejor?c.paso:c.causa)}</p>`}</div><div><h3>Qué sigue</h3><p>${E(que)}</p><p class="q">${E(quien)}</p></div></aside>`}
+/* al lado de la gráfica: por qué, con los números, y qué se hizo o qué toca */
+function sigue(c,d,A,B,a){if(!["una","ninguna","parar","duda"].includes(c.estado)&&!c.mejor)return "";const x=c.gana||c.mejor,W=x==="a"?A:B,P=x==="a"?B:A,hecho=a&&a.estado==="hecho";
+  const h=c.mejor?(hecho?"Qué se hizo":"Qué toca"):c.estado==="duda"?"Qué toca":hecho?"Qué se hizo":"Qué toca";
+  const que=hecho?a.hace:c.estado==="duda"?"Llenar el formulario una vez y ver si el lead llega. Mientras tanto, las dos siguen como están.":c.mejor?`Nada, si así te gusta. Si quieres, se pasa una parte de «${P.nombre}» a «${W.nombre}»: hasta ${Math.round(G().R.subeMax*100)} % más al día, sin gastar más en el mes.`:a&&a.estado==="deshecho"?"Nada por ahora: tú la dejaste corriendo.":c.accion;
+  const quien=!d.vivo?"El cambio automático todavía no está encendido en esta marca. Por ahora solo se compara.":hecho&&!a.sugerencia?"Se hizo solo.":hecho?"Se hizo con tu sí.":c.mejor?"Solo se hace si tú dices que sí.":c.estado==="duda"||a?"":"Se hace solo en la próxima revisión del día.";
+  const por=c.mejor?`<p>${E(c.paso)}</p>`:c.causas?L(c.causas).map(([n,t])=>`<p><b>${E(n)}.</b> ${E(t)}</p>`).join(""):c.estado==="duda"?"<p>Si solo fallara la pauta, la gente también dejaría de darle clic. Pararla sin saber podría apagar algo que sí funciona.</p>":`<p>${E(c.causa)}</p>${c.gana&&c.prueba?`<p>${E(c.prueba)}</p>`:""}`;
+  return `<aside class="pc-ex"><div><h3>${c.mejor?"Qué tan distinto":c.estado==="duda"?"Por qué no se paró":"Por qué"}</h3>${por}</div><div><h3>${h}</h3><p>${E(que)}</p>${quien?`<p class="q">${E(quien)}</p>`:""}</div></aside>`}
+
+/* ---------- el historial corto: qué se cambió, por qué y cuándo ---------- */
+const EST={hecho:["Hecho","on"],a_medias:["A medias","no"],deshecho:["Deshecho","off"],espera:["Espera tu sí","no"],frenado:["Se dejó igual","off"],aviso:["Por revisar","no"],sin_cambio:["No se cambió","off"]};
+function historial(d,q,arriba){const M=avisos(d).filter(a=>EST[a.estado]);if(!M.length)return "";const n=q.todos?M.length:4;
+  return `<section class="pc-p pc-hi"><header><h3>Cambios en la pauta</h3>${M.length>4?`<button class="pc-b" data-act="pcTodos">${q.todos?"Ver menos":`Ver los ${M.length}`}</button>`:""}</header><ol>${M.slice(0,n).map(a=>`<li><time>${a.dia===d.hoy?"Hoy":fd(a.dia)}</time><div><b>${E(a.paso)}</b><p>${E(a.hace)}</p>${a.nota?`<p class="q">${E(a.nota)}</p>`:""}</div><span class="pc-es ${EST[a.estado][1]}"><i></i>${EST[a.estado][0]}</span></li>`).join("")}</ol></section>`}
 
 /* ---------- la parrilla de la marca, para escoger ---------- */
 const mesDe=x=>String(x||"").slice(0,7);
@@ -129,15 +156,15 @@ function cuerpo(){lee();let pr=[];const d=D(),q=st(),barra=(x="")=>`<div class="
   if(!d||!d.hoy||!L(d.posts).length)return aviso(S.pautaPostsErr?"No se pudo leer la pauta. Prueba de nuevo en un momento.":"Todavía no hay pautas para comparar. Cuando la cuenta de anuncios de Meta tenga posts corriendo, aparecen aquí con su imagen y sus números.");
   const $=plata(d),ayer=G().mas(d.hoy,-1);let hasta=q.rango==="x"?q.hasta||ayer:ayer,desde=q.rango==="x"?q.desde||G().mas(ayer,-13):G().mas(d.hoy,-q.rango);if(desde>hasta)[desde,hasta]=[hasta,desde];
   const {a:A,b:B}=par(d,q,desde,hasta,$);if(!A)return aviso("Todavía no hay pautas con gasto para comparar.");pr=[A.id,B?B.id:"nada"].sort();
-  const c=B?G().comparar(A,B,desde,hasta,$):G().solo(A,ayer,$),s=u=>G().suma(u,desde,hasta),key=[S.cid,A.id,B&&B.id,c.estado].join("|"),ex=sigue(c,d,A,B);
+  const c=B?G().comparar(A,B,desde,hasta,$,L(d.posts)):G().solo(A,ayer,$),s=u=>G().suma(u,desde,hasta),mv=cambio(d,c,A,B),key=[S.cid,A.id,B&&B.id,c.estado,mv&&mv.estado].join("|"),ex=sigue(c,d,A,B,mv);
   const nuevo=q.visto!==key;q.visto=key;if(nuevo)q.t0=performance.now();requestAnimationFrame(()=>anima(q.t0));
   return `${barra(fechas(q,d,desde,hasta))}<div class="pc${nuevo?" nuevo":""}">
-   <section class="pc-p pc-st${B?([A,B].some(x=>x.nombre.length>19)?" largo":""):" uno"}">${ficha("a",q,A,s(A),c,$)}${centro(c,d,q,A,B)}${B?ficha("b",q,B,s(B),c,$):hueco(A)}</section>
-   <section class="pc-p pc-ab${ex?"":" sola"}">${lineas(A,B,desde,hasta,c)}${ex}</section>
-   <p class="pc-pie">Números de Meta${d.at?` leídos el ${E(new Date(d.at).toLocaleDateString("es-GT",{day:"numeric",month:"long"}))}`:""}. Antes de ${G().R.minDias} días con gasto todavía es pronto para saber cómo va una pauta.${B&&q.rango!==14&&c.estado!=="distinto"&&c.estado!=="pronto"?" Para mover dinero siempre se miran los últimos 14 días.":""}</p></div>${parrilla(d,q,A,B)}`}
+   <section class="pc-p pc-st${B?([A,B].some(x=>x.nombre.length>19)?" largo":""):" uno"}">${ficha("a",q,A,s(A),c,$)}${centro(c,d,q,A,B,mv)}${B?ficha("b",q,B,s(B),c,$):hueco(A)}</section>
+   <section class="pc-p pc-ab${ex?"":" sola"}">${lineas(A,B,desde,hasta,c)}${ex}</section>${historial(d,q)}
+   <p class="pc-pie">Números de Meta${d.at?` leídos el ${E(new Date(d.at).toLocaleDateString("es-GT",{day:"numeric",month:"long"}))}`:""}. Una pauta se para sola solo después de ${G().R.minDias} días gastando sin traer nada.${B&&q.rango!==14&&c.estado!=="distinto"&&c.estado!=="pronto"?" Para decidir siempre se miran los últimos 14 días.":""}</p></div>${parrilla(d,q,A,B)}`}
 
 window.viewComparativa=function(){css();estilo();
-  return `<section class="greet"><div class="hello"><h1>Comparativa de pauta</h1><p class="sub">Dos pautas lado a lado: cuál está generando, cuál dejó de generar y desde cuándo.</p></div><div class="row"><button class="btn" data-act="pcDudas">¿Dudas? Pregúntame</button><button class="btn" data-act="view" data-v="ads">Resultados de pauta</button></div></section>${cuerpo()}`};
+  return `<section class="greet"><div class="hello"><h1>Comparativa de pauta</h1><p class="sub">Cuántos leads trae cada una, si alguna se estancó, qué se cambió y por qué.</p></div><div class="row"><button class="btn" data-act="pcDudas">¿Dudas? Pregúntame</button><button class="btn" data-act="view" data-v="ads">Resultados de pauta</button></div></section>${cuerpo()}`};
 
 /* los dos números cambian al mismo tiempo: lo que baja uno lo sube el otro, así que el total no se mueve en ningún momento */
 let _raf=0;
@@ -157,7 +184,17 @@ A.pcAbre=b=>{const q=st();q.abre=b.dataset.v;q.mes=null;render();foco(".pc-xx")}
 A.pcCierra=()=>{const q=st(),k=q.abre;q.abre=null;render();if(k)foco(`.pc-c.${k} .pc-im`)};
 A.pcMes=b=>{if(!b.dataset.v)return;st().mes=b.dataset.v;render()};
 A.pcSolo=b=>{st().solo=b.dataset.v==="1";render()};
-A.pcCaso=b=>{const d=D(),k=d&&L(d.casos)[+b.dataset.v];if(!k)return;const q=st();Object.assign(q,{a:k.a,b:k.b||"nada",rango:14,abre:null});render()};
+A.pcCaso=b=>{const d=D(),k=d&&L(d.casos)[+b.dataset.v];if(!k)return;const q=st();Object.assign(q,{a:k.b||k.a,b:k.b?k.a:"nada",rango:14,abre:null,conf:null});render()};
+/* los botones de un cambio. En la versión de prueba solo cambian el ejemplo; en una marca real se lo piden a bl-ads, que revisa el tope antes */
+async function decide(que,id){const q=st(),d=D0();q.conf=null;if(!d)return;
+  if(d.ejemplo){const k=casoDe(d),a=k&&L(k.avisos).find(x=>x.id===id);if(!a)return render();
+    if(que==="deshacer"){a.estado="deshecho";a.deshacer=false;a.hace="Todo volvió a como estaba.";k.u={...(k.u||{})};a.ajustes.forEach(x=>{k.u[x.id]={...(k.u[x.id]||{}),activa:true,parada:null,diario:x.antes}})}
+    else if(que==="frenar"){a.estado="frenado";a.hace="Las dos se quedaron como estaban."}
+    else{a.estado="hecho";a.deshacer=true;a.dia=d.hoy;a.at=Date.now();a.hace=a.hecho||a.hace;k.u={...(k.u||{})};a.ajustes.forEach(x=>{k.u[x.id]={...(k.u[x.id]||{}),diario:x.despues}})}
+    return render()}
+  render();try{const r=await window.BL_FN("bl-ads",{mode:"decidir",cid:S.cid,que,id});if(!r||r.error)throw r}catch(e){typeof toast==="function"&&toast(e&&e.error||"No se pudo guardar. Inténtalo en unos minutos.")}}
+A.pcConf=b=>{st().conf=b.dataset.id;render();const e=document.querySelector('.pc-b.si');if(e)e.focus({preventScroll:true})};A.pcNo=()=>{st().conf=null;render()};
+A.pcDeshace=b=>decide("deshacer",b.dataset.id);A.pcAprueba=b=>decide("aprobar",b.dataset.id);A.pcFrena=b=>decide("frenar",b.dataset.id);A.pcTodos=()=>{const q=st();q.todos=!q.todos;render()};
 A.pcElige=b=>{const q=st(),d=D();if(!d)return;const x=par(d,q,G().mas(d.hoy,-14),G().mas(d.hoy,-1),plata(d));q.a=x.a&&x.a.id;q.b=x.b?x.b.id:null;q[b.dataset.k]=b.dataset.v;q.abre=null;render()};
 /* solo deja la ficha «Se pauta» en el post, para revisarla después: no crea, no enciende y no gasta */
 A.pcPropone=async b=>{const p=(S.posts||[]).find(x=>x.id===b.dataset.id);if(!p||!S.canWrite)return;const ad={...(p.ad||{}),pautar:true,platform:(p.ad&&p.ad.platform)||"Meta",why:(p.ad&&p.ad.why)||"Propuesto desde la Comparativa de pauta.",by:(V.user&&V.user.uname)||"",at:Date.now()};p.ad=ad;render();
@@ -202,6 +239,11 @@ function estilo(){if(document.getElementById("pc-css"))return;const s=document.c
 .nuevo .pc-tr.to-a .pc-tl i{animation:pcToA .95s cubic-bezier(.65,0,.35,1) .45s both}.nuevo .pc-tr.to-b .pc-tl i{animation:pcToB .95s cubic-bezier(.65,0,.35,1) .45s both}.nuevo .pc-tl i:nth-child(2){animation-delay:.78s!important}.nuevo .pc-tl i:nth-child(3){animation-delay:1.1s!important}
 @keyframes pcToA{0%{left:74%;opacity:0}18%{opacity:1}82%{opacity:1}100%{left:0;opacity:0}}@keyframes pcToB{0%{left:0;opacity:0}18%{opacity:1}82%{opacity:1}100%{left:74%;opacity:0}}
 .pc-tr>p{margin:0;font-size:13.5px;line-height:1.5;color:#a9afba}
+.pc-he{display:inline-flex;align-items:center;gap:9px;margin:0 0 16px!important;font-size:14px!important;font-weight:650;line-height:1.4!important;color:#8fe9b8!important}.pc-he i{flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#3ddc84;color:#04210f}.pc-he i svg{stroke-width:3.2}.pc-he.no{color:#c3c8d1!important}
+.pc-br{position:relative;height:14px;margin:16px 0 14px;border-radius:99px;overflow:hidden;background:repeating-linear-gradient(115deg,rgba(255,255,255,.2) 0 2px,rgba(255,255,255,.06) 2px 8px)}.pc-br i{position:absolute;top:0;bottom:0}.pc-br .w{width:var(--w1)}.pc-br .p{width:var(--p0);transform:scaleX(0)}.pc-br.to-a .w{left:0;background:${COL.a};transform-origin:left}.pc-br.to-a .p{right:0;background:${COL.b};transform-origin:right}.pc-br.to-b .w{right:0;background:${COL.b};transform-origin:right}.pc-br.to-b .p{left:0;background:${COL.a};transform-origin:left}
+.nuevo .pc-br .w{animation:pcW 1.5s cubic-bezier(.65,0,.35,1) .45s both}.nuevo .pc-br .p{animation:pcP 1.5s cubic-bezier(.65,0,.35,1) .45s both}@keyframes pcW{from{transform:scaleX(var(--k))}to{transform:none}}@keyframes pcP{from{transform:none}to{transform:scaleX(0)}}
+.pc-bs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}.pc-bs p{flex:1 0 100%;margin:0 0 4px;font-size:14.5px;line-height:1.5;color:#eef0f4}.pc-b{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;font-size:14.5px;font-weight:650;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.pc-b:hover{background:rgba(255,255,255,.09)}.pc-b.si{background:linear-gradient(180deg,#ff8a3d,#e85d0c);box-shadow:none}.pc-b:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pc-hi header{display:flex;justify-content:space-between;align-items:center;gap:12px}.pc-hi h3{margin:0;font:700 19px/1.2 var(--display);letter-spacing:-.01em;color:#fff}.pc-hi ol{list-style:none;margin:10px 0 0;padding:0}.pc-hi li{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:6px 20px;align-items:start;padding:18px 0;border-top:1px solid rgba(255,255,255,.11)}.pc-hi li:first-child{border-top:0}.pc-hi li:last-child{padding-bottom:0}.pc-hi time{font-size:14px;font-weight:650;color:#c3c8d1;padding-top:1px}.pc-hi li b{font-size:15px;font-weight:650;line-height:1.45;color:#fff}.pc-hi li p{margin:4px 0 0;font-size:14.5px;line-height:1.55;color:#c3c8d1;max-width:78ch}.pc-hi li p.q{font-size:13.5px;color:#a9afba}.pc-hi .pc-es{margin:1px 0 0;font-size:13.5px;white-space:nowrap}
 .pc-fa{width:100%;display:grid;gap:14px;margin-top:26px;text-align:left}.pc-fa>span{font-size:13.5px;color:#a9afba}.pc-fa p{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:14.5px}.pc-fa p b{font-weight:600}.pc-fa em{font-style:normal;color:#c9ced7;white-space:nowrap;font-variant-numeric:tabular-nums}.pc-pr{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.pc-pr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8a3d,#f5c542)}
 .pc-ni{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center;font-size:14.5px;line-height:1.45;color:#b4bac5}.pc-ni>b{color:#fff;font:700 20px/1.2 var(--display);text-wrap:balance}.pc-ni>svg{color:#ffb37a}
 .pc-v .pc-im{background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}.pc-bt{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:linear-gradient(180deg,#ff8a3d,#e85d0c);color:#fff;font-size:14.5px;font-weight:700;margin-top:4px}
@@ -230,6 +272,7 @@ function estilo(){if(document.getElementById("pc-css"))return;const s=document.c
 @media(max-width:560px){.pc-top{align-items:stretch}.pc-cs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-4px;padding:2px 4px 6px;scrollbar-width:none}.pc-cs span,.pc-cs button{flex:none;white-space:nowrap}.pc-f{width:100%;justify-content:space-between}.pc-f .pv-seg{width:100%;display:grid;grid-template-columns:repeat(4,1fr);order:-1}.pc-f .pv-seg button{padding:8px 2px;font-size:13px}.pc-fx{width:100%;display:grid;grid-template-columns:1fr 1fr}.pc-fx label{flex-direction:column;align-items:stretch;gap:5px}.pc-fx input{width:100%!important}
  .pc-p{padding:16px 14px 22px;border-radius:24px}.pc-st{gap:26px 12px;padding:14px 12px 24px}.pc-im{border-radius:16px}.pc-cb{right:8px;top:8px;width:36px;min-height:36px;padding:0;justify-content:center}.pc-cb>span{display:none}.pc-nm{margin-top:12px}.pc-es{font-size:13.5px;gap:8px;align-items:flex-start;margin-top:7px;min-height:2.6em}.pc-es i{width:8px;height:8px;margin-top:5px}.pc-st.uno .pc-es{min-height:0}.pc-nm b{font-size:15px}.largo .pc-nm b{min-height:2.5em}.pc-n{margin-top:8px;flex-direction:column;gap:3px}.pc-n b{font-size:32px}.pc-n span{font-size:13.5px}.pc-k{grid-template-columns:1fr;gap:9px;margin-top:12px;padding-top:12px}.pc-k>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pc-k dd{margin:0;font-size:16px}
  .pc-m{padding:0 6px}.pc-tr{margin-top:24px}.pc-st.uno{grid-template-columns:minmax(0,1fr)}.pc-st.uno .pc-m{order:2}.pc-st.uno .pc-v{order:3}.pc-st.uno .pc-v .pc-im{aspect-ratio:auto;height:240px}.pc-st.uno .pc-k{grid-template-columns:repeat(3,auto)}.pc-st.uno .pc-k>div{display:block}
+ .pc-hi{padding:22px 16px}.pc-hi li{grid-template-columns:minmax(0,1fr) auto}.pc-hi li>div{grid-column:1/-1;grid-row:2}.pc-hi .pc-es{min-height:0;align-items:center;margin:0}.pc-hi .pc-es i{margin:0}
  .pc-ab{padding:22px 16px}.pc-ex{flex-direction:column}.pc-mk span{white-space:normal;width:150px;line-height:1.3}.pc-mk.dos span{bottom:calc(100% + 38px)}.dosm .pc-gx{margin-top:98px!important}.pc-gx{margin-top:58px;padding-right:36px}.pc-pl,.pc-ey{height:180px}.pc-ey{width:28px}.pc-ax{padding-right:36px}
  .pc-md{padding:0;place-items:end stretch}.pc-mp{max-height:92dvh;border-radius:24px 24px 0 0}.pc-mp>header{padding:20px 16px 0}.pc-mh{padding:12px 16px}.pc-ms b{min-width:128px}.pc-ms{width:100%;justify-content:space-between}.pc-mh .pv-seg{flex:1 0 100%;display:flex;flex-wrap:nowrap}.pc-mh .pv-seg button{flex:1}.pc-mc{padding:18px 16px 30px}.pc-gd{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}
 @media(prefers-reduced-motion:reduce){.pc *,.pc-md *{animation:none!important;transition:none!important}.pc-pl .ln{stroke-dasharray:none!important}}

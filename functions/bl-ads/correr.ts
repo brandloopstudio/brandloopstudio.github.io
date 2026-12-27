@@ -7,7 +7,7 @@ import { comprometido, decidir, enPasado, finDeMes, mas, R, type Ajuste, type Pl
 export interface Base { get(p: string): Promise<any>; put(p: string, d: any): Promise<void>; tomar(p: string, d: any, viejoMs: number): Promise<boolean>; soltar(p: string, ficha: string): Promise<void>; secreto(cid: string, doc: string, d: any): Promise<void>; bitacora(cid: string, texto: string, extra?: any): Promise<void> }
 export type Nivel = "auto" | "avisar" | "aprobar";
 export const HORA = 3600e3;
-const SIM = { USD: "$", GTQ: "Q" } as Record<string, string>;
+const SIM = { USD: "US$\u00a0", GTQ: "Q\u00a0" } as Record<string, string>;
 export const dineroDe = (moneda: string, factor: number) => (n: number) => (SIM[moneda] ?? moneda + " ") + (n / factor).toLocaleString("en-US", { minimumFractionDigits: n % factor && Math.abs(n) < 1000 * factor ? 2 : 0, maximumFractionDigits: Math.abs(n) < 1000 * factor && n % factor ? 2 : 0 });
 
 /* El tope que manda: el que aprobó la directora al encender, o el de la marca si es más bajo. Nunca se convierten monedas. */
