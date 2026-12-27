@@ -2,7 +2,7 @@
    El video de muestra es un dibujo hecho para la demo; en la app real los pasos y los tiempos vienen de la máquina que edita. */
 (function(){
   "use strict";
-  var B="extras/video/",J={},AJ={porCuenta:2,periodo:"mes",cambios:1,estilo:"collage"};
+  var B="../../demo/extras/video/",J={},AJ={porCuenta:2,periodo:"mes",cambios:1,estilo:"collage"};
   var T="Aquí subes tu video tal como lo grabaste y vuelve editado con tus palabras más importantes, los colores de tu marca y cada palabra clave en su lugar".split(" ");
   var K={};
   T.forEach(function(w,i){if(/^(subes|editado|colores|clave)$/i.test(w))K[i]=1});
