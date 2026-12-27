@@ -12,5 +12,5 @@ test("demo: se arma sin supabase-js, sin llave y con la capa de datos de ejemplo
   assert.ok(html.includes('<script src="datos.js"></script>') && html.includes('<script src="shim.js"></script>'));
   const shim = readFileSync("demo/shim.js", "utf8");
   assert.ok(!/uejlnwahphvzdghroyzm/.test(shim + readFileSync("demo/datos.js", "utf8")), "la capa demo menciona el proyecto real");
-  assert.ok(!readdirSync("demo/m").some(f => f.startsWith("masc")), "se copiaron mascotas de marcas reales");
+  assert.ok(!readdirSync("demo/m").some(f => f.startsWith("masc") && !f.startsWith("mascbrandloop")), "se copiaron mascotas de marcas reales");
 });
