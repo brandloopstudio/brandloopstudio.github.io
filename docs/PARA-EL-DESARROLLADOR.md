@@ -81,6 +81,10 @@ Lu pidió que el equipo de desarrollo deje funcionando estas conexiones, desde l
 4. **TikTok** («si se puede, sería increíble»).
 5. **Manejo de pauta en Meta y en LinkedIn**: leer y administrar las campañas de cada marca desde Brandloop, con las reglas de `docs/AGENTE-DE-PAUTA.md`.
 
+**Reglas de Lu para LinkedIn (27 dic 2026):**
+- Cada marca lleva su página de empresa y **2 perfiles personales**. La directora puede habilitar **uno más** como excepción con un interruptor que solo ve la directora. Hoy la pantalla Conexiones muestra 5 espacios; ese cambio en la app lo hace la tarea del Cerebro.
+- Ritmo de publicación: **2 publicaciones a la semana** en cada LinkedIn personal y **de 3 a 4 a la semana** en la página de la empresa. El plan del mes y la parrilla tienen que respetarlo.
+
 **Cómo está Meta al 27 dic** (detalle en `docs/CONEXIONES.md`):
 - Ya publicado (PR #148): `bl-agent?mode=organic` lee Facebook e Instagram directo de la Graph API con el permiso guardado por `bl-publish`; Windsor queda de respaldo. BEX, IsiCare y T2D ya traen seguidores, me gusta y comentarios reales.
 - Ya hecho en la app de Meta «Brandloop» (id `2201698424065562`, modo desarrollo, Inicio de sesión con Facebook para empresas): el dominio `uejlnwahphvzdghroyzm.supabase.co` en «Dominios de la aplicación». La URI de redirección `https://uejlnwahphvzdghroyzm.supabase.co/functions/v1/bl-publish?mode=cb` ya estaba.
@@ -267,7 +271,7 @@ Todo está en `main`. Para deshacer una parte, se revierte su commit.
 |---|---|---|
 | Brand book subible | La administradora sube el brand book en HTML o PDF por marca; la marca ve ese archivo; descarga en HTML, PDF o PowerPoint; el PDF se ve como revista | 6e17256, dabd2e0 |
 | Archivos de la marca y Drive | En Conexiones: archivos por categoría (solo administradora, hasta 50 MB, cifrados en `clients/{marca}/archivos`) y la carpeta de Drive de la marca (`clients/{marca}.driveLink`) | dabd2e0 |
-| Conexiones más pequeña | Solo Facebook, Instagram, Meta Ads, LinkedIn empresa y TikTok; 5 espacios de LinkedIn personales (máximo de LinkedIn) y la página web | 8beb081 |
+| Conexiones más pequeña | Solo Facebook, Instagram, Meta Ads, LinkedIn empresa y TikTok; espacios de LinkedIn personales (desde el 27 dic: 2 por marca, 3 con excepción) y la página web | 8beb081 |
 | Subida de archivos | Un solo botón (pin de Lu) en brand book, archivos y Presentaciones, con avance real (`vistas/subida.js`) | 5a149de |
 | Presentaciones | Tablero de paneles de vidrio (pin de Lu): resumen, plan de marketing, borradores y documentos con marca | 2b3f773 |
 | Eye tracking | La foto del diseño ya no se cae en Safari; respaldo propio cuando html2canvas falla | 4b6a594 |
