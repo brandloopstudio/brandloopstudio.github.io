@@ -43,8 +43,10 @@ function enlaces(o,d,i,r){var L=[];if(!o||!d||!i||!r||r<i)return L;
   L.push(["Skyscanner","Compara aerolíneas y agencias","https://www.skyscanner.com/transport/flights/"+o.toLowerCase()+"/"+sk+"/"+f2(i)+"/"+f2(r)+"/"]);
   L.push(["Kayak","Mira también 3 días antes y después","https://www.kayak.com/flights/"+o+"-"+d.c+"/"+i+"-flexible-3days/"+r+"-flexible-3days?sort=price_a"]);return L}
 /* requisitos de entrada: con detalle para los pasaportes revisados uno por uno; para los demás, solo lo que dicen las listas oficiales de visas */
-var EX={MX:1,PA:1};
-function porLista(iso,pas){var w=Q.visas[iso];if(!w||(w.falta||[]).indexOf(pas)>=0)return null;var c=w.cond&&w.cond[pas]?" Ojo: "+w.cond[pas]+".":"",mk=function(t,d,n,q,sv){var x={t:t,d:d,n:n||"obligatorio",c:q||ETAPAS[0],p:[pas],u:w.u,f:w.f,v:w.v};if(sv)x.s="visa";return x};
+var EX={MX:1,PA:1},SCH="AT BE BG HR CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT NL NO PL PT RO SK SI SE CH".split(" ");
+/* el reglamento europeo es el mismo para toda la zona Schengen */
+function lista0(iso){return SCH.indexOf(iso)>=0?"ES":iso}
+function porLista(iso,pas){iso=lista0(iso);var w=Q.visas[iso];if(!w||(w.falta||[]).indexOf(pas)>=0)return null;var c=w.cond&&w.cond[pas]?" Ojo: "+w.cond[pas]+".":"",mk=function(t,d,n,q,sv){var x={t:t,d:d,n:n||"obligatorio",c:q||ETAPAS[0],p:[pas],u:w.u,f:w.f,v:w.v};if(sv)x.s="visa";return x};
   if(w.libres.indexOf(pas)>=0)return iso==="ES"?{k:"libre",i:mk("Entras libremente","Tu país es parte de la Unión Europea o de Schengen: viajas con tu pasaporte o documento de identidad vigente.")}:{k:"libre",i:mk("Sin visa","Con pasaporte de Canadá o Bermudas no necesitas visa ni el permiso ESTA para una visita corta.")};
   if(w.elec&&w.elec[pas])return {k:"medio",i:mk("Sin visa de consulado, con permiso en línea","Pides una "+w.elec[pas]+".")};
   if(w.sin.indexOf(pas)>=0)return {k:"sin",i:mk(iso==="US"?"Sin visa, con permiso ESTA":"Sin visa para viajes cortos",w.nota+c)};
@@ -119,7 +121,7 @@ function cuerpo(){var c=ctx,s=estado(c),cerrar='<button class="vj-x" data-act="c
     boton("o","Sales de",s.o,sal.n)+
     (c.libre?boton("d","Llegas a",p?d.c:"?",p?lug:"Elegir destino"):'<label class="vj-co de"><span>Llegas a</span><b>'+esc(d.c)+'</b><em>'+(Ds.length>1?cola(lug):esc(lug))+'</em><select data-vj="d" id="vj-d" aria-label="Llegas a">'+opt(Ds,d.c)+'</select></label>')+
     (abre?busca(abre):"")+'</div></div>'+
-    '<div class="vj-corte" aria-hidden="true"></div><div class="vj-dat">'+fe("i","Ida",c.hoy)+fe("r","Regreso",s.i||c.hoy)+'<div class="vj-ca no"><span>Estancia</span><b>'+(ok?noches+(noches===1?" noche":" noches"):"Por elegir")+'</b></div>'+(dias(c,s)||'<p class="vj-av2">'+(c.libre?"Elige tus fechas para ver vuelos.":c.e.date?"El regreso va después de la ida.":"El evento todavía no publica su fecha. Elige las tuyas para ver vuelos.")+'</p>')+'</div></div>';
+    '<div class="vj-corte" aria-hidden="true"></div><div class="vj-dat">'+fe("i","Ida",c.hoy)+fe("r","Regreso",s.i||c.hoy)+'<div class="vj-ca no"><span>Estancia</span><b>'+(ok?noches+(noches===1?" noche":" noches"):"Por elegir")+'</b></div>'+(dias(c,s)||'<p class="vj-av2">'+(c.libre?"Elige tus fechas para ver vuelos y hospedaje.":c.e.date?"El regreso va después de la ida.":"El evento todavía no publica su fecha. Elige las tuyas para ver vuelos y hospedaje.")+'</p>')+'</div></div>';
   if(!p)return h;if(s.o===d.c)return h+'<section class="vj-se" style="padding-bottom:30px"><div class="vj-vac">'+ic("vuelo")+'<b>Sales y llegas a la misma ciudad</b><p>Cambia una de las dos para ver vuelos.</p></div></section>';
   var L=enlaces(s.o,d,s.i,s.r),ig=["cal","comp","mas"];
   if(L.length)h+='<section class="vj-se"><div class="vj-t"><h3>Compara tus vuelos</h3><p>Se abren con tu ruta y tus fechas. Ahí ves el precio del momento y compras tú.</p></div><div class="vj-go">'+L.map(function(x,n){return '<a href="'+esc(x[2])+'" target="_blank" rel="noopener"'+(n?"":' class="p"')+'><i>'+ic(ig[n])+'</i><b>'+x[0]+'</b><em>'+x[1]+'</em><span>Ver vuelos '+ic("fle")+'</span></a>'}).join("")+'</div></section>';

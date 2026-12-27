@@ -1308,7 +1308,7 @@ html.of-open,html.of-open body{overflow:hidden}
 .rg-c.on{background:var(--accent,#f2620a);color:#fff}
 .rg-c:disabled{opacity:.32;cursor:default}
 .rg-f{font-size:17px;line-height:1}
-.rg-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rg-otro{display:inline-flex;gap:6px;align-items:center}.rg-otro input{width:150px}.rg-pick .rg-c{border-color:var(--line,#e5ddd5)}
+.rg-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rg-add{border:1px dashed color-mix(in srgb,currentColor 35%,transparent)!important}.rg-add .i{width:15px;height:15px}.region .rg-add{margin-left:8px}.region .rg-x{margin-left:10px;padding-left:12px;border-left:1px solid var(--line,#e5ddd5)}.rg-pick .rg-c{border-color:var(--line,#e5ddd5)}
 /* ficha mensual de contenidos */
 .wish-bar{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);font-size:14px}
 .wish-bar b{font-size:14.5px}.wish-bar span{color:var(--muted)}
@@ -1595,6 +1595,7 @@ html.of-open,html.of-open body{overflow:hidden}
 .region{width:max-content;max-width:100%;margin:0 0 4px auto;padding:3px 5px;gap:1px;border-radius:999px}
 .region .rg-l{font-size:11px;margin:0 4px 0 6px}
 .region .rg-c{padding:4px 9px;font-size:12.5px}
+@media(max-width:720px){.region{border-radius:22px;padding:8px 10px;gap:4px 2px}.region .rg-l{margin-left:4px}.region .rg-x{flex:1 0 100%;margin:6px 0 0 0;padding:8px 0 0 4px;border-left:0;border-top:1px solid var(--line,#e5ddd5)}}
 .bellwrap{position:relative}
 .bellnum{position:absolute;top:4px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;line-height:1}
 .bellpop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:290px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.18);padding:12px;display:flex;flex-direction:column;gap:4px}
@@ -1762,6 +1763,7 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 <script src="extras/marca.js"></script>
 <script src="extras/mercado.js"></script>
 <script src="extras/mystery.js"></script>
+<script src="extras/paises.js"></script>
 <script src="extras/plan.js"></script>
 <script src="extras/presentaciones.js"></script>
 <script src="extras/social.js"></script>
@@ -1930,24 +1932,35 @@ const S={
 let unsubs=[], planUnsub=null;
 const root=document.getElementById("app");
 const client=()=>S.clients.find(c=>c.id===S.cid);
-/* ---------- países (Centroamérica) ---------- */
-const CA=[["Guatemala","🇬🇹","GT"],["El Salvador","🇸🇻","SV"],["Honduras","🇭🇳","HN"],["Nicaragua","🇳🇮","NI"],["Costa Rica","🇨🇷","CR"],["Panamá","🇵🇦","PA"],["México","🇲🇽","MX"],["Estados Unidos","🇺🇸","US"]];
-const caOf=n=>CA.find(x=>normC(x[0])===normC(n));
+/* ---------- países ----------
+   countries: donde está la marca (corren solos cada 15 días). explore: los que solo se exploran (se investigan cuando alguien lo pide).
+   La lista de todos los países y el buscador están en vistas/paises-lista.js y vistas/paises.js. */
+const CA=[["Guatemala","🇬🇹","GT"],["El Salvador","🇸🇻","SV"],["Honduras","🇭🇳","HN"],["Nicaragua","🇳🇮","NI"],["Costa Rica","🇨🇷","CR"],["Panamá","🇵🇦","PA"],["Belice","🇧🇿","BZ"],["México","🇲🇽","MX"],["Estados Unidos","🇺🇸","US"]];
+const caOf=n=>CA.find(x=>normC(x[0])===normC(n))||(window.BLPais?BLPais.fila(n):undefined);
 function normC(x){return String(x||"").split(/[(,;]/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase()}
 function ctryList(c){const l=Array.isArray(c?.countries)&&c.countries.length?c.countries:(c?.country?[String(c.country).split(/[(,;]/)[0].trim()]:[]);return l}
-function ctryAct(c){const l=ctryList(c);let v=null;try{v=localStorage.getItem("bl-ctry-"+(c?.id||""))}catch(e){}return v==="all"&&l.length>1?"all":(l.find(x=>normC(x)===normC(v))||l[0]||"Guatemala")}
+/* países que la marca explora sin vender ahí todavía; solo se eligen en las pantallas de Mercado */
+const XP_VIEWS=["comp","trends","geo","escucha","escMen","escComp","escAlert","escCom"];
+function xpList(c){const l=ctryList(c).map(normC);return (Array.isArray(c?.explore)?c.explore:[]).filter(x=>x&&!l.includes(normC(x)))}
+function xpAct(c){if(!c||!XP_VIEWS.includes(S.view))return null;let v=null;try{v=localStorage.getItem("bl-xctry-"+c.id)}catch(e){}return v?xpList(c).find(x=>normC(x)===normC(v))||null:null}
+function ctryAct(c){const xp=xpAct(c);if(xp)return xp;const l=ctryList(c);let v=null;try{v=localStorage.getItem("bl-ctry-"+(c?.id||""))}catch(e){}return v==="all"&&l.length>1?"all":(l.find(x=>normC(x)===normC(v))||l[0]||"Guatemala")}
 function ctryName(c){const a=ctryAct(c);return a==="all"?ctryList(c).join(", "):a}
-function inCtry(c,item){const a=ctryAct(c);if(a==="all")return true;const ic=item?.market||item?.country;if(!ic)return ctryList(c).length<2;return normC(ic)===normC(a)}
-const GEO_ISO={"guatemala":"GT","el salvador":"SV","honduras":"HN","nicaragua":"NI","costa rica":"CR","panama":"PA","mexico":"MX","estados unidos":"US","republica dominicana":"DO","colombia":"CO"};const geoIso=p=>GEO_ISO[normC(p)]||"GT";
+function inCtry(c,item){const a=ctryAct(c);const ic=item?.market||item?.country;if(a==="all")return !ic||!xpList(c).some(x=>normC(x)===normC(ic));if(!ic)return ctryList(c).length<2&&!xpAct(c);return normC(ic)===normC(a)}
+const GEO_ISO={"guatemala":"GT","el salvador":"SV","honduras":"HN","nicaragua":"NI","costa rica":"CR","panama":"PA","mexico":"MX","estados unidos":"US","republica dominicana":"DO","colombia":"CO"};/* un país que no se reconoce no se cambia por Guatemala: va sin código */const geoIso=p=>GEO_ISO[normC(p)]||(window.BLPais?BLPais.iso(p):"");
 function geoCtry(c){const a=ctryAct(c);return a==="all"?null:a}
 function geoMain(c){return ctryList(c)[0]||"Guatemala"}
 function geoP(c){const k=geoCtry(c);if(!k)return [];const by=c.geoPromptsBy||{};const hit=Object.keys(by).find(x=>normC(x)===normC(k));if(hit)return by[hit]||[];return normC(k)===normC(geoMain(c))?(c.geoPrompts||[]):[]}
 function geoRuns(c){const k=geoCtry(c);if(!k)return [];return (S.geo||[]).filter(r=>normC(r.country||geoMain(c))===normC(k))}
 function geoPick(c){return `<section class="greet"><div class="hello"><h1>Visibilidad en IA</h1><p class="sub">Las IA responden distinto en cada país. Elige arriba el país que quieres ver o medir.</p></div></section>${emptyBox("Elige un país","En «Toda la región» no se mezclan mediciones de países distintos.")}`}
-function regionBar(c){const l=ctryList(c);if(l.length<2)return "";const a=ctryAct(c);
-  const btn=(v,lab,fl,on)=>`<button class="rg-c${on?" on":""}" data-act="ctry" data-v="${esc(v)}" aria-pressed="${on}" title="${esc(lab)}"><span class="rg-f">${fl}</span><span class="rg-n">${esc(lab)}</span></button>`;
-  return `<nav class="region" aria-label="País"><span class="rg-l">País</span>${btn("all","Todos","🌎",a==="all")}${l.map(x=>btn(x,x,caOf(x)?.[1]||"📍",a!=="all"&&normC(a)===normC(x))).join("")}</nav>`}
-function ctryPicker(key,sel){const extra=sel.filter(x=>!caOf(x));return `<div class="rg-pick" role="group" aria-label="Países">${CA.map(([n,f])=>{const on=sel.some(x=>normC(x)===normC(n));return `<button type="button" class="rg-c${on?" on":""}" data-act="ctryPick" data-k="${key}" data-v="${esc(n)}" aria-pressed="${on}"><span class="rg-f">${f}</span><span class="rg-n">${esc(n)}</span></button>`}).join("")}${extra.map(n=>`<button type="button" class="rg-c on" data-act="ctryPick" data-k="${key}" data-v="${esc(n)}" aria-pressed="true"><span class="rg-f">📍</span><span class="rg-n">${esc(n)}</span></button>`).join("")}<span class="rg-otro"><input type="text" id="${key}-otro" data-draft="${key}-otro" placeholder="Otro país" aria-label="Otro país"><button type="button" class="btn sm" data-act="ctryAdd" data-k="${key}">Agregar</button></span></div>`}
+function regionBar(c){const l=ctryList(c),mk=XP_VIEWS.includes(S.view),x=mk?xpList(c):[];if(!mk&&l.length<2)return "";const a=ctryAct(c);
+  const btn=(v,lab,fl,on,xp)=>`<button class="rg-c${on?" on":""}" data-act="ctry" data-v="${esc(v)}"${xp?' data-x="1"':""} aria-pressed="${on}" title="${esc(lab)}"><span class="rg-f">${fl}</span><span class="rg-n">${esc(lab)}</span></button>`;
+  const is=n=>a!=="all"&&normC(a)===normC(n);
+  return `<nav class="region" aria-label="País"><span class="rg-l">País</span>${l.length>1?btn("all","Todos","🌎",a==="all"):""}${(l.length?l:["Guatemala"]).map(n=>btn(n,n,caOf(n)?.[1]||"📍",is(n))).join("")}${x.length?`<span class="rg-l rg-x">Explorando</span>${x.map(n=>btn(n,n,caOf(n)?.[1]||"📍",is(n),1)).join("")}`:""}${mk&&S.canWrite&&window.BLPais?`<button class="rg-c rg-add" data-act="xpOpen">${ic("plus")}<span class="rg-n">Otro país</span></button>`:""}</nav>`}
+/* para elegir países en un formulario: los principales a la vista y un botón que busca cualquiera del mundo */
+function ctryCur(k){if(Array.isArray(S.drafts[k]))return S.drafts[k];if(!k.startsWith("br-"))return [];const c=client();return /-explore$/.test(k)?xpList(c):ctryList(c)}
+function ctryPicker(key,sel){const main=CA.map(x=>x[0]),extra=sel.filter(x=>!main.some(n=>normC(n)===normC(x)));
+  const b=(n,on)=>`<button type="button" class="rg-c${on?" on":""}" data-act="ctryPick" data-k="${key}" data-v="${esc(n)}" aria-pressed="${on}"><span class="rg-f">${caOf(n)?.[1]||"📍"}</span><span class="rg-n">${esc(n)}</span></button>`;
+  return `<div class="rg-pick" role="group" aria-label="Países">${main.map(n=>b(n,sel.some(x=>normC(x)===normC(n)))).join("")}${extra.map(n=>b(n,true)).join("")}<button type="button" class="rg-c rg-add" data-act="ctryFind" data-k="${key}">${ic("plus")}<span class="rg-n">Buscar otro país</span></button></div>`}
 const chatOf=id=>S.chat[id]||(S.chat[id]={turns:[],busy:false,live:"",err:null,ctl:null});
 if(S.theme) document.documentElement.dataset.theme=S.theme;
 
@@ -2041,7 +2054,7 @@ window.BLHome={
     const won=(S.deals||[]).filter(d=>d.stage==="won").map(d=>({at:+(d.updatedAt||d.createdAt)||0,v:+d.value||0}));
     /* países: competidores registrados y estudios de mercado guardados por país */
     const CCX={guatemala:"gt","el salvador":"sv",honduras:"hn",nicaragua:"ni","costa rica":"cr",panama:"pa",belice:"bz",mexico:"mx","estados unidos":"us"};const main=normC(geoMain(c));
-    const geo={};const gk=x=>CCX[normC(x||"")||main];const G=k=>geo[k]||(geo[k]={comps:0,direct:0,high:0,study:null});
+    const geo={};const gk=x=>{const n=normC(x||"");return CCX[n]||(n&&n!==main&&window.BLPais&&BLPais.iso(x)?"":CCX[main])};const G=k=>geo[k]||(geo[k]={comps:0,direct:0,high:0,study:null});
     (S.comps||[]).forEach(k=>{const g=gk(k.country);if(!g)return;const o=G(g);o.comps++;if(/direct/i.test(k.type||"")&&!/indirect/i.test(k.type||""))o.direct++;if(/alta/i.test(k.threat||""))o.high++});
     (S.research||[]).filter(r=>r.task==="mercado"||r.task==="competencia").forEach(r=>{const g=gk(r.country);if(!g)return;const o=G(g),d=r.data||{};if(!o.study||(r.task==="mercado"&&o.study.task!=="mercado")||((r.at||0)>(o.study.at||0)&&r.task===o.study.task))o.study={task:r.task,at:r.at||0,txt:String(d.resumen||d.resumen_mercado||d.summary||"").slice(0,280)}});
     const inn=((S.innovation&&S.innovation.opportunities)||[]).slice().sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,5).map(o=>({market:o.market||"",type:o.type||"",score:Number(o.score)||0,horizon:o.horizon||""}));
@@ -4717,7 +4730,7 @@ function nightGeoPanel(c){const n=S.nightly;if(!n)return "";const x=nightCtry(c)
   const rows=x?Object.entries(x.geo||{}).map(([e,g])=>`<li><b>${esc(e)}</b>: ${g.later?"queda para la próxima noche (los países entran por turnos)":g.cap?"no se midió: se llegó al tope de gasto de la noche":g.asked?`apareció en ${g.shown} de ${g.asked} búsquedas${g.best?` · mejor lugar #${g.best}`:""}`:"no se pudo medir"}</li>`).join(""):"";
   const ev=n.every||15,dx=x&&x.day?x:null;
   return `<article class="panel"><div class="ph"><div class="t"><h2>Revisión automática</h2><span class="s">${dx?"Última vez en "+esc(geoCtry(c))+": "+esc(nightWhen(dx))+(dx.next?" · la próxima, "+esc(nightWhen({day:dx.next})):""):"Se actualiza sola cada "+ev+" días"}${adm&&n.usd!=null?` · la última noche costó US$${Number(n.usd).toFixed(2)} de un tope de US$${Number(n.cap||0).toFixed(2)}`:""}</span></div></div>
-   ${x&&x.pending?`<p class="hint">Este país entra en las próximas noches: cada noche se revisa lo que cabe en el tope de gasto, por turnos. Si quiere verlo ya, use «Medir en Claude ahora».</p>`:x?(rows?`<ul class="inner" style="margin:0;padding-left:28px;display:flex;flex-direction:column;gap:6px">${rows}</ul>`:`<p class="hint">Este país todavía no tiene búsquedas para medir. Agréguelas abajo y entran la siguiente noche.</p>`):`<p class="hint">Este país no entró en la revisión de anoche.</p>`}
+   ${x&&x.pending?`<p class="hint">Este país entra en las próximas noches: cada noche se revisa lo que cabe en el tope de gasto, por turnos. Si quiere verlo ya, use «Medir en Claude ahora».</p>`:x?(rows?`<ul class="inner" style="margin:0;padding-left:28px;display:flex;flex-direction:column;gap:6px">${rows}</ul>`:`<p class="hint">Este país todavía no tiene búsquedas para medir. Agréguelas abajo y entran la siguiente noche.</p>`):`<p class="hint">${xpAct(c)?"En los países que exploras la medición no corre sola. Se hace cuando tocas «Medir en las IA ahora».":"Este país no entró en la revisión de anoche."}</p>`}
    ${nightSiteBox(n)}
    ${adm&&n.ads==="off"?`<p class="hint">Pauta de la competencia: lista, pero apagada hasta que Meta dé acceso a la Biblioteca de anuncios.</p>`:""}</article>`}
 function nightNew(c){const x=nightCtry(c);const skip=new Set(((S.nightSkip||{})[normC(geoCtry(c)||"")]||[]).map(normC));
@@ -7387,11 +7400,11 @@ function researchCard(c,r){const d=r.data||{};const t=RES_T[r.task]||[r.task,""]
   return `<article class="panel"><div class="ph"><div class="t"><h3>${esc(t[0])} · ${esc(r.country||"")}</h3><span class="s">${esc(fmtTs(r.at))} · Perplexity ${esc(r.model||"")}${r.deep?" · a fondo":""} · ${(r.fuentes||[]).length} fuentes</span></div></div>${h}
    ${nf.length?`<p class="hint">No encontrado: ${esc(nf.join(" · "))}</p>`:""}
    ${(r.fuentes||[]).length?`<details><summary class="hint">Fuentes</summary><ol>${r.fuentes.slice(0,20).map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo||f.url)}</a>${f.fecha?" · "+esc(f.fecha):""}</li>`).join("")}</ol></details>`:""}</article>`}
-async function research(task){const c=client();const pais=geoCtry(c);if(!c||!pais||!window.BL_FN)return;
+async function research(task){const c=client();const pais=geoCtry(c);if(!c||!pais||!window.BL_FN)return;const C0=col("research");/* si cambian de marca mientras corre, se guarda en la que lo pidió */
   S.resRun={running:true,task,error:null};render();
-  try{const d=await window.BL_FN("bl-research",{cid:c.id,task,brand:c.name,country:pais,industry:c.industry||"",website:c.website||"",deep:!!S.resDeep,rivals:task==="benchmark"?S.comps.filter(k=>inCtry(c,k)).map(k=>k.name).slice(0,8):[]});
+  try{const d=await window.BL_FN("bl-research",{cid:c.id,task,brand:c.name,country:pais,industry:c.industry||"",website:c.website||"",deep:!!S.resDeep,rivals:task==="benchmark"?S.comps.filter(k=>inCtry(c,k)).map(k=>k.name).concat(xpAct(c)&&window.BLPais?BLPais.rivales(c,pais):[]).slice(0,8):[]});
     if(!d||!d.data)throw {message:"Perplexity no devolvió resultados."};
-    await write(()=>col("research").add({task,country:pais,data:d.data,fuentes:d.fuentes||[],model:d.model||"",deep:!!S.resDeep,at:Date.now(),createdBy:myId()}),"Investigación guardada");
+    await write(()=>C0.add({task,country:pais,data:d.data,fuentes:d.fuentes||[],model:d.model||"",deep:!!S.resDeep,at:Date.now(),createdBy:myId()}),"Investigación guardada");
   }catch(e){S.resRun.error=e&&e.code==="paused"?pauseMsg():e&&e.code==="sin_clave"?"Falta conectar Perplexity en el servidor.":e&&e.code==="rate_limited"?"Llegaste al límite de investigaciones de hoy.":(e&&e.message)||"No se pudo investigar."}
   finally{S.resRun.running=false;render()}}
 /* ---------- documentos con la marca (función bl-documento) ----------
@@ -7703,6 +7716,7 @@ function viewBrand(c){
    <div class="field"><label for="br-short">Siglas (para el ícono)</label><input type="text" id="br-short" maxlength="3" data-draft="${k("short")}" value="${v("short")}" ${ro()}></div>
    <div class="field"><label for="br-color">Color de marca</label><div class="row" style="flex-wrap:nowrap"><input type="color" id="br-color" data-draft="${k("color")}" value="${v("color")||"#ff7a1a"}" ${ro()}>${monoHTML(c,"lg")}</div></div></div>
    <div class="grid2"><div class="field"><label for="br-ind">Sector</label><input type="text" id="br-ind" data-draft="${k("industry")}" value="${v("industry")}" ${ro()}></div><div class="field"><label>Países donde está la marca</label>${S.canWrite?ctryPicker(k("countries"),Array.isArray(S.drafts[k("countries")])?S.drafts[k("countries")]:ctryList(c)):`<span>${esc(ctryList(c).join(", ")||"—")}</span>`}</div></div>
+   ${S.canWrite||xpList(c).length?`<div class="field"><label>Países por explorar</label><p class="hint" style="margin:-2px 0 8px">Donde todavía no vende. Se investigan cuando tú lo pides en Mercado; no corren solos.</p>${S.canWrite?ctryPicker(k("explore"),ctryCur(k("explore"))):`<span>${esc(xpList(c).join(", "))}</span>`}</div>`:""}
    <div class="grid2"><div class="field"><label for="br-lang">Idioma del contenido</label><select id="br-lang" data-draft="${k("lang")}" ${ro()}>${[["es","Español"],["en","English"],["both","Español e inglés"]].map(([a,b])=>`<option value="${a}" ${(S.drafts[k("lang")]??c.lang??"es")===a?"selected":""}>${b}</option>`).join("")}</select></div><div class="field"><label for="br-tone">Tono por defecto</label><select id="br-tone" data-draft="${k("tone")}" ${ro()}>${TONES.map(t=>`<option ${(S.drafts[k("tone")]??c.tone??"Profesional")===t?"selected":""}>${t}</option>`).join("")}</select></div></div>
    <div class="grid2"><div class="field"><label for="br-voice">Voz y tono</label><textarea id="br-voice" data-draft="${k("voice")}" ${ro()}>${v("voice")}</textarea></div><div class="field"><label for="br-aud">Audiencia</label><textarea id="br-aud" data-draft="${k("audience")}" ${ro()}>${v("audience")}</textarea></div></div>
    <div class="field"><label for="br-notes">Datos fijos de la marca</label><p class="hint" style="margin:-2px 0 8px">Lo que no cambia: productos, nombres correctos, quién es quién y reglas de diseño. Loop lo lee antes de crear cualquier pieza. Los eventos y campañas van en <b>Campañas</b>, no aquí.</p><textarea id="br-notes" data-draft="${k("notes")}" style="min-height:120px" ${ro()}>${v("notes")}</textarea></div>
@@ -8140,10 +8154,10 @@ const A={
   resAddComp:async el=>{const c=client();const r=(S.research||[]).find(x=>x.id===el.dataset.id);const k=r?.data?.competidores?.[Number(el.dataset.i)];if(!k)return;
     if(S.comps.some(x=>normC(x.name)===normC(k.nombre)&&normC(x.country||geoMain(c))===normC(r.country))){toast("Ya está en tu competencia.");return}
     await write(()=>col("competitors").add({name:k.nombre,type:k.tipo==="indirecta"?"indirecta":"directa",url:k.sitio||"",country:r.country,does:Array.isArray(k.que_vende)?k.que_vende:[],doesnt:[],opportunity:k.diferencia||"",channels:Array.isArray(k.canales)?k.canales:[],sources:k.fuente||[],order:Date.now(),updatedAt:Date.now(),source:"perplexity"}),k.nombre+" agregado a "+r.country)},
-  ctry:el=>{const c=client();if(!c)return;try{localStorage.setItem("bl-ctry-"+c.id,el.dataset.v)}catch(e){}render()},
+  ctry:el=>{const c=client();if(!c)return;try{if(el.dataset.x)localStorage.setItem("bl-xctry-"+c.id,el.dataset.v);else{localStorage.removeItem("bl-xctry-"+c.id);localStorage.setItem("bl-ctry-"+c.id,el.dataset.v)}}catch(e){}render()},
   bmView:el=>{S.bmView=el.dataset.v;render()},
-  ctryAdd:el=>{const k=el.dataset.k;const v=String(S.drafts[k+"-otro"]||"").trim();if(!v)return;const cur=Array.isArray(S.drafts[k])?S.drafts[k]:(k.startsWith("br-")?ctryList(client()):["Guatemala"]);if(!cur.some(x=>normC(x)===normC(v)))S.drafts[k]=[...cur,v];delete S.drafts[k+"-otro"];render()},
-  ctryPick:el=>{const k=el.dataset.k,v=el.dataset.v;const cur=Array.isArray(S.drafts[k])?S.drafts[k]:(k.startsWith("br-")?ctryList(client()):["Guatemala"]);S.drafts[k]=cur.some(x=>normC(x)===normC(v))?cur.filter(x=>normC(x)!==normC(v)):[...cur,v];render()},compApp:el=>{S.compApp=el.dataset.v||null;render()},
+  ctryPick:el=>{const k=el.dataset.k,v=el.dataset.v;const cur=ctryCur(k);S.drafts[k]=cur.some(x=>normC(x)===normC(v))?cur.filter(x=>normC(x)!==normC(v)):[...cur,v];render()},
+  ctryFind:el=>{const k=el.dataset.k;if(window.BLPais)BLPais.abrir({titulo:"Buscar un país",sub:"Escríbelo como lo dices normalmente.",ya:ctryCur(k),elegir:n=>{const cur=ctryCur(k);if(!cur.some(x=>normC(x)===normC(n)))S.drafts[k]=[...cur,n];render()}})},compApp:el=>{S.compApp=el.dataset.v||null;render()},
   dlSub:el=>{const c=client();const L=subLogo(c,el.dataset.k);const u=L[el.dataset.m];if(u)dlUrl(u,`ISI${el.dataset.k} - logo ${el.dataset.m==='dark'?'blanco':'a color'}`)},
   dlGraph:el=>{const c=client();const g=(BRAND_GRAPHICS[c.id]||[])[+el.dataset.v];if(g)dlUrl(g.url,g.name.replace(/ · /g,' - '))},
   adLight:el=>{S.adLight={id:el.dataset.id,i:+el.dataset.i};render()},adLightClose:()=>{S.adLight=null;render()},adLightNav:el=>{const k=S.comps.find(x=>x.id===S.adLight?.id);if(!k)return;const n=k.adShots.length;S.adLight={id:k.id,i:(S.adLight.i+ +el.dataset.n+n)%n};render()},
@@ -8332,7 +8346,7 @@ const F={
   obj:async()=>{const d=S.drafts;const text=(d["ob-text"]||"").trim();if(!text)return;const o=[...(S.plan?.objectives||[]).map(x=>({...x})),{id:rid(),text,kpi:(d["ob-kpi"]||"").trim(),target:(d["ob-target"]||"").trim(),progress:0}];const ok=await savePlan({objectives:o});if(ok){d["ob-text"]=d["ob-kpi"]=d["ob-target"]="";render()}},
   focus:async()=>{const k="pl-focus-"+S.month;const v=S.drafts[k]??S.plan?.focus??"";const ok=await savePlan({focus:v.trim()});if(ok)toast("Enfoque guardado")},
   comp:async()=>{const d=S.drafts;const name=(d["cp-name"]||"").trim();if(!name)return;const ok=await write(()=>col("competitors").add({name,type:d["cp-type"]==="indirecta"?"indirecta":"directa",url:(d["cp-url"]||"").trim(),country:(d["cp-country"]||"").trim(),does:splitLines(d["cp-does"]),doesnt:splitLines(d["cp-doesnt"]),opportunity:(d["cp-opp"]||"").trim(),channels:[],order:Date.now(),updatedAt:Date.now(),source:"manual"}),"Competidor agregado");if(ok){["cp-type","cp-name","cp-url","cp-country","cp-does","cp-doesnt","cp-opp"].forEach(k=>delete d[k]);S.showNewComp=false;render()}},
-  brand:async()=>{const c=client();const k=f=>`br-${c.id}-${f}`;const patch={};["name","short","color","industry","country","lang","tone","voice","audience","notes"].forEach(f=>{if(k(f) in S.drafts)patch[f]=String(S.drafts[k(f)]).trim()});if(Array.isArray(S.drafts[k("countries")])){if(!S.drafts[k("countries")].length){toast("Elige al menos un país.");return}patch.countries=S.drafts[k("countries")];patch.country=patch.countries[0]}if(!Object.keys(patch).length){toast("No hay cambios.");return}if(patch.name==="")delete patch.name;
+  brand:async()=>{const c=client();const k=f=>`br-${c.id}-${f}`;const patch={};["name","short","color","industry","country","lang","tone","voice","audience","notes"].forEach(f=>{if(k(f) in S.drafts)patch[f]=String(S.drafts[k(f)]).trim()});if(Array.isArray(S.drafts[k("countries")])){if(!S.drafts[k("countries")].length){toast("Elige al menos un país.");return}patch.countries=S.drafts[k("countries")];patch.country=patch.countries[0]}if(Array.isArray(S.drafts[k("explore")])){const L=(patch.countries||ctryList(c)).map(normC);patch.explore=S.drafts[k("explore")].filter(x=>!L.includes(normC(x)))}if(!Object.keys(patch).length){toast("No hay cambios.");return}if(patch.name==="")delete patch.name;
     const ok=await write(()=>S.db.doc("clients/"+c.id).update({...patch,updatedAt:Date.now()}),"Perfil guardado");if(ok)Object.keys(patch).forEach(f=>delete S.drafts[k(f)])},
   client:async()=>{const d=S.drafts;const name=(d["nc-name"]||"").trim();if(!name)return;const nct=Array.isArray(d["nc-countries"])?d["nc-countries"]:[];const web=(d["nc-web"]||"").trim(),notas=V.user?.role==="admin"?(d["nc-notas"]||"").trim():"";const alta=V.user?.role==="admin"&&!!(web||notas);if(!nct.length&&!alta){toast("Elige al menos un país o escribe la página web.");return}let id=slug(name)||"cliente";if(S.clients.some(c=>c.id===id))id+="-"+rid().slice(0,4);
     try{await vaultNewBrand(id)}catch(e){toast(e.message||"No se pudo crear la llave de la marca");return}
@@ -8473,11 +8487,13 @@ function startData(){
 <script src="vistas/base.js"></script>
 <script src="vistas/tablero.js?v=20261222"></script>
 <script src="vistas/plan.js?v=20261222"></script>
-<script src="vistas/mercado.js?v=20261223ct2"></script>
+<script src="vistas/mercado.js?v=20261227p"></script>
+<script src="vistas/paises-lista.js?v=20261227p"></script>
+<script src="vistas/paises.js?v=20261227p"></script>
 <script src="vistas/mundo.js?v=20261227e"></script>
 <script src="vistas/paisajes.js?v=20261227"></script>
 <script src="vistas/viaje.js?v=20261227f"></script>
-<script src="vistas/campanas.js?v=20261227d"></script>
+<script src="vistas/campanas.js?v=20261227f"></script>
 <script src="vistas/marca.js?v=20261223aa"></script>
 <script src="vistas/brujula.js?v=20261222b7"></script>
 <script src="vistas/cerebro.js?v=20261227d"></script>

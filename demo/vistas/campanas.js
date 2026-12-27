@@ -468,7 +468,7 @@ function cxMundo(c,all,base,evs,rf){var M=window.BLMundo;if(!M)return;var t=toda
     if(!M.listo()){M.cargar().then(function(){render()}).catch(function(){var n=document.getElementById("cx-mundo");if(n)n.innerHTML='<section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2></div>'+cxWhere(evs,all,rf)+'</section>'});return}
     M.poner({slot:"cx-mundo",marca:c.id,casa:cxCasa(c),all:g(all),base:g(base),evs:g(evs),rf:rf,focus:S.cxEvFocus||"",abierto:S.cxEvOpen||""});});
 }
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&S.cxEvOpen&&S.view==="events"){if(S.cxTrip)S.cxTrip="";else S.cxEvOpen="";render()}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&S.cxEvOpen&&S.view==="events"){if(!S.cxTrip||S.cxEvOpen==="libre")S.cxEvOpen="";S.cxTrip="";render()}});
 A.cxEmSel=function(b){S.cxEmSel=b.dataset.v;render()};
 A.cxEmDev=function(b){S.cxEmDev=b.dataset.v;render()};
 A.cxCopyHTML=function(b){var c=client();var x=cxEmItems().find(function(i){return i._id===b.dataset.v});if(!c||!x)return;blCopy(cxMailHTML(c,x)).then(function(){toast("HTML copiado. Pégalo en tu herramienta de correo.")}).catch(function(){})};

@@ -13,6 +13,7 @@
 // Regla de Brandloop: nada inventado. Cada mención tiene enlace y fecha; lo que no se pudo revisar se dice.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { crearRevision } from "../_shared/revision.ts";
+import { paisInfo } from "../_shared/paises.ts";
 import { alertas, alertasNuevas, nombreEn, sov, textoAlerta, NIVEL, paraResponder } from "./nucleo.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -43,7 +44,8 @@ const normC = (x: unknown) => norm(String(x || "").split(/[(,;]/)[0]).trim();
 const dkey = (d: Date) => d.toISOString().slice(0, 10);
 const gtNow = () => new Date(Date.now() - 6 * 3600e3);
 
-const PAIS: Record<string, { iso: string; nombre: string; tld: string; medios: string[]; palabras: string[] }> = {
+type Pais = { iso: string; nombre: string; tld: string; medios: string[]; palabras: string[]; entera?: boolean };
+const PAIS: Record<string, Pais> = {
   "guatemala": { iso: "GT", nombre: "Guatemala", tld: ".gt", medios: ["prensalibre.com", "soy502.com", "republica.gt", "lahora.gt", "elperiodico.com.gt", "publinews.gt", "emisorasunidas.com", "chapintv.com", "agn.gt", "guatevision.com"], palabras: ["guatemala", "guatemalteco", "chapin"] },
   "el salvador": { iso: "SV", nombre: "El Salvador", tld: ".sv", medios: ["laprensagrafica.com", "elsalvador.com", "diarioelmundo.com.sv", "elfaro.net"], palabras: ["el salvador", "salvadoreno", "san salvador"] },
   "honduras": { iso: "HN", nombre: "Honduras", tld: ".hn", medios: ["laprensa.hn", "elheraldo.hn", "latribuna.hn", "proceso.hn"], palabras: ["honduras", "hondureno", "tegucigalpa", "san pedro sula"] },
@@ -55,6 +57,17 @@ const PAIS: Record<string, { iso: string; nombre: string; tld: string; medios: s
   "colombia": { iso: "CO", nombre: "Colombia", tld: ".co", medios: [], palabras: ["colombia", "colombiano"] },
   "republica dominicana": { iso: "DO", nombre: "República Dominicana", tld: ".do", medios: [], palabras: ["republica dominicana", "dominicano", "santo domingo"] },
 };
+// Cualquier otro país del mundo: su nombre y su dominio, sin lista de medios. Los dominios que usa todo el mundo
+// (.co, .io, .tv…) no dicen de dónde es un sitio, así que no cuentan; y el nombre se busca como palabra entera («Cuba» no es «incubadora»).
+const TLD_GENERICO = new Set(["ai", "cc", "co", "fm", "gg", "gl", "io", "la", "me", "ms", "sh", "tk", "to", "tv", "vc", "ws"]);
+const PAIS_EXTRA = new Map<string, Pais>();
+function paisDato(x: unknown): Pais | null {
+  const p = PAIS[normC(x)]; if (p) return p;
+  const i = paisInfo(x); if (!i) return null;
+  const base = PAIS[normC(i.nombre)]; if (base) return base;
+  if (!PAIS_EXTRA.has(i.iso)) { const t = i.iso === "GB" ? "uk" : i.iso.toLowerCase(); PAIS_EXTRA.set(i.iso, { iso: i.iso, nombre: i.nombre, tld: i.iso === "US" || TLD_GENERICO.has(t) ? "" : "." + t, medios: [], palabras: [normC(i.nombre)], entera: true }); }
+  return PAIS_EXTRA.get(i.iso)!;
+}
 const REDES_DOM: [string, string][] = [["facebook.com", "facebook"], ["fb.watch", "facebook"], ["instagram.com", "instagram"], ["tiktok.com", "tiktok"], ["x.com", "x"], ["twitter.com", "x"], ["linkedin.com", "linkedin"], ["youtube.com", "youtube"], ["youtu.be", "youtube"]];
 
 // ---------- base y cifrado (igual que bl-nightly) ----------
@@ -178,8 +191,8 @@ async function bingNoticias(q0: string) {
 
 function paisesDe(m: any, brand: any) {
   const dom = norm(m.url_fuente || m.url), txt = norm(`${m.titulo} ${m.texto || ""}`), out = new Set<string>();
-  for (const p of brand.countries) { const P = PAIS[normC(p)]; if (!P) continue;
-    if (P.medios.some((d) => dom.includes(d)) || (P.tld && new RegExp(`\\${P.tld}(/|$)`).test(dom.replace(/^https?:\/\//, "").split("/")[0] + "/")) || P.palabras.some((w) => txt.includes(w))) out.add(P.iso); }
+  for (const p of brand.countries) { const P = paisDato(p); if (!P) continue;
+    if (P.medios.some((d) => dom.includes(d)) || (P.tld && new RegExp(`\\${P.tld}(/|$)`).test(dom.replace(/^https?:\/\//, "").split("/")[0] + "/")) || P.palabras.some((w) => P.entera ? ` ${txt.replace(/[^a-z0-9]+/g, " ")} `.includes(` ${w.replace(/[^a-z0-9]+/g, " ")} `) : txt.includes(w))) out.add(P.iso); }
   return [...out];
 }
 
@@ -230,7 +243,7 @@ function pFuentes(d: any) {
 
 async function perplexity(brand: any, foco: string, desde: string, hasta: string, effort: string) {
   if (DX) DX.pplx.consultas++;
-  const cc = PAIS[normC(brand.countries[0])]?.iso || "";
+  const cc = paisDato(brand.countries[0])?.iso || "";
   const otros = brand.claves.filter((k: string) => norm(k) !== norm(brand.name));
   const input = `Empresa: «${brand.name}»${otros.length ? ` (también la llaman ${otros.map((x: string) => `«${x}»`).join(", ")})` : ""}${brand.industry ? `, sector ${brand.industry}` : ""}${brand.website ? `, sitio ${brand.website}` : ""}. Países donde opera: ${brand.countries.join(", ")}.
 Periodo: del ${desde} al ${hasta}.
@@ -366,7 +379,7 @@ const P_RIV = { type: "object", additionalProperties: false, required: ["mencion
 async function pplxRivales(b: any, desde: string, hasta: string) {
   if (!P_KEY || !b.rivales.length) return { items: [] as any[], cost: 0 };
   await sleep(15000); // después de las tres búsquedas de la marca, para no chocar con el límite por minuto
-  const cc = PAIS[normC(b.countries[0])]?.iso || "";
+  const cc = paisDato(b.countries[0])?.iso || "";
   const input = `Empresas: ${b.rivales.map((r: any) => `«${r.nombre}»`).join(", ")}${b.industry ? `, del sector ${b.industry}` : ""}. Mercado: ${b.countries.join(", ")}.
 Periodo: del ${desde} al ${hasta}.
 Busca lo publicado en ese periodo que nombre a cada una de estas empresas: notas de prensa y revistas, premios, eventos, ferias y gremiales, y publicaciones de LinkedIn, Facebook, Instagram, X o YouTube (de ellas o de terceros). Para cada hallazgo da la empresa (tal como aparece en la lista), el enlace exacto, la fecha que muestra la página (AAAA-MM-DD), el título, el medio o red, y una frase de la página donde se nombra a la empresa. Si no ves la fecha, no lo incluyas. No inventes enlaces ni fechas. Si no hay nada, devuelve la lista vacía.`;
@@ -383,12 +396,12 @@ Busca lo publicado en ese periodo que nombre a cada una de estas empresas: notas
   return { items, cost: Number.isFinite(pc) && pc > 0 ? pc : 0.01 };
 }
 async function rivales(b: any, desde: string, hasta: string, prev: any[]) {
-  let cost = 0; const out: any[] = [], isos = new Set(b.countries.map((p: string) => PAIS[normC(p)]?.iso).filter(Boolean));
+  let cost = 0; const out: any[] = [], isos = new Set(b.countries.map((p: string) => paisDato(p)?.iso).filter(Boolean));
   let web: any[] = []; try { const w = await pplxRivales(b, desde, hasta); web = w.items; cost += w.cost; if (DX) DX.riv._web = web.length; } catch (e) { if (DX) DX.riv._web_error = String((e as Error).message).slice(0, 80); }
   for (const r of b.rivales) {
     const ant = (prev || []).find((x: any) => x.id === r.id) || { menciones: [] }, vistos = new Set(ant.menciones.map((m: any) => m.url)), titulos = new Set<string>(), cand: any[] = [];
     for (const p of [null, ...b.countries]) {
-      const P = p ? PAIS[normC(p)] : null;
+      const P = p ? paisDato(p) : null;
       for (const m of await noticias(`"${r.nombre}"${P ? ` "${P.nombre}"` : ""} after:${desde} before:${dkey(new Date(Date.parse(hasta) + 864e5))}`, P?.iso || "US")) {
         const tk = norm(m.titulo).slice(0, 90);
         if (!m.url || m.fecha < desde || m.fecha > hasta || vistos.has(m.url) || titulos.has(tk) || !nombreEn(`${m.titulo} ${m.texto || ""}`, [r.nombre])) continue;
@@ -428,7 +441,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   // prensa y sitios: la marca sola y con el nombre de cada país; un tramo por mes la primera vez
   // Google Noticias: una búsqueda por nombre y país para todo el periodo (antes era por mes y la corrida se pasaba de tiempo)
   const gn = (async () => { for (const clave of b.claves.slice(0, 3)) for (const p of [null, ...b.countries.slice(0, 4)]) {
-    const P = p ? PAIS[normC(p)] : null;
+    const P = p ? paisDato(p) : null;
     const q = `"${clave}"${P ? ` "${P.nombre}"` : ""} after:${desde} before:${dkey(new Date(Date.parse(hasta) + 864e5))}`;
     crudo.push(...(await noticias(q, P?.iso || "US")).map((x) => ({ ...x, canal: "prensa", formato: "articulo" })));
     await sleep(700);
@@ -463,7 +476,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
   }
   DX.recogidas = crudo.length; DX.candidatas = cand.length;
   // clasificar en lotes de 40; Claude también descarta homónimos y otros países
-  const nuevas: any[] = [], isos = new Set(b.countries.map((p: string) => PAIS[normC(p)]?.iso).filter(Boolean)), principal = PAIS[normC(b.countries[0])]?.iso || "";
+  const nuevas: any[] = [], isos = new Set(b.countries.map((p: string) => paisDato(p)?.iso).filter(Boolean)), principal = paisDato(b.countries[0])?.iso || "";
   cand.sort((x, z) => (z.consulta === "búsqueda web (Perplexity)" ? 1 : 0) - (x.consulta === "búsqueda web (Perplexity)" ? 1 : 0)); // primero lo de la búsqueda web (prensa, premios)
   const lotes: any[][] = []; for (let i = 0; i < Math.min(cand.length, 160); i += 40) lotes.push(cand.slice(i, i + 40));
   if (cand.length > 160) motivos["sin revisar por tiempo"] = cand.length - 160;
@@ -509,7 +522,7 @@ async function correr(cid: string, b: any, prev: any, pulso = false) {
     cobertura[r] = !own || own.estado === "no_conectado" && pub.estado !== "no_incluido" ? (own ? { ...pub, nota: (pub.nota || "") + " " + own.nota, publica: pub, propia: own } : pub)
       : { estado: own.estado === "revisado" ? "revisado" : own.estado, nota: own.nota + (pub.nota ? " " + pub.nota : ""), publica: pub, propia: own };
   }
-  const isosL = b.countries.map((p: string) => PAIS[normC(p)]?.iso).filter(Boolean);
+  const isosL = b.countries.map((p: string) => paisDato(p)?.iso).filter(Boolean);
   const al = alertas(menciones, hasta, isosL);
   // reporte de cada revisión, aunque no haya nada: qué se revisó, cuánto se leyó y qué se encontró (no sonar = todo bien)
   const own = pr.facebook?.estado === "revisado" || pr.instagram?.estado === "revisado";
@@ -587,7 +600,7 @@ Deno.serve(async (req) => {
     if (pulso && !prev) return json({ ok: true, sin_primera: true });
     await put(`escucha/${cid}`, { ...est, corriendo: Date.now() });
     // si cambiaron los países, se busca otra vez desde el inicio para los nuevos
-    if (!pulso && prev && b.countries.map((p: string) => PAIS[normC(p)]?.iso).some((p: string) => p && !(prev.paises || []).includes(p))) prev = { ...prev, hasta: null };
+    if (!pulso && prev && b.countries.map((p: string) => paisDato(p)?.iso).some((p: string) => p && !(prev.paises || []).includes(p))) prev = { ...prev, hasta: null };
     const tarea = (async () => {
       try {
         const out = await correr(cid, b, prev, pulso);

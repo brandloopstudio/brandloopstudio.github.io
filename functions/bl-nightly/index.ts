@@ -10,6 +10,7 @@
 // informe en clients/{cid}/docs/nightly: la app los lee como cualquier otro dato de la marca.
 // Tope de gasto: BL_NIGHTLY_MAX_USD por noche (todas las marcas). Lo que no cabe queda para la noche siguiente.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { isoPais } from "../_shared/paises.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const db = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -37,8 +38,8 @@ const dayKey = () => gt().toISOString().slice(0, 10);
 const r4 = (n: number) => Math.round((Number(n) || 0) * 10000) / 10000;
 const normC = (x: unknown) => String(x || "").split(/[(,;]/)[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 const slug = (x: string) => normC(x).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const ISO: Record<string, string> = { "guatemala": "GT", "el salvador": "SV", "honduras": "HN", "nicaragua": "NI", "costa rica": "CR", "panama": "PA", "mexico": "MX", "estados unidos": "US", "republica dominicana": "DO", "colombia": "CO" };
-const iso = (p: string) => ISO[normC(p)] || "";
+// cualquier país del mundo; uno que no se reconoce va sin código (antes Puerto Rico se medía como Guatemala)
+const iso = isoPais;
 
 async function getDoc(path: string) { const { data } = await db.from("docs").select("data").eq("path", path).maybeSingle(); return data ? data.data : null; }
 async function listRaw(parent: string) { const { data } = await db.from("docs").select("path,data").eq("parent", parent); return data || []; }
@@ -202,7 +203,7 @@ function sameRival(a: any, k: any) {
 }
 
 async function doGeo(j: any) {
-  const d = await fn("bl-geo", { cid: j.cid, engine: ENGINE_ID[j.engine], prompts: j.prompts, brand: j.brand, country: iso(j.pais) || "GT" });
+  const d = await fn("bl-geo", { cid: j.cid, engine: ENGINE_ID[j.engine], prompts: j.prompts, brand: j.brand, country: iso(j.pais) });
   const results = (d.results || []).map((r: any) => ({ prompt: r.prompt, ranking: r.ranking || [], brandPos: r.brandPos || 0, ...(r.error ? { error: r.error } : { answer: String(r.answer || "").slice(0, 1500), sources: (r.sources || []).slice(0, 8) }) }));
   return { usd: Number(d.usd) || 0, out: { model: d.model, results } };
 }
