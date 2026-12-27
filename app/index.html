@@ -3095,9 +3095,9 @@ function pausePanel(){if(!ofAdm())return "";const P=S.pauses||{};
      return `<div class="pz ${on?"is-on":""}">${monoHTML(k,"")}<span class="who"><b>${esc(k.name)}</b><span>${on?`En pausa desde ${esc(fmtTs(p.pausedAt))}`:p.resumedAt?`Activa · reanudada ${esc(fmtTs(p.resumedAt))}`:"Activa"}</span></span>
       <input type="text" class="pz-note" id="pz-${esc(k.id)}" data-draft="pz-${esc(k.id)}" maxlength="300" placeholder="Motivo interno (opcional)" value="${esc(p.note||"")}" aria-label="Motivo interno de la pausa de ${esc(k.name)}">
       <button class="pzsw" role="switch" aria-checked="${on}" data-act="${on?"pauseOff":"pauseOn"}" data-id="${esc(k.id)}" ${busy?"disabled":""} title="${on?"Reanudar":"Pausar"} ${esc(k.name)}"><span class="pzk" aria-hidden="true"></span><span class="pzl">${busy?"Guardando…":on?"En pausa":"Activa"}</span></button></div>`}).join("")}</div></article>`}
-/* La oficina nueva se enciende por persona, sin volver a publicar: config/office_nueva = {quien:["usuario"]} o {quien:"todas"}. Sin ese
+/* La oficina nueva se enciende por persona, sin volver a publicar: config/office_nueva = {quien:"direccion"} (solo la cuenta que administra), {quien:["usuario"]} o {quien:"todas"}. Sin ese
    documento, todos ven la de siempre. La plática va aparte: solo con {platica:true} y con bl-office preparado para platicar. */
-const ofNueva=()=>{const q=(S.ofNueva||{}).quien;return !!V.user&&(q==="todas"||(ofAdm()&&Array.isArray(q)&&q.includes(V.user.uname)))};
+const ofNueva=()=>{const q=(S.ofNueva||{}).quien;return !!V.user&&(q==="todas"||(ofAdm()&&(q==="direccion"||(Array.isArray(q)&&q.includes(V.user.uname)))))};
 window.BL_ofNueva=ofNueva;
 const officeOn=c=>!!c&&!PORTAL&&!!V.user&&!!S.rawdb&&(ofAdm()||(((S.officeCfg||{}).on)||[]).includes(c.id));
 const ofHex=h=>/^#[0-9a-f]{6}$/i.test(h||"")?h:null;
