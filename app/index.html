@@ -3179,7 +3179,26 @@ function ofHost(cid){
     chat:adm&&ofNueva()&&S.ofNueva.platica===true?{on:(id,cb,err)=>track(raw.doc(`office/${cid}/chat/${String(id).replace(/[^a-z]/g,"")}`).onSnapshot(d=>{if(live())cb(JSON.parse(JSON.stringify((d.exists&&d.data().m)||[])))},err)),
       send:(id,text,files)=>window.BL_FN("bl-office",{mode:"chat",cid,agent:String(id),text:String(text||""),files:files||[]}).then(d=>(d&&d.m)||[])}:null,
     tablero:adm&&ofNueva()?(cb=>track(raw.collection(`office/${cid}/tablero`).onSnapshot(q=>{if(live())cb(q.docs.map(d=>JSON.parse(JSON.stringify(d.data()))))},()=>{}))):null,
-    avisos:adm&&ofNueva()?(()=>avTrae(cid)):null,abre:a=>{closeOffice();avVer(a)}};
+    avisos:adm&&ofNueva()?(()=>avTrae(cid)):null,real:adm&&ofNueva()?(id=>S.cid===cid?ofReal(id):null):null,abre:a=>{closeOffice();avVer(a)}};
+}
+/* Lo que cada agente enseña al tocarlo: sale de lo que la marca ya tiene guardado en Brandloop, sin IA y sin gasto. Sin datos no dice nada. */
+function ofReal(id){
+  const c=client();if(!c)return null;const hoy=todayStr(),N=(n,a,b)=>Number(n).toLocaleString("en-US")+" "+(n===1?a:b),P=S.posts||[],pend=P.filter(p=>p.status==="pending"),H=(t,vista)=>({t,...(vista&&viewOn(vista)?{abre:{vista}}:{})}),corta=(s,n)=>{s=String(s||"").trim();return s.length>n?s.slice(0,n-1).trim()+"…":s};
+  try{
+    if(id==="loop"){const e=new Set((S.ofTasks||[]).filter(t=>t.id!=="plan2027"&&t.st==="revisar").map(t=>(t.agent||"")+"|"+String(t.brief||t.id).slice(0,120))).size;return e||pend.length?H([e?N(e,"entrega del equipo","entregas del equipo"):"",pend.length?N(pend.length,"pieza de la parrilla","piezas de la parrilla"):""].filter(Boolean).join(" y ")+(e+pend.length===1?" espera tu sí.":" esperan tu sí."),pend.length?"posts":""):null}
+    if(id==="sofia"){const x=escCtx(c),L=x&&x.r30||[],q=k=>L.filter(m=>m.c&&m.c.sentimiento===k).length;return L.length?H(`En los últimos 30 días encontré ${N(L.length,"mención","menciones")} de la marca: ${N(q("positivo"),"positiva","positivas")} y ${N(q("negativo"),"negativa","negativas")}.`,"escucha"):null}
+    if(id==="tomas"){const x=escCtx(c);if(!x)return null;const n=escCmList(x).pend.length;return H(n?`${N(n,"comentario espera","comentarios esperan")} respuesta.`:"No hay comentarios esperando respuesta.","escCom")}
+    if(id==="bruno"){const L=(S.ads||[]).filter(a=>a&&a.name&&a.status==="active"),r=a=>(Number(a.leads)||0)+(Number(a.messages)||0),m=L.slice().sort((a,b)=>r(b)-r(a))[0];if(!L.length)return null;const k=m&&r(m),q=m&&(Number(m.messages)?(Number(m.leads)?"resultados":"mensajes"):"leads");return H(`${N(L.length,"anuncio activo","anuncios activos")}. `+(k?`El que más trae es «${corta(m.name,60)}», con ${k===1?"1 "+q.replace(/s$/,""):N(k,q,q)}.`:"Todavía no registran leads ni mensajes."),"ads")}
+    if(id==="maya"){const s=P.filter(p=>p.date&&p.date>=hoy&&p.status!=="published").sort((a,b)=>a.date.localeCompare(b.date))[0];return pend.length||s?H([pend.length?`${N(pend.length,"pieza espera","piezas esperan")} tu visto bueno.`:"",s?`Lo próximo es «${corta(s.title,60)}», el ${fmtD(s.date)}.`:""].filter(Boolean).join(" "),"posts"):null}
+    if(id==="lia"||id==="nico"){const V=/video|reel|clip/i,L=P.filter(p=>V.test(String(p.format||""))===(id==="nico")),n=L.filter(p=>p.status==="pending").length;return L.length?H(`${id==="nico"?N(L.length,"video en la parrilla","videos en la parrilla"):N(L.length,"diseño en la parrilla","diseños en la parrilla")}. ${n?(n===1?"1 espera":n+" esperan")+" tu visto bueno.":"Ninguno espera tu visto bueno."}`,"posts"):null}
+    if(id==="elena"){const L=S.trends||[];return L.length?H(`${N(L.length,"tendencia guardada","tendencias guardadas")}. Una de ellas: «${corta(L[0].title,80)}».`,"trends"):null}
+    if(id==="mateo"){const e=(S.events||[]).filter(x=>x.date&&x.date>=hoy&&x.name).sort((a,b)=>a.date.localeCompare(b.date))[0];return e?H(`Lo próximo es «${corta(e.name,70)}», el ${fmtD(e.date)}${e.city||e.country?" en "+corta(e.city||e.country,40):""}.`,"events"):null}
+    if(id==="rita"){const L=S.comps||[],a=L.filter(k=>/alta/i.test(k.threat||"")).length;return L.length?H(`${N(L.length,"competidor en la mira","competidores en la mira")}${a?`, y ${a===1?"1 es amenaza alta":a+" son amenaza alta"}`:""}.`,"comp"):null}
+    if(id==="victoria")return S.plan&&(S.plan.objectives||[]).length?H(`Vamos en ${planPct()} % de los objetivos del trimestre.`,"plan"):null;
+    if(id==="iris"){const last={};(S.geo||[]).filter(g=>Array.isArray(g.results)&&g.results.length).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(r=>{if(!last[r.engine])last[r.engine]=r});const L=Object.values(last),n=L.reduce((a,r)=>a+r.results.length,0),y=L.reduce((a,r)=>a+r.results.filter(x=>(x.brandPos||0)>0).length,0);return n?H(`En la última medición, la IA nombró a la marca en ${y} de ${N(n,"respuesta","respuestas")}.`,"geo"):null}
+    if(id==="renata"){const n=(S.deals||[]).filter(d=>d.stage!=="lost"&&d.stage!=="won").length;return n?H(`${N(n,"prospecto abierto","prospectos abiertos")} para proponerles algo.`,"pipe"):null}
+  }catch(e){}
+  return null;
 }
 /* ---------- avisos del equipo ----------
    Solo para la dirección y solo lo urgente. Lo que las rutinas ya encontraron: no gasta IA. Quien lo encontró entra caminando por la
