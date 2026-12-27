@@ -7,7 +7,7 @@
    BL_AUTH, BL_SIGNOUT, BL_SET_VERIFIER, BL_FN, BL_TOOL. */
 (function(){
   "use strict";
-  var KEY="bl-demo-v1";
+  var KEY="bl-demo-paises";
   var VER=window.BL_DEMO_V||"0";
   /* Las imágenes de ejemplo viven en ./sb/storage/v1/object/public/assets/demo/ para que pasen los mismos filtros que en la app real */
   try{window.BL_SB_URL=new URL("sb",location.href).href}catch(e){window.BL_SB_URL="https://demo.invalid/sb"}

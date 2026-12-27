@@ -4,7 +4,7 @@
    window.BL_DEMO_SEED() devuelve {path: data} con la misma forma que la tabla "docs" de la app real. */
 (function(){
 "use strict";
-var DEMO_V="2026-12-17gh1";
+var DEMO_V=("visual3"+String("2026-12-17gh1"));
 var PASS="brandloop-demo";
 var ITERS=120000;
 
@@ -426,7 +426,7 @@ window.BL_DEMO_SEED=async function(){
   BB.forEach(function(b,i){if(b.seed)b.seed(D,b,i,{clientDoc:clientDoc});else brandData(D,b,i)});
   D["config/office"]={on:BB.map(function(b){return b.id}),ua:ago(30)};
   D["config/besttimes"]={Instagram:{days:["Martes","Miércoles","Jueves"],slots:["11-13","19-21"],b2b:"Martes 10:00",avoid:"Domingo temprano",source:"Datos de ejemplo"},Facebook:{days:["Miércoles","Viernes"],slots:["12-14","18-20"],source:"Datos de ejemplo"},LinkedIn:{days:["Martes","Miércoles"],slots:["8-10","12-13"],source:"Datos de ejemplo"},TikTok:{days:["Jueves","Sábado"],slots:["19-22"],source:"Datos de ejemplo"},general:"Horarios de ejemplo para Centroamérica."};
-  await vault(D,BB.map(function(b){return b.id}));
+  D["vault/meta"]={v:1,state:"ready",demo:true};D["vault_users/directora"]={uname:"directora",name:"Directora de ejemplo",role:"admin",brands:[]};D["vault_users/cliente"]={uname:"cliente",name:"Cliente de ejemplo",role:"member",brands:[BB[0].id]};
   return D;
 };
 window.BL_DEMO_V=DEMO_V;
