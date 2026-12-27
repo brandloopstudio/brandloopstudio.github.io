@@ -307,6 +307,16 @@ Esto lo hace el equipo de Brandloop en la app, no el desarrollador, pero se deja
 - Documentos con la marca de cada cliente listos para descargar: minutas, cotizaciones, cartas y requerimientos (la persona pega el texto y descarga).
 - La directora podrá subir posts a mano a la parrilla cuando no lleguen solos.
 
+## Editor de video (27 dic 2026)
+
+Para todas las marcas. La persona sube un video hablando a la cámara y vuelve editado con la identidad de esa marca.
+
+- **Pantalla:** `app/vistas/video.js` (Contenido › Editor de video). Muestra el avance real que manda el servidor; no simula nada. Mientras no haya máquina conectada solo la ve la directora. Para abrirla a las marcas, agregar `"video"` a `CLIENT` en `app/vistas/menu.js`.
+- **Servidor:** función `bl-video` (sin publicar todavía la versión nueva). `guia.ts` es el criterio de edición que recibe la IA; `topes.ts`, los límites: 2 videos por cuenta al mes, 1 ronda de cambios y estilo Collage de entrada. Los cambia solo la directora desde la pantalla (`docs/ajustes/video`).
+- **Máquina que edita:** repositorio privado `brandloop-editor`, carpeta `editor/` (`editar.py`). Es un trabajo de Google Cloud Run que la función despierta por cada video. Falta: cuenta de Google Cloud, subir la caja y guardar los secretos `editor` y `video` en `bl_agent_secret`.
+- **Tiempo de máquina medido:** 183 s con 4 procesadores para un video de 12 s, o sea unos 15 minutos para uno de 1 minuto.
+- **La IA no escribe tiempos ni textos:** solo señala palabras por su número. El motor calcula los tiempos, y una revisión automática mide que nada quede tapado, encimado o fuera del cuadro.
+
 ## Lo que no se pudo verificar
 
 - Los tiempos de revisión de Meta, LinkedIn, TikTok y Google son estimados; las plataformas no publican un plazo fijo.

@@ -97,7 +97,8 @@
     "bl-office":function(){return {ok:true,demo:true,text:"Respuesta de ejemplo de un agente."}},
     "bl-research":function(){return {ok:true,demo:true}}
   };
-  window.BL_FN=async function(name,body){await wait(400);var f=FN[name];if(!f){note(DEMO_MSG);throw {code:"demo"}}var r=f(body||{});if(r&&r.demo)note(DEMO_MSG);return r};
+  if(window.BL_DEMO_FN)Object.assign(FN,window.BL_DEMO_FN);
+  window.BL_FN=async function(name,body){await wait(400);var f=FN[name];if(!f){note(DEMO_MSG);throw {code:"demo"}}var r=await f(body||{});if(r&&r.error)throw {code:r.error.code||"failed"};if(r&&r.demo)note(DEMO_MSG);return r};
   window.BL_TOOL=async function(){await wait(300);note(DEMO_MSG);throw {code:"demo",message:DEMO_MSG}};
   var realFetch=window.fetch.bind(window);
   window.fetch=function(u,o){var s=String(u&&u.url||u);if(s.indexOf(window.BL_SB_URL+"/functions/")===0||/supabase\.co/.test(s)){var name=(s.split("/functions/v1/")[1]||"").split(/[?/]/)[0];var body={};try{body=JSON.parse(o&&o.body||"{}")}catch(e){}var r=FN[name]?FN[name](body):{error:{code:"demo",message:DEMO_MSG}};if(!FN[name])note(DEMO_MSG);return wait(400).then(function(){return new Response(JSON.stringify(r),{status:FN[name]?200:503,headers:{"content-type":"application/json"}})})}return realFetch(u,o)};
