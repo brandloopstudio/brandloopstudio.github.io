@@ -93,8 +93,10 @@ async function askOpenAI(q: string) {
 // con búsqueda web en el país de la persona.
 async function askPerplexity(q: string, country: string) {
   const body: any = { effort: P_EFFORT, input: q, tools: [{ type: "web_search", ...(country ? { user_location: { country } } : {}) }] };
-  const r = await fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${P_KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(120000) });
-  const d: any = await r.json().catch(() => ({}));
+  const pedir = () => fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${P_KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(120000) });
+  let r = await pedir(), d: any = await r.json().catch(() => ({}));
+  // si no acepta la ubicación de un país poco común, se repite sin ella
+  if (r.status === 400 && country && /location|country/i.test(JSON.stringify(d))) { body.tools = [{ type: "web_search" }]; r = await pedir(); d = await r.json().catch(() => ({})); }
   if (!r.ok) throw new Error(`Perplexity ${r.status}: ${String(d?.error?.message || d?.detail || "").slice(0, 200)}`);
   let text = typeof d?.output_text === "string" ? d.output_text : "", searches = 0; const sources: string[] = [];
   for (const o of d?.output || []) {
@@ -156,7 +158,7 @@ Deno.serve(async (req) => {
   }
   const prompts = (Array.isArray(b.prompts) ? b.prompts : []).map((p: unknown) => clean(p, 300).trim()).filter(Boolean).slice(0, 12);
   if (!prompts.length || !brand) return err("failed", "Faltan las preguntas o el nombre de la marca", 400);
-  const country = /^[A-Z]{2}$/.test(String(b.country || "")) ? String(b.country) : "GT";
+  const country = /^[A-Z]{2}$/.test(String(b.country || "")) ? String(b.country) : ""; // sin código no se pone el de otro país: la pregunta ya lo nombra
   if (!(m as any).auto && !(await quota(m.uname))) return err("rate_limited", "Límite diario de mediciones alcanzado");
 
   const results = await Promise.all(prompts.map(async (prompt: string) => {
