@@ -2,7 +2,7 @@
    El video de muestra es un dibujo hecho para la demo; en la app real los pasos y los tiempos vienen de la máquina que edita. */
 (function(){
   "use strict";
-  var B="extras/video/",J={},AJ={porCuenta:2,periodo:"mes",cambios:1,estilo:"collage"};
+  var B="extras/video/",J={},AJ={porCuenta:2,periodo:"mes",cambios:1,estilo:"collage"},FJ={};
   var T="Aquí subes tu video tal como lo grabaste y vuelve editado con tus palabras más importantes, los colores de tu marca y cada palabra clave en su lugar".split(" ");
   var K={};
   T.forEach(function(w,i){if(/^(subes|editado|colores|clave)$/i.test(w))K[i]=1});
@@ -18,7 +18,8 @@
   window.BL_DEMO_FN=Object.assign(window.BL_DEMO_FN||{},{"bl-video":function(b){
     var j=J[b.id],cid=b.cid;
     if(b.mode==="ajustes"){if(b.ajustes)AJ=Object.assign({},b.ajustes);return {ajustes:AJ,editor:true}}
-    if(b.mode==="estado")return {list:lista(cid).filter(function(x){return x.st!=="subiendo"}).map(fila),cupo:cupo(cid),estilo:AJ.estilo,abierto:true,editor:true,ajustes:AJ};
+    if(b.mode==="estilo"){FJ[cid]=b.estilo||"";return {ok:true}}
+    if(b.mode==="estado")return {fijo:FJ[cid]||"",list:lista(cid).filter(function(x){return x.st!=="subiendo"}).map(fila),cupo:cupo(cid),estilo:AJ.estilo,abierto:true,editor:true,ajustes:AJ};
     if(b.mode==="subir"){if(!cupo(cid).quedan)return {error:{code:"sin_cupo"}};var id="demo-"+Date.now();J[id]={id:id,cid:cid,name:String(b.name||"Video").replace(/\.[a-z0-9]+$/i,""),st:"subiendo",at:Date.now(),cam:0};return {id:id,url:"",fotos:[]}}
     if(!j||j.cid!==cid)return {error:{code:"no_existe"}};
     if(b.mode==="encolar"){j.st="ok";j.estilo=b.estilo;j.q=Date.now();return {ok:true}}

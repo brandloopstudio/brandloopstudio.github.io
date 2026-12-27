@@ -4,6 +4,7 @@ import { cupo, inicioMes, limpiaAjustes } from "../functions/bl-video/topes.ts";
 import { GUIA, pedido, sanea } from "../functions/bl-video/guia.ts";
 const ahora = Date.UTC(2026, 11, 27, 16), aj = limpiaAjustes({});
 assert.deepEqual(aj, { porCuenta: 2, periodo: "mes", cambios: 1, estilo: "collage" });
+assert.equal(limpiaAjustes({ estilo: "limpio" }).estilo, "limpio"); assert.equal(limpiaAjustes({ estilo: "otro" }).estilo, "collage");
 assert.equal(new Date(inicioMes(ahora)).toISOString(), "2026-12-01T06:00:00.000Z");
 assert.equal(new Date(inicioMes(Date.UTC(2027, 0, 1, 3))).toISOString(), "2026-12-01T06:00:00.000Z"); // 9 pm del 31 en Guatemala sigue siendo diciembre
 const J = [{ status: "listo", createdAt: ahora - 1e6 }, { status: "error", createdAt: ahora }, { status: "subiendo", createdAt: ahora }, { status: "listo", createdAt: ahora - 40 * 864e5 }];

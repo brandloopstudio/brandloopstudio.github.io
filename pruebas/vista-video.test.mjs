@@ -16,11 +16,18 @@ function armar({ admin = false, fn }) {
   return { S, c, A, G, caja, window, VD: window.BL_VIDEO, ver: () => window.viewVideo(c) };
 }
 const cupo = { usados: 0, tope: 2, quedan: 2, periodo: "mes", renueva: Date.UTC(2027, 0, 1, 6) };
-test("al subir: dos estilos con collage elegido, cupo y nombre de la marca sin inyección", async () => {
+test("al subir: tres estilos con «Con todo» elegido, cupo y nombre de la marca sin inyección", async () => {
   const x = armar({ fn: () => ({ list: [], cupo, estilo: "collage", abierto: true }) }); x.ver(); await espera();
-  const h = x.caja.innerHTML; assert.match(h, /videos disponibles/); assert.match(h, /aria-checked="true" data-act="vdEstilo" data-v="collage"/); assert.match(h, /data-v="cine"/);
+  const h = x.caja.innerHTML; assert.match(h, /videos disponibles/); assert.match(h, /aria-checked="true" data-act="vdEstilo" data-v="collage"/); assert.match(h, /data-v="cine"/); assert.match(h, /data-v="limpio"/);
   assert.match(h, /<pill abierta>/); assert.doesNotMatch(h, /<b>Volcán/); assert.doesNotMatch(h, /Solo lo ves tú|Ajustes para todas|Claude|Anthropic/);
   assert.deepEqual(x.G[0][3].map((i) => i[0]), ["subir", "video", "feed"]);
+});
+test("estilo fijo: sale elegido, se cambia, se quita y si falla vuelve al anterior", async () => {
+  const pedidos = []; let falla = false; const x = armar({ fn: (b) => { pedidos.push(b); if (b.mode === "estilo" && falla) throw { code: "failed" }; return { list: [], cupo, estilo: "collage", fijo: "limpio", abierto: true }; } }); x.ver(); await espera();
+  assert.equal(x.VD.estilo, "limpio"); assert.match(x.caja.innerHTML, /Limpio es el estilo fijo/); assert.doesNotMatch(x.caja.innerHTML, /<b>Volcán/);
+  x.A.vdEstilo({ dataset: { v: "cine" } }); assert.match(x.caja.innerHTML, /es Limpio\. Este video saldrá en Intermedio/);
+  await x.A.vdFijo({ dataset: { v: "cine" } }); assert.deepEqual([pedidos.at(-1).mode, pedidos.at(-1).cid, pedidos.at(-1).estilo], ["estilo", "m1", "cine"]); assert.match(x.caja.innerHTML, /Intermedio es el estilo fijo/);
+  falla = true; await x.A.vdFijo({ dataset: { v: "" } }); assert.equal(x.VD.r.fijo, "cine");
 });
 test("sin máquina conectada: la marca no recibe avisos internos y la directora sí", async () => {
   const fn = () => ({ list: [] }); const m = armar({ fn }); m.ver(); await espera(); assert.match(m.caja.innerHTML, /<pill cerrada>/); assert.doesNotMatch(m.caja.innerHTML, /máquina/);
@@ -46,7 +53,7 @@ test("los ajustes solo los ve la directora", async () => {
 });
 test("la directora edita en su computadora; la marca no se entera", async () => {
   const fn = () => ({ list: [], cupo, estilo: "collage", abierto: false, nav: true, ajustes: { porCuenta: 2, periodo: "mes", cambios: 1, estilo: "collage" } });
-  const d = armar({ admin: true, fn }); d.ver(); await espera(); let h = d.caja.innerHTML; assert.match(h, /<pill abierta>/); assert.match(h, /se edita en esta computadora/); assert.match(h, /90 segundos/); assert.doesNotMatch(h, /data-act="vdEstilo" data-v="cine"|videos disponibles|falta conectar/);
+  const d = armar({ admin: true, fn }); d.ver(); await espera(); let h = d.caja.innerHTML; assert.match(h, /<pill abierta>/); assert.match(h, /se edita en esta computadora/); assert.match(h, /90 segundos/); assert.doesNotMatch(h, /videos disponibles|falta conectar/);
   const m = armar({ fn }); m.ver(); await espera(); assert.match(m.caja.innerHTML, /<pill cerrada>/); assert.doesNotMatch(m.caja.innerHTML, /computadora/);
 });
 test("prueba en la computadora: al terminar se acepta o se rechaza y se quita", async () => {

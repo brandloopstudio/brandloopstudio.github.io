@@ -10,7 +10,7 @@
 // Dos tipos de llamada: la app (sesión + permiso sobre la marca) y la máquina (encabezado x-video-key, comparado por hash).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { FORMA, GUIA, pedido, sanea } from "./guia.ts";
-import { cupo, limpiaAjustes, PASOS } from "./topes.ts";
+import { cupo, limpiaAjustes, PASOS, esEstilo } from "./topes.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const db = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -203,6 +203,10 @@ Deno.serve(async (req: Request) => {
     }
     return err("failed", "Modo desconocido", 400);
   }
+  if (b.mode === "estilo") { // cada marca deja fijo su estilo, y lo cambia o lo quita cuando quiera
+    if (b.estilo && !esEstilo(b.estilo)) return err("failed", "Ese estilo no existe", 400);
+    await put(`ajustes/video-estilo-${cid}`, { estilo: b.estilo || "", por: m.uname, at: Date.now() }); return json({ ok: true });
+  }
   const lista = await trabajos(cid), aj = await ajustes(), cu = cupo(lista, aj, Date.now());
   if (b.mode === "subir") {
     if (!(await editor())) return err("sin_editor", "El editor todavía no está conectado");
@@ -221,8 +225,9 @@ Deno.serve(async (req: Request) => {
   if (b.mode === "estado") {
     const list = lista.filter((j: any) => j.status !== "importado" && j.status !== "subiendo").slice(0, 24).map((j: any) => ({ id: j.id, name: j.guion?.titulo || j.name, status: j.status, estilo: j.estilo || "collage", paso: j.avance?.paso || "", pct: j.avance?.pct || 0, createdAt: j.createdAt, doneAt: j.doneAt || 0, poster: j.poster || "", final: j.final || "", postId: j.postId || "",
       cambios: Math.max(0, aj.cambios - (j.cambiosUsados || 0)), post: j.status === "listo_app" ? j.post : undefined, error: j.status === "error" ? "No se pudo editar este video." : "" }));
+    const fijo = await getDoc(`ajustes/video-estilo-${cid}`); // el estilo que esta marca dejó fijo
     const abierto = !!(await editor()); // sin máquina conectada las marcas no ven la sección
-    return json({ list, cupo: cu, estilo: aj.estilo, abierto, ...(admin ? { ajustes: aj, editor: abierto, nav: !abierto && !!(await motor()) } : {}) });
+    return json({ list, cupo: cu, estilo: aj.estilo, fijo: esEstilo(fijo?.estilo) ? fijo.estilo : "", abierto, ...(admin ? { ajustes: aj, editor: abierto, nav: !abierto && !!(await motor()) } : {}) });
   }
   if (!job) return err("no_existe", "No existe el video");
   if (b.mode === "detalle") { // todo lo que la pantalla enseña de un video; los enlaces vencen
@@ -235,7 +240,7 @@ Deno.serve(async (req: Request) => {
     if (cu.quedan <= 0) return err("sin_cupo", "Ya no quedan videos disponibles");
     const brand = b.brand || {}, propio = `${URL_}/storage/v1/object/public/${OUT}/`;
     const imagenes = (Array.isArray(b.imagenes) ? b.imagenes : []).slice(0, 8).map((x: any) => (Number.isInteger(x?.foto) && x.foto >= 0 && x.foto < 6 ? { path: `${cid}/${id}/foto-${x.foto}.jpg`, desc: clean(x.desc, 160) } : String(x?.url || "").startsWith(propio) ? { url: clean(x.url, 600), desc: clean(x.desc, 160) } : null)).filter(Boolean);
-    const n = await patchJob(id, { status: "en_cola", estilo: b.estilo === "cine" ? "cine" : "collage", imagenes, notas: clean(b.notas, 1200), queuedAt: Date.now(),
+    const n = await patchJob(id, { status: "en_cola", estilo: esEstilo(b.estilo) ? b.estilo : "collage", imagenes, notas: clean(b.notas, 1200), queuedAt: Date.now(),
       brand: { name: clean(brand.name, 80), tono: clean(brand.tono, 600), logoUrl: clean(brand.logoUrl, 400000), logoOnDark: clean(brand.logoOnDark, 400000), color: clean(brand.color, 20), palette: (brand.palette || []).slice(0, 8).map((x: any) => clean(typeof x === "string" ? x : x?.hex, 20)) } });
     const aviso = await despertar(id); await patchJob(id, { aviso });
     return json({ ok: true, status: n.status });
@@ -243,7 +248,7 @@ Deno.serve(async (req: Request) => {
   if (b.mode === "cambios") { // una nota y, si quiere, el otro estilo: se vuelve a armar con el mismo material
     if (job.status !== "listo" && job.status !== "listo_app") return err("no_listo", "Espera a que el video esté listo");
     if ((job.cambiosUsados || 0) >= aj.cambios && !admin) return err("sin_cambios", "Ya usaste los cambios de este video");
-    const notas = clean(b.notas, 1200).trim(), estilo = b.estilo === "cine" || b.estilo === "collage" ? b.estilo : job.estilo; if (!notas && estilo === job.estilo) return err("vacio", "Escribe qué quieres cambiar");
+    const notas = clean(b.notas, 1200).trim(), estilo = esEstilo(b.estilo) ? b.estilo : job.estilo; if (!notas && estilo === job.estilo) return err("vacio", "Escribe qué quieres cambiar");
     await patchJob(id, { status: "en_cola", notas, estilo, cambiosUsados: (job.cambiosUsados || 0) + 1, queuedAt: Date.now(), avance: {} }); const aviso = await despertar(id); await patchJob(id, { aviso });
     return json({ ok: true });
   }
