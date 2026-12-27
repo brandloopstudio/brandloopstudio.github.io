@@ -44,3 +44,14 @@ test("listo: original y editado juntos, descarga, texto y cambios limitados", as
 test("los ajustes solo los ve la directora", async () => {
   const x = armar({ admin: true, fn: () => ({ list: [], cupo, estilo: "collage", abierto: true, editor: true, ajustes: { porCuenta: 2, periodo: "mes", cambios: 1, estilo: "collage" } }) }); x.ver(); await espera(); assert.match(x.caja.innerHTML, /Ajustes para todas las marcas/); assert.match(x.caja.innerHTML, /data-k="porCuenta" data-d="1"/);
 });
+test("la directora edita en su computadora; la marca no se entera", async () => {
+  const fn = () => ({ list: [], cupo, estilo: "collage", abierto: false, nav: true, ajustes: { porCuenta: 2, periodo: "mes", cambios: 1, estilo: "collage" } });
+  const d = armar({ admin: true, fn }); d.ver(); await espera(); let h = d.caja.innerHTML; assert.match(h, /<pill abierta>/); assert.match(h, /se edita en esta computadora/); assert.match(h, /90 segundos/); assert.doesNotMatch(h, /data-act="vdEstilo" data-v="cine"|videos disponibles|falta conectar/);
+  const m = armar({ fn }); m.ver(); await espera(); assert.match(m.caja.innerHTML, /<pill cerrada>/); assert.doesNotMatch(m.caja.innerHTML, /computadora/);
+});
+test("prueba en la computadora: al terminar se acepta o se rechaza y se quita", async () => {
+  const pedidos = []; const x = armar({ admin: true, fn: (b) => { pedidos.push(b); return { list: [], cupo, estilo: "collage", nav: true }; } }); x.ver(); await espera();
+  Object.assign(x.VD, { sel: "aqui", f: { url: "blob:o", file: { name: "a.mp4", size: 1 } }, det: { id: "aqui", aqui: 1, prueba: "p1", status: "listo", estilo: "collage", name: "Mi prueba", original: "blob:o", final: "blob:f", poster: "", informe: { tiempos: { total: 130000 } }, avance: { original: 10, final: 9, palabras: [{ w: "Hola", s: 0 }], escenas: [{ t: "gancho", i: 0, f: 9, g: ["Hola"] }] } } });
+  let h = x.ver(); assert.match(h, /2 min 10 s/); assert.match(h, /download="Mi prueba\.mp4"/); assert.match(h, /data-v="aceptado"/); assert.match(h, /data-v="rechazado"/); assert.match(h, /Guardar el video/); assert.doesNotMatch(h, /parrilla|rondas de cambios/);
+  x.VD.cam.txt = "más zoom"; x.A.vdDecide({ dataset: { v: "rechazado" } }); await espera(); assert.equal(x.VD.det, null); assert.equal(x.VD.f, null); const f = pedidos.find((p) => p.mode === "nav-fin"); assert.deepEqual([f.id, f.que, f.nota], ["p1", "rechazado", "más zoom"]);
+});
