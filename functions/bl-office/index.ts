@@ -6,6 +6,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { textoAgente } from "../bl-escucha/nucleo.ts";
 import { LI_RITMO, vozMarca, vozPersonas } from "../_shared/voz.ts";
+import { avisosDe, comentariosTexto, EQUIPO, metricasTexto, mysteryTexto, organicoTexto, platicaTexto, postsTexto, reglaTablero, sacaNotas, tableroTexto } from "../_shared/equipo.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL");
 const db = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
@@ -106,11 +107,15 @@ async function decCol(cid, col) {
   }
   return out;
 }
-// escucha social de la marca (bl-escucha): documento cifrado con la llave de la marca, AAD clients/<marca>/docs
-async function escuchaText(cid, name) {
+// un documento cifrado de la marca (clients/<marca>/docs/<nombre>), con la llave de esa marca
+async function decDoc(cid, name) {
   const k = await brandKey(cid); if (!k) return null;
-  const raw = await getDoc(`clients/${cid}/docs/escucha`); if (!raw?.e) return null;
-  let doc; try { const u = ub64(raw.e); doc = JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: te.encode(`clients/${cid}/docs`) }, k, u.slice(12)))); } catch (_) { return null; }
+  const raw = await getDoc(`clients/${cid}/docs/${name}`); if (!raw?.e) return null;
+  try { const u = ub64(raw.e); return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: te.encode(`clients/${cid}/docs`) }, k, u.slice(12)))); } catch (_) { return null; }
+}
+// escucha social de la marca (bl-escucha)
+async function escuchaText(cid, name) {
+  const doc = await decDoc(cid, "escucha"); if (!doc) return null;
   const hoy = dayKey(), hace30 = new Date(Date.parse(hoy) - 30 * 864e5).toISOString().slice(0, 10);
   if (!(doc.menciones || []).some((m) => m.fecha >= hace30) && !(doc.alertas || []).length) return null;
   return textoAgente(doc, name || cid, hoy);
@@ -302,6 +307,26 @@ async function produceAudio(cid, t) {
 
 const WHY = { sofia: "sin menciones en los últimos 30 días", bruno: "sin datos de pauta", tomas: "sin datos en la biblioteca", victoria: "sin cifras en la biblioteca", nico: "sin guion aprobado", loop: "tablero vacío" };
 const ORDER = ["elena", "maya", "dani", "lia", "nico", "mateo", "iris", "bruno", "tomas", "victoria", "sofia", "loop"];
+// ---- oficina nueva (por ahora solo la ve la directora): sus encargos traen «src». El turno de madrugada y la oficina de siempre no cambian ----
+// datos reales que ve cada agente según su oficio (siempre de una sola marca). «n» = hay algo con qué trabajar
+async function datosDe(id, cid, X) {
+  const hoy = dayKey(), out = [];
+  if (id === "bruno" || id === "victoria") { const ads = await adsText(cid); if (ads) out.push("CAMPAÑAS PAGADAS DE LA MARCA (datos reales, últimos 30 días)\n" + ads); out.push(organicoTexto(await decCol(cid, "organic"))); }
+  if (id === "bruno") out.push(postsTexto(await decCol(cid, "posts"), hoy));
+  if (id === "victoria") out.push(metricasTexto(await decCol(cid, "metrics")));
+  if (id === "tomas") out.push(comentariosTexto(await decDoc(cid, "escucha"), hoy).t);
+  if (id === "sofia") out.push((await escuchaText(cid, X.c.name)) || "");
+  if (id === "rita") { out.push(mysteryTexto(await getDoc(`clients/${cid}/docs/mystery`))); }
+  return out.filter(Boolean).join("\n\n");
+}
+// el tablero común de la marca: office/<marca>/tablero/<id>. Lo leen los 13; cada aviso va para alguien o para todos
+const tablero = (cid) => listCol(`office/${cid}/tablero`);
+async function guardaNotas(cid, notas) { let i = 0; for (const n of notas) await put(`office/${cid}/tablero/${n.at}-${n.de}-${i++}`, n); }
+async function delEquipo(id, cid) {
+  const now = Date.now(), ch = (await getDoc(`office/${cid}/chat/${id}`)) || {};
+  return [tableroTexto(await tablero(cid), id, now), platicaTexto(ch.m, now)].filter(Boolean).join("\n\n");
+}
+const busca = (id, src) => id === "elena" || id === "mateo" || (id === "rita" && src !== "rutina");
 const SEARCH = ["elena", "mateo"]; // agentes que investigan en la web
 function due(id, d) {
   const wd = d.getUTCDay(), dom = d.getUTCDate();
@@ -347,6 +372,12 @@ async function work(cid, path, t, a, team, tasks) {
   }
 }
 
+// avisos en la esquina: lo que las rutinas ya encontraron. Los descartados quedan en office/<marca>/avisos/vistos y vuelven solo si empeoran
+async function avisos(cid) {
+  const [escucha, pauta, tasks, vistos] = [await decDoc(cid, "escucha"), await decDoc(cid, "pautamov"), await listCol(`office/${cid}/tasks`), (await getDoc(`office/${cid}/avisos/vistos`)) || {}];
+  // visto: ella dijo «Ahorita no». Se queda en la oficina, y en la esquina solo regresa si empeora
+  return avisosDe({ escucha, pauta, tasks, ahora: Date.now() }).map((x) => ({ ...x, visto: x.id in (vistos.v || {}) && x.nivel <= vistos.v[x.id] })).slice(0, 8);
+}
 async function night(only, force, onlyCid) {
   const d = gt();
   if (!force && d.getUTCHours() >= 5) return { done: true, why: "fuera de turno" };
@@ -435,8 +466,24 @@ Deno.serve(async (req) => {
     if (p.length > 120000) return json({ error: { code: "prompt_too_large" } }, 400);
     if (!(await spend())) return json({ error: { code: "rate_limited", message: "tope diario" } }, 429);
     USO = { cid: String(body.cid || ""), what: String(body.agent || "encargo") };
-    try { return json({ text: await claude(p, SEARCH.includes(body.agent), body.agent === "maya" ? 16000 : 14000) }); }
+    try {
+      const cid = String(body.cid || "").replace(/[^a-z0-9-]/gi, "").slice(0, 60), id = String(body.agent || ""), src = String(body.src || "");
+      if (!cid || !src || !EQUIPO[id]) return json({ text: await claude(p, SEARCH.includes(body.agent), body.agent === "maya" ? 16000 : 14000) });
+      const X = { c: (await getDoc(`clients/${cid}`)) || {} }, q = [p, await datosDe(id, cid, X), await delEquipo(id, cid), reglaTablero(id) + " Si también te piden «## Vista», va después de esta sección."].filter(Boolean).join("\n\n");
+      const sale = sacaNotas(await claude(q, busca(id, src), id === "maya" ? 16000 : 14000), id, Date.now());
+      await guardaNotas(cid, sale.notas).catch(() => {});
+      return json({ text: sale.out });
+    }
     catch (e) { return json({ error: { code: e?.status === 429 || e?.status === 529 ? "rate_limited" : "failed", message: String(e?.message || e).slice(0, 200) } }, 502); }
+  }
+  // los avisos de la esquina: solo la dirección, y sin IA. La plática todavía no existe en este servidor
+  if (body.mode === "avisos") {
+    const uc = createClient(SB_URL, ANON, { global: { headers: { Authorization: req.headers.get("authorization") || "" } } });
+    const { data: adm } = await uc.rpc("bl_is_admin");
+    if (adm !== true) return json({ error: { code: "forbidden" } }, 403);
+    const cid = String(body.cid || "").replace(/[^a-z0-9-]/gi, "").slice(0, 60);
+    if (!cid || !(await getDoc(`clients/${cid}`))) return json({ error: { code: "failed" } }, 400);
+    return json({ avisos: await avisos(cid) });
   }
   return json({ error: "modo desconocido" }, 400);
 });

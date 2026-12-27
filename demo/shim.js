@@ -94,7 +94,20 @@
     "bl-intake":function(b){return {ok:true,estado:"listo",pendientes:[],urls:[]}},
     "bl-alta":function(b){return b&&b.mode==="estado"?{ok:true,altas:[]}:{ok:true,demo:true}},
     "bl-documento":function(b){if(b&&b.mode==="html")return {html:"<!doctype html><meta charset=utf-8><body style='font:16px system-ui;padding:40px'><h1>Documento de ejemplo</h1><p>En la app real, aquí se abre el documento generado con la marca.</p></body>"};return {ok:true,demo:true}},
-    "bl-office":function(){return {ok:true,demo:true,text:"Respuesta de ejemplo de un agente."}},
+    "bl-ads":function(b){return b&&b.que==="deshacer"?{ok:true}:{error:{code:"demo"}}},
+    "bl-office":async function(b){
+      /* &platica=1: respuestas escritas a mano con los datos de ejemplo, para ver la pantalla sin llamar a la IA */
+      if(b&&b.mode==="chat"){var R={sofia:{t:"Hay más cosas buenas que malas. De 26 menciones en 30 días, 14 son positivas y 3 negativas.\n\nLas 3 quejas son por lo mismo: la espera en WhatsApp. Yo empezaría por ahí.",abre:{vista:"escucha"}},bruno:{t:"En parte. «Formulario Suscripción mensual» ya trajo 38 leads.\n\n«Formulario Taller de barismo» lleva Q460 y no ha traído ninguno. Ese es el que hay que cambiar.",abre:{vista:"ads"}}}[b.agent]||{t:"Esta es una respuesta de ejemplo."};await new Promise(function(k){setTimeout(k,/[?&]lento=1/.test(location.search)?9e4:2600)});var y=Date.now();return {m:[{r:"u",t:String(b.text||""),at:y-1},{r:"a",t:R.t+"\n\n(Respuesta de ejemplo)",at:y,abre:R.abre}]}}
+      if(b&&b.mode==="avisos"&&/[?&]platica=1/.test(location.search))return {avisos:[]};
+      if(!b||b.mode!=="avisos")return {ok:true,demo:true,text:"Respuesta de ejemplo de un agente."};
+      /* los mismos avisos que arma el servidor, con los anuncios de ejemplo de la marca */
+      var l=[];for(var i=0;i<6;i++){var a=await readDoc("clients/"+b.cid+"/ads/a"+i);if(a&&a.name)l.push(a)}
+      var malo=l.find(function(a){return a.status==="active"&&!a.leads&&!a.messages}),bueno=l.filter(function(a){return a.status==="active"&&a.leads>0})[0];
+      var bien={id:"bien-demo",de:"sofia",tipo:"buena",tono:"buena",t:"9 menciones en 7 días",que:"Se está hablando más de la marca.",porque:"9 menciones en 7 días, y ninguna es negativa. Hablan de la cata de los sábados.",propone:"Aprovecharlo con un post esta semana. Nada sale sin tu sí.",abre:{vista:"escucha"},nivel:0};
+      /* así se ve el registro del agente de pauta cuando ya hizo un cambio */
+      var bruno=malo&&bueno?{id:"pauta-demo",de:"bruno",tipo:"hecho",tono:"informa",t:"«"+malo.name+"» dejó de traer leads",que:"Pasé dinero al anuncio que sí funciona.",paso:"«"+malo.name+"» dejó de traer leads el 19.",porque:"Desde ese día gastó Q"+malo.spent+" y "+malo.clicks+" personas entraron, pero ninguna dejó sus datos.",hizo:"Pasé Q30 al día a «"+bueno.name+"», que sí está trayendo. El total no subió.",deshacer:"demo",abre:{vista:"ads"},nivel:1}:null;
+      return {avisos:bruno?[bruno,bien]:[bien]};
+    },
     "bl-research":function(){return {ok:true,demo:true}}
   };
   if(window.BL_DEMO_FN)Object.assign(FN,window.BL_DEMO_FN);
@@ -117,7 +130,7 @@
   /* Franja de aviso arriba: deja claro que es la versión de prueba */
   function banner(){if(document.getElementById("bl-demo-bar"))return;var b=document.createElement("div");b.id="bl-demo-bar";
     b.innerHTML='<span><b>Versión de prueba</b> · datos de ejemplo</span><span class="bl-demo-users">Directora: <code>directora</code> / <code>brandloop-demo</code> · Cliente: <code>cliente</code> / <code>brandloop-demo</code></span><button type="button" id="bl-demo-reset">Reiniciar datos</button>';
-    var st=document.createElement("style");st.textContent="#bl-demo-bar{position:fixed;left:14px;bottom:10px;z-index:99999;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(560px,calc(100vw - 24px));padding:5px 6px 5px 12px;border-radius:999px;background:rgba(29,22,17,.92);color:#f6efe6;font:500 12px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}#bl-demo-bar .bl-demo-users{display:none}#bl-demo-bar:hover .bl-demo-users,#bl-demo-bar:focus-within .bl-demo-users{display:inline}#bl-demo-bar code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px;font:12px ui-monospace,monospace}#bl-demo-bar button{border:0;border-radius:999px;padding:4px 10px;background:#ff6a00;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}@media(max-width:720px){#bl-demo-bar .bl-demo-users{display:none}}";
+    var st=document.createElement("style");st.textContent="@media(max-width:760px){body:has(#bl-paseo) #bl-demo-bar{bottom:auto!important;top:3px}}#bl-demo-bar{position:fixed;left:14px;bottom:10px;z-index:99999;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(560px,calc(100vw - 24px));padding:5px 6px 5px 12px;border-radius:999px;background:rgba(29,22,17,.92);color:#f6efe6;font:500 12px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}#bl-demo-bar .bl-demo-users{display:none}#bl-demo-bar:hover .bl-demo-users,#bl-demo-bar:focus-within .bl-demo-users{display:inline}#bl-demo-bar code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px;font:12px ui-monospace,monospace}#bl-demo-bar button{border:0;border-radius:999px;padding:4px 10px;background:#ff6a00;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}@media(max-width:720px){#bl-demo-bar .bl-demo-users{display:none}}";
     document.head.appendChild(st);document.body.appendChild(b);var rb=document.getElementById("bl-demo-reset"),armed=0;rb.onclick=function(){if(Date.now()-armed<5000){window.BL_DEMO_RESET();return}armed=Date.now();rb.textContent="Toca otra vez para borrar tus cambios";setTimeout(function(){rb.textContent="Reiniciar datos"},5000)}}
   if(document.body)banner();else document.addEventListener("DOMContentLoaded",banner);
 })();
