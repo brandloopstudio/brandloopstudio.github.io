@@ -67,6 +67,8 @@ const CSS=`.mr{position:absolute;inset:0;width:100%;height:100%;pointer-events:n
 .mr-av{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;padding:8px 12px;border-radius:10px;background:rgba(10,12,18,.82);color:#fff;font-size:12.5px;line-height:1.4;text-align:center}
 @media (prefers-reduced-motion:reduce){.mr.an .mr-p{animation:none}}`;
 try{if(document.head){const e=document.createElement("style");e.textContent=CSS;document.head.appendChild(e)}}catch(e){}
+/* ancho aproximado de un texto en la letra de la app, en veces su tamaño */
+const ancho=t=>[...t].reduce((a,c)=>a+(/[ijltfrI.,: ]/.test(c)?.33:/[mwMW]/.test(c)?.86:/[A-ZÁÉÍÓÚ]/.test(c)?.66:.57),0);
 let UID=0;const r1=v=>Math.round(v*10)/10;
 /* recorrido numerado sobre la pieza: cada parte que la mirada alcanza queda iluminada, más clara la primera; el número y el nombre
    van en una etiqueta por fuera del cuadro para no tapar el texto. Lo que casi no se mira se queda oscuro. */
@@ -74,7 +76,7 @@ function svg(R,o){o=o||{};const W=R.w||1080,H=R.h||1350,P=recorrido(R,o.orden),s
   const caja=p=>{if(!p.caja){const r=70*u;return [p.x-r,p.y-r,2*r,2*r]}/* la imagen puede ser casi toda la pieza: se marca la zona donde cae la mirada */if(p.rol==="imagen"){const [x,y,w,h]=p.caja,m=Math.min(w,h,300*u),x0=Math.max(x,Math.min(x+w-m,p.x-m/2)),y0=Math.max(y,Math.min(y+h-m,p.y-m/2));return [x0,y0,m,m]}
     const g=16*u,[x,y,w,h]=p.caja,x0=Math.max(8*u,x-g),y0=Math.max(8*u,y-g);return [x0,y0,Math.min(W-8*u,x+w+g)-x0,Math.min(H-8*u,y+h+g)-y0]};
   const C=si.map(caja),usadas=[];const choca=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
-  const eti=si.map((p,i)=>{const [x,y,w,h]=C[i],nm=p.nombre||p.cuando,an=al+nm.length*fs*.56+22*u;let best=null;
+  const eti=si.map((p,i)=>{const [x,y,w,h]=C[i],nm=p.nombre||p.cuando,an=al+ancho(nm)*fs+20*u;let best=null;
     for(const [ex,ey,c] of [[x,y-al-mar/2,0],[x+w-an,y-al-mar/2,1],[x,y+h+mar/2,2],[x+w-an,y+h+mar/2,3],[x+w+mar/2,y,4],[x-an-mar/2,y,4],[x+mar,y+mar,8]]){if(ex<6*u||ey<6*u||ex+an>W-6*u||ey+al>H-6*u)continue;const r=[ex,ey,an,al];let s=c;C.forEach((q,j)=>{if(j!==i&&choca(r,q))s+=10});P.forEach(q=>{if(q.caja&&q.rol!=="imagen"&&choca(r,q.caja))s+=12});usadas.forEach(q=>{if(choca(r,q))s+=40});s+=lleno(o.det,r,W,H)*60;if(!best||s<best.s)best={r,s}}
     const r=best?best.r:[Math.max(6*u,Math.min(W-an-6*u,x)),Math.max(6*u,y),an,al];usadas.push(r);return {r,nm}});
   const an=o.clave?avance(o.clave):null;
