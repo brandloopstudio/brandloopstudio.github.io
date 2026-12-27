@@ -583,7 +583,8 @@ viewPeople=function(c){const ps=[...(S.people||[])].sort((a,b)=>(a.order||0)-(b.
   const can=[["Publicar en su nombre","Textos, imágenes, documentos (PDF) y videos, solo cuando la persona o la directora aprueban la pieza."],["Leer cómo le fue a cada publicación","Impresiones, personas alcanzadas, reacciones, comentarios, compartidos, guardados, clics y seguidores nuevos."],["Leer cómo crece su perfil","Cuántas personas vieron su perfil y cuántos seguidores tiene."]];
   const cant=[["Entrar a su cuenta o ver su contraseña","La persona inicia sesión en LinkedIn, nunca en Brandloop."],["Leer sus mensajes o su lista de contactos","LinkedIn no da ese acceso a otras apps."],["Leer su feed o publicaciones de otras personas","LinkedIn tiene ese permiso cerrado."],["Quedar conectado para siempre","La conexión dura 60 días; después la persona la renueva."]];
   return `<section class="greet so-greet"><div class="hello"><h1>Perfiles de LinkedIn</h1><p class="sub">Las personas de ${E(c.name)} que publican en LinkedIn con su propia cuenta. Cada una conecta su perfil una vez y Brandloop publica lo que se aprueba.</p></div>
-    <button class="btn ink" data-act="newPerson" ${S.canWrite?"":"disabled"}>${typeof ic==="function"?ic("plus"):""} Agregar persona</button></section>
+    ${liRoom(c)?`<button class="btn ink" data-act="newPerson" ${S.canWrite?"":"disabled"}>${typeof ic==="function"?ic("plus"):""} Agregar persona</button>`:""}</section>
+   ${liSwitch(c)}
    ${S.showNewPerson||!ps.length?personForm(null,c):""}
    ${ps.length?`<p class="so-lead">${E(lead)}</p><section class="so-pcs">${ps.map(liCard).join("")}</section>`:""}
    <h2 class="so-h2">Cómo se conecta cada LinkedIn</h2>
