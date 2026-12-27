@@ -4,6 +4,7 @@
 // La función no escribe en la base: los docs de cada marca van cifrados y los guarda la app.
 // Regla de Brandloop: nada inventado. Todo dato debe venir de una fuente citada; si no hay, va vacío.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { isoPais } from "../_shared/paises.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const P_KEY = Deno.env.get("PERPLEXITY_API_KEY") || "";
@@ -15,9 +16,9 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const err = (code: string, message = "", s = 200) => json({ error: { code, message } }, s);
 const clean = (s: unknown, n: number) => String(s ?? "").slice(0, n);
 
-// País → código ISO para que Perplexity busque como alguien de ese país.
-const ISO: Record<string, string> = { "guatemala": "GT", "el salvador": "SV", "honduras": "HN", "nicaragua": "NI", "costa rica": "CR", "panama": "PA", "mexico": "MX", "estados unidos": "US" };
-const iso = (p: string) => ISO[p.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim()] || "";
+// País → código ISO para que Perplexity busque como alguien de ese país: cualquiera del mundo (_shared/paises.ts).
+// Uno que no se reconoce se investiga por su nombre, sin código; nunca se cambia por otro país.
+const iso = isoPais;
 
 const AGENT_KEY = Deno.env.get("AGENT_KEY") || "";
 // Si una IA responde que se acabó el saldo o que la clave no sirve, queda el aviso en el inicio de la admin
@@ -138,8 +139,10 @@ async function perplexity(tarea: string, b: any, profundo: boolean) {
     tools: [{ type: "web_search", ...(cc ? { user_location: { country: cc } } : {}) }],
     response_format: { type: "json_schema", json_schema: { name: "bl_" + tarea, schema: SCHEMAS[tarea] } },
   };
-  const r = await fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${P_KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(140000) });
-  const d: any = await r.json().catch(() => ({}));
+  const pedir = () => fetch("https://api.perplexity.ai/v1/agent", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${P_KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(140000) });
+  let r = await pedir(), d: any = await r.json().catch(() => ({}));
+  // si Perplexity no acepta la ubicación de un país poco común, se repite sin ella: el pedido ya nombra el país
+  if (r.status === 400 && cc && /location|country/i.test(JSON.stringify(d))) { body.tools = [{ type: "web_search" }]; r = await pedir(); d = await r.json().catch(() => ({})); }
   if (!r.ok) throw new Error(`Perplexity ${r.status}: ${String(d?.error?.message || d?.detail || "").slice(0, 200)}`);
   let t = textoDe(d).replace(/<think>[\s\S]*?<\/think>/g, "");
   let data: any = null; try { data = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch { /* queda null */ }

@@ -722,7 +722,7 @@ viewGeo=function(c){
    ${me.tot?`<div class="kpi"><span class="lbl">Te recomiendan</span><span class="num">${me.hits}<small>de ${me.tot}</small></span></div>`:""}
    <button class="btn ink lg" data-act="geoClaude" ${S.canWrite&&prompts.length&&!gr.running?"":"disabled"}>${ic("spark")} Medir en las IA ahora</button></section>
    ${gr.running?iaLupa(c,prompts,gr):""}${gr.error?errLine(gr.error):""}`;
-  const setup=`<details class="mk-more"><summary>Cómo se mide y qué búsquedas se hacen</summary><div class="mk">${nightGeoPanel(c)}
+  const setup=`<details class="mk-more"${xpAct(c)&&!prompts.length?" open":""}><summary>Cómo se mide y qué búsquedas se hacen</summary><div class="mk">${nightGeoPanel(c)}
    <article class="panel"><div class="ph"><div class="t"><h2>Búsquedas a medir en ${esc(geoCtry(c))}</h2><span class="s">Las preguntas que haría tu cliente ideal. Una por línea.</span></div>${S.canWrite?`<button class="btn sm" data-act="geoManual">${S.geoManual?"Cerrar":"Registrar otra IA a mano"}</button>`:""}</div>
     ${S.geoManual?geoManualForm(c,prompts):""}
     ${S.canWrite?`<form data-form="geoPrompts" style="display:flex;flex-direction:column;gap:10px"><textarea id="geo-prompts" data-draft="geo-prompts-${esc(c.id)}-${esc(geoCtry(c))}" style="min-height:140px">${esc(prompts.join("\n"))}</textarea><div class="mk-row"><button class="btn ink sm">Guardar búsquedas</button><button type="button" class="btn sm" data-act="ask" data-q="${esc("Con base en mi visibilidad en IA y mi competencia, dame un plan de 5 acciones para que "+c.name+" aparezca más en respuestas de ChatGPT, Gemini, Claude y Perplexity.")}">Plan para subir en IA con Loop</button></div></form>`:`<div class="inner">${prompts.map(esc).join("<br>")}</div>`}</article></div></details>`;
@@ -799,6 +799,7 @@ function tbRows(rows){const mx=Math.max(1,...rows.map(r=>r.v||0));
   return `<div class="dsh-rows">${rows.map((r,i)=>`<div class="dsh-row ${r.me?"me":""} ${r.off?"off":""}" ${r.tip?tip(r.tip):""}>${r.av}<span class="nm">${esc(r.n)}${r.me?"<em>Tú</em>":""}</span><span class="bar"><i style="width:${r.off?0:Math.max(r.v?3:0,(r.v||0)/(r.max||mx)*100).toFixed(1)}%;--bc:${r.col||"var(--hue)"};animation-delay:${i*60}ms"></i></span><b>${r.lbl}</b></div>`).join("")}</div>`}
 const tbPts=L=>`<ul class="dsh-pts">${L.filter(Boolean).map(x=>`<li><span>${x}</span></li>`).join("")}</ul>`;
 const tbHero=o=>`<section class="dsh mk-fade" style="--hue:${o.hue||"#ff7a1a"}"><div class="dsh-h"><div><span class="dsh-kick">${o.kicker}</span><h2>${o.title}</h2>${o.sub?`<p>${o.sub}</p>`:""}</div>${o.side||""}</div><div class="dsh-g"><div class="dsh-l">${o.left}</div><div class="dsh-r">${o.right}</div></div>${o.foot?`<div class="dsh-f">${o.foot}</div>`:""}</section>`;
+window.MK_UI={tbHero,tbRing};/* los usa vistas/paises.js */
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 
 /* ---------- Social listening ---------- */
@@ -968,8 +969,8 @@ const iaEngSt=k=>{const E=(S.iaS&&S.iaS.engines)||{};const raw=Object.entries(E)
 const _mkGeo3=viewGeo;
 /* Lu (22 dic): «esa no es la interfaz que habíamos creado». Vuelve el tablero con la lupa: al entrar, la lupa recorre
    ChatGPT, Claude, Gemini y Perplexity; abajo, el resumen, las 4 IA, el ranking y búsqueda por búsqueda. Sin pestañas. */
-viewGeo=function(c){if(geoCtry(c))iaIntro(c);return _mkGeo3(c)};
-function iaPending(c,prompts){const src=EKEYS.filter(k=>ENG[k]).map(k=>({t:ENG[k].n,h:ENG[k].s})),pais=geoCtry(c);
+viewGeo=function(c){if(geoCtry(c)&&!xpAct(c))iaIntro(c);return _mkGeo3(c)};
+function iaPending(c,prompts){if(xpAct(c)&&window.xpIa)return xpIa(c,prompts);const src=EKEYS.filter(k=>ENG[k]).map(k=>({t:ENG[k].n,h:ENG[k].s})),pais=geoCtry(c);
   const cap=`Preguntando a ChatGPT, Claude, Gemini y Perplexity por ${c.name} en ${pais}`;
   return `<section class="ia-pend mk-fade"><div class="ia-pend-l">${lupaLoader(c,cap,{src,dec:["Recomendaciones","Comparativas","Rankings","Reseñas","Alternativas","Opiniones","Mejores marcas","Respuestas","Citas","Precios"],verb:"Preguntando a"})}</div>
    <div class="ia-pend-r"><span class="dsh-cap">Visibilidad en IA · ${esc(pais)}</span><h2>Brandloop está midiendo a ${esc(c.name)} en ${esc(pais)}</h2><p>Les hace a las cuatro IA las preguntas que haría tu cliente y anota a quién recomiendan. Los resultados aparecen aquí solos en cuanto terminen.</p>
