@@ -1837,8 +1837,8 @@ const GROUPS_ALL=[
 /* Social listening y Eye tracking tienen sus propias páginas: van en pestañas dentro de la página, no en el menú */
 const FAMS={escucha:[["escucha","Resumen"],["escMen","Menciones"],["escComp","Competencia"],["escAlert","Alertas"],["escCom","Comentarios"],["escInf","Informes"]],mirada:[["mirada","Resumen"],["mirPz","Piezas medidas"],["mirAB","Pruebas A/B"],["mirHist","Historial"],["mirRec","Recomendaciones"]]};
 const FAM=Object.fromEntries(Object.entries(FAMS).flatMap(([p,l])=>l.map(([k])=>[k,p])));
-const isOn=k=>{const [v,t]=k.split(":");if(v==="feed")return S.view==="posts"&&S.postView==="feed";if(v==="posts")return S.view==="posts"&&S.postView!=="feed";return (FAM[S.view]||S.view)===v&&(!t||S.trendTab===t)};
-function famTabs(){const p=FAM[S.view];if(!p)return "";const L=FAMS[p].filter(([k])=>(k!=="escInf"||ofAdm())&&viewOn(k));return `<nav class="famtabs" aria-label="${p==="escucha"?"Social listening":"Eye tracking predictivo"}">${L.map(([k,l])=>`<button data-act="view" data-v="${k}" ${S.view===k?'aria-current="page"':""}>${esc(l)}</button>`).join("")}</nav>`}
+const isOn=k=>{const [v,t]=k.split(":");if(v!=="geo"&&xpPag(client()))return false;if(v==="feed")return S.view==="posts"&&S.postView==="feed";if(v==="posts")return S.view==="posts"&&S.postView!=="feed";return (FAM[S.view]||S.view)===v&&(!t||S.trendTab===t)};
+function famTabs(){const p=FAM[S.view];if(!p||xpPag(client()))return "";const L=FAMS[p].filter(([k])=>(k!=="escInf"||ofAdm())&&viewOn(k));return `<nav class="famtabs" aria-label="${p==="escucha"?"Social listening":"Eye tracking predictivo"}">${L.map(([k,l])=>`<button data-act="view" data-v="${k}" ${S.view===k?'aria-current="page"':""}>${esc(l)}</button>`).join("")}</nav>`}
 /* vista del dueño de la marca: de lo macro (el plan) a lo micro (cada pieza), sin herramientas internas */
 const CLIENT_GROUPS=[
   ["home","Inicio","home",[["home","Inicio"]]],
@@ -1943,6 +1943,9 @@ function ctryList(c){const l=Array.isArray(c?.countries)&&c.countries.length?c.c
 const XP_VIEWS=["comp","trends","geo","escucha","escMen","escComp","escAlert","escCom"];
 function xpList(c){const l=ctryList(c).map(normC);return (Array.isArray(c?.explore)?c.explore:[]).filter(x=>x&&!l.includes(normC(x)))}
 function xpAct(c){if(!c||!XP_VIEWS.includes(S.view))return null;let v=null;try{v=localStorage.getItem("bl-xctry-"+c.id)}catch(e){}return v?xpList(c).find(x=>normC(x)===normC(v))||null:null}
+/* el país explorado tiene su propia página («Mercado en …»); en Visibilidad en IA solo cambia el país */
+function xpPag(c){return S.view==="geo"?null:xpAct(c)}
+function xpMenu(){const p=xpPag(client());return p?`<button data-act="ctry" data-v="${esc(p)}" data-x="1" aria-current="page">${caOf(p)?.[1]||"📍"} ${esc(p)}</button>`:""}
 function ctryAct(c){const xp=xpAct(c);if(xp)return xp;const l=ctryList(c);let v=null;try{v=localStorage.getItem("bl-ctry-"+(c?.id||""))}catch(e){}return v==="all"&&l.length>1?"all":(l.find(x=>normC(x)===normC(v))||l[0]||"Guatemala")}
 function ctryName(c){const a=ctryAct(c);return a==="all"?ctryList(c).join(", "):a}
 function inCtry(c,item){const a=ctryAct(c);const ic=item?.market||item?.country;if(a==="all")return !ic||!xpList(c).some(x=>normC(x)===normC(ic));if(!ic)return ctryList(c).length<2&&!xpAct(c);return normC(ic)===normC(a)}
@@ -2208,7 +2211,7 @@ function rail(){
   const pend=S.posts.filter(p=>p.status==="pending").length;const c=client();
   const cur=groupOf(S.view)[0];const th=S.theme;const lf=c&&logoFor(c,false);
   const item=([g,l,i,subs])=>{const on=cur===g;return `<li><button class="nv" data-act="view" data-v="${subs[0][0]}" ${on?'aria-current="page"':""} title="${esc(l)}"><span class="ic">${ic(i)}</span><span class="nl">${esc(l)}</span>${g==="social"&&pend?`<span class="badge">${pend}</span>`:on&&subs.length>1?`<span class="chv">${ic("chev")}</span>`:`<span class="chv r">${ic("right")}</span>`}</button>
-    ${on&&subs.length>1?`<ul class="subs">${subs.filter(([k])=>k!=="mc"||hasMC()).map(([k,sl])=>{const son=isOn(k);return `<li><button data-act="view" data-v="${k}" ${son?'aria-current="page"':""}>${esc(sl)}</button></li>`}).join("")}</ul>`:""}</li>`};
+    ${on&&subs.length>1?`<ul class="subs">${subs.filter(([k])=>k!=="mc"||hasMC()).map(([k,sl])=>{const son=isOn(k);return `<li><button data-act="view" data-v="${k}" ${son?'aria-current="page"':""}>${esc(sl)}</button></li>`}).join("")}${xpMenu()?`<li>${xpMenu()}</li>`:""}</ul>`:""}</li>`};
   return `<aside class="rail side">
   ${c?`<div class="switch ws"><button class="ws-btn" ${PORTAL?"disabled":(ofAdm()?`data-act="brandDial" aria-haspopup="dialog"`:`data-act="menu" aria-expanded="${S.menu}"`)} id="sw-btn">${lf?`<span class="swlogo"><img src="${esc(lf.url)}" alt="" style="${lf.f?"filter:"+lf.f:""}"></span>`:`${monoHTML(c,"")}`}<span class="who"><b>${esc(c.name)}</b><span>${pausaDe(c.id)?"En pausa":esc(c.industry||"Cliente")}</span></span>${PORTAL?"":`<span class="updown" aria-hidden="true">${ic("chev")}</span>`}</button>
    ${S.menu?`<div class="menu" role="menu">${S.clients.filter(k=>!S.meet||k.id===S.meet).map(k=>`<button role="menuitem" data-act="client" data-id="${esc(k.id)}" aria-current="${k.id===S.cid}">${monoHTML(k,"")}<span>${esc(k.name)}${pausaDe(k.id)?` <span class="pill st-draft pzpill">En pausa</span>`:""}<br><span class="hint">${esc(k.industry||"")}</span></span></button>`).join("")}
@@ -2221,7 +2224,7 @@ function rail(){
 }
 function subnav(){
   const g=groupOf(S.view);if(g[3].length<2)return "";
-  return `<nav class="subnav" aria-label="${esc(g[1])}">${g[3].filter(([k])=>(k!=="mc"||hasMC())&&(k!=="office"||officeOn(client()))).map(([k,l])=>{const on=isOn(k);return `<button data-act="view" data-v="${k}" ${on?'aria-current="page"':""}>${esc(l)}</button>`}).join("")}</nav>`;
+  return `<nav class="subnav" aria-label="${esc(g[1])}">${g[3].filter(([k])=>(k!=="mc"||hasMC())&&(k!=="office"||officeOn(client()))).map(([k,l])=>{const on=isOn(k);return `<button data-act="view" data-v="${k}" ${on?'aria-current="page"':""}>${esc(l)}</button>`}).join("")}${xpMenu()}</nav>`;
 }
 
 function actBell(){if(!ofAdm())return "";const seen=Number(lsGet("bl-act-seen-"+(V.user.uname||""))||0);let n=0;for(const v of Object.values(S.actAll||{}))for(const x of (v||[]))if(x.role!=="admin"&&x.at>seen)n++;return `<button class="icbtn actbell" data-act="actGo" aria-label="${n} novedades de las marcas" title="Novedades de las marcas">${bellIc()}${n?`<span class="ping"></span>`:""}</button>`}
@@ -8032,7 +8035,7 @@ const A={
   officeOpen:()=>openOffice(),
   officeToggle:()=>officeToggle(),
   saveCalc:()=>saveCalc(),
-  view:b=>{const [v,t]=b.dataset.v.split(":");if(v==="posts"&&S.postView==="feed")S.postView="cards";S.bellOpen=false;if(v!==S.view||t){try{history.pushState({bl:b.dataset.v},"","#"+b.dataset.v)}catch(e){}}S.view=v;if(t)S.trendTab=t;S.menu=false;S.changeFor=null;S.confirm=null;S.ofView=null;render();window.scrollTo({top:0})},
+  view:b=>{const [v,t]=b.dataset.v.split(":");if(v==="posts"&&S.postView==="feed")S.postView="cards";S.bellOpen=false;if(v!==S.view||t){try{history.pushState({bl:b.dataset.v},"","#"+b.dataset.v)}catch(e){}}S.view=v;if(t)S.trendTab=t;if(v!=="geo"&&XP_VIEWS.includes(v)){const c=client();if(c)try{localStorage.removeItem("bl-xctry-"+c.id)}catch(e){}}S.menu=false;S.changeFor=null;S.confirm=null;S.ofView=null;render();window.scrollTo({top:0})},
   gate:b=>{S.gate=b.dataset.v;S.gateErr=null;render()},
   pwToggle:b=>{const i=b.parentElement.querySelector("input");i.type=i.type==="password"?"text":"password";b.setAttribute("aria-label",i.type==="password"?"Mostrar contraseña":"Ocultar contraseña")},
   dlRecovery:()=>saveFile("brandloop-codigo-de-recuperacion.txt",new Blob([`Brandloop · código de recuperación de administradora\n\n${S.recoveryCode}\n\nGuárdalo en un lugar seguro. Sirve para recuperar el acceso a los datos si olvidas tu contraseña.`],{type:"text/plain"})),
@@ -8480,7 +8483,7 @@ function startData(){
   },e=>{dbErr(e);S.clientsLoaded=true;render()});
 }
 </script>
-<script src="loopi.js?v=20261227cb"></script>
+<script src="loopi.js?v=20261227q"></script>
 <script src="conexiones.js?v=20261227cb"></script>
 <script src="feed.js?v=20261222rp"></script>
 <script src="vistas/subida.js?v=20261222u2"></script>
@@ -8489,7 +8492,7 @@ function startData(){
 <script src="vistas/plan.js?v=20261222"></script>
 <script src="vistas/mercado.js?v=20261227p"></script>
 <script src="vistas/paises-lista.js?v=20261227p"></script>
-<script src="vistas/paises.js?v=20261227p"></script>
+<script src="vistas/paises.js?v=20261227q"></script>
 <script src="vistas/mundo.js?v=20261227b"></script>
 <script src="vistas/viaje.js?v=20261227"></script>
 <script src="vistas/campanas.js?v=20261227mundo"></script>
@@ -8506,7 +8509,7 @@ function startData(){
 <script src="vistas/audiencia.js?v=20261222c"></script>
 <script src="vistas/archivos.js?v=20261222bw"></script>
 <script src="vistas/brandbook.js?v=20261222mg"></script>
-<script src="vistas/cargamarca.js?v=20261222mo"></script>
+<script src="vistas/cargamarca.js?v=20261227q"></script>
 <script src="vistas/cargas.js?v=20261223hd1"></script>
 <script src="vistas/documentos.js?v=20261222e2"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>

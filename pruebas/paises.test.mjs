@@ -66,3 +66,8 @@ test("pasarlo a los países de la marca no cambia el principal", async () => {
   const x = app(); x.c.explore = ["Puerto Rico", "España"]; await x.ctx.A.xpMio({ dataset: { v: "Puerto Rico" } });
   const d = x.guardado[0][1]; assert.deepEqual([...d.countries], ["Guatemala", "Honduras", "Puerto Rico"]); assert.equal(d.country, "Guatemala"); assert.deepEqual([...d.explore], ["España"]);
 });
+test("el país explorado se titula por el país, no como Competencia, y el menú lo marca solo a él", () => {
+  for (const view of ["comp", "trends", "escucha"]) { const x = app({ view }); x.c.explore = ["Puerto Rico"]; assert.equal(x.ctx.xpMenu(), "");
+    x.ls["bl-xctry-m1"] = "Puerto Rico"; const h = x.ctx.bodyView(x.c); assert.match(h, /<h1>Mercado en Puerto Rico<\/h1>/); assert.doesNotMatch(h, /<h1>(Competencia|Tendencias|Social)/); assert.match(x.ctx.xpMenu(), /data-x="1" aria-current="page">🇵🇷 Puerto Rico/); }
+  const g = app({ view: "geo" }); g.c.explore = ["Puerto Rico"]; g.ls["bl-xctry-m1"] = "Puerto Rico"; assert.equal(g.ctx.xpMenu(), ""); assert.equal(g.ctx.ctryAct(g.c), "Puerto Rico");
+});
