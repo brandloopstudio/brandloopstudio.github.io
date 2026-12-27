@@ -97,7 +97,7 @@ function pagina(c,p){const K=est(c,p,"competencia"),M=est(c,p,"mercado"),hay=K||
   const nF=new Set([K,M].filter(Boolean).flatMap(r=>L(r.fuentes).map(f=>f&&f.url))).size;
   const boton=S.canWrite?`<div class="xp-go"><button class="btn accent lg" data-act="xpGo" ${R&&R.on||otro?"disabled":""}>${R&&R.on?'<span class="spin"></span> Investigando '+esc(p)+"…":ic("spark")+" "+(hay?"Volver a investigar":"Investigar "+esc(p))}</button>${R&&R.on?"":`<span>${otro?"Espera a que termine "+esc(S.xpRun.p)+".":adm?"Cuesta cerca de 2 centavos de dólar. Solo tú ves esto.":"Tarda un par de minutos."}</span>`}</div>`:"";
   const pasos=R&&R.on?`<ol class="xp-pasos" role="status">${PASOS.map(([t,n])=>`<li class="${R.ok.includes(t)?"ok":R.t===t?"on":""}"><i></i>${esc(n)}</li>`).join("")}</ol>`:"";
-  const hero=tbHero({hue:"#ff7a1a",kicker:`${fl} Explorando ${esc(p)}`,
+  const hero=tbHero({hue:"#ff7a1a",kicker:`<span class="xp-kf" aria-hidden="true">${fl}</span>Explorando ${esc(p)}`,
     title:hay?(K?`${comp.length} ${comp.length===1?"competidor":"competidores"} y ${op.length} ${op.length===1?"oportunidad":"oportunidades"} para ${esc(c.name)} en ${esc(p)}`:`Lo que se mueve en ${esc(p)}`):`Todavía no has investigado ${esc(p)}`,
     sub:hay?`Investigado el ${esc(fmtTs(at))}, con ${nF} ${nF===1?"fuente":"fuentes"}.`:`${esc(c.name)} aún no vende aquí. Mira el mercado antes de decidir.`,
     left:hay&&K?tbRing(comp.length?dir/comp.length:0,String(dir),"compiten<br>directo contigo","#ff7a1a"):`<ul class="dsh-pts"><li><span>Busca como alguien de <b>${esc(p)}</b></span></li><li><span>Cada dato trae su fuente</span></li><li><span>Lo que no encuentra, lo dice</span></li></ul>`,
@@ -131,6 +131,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="xp-css">
 .xp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .xp-op{display:flex;align-items:center;gap:12px;min-width:0;padding:11px 14px;border-radius:16px;border:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;animation:xpin .32s calc(var(--i)*22ms) cubic-bezier(.23,1,.32,1) both}
 @keyframes xpin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.xp-kf{margin-right:7px}.xp-go .btn:disabled{opacity:.85}
 .xp-op:hover:not(:disabled),.xp-op:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}.xp-op:disabled{opacity:.5;cursor:default}
 .xp-fl{font-size:24px;line-height:1;flex:none}.xp-nm{display:flex;flex-direction:column;min-width:0;flex:1}.xp-nm b{font-size:15px;line-height:1.25;overflow-wrap:anywhere}.xp-nm small{font-size:12.5px;color:var(--muted)}.xp-ya{font-size:12px;font-weight:600;color:var(--muted);flex:none}
 .xp-no{margin:0;padding:22px;border-radius:16px;background:color-mix(in srgb,var(--fg) 4%,transparent);color:var(--muted);font-size:14.5px;line-height:1.5}.xp-no b{color:var(--fg)}
@@ -141,7 +142,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="xp-css">
 .xp-res0{margin:0;max-width:72ch;font-size:15.5px;line-height:1.55}.xp-no0{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.55}
 .xp-pie{display:flex;justify-content:space-between;align-items:center;gap:16px 28px;flex-wrap:wrap;padding:20px 24px;border-radius:22px;border:1px solid var(--line);background:var(--panel)}.xp-pie>div:first-child{flex:1 1 300px;min-width:0}.xp-pie b{font-size:16px}.xp-pie p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.5;max-width:70ch}
 .xp-ops{margin-top:28px}
-@media(max-width:640px){.xp-ov{padding:0;place-items:end center}.xp-box{border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:88dvh}.xp-grid{grid-template-columns:1fr}.xp-pg .mk-tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.xp-pg .mk-tabs button{flex:none}.xp-go .btn{width:100%}}
+@media(max-width:640px){.geo-q>.ph{flex-wrap:wrap}.geo-q>.ph .t{flex:1 1 100%}.xp-ov{padding:0;place-items:end center}.xp-box{border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:88dvh}.xp-grid{grid-template-columns:1fr}.xp-pg .mk-tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.xp-pg .mk-tabs button{flex:none}.xp-go .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.xp-op,.xp-pasos i{animation:none!important}.xp-box{transition:none}}
 </style>`);
 })();
