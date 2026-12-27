@@ -14,12 +14,12 @@ const E=s=>esc(s==null?"":String(s));
 const adm=()=>typeof ofAdm==="function"?ofAdm():false;
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const MAXS=180,MINS=5;                                   /* segundos: lo que edita bien y a un costo sano */
-const VD={cid:null,r:null,err:"",sel:null,det:null,f:null,fotos:[],marca:null,estilo:null,nota:"",up:null,cam:null,aj:null,t:null,seen:{}};
+const VD={cid:null,r:null,err:"",sel:null,det:null,f:null,fotos:[],logo:null,marca:null,estilo:null,nota:"",up:null,cam:null,aj:null,t:null,seen:{}};
 window.BL_VIDEO=VD;
 
 const PASOS=[["preparar","Preparar tu video",3],["escribir","Escuchar y escribir lo que dices",6],["guion","Elegir las palabras clave",5],["cortar","Quitar silencios y muletillas",3],["recortar","Separarte del fondo",30],["revisar","Armar las escenas y revisar que nada se encime",3],["dibujar","Dibujar cada cuadro",38],["sonido","Poner los sonidos y el volumen",9],["entregar","Dejarlo en tu parrilla",3]];
 const PESO=[4,22,5,1,24,1,40,2,1];                       /* cuánto pesa cada paso cuando se edita en esta computadora */
-const NESC={gancho:"Gancho",carrusel:"Tarjetas",papel:"Papel",primer_plano:"Primer plano",marco:"Recorte",lista:"Lista",foto:"Tu foto",limpio:"Respiro",cierre:"Logo"};
+const NESC={gancho:"Gancho",carrusel:"Tarjetas",papel:"Papel",primer_plano:"Primer plano",marco:"Recorte",lista:"Lista",foto:"Tu foto",limpio:"Respiro",muro:"Muro",revista:"Portada",tira:"Película",garabato:"Trazos",cierre:"Logo"};
 const ESTILOS={collage:["Collage","Papel, color fuerte de la marca y palabras gigantes detrás de ti."],cine:["Cine","Fondo oscuro, luz de la marca y letra encendida."]};
 const I=(p,c)=>`<svg class="${c||"i"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICO={play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',pausa:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',ok:'<path d="M5 12.5 10 17 19 7.5"/>',baja:'<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>',foto:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 3-2.5 4 3.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',mas:'<path d="M12 5v14M5 12h14"/>',menos:'<path d="M5 12h14"/>',cam:'<rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="m15.5 11 5.5-3v8l-5.5-3"/>',atras:'<path d="M15 5l-7 7 7 7"/>'};
@@ -72,7 +72,11 @@ async function elige(file){if(!file)return;if(!/^video\//.test(file.type||"")&&!
   const m=await mide(file);if(isFinite(m.dur)&&m.dur){if(aqui()&&m.dur>95){toast("Por ahora aquí se editan videos de hasta 90 segundos");return}if(m.dur>MAXS+1){toast("El video dura más de 3 minutos. Sube uno más corto");return}if(m.dur<MINS){toast("El video es muy corto. Graba al menos 5 segundos");return}}
   if(VD.f)URL.revokeObjectURL(VD.f.url);VD.f={file,...m};pinta()}
 async function achica(file){const im=await createImageBitmap(file),k=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);return new Promise(ok=>cv.toBlob(ok,"image/jpeg",.9))}
-async function sumaFotos(fs){for(const f of [...fs]){if(VD.fotos.length>=6){toast("Puedes sumar hasta 6 fotos");break}if(!/^image\//.test(f.type||""))continue;try{const b=await achica(f);VD.fotos.push({blob:b,url:URL.createObjectURL(b),name:f.name})}catch(e){toast("No se pudo leer una de las fotos")}}pinta()}
+const ES_LOGO=/logo|isotipo|imagotipo|isologo/i;
+/* el logo se guarda con su transparencia; si trae fondo liso, el motor se lo quita */
+async function ponLogo(f){if(!f)return;if(!/^image\//.test(f.type||"")){toast("Sube el logo como imagen, de preferencia PNG");return}const url=URL.createObjectURL(f),ok=await new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0);i.onerror=()=>r(false);i.src=url});if(!ok){URL.revokeObjectURL(url);toast("No se pudo leer ese logo. Prueba con un PNG");return}quitaLogo();VD.logo={url,name:f.name};pinta()}
+function quitaLogo(){if(VD.logo&&/^blob:/.test(VD.logo.url))URL.revokeObjectURL(VD.logo.url);VD.logo=null}
+async function sumaFotos(fs){for(const f of [...fs]){if(aqui()&&!VD.logo&&ES_LOGO.test(f.name||"")){await ponLogo(f);if(VD.logo)toast("Esa imagen es un logo: la puse como el logo de este video");continue}if(VD.fotos.length>=6){toast("Puedes sumar hasta 6 fotos");break}if(!/^image\//.test(f.type||""))continue;try{const b=await achica(f);VD.fotos.push({blob:b,url:URL.createObjectURL(b),name:f.name})}catch(e){toast("No se pudo leer una de las fotos")}}pinta()}
 async function manda(){const c=client(),f=VD.f;if(!c||!f||VD.up)return;if(aqui())return edita(c,f);const cid=VD.cid;VD.up={p:0,t:"Subiendo tu video"};pinta();
   const prop=VD.fotos.filter(x=>x.blob);
   try{const r=await fn("subir",{name:f.file.name,size:f.file.size,fotos:prop.length});
@@ -94,15 +98,16 @@ async function edita(c,f){const cid=VD.cid,k=VD.vez=(VD.vez||0)+1,sigo=()=>VD.ci
   const pon=(ch,av)=>{if(!sigo())return;const a=VD.det;VD.det={...a,...ch,avance:{...a.avance,...(av||{})}};if(S.view!=="video")return;if(ch.status||!document.getElementById("vd-steps"))pinta();else{parche(a,VD.det);vivoPon()}};
   try{luz=await navigator.wakeLock.request("screen")}catch(e){}
   try{const m=await trae();VD.vivo=document.createElement("canvas");VD.vivo.width=540;VD.vivo.height=960;
-    const r=await m.edita({file:f.file,base:new URL("editor/",document.baseURI).href,marca:{name:c.name,color:c.color||"",palette:brandPal(c).map(p=>p.hex),logoUrl:c.logoUrl||"",logoOnDark:c.logoOnDark||""},fotos:VD.fotos.map(x=>x.url),lienzo:VD.vivo,seguir:sigo,
-      piensa:async(palabras,dur)=>{const g=await fn("nav-guion",{palabras,dur,notas:VD.nota,brand:{name:c.name,tono:c.voice||c.tone||""},imagenes:VD.fotos.map(x=>x.name||"")});id=g.id;return g},
+    const r=await m.edita({file:f.file,base:new URL("editor/",document.baseURI).href,marca:{name:c.name,color:c.color||"",palette:brandPal(c).map(p=>p.hex),logoUrl:VD.logo?VD.logo.url:c.logoUrl||"",logoOnDark:VD.logo?VD.logo.url:c.logoOnDark||""},fotos:VD.fotos.map(x=>x.url),lienzo:VD.vivo,seguir:sigo,
+      piensa:async(palabras,dur)=>{const pide=()=>fn("nav-guion",{palabras,dur,notas:VD.nota,brand:{name:c.name,tono:c.voice||c.tone||""},imagenes:VD.fotos.map(x=>x.name||"")});
+        try{let g;try{g=await pide()}catch(e){if(e&&e.code!=="guion_fallo"&&e.code!=="network")throw e;g=await pide()}id=g.id;return g}catch(e){throw Object.assign(new Error(String((e&&e.message)||e)),{code:e&&e.code,amable:e&&e.code==="tope_dia"?"Ya se hicieron todas las pruebas de hoy. Mañana se puede otra vez.":"No se pudieron elegir las palabras clave, así que no lo edité a medias. Intenta otra vez en un minuto."})}},
       paso:(p,pct,x)=>pon({},{paso:p,pct,...(x||{})})});
-    if(!sigo())return;pon({status:"listo",prueba:id,informe:r.informe,file:r.video,final:URL.createObjectURL(r.video),poster:r.poster?URL.createObjectURL(r.poster):"",caption:r.guion.caption||"",hashtags:r.guion.hashtags||[],name:r.guion.titulo||VD.det.name});toast("Tu video está listo");
+    if(!sigo())return;pon({status:"listo",prueba:id,informe:r.informe,avisos:r.avisos||[],file:r.video,final:URL.createObjectURL(r.video),poster:r.poster?URL.createObjectURL(r.poster):"",caption:r.guion.caption||"",hashtags:r.guion.hashtags||[],name:r.guion.titulo||VD.det.name});toast("Tu video está listo");
     fn("nav-fin",{id,que:"listo",informe:r.informe}).catch(()=>{})}
   catch(e){if(window.console)console.error("editor:",e);if(sigo()){pon({status:"error",error:(e&&e.amable)||NOTA_AQUI});fn("nav-fin",{id,que:"error",informe:{error:String((e&&e.message)||(e&&e.code)||e).slice(0,300),nav:navigator.userAgent.slice(0,200),paso:VD.det&&VD.det.avance.paso}}).catch(()=>{})}}
   finally{VD.vivo=null;try{luz&&luz.release()}catch(e){}}}
 function vivoPon(){const d=VD.det,el=document.getElementById("vd-edi");if(!el||!d||!d.aqui||!VD.vivo||d.status!=="editando"||!["dibujar","sonido","entregar"].includes(d.avance.paso)||VD.vivo.parentNode===el)return;el.innerHTML='<span class="vd-cap">Así se va dibujando</span>';el.prepend(VD.vivo)}
-function suelta(){const d=VD.det||{};if(d.aqui)[d.final,d.poster].forEach(u=>u&&URL.revokeObjectURL(u));if(VD.f)URL.revokeObjectURL(VD.f.url);VD.f=null;VD.fotos=[];VD.nota="";VD.cam=null;VD.sel=null;VD.det=null}
+function suelta(){const d=VD.det||{};if(d.aqui)[d.final,d.poster].forEach(u=>u&&URL.revokeObjectURL(u));if(VD.f)URL.revokeObjectURL(VD.f.url);VD.f=null;VD.fotos=[];quitaLogo();VD.nota="";VD.cam=null;VD.sel=null;VD.det=null}
 async function decide(que){const d=VD.det;if(!d||!d.aqui)return;const nota=(VD.cam&&VD.cam.txt||"").trim();suelta();pinta();scrollTo({top:0});toast(que==="aceptado"?"Aceptado. El video de prueba ya se quitó":"Rechazado. El video de prueba ya se quitó");try{await fn("nav-fin",{id:d.prueba,que,nota})}catch(e){}}
 window.addEventListener&&window.addEventListener("beforeunload",e=>{if(VD.det&&VD.det.aqui&&VD.det.status!=="error"){e.preventDefault();e.returnValue=""}});
 
@@ -150,7 +155,7 @@ function mesa(c,d){const listo=!vivo(d)&&d.status!=="error",t=total(d);
     :`<div class="vd-lt"><div><h2>${d.status==="en_cola"?"Tu video está en la fila":"Editando tu video"}</h2><p>${d.aqui?"Se edita en esta computadora. Deja esta pestaña abierta y a la vista.":"Puedes cerrar esta página: el trabajo sigue solo."}</p></div></div>
       <div class="vd-tot" id="vd-tot" role="progressbar" aria-label="Avance de la edición" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t*100)}" style="--p:${(t*100).toFixed(1)}%"><i></i><b>${Math.round(t*100)} %</b></div>`;
   return `<section class="vd-mesa${listo?" listo":""}"><div class="vd-mh"><button class="vd-bk" data-act="${d.aqui?"vdPara":"vdCierra"}">${I(ICO.atras)}${d.aqui?listo?"Salir de la prueba":"Detener":"Tus videos"}</button><span class="vd-tag">${(ESTILOS[d.estilo]||ESTILOS.collage)[0]}</span></div>
-   <header class="vd-mhd">${head}</header>
+   <header class="vd-mhd">${head}</header>${listo&&(d.avisos||[]).length?`<div class="vd-ojo" role="status">${d.avisos.map(x=>`<p>${E(x)}</p>`).join("")}</div>`:""}
    <div class="vd-tri"><figure class="vd-tel"><div class="vd-scr">${d.original?`<video id="vd-ori" src="${E(d.original)}" muted playsinline preload="metadata"${listo?"":" loop autoplay"}></video>`:""}</div><figcaption>Original</figcaption></figure>
     <figure class="vd-tel ed"><div class="vd-scr" id="vd-edi">${listo&&d.final?`<video id="vd-fin" src="${E(d.final)}"${d.poster?` poster="${E(d.poster)}"`:""} playsinline preload="metadata"></video><button class="vd-play" data-act="vdPlay" aria-label="Reproducir los dos videos">${I(ICO.play)}</button>`:vistasHTML(d)}</div><figcaption>Editado</figcaption></figure>
     <div class="vd-lado">${listo?`<h3>Lo que hizo Brandloop</h3>`:`<h3>Paso a paso</h3>`}<ol class="vd-steps" id="vd-steps">${pasosHTML(d)}</ol></div></div>
@@ -167,14 +172,16 @@ function despues(c,d){const q=+d.cambios||0,o=VD.cam||(VD.cam={txt:"",estilo:d.e
      <div class="vd-row"><button class="btn accent" id="vd-camb" data-act="vdCambia"${o.txt.trim()||otro?"":" disabled"}>Volver a editar</button></div>`:`<p class="hint">Ya usaste los cambios de este video.</p>`}</section></div>`}
 
 /* ---------- inicio: subir ---------- */
+function logoHTML(c){const u=VD.logo?VD.logo.url:c.logoOnDark||c.logoUrl||"",osc=!VD.logo&&!!c.logoOnDark;
+  return `<section class="vd-card"><h3>Logo</h3><div class="vd-lg"><span class="vd-lgi${osc?" osc":""}">${u?`<img src="${E(u)}" alt="Logo que saldrá en el video">`:I(ICO.foto)}</span><div><p class="hint">${VD.logo?"Este logo sale en todo el video y en el cierre.":u?`El de ${E(c.name)} sale en todo el video y en el cierre.`:`${E(c.name)} no tiene logo guardado. Súbelo para que salga en el video.`}</p><div class="vd-row"><label class="btn sm vd-ll" tabindex="0" role="button">${u?"Usar otro":"Subir logo"}<input type="file" id="vd-lo" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden></label>${VD.logo?`<button class="btn sm" data-act="vdSinLogo">Volver al de la marca</button>`:""}</div></div></div></section>`}
 function sube(c){const f=VD.f,r=VD.r||{},cu=r.cupo,aq=aqui(),ab=abierto()||aq,sin=!aq&&cu&&cu.quedan<=0,no=!ab||sin||VD.err,ok=f&&!VD.up&&!no;
   const caja=f?`<div class="vd-scr"><video src="${E(f.url)}" muted loop autoplay playsinline></video></div><div class="vd-fi"><b>${E(f.file.name)}</b><span>${f.dur?seg(f.dur)+" · ":""}${(f.file.size/1048576).toFixed(0)} MB</span></div>${VD.up?"":`<button class="btn sm" data-act="vdQuita">Elegir otro</button>`}`
     :`<div class="vd-dz"><span class="vd-dzi">${I(ICO.cam)}</span><h2>Sube tu video</h2><p>Habla a la cámara, en vertical y con buena luz. De 5 segundos a ${aq?"90 segundos":"3 minutos"}.</p>${window.BLUP?window.BLUP.pill({id:"vd-in",label:"Elegir video",accept:"video/mp4,video/quicktime,video/webm,.mov,.m4v",disabled:!!no}):""}</div>`;
   return `<div class="vd-ini"><section class="vd-sube${f?" con":""}">${caja}</section>
    <div class="vd-op"><section class="vd-card"><h3>Estilo</h3><div class="vd-est" role="radiogroup" aria-label="Estilo de edición">${Object.keys(ESTILOS).filter(k=>!aq||k==="collage").map(k=>`<button role="radio" aria-checked="${aq||VD.estilo===k}" data-act="vdEstilo" data-v="${k}">${muestra(c,k)}<span><b>${ESTILOS[k][0]}</b><em>${ESTILOS[k][1]}</em></span></button>`).join("")}</div></section>
-    <section class="vd-card"><h3>Fotos de apoyo <small>opcional</small></h3><p class="hint">Sin fotos también queda completo. Si las sumas, salen cuando hablas de ellas.</p>
+    ${aq?logoHTML(c):""}<section class="vd-card"><h3>Fotos de apoyo <small>opcional</small></h3><p class="hint">Sin fotos también queda completo. Si las sumas, salen cuando hablas de ellas.</p>
      <div class="vd-fo">${VD.fotos.map((x,i)=>`<span class="vd-ft"><img src="${E(x.url)}" alt="${E(x.name||"Foto")}"><button data-act="vdSinFoto" data-i="${i}" aria-label="Quitar foto">${I(ICO.x)}</button></span>`).join("")}${VD.fotos.length<6?`<label class="vd-ad" tabindex="0" role="button">${I(ICO.foto)}<span>Sumar</span><input type="file" id="vd-fo" accept="image/*" multiple hidden></label>`:""}</div>
-     ${VD.marca&&VD.marca.length?`<p class="vd-mm">Material de ${E(c.name)}</p><div class="vd-fo ma">${VD.marca.map((x,i)=>{const on=VD.fotos.some(q=>q.url===x.url);return `<button class="vd-ft" data-act="vdMarca" data-i="${i}" aria-pressed="${on}" aria-label="${on?"Quitar":"Usar"} ${E(x.name)}"><img src="${E(x.url)}" alt="" loading="lazy">${on?`<i>${I(ICO.ok)}</i>`:""}</button>`}).join("")}</div>`:""}</section>
+     ${VD.marca&&VD.marca.length?`<p class="vd-mm">Material de ${E(c.name)}</p><div class="vd-fo ma">${VD.marca.map((x,i)=>{const on=VD.fotos.some(q=>q.url===x.url)||(VD.logo&&VD.logo.url===x.url);return `<button class="vd-ft" data-act="vdMarca" data-i="${i}" aria-pressed="${on}" aria-label="${on?"Quitar":"Usar"} ${E(x.name)}"><img src="${E(x.url)}" alt="" loading="lazy">${on?`<i>${I(ICO.ok)}</i>`:""}</button>`}).join("")}</div>`:""}</section>
     <section class="vd-card"><h3>Algo que quieras cuidar <small>opcional</small></h3><textarea id="vd-no" data-vd="nota" rows="2" maxlength="1200" placeholder="Por ejemplo: resalta la fecha del evento">${E(VD.nota)}</textarea></section>
     <div class="vd-go">${VD.up?`<div class="vd-up" id="vd-up" style="--p:${(VD.up.p*100).toFixed(1)}%" role="status"><i></i><span>${E(VD.up.t)}</span><em>${Math.round(VD.up.p*100)} %</em></div>`:`<button class="btn accent lg" data-act="vdManda"${ok?"":" disabled"}>Editar mi video</button><p class="hint">${sin?`Ya usaste los videos de ${cu.periodo==="mes"?"este mes":"tu cuenta"}.${cu.renueva?` Se renuevan el ${dia(cu.renueva)}.`:""}`:!f?"Primero elige tu video.":aq?"Se edita en esta computadora, con los colores y el logo de "+E(c.name)+".":"Lleva los colores y el logo de "+E(c.name)+"."}</p>`}</div></div></div>`}
 function listaHTML(){const L=((VD.r||{}).list||[]);if(!L.length)return "";const ES={en_cola:"En la fila",editando:"Editando",listo:"Listo",listo_app:"Listo",error:"No se pudo editar"};
@@ -191,7 +198,7 @@ function html(c){const r=VD.r,cu=r&&r.cupo;
   if(VD.sel)return gr+av+(VD.det?mesa(c,VD.det):`<div class="vd-sk a"></div>`);
   return gr+av+sube(c)+listaHTML()+ajusHTML()}
 function pinta(){const el=document.getElementById("vd"),c=client();if(!el||!c||S.view!=="video")return;const a=document.activeElement,id=a&&a.id,p=a&&a.selectionStart;el.innerHTML=html(c);const n=id&&document.getElementById(id);if(n&&/^vd-(cam|no)$/.test(id)){n.focus({preventScroll:true});try{n.setSelectionRange(p,p)}catch(e){}}monta()}
-window.viewVideo=function(c){css();if(VD.cid!==c.id){clearTimeout(VD.t);Object.assign(VD,{cid:c.id,r:null,err:"",sel:null,det:null,f:null,fotos:[],marca:null,estilo:null,nota:"",up:null,cam:null,aj:null,busy:0,seen:{}});carga()}else if(!VD.t0||Date.now()-VD.t0>20000)carga();VD.t0=Date.now();if(VD.sel)reloj();setTimeout(monta,0);return `<div class="vd" id="vd">${html(c)}</div>`};
+window.viewVideo=function(c){css();if(VD.cid!==c.id){clearTimeout(VD.t);Object.assign(VD,{cid:c.id,r:null,err:"",sel:null,det:null,f:null,fotos:[],logo:null,marca:null,estilo:null,nota:"",up:null,cam:null,aj:null,busy:0,seen:{}});carga()}else if(!VD.t0||Date.now()-VD.t0>20000)carga();VD.t0=Date.now();if(VD.sel)reloj();setTimeout(monta,0);return `<div class="vd" id="vd">${html(c)}</div>`};
 const _bv=bodyView;bodyView=function(c){return S.view==="video"&&c?viewVideo(c):_bv(c)};
 
 /* los dos videos juntos: el original se coloca en el mismo momento que el editado, saltando lo que se cortó */
@@ -208,8 +215,9 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 Object.assign(A,{
   vdEstilo:b=>{VD.estilo=b.dataset.v;pinta()},
   vdQuita:()=>{if(VD.f)URL.revokeObjectURL(VD.f.url);VD.f=null;pinta()},
+  vdSinLogo:()=>{quitaLogo();pinta()},
   vdSinFoto:b=>{VD.fotos.splice(+b.dataset.i,1);pinta()},
-  vdMarca:b=>{const x=(VD.marca||[])[+b.dataset.i];if(!x)return;const i=VD.fotos.findIndex(q=>q.url===x.url);if(i>=0)VD.fotos.splice(i,1);else if(VD.fotos.length>=6)return toast("Puedes sumar hasta 6 fotos");else VD.fotos.push({url:x.url,name:x.name});pinta()},
+  vdMarca:b=>{const x=(VD.marca||[])[+b.dataset.i];if(!x)return;if(aqui()&&ES_LOGO.test(x.name||"")){if(VD.logo&&VD.logo.url===x.url)quitaLogo();else{quitaLogo();VD.logo={url:x.url,name:x.name};toast("La puse como el logo de este video")}return pinta()}const i=VD.fotos.findIndex(q=>q.url===x.url);if(i>=0)VD.fotos.splice(i,1);else if(VD.fotos.length>=6)return toast("Puedes sumar hasta 6 fotos");else VD.fotos.push({url:x.url,name:x.name});pinta()},
   vdManda:manda,
   vdAbre:b=>{abre(b.dataset.v);pinta();scrollTo({top:0})},
   vdCierra:()=>{clearTimeout(VD.t);VD.sel=null;VD.det=null;carga();pinta()},
@@ -222,9 +230,9 @@ Object.assign(A,{
   vdReintenta:async()=>{const id=VD.sel;if(id==="aqui"){VD.sel=null;VD.det=null;return manda()}try{await fn("reintentar",{id});VD.det=null;detalle(id);pinta()}catch(e){toast("No se pudo volver a intentar")}},
   vdAj:async b=>{const a={...(VD.aj||(VD.r||{}).ajustes||{})};if(b.dataset.d)a[b.dataset.k]=Math.max(0,Math.min(b.dataset.k==="cambios"?10:50,a[b.dataset.k]+ +b.dataset.d));else a[b.dataset.k]=b.dataset.v;VD.aj=a;pinta();clearTimeout(VD.ajT);VD.ajT=setTimeout(async()=>{try{await fn("ajustes",{ajustes:a});VD.aj=null;toast("Ajustes guardados");carga()}catch(e){VD.aj=null;toast("No se pudieron guardar los ajustes");carga()}},900)}
 });
-document.addEventListener("change",e=>{const t=e.target;if(!t||!t.files||!t.files.length)return;if(t.id==="vd-in"){const f=t.files[0];t.value="";elige(f)}else if(t.id==="vd-fo"){const f=[...t.files];t.value="";sumaFotos(f)}});
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.files||!t.files.length)return;if(t.id==="vd-in"){const f=t.files[0];t.value="";elige(f)}else if(t.id==="vd-fo"){const f=[...t.files];t.value="";sumaFotos(f)}else if(t.id==="vd-lo"){const f=t.files[0];t.value="";ponLogo(f)}});
 document.addEventListener("input",e=>{const t=e.target,k=t&&t.dataset&&t.dataset.vd;if(k==="nota")VD.nota=t.value;else if(k==="cam"&&VD.cam){VD.cam.txt=t.value;const b=document.getElementById("vd-camb");if(b)b.disabled=!t.value.trim()&&VD.cam.estilo===((VD.det||{}).estilo||"collage")}});
-document.addEventListener("keydown",e=>{const l=e.target&&e.target.closest&&e.target.closest(".vd-ad");if(l&&(e.key==="Enter"||e.key===" ")){e.preventDefault();l.querySelector("input").click()}});
+document.addEventListener("keydown",e=>{const l=e.target&&e.target.closest&&e.target.closest(".vd-ad,.vd-ll");if(l&&(e.key==="Enter"||e.key===" ")){e.preventDefault();l.querySelector("input").click()}});
 
 /* ---------- entrada al menú: Contenido → Editor de video ---------- */
 try{if(typeof GROUPS_ALL!=="undefined")GROUPS_ALL.forEach(g=>{if(g[0]==="social"&&!g[3].some(x=>x[0]==="video")){const i=g[3].findIndex(x=>x[0]==="subir");g[3].splice(i<0?g[3].length:i+1,0,["video","Editor de video"])}})}catch(e){}
@@ -264,6 +272,8 @@ function css(){if(document.getElementById("vd-css"))return;const st=document.cre
 .vd-mu.cine>b{font:800 92px/1 var(--display);letter-spacing:-.06em;color:#fff;text-shadow:0 0 34px var(--ac),0 0 8px color-mix(in srgb,var(--ac) 60%,transparent);animation:vdup 4.6s cubic-bezier(.2,.8,.2,1) infinite}
 .vd-mu.cine .gl{position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,rgba(5,6,8,.85));z-index:3}
 @keyframes vdry{to{transform:rotate(360deg)}}@keyframes vdup{0%{transform:translateY(70%);opacity:0}14%,86%{transform:none;opacity:1}100%{transform:translateY(-14%);opacity:0}}
+.vd-lg{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.vd-lg>div{flex:1 1 200px;min-width:0}.vd-lg .hint{margin:0 0 10px}.vd-lgi{flex:none;width:148px;height:88px;border-radius:14px;display:grid;place-items:center;padding:14px;box-sizing:border-box;background:#f1f1ee;color:#6b6b66;overflow:hidden}.vd-lgi.osc{background:#17171a}.vd-lgi img{max-width:100%;max-height:100%;object-fit:contain;display:block}.vd-ll{cursor:pointer}
+.vd-ojo{margin:14px 0 0;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--warn) 13%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);font-size:14px;line-height:1.45}.vd-ojo p{margin:0}.vd-ojo p+p{margin-top:6px}
 .vd-fo{display:flex;flex-wrap:wrap;gap:10px}.vd-ft{position:relative;width:76px;height:76px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--inner)}.vd-ft img{width:100%;height:100%;object-fit:cover;display:block}
 .vd-ft button{position:absolute;right:0;top:0;width:32px;height:32px;border:0;display:grid;place-items:center;background:rgba(10,11,14,.72);color:#fff;border-radius:0 0 0 12px;cursor:pointer}.vd-ft button svg{width:14px;height:14px}
 button.vd-ft{cursor:pointer}button.vd-ft[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}.vd-ft>i{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,11,14,.45);color:#fff}

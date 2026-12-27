@@ -55,3 +55,9 @@ test("prueba en la computadora: al terminar se acepta o se rechaza y se quita", 
   let h = x.ver(); assert.match(h, /2 min 10 s/); assert.match(h, /download="Mi prueba\.mp4"/); assert.match(h, /data-v="aceptado"/); assert.match(h, /data-v="rechazado"/); assert.match(h, /Guardar el video/); assert.doesNotMatch(h, /parrilla|rondas de cambios/);
   x.VD.cam.txt = "más zoom"; x.A.vdDecide({ dataset: { v: "rechazado" } }); await espera(); assert.equal(x.VD.det, null); assert.equal(x.VD.f, null); const f = pedidos.find((p) => p.mode === "nav-fin"); assert.deepEqual([f.id, f.que, f.nota], ["p1", "rechazado", "más zoom"]);
 });
+test("logo: se ve el de la marca, un archivo llamado logo entra como logo y no como foto, y los avisos del motor se muestran", async () => {
+  const x = armar({ admin: true, fn: () => ({ list: [], cupo, estilo: "collage", nav: true }) }); x.ver(); await espera(); assert.match(x.caja.innerHTML, /no tiene logo guardado/); assert.match(x.caja.innerHTML, /id="vd-lo"/);
+  x.c.logoOnDark = "https://x/blanco.png"; x.ver(); await espera(); x.VD.marca = [{ url: "https://x/a.png", name: "Logo nuevo.png" }, { url: "https://x/b.png", name: "local.png" }];
+  x.A.vdMarca({ dataset: { i: "0" } }); assert.equal(x.VD.logo.url, "https://x/a.png"); assert.equal(x.VD.fotos.length, 0); assert.match(x.caja.innerHTML, /Volver al de la marca/); x.A.vdMarca({ dataset: { i: "1" } }); assert.equal(x.VD.fotos.length, 1); x.A.vdSinLogo(); assert.equal(x.VD.logo, null); assert.match(x.caja.innerHTML, /blanco\.png/);
+  x.VD.sel = "aqui"; x.VD.det = { id: "aqui", aqui: 1, status: "listo", estilo: "collage", final: "blob:f", avisos: ["No se pudo leer el <logo>"], avance: {} }; assert.match(x.ver(), /class="vd-ojo"[^>]*><p>No se pudo leer el &lt;logo&gt;/);
+});

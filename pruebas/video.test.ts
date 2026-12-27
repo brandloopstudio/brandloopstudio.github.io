@@ -14,4 +14,6 @@ assert.equal(limpiaAjustes({ porCuenta: "7", cambios: -4 }).porCuenta, 7); asser
 const g = sanea({ titulo: "Hecho con Claude", escenas: [{ tipo: "gancho", desde: 0, hasta: 3, gigantes: [[2, 2], [9, 12]], acento: [0, 7], chicas: [[0, 1]], imagenes: [0] }, { tipo: "inventado", desde: 0, hasta: 1 }, { tipo: "foto", desde: 4, hasta: 99 }], quitar: [[1, 0], [3, 3]] }, 10, 0);
 assert.equal(g.titulo, "Hecho con"); assert.equal(g.escenas.length, 1); assert.deepEqual(g.escenas[0].gigantes, [[2, 2]]); assert.deepEqual(g.escenas[0].imagenes, []); assert.deepEqual(g.quitar, [[3, 3]]);
 assert.ok(pedido({ marca: "X", dur: 2, palabras: [{ w: "Hola", s: 0, e: 1 }] }).includes("0 Hola @0.0")); assert.ok(GUIA.length > 3000);
+assert.match(pedido({ marca: "X", dur: 26, palabras: [{ w: "Hola", s: 0, e: 1 }] }), /Van 10 a 12 escenas y unas 15 palabras gigantes/); // el ritmo no baja en videos largos
+for (const t of ["muro", "revista", "tira", "garabato"]) { assert.ok(GUIA.includes(`- ${t}:`)); assert.equal(sanea({ escenas: [{ tipo: t, desde: 0, hasta: 1 }] }, 5).escenas.length, 1); }
 console.log("video: ok");
