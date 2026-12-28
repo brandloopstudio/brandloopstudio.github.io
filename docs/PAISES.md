@@ -40,3 +40,10 @@ Los costos solo los ve la directora.
 ## Pruebas
 
 `node --test pruebas/paises.test.mjs`. En la versión de prueba las respuestas son de ejemplo y lo dicen (`herramientas/demo/extras/paises.js`).
+
+## Cómo se ve (27 dic 2026)
+
+- La página es un tablero oscuro, con el lenguaje de Métricas por red: el país a la derecha, los cinco números abajo y, al tocar uno, su parte.
+- El mapa es la silueta real del país: `app/data/mundo/siluetas.json` (Natural Earth 1:10m, dominio público), generado con `node herramientas/paises/siluetas.mjs <countries-10m.json>`. Las islas muy lejanas no se dibujan; 18 archipiélagos y territorios mínimos muestran su bandera.
+- Las ciudades del mapa son solo referencia: no salen de la investigación.
+- En la órbita, adentro van los competidores directos y afuera los indirectos. La distancia no mide nada más.
