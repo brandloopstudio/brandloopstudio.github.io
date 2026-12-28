@@ -5,6 +5,8 @@
   var B="extras/video/",P={},C={conectada:true,vencio:false,creditos:153,cuenta:"Cuenta de ejemplo",lista:true},AJ={activo:true,tope_marca:40,imagen:"seedream-5.5",clip:"kling-3.0-pro"},N=0;
   var MOD=[{id:"seedream-5.5",nombre:"Seedream 5.5",tipo:"imagen"},{id:"kling-3.0-pro",nombre:"Kling 3.0 Pro",tipo:"clip"},{id:"omni-flash-1.2",nombre:"Omni Flash 1.2",tipo:"clip"}];
   var FIN="\nNo text, letters, logos, watermarks or user interfaces in the image.";
+  /* &sinia=1 en demo-directa.html la enseña sin conectar */
+  try{if(/[?&]sinia=1/.test(window.parent.location.search))C.conectada=C.lista=false}catch(e){}
   function id(){return "demo-"+(++N)+"-"+Date.now()}
   function est(t,s){return t==="clip"?+((AJ.clip==="kling-3.0-pro"?1:.17)*s).toFixed(2):.2}
   function toma(n,v,e,mas){var s=e.tipo==="clip"?+e.segundos||5:0,base=e.prompt||e.que;return Object.assign({id:id(),n:n,version:v,tipo:e.tipo||"imagen",que:e.que||"",base:base,prompt:base+FIN,nota:"",desde:null,segundos:s,modelo:"",estado:"borrador",est:est(e.tipo,s),real:null,url:"",mime:"",error:"",creado:new Date().toISOString()},mas||{})}

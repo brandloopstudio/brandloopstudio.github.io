@@ -10,7 +10,7 @@ const estado = (o = {}) => ({ conexion: { conectada: true, vencio: false, credit
 const pieza = (tomas, mas = {}) => ({ id: "p1", titulo: "La cosecha", formato: "9:16", estado: "abierta", post: "", creado: "", ficha: { idea: { texto: "Lanzamos <b>café</b> nuevo", tipo: "lanzamiento", fecha: "", enlace: "", imagenes: [], mes: "2027-01", id: "w1", por: "cliente" }, adn: { voz: "Cercana", colores: ["#B5462B"], evita: "2x1", texto: "todo el ADN" }, guion: "Línea uno\nLínea dos" }, tomas, finales: [], cambios: [], ...mas });
 function armar({ admin = true, fn, busca = "" }) {
   const S = { view: "video", cid: "m1", canWrite: true, howwork: { noDecir: "la competencia" }, wishes: { "2027-01": { avoid: "descuentos", items: [{ id: "w1", kind: "lanzamiento", text: "Lanzamos <b>café</b> nuevo", by: "cliente", at: 2 }, { id: "w2", kind: "tema", text: "", link: "" }] } }, sample: {} };
-  const c = { id: "m1", name: "Café Volcán", voice: "Cercana", tone: "", brain: {} }; const caja = { innerHTML: "" }, pedidos = [], avisos = []; let muta = null;
+  const c = { id: "m1", name: "Café Volcán", voice: "Cercana", tone: "", brain: {} }; const caja = { innerHTML: "", classList: { add() {} } }, pedidos = [], avisos = []; let muta = null;
   const document = { hidden: false, activeElement: null, addEventListener() {}, head: { appendChild() {} }, createElement: () => ({}), getElementById: (id) => (id === "tm" ? caja : id === "tm-css" ? {} : null) };
   const window = { BL_FN: async (n, b) => { pedidos.push(b); assert.equal(n, "bl-tomas"); const r = await fn(b); if (r && r.error) throw r.error; return r; }, BLUP: { pill: (o) => `<pill ${o.id}>` } };
   const location = { search: busca, pathname: "/app/", hash: "#video", assign(u) { this.a = u; } }; const A = { view() {} };

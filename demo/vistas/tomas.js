@@ -45,7 +45,7 @@ function deIdea(mes,x){return {texto:x.text||"",tipo:x.kind||"tema",fecha:x.date
 function adn(c,idea){const h=S.howwork||{},d=(S.wishes||{})[idea.mes]||{},b=c.brain||{};
   const evita=[h.noDecir,d.avoid,...(Array.isArray(b.noHace)?b.noHace:[b.noHace])].map(x=>String(x||"").trim()).filter(Boolean).join("; ");
   let texto="";try{texto=brandCtx(c)}catch(e){}
-  return {voz:[c.voice,c.tone].filter(Boolean).join(". "),colores:brandPal(c).map(p=>p.hex).filter(Boolean),evita,texto}}
+  return {voz:[c.voice,c.tone].map(x=>String(x||"").trim().replace(/\.+$/,"")).filter(Boolean).join(". "),colores:brandPal(c).map(p=>p.hex).filter(Boolean),evita,texto}}
 /* la petición con la que se escribe el guion: idea + ADN + reglas. Es el único lugar donde se decide cómo llega la idea al video */
 function peticion(c,idea,a,fm,n){return `Eres guionista y directora de arte de videos cortos para redes. Convierte la idea de la marca en el guion y las ${n} escenas de un video ${fm}.
 
@@ -168,7 +168,7 @@ function html(c){
   return caminoHTML()+conexHTML(c)+ideasHTML(c)+listaHTML()}
 function pinta(){const el=document.getElementById("tm"),c=client();if(!el||!c||S.view!=="video"||TM.tab!=="idea")return;
   const a=document.activeElement,id=a&&/^tm-/.test(a.id||"")?a.id:"",p=a&&a.selectionStart,q=a&&a.selectionEnd,v=document.getElementById("tm-fin"),vs=v&&{src:v.getAttribute("src"),t:v.currentTime,on:!v.paused};
-  el.innerHTML=html(c);
+  el.classList.add("ya");el.innerHTML=html(c);
   const n=id&&document.getElementById(id);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(p,q)}catch(e){}}
   const w=document.getElementById("tm-fin");if(w&&vs&&w.getAttribute("src")===vs.src&&vs.t){w.currentTime=vs.t;if(vs.on)w.play().catch(()=>{})}}
 /* al cambiar de marca se borra todo lo de la anterior: nada de una marca se ve en otra */
@@ -239,7 +239,7 @@ try{const q=new URLSearchParams(location.search).get("imagineart");if(q&&/^(ok|n
 function css(){if(document.getElementById("tm-css"))return;const st=document.createElement("style");st.id="tm-css";st.textContent=`
 .tm-tabs{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:var(--panel);border:1px solid var(--line);align-self:flex-start;max-width:100%}
 .tm-tabs button{min-height:42px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--muted);font:600 14.5px var(--body);cursor:pointer}.tm-tabs button[aria-selected="true"]{background:var(--ink);color:var(--on-ink)}
-.tm{display:flex;flex-direction:column;gap:18px;min-width:0}.tm .box{min-width:0}.tm .spacer{flex:1}
+.tm{display:flex;flex-direction:column;gap:18px;min-width:0}.tm .box{min-width:0}.tb.tm.ya .rise,.tb.tm.ya .wb-card{animation:none}.tm .spacer{flex:1}
 .tm .btn{min-height:44px}.tm .btn.sm{min-height:38px}.tm .btn:disabled{opacity:.4}.tm a.btn{text-decoration:none}.tm .btn .i{width:17px;height:17px}
 .tm .tb-phd{flex-wrap:wrap}.tm .tb-phd .t{flex:1 1 220px}.tm .tb-phd .n .i{width:22px;height:22px}
 .tm textarea{width:100%;min-height:0;padding:12px 14px;border-radius:14px;font:500 15px/1.5 var(--body);resize:vertical}.tm textarea::placeholder{color:#8d94a1}
