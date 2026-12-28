@@ -1757,9 +1757,11 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 <script src="extras/mercado.js"></script>
 <script src="extras/mystery.js"></script>
 <script src="extras/paises.js"></script>
+<script src="extras/pauta.js"></script>
 <script src="extras/plan.js"></script>
 <script src="extras/presentaciones.js"></script>
 <script src="extras/social.js"></script>
+<script src="extras/tomas.js"></script>
 <script src="extras/ventas.js"></script>
 <script src="extras/video.js"></script>
 <script src="extras/zz-bex.js"></script>
@@ -1767,7 +1769,7 @@ html.theming,html.theming *{transition:background-color 420ms cubic-bezier(.77,0
 <script>
 "use strict";
 const PORTAL=null; /*portal-id*/
-const TEAM_VIEWS=new Set(["plan","mes","invest","adcalc","pauta","prodstory","track","home","posts","people","cal","pipe","campaigns","ads","organic","redes","email","loop","reply","agents","trends"]);
+const TEAM_VIEWS=new Set(["plan","mes","invest","adcalc","pauta","comparativa","prodstory","track","home","posts","people","cal","pipe","campaigns","ads","organic","redes","email","loop","reply","agents","trends"]);
 /* ---------- constants ---------- */
 const LOOP_D="M24 12C20 6.5 16.5 4 12.5 4a8 8 0 0 0 0 16c4 0 7.5-2.5 11.5-8s7.5-8 11.5-8a8 8 0 0 1 0 16c-4 0-7.5-2.5-11.5-8z";
 const SITE_URL="../";
@@ -1821,7 +1823,7 @@ const GROUPS_ALL=[
   ["home","Inicio","home",[["home","Inicio"]]],
   ["mkt","Plan y estrategia","plan",[["plan","Plan 2027"],["mes","Plan del mes"],["strategy","Estrategia del trimestre"],["audience","Audiencia"],["funnel","Embudo de ventas"]]],
   ["market","Mercado","trends",[["trends:sector","Tendencias"],["comp","Competencia"],["escucha","Social listening"],["geo","Visibilidad en IA"],["innovation","Oportunidades de negocio"]]],
-  ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["subir","Subir post"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["pauta","Estrategia de pauta"],["ads","Pauta"],["organic","Resultados en redes"]]],
+  ["social","Social Media","posts",[["cal","Calendario del mes"],["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["subir","Subir post"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["pauta","Estrategia de pauta"],["comparativa","Comparativa de pauta"],["ads","Pauta"],["organic","Resultados en redes"]]],
   ["ads","Campañas","ads",[["campaigns","Campañas y eventos"],["mc","Masterclass"],["events","Eventos y gremiales"],["email","Email marketing"]]],
   ["brandg","Marca","brand",[["cerebro","ADN"],["compass","Brújula de marca"],["brand","Perfil de marca"],["identity","Identidad visual"],["mockups","Aplicaciones de marca"],["docs","Documentos con la marca"],["prodstory","Historias por producto"],["web","Página web"],["people","Perfiles profesionales"]]],
   ["sales","Ventas","pipe",[["pipe","Pipeline"],["track","Indicadores"],["export","Documentos"]]],
@@ -1850,7 +1852,7 @@ const MODULES=[
   ["mirada","Eye tracking predictivo","Qué se ve primero en cada pieza antes de publicarla: puntaje, mapas de calor, pruebas A/B y recomendaciones.","Cada pieza de la parrilla se mide con un modelo de atención; aquí se ven todas juntas, cómo mejoran con los ajustes y qué se repite.",["mirada","mirPz","mirAB","mirHist","mirRec"],true],
   ["geo","Visibilidad en IA","Si ChatGPT, Gemini y Claude te recomiendan cuando un cliente pregunta.","Dos veces al mes se hacen 10 preguntas reales a cada IA y se mide en cuántas respuestas apareces; luego se propone qué publicar para entrar.",["geo"],true],
   ["social","Social Media","Calendario del mes, parrilla diaria, carruseles y videos.","El equipo propone la parrilla cada semana a partir del plan y las tendencias; nada se publica sin tu aprobación.",["cal","posts","mc","organic","trends:social"],true],
-  ["pauta","Pauta","Campañas pagadas en Meta: cuánto se invierte y qué rinde.","Se lee el gasto y los resultados reales de Meta; puedes pausar o activar campañas desde aquí y el equipo propone ajustes.",["pauta","ads"],true],
+  ["pauta","Pauta","Campañas pagadas en Meta: cuánto se invierte y qué rinde.","Se lee el gasto y los resultados reales de Meta; puedes pausar o activar campañas desde aquí y el equipo propone ajustes.",["pauta","comparativa","ads"],true],
   ["campaigns","Campañas","Campañas por evento, lanzamiento o temporada.","Se proponen campañas ligadas al plan y tú decides cuáles salen.",["campaigns","email","events"],true],
   ["brand","Marca","Perfil, identidad visual, historias por producto, página web y perfiles de LinkedIn.","La identidad de la marca es la base de todo lo demás: el equipo la usa para que cada pieza suene a ti.",["cerebro","brand","identity","mockups","prodstory","web","people"],false],
   ["sales","Ventas","Pipeline de prospectos, indicadores y documentos.","Se registran los prospectos y su etapa; los indicadores se cruzan con el resto para medir resultados.",["pipe","track","export"],false],
@@ -1866,7 +1868,7 @@ const modOn=k=>{const m=(S.modCfg&&S.modCfg.m)||{};return !(m[k]&&m[k].on===fals
 const viewOn=v=>{if(S.showAll)return true;const k=modOf(v);return !k||modOn(k)};
 
 const navG=()=>GROUPS_ALL.map(g=>[g[0],g[1],g[2],g[3].filter(([k])=>viewOn(k)&&(k!=="escInf"||ofAdm()))]).filter(g=>g[3].length);
-const CLIENT_VIEWS=new Set(["home","plan","mes","strategy","campaigns","ads","email","cal","wish","posts","mc","organic","redes","geo","brand"]);
+const CLIENT_VIEWS=new Set(["home","plan","mes","strategy","campaigns","ads","comparativa","email","cal","wish","posts","mc","organic","redes","geo","brand"]);
 
 function moveDeal(id,stage,msg){const d=S.deals.find(x=>x.id===id);if(!d||d.stage===stage)return;write(()=>col("deals").doc(id).update({stage,updatedAt:Date.now()}),msg||"Etapa actualizada")}
 (function(){let dragId=null;
@@ -2068,6 +2070,8 @@ window.BLHome={
   theme(t){S.theme=t;document.documentElement.dataset.theme=t;lsSet("bl-theme",t);render()},
   search(q){S.drafts["q"]=q;F.search()},
   slide(pid){const p=postV(pid),c=client();const D=dzOf(p,c);if(!D)return null;(D.fonts||[]).forEach(ensureFontLink);return {html:designSlideHTML(c,D,0),w:D.w||1080,h:D.h||1350,n:(D.slides||[]).length||1}},
+  mundo(){return typeof window.BL_mundoDatos==="function"?window.BL_mundoDatos():Promise.resolve(null)},
+  abrirEvento(id,trip){S.cxEvKind="all";S.cxEvReg="all";S.cxEvMonth="";S.cxEvFocus=id||"";S.cxEvOpen=id||"";S.cxTrip=trip?id:"";this.go("events")},
   plan27(){const c=client();if(!c||!S.db)return Promise.resolve(null);return S.db.doc(`clients/${c.id}/docs/plan27data`).get().then(d=>d.exists?d.data():null).catch(()=>null)},
   spin(){try{return typeof window.blSpin==="function"?window.blSpin():[]}catch(e){return []}},
   openPost(k){if(HM.full){HM.full=false;document.documentElement.classList.remove("hm-full")}if(typeof window.blSpinOpen==="function")window.blSpinOpen(k)},
@@ -2288,6 +2292,7 @@ function bodyView(c){
     case "invest": return viewInvest(c);
     case "adcalc": return viewAdCalc(c);
     case "pauta": return viewPauta(c);
+    case "comparativa": return window.viewComparativa?viewComparativa(c):"";
     case "funnel": return viewFunnel(c);
     case "compass": return viewCompass(c);
     case "prodstory": return viewProdStory(c);
@@ -2408,7 +2413,7 @@ let MRAW_SESSION=null;
 const V={enabled:false,meta:null,keys:{},M:null,user:null,cache:{}};
 const KDF_ITERS=600000;
 const SECRET_COLS=new Set(["posts","people","lposts","tasks","deals","metrics","plan","campaigns","ads","geo","organic","emailcamps","wishes","documents"]);
-const SECRET_DOCS=new Set(["escucha","howwork","nightly","finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas"]);
+const SECRET_DOCS=new Set(["escucha","howwork","nightly","finance","adcalc","pautastrat","funnel","compass","prodstories","investplan","strategy","audience","innovation","site","quote","emailideas","pautaposts","pautamov"]);
 const PUBLIC_CLIENT=new Set(["name","short","industry","country","countries","website","lang","order","color","logoUrl","logoOnDark","trendTags","createdAt","tagline","fonts","palette","portalUrl","updatedAt"]);
 const te=new TextEncoder(),td=new TextDecoder();
 function b64(buf){const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
@@ -7169,7 +7174,7 @@ function capCard(c){
   const k=S.adsCfg||{},CUR=finOf().currency==="USD"?"USD":"GTQ",cap=Number(k.cap)||0,prop=Number(k.proposed)||0;
   const month=new Date().toISOString().slice(0,7),sp=S.ads.filter(a=>a.status==="active"||(a.updatedAt&&new Date(a.updatedAt).toISOString().slice(0,7)===month)).reduce((t,a)=>t+(Number(a.spent)||0),0);
   const pct=cap?Math.min(100,Math.round(sp/cap*100)):0,over=cap&&sp>cap;
-  return `<section class="panel capc"><div class="ph"><div class="t"><h2>Presupuesto mensual de pauta</h2><span class="s">Tú decides cuánto se invierte al mes. Brandloop mueve y pausa anuncios dentro de ese tope y nunca lo pasa.</span></div></div>
+  return `<section class="panel capc"><div class="ph"><div class="t"><h2>Presupuesto mensual de pauta</h2><span class="s">Tú decides cuánto se invierte al mes. Es el máximo del mes: se puede gastar menos, nunca más.</span></div></div>
    <div class="cap-grid">
     <div class="cap-b"><span class="lbl">Lo que autorizas tú</span>${S.capEdit?`<div class="row" style="gap:6px"><input type="number" min="0" step="50" data-draft="cap-v" value="${cap||""}" style="width:140px" placeholder="0"><button class="btn ink sm" data-act="capSave">Guardar</button><button class="btn sm" data-act="capEdit">Cancelar</button></div>`:`<b class="cap-n">${cap?esc(money(cap,CUR)):"Sin tope definido"}</b><button class="btn sm" data-act="capEdit">${cap?"Cambiar":"Definir tope"}</button>`}${k.capBy?`<span class="s">Fijado por @${esc(k.capBy)} el ${esc(fmtTs(k.capAt||0))}</span>`:""}</div>
     <div class="cap-b"><span class="lbl">Lo que propone Brandloop</span><b class="cap-n">${prop?esc(money(prop,CUR)):"—"}</b>${ofAdm()?(S.propEdit?`<div class="row" style="gap:6px"><input type="number" min="0" step="50" data-draft="prop-v" value="${prop||""}" style="width:140px"><button class="btn ink sm" data-act="propSave">Guardar</button></div>`:`<button class="btn sm" data-act="propEdit">Proponer</button>`):`<span class="s">${prop&&cap&&prop>cap?"Propuesto arriba de tu tope: manda lo que tú autorizas.":prop?"Solo es una sugerencia; manda tu tope.":""}</span>`}</div>
@@ -8128,7 +8133,7 @@ const A={
   propDismiss:async()=>{const a=S.adsAuto||{};try{await S.rawdb.doc(`clients/${S.cid}/docs/adsauto`).set({...a,proposal:null});logAct("pauta","Decidió dejar activa «"+((a.proposal||{}).name||"")+"»")}catch(e){}},
   p27Toggle:()=>{S.p27Text=!S.p27Text;render()},
   capEdit:()=>{S.capEdit=!S.capEdit;S.drafts["cap-v"]=String((S.adsCfg&&S.adsCfg.cap)||"");render()},
-  capSave:async()=>{const v=Math.max(0,Number(S.drafts["cap-v"])||0);const d={...(S.adsCfg||{}),cap:v,capBy:V.user.uname,capAt:Date.now()};S.adsCfg=d;S.capEdit=false;render();try{await S.rawdb.doc(`clients/${S.cid}/docs/adscfg`).set(d);toast("Tope guardado: Brandloop no pasará de ahí");logAct("pauta","Fijó el tope mensual de pauta en "+money(v,finOf().currency==="USD"?"USD":"GTQ"),{cap:v})}catch(e){toast("No se pudo guardar")}},
+  capSave:async()=>{const v=Math.max(0,Number(S.drafts["cap-v"])||0);const d={...(S.adsCfg||{}),cap:v,cur:finOf().currency==="USD"?"USD":"GTQ",capBy:V.user.uname,capAt:Date.now()};S.adsCfg=d;S.capEdit=false;render();try{await S.rawdb.doc(`clients/${S.cid}/docs/adscfg`).set(d);toast("Tope guardado");logAct("pauta","Fijó el tope mensual de pauta en "+money(v,finOf().currency==="USD"?"USD":"GTQ"),{cap:v})}catch(e){toast("No se pudo guardar")}},
   propEdit:()=>{S.propEdit=!S.propEdit;S.drafts["prop-v"]=String((S.adsCfg&&S.adsCfg.proposed)||"");render()},
   propSave:async()=>{const v=Math.max(0,Number(S.drafts["prop-v"])||0);const d={...(S.adsCfg||{}),proposed:v,propAt:Date.now()};S.adsCfg=d;S.propEdit=false;render();try{await S.rawdb.doc(`clients/${S.cid}/docs/adscfg`).set(d);toast("Propuesta guardada")}catch(e){toast("No se pudo guardar")}},
   actSeen:()=>{lsSet("bl-act-seen-"+(V.user.uname||""),String(Date.now()));render()},
@@ -8568,12 +8573,15 @@ function startData(){
 <script src="vistas/documentos.js?v=20261222e2"></script>
 <script src="vistas/bandeja.js?v=20261222"></script>
 <script src="vistas/video.js?v=20261227"></script>
-<script src="vistas/menu.js?v=20261227adn"></script>
-<script src="vistas/parrilla.js?v=20261223fk"></script>
+<script src="vistas/tomas.js?v=20261228"></script>
+<script src="vistas/menu.js?v=20261227c"></script>
+<script src="vistas/parrilla.js?v=20261227c"></script>
 <script src="vistas/pauta.js"></script>
 <script src="vistas/planclaro.js?v=20261222d"></script>
 <script src="vistas/plananual.js?v=20261222e"></script>
 <script src="vistas/pauta2.js?v=20261222b"></script>
+<script type="module" src="vistas/pauta-regla.js?v=20261227d"></script>
+<script src="vistas/pauta-comparar.js?v=20261227g"></script>
 <script src="vistas/modos.js?v=20261222"></script>
 <script src="vistas/ventanas.js?v=20261222"></script>
 <script src="vistas/ajuste.js?v=20261223b"></script>

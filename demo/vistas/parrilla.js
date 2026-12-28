@@ -35,6 +35,8 @@ function art(p,i,ratio,cls){const [W,H]=sizeOf(p);const D=designOf(p);
     :`<canvas class="pv pl-cv" data-pid="${E(p.id)}" data-slide="${i||0}"></canvas>`;
   return `<div class="pl-box ${cls||""}" style="aspect-ratio:1/${ratio||1.25}">${inner}</div>`}
 
+window.BL_piezaArt=art;/* la usa «Comparar posts» para escoger desde la parrilla */
+
 /* ============ elementos del mes ============ */
 /* lo publicado de verdad en las redes de la marca (app/data/redes/{marca}.json, lo lee social.js): con su portada real */
 function realGroups(month,net){const R=window.BL_REAL;const c=typeof client==="function"?client():null;if(!R||!c)return [];

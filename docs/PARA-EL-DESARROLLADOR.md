@@ -321,6 +321,10 @@ Para todas las marcas. La persona sube un video hablando a la cámara y vuelve e
 - **Tiempo de máquina medido:** 183 s con 4 procesadores para un video de 12 s, o sea unos 15 minutos para uno de 1 minuto.
 - **La IA no escribe tiempos ni textos:** solo señala palabras por su número. El motor calcula los tiempos, y una revisión automática mide que nada quede tapado, encimado o fuera del cuadro.
 
+## Videos desde una idea, con ImagineArt (28 dic 2026)
+
+La idea que la marca escribe en «Contenidos del próximo mes» se vuelve guion, escenas y video dentro de Brandloop, con los créditos del plan de ImagineArt. El camino completo, las tablas y lo que falta están en [VIDEOS-CON-IMAGINEART.md](VIDEOS-CON-IMAGINEART.md).
+
 ## Lo que no se pudo verificar
 
 - Los tiempos de revisión de Meta, LinkedIn, TikTok y Google son estimados; las plataformas no publican un plazo fijo.
