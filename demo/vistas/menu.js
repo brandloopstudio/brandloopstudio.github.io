@@ -13,7 +13,7 @@ const ORDER=[
   ["market","Mercado","trends",[["comp","Competencia"],["mystery","Mystery Shopper"],["trends:sector","Tendencias"],["escucha","Social listening"],["geo","Visibilidad en IA"],["innovation","Oportunidades de negocio"]]],
   ["social","Contenido","posts",[["wish","Contenidos del próximo mes"],["posts","Parrilla diaria"],["subir","Subir post"],["video","Editor de video"],["feed","Vista del feed"],["mirada","Eye tracking predictivo"],["people","Perfiles de LinkedIn"],["email","Email marketing"]]],
   ["res","Resultados","track",[["redes","Métricas por red"],["organic","Resultados en redes"]]],
-  ["sales","Pauta y ventas","pipe",[["pauta","Estrategia de pauta"],["ads","Resultados de pauta"],["pipe","Pipeline de ventas"],["funnel","Embudo de ventas"],["track","Indicadores"]]],
+  ["sales","Pauta y ventas","pipe",[["pauta","Estrategia de pauta"],["comparativa","Comparativa de pauta"],["ads","Resultados de pauta"],["pipe","Pipeline de ventas"],["funnel","Embudo de ventas"],["track","Indicadores"]]],
   ["ads","Gremios y actividades","people",[["events","Gremios y eventos"],["campaigns","Actividades"],["mc","Masterclass"]]],
   ["docs","Presentaciones","deck",[["docs","Presentaciones"],["bdocs","Documentos con marca"],["export","Documentos de ventas"]]],
   ["ai","Equipo de IA","spark",[["office","Oficina de agentes"],["loop","Pregúntale"]]]
@@ -22,7 +22,7 @@ const ORDER=[
 /* «Actividades» (campañas) fuera del menú por pedido de Lu (22 dic); los datos se quedan */
 /* «Calendario del mes» fuera: el calendario vive junto a la parrilla (Lu, 22 dic) */
 const HIDE=new Set(["mockups","email","campaigns","cal"]);
-const CLIENT=new Set(["home","plan","mes","strategy","escucha","geo","cal","wish","posts","feed","mirada","redes","organic","ads","campaigns","events","mc","email"]);
+const CLIENT=new Set(["home","plan","mes","strategy","escucha","geo","cal","wish","posts","feed","mirada","redes","organic","comparativa","ads","campaigns","events","mc","email"]);
 function rebuild(G,only){
   const had=new Map(),where=new Map();
   G.forEach(g=>g[3].forEach(it=>{had.set(it[0],it);where.set(it[0],g[0])}));
