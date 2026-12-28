@@ -2190,6 +2190,8 @@ window.BLHome={
   theme(t){S.theme=t;document.documentElement.dataset.theme=t;lsSet("bl-theme",t);render()},
   search(q){S.drafts["q"]=q;F.search()},
   slide(pid){const p=postV(pid),c=client();const D=dzOf(p,c);if(!D)return null;(D.fonts||[]).forEach(ensureFontLink);return {html:designSlideHTML(c,D,0),w:D.w||1080,h:D.h||1350,n:(D.slides||[]).length||1}},
+  mundo(){return typeof window.BL_mundoDatos==="function"?window.BL_mundoDatos():Promise.resolve(null)},
+  abrirEvento(id,trip){S.cxEvKind="all";S.cxEvReg="all";S.cxEvMonth="";S.cxEvFocus=id||"";S.cxEvOpen=id||"";S.cxTrip=trip?id:"";this.go("events")},
   plan27(){const c=client();if(!c||!S.db)return Promise.resolve(null);return S.db.doc(`clients/${c.id}/docs/plan27data`).get().then(d=>d.exists?d.data():null).catch(()=>null)},
   spin(){try{return typeof window.blSpin==="function"?window.blSpin():[]}catch(e){return []}},
   openPost(k){if(HM.full){HM.full=false;document.documentElement.classList.remove("hm-full")}if(typeof window.blSpinOpen==="function")window.blSpinOpen(k)},
