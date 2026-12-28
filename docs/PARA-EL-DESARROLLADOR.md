@@ -15,6 +15,7 @@ Documentos que completan este: `docs/CONEXIONES.md`, `docs/AGENTE-DE-PAUTA.md`, 
 | Nada inventado | Si un dato no llega, se deja vacío y se dice. Nunca se rellena con números de ejemplo. |
 | Errores solo para la directora | Un error técnico (token vencido, límite, función caída) se avisa a Lu. La marca nunca lo ve en pantalla: ve un estado tranquilo como «Lo activa el equipo de Brandloop». |
 | Sin el sí de la marca no se gasta ni se publica | Los agentes proponen. Publicar, responder en nombre de la marca o mover dinero sigue el nivel de autonomía que eligió cada marca (aprobar, avisar o automático), y la campana siempre avisa. |
+| Una pauta se pausa si ya no está funcionando | Es la excepción a la regla de arriba: si lleva 7 días gastando sin traer leads, se pausa sola en cualquier nivel de autonomía, sin pasar nunca el tope del mes, y se puede deshacer. Crear una pauta nueva sí espera el sí de la directora. La regla completa está al inicio de `docs/AGENTE-DE-PAUTA.md`. |
 | Repositorio público | `brandloopstudio/brandloopstudio.github.io` es público: ninguna llave, token ni dato de cliente en el código. Todo va como secreto de las funciones. |
 | Sin correo electrónico de marketing | Brandloop no lleva email marketing en los planes de las marcas (decisión de Lu, 21 dic). |
 | Marcas Demo y Fija | Cada marca está en **Fija** (corre todo en automático) o **Demo** (nada corre solo; solo cuando la directora aprieta un botón). Vive en `modos/{marca}` `{demo:true}`, solo la dirección lo lee y escribe, y se cambia en Usuarios y accesos. Es distinto de la pausa (`pauses/{marca}`), que frena también lo que se corre a mano. Toda tarea programada nueva tiene que saltarse las marcas demo. |
@@ -79,7 +80,7 @@ Lu pidió que el equipo de desarrollo deje funcionando estas conexiones, desde l
 2. **LinkedIn de la empresa** (página de la marca).
 3. **Meta** (Facebook e Instagram).
 4. **TikTok** («si se puede, sería increíble»).
-5. **Manejo de pauta en Meta y en LinkedIn**: leer y administrar las campañas de cada marca desde Brandloop, con las reglas de `docs/AGENTE-DE-PAUTA.md`.
+5. **Manejo de pauta en Meta y en LinkedIn**: leer y administrar las campañas de cada marca desde Brandloop, con las reglas de `docs/AGENTE-DE-PAUTA.md`. La versión que mueve dinero ya está escrita y probada, apagada (rama `pauta-mueve-lo-que-queda`). Qué piden LinkedIn Ads y TikTok Ads: `docs/CONEXIONES.md`.
 
 **Reglas de Lu para LinkedIn (27 dic 2026):**
 - Cada marca lleva su página de empresa y **2 perfiles personales**. La directora puede habilitar **uno más** como excepción con un interruptor que solo ve la directora. Hoy la pantalla Conexiones muestra 5 espacios; ese cambio en la app lo hace la tarea del ADN (antes «Cerebro»; en el código sigue como `cerebro`).
