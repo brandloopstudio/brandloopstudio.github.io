@@ -460,10 +460,11 @@ A.cxTripOpen=function(b){var id=b.dataset.id;S.cxEvFocus=id;S.cxEvOpen=id;S.cxTr
 A.cxTripLibre=function(){S.cxEvOpen="libre";S.cxTrip="libre";render()};
 A.cxTripBack=function(){S.cxTrip="";render()};
 /* pasa la lista de la marca abierta al globo (mundo.js). Si el globo no carga, queda la lista por región. */
+/* cada evento como lo recibe mundo.js; lo usan «Gremios y eventos» y el Inicio */
+function cxMundoItem(e,c,t){var p=cxLugar(e),d=e.date?cxD(e.date):null,ci=cxCierra(e);return {id:e.id,name:e.name,short:cxEvShortName(e),kind:e.kind,date:e.date||"",status:e.status||"evaluar",cierra:ci,dia:d?String(d.getDate()):"",mes:d?CX_MON[d.getMonth()]:"",cuando:(ci&&e.date?"Cierra el ":"")+(e.date?(ci?cxShort(e.date)+" "+d.getFullYear():cxRange(e.date,e.end)):"Fecha 2027 por confirmar"),
+      dias:e.date?cxDays(t,e.date):null,p:p,region:cxEvReg(e),linea:!!(p&&p.linea),fuera:cxFuera(e,c),aprox:!!(p&&p.aprox),lugar:p&&p.nombre?(p.aprox||p.nombre===p.pais?p.pais:p.nombre+", "+p.pais):p&&p.linea?"En línea":"Lugar por confirmar",donde:p&&p.linea?"En línea":cxEvWhere(e)||"Lugar por confirmar"}}
 function cxMundo(c,all,base,evs,rf){var M=window.BLMundo;if(!M)return;var t=todayStr();
-  var it=function(e){var p=cxLugar(e),d=e.date?cxD(e.date):null,ci=cxCierra(e);return {id:e.id,name:e.name,short:cxEvShortName(e),kind:e.kind,date:e.date||"",status:e.status||"evaluar",cierra:ci,dia:d?String(d.getDate()):"",mes:d?CX_MON[d.getMonth()]:"",cuando:(ci&&e.date?"Cierra el ":"")+(e.date?(ci?cxShort(e.date)+" "+d.getFullYear():cxRange(e.date,e.end)):"Fecha 2027 por confirmar"),
-      dias:e.date?cxDays(t,e.date):null,p:p,region:cxEvReg(e),linea:!!(p&&p.linea),fuera:cxFuera(e,c),aprox:!!(p&&p.aprox),lugar:p&&p.nombre?(p.aprox||p.nombre===p.pais?p.pais:p.nombre+", "+p.pais):p&&p.linea?"En línea":"Lugar por confirmar",donde:p&&p.linea?"En línea":cxEvWhere(e)||"Lugar por confirmar"}};
-  var m={};all.forEach(function(e){m[e.id]=it(e)});var g=function(L){return L.map(function(e){return m[e.id]})};
+  var m={};all.forEach(function(e){m[e.id]=cxMundoItem(e,c,t)});var g=function(L){return L.map(function(e){return m[e.id]})};
   Promise.resolve().then(function(){if(!document.getElementById("cx-mundo"))return;
     if(!M.listo()){M.cargar().then(function(){render()}).catch(function(){var n=document.getElementById("cx-mundo");if(n)n.innerHTML='<section class="cx-panel"><div class="cx-ph"><h2>Dónde</h2></div>'+cxWhere(evs,all,rf)+'</section>'});return}
     M.poner({slot:"cx-mundo",marca:c.id,casa:cxCasa(c),all:g(all),base:g(base),evs:g(evs),rf:rf,focus:S.cxEvFocus||"",abierto:S.cxEvOpen||""});});
@@ -489,6 +490,8 @@ function cxEvWhen(e){if(!e.date)return "Fecha 2027 por confirmar";var A=cxD(e.da
   var s=one(A);if(B)s=(A.getMonth()===B.getMonth()?"Del "+one(A)+" al "+one(B):"Del "+one(A)+" al "+one(B));return s.charAt(0).toUpperCase()+s.slice(1)+" de "+A.getFullYear()}
 function cxEvWhere(e){return [e.venue,e.city,e.country].filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i}).join(", ")}
 function cxEvIndex(evs,all){if(!evs.length)return "";return '<ol class="cx-eix">'+evs.map(function(e){var K=CX_KIND[e.kind]||CX_KIND.networking;return '<li><button data-act="cxEvOpen" data-id="'+esc(e.id)+'" style="--pc:'+K[1]+'"><i>'+(all.indexOf(e)+1)+'</i><span><b>'+esc(cxEvShortName(e))+'</b><em>'+esc((e.date?cxShort(e.date,e.end):"Fecha por confirmar")+" · "+(e.city||e.country||""))+'</em></span></button></li>'}).join("")+'</ol>'}
+/* Lu, 28 dic: el mismo mundo en el Inicio. Da los eventos vigentes de la marca abierta, ya con su lugar real */
+window.BL_mundoDatos=function(){var c=client(),M=window.BLMundo;if(!c||!M)return Promise.resolve(null);return M.cargar().then(function(){var t=todayStr();var L=cxEvList().sort(function(a,b){return String(a.date||"9999").localeCompare(String(b.date||"9999"))}).map(function(e){return cxMundoItem(e,c,t)});return {marca:c.id,casa:cxCasa(c),all:L}}).catch(function(){return null})};
 function cxCasas(c){return ctryList(c).concat("Guatemala").map(function(x){return BLMundo.iso(x)})}
 function cxViaje(e,c,ventana,still){if(!window.BLViaje||!window.BLMundo||cxCierra(e)||!cxFuera(e,c))return "";
   var o={e:e,p:cxLugar(e),marca:c.id,casas:cxCasas(c),hoy:todayStr(),mas:addDays};return ventana?BLViaje.ventana(o,still):BLViaje.html(o)}
