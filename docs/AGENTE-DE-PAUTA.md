@@ -15,7 +15,8 @@ Decidida por Lu el 27 dic 2026. Vale para todas las marcas y manda sobre cualqui
 3. **Hay casos en que no se toca nada.** Cuando la pauta no busca leads, y cuando parece que lo que falla es el registro de leads o la lectura de los números. En esos dos últimos se avisa.
 4. **Todo cambio se explica y se puede deshacer.** Dice qué se cambió, por qué y cuándo.
 5. **Una pauta nueva espera un sí.** Crearla o encenderla siempre necesita el sí de la directora.
-6. **La pantalla se mantiene gráfica.** La «Comparativa de pauta» cuenta todo esto con los posts en grande, números grandes, colores y una sola gráfica. Si hay que agregar algo, se dibuja; no se llena de texto ni de tablas.
+6. **La pantalla es para todas las marcas y se entiende sin saber de pauta.** Lu, 27 dic 2026: «la gente, ¿qué va a saber?» y «tiene que estar para todos». En la pantalla no se habla de topes, permisos ni palabras técnicas.
+7. **La pantalla se mantiene gráfica.** La «Comparativa de pauta» cuenta todo esto con los posts en grande, números grandes, colores y una sola gráfica. Si hay que agregar algo, se dibuja; no se llena de texto ni de tablas.
 
 El cambio automático solo corre en las marcas donde la directora lo encendió, con su tope. El detalle de cómo se mide está en «El piloto diario».
 
@@ -34,7 +35,7 @@ Son dos piezas separadas que todavía no se hablan entre sí.
 
 **Lo que está desplegado hoy (v10)** corre una vez al día, lee por Windsor (en pausa, así que no recibe gasto real) y solo sabe pausar. Ninguna marca tiene tope guardado (`docs/adscfg`).
 
-**La versión nueva, escrita y probada el 27 dic 2026, SIN desplegar** (rama `pauta-mueve-lo-que-queda`), lee Meta directo y sigue la regla de Lu: «que mueva el dinero de lo que quede… puede gastar menos si quieres, pero no más». Está apagada para todas las marcas. Encenderla en una marca necesita el sí de Lu, con la marca y el tope nombrados.
+**La versión nueva del agente que mueve el dinero, escrita y probada el 27 dic 2026, SIN desplegar**, lee Meta directo y sigue la regla de Lu: «que mueva el dinero de lo que quede… puede gastar menos si quieres, pero no más». Está apagada para todas las marcas. Encenderla en una marca necesita el sí de Lu, con la marca y el tope nombrados.
 
 | Archivo | Qué hace |
 |---|---|
@@ -43,7 +44,7 @@ Son dos piezas separadas que todavía no se hablan entre sí.
 | `functions/bl-ads/ejecutar.ts` | Aplica un cambio: primero baja, después sube. Si algo falla a medias, el total nunca queda más alto. |
 | `functions/bl-ads/correr.ts` | Una revisión completa: candado para que no corran dos a la vez, avisos, aprobar, frenar y deshacer. |
 | `functions/bl-ads/meta.ts` | Lee y escribe en Meta. También pregunta qué deja hacer el permiso (`permisos`). |
-| `functions/bl-ads/leer.ts` | Lectura de prueba, solo lectura: qué hay en la cuenta, qué deja hacer el permiso y qué haría la regla hoy. Sin desplegar. |
+| `functions/bl-ads/leer.ts` | Desplegada como `bl-ads-leer`. Solo lee en Meta: rechaza toda petición que no sea GET. La usa el botón «Leer los anuncios» de la Comparativa; la directora puede leer cualquier marca y cada persona solo la suya. Guarda `pautaposts`, cifrado, solo si hubo gasto real. |
 
 #### Cuándo se dice cómo va una pauta
 
@@ -92,7 +93,7 @@ Es lo mismo que necesita el aviso de Bruno en la oficina: qué pasó (`paso`), p
 ### 3. En la app
 
 - **Estrategia de pauta** (`app/vistas/pauta.js`, nuevo): tablero con planeado contra gastado, cómo trabaja el agente, el plan contra los anuncios reales línea por línea y qué pauta la competencia. Abajo queda el detalle del plan (pestañas de siempre).
-- **Comparativa de pauta** (`app/vistas/pauta-comparar.js`, sin publicar hasta que Lu lo apruebe): dos pautas lado a lado, escogidas de la parrilla, con los leads de cada una, si alguna se estancó y desde qué día, qué se cambió, por qué, un botón para deshacer y el historial de cambios (`docs/pautamov`). Lee `docs/pautaposts`, que llena `bl-ads`. Un anuncio se une a su post de la parrilla solo por el id de la publicación. Los hechos directo en Meta salen como «Con pauta, fuera de la parrilla».
+- **Comparativa de pauta** (`app/vistas/pauta-comparar.js`, publicada para todas las marcas el 27 dic 2026; Lu: «sí, publica la comparativa con el botón… tiene que estar para todos»): dos pautas lado a lado, escogidas de la parrilla, con los leads de cada una, si alguna se estancó y desde qué día, qué se cambió, por qué, un botón para deshacer y el historial de cambios (`docs/pautamov`). Lee `docs/pautaposts`, que llena `bl-ads`. Un anuncio se une a su post de la parrilla solo por el id de la publicación. Los hechos directo en Meta salen como «Con pauta, fuera de la parrilla».
 - **Resultados de pauta** (`viewAds` en `app/index.html`): campañas, tope mensual y propuesta de pausa.
 - La comparación de hoy la hace la app en el navegador: acomoda cada campaña en una línea del plan según su objetivo o su nombre (alcance → frío, mensajes o tráfico → tibio, leads, formularios o remarketing → caliente). Es una aproximación.
 

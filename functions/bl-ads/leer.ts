@@ -4,7 +4,7 @@
 // Lo único que guarda es, cifrado y en la ficha de cada marca (clients/{marca}/docs/pautaposts), los números de sus propios
 // anuncios, y solo si de verdad hubo gasto. Una marca sin datos no guarda nada, y entonces la pantalla no sale.
 //
-// Quién la usa: solo la directora, con su sesión, una marca a la vez: POST {cid}. Para instalarla y revisarla hay además una
+// Quién la usa: la directora y la gente de cada marca, con su sesión y solo para su marca: POST {cid} (Lu, 27 dic 2026: «para todos»). Para instalarla y revisarla hay además una
 // ficha de un solo uso que vence en 10 minutos (docs: pautaestado/_lectura {ficha, hasta}); ese documento solo lo escribe el servidor.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { metaReal } from "./meta.ts";
@@ -19,10 +19,11 @@ const get = async (path: string) => { const { data, error } = await db.from("doc
 const put = async (path: string, data: unknown) => { const { error } = await db.from("docs").upsert({ path, parent: path.split("/").slice(0, -1).join("/"), data, updated_at: new Date().toISOString() }); if (error) throw error; };
 const soloGet: typeof fetch = (u, i) => { if ((i?.method || "GET").toUpperCase() !== "GET") throw new Error("Solo lectura: no se cambia nada en Meta."); return fetch(u, i); };
 
-async function directora(req: Request) {
+/* la directora, o alguien de esa misma marca: nadie puede leer la pauta de otra */
+async function puede(req: Request, cid: string) {
   const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); if (!jwt) return false;
   const { data } = await db.auth.getUser(jwt); if (!data?.user) return false;
-  const { data: m } = await db.from("members").select("role,disabled").eq("uid", data.user.id).maybeSingle(); return !!m && !m.disabled && m.role === "admin";
+  const { data: m } = await db.from("members").select("role,brands,disabled").eq("uid", data.user.id).maybeSingle(); return !!m && !m.disabled && (m.role === "admin" || (m.brands || []).includes(cid));
 }
 async function ficha(req: Request) {
   const dada = req.headers.get("x-ficha") || ""; if (dada.length < 32) return false;
@@ -51,8 +52,9 @@ Deno.serve(async (req) => {
     if (await ficha(req)) { // revisión al instalar
       const { data } = await db.from("docs").select("path").like("path", "clients/%/docs/adsconn"), out: any[] = []; for (const r of data || []) out.push(await lee(String(r.path).split("/")[1])); return json(out);
     }
-    if (!await directora(req)) return json({ error: "no autorizado" }, 401);
     const b: any = await req.json().catch(() => ({})), cid = String(b.cid || ""); if (!/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(cid)) return json({ error: "marca no válida" }, 400);
-    const r: any = await lee(cid); return json(r.error ? { error: r.error } : { ok: true, guardado: !!r.guardado, salto: r.salto || null, permisos: r.permisos || null });
+    if (!await puede(req, cid)) return json({ error: "no autorizado" }, 401);
+    if ((await get(`pauses/${cid}`))?.paused === true) return json({ error: { code: "paused" } }, 423);
+    const r: any = await lee(cid); return json(r.error ? { error: r.error } : { ok: true, guardado: !!r.guardado, salto: r.salto || null, permisos: r.permisos ? { leer: !!r.permisos.leer, cambiar: !!r.permisos.cambiar } : null });
   } catch (e: any) { console.error("bl-ads-leer", String(e?.message || e).slice(0, 200)); return json({ error: "No se pudo completar." }, 500); }
 });

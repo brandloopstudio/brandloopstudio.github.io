@@ -32,30 +32,37 @@ function plata(d,fijo){const F=(d&&d.factor)||100,p=d&&d.moneda==="USD"?"US$\u00
   return c=>{const v=c/F;return p+(fijo||(v<100&&Math.round(v*100)%100)?v.toFixed(2):Math.round(v).toLocaleString("en-US"))}}
 
 /* ---------- los datos: se leen una vez por marca y se actualizan solos ---------- */
-let _un=null,_u2=null,_cid=null;
-function lee(){const id=S.cid;if(!id||_cid===id||!S.db)return;_cid=id;try{_un&&_un();_u2&&_u2()}catch(e){}
-  S.pautaMov=null;
+let _un=null,_u2=null,_u3=null,_cid=null;
+function lee(){const id=S.cid;if(!id||_cid===id||!S.db)return;_cid=id;try{_un&&_un();_u2&&_u2();_u3&&_u3()}catch(e){}
+  S.pautaMov=null;S.adsConn=null;
   S.pautaPosts=null;S.pautaPostsSeen=false;S.pautaPostsErr=false;
   const pinta=()=>{const nuevo=!S.pautaPostsSeen&&S.pautaPosts;S.pautaPostsSeen=true;if(nuevo||S.view==="comparativa")render()};
   _un=S.db.doc(`clients/${id}/docs/pautaposts`).onSnapshot(x=>{if(S.cid!==id)return;S.pautaPosts=x.exists?x.data():null;S.pautaPostsCid=id;pinta()},()=>{if(S.cid!==id)return;S.pautaPostsErr=true;pinta()});
-  _u2=S.db.doc(`clients/${id}/docs/pautamov`).onSnapshot(x=>{if(S.cid!==id)return;S.pautaMov=x.exists?x.data():null;S.pautaMovCid=id;if(S.view==="comparativa")render()},()=>{})}
+  _u2=S.db.doc(`clients/${id}/docs/pautamov`).onSnapshot(x=>{if(S.cid!==id)return;S.pautaMov=x.exists?x.data():null;S.pautaMovCid=id;if(S.view==="comparativa")render()},()=>{});
+  _u3=(S.rawdb||S.db).doc(`clients/${id}/docs/adsconn`).onSnapshot(x=>{if(S.cid!==id)return;S.adsConn=x.exists?x.data():null;S.adsConnCid=id;if(S.view==="comparativa")render()},()=>{})}
 
-/* La pantalla solo sale donde hay pauta real leída de Meta. La directora la ve además en las marcas con cuenta de anuncios
-   conectada, porque es quien corre la primera lectura. (Una marca sin datos no ve la opción en el menú.) */
-const dir=()=>typeof ofAdm==="function"&&ofAdm(),conMeta=()=>{try{return !!META_ACC[S.cid]}catch(e){return false}};
-window.BL_hayPauta=()=>{const d=D0();return !!(d&&L(d.posts).length)||(dir()&&conMeta())};
-/* leer Meta ahora: solo la directora, solo lectura (functions/bl-ads/leer.ts). Al abrir se actualiza sola si lo guardado tiene más de 20 horas */
+/* Está en todas las marcas y para toda la gente de la marca (Lu, 27 dic 2026: «tiene que estar para todos»). Sin pauta no se inventa
+   nada: invita a conectar Meta o a leer los anuncios y enseña los posts reales de su parrilla.
+   Regla de Lu para los textos: la gente no tiene por qué saber de pauta. Nada de topes, permisos ni palabras técnicas. */
+const dir=()=>typeof ofAdm==="function"&&ofAdm(),conMeta=()=>!!(S.adsConn&&S.adsConnCid===S.cid&&S.adsConn.on&&S.adsConn.account);
+/* leer Meta ahora: cada persona solo la de su marca, solo lectura (functions/bl-ads/leer.ts). Al abrir se actualiza sola si lo guardado tiene más de 20 horas */
 const LEE={};
-async function leeMeta(){const cid=S.cid,x=LEE[cid]||(LEE[cid]={});if(x.va||!dir()||!conMeta()||!window.BL_FN)return;x.va=true;x.ya=Date.now();x.msg="";render();
-  try{const r=await window.BL_FN("bl-ads-leer",{cid});x.permisos=r.permisos;x.msg=r.salto?"Esta marca no tiene lista su cuenta de anuncios en Conexiones.":r.guardado?"":"Meta contestó, pero esta cuenta no tuvo gasto en los últimos 45 días. A la marca no le sale esta pantalla."}
-  catch(e){x.msg="Meta no contestó bien. Prueba de nuevo en unos minutos."}
+async function leeMeta(){const cid=S.cid,x=LEE[cid]||(LEE[cid]={});if(x.va||!S.canWrite||!conMeta()||!window.BL_FN)return;x.va=true;x.ya=Date.now();x.msg="";render();
+  try{const r=await window.BL_FN("bl-ads-leer",{cid});x.permisos=r.permisos;x.vacia=!r.salto&&!r.guardado;x.msg=r.salto?"Falta escoger la cuenta de anuncios de esta marca en Conexiones.":r.guardado?"":"Ya revisamos: esta marca no ha tenido anuncios en los últimos 45 días."}
+  catch(e){x.msg=e&&e.code==="paused"?"Esta marca está en pausa.":"Facebook no contestó. Prueba de nuevo en unos minutos."}
   x.va=false;if(S.cid===cid&&S.view==="comparativa")render()}
 A.pcLee=()=>leeMeta();
 const viejo=d=>d&&!d.ejemplo&&Date.now()-(d.at||0)>20*36e5;
-/* solo la directora: cómo va la lectura y si el permiso alcanza */
-function lectura(d){if(!dir()||(d&&d.ejemplo)||!conMeta())return "";const x=LEE[S.cid]||{};if(viejo(d)&&!x.ya)setTimeout(leeMeta,0);
-  const p=x.permisos&&!x.permisos.cambiar?"El permiso de Meta deja ver los anuncios, pero no pausarlos ni cambiar presupuestos. Hay que darlo otra vez en Conexiones.":"";
-  return d&&!x.va&&!x.msg&&!p?"":`<p class="pc-le" role="status">${x.va?'<i class="spin"></i> Leyendo los anuncios en Meta':E([x.msg,p].filter(Boolean).join(" "))}</p>`}
+/* cómo va la lectura. Lo de volver a conectar Meta solo se le dice a la directora, que es quien puede hacerlo */
+function lectura(d){if((d&&d.ejemplo)||!conMeta())return "";const x=LEE[S.cid]||{};if(viejo(d)&&!x.ya)setTimeout(leeMeta,0);
+  const p=dir()&&x.permisos&&!x.permisos.cambiar?"Para que Brandloop pueda parar un anuncio que ya no trae leads, hay que volver a conectar Meta en Conexiones.":"";
+  return !x.va&&!x.msg&&!p?"":`<p class="pc-le" role="status">${x.va?'<i class="spin"></i> Trayendo los números de tus anuncios':E([d&&x.vacia?"En los últimos 45 días no hubo anuncios. Estos son los números de antes.":x.msg,p].filter(Boolean).join(" "))}</p>`}
+/* todavía sin números: qué va a salir aquí, el paso que toca y los posts reales de la marca, primero los propuestos para pauta */
+function sinPauta(){const x=LEE[S.cid]||{},con=conMeta(),w=S.canWrite,T=(S.posts||[]).filter(p=>p.date&&!p.trashed&&p.status!=="rejected").sort((a,b)=>(!!(b.ad&&b.ad.pautar)-!!(a.ad&&a.ad.pautar))||String(b.date).localeCompare(String(a.date))).slice(0,4);
+  const [h,t,b]=!con?["Conecta Facebook e Instagram","Cuando la marca tenga anuncios, aquí vas a ver cuántos leads trae cada uno y cuál ya dejó de traer.",`<button class="pc-b si" data-act="view" data-v="conexiones">Ir a Conexiones</button>`]
+    :x.vacia?["Todavía no hay anuncios para comparar","Cuando la marca tenga dos anuncios corriendo, aquí vas a ver cuántos leads trae cada uno.",`<button class="pc-b" data-act="pcLee">Volver a revisar</button>`]
+    :["Mira cómo van tus anuncios","Con un clic traemos de Facebook e Instagram cuántos leads trae cada anuncio. No cambia nada en ellos.",`<button class="pc-b si" data-act="pcLee">Leer los anuncios</button>`];
+  return `<section class="pc-p pc-ini"><h2>${h}</h2><p>${t}</p>${con?lectura(null):""}${x.va||!w?"":b}</section>${T.length?`<section class="pc-p pc-pos"><h3>Posts de tu parrilla que podrían ser anuncios</h3><p class="pc-nt">Proponerlos no gasta nada.</p><div class="pc-gd">${T.map(libre).join("")}</div></section>`:""}`}
 
 const gasta=(u,d)=>G().suma(u,G().mas(d.hoy,-30),G().mas(d.hoy,-1)).gasto;
 const foto=u=>{const p=L(u.posts).find(x=>x.img&&x.activo)||L(u.posts).find(x=>x.img);return p&&/^(https:\/\/|extras\/pauta\/)/.test(p.img)?p.img:""};
@@ -144,7 +151,7 @@ function lineas(A,B,desde,hasta,c){const N=G().nom,dias=[];for(let f=desde;f<=ha
 function sigue(c,d,A,B,a){if(!["una","ninguna","parar","duda"].includes(c.estado)&&!c.mejor)return "";const x=c.gana||c.mejor,W=x==="a"?A:B,P=x==="a"?B:A,hecho=a&&a.estado==="hecho";
   const h=c.mejor?(hecho?"Qué se hizo":"Qué toca"):c.estado==="duda"?"Qué toca":hecho?"Qué se hizo":"Qué toca";
   const que=hecho?a.hace:c.estado==="duda"?"Llenar el formulario una vez y ver si el lead llega. Mientras tanto, las dos siguen como están.":c.mejor?`Nada, si así te gusta. Si quieres, se pasa una parte de «${P.nombre}» a «${W.nombre}»: hasta ${Math.round(G().R.subeMax*100)} % más al día, sin gastar más en el mes.`:a&&a.estado==="deshecho"?"Nada por ahora: tú la dejaste corriendo.":c.accion;
-  const quien=!d.vivo?"El cambio automático está apagado hasta tener el tope del mes. Por ahora solo se mira.":hecho&&!a.sugerencia?"Se hizo solo.":hecho?"Se hizo con tu sí.":c.mejor?"Solo se hace si tú dices que sí.":c.estado==="duda"||a?"":"Se hace solo en la próxima revisión del día.";
+  const quien=!d.vivo?"Por ahora Brandloop solo te avisa. No cambia nada en tus anuncios.":hecho&&!a.sugerencia?"Se hizo solo.":hecho?"Se hizo con tu sí.":c.mejor?"Solo se hace si tú dices que sí.":c.estado==="duda"||a?"":"Se hace solo en la próxima revisión del día.";
   const por=c.mejor?`<p>${E(c.paso)}</p>`:c.causas?L(c.causas).map(([n,t])=>`<p><b>${E(n)}.</b> ${E(t)}</p>`).join(""):c.estado==="duda"?"<p>Si solo fallara la pauta, la gente también dejaría de darle clic. Pararla sin saber podría apagar algo que sí funciona.</p>":`<p>${E(c.causa)}</p>${c.gana&&c.prueba?`<p>${E(c.prueba)}</p>`:""}`;
   return `<aside class="pc-ex"><div><h3>${c.mejor?"Qué tan distinto":c.estado==="duda"?"Por qué no se paró":"Por qué"}</h3>${por}</div><div><h3>${h}</h3><p>${E(que)}</p>${quien?`<p class="q">${E(quien)}</p>`:""}</div></aside>`}
 
@@ -154,13 +161,13 @@ function historial(d,q,arriba){const M=avisos(d).filter(a=>EST[a.estado]);if(!M.
   return `<section class="pc-p pc-hi"><header><h3>Cambios en la pauta</h3>${M.length>4?`<button class="pc-b" data-act="pcTodos">${q.todos?"Ver menos":`Ver los ${M.length}`}</button>`:""}</header><ol>${M.slice(0,n).map(a=>`<li><time>${a.dia===d.hoy?"Hoy":fd(a.dia)}</time><div><b>${E(a.paso)}</b><p>${E(a.hace)}</p>${a.nota?`<p class="q">${E(a.nota)}</p>`:""}</div><span class="pc-es ${EST[a.estado][1]}"><i></i>${EST[a.estado][0]}</span></li>`).join("")}</ol></section>`}
 
 /* ---------- la parrilla de la marca, para escoger ---------- */
+const libre=p=>{const a=p.ad||{},w=S.canWrite;return `<div class="pc-t"><span class="im">${window.BL_piezaArt?window.BL_piezaArt(p,0,1.25,"mini"):""}</span><b>${E(p.title||"Pieza sin título")}</b><small>${fd(p.date)} · Sin pauta</small>${a.pautar?`<small class="pr">${I("check",14)} Propuesto para pauta</small>`:w?`<button class="pc-pp" data-act="pcPropone" data-id="${E(p.id)}">Proponer para pauta</button>`:""}</div>`};
 const mesDe=x=>String(x||"").slice(0,7);
 function parrilla(d,q,A,B){if(!q.abre)return "";const k=q.abre,otro=k==="a"?B:A,este=k==="a"?A:B,EN=enlaces(d),P=L(d.posts).filter(u=>L(u.dias).length),de=new Map();P.forEach(u=>{const p=EN[u.id];if(p)(de.get(p.id)||de.set(p.id,[]).get(p.id)).push(u)});
   const fuera=P.filter(u=>!EN[u.id]).sort((x,y)=>gasta(y,d)-gasta(x,d)),posts=(S.posts||[]).filter(p=>p.date&&!p.campaign),meses=[...new Set(posts.map(p=>mesDe(p.date)))].sort();
   const pref=este&&EN[este.id]||P.map(u=>EN[u.id]).filter(Boolean).sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0],mes=meses.includes(q.mes)?q.mes:pref?mesDe(pref.date):meses.includes(mesDe(d.hoy))?mesDe(d.hoy):meses[meses.length-1],i=meses.indexOf(mes),solo=!!q.solo,$=plata(d),des=G().mas(d.hoy,-14),has=G().mas(d.hoy,-1);
   const num=u=>{const s=G().suma(u,des,has);return u.tipo==="otro"?OBJ.otro:s.res?`${$(Math.round(s.gasto/s.res))} por ${G().nom(u.tipo,1)}`:`Sin ${G().nom(u.tipo,2)} en 14 días`};
   const paga=(u,p)=>{const im=foto(u),ya=u===otro,on=u===este,dif=otro&&u.tipo!==otro.tipo&&!ya;return `<button class="pc-t si${on?" on":""}" data-act="pcElige" data-k="${k}" data-v="${E(u.id)}" ${ya?"disabled":""}><span class="im">${im?`<img src="${E(im)}" alt="" loading="lazy">`:p&&window.BL_piezaArt?window.BL_piezaArt(p,0,1.25,"mini"):`<span class="pc-ni">${I("chart",22)}</span>`}<em>${on?"Escogido":ya?"Ya está del otro lado":"Con pauta"}</em></span><b>${E(u.nombre)}</b><small>${p?fd(p.date)+" · ":""}${E(num(u))}</small>${dif?`<small class="df">${E(OBJ[u.tipo]||OBJ.otro)}</small>`:""}</button>`};
-  const libre=p=>{const a=p.ad||{},w=S.canWrite;return `<div class="pc-t"><span class="im">${window.BL_piezaArt?window.BL_piezaArt(p,0,1.25,"mini"):""}</span><b>${E(p.title||"Pieza sin título")}</b><small>${fd(p.date)} · Sin pauta</small>${a.pautar?`<small class="pr">${I("check",14)} Propuesto para pauta</small>`:w?`<button class="pc-pp" data-act="pcPropone" data-id="${E(p.id)}">Proponer para pauta</button>`:""}</div>`};
   const M=posts.filter(p=>mesDe(p.date)===mes).sort((x,y)=>(de.has(y.id)-de.has(x.id))||String(y.date).localeCompare(String(x.date))),pag=M.filter(p=>de.has(p.id)),lib=M.filter(p=>!de.has(p.id));
   return `<div class="pc-md" role="dialog" aria-modal="true" aria-label="Escoger un post de la parrilla"><button class="pc-mb" data-act="pcCierra" tabindex="-1" aria-label="Cerrar"></button><div class="pc-mp"><header><div><h2>Escoge de la parrilla</h2><p>Los posts con pauta tienen costo por lead y se pueden comparar.</p></div><button class="pc-xx" data-act="pcCierra" aria-label="Cerrar">${I("x",20)}</button></header>
    <div class="pc-mh">${meses.length?`<div class="pc-ms"><button data-act="pcMes" data-v="${E(meses[i-1]||"")}" ${i>0?"":"disabled"} aria-label="Mes anterior">${I("chev",18)}</button><b>${E(typeof monthLabel==="function"?monthLabel(mes):mes)}</b><button data-act="pcMes" data-v="${E(meses[i+1]||"")}" ${i<meses.length-1?"":"disabled"} aria-label="Mes siguiente">${I("chev",18)}</button></div>`:"<span></span>"}<div class="pv-seg" role="group" aria-label="Qué posts se ven"><button class="${solo?"":"on"}" aria-pressed="${!solo}" data-act="pcSolo" data-v="0">Todos</button><button class="${solo?"on":""}" aria-pressed="${solo}" data-act="pcSolo" data-v="1">Con pauta</button></div></div>
@@ -170,7 +177,7 @@ function parrilla(d,q,A,B){if(!q.abre)return "";const k=q.abre,otro=k==="a"?B:A,
 /* ---------- la pantalla ---------- */
 function cuerpo(){lee();let pr=[];const d=D(),q=st(),barra=(x="")=>`<div class="pc-top">${d&&d.ejemplo?`<span class="pc-ej">Ejemplo, no son datos reales</span>`:""}${x}</div>${d&&d.ejemplo&&L(d.casos).length?`<div class="pc-cs" role="group" aria-label="Casos de ejemplo"><span>Mira cada caso</span>${d.casos.map((k,i)=>`<button aria-pressed="${[k.a,k.b||"nada"].sort().join()===pr.join()}" data-act="pcCaso" data-v="${i}">${E(k.t)}</button>`).join("")}</div>`:""}`,aviso=t=>`${barra()}<section class="pc-p"><p class="pc-nt">${t}</p></section>`;
   if(!S.pautaPostsSeen||!G())return `${barra()}<section class="pc-p pc-car" role="status"><i class="spin"></i> Leyendo la pauta</section>`;
-  if((!d||!L(d.posts).length)&&dir()&&conMeta()&&!S.pautaPostsErr)return `${barra()}<section class="pc-p pc-ini"><h2>Falta leer los anuncios de esta marca</h2><p>Brandloop mira en Meta los anuncios, su gasto y sus leads. Solo lee: no pausa, no cambia presupuestos y no crea nada.</p>${lectura(d)}${(LEE[S.cid]||{}).va?"":`<button class="pc-b si" data-act="pcLee">Leer los anuncios</button>`}</section>`;
+  if((!d||!d.hoy||!L(d.posts).length)&&!S.pautaPostsErr)return `${barra()}${sinPauta()}`;
   if(!d||!d.hoy||!L(d.posts).length)return aviso(S.pautaPostsErr?"No se pudo leer la pauta. Prueba de nuevo en un momento.":"Todavía no hay pautas para comparar. Cuando la cuenta de anuncios de Meta tenga posts corriendo, aparecen aquí con su imagen y sus números.");
   const $=plata(d),ayer=G().mas(d.hoy,-1);let hasta=q.rango==="x"?q.hasta||ayer:ayer,desde=q.rango==="x"?q.desde||G().mas(ayer,-13):G().mas(d.hoy,-q.rango);if(desde>hasta)[desde,hasta]=[hasta,desde];
   const {a:A,b:B}=par(d,q,desde,hasta,$);if(!A)return aviso("Todavía no hay pautas con gasto para comparar.");pr=[A.id,B?B.id:"nada"].sort();
@@ -236,6 +243,7 @@ function estilo(){if(document.getElementById("pc-css"))return;const s=document.c
 .pc{display:flex;flex-direction:column;gap:18px;min-width:0}.pc *,.pc-md *{box-sizing:border-box}
 .pc-p{position:relative;isolation:isolate;border-radius:30px;background:#050609;color:#eef0f4;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.2);min-width:0}
 .pc-ini{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:40px 34px}.pc-ini h2{margin:0;font:700 26px/1.2 var(--display);letter-spacing:-.02em;color:#fff}.pc-ini>p{margin:0;font-size:15.5px;line-height:1.55;color:#c9ced7;max-width:58ch}.pc-le{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14px;line-height:1.5;color:var(--muted)}.pc-ini .pc-le{color:#f5c542}
+.pc-pos{margin-top:18px}.pc-pos h3{margin:0;font:700 19px/1.2 var(--display);letter-spacing:-.01em;color:#fff}.pc-pos>.pc-nt{margin:6px 0 18px}.pc-ini+.pc-pos{margin-top:18px}.pc-pos .pc-gd{grid-template-columns:repeat(4,minmax(0,1fr))}.pc-pos .pc-t:not(.si) .im{opacity:1}@media(max-width:900px){.pc-pos .pc-gd{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pc-car{display:flex;gap:12px;align-items:center;color:#c3c8d1}
 .pc-st{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.94fr) minmax(0,1fr);gap:34px;align-items:start;overflow:hidden}
 .pc-st::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(46% 60% at 0% 20%,color-mix(in srgb,${COL.a} 20%,transparent),transparent 72%),radial-gradient(46% 60% at 100% 20%,color-mix(in srgb,${COL.b} 18%,transparent),transparent 72%)}
@@ -266,7 +274,7 @@ function estilo(){if(document.getElementById("pc-css"))return;const s=document.c
 .pc-fa{width:100%;display:grid;gap:14px;margin-top:26px;text-align:left}.pc-fa>span{font-size:13.5px;color:#a9afba}.pc-fa p{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:14.5px}.pc-fa p b{font-weight:600}.pc-fa em{font-style:normal;color:#c9ced7;white-space:nowrap;font-variant-numeric:tabular-nums}.pc-pr{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.pc-pr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8a3d,#f5c542)}
 .pc-ni{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center;font-size:14.5px;line-height:1.45;color:#b4bac5}.pc-ni>b{color:#fff;font:700 20px/1.2 var(--display);text-wrap:balance}.pc-ni>svg{color:#ffb37a}
 .pc-v .pc-im{background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}.pc-bt{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:linear-gradient(180deg,#ff8a3d,#e85d0c);color:#fff;font-size:14.5px;font-weight:700;margin-top:4px}
-.pc-nt{margin:14px 0 0;font-size:14px;color:#a9afba;line-height:1.5}.pc-p>.pc-nt{margin:0;font-size:15px}.pc-pie{margin:-4px 6px 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.pc-nt{margin:14px 0 0;font-size:14px;color:#a9afba;line-height:1.5}.pc-p:not(.pc-pos)>.pc-nt{margin:0;font-size:15px}.pc-pie{margin:-4px 6px 0;font-size:13px;line-height:1.5;color:var(--muted)}
 .pc-ab{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:44px}.pc-ab.sola{grid-template-columns:minmax(0,1fr)}
 .pc-g{min-width:0}.pc-g header h3,.pc-ex h3{margin:0;font:700 19px/1.2 var(--display);letter-spacing:-.01em;color:#fff}.pc-g header p{margin:5px 0 0;font-size:14px;color:#a9afba}
 .pc-gx{position:relative;margin-top:44px;padding-right:44px}.pc-pl{position:relative;height:210px;touch-action:pan-y;cursor:crosshair}.pc-pl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.pc-pl .gd{stroke:rgba(255,255,255,.1);stroke-width:1;vector-effect:non-scaling-stroke}.pc-pl .ln{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
